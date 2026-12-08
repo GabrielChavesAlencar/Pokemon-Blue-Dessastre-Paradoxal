@@ -1,0 +1,74 @@
+name: Galar B05i - Stow-on-Side Sword arrival and registration
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b05i-stow-sword-registration']
+    paths: ['.github/workflows/galar-b05i-stow-sword-registration.yml']
+permissions:
+  contents: read
+jobs:
+  source-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check source registration and reviewed Sword arrival/door sequence
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Validate authenticated text and manually reviewed primary Sword evidence."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # GameSpot Sword Part 6, JW ldrO5KQR. No video bytes stored or read by CI.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-6-sword-exclusive-fi/2300-6451615/
+          # The first three anchors are consecutive progress in the same local approach.
+          ROUTE_APPROACH = (3535, "last rocky route passage")
+          CLIMB = (3540, "ascending the town stairs")
+          TOWN = (3543, "Pokemon Center and plaza beyond the stairs")
+          EXTERIOR_DOOR = (4034, "stadium exterior under Fighting emblem")
+          LOBBY = (4091, "inside public lobby in field clothing")
+          CHOICE = (4094, "application with accept and defer")
+          UNIFORM_GUIDANCE = (4096, "attendant directs changing")
+          UNIFORM = (4104, "challenger in uniform before mission gate")
+          MISSION_DOOR = (4116, "uniformed challenger enters mission doorway")
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword source size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_route_approach_proceeds_up_stairs_into_town(self):
+                  self.assertRegex(row(10555), r"headed to the stow-on-side gym next")
+                  times = [stage[0] for stage in (ROUTE_APPROACH, CLIMB, TOWN)]
+                  self.assertEqual(times, sorted(set(times)))
+                  self.assertLessEqual(TOWN[0] - ROUTE_APPROACH[0], 10)
+
+              def test_sword_attendant_defers_or_directs_uniform_then_mission(self):
+                  self.assertEqual(row(10557), "text file : main_event_0960")
+                  self.assertRegex(row(10559), r"apply to challenge this gym")
+                  self.assertEqual(row(10560), "i am!")
+                  self.assertEqual(row(10561), "maybe later")
+                  self.assertRegex(row(10562), r"changing room.*uniform.*gym mission room")
+                  self.assertRegex(row(10563), r"waiting here if you change your mind")
+
+              def test_public_door_registration_and_mission_door_are_distinct(self):
+                  stages = (TOWN, EXTERIOR_DOOR, LOBBY, CHOICE, UNIFORM_GUIDANCE,
+                            UNIFORM, MISSION_DOOR)
+                  times = [stage[0] for stage in stages]
+                  self.assertEqual(times, sorted(set(times)))
+                  self.assertNotEqual(EXTERIOR_DOOR[1], MISSION_DOOR[1])
+                  self.assertIn("field clothing", LOBBY[1])
+                  self.assertIn("in uniform", UNIFORM[1])
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Sword footage, positive route only. No vendors, badge thresholds, repeat/reverse, world coordinates, phase wiring, or Shield parity asserted.'
