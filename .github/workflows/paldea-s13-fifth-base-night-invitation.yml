@@ -1,0 +1,33 @@
+name: Paldea S13 fifth base night invitation evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s13-fifth-base-night-invitation]
+    paths: ['.github/workflows/paldea-s13-fifth-base-night-invitation.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s13_fifth_base_night_invitation.py
+            /qa/mapid_lab/test_paldea_s13_fifth_base_night_invitation.py
+            /qa/mapid_lab/paldea_s11_caph_carmen_barrage.py
+            /qa/mapid_lab/test_paldea_s11_caph_carmen_barrage.py
+            /qa/mapid_lab/paldea_s12_eri_first_victory.py
+            /qa/mapid_lab/test_paldea_s12_eri_first_victory.py
+      - name: Check exact scope and fifth base handoff evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames fb4bfb5465776c77585345305c13f94e9178ed05 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s13-fifth-base-night-invitation.yml' 'docs/paldea/S13_QUINTA_BASE_E_CONVITE_NOTURNO.md' 'qa/mapid_lab/paldea_s13_fifth_base_night_invitation.py' 'qa/mapid_lab/test_paldea_s13_fifth_base_night_invitation.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s13_fifth_base_night_invitation test_paldea_s11_caph_carmen_barrage test_paldea_s12_eri_first_victory
+          test -z "$(git status --porcelain)"
