@@ -1,0 +1,84 @@
+name: Galar B08at Sword postgame Hop finale
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08at-sword-weald-hop-finale]
+    paths: [.github/workflows/galar-b08at-sword-weald-hop-finale.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sword-weald-hop-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify Hop’s capture before the battle and the later professor goal
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword gameplay: Airis Day12 lines 300–328, img47–49
+          # and img51 explicitly label Hop, Zamazenta, capture, the challenge
+          # and the professor goal. A second Sword run records Zamazenta
+          # actually used by Hop in the following battle (lines 254–266).
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # https://remotestland.blog.fc2.com/blog-entry-2094.html
+          # Text's preparation/escort is an offer, not witnessed selection.
+          scene = (
+              "hop_calms_zamazenta",
+              "zamazenta_accepts_hop",
+              "hop_catches_zamazenta",
+              "hop_invites_player_to_separate_battle",
+              "player_defeats_hop",
+              "hop_wants_to_become_professor",
+              "sonia_offers_assistant_role",
+          )
+          def matches(edition, context, events):
+              return edition == "Sword" and context == "post_leon_weald_finale" and events == scene
+
+          def ordered(b, *needles):
+              after = 0
+              for s in needles:
+                  after = b.index(s, after) + len(s)
+
+          class Evidence(unittest.TestCase):
+              def test_original_resolution_then_capture_then_invitation(self):
+                  ordered(banks["main_event_3190"], "Got everything under control?",
+                          "become my Pokémon", "Hop caught", "want another battle",
+                          "time to prepare")
+                  self.assertTrue(matches("Sword", "post_leon_weald_finale", scene))
+
+              def test_battle_result_then_aspiration_not_automatic_professorship(self):
+                  ordered(banks["main_event_3200"], "sure you’re ready", "getting beat this time",
+                          "become a Pokémon Professor", "becoming my assistant",
+                          "oversee your studies")
+                  for false_cue in ("hop_already_professor", "dream_unlocks_capture", "forced_escort"):
+                      self.assertFalse(matches("Sword", "post_leon_weald_finale", scene + (false_cue,)))
+
+              def test_no_duplicate_or_player_ownership_from_npc_capture(self):
+                  for false_capture in ("player_catches_zamazenta", "both_capture_same_zamazenta", "hop_declares_intent_only"):
+                      self.assertFalse(matches("Sword", "post_leon_weald_finale", scene[:2] + (false_capture,) + scene[3:]))
+                  self.assertFalse(matches("Sword", "first_weald_hop_battle", scene))
+                  self.assertFalse(matches("Shield", "post_leon_weald_finale", scene))
+                  self.assertFalse(matches("Sword", "post_leon_weald_finale", scene[:2] + (scene[3], scene[2]) + scene[4:]))
+
+          unittest.main()
+          PY
