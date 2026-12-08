@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 from qa.mapid_lab.android_integrated_compile_receipt import (
-    ARCHIVE, canonical_json, directory, observe, record, require,
+    ARCHIVE, KANTO_RUNTIME, RUNTIME_SOURCE_SCHEMA, canonical_json, directory, observe, record, require,
 )
 from qa.mapid_lab.android_integrated_hoenn_candidate import (
     FIXED, PREFIX, PROVIDER, STAMP, render_manual_candidate, trusted_stamp, with_manual_boot,
@@ -19,6 +19,9 @@ def describe_candidate(recipe_root, workshop, destination, *, expected_source, e
     Return the planned copy with its own name and save namespace. The caller must
     still select the owned transport and verify each source again when copying.
     """
+    require(expected_source.get('schema') == RUNTIME_SOURCE_SCHEMA,
+            'Oficina anterior sem a prova Kanto da montagem. Esta sessão fica intacta; '
+            'use uma nova oficina com os arquivos regionais verificados.')
     workshop, destination = map(Path, (workshop, destination))
     nonce = expected_owner.get("nonce")
     require(isinstance(nonce, str) and workshop.is_absolute() and destination.is_absolute() and
@@ -32,6 +35,7 @@ def describe_candidate(recipe_root, workshop, destination, *, expected_source, e
         original_archive=original_archive, ordinary_archive=ordinary_archive,
     )
     chosen = checked["files"]
+    require(KANTO_RUNTIME <= chosen.keys(), "manual candidate lost pinned Kanto runtime proofs")
     require((FIXED | {"Game.exe"}) <= chosen.keys() and not ({STAMP, PROVIDER} & chosen.keys()),
             "manual candidate is missing exact Hoenn assets or already contains a provider")
     with directory(workshop) as root:
