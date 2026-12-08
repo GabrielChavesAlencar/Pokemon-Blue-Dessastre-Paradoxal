@@ -1,0 +1,81 @@
+name: Galar B04h - Kabu first battle evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b04h-kabu-first-battle']
+    paths: ['.github/workflows/galar-b04h-kabu-first-battle.yml']
+permissions:
+  contents: read
+jobs:
+  video-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check reviewed video timestamps and original text independently
+        shell: bash
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$tmp/story.txt"
+          python3 - "$tmp/story.txt" <<'PY'
+          """Validate the reviewed evidence boundaries, not the game or the video bytes."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # GameSpot's public original playthrough (JW Us1wRqdp, 960x540);
+          # times are sampled seek anchors, not frame-accurate input telemetry.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-5-fire-gym-walkthrou/2300-6451614/
+          # Edition is not established by this segment; no Shield-parity assertion.
+          CLEARED = 4076
+          ADMITTED = 4078
+          TUNNEL = 4080
+          PARTY_REORDER = 4088
+          RUN_TOWARDS_ARENA = 4096
+          ARENA_DIALOGUE = 4144
+          BATTLE_INTRO = 4160
+          ROSTER = (
+              ("Ninetales", 25, 4176),
+              ("Arcanine", 25, 4258),
+              ("Centiskorch", 27, 4424),
+          )
+          GMAX_DIALOGUE = 4461
+          GMAX_FORM = 4477
+          # Only the witnessed 27-level Centiskorch form is claimed, not its move set.
+          # https://swordshield.pokemon.com/en-us/pokemon-galar-region/gigantamax-centiskorch/
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_source_distinguishes_gym_clear_and_arena_intro(self):
+                  self.assertRegex(row(10288), r"clearing leader kabu.*gym mission")
+                  self.assertEqual(row(10311), "text file : main_event_0790")
+                  self.assertRegex(row(10313), r"welcome.*i am kabu.*milo.*nessa")
+                  self.assertRegex(row(10314), r"everyone|every trainer.*match is decided")
+
+              def test_capture_has_separate_precombat_party_window(self):
+                  expected = (CLEARED, ADMITTED, TUNNEL, PARTY_REORDER,
+                              RUN_TOWARDS_ARENA, ARENA_DIALOGUE, BATTLE_INTRO)
+                  self.assertEqual(expected, tuple(sorted(set(expected))))
+                  self.assertGreaterEqual(BATTLE_INTRO - ADMITTED, 60)
+
+              def test_first_battle_hud_roster_is_ordered(self):
+                  self.assertEqual([(name, level) for name, level, _ in ROSTER],
+                                   [("Ninetales", 25), ("Arcanine", 25), ("Centiskorch", 27)])
+                  times = [BATTLE_INTRO] + [t for _, _, t in ROSTER]
+                  self.assertEqual(times, sorted(set(times)))
+
+              def test_final_partner_enters_normal_then_gigantamaxes(self):
+                  self.assertLess(ROSTER[-1][2], GMAX_DIALOGUE)
+                  self.assertLess(GMAX_DIALOGUE, GMAX_FORM)
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'Sampled footage and authenticated Sword text only. No automatic fight on mission clear, no assertions about input buttons, exact mandatory menu, victory rewards or Shield parity.'
