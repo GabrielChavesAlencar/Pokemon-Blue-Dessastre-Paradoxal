@@ -1,4 +1,6 @@
 """Synthetic transport and crash/resume proof for the separate Linux QA copy."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import unittest
 
@@ -23,12 +25,12 @@ class ManualCandidatePublish(unittest.TestCase):
         p.base.root = root
         self.dest = self.shared/setup.final.name
 
-    def publish(self, checkpoint=None):
+    def publish(self, checkpoint=None, *, progress=False):
         p = self.p
         return cp.publish_candidate(Path(__file__).resolve().parents[2],p.base.root,self.shared,self.state,
                   expected_source=p.base.source,expected_owner=p.base.owner,expected_transport=p.transport,
                   expected_output=p.base.output,hoenn_preimages={},original_archive=p.original,
-                  ordinary_archive=p.ordinary,_checkpoint=checkpoint)
+                  ordinary_archive=p.ordinary,show_progress=progress,_checkpoint=checkpoint)
 
     def test_streams_existing_workshop_no_stable_install_and_ready_last(self):
         seen=[]
@@ -58,3 +60,17 @@ class ManualCandidatePublish(unittest.TestCase):
         self.assertFalse((self.dest/hc.READY).exists())
         self.assertGreater(self.publish()["bytes_appended"],0)
         self.assertTrue((self.dest/hc.READY).is_file())
+
+    def test_progress_distinguishes_planning_copy_and_resume(self):
+        log = StringIO()
+        with redirect_stdout(log):
+            self.assertGreater(self.publish(progress=True)["bytes_appended"], 0)
+        first = log.getvalue()
+        self.assertGreaterEqual(first.find("Verificando o recibo do JoiPlay"), 0)
+        self.assertGreater(first.find("Montando a edição de teste"), first.find("Verificando o recibo"))
+        self.assertTrue((self.dest/hc.READY).is_file())
+        log = StringIO()
+        with redirect_stdout(log):
+            self.assertEqual(self.publish(progress=True)["bytes_appended"], 0)
+        self.assertIn("arquivos da cópia anterior", log.getvalue())
+        self.assertNotIn("Montando a edição", log.getvalue())

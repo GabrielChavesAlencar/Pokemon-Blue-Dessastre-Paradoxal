@@ -22,6 +22,8 @@ def publish_candidate(recipe_root, workshop, download_dir, private_state, *, exp
             state_dir.is_absolute() and not state_dir.is_relative_to(download) and not download.is_relative_to(state_dir),
             "manual candidate requires the owned Download workshop and separate private journal")
     destination = download/(PREFIX+nonce)
+    if show_progress:
+        print("Verificando o recibo do JoiPlay e os arquivos da oficina. A cópia ainda não começou.", flush=True)
     plan, generated = describe_candidate(
         recipe_root,workshop,destination,expected_source=expected_source,expected_owner=expected_owner,
         expected_transport=expected_transport,expected_output=expected_output,hoenn_preimages=hoenn_preimages,
@@ -76,8 +78,12 @@ def publish_candidate(recipe_root, workshop, download_dir, private_state, *, exp
             start = state["next"]
             if start < len(names)-1:
                 require(io.no_entry(dest,READY), "premature manual candidate marker")
+            if show_progress and start:
+                print(f"Conferindo {start}/{len(names)} arquivos da cópia anterior.", flush=True)
             for name in names[:start]:
                 io.verify_existing(dest,name,files[name])
+            if show_progress and start < len(names):
+                print("Montando a edição de teste em uma pasta separada.", flush=True)
             for name in names[start:]:
                 if name == READY and state["current"] is None:
                     reject_unknown(dest,{rel:meta for rel,meta in files.items() if rel!=READY})

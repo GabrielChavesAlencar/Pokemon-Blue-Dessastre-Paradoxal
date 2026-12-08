@@ -31,6 +31,7 @@ def candidate(project,scratch,session,private_stage,target,source,owner):
     raw=launcher.plain(target/OUTPUT,limit=MAX_RECEIPT)
     output=json.loads(raw)
     launcher.require(canonical_json(output)==raw,"recibo de compilação inválido")
+    print("Conferindo os arquivos originais da montagem. Não haverá novo download.", flush=True)
     inventory=build_transport_inventory(private_stage,source,owner)
     original=launcher.plain(scratch/"original-archive.rxdata",limit=MAX_RUBY)
     normal=launcher.plain(scratch/"ordinary-archive.rxdata",limit=MAX_RUBY)
