@@ -1,0 +1,73 @@
+name: Galar B04i - Kabu victory awards evidence
+on:
+  push:
+    branches: ['qa/mapid-galar-campaign-b04i-kabu-victory-awards']
+    paths: ['.github/workflows/galar-b04i-kabu-victory-awards.yml']
+permissions:
+  contents: read
+jobs:
+  reward-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare separate arena and lobby award markers
+        shell: bash
+        run: |
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 --retry 2 --retry-max-time 60 --max-filesize 986725 'https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt' -o "$work/story.txt"
+          python3 - "$work/story.txt" <<'PY'
+          """Evidence-scope regression; no game or video downloaded by CI."""
+          import hashlib
+          from pathlib import Path
+          import sys
+          import unittest
+
+          # Original GameSpot video, 960x540, public JW asset Us1wRqdp.
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-5-fire-gym-walkthrou/2300-6451614/
+          # Sampled display times, not exact engine commits, controls or timings.
+          WIN_RESULT = (4564, "arena")
+          FIRE_BADGE = (4584, "arena", "Kabu", "Fire Badge")
+          NEXT_OBSERVED_SCENE = (4602, "stadium reception")
+          TM = (4617, "stadium reception", "attendant", "TM38", "Will-O-Wisp")
+          TM_POCKET = (4621, "stadium reception", "TMs")
+          UNIFORM = (4625, "stadium reception", "attendant", "Fire Uniform")
+
+          raw = Path(sys.argv.pop(1)).read_bytes()
+          if len(raw) != 986725 or hashlib.sha256(raw).hexdigest() != "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322":
+              raise SystemExit("Sword text size/hash mismatch")
+          text = raw.decode("utf-8-sig").splitlines()
+
+          def row(n):
+              return text[n - 1].casefold()
+
+          class EvidenceProof(unittest.TestCase):
+              def test_victory_and_badge_precede_a_different_scene(self):
+                  self.assertEqual(WIN_RESULT[1], FIRE_BADGE[1])
+                  self.assertEqual(FIRE_BADGE[2:], ("Kabu", "Fire Badge"))
+                  self.assertLess(WIN_RESULT[0], FIRE_BADGE[0])
+                  self.assertLess(FIRE_BADGE[0], NEXT_OBSERVED_SCENE[0])
+                  self.assertNotEqual(FIRE_BADGE[1], NEXT_OBSERVED_SCENE[1])
+                  self.assertRegex(row(10318), r"catch pokémon.*lv\. 35")
+
+              def test_reception_attendant_awards_tm_then_uniform(self):
+                  self.assertEqual(row(10250), "text file : main_event_0770")
+                  self.assertRegex(row(10261), r"take this tm")
+                  self.assertRegex(row(10262), r"take one of our uniforms")
+                  self.assertEqual(TM[1:], ("stadium reception", "attendant", "TM38", "Will-O-Wisp"))
+                  self.assertEqual(TM_POCKET[1:], ("stadium reception", "TMs"))
+                  self.assertEqual(UNIFORM[1:], ("stadium reception", "attendant", "Fire Uniform"))
+                  self.assertLess(NEXT_OBSERVED_SCENE[0], TM[0])
+                  self.assertLess(TM[0], TM_POCKET[0])
+                  self.assertLess(TM_POCKET[0], UNIFORM[0])
+
+              def test_later_sendoff_is_a_separate_text_bank_not_proven_escort(self):
+                  self.assertEqual(row(10341), "text file : main_event_0820")
+                  self.assertRegex(row(10346), r"see off any trainers.*defeat me")
+                  self.assertRegex(row(10349), r"see them off.*showing our support")
+                  self.assertRegex(row(10354), r"head for hammerlocke")
+
+          unittest.main(verbosity=2)
+          PY
+      - name: Scope
+        run: echo 'GameSpot frames independently reviewed. No gameplay ran here. The later source text is not evidence of Hammerlocke arrival, a mandatory escort, or both editions.'
