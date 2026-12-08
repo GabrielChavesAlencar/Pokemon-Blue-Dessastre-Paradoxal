@@ -11,6 +11,7 @@ import time
 import zlib
 
 from qa.mapid_lab import kanto_playtest_runtime_inventory as readiness
+from qa.mapid_lab.kanto_playtest_windows_stage import canonical_deployment
 from qa.mapid_lab.kanto_route_load_metrics import compare, load_receipt
 from scripts.mapid_windows import deployment as d
 from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
@@ -251,8 +252,10 @@ def run(tmp, mesa, candidate):
            os.getenv("BLUE_MAPID_KANTO_RUNTIME_REVISION")==candidate and candidate!=BASE and
            tmp==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) and mesa.is_relative_to(tmp),
            "specifically authorized disposable Windows runner only")
-    deploy = d.all_parents(tmp/"kqa"/"deployment")
-    d.need(deploy.resolve(strict=True)==tmp/"kqa"/"deployment", "disposable deployment path differs")
+    deploy = canonical_deployment(tmp)
+    d.need(deploy.resolve(strict=True)==deploy and
+           d.all_parents(deploy/".mapid-deployment").read_bytes()==d.OWNER.encode("ascii"),
+           "disposable deployment marker/path differs")
     state_file = d.all_parents(deploy/"state.json")
     state_bytes = state_file.read_bytes()
     state = d.read_state(deploy)

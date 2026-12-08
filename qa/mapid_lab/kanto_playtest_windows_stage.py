@@ -7,12 +7,23 @@ import sys
 REF = "refs/heads/qa/mapid-kanto-route-load-native"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 BASE = "424a6226e14617e2dd89a07e9b03bf44ef75b9bf"
+DEPLOYMENT_DIR = "BlueMapIDLabDeployment"
 MESA_SHA = "da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388"
 
 
 def require(ok, why):
     if not ok:
         raise ValueError(why)
+
+
+def canonical_deployment(root):
+    from scripts.mapid_windows import deployment as d
+    package = d.all_parents(root / "kqa")
+    path = d.all_parents(package / DEPLOYMENT_DIR)
+    require(package.is_dir() and package.resolve(strict=True) == package and
+            not path.is_relative_to(Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)),
+            "deployment must stay outside the real LocalAppData")
+    return path
 
 
 def build(project, tmp, git, mesa, revision):
@@ -52,22 +63,41 @@ def build(project, tmp, git, mesa, revision):
             "missing exact portable setup cache ownership marker")
     archive_cache=d.all_parents(cache/"source-archives")
     archive_cache.mkdir(exist_ok=True)
-    deploy=d.all_parents(package/"deployment")
-    require((revision==BASE)==(not os.path.lexists(deploy)), "baseline must precede the candidate")
-    if revision!=BASE:
+    deploy=canonical_deployment(root)
+    first = revision == BASE
+    require(first == (not os.path.lexists(deploy)), "baseline must precede the candidate")
+    # Exercise the exact installer ownership check before downloading/building.
+    # The real same-volume directories, lock and transaction stay unmodified.
+    require(d.own(deploy) == deploy and deploy.stat().st_dev == project.stat().st_dev,
+            "canonical deployment is not owned on the recipe volume")
+    with d.lock(deploy):
         state=d.read_state(deploy)
-        require(state["current"]["revision"]==BASE and state["previous"] is None,
-                "baseline was not the first sealed runtime")
-        d.verify(deploy/"versions"/BASE,BASE,state["current"]["manifest_sha256"])
+        require(not any((deploy/"incoming").iterdir()) and
+                not any(deploy.glob("pending-*.json")) and
+                {p.name for p in (deploy/"versions").iterdir()} == (set() if first else {BASE}),
+                "unexpected disposable transaction residue")
+        if first:
+            require(state is None,"fresh deployment has an existing state")
+        else:
+            require(state is not None and state["current"]["revision"]==BASE and state["previous"] is None,
+                    "baseline was not the first sealed runtime")
+            d.verify(deploy/"versions"/BASE,BASE,state["current"]["manifest_sha256"])
+    print("MAPID_KANTO_DISPOSABLE_DEPLOYMENT_OWNERSHIP_OK",revision,flush=True)
     from scripts.mapid_windows.johto_verified_bgm import preflight as preflight_johto_audio
     preflight_johto_audio(tmp)
     print("MAPID_KANTO_DISPOSABLE_SETUP_OWNERSHIP_OK",revision,flush=True)
     inputs=acquire_inputs(tmp,seven,git,archive_cache=archive_cache)
     stage_recipe(tmp,seven,portable=True,johto_archive=inputs)
     runtime=prepare(tmp,seven,inputs,mesa=mesa)
-    path,_=install_built(runtime,deploy,revision)
+    require(runtime == project/".blue-work/kanto-mapid-reindexed-182" and
+            runtime.stat().st_dev == deploy.stat().st_dev and not runtime.is_relative_to(deploy),
+            "compiled payload is not the canonical independent recipe tree")
+    path,outcome=install_built(runtime,deploy,revision)
     state=d.read_state(deploy)
-    require(path==deploy/"versions"/revision/"runtime" and state["current"]["revision"]==revision,
+    require(outcome == ("installed" if first else "updated") and
+            path==deploy/"versions"/revision/"runtime" and state["current"]["revision"]==revision and
+            (state["previous"] is None if first else state["previous"]["revision"] == BASE) and
+            not any((deploy/"incoming").iterdir()) and not any(deploy.glob("pending-*.json")),
             "compiled runtime was not sealed in the disposable QA deployment")
     d.verify(path.parent,revision,state["current"]["manifest_sha256"])
     print("MAPID_KANTO_HOSTED_RECIPE_READY",revision,"setup_exe_tested=0 release=0",flush=True)
