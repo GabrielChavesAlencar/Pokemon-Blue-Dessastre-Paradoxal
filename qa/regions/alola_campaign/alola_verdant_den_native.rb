@@ -18,7 +18,11 @@ module AlolaVerdantDenProbe
       [:RATICATE,1,12].freeze,[:RATTATA,1,10].freeze].freeze
   }.freeze
 
-  def self.need(ok,message); raise message unless ok; end
+  def self.need(ok,message)
+    return if ok
+    trace("assertion failed: #{message}")
+    raise message
+  end
   def self.trace(message)
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     File.open("Data/alola-verdant-#{phase}.trace","ab") { |file| file.puts(message) }
@@ -70,6 +74,7 @@ module AlolaVerdantDenProbe
     end
 
     def pbChooseTarget(index,target_data,visibleSprites = nil)
+      AlolaVerdantDenProbe.trace("target menu #{index}: #{target_data.id.inspect}")
       if AlolaVerdantDenProbe.confirm_sos_targets?(@battle,index,target_data)
         selected = pbFirstTarget(index,target_data)
         AlolaVerdantDenProbe.need(selected.is_a?(Integer) && selected >= 0,
@@ -125,6 +130,7 @@ module AlolaVerdantDenProbe
     if @commands == 1
       leader = battle.battlers[1]
       found = battle.battlers.compact.select { |b| b.opposes? && !b.equal?(leader) && !b.fainted? }
+      trace("Totem leader=#{leader&.totemBattler.inspect} defense=#{leader&.stages&.[](:DEFENSE).inspect} sos=#{battle.sosBattle.inspect} allies=#{found.length} can_run=#{battle.canRun.inspect} disabled_balls=#{battle.disablePokeBalls.inspect}")
       need(leader && leader.totemBattler && leader.pokemon.equal?(@live_foe) &&
         leader.stages[:DEFENSE] >= 1 && battle.sosBattle && battle.sos_chain == 1 &&
         !battle.canRun && battle.disablePokeBalls && found.one?,
@@ -135,6 +141,7 @@ module AlolaVerdantDenProbe
         [p.species,p.form,p.level] == @ally_expected,
         "native SOS ally roster differs: #{[p.species,p.form,p.level].inspect}")
       @live_ally = p
+      trace("owned SOS ally: #{[p.species,p.form,p.level].inspect}")
     end
     :SWIFT # engine resolves damage against both foes
   end
@@ -211,6 +218,9 @@ module AlolaVerdantDenProbe
         @sos_victories += 1
       end
       @wins << den
+    rescue StandardError => e
+      trace("native battle exception: #{e.full_message}")
+      raise
     ensure
       @active = false
       @trainer = nil
