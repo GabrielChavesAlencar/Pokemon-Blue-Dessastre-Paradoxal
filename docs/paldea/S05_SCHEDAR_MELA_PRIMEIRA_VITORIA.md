@@ -1,0 +1,7 @@
+# Paldea S05: primeira vitória contra Mela
+
+O comparador exige a conclusão testemunhada do primeiro Barrage de Schedar (S04), não apenas a derrota do vigia. Separa a aparição de Mela, sua luta de chefe, a vitória e as recompensas. Mela começa com Torkoal Nv.27 e fecha com o Revavroom modificado Schedar Starmobile Nv.26, do tipo Fire. Charcadet/Charlos, visto com Clive, não pertence a esse time.
+
+[Hoshi-dachi, diário das partidas de varejo Violet e Scarlet](https://hoshi-dachi3.hatenadiary.jp/entry/2023/01/08/101836), seção do esquadrão de fogo, registra os dois níveis e a foto; narra Mela como primeira base na partida Violet e outra ordem em Scarlet. [Kyo-Sun, partida Day 9](https://note.com/kyosunlab/n/nb65fe2881449) também registra Torkoal primeiro, depois Starmobile Nv.26. [Ai, partida Violet 6](https://game.airis0.com/posts/pokemon-sv-play6/), imagens 8–13 e relato entre as cenas: Starmobile de Schedar do tipo Fire; vitória, flashback, Fire Star Badge, foto de conclusão e TM038 Flame Charge em sequência. [Diálogo original de Mela](https://bulbapedia.bulbagarden.net/wiki/Mela/Quotes#Pok%C3%A9mon_Scarlet_and_Violet) corrobora a ordem dos presentes.
+
+Sem exigir base anterior nem generalizar a outra edição: o comparador herda Violet de S04. Não se presume lista de golpes, habilidade, regra de escalonamento, revanche ou economia de jogo. Foto é apresentação, não item; LP e materiais são outra cena, depois dos presentes de Mela. Sem mapas, IDs, runtime, saves, instalador ou distribuição.
