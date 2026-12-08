@@ -19,6 +19,11 @@ module AlolaVerdantDenProbe
   }.freeze
 
   def self.need(ok,message); raise message unless ok; end
+  def self.trace(message)
+    phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    File.open("Data/alola-verdant-#{phase}.trace","ab") { |file| file.puts(message) }
+  end
+
   def self.position; [$game_map.map_id,$game_player.x,$game_player.y]; end
   def self.active?; @active.equal?(true); end
 
@@ -53,7 +58,7 @@ module AlolaVerdantDenProbe
       AlolaVerdantDenProbe.started(battle)
     end
 
-    def pbCommandMenu(*); 0; end
+    def pbCommandMenu(*); AlolaVerdantDenProbe.trace("command menu"); 0; end
     def pbDisplayConfirmMessage(*); false; end
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
@@ -62,6 +67,13 @@ module AlolaVerdantDenProbe
       slot = @battle.battlers[index].moves.index { |m| m && m.id == move }
       AlolaVerdantDenProbe.need(!slot.nil? && (yield slot),"den attack unavailable")
       AlolaVerdantDenProbe.played(@battle)
+    end
+
+    def pbSOSJoin(index)
+      AlolaVerdantDenProbe.trace("SOS presentation begins")
+      value = super
+      AlolaVerdantDenProbe.trace("SOS presentation returned")
+      value
     end
 
     def pbEndBattle(result)
@@ -96,6 +108,7 @@ module AlolaVerdantDenProbe
 
   def self.selected_move(battle)
     return MOVE unless @totem_phase
+    trace("Totem move selection #{@commands}; chain #{battle.sos_chain.inspect}")
     # A harmless first turn allows the genuine automatic end-of-round SOS call.
     return :SPLASH if @commands == 0
     if @commands == 1
@@ -172,7 +185,9 @@ module AlolaVerdantDenProbe
         setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
       end
       @active = true
+      trace("native battle becomes active: #{den}")
       result = @trainer ? TrainerBattle.start_core(@trainer) : WildBattle.start_core(@foe)
+      trace("native battle returned: #{den} #{result.inspect}")
       need(result == 1 && @ended == 1 && @callback == 1 && @live_foe.fainted? &&
         !$game_temp.player_transferring && position == STAND,"den victory was not confirmed in Game.exe: #{result.inspect}")
       if @totem_phase
@@ -188,6 +203,7 @@ module AlolaVerdantDenProbe
   end
 
   def self.action(scene,den)
+    trace("event Action #{den}; wins #{@wins.length}")
     @actor = @actors.fetch(den)
     map = $game_map
     need(map.events.empty?,"unexpected den actor before native Action")

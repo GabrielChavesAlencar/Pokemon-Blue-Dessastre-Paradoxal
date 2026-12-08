@@ -164,7 +164,17 @@ def main():
         totem=tuple(contract["variants"][edition]["totem"])
         ally=tuple(contract["variants"][edition]["ally"])
         proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,12,1,0)))
-        boot(game,case,phase,proof,local,1)
+        try:
+            boot(game,case,phase,proof,local,1)
+        except RuntimeError:
+            diagnostic_paths = (
+                data/f"alola-verdant-{phase}.trace", data/"alola-home6027-error.txt",
+                case/f"{phase}-0.log", game/"errorlog.txt", game/"Error.log")
+            for diagnostic in diagnostic_paths:
+                if diagnostic.is_file():
+                    print(f"--- {diagnostic.name} ---", flush=True)
+                    print(diagnostic.read_text(encoding="utf8",errors="replace")[-10000:], flush=True)
+            raise
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
