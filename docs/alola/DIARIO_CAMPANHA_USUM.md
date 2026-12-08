@@ -138,3 +138,9 @@ AL01r aprovada no [Actions #47951056880](https://github.com/GabrielChavesAlencar
 ### AL01s — caminhada nativa com a Rota 1 composta
 
 A CI Windows remonta somente o 6010 em uma cópia autenticada e tenta caminhar pelo corredor composto entre o ponto original da casa, a escada selada de Iki, o Centro e a aproximação oeste da escola. Requer quatro colisões reais, retorno pelo mesmo mapa, zero transferências e preservação do baseline de QA. Nenhuma porta, terreno do pátio no motor ou campanha é liberada por esta rodada.
+
+AL01s aprovada no [Windows #47951761912](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47951761912): **222 passos**, quatro bloqueios reais (Iki, saída leste antiga, Centro e pátio), retorno pelo mesmo mapa, zero transferências e saves, 385 mapas-base preservados. Não abriu a escola.
+
+### AL01t — trajeto exterior entre Rota 1 e pátio em QA
+
+Próxima prova Windows altera só dois tiles de borda na cópia de teste (6010 e 6030), audita novamente a colisão de Kanto e tenta duas transferências reais com ação de toque, retorno pelo mesmo trajeto, e bloqueios da antiga saída e do prédio da escola. O pátio não equivale a um interior e a rodada não valida o portão da história, o acesso publicado, lutas nesse terreno ou prêmio. Sem ID novo, sem arquivo doador publicado e sem save.
