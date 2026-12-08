@@ -1,0 +1,9 @@
+# Paldea S03: recompensa posterior de Segin
+
+Depois da sequência de insígnia/foto/TM062 dada pelo chefe de Segin (S02), vê-se uma conversa de Clive com Giacomo, seguida de uma cena **fora** da base. Na partida de Violet que fez Segin como primeira base, Cassiopeia liga e transfere **5.000 LP** pelo telefone; novas opções de TMs fabricáveis são anunciadas, e **Penny**, como integrante da equipe de suprimentos, entrega materiais para fabricá-las. Clive foi visto conversando, não pagando; não há Arven nesse recibo. O TM062 do chefe não é o pacote de materiais.
+
+- [Ai, partida de Violet 5, trecho de Segin](https://game.airis0.com/posts/pokemon-sv-play5/): imagens e relato da conversa de Clive após a TM062, chamada fora da base, crédito de 5.000 LP e entrega presencial feita por Penny.
+- [Finn, partida de Violet 22, seções ⑬–⑰](https://blog-finn0219.com/entry/2023/01/09/000000): confirma contexto de primeira base, conversa com Clive, aumento de opções de fabricação e materiais entregues separadamente.
+- [Diálogo de Penny/Cassiopeia do jogo](https://bulbapedia.bulbagarden.net/wiki/Penny/Quotes#Pok%C3%A9mon_Scarlet_and_Violet): anúncio no telefone e apresentação de Penny com os materiais têm variantes por quantidade de bases. [Unovia, partida de Scarlet P22](https://www.bulbagarden.net/threads/unovias-paldea-pokemon-scarlet-playthrough.305584/page-3) corrobora o encontro com Penny após Giacomo, mas o comparador completo não presume equivalência de todos os campos entre edições.
+
+Não se deduz qual input ou passo causa a chamada, que Clive é uma condição de engine, a lista ou quantidade individual do pacote, a cifra de LP para ordens diferentes, repetição ou retorno controlável em posição exata. Verificação isolada de evidência; não monta mapa, não invoca jogo, não mexe em economia, itens, fontes, saves, MapID ou instalação.
