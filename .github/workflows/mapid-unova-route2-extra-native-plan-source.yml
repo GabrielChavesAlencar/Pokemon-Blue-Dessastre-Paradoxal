@@ -1,0 +1,36 @@
+name: Unova 993 - preparar testes nativos dos eventos da Rota 2
+on:
+  push:
+    branches: [qa/mapid-unova-route2-bw1-source]
+    paths:
+      - '.github/workflows/mapid-unova-route2-extra-native-plan-source.yml'
+      - 'qa/mapid_lab/unova_route2_extra_native_plan.py'
+      - 'qa/mapid_lab/unova_route2_extra_native_qa.rb'
+permissions:
+  contents: read
+jobs:
+  inert-plan:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2bc0738373347c90df48e13481d2ef05a7dc2d12
+          path: _unova-author
+          persist-credentials: false
+      - name: Provar o plano sem iniciar o jogo ou modificar os mapas
+        run: |
+          python qa/mapid_lab/unova_route2_extra_native_plan.py
+          ruby -c qa/mapid_lab/unova_route2_extra_native_qa.rb
+          ruby -e 'require_relative "qa/mapid_lab/unova_route2_extra_native_qa"'
+          ruby _unova-author/qa/unova_campaign/test_un02_route2_shoes.rb
+          ruby _unova-author/qa/unova_campaign/test_un03_route2_bianca.rb
+          git diff --exit-code
+          git -C _unova-author diff --exit-code
