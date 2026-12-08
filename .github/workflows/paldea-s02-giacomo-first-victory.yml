@@ -1,0 +1,31 @@
+name: Paldea S02 first Giacomo source evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s02-giacomo-first-victory]
+    paths: ['.github/workflows/paldea-s02-giacomo-first-victory.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/test_paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/paldea_s02_giacomo_first_victory.py
+            /qa/mapid_lab/test_paldea_s02_giacomo_first_victory.py
+      - name: Check exact scope and first Giacomo evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 05d24397205838a7a6b270e8e535c8d4c2f96ff3 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s02-giacomo-first-victory.yml' 'docs/paldea/S02_SEGIN_GIACOMO_PRIMEIRA_VITORIA.md' 'qa/mapid_lab/paldea_s02_giacomo_first_victory.py' 'qa/mapid_lab/test_paldea_s02_giacomo_first_victory.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s02_giacomo_first_victory test_paldea_s01_segin_first_barrage
+          test -z "$(git status --porcelain)"
