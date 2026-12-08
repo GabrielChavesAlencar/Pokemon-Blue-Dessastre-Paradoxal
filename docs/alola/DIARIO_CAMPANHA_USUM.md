@@ -202,3 +202,9 @@ AL01ab aprovada no [Actions #47999819909](https://github.com/GabrielChavesAlenca
 ### AL01ac — ida e volta pela via cívica no motor
 
 Windows monta somente a geometria 6001 aprovada no ensaio, procura a Prefeitura, Malasada, delegacia e o limite selado da marina, e exige retorno pela mesma costura, com as três fachadas e a saída bloqueadas pelo motor. Não atravessa a marina, não usa teleporte, não mexe na progressão, não cria MapID e não salva nem publica.
+
+AL01ac aprovada no [Windows #48001162885](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48001162885): **186 passos**, duas passagens internas, três fachadas fechadas e a saída da marina bloqueada. Zero transferências ou saves, 385 mapas preservados após o boot. A confirmação Ruby/Python exigiu quatro bloqueios; o JSON resumido conservava o número fixo 7 do ensaio comercial. O gerador foi corrigido para registrar a contagem realmente usada e será revalidado no mesmo caso. [Controle de escopo #48001162936](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48001162936) aprovado.
+
+### AL01ad — integrar o exterior da marina ao 6001, sem embarque
+
+Parte do mesmo trecho cívico aprovado e compõe o pátio do terminal e o cais no mesmo MapID. Um pequeno corredor provisório de Kanto liga os dois limites previamente selados. O teste mantém o terminal inacessível, as bordas fechadas, o mar isolado e a rampa como único acesso ao cais. Não monta barcos, interiores ou serviço entre ilhas, não aloca ID, não salva, não usa evento, não publica campanha nem substitui o teste no motor.

@@ -146,7 +146,7 @@ def main():
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"map_id":mid,"native_steps":walked,
-        "internal_seam_crossings":2,"sealed_civic_facades":3,"marina_open":False,"blocked_probes":7,"old_maps":len(stock),
+        "internal_seam_crossings":2,"sealed_civic_facades":3,"marina_open":False,"blocked_probes":blocked,"old_maps":len(stock),
         "save_files":0,"native_warps":0,"stock_boot_map_rewrites":boot_changed,
         "baseline_preserved_after_mount":True,"installed":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
