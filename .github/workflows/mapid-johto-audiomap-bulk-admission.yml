@@ -1,0 +1,252 @@
+name: Johto - bulk source-only cue admission and holdouts
+on:
+  push:
+    branches: [qa/mapid-johto-audiomap-bulk-admission-qa]
+    paths: ['.github/workflows/mapid-johto-audiomap-bulk-admission.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-audiomap-bulk-admission-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/johto_cue_coverage_plan.json
+            qa/mapid_lab/johto_mortar_b2f_cue.py
+          sparse-checkout-cone-mode: false
+      - name: Validate metadata only against original sequence evidence; never download recordings or maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d "$RUNNER_TEMP/johto-audio-bulk-XXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          win='https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/e3fa70479170882505b0291ce56771c4293085cc'
+          hg='https://raw.githubusercontent.com/pret/pokeheartgold/1bb969ba758933a0bc319bbf4017ea0a2ffda588'
+          get() { curl --proto '=https' -fsS --retry 2 --max-time 45 --max-filesize 1200000 "$1" -o "$scratch/$2"; }
+          get "$win/qa/mapid_lab/johto_lab_candidate.json" catalog.json
+          get "$win/scripts/mapid_windows/johto_verified_bgm.py" first.py
+          get "$win/scripts/mapid_windows/regional_opening_audio.py" renderer.py
+          get "$hg/src/data/map_headers.h" map_headers.h
+          get "$hg/include/constants/sndseq.h" sndseq.h
+          python3 -I -B - "$scratch" <<'PY'
+          import ast
+          from collections import Counter, defaultdict
+          from dataclasses import dataclass, replace
+          from hashlib import sha1, sha256
+          import json
+          from pathlib import Path
+          import re
+          import sys
+
+          root=Path(sys.argv[1])
+          local=Path("qa/mapid_lab")
+          def need(ok, why):
+              if not ok:
+                  raise ValueError(why)
+          def pin(path, expected):
+              raw=path.read_bytes()
+              need(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==expected,
+                   f"exact input drift: {path.name}")
+              return raw
+          def parse(path, digest):
+              return ast.parse(pin(path,digest))
+          def constants(tree,*names):
+              take=[n for n in tree.body if isinstance(n,ast.Assign) and len(n.targets)==1 and
+                    isinstance(n.targets[0],ast.Name) and n.targets[0].id in names]
+              need(len(take)==len(names),"duplicate or missing evidence constant")
+              scope={"__builtins__":{}}
+              exec(compile(ast.Module(body=take,type_ignores=[]),"<exact evidence constants>","exec"),scope)
+              return scope
+
+          catalog=json.loads(pin(root/"catalog.json","0190aff1fc0857c4eb5213c0441fedac1a172e16"))
+          plan=json.loads(pin(local/"johto_cue_coverage_plan.json","9ef5e2a07c78549e597fc70c01b68b31242c998a"))
+          first=constants(parse(root/"first.py","a384316547190962430806ab98d091c3e4b4a974"),"ROUTE38","MAPS")["MAPS"]
+          mortar=constants(parse(local/"johto_mortar_b2f_cue.py","3ed0e162ebf60a236446e6954840e8b896a359ab"),
+                           "TARGET","NAME","SIZE","SHA","SOURCE_MAP","MAP_SHA")
+          renderer_tree=parse(root/"renderer.py","1fa9d1472e2ccfb0b10e24b62ddc8113ac4100d3")
+          header=(root/"map_headers.h").read_bytes()
+          seqs=(root/"sndseq.h").read_bytes()
+          need(sha256(header).hexdigest()=="fcdef6a96ffdf6b353377baaafb496a181059bdf88d1d9a6f71c197187edae9b" and
+               sha256(seqs).hexdigest()=="8d6b246a5eca81b8711a410aa260cf5d87f4c33286955f6d0d0155ef3f28dca1",
+               "original HGSS code identity drift")
+          def source_headers(blob):
+              entries={}
+              for name,body in re.findall(r"^\s*\[(MAP_[A-Z0-9_]+)\]\s*=\s*\{(.*?)^[ \t]*\},?",
+                                          blob.decode("ascii"),re.M|re.S):
+                  fields=re.findall(r"^\s*\.(?:day|night)MusicId\s*=\s*([A-Z0-9_]+),",body,re.M)
+                  need(name not in entries and len(fields)==2,"ambiguous original source header")
+                  entries[name]=tuple(fields)
+              return entries
+          headers=source_headers(header)
+          sequences={k:int(n) for k,n in re.findall(r"^#define\s+(SEQ_[A-Z0-9_]+)\s+([0-9]+)\s*$",seqs.decode("ascii"),re.M)}
+
+          rows={int(k):v for k,v in plan["maps"].items()}
+          owners={r["id"]:r for r in catalog["maps"]}
+          need(set(rows)==set(range(1000,1075)) and set(owners)==set(rows)-{1074} and
+               len(owners)==len(catalog["maps"])==len({v["source_id"] for v in owners.values()})==74 and
+               len({v["sha256"] for v in owners.values()})==74 and
+               all((r["source_id"],r["title"])==(rows[mid]["source_id"],rows[mid]["title"]) and
+                   re.fullmatch(r"[a-f0-9]{64}",r["sha256"]) for mid,r in owners.items()),
+               "authored ownership title, ID or hash was aliased")
+          first_ids={mid for mid,r in rows.items() if r["status"]=="first_lot"}
+          silent={mid for mid,r in rows.items() if r["status"]=="intentional_silence"}
+          next_ids={mid for mid,r in rows.items() if r["status"]=="verified_next"}
+          unknown=set(rows)-first_ids-silent-next_ids-{1051}
+          need(first_ids==set(first)=={1002,1003,1026,1039,1040,1074} and silent=={1025} and
+               headers[rows[1025]["header"]]==("SEQ_SILENCE_FIELD",)*2 and
+               len(unknown)==26 and len(next_ids)==41 and int(mortar["TARGET"])==1051 and
+               rows[1051]["status"]=="pending_identity" and
+               (owners[1051]["source_id"],owners[1051]["title"],owners[1051]["sha256"])==
+               (130,"Mt. Mortar B2F",mortar["MAP_SHA"]) and
+               plan["tracks"][mortar["NAME"]]=={"size":mortar["SIZE"],"sha256":mortar["SHA"]} and
+               all(rows[i].get("track") is None for i in (first_ids|silent|unknown|{1051})),
+               "opening/silence/unresolved dispositions have changed")
+          exact_rows={}
+          variants={}
+          for mid in sorted(next_ids):
+              r=rows[mid]
+              seq=r["sequence"]
+              cue=r["track"]
+              need(headers[r["header"]]==(seq,seq) and cue in plan["tracks"],
+                   f"exact original map music signature differs at {mid}")
+              if r["basis"]=="prior_blue_theme_variant":
+                  variants[mid]=(cue,seq)
+                  continue
+              need(r["basis"] in {"original_header","original_header_overrides_prior_blue_wrong_track"},
+                   "unreviewed cue evidence type")
+              exact_rows[mid]=(cue,seq)
+          need(variants=={1030:("HGSS 120 Route 30","SEQ_GS_R_2_30"),
+                          1031:("HGSS 120 Route 30","SEQ_GS_R_3_30")} and
+               exact_rows[1027]==("HGSS 120 Route 30","SEQ_GS_R_1_30"),
+               "different original Route 32/33 variants must stay out of exact batch")
+          caves=("MAP_MOUNT_MORTAR_1F_ENTRANCE","MAP_MOUNT_MORTAR_1F_BACK",
+                 "MAP_MOUNT_MORTAR_2F","MAP_MOUNT_MORTAR_B1F","MAP_UNION_CAVE_1F")
+          need(all(headers[name]==("SEQ_GS_D_CHIKATSUURO",)*2 for name in caves) and
+               sequences["SEQ_GS_D_CHIKATSUURO"]==1073, "Mortar is not the proven floor-invariant case")
+          exact_rows[1051]=(mortar["NAME"],"SEQ_GS_D_CHIKATSUURO")
+          families=defaultdict(set)
+          for track,seq in exact_rows.values():
+              families[track].add(seq)
+          need(len(exact_rows)==40 and len(families)==15 and set(families)==set(plan["tracks"]) and
+               all(len(s)==1 for s in families.values()) and
+               exact_rows[1029]==exact_rows[1060]==("HGSS 179 Ice Path","SEQ_GS_D_KOORINONUKE"),
+               "same named recording assigned to conflicting original sequences")
+          need(set(exact_rows)|set(variants)==next_ids|{1051}, "omitted coverage does not reconcile")
+
+          @dataclass(frozen=True)
+          class AuthorObservation:
+              source_id: int
+              source_raw_sha256: str
+              staged_owner: str
+              staged_title: str
+              staged_raw_sha256: str
+              autoplay: bool
+              embedded_cue: str
+          @dataclass(frozen=True)
+          class AudioObservation:
+              filename: str
+              size: int
+              sha256: str
+              container: str
+
+          # These staging digests and media reports are SYNTHETIC sentinels.
+          # The admission rule compares two values (expected independent
+          # receipt and fresh observation); they are never ascribed to a game.
+          fake_stage={mid:sha256(f"QA sentinel only: staged owner for {mid}".encode()).hexdigest()
+                      for mid in exact_rows}
+          expected_maps={mid:AuthorObservation(owners[mid]["source_id"],owners[mid]["sha256"],
+                          owners[mid]["key"],"BlueLab_johto_"+owners[mid]["title"],fake_stage[mid],False,"")
+                         for mid in exact_rows}
+          exact_audio={
+              name:AudioObservation(name+".ogg",v["size"],v["sha256"],"ogg_vorbis")
+              for name,v in plan["tracks"].items()}
+          need(all(type(v.size) is int and 0<v.size<=8_000_000 and re.fullmatch("[a-f0-9]{64}",v.sha256)
+                   for v in exact_audio.values()),"authentic recording size/digest evidence is malformed")
+
+          def test_only_propose(maps, joined_pins, audio, existing):
+              permitted={}
+              held={}
+              for mid,(name,_) in sorted(exact_rows.items()):
+                  observed=maps.get(mid)
+                  independent=joined_pins.get(mid)
+                  witness=audio.get(name)
+                  expected=expected_maps[mid]
+                  if mid in existing:
+                      held[mid]="would_overwrite_existing_binding"
+                  elif type(observed) is not AuthorObservation or observed.autoplay is not False or (
+                       observed.embedded_cue!="" or type(observed.source_id) is not int or
+                       (observed.source_id,observed.source_raw_sha256,observed.staged_owner,observed.staged_title)!=(
+                           expected.source_id,expected.source_raw_sha256,expected.staged_owner,expected.staged_title)):
+                      held[mid]="missing_or_changed_authored_map_state"
+                  elif (not independent or independent!=fake_stage[mid] or
+                        observed.staged_raw_sha256!=independent):
+                      held[mid]="missing_or_changed_independent_staged_preimage"
+                  elif type(witness) is not AudioObservation or type(witness.size) is not int or witness!=exact_audio[name]:
+                      held[mid]="missing_or_changed_local_recording_attestation"
+                  else:
+                      permitted[mid]=(name,85)
+              return permitted,held
+
+          baseline={mid:(v[2],85) for mid,v in first.items()}
+          got,held=test_only_propose(expected_maps,fake_stage,exact_audio,baseline)
+          need(set(got)==set(exact_rows) and not held and set(got).isdisjoint(first_ids|silent|unknown|variants.keys()),
+               "test-only bulk plan did not preserve existing, silent or unverified rows")
+          negatives=0
+          for mid,obs in expected_maps.items():
+              for altered in (None,replace(obs,staged_title="same number, different town"),
+                  replace(obs,source_raw_sha256="0"*64),replace(obs,staged_raw_sha256="0"*64),
+                  replace(obs,autoplay=True),replace(obs,embedded_cue="Existing authored cue"),
+                  replace(obs,staged_owner="different region"),replace(obs,source_id=79)):
+                  subset,holds=test_only_propose({**expected_maps,mid:altered},fake_stage,exact_audio,baseline)
+                  need(set(subset)==set(got)-{mid} and set(holds)=={mid},
+                       "damaged map proof interfered with unrelated valid maps")
+                  negatives+=1
+              no_receipt=fake_stage.copy(); no_receipt.pop(mid)
+              for current,proof in (({**baseline,mid:("Existing live owner",85)},fake_stage),(baseline,no_receipt)):
+                  subset,holds=test_only_propose(expected_maps,proof,exact_audio,current)
+                  need(set(subset)==set(got)-{mid} and set(holds)=={mid},"collision or missing independent pin accepted")
+                  negatives+=1
+          track_failures=0
+          for track,witness in exact_audio.items():
+              lost={mid for mid,(n,_) in exact_rows.items() if n==track}
+              for altered in (None,replace(witness,sha256="0"*64),replace(witness,size=witness.size+1)):
+                  subset,holds=test_only_propose(expected_maps,fake_stage,{**exact_audio,track:altered},baseline)
+                  need(set(holds)==lost and set(subset)==set(got)-lost,
+                       "wrong recording crossed exact per-track fail-closed gate")
+                  track_failures+=1
+          no_mount,no_mount_why=test_only_propose(expected_maps,{},exact_audio,baseline)
+          no_audio,no_audio_why=test_only_propose(expected_maps,fake_stage,{},baseline)
+          need(not no_mount and not no_audio and len(no_mount_why)==len(no_audio_why)==40,
+               "missing all live evidence cannot return any admitted regional row")
+
+          hook=constants(renderer_tree,"JOHTO_ANCHOR")["JOHTO_ANCHOR"]
+          render=next(n for n in renderer_tree.body if isinstance(n,ast.FunctionDef) and n.name=="render_johto")
+          scope={"JOHTO_ANCHOR":hook,"JOHTO_MAPS":first,"need":need}
+          exec(compile(ast.Module(body=[render],type_ignores=[]),"<exact isolated renderer only>","exec"),scope)
+          old_txt=scope["render_johto"](hook+"\n                 }.freeze\n",baseline)
+          scope["JOHTO_MAPS"]={**first,**{i:(owners[i]["source_id"],owners[i]["title"],t) for i,(t,_) in got.items()}}
+          simulated=scope["render_johto"](old_txt,got)
+          leftovers=simulated
+          for mid,(name,volume) in got.items():
+              entry=f'                 {mid}=>["{name}",{volume}].freeze,\n'
+              need(simulated.count(entry)==1,"duplicate table entry in pure renderer")
+              leftovers=leftovers.replace(entry,"")
+          need(leftovers==old_txt and all(re.search(rf"\b{mid}\s*=>",simulated) is None
+                    for mid in silent|unknown|variants.keys()),"render changed opening or outside-scope rows")
+
+          print("JOHTO_AUDIO_BULK_ADMISSION_QA_ONLY",json.dumps({
+              "source_gap_run":48054360630,"mortar_direct_source_run":47750495145,
+              "old_bindings_unchanged":sorted(first_ids),"tested_omitted_ids":len(got)+len(variants),
+              "synthetic_only_eligible":len(got),"exact_recording_references":len(families),
+              "withheld_nonexact_blue_theme":sorted(variants),"withheld_unknown_outside_batch":sorted(unknown),
+              "intentional_silence_unchanged":sorted(silent),"rejected_isolated_map_mutations":negatives,
+              "rejected_isolated_recording_mutations":track_failures,
+              "actual_admitted":0,"actual_omitted_withheld":42,
+              "reason_actual_withheld":"no verified real mounted preimages, actual approved recording readback or distribution authorization",
+              "native_playback":False,"audio_bytes_downloaded":0,"audio_bytes_uploaded":0,
+              "map_bytes_downloaded":0,"installed_files_written":0,"renderer_fixture_only":True},sort_keys=True))
+          PY
