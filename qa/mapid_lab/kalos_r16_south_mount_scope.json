@@ -31,6 +31,18 @@
       "stock_git_blob": "d4a98fda28b6788e6f001a7ddd19db6b333e6f9c",
       "detached_candidate_sha256": "ae5a25f455d28ec37033d8e4ab418025a20350b27beaac1c414d3e0632fb2e59",
       "run": 47971844956
+    },
+    "windows_seed_existing_ids": {
+      "ref": "e3fa70479170882505b0291ce56771c4293085cc",
+      "git_blob": "a398fdc19912e20ab3196dc5d771c92f1522f688",
+      "index_range": [
+        5000,
+        5164
+      ],
+      "opening_witness_overlay": [
+        5000,
+        5010
+      ]
     }
   },
   "maps": {
@@ -155,10 +167,21 @@
   "decision_steps": [
     "Do not run the original campaign builder: its native reservations forbid IDs above 999, and Lost Hotel mode brings preceding campaign and both wings.",
     "Use a separate, explicitly reviewed extended-MapID adapter. Catalog IDs are candidates only; require central/scratch-specific reservation tied to the exact MapInfos and the physical Map file inventory. Missing, duplicated, differently owned or already occupied IDs refuse admission.",
+    "The pinned integrated Windows seed already indexes 5095 and 5125 (whole 5000–5164). That fact is not proof that these hold the tested active Hotél/R16 events. Reject this additive plan for that seed; verify exact existing contents and propose distinct precise authorization before any replacement.",
     "Require an authenticated disposable Windows MapID baseline, matching sources and no saves. R15 must already exist with an authenticated authored arrival at (25,25) and remain byte-identical. If absent or ambiguous, stop; do not invent a R15 placeholder or a different return.",
     "Read existing Data/Tilesets.rxdata and Data/blue-kanto-install.json only. Prove roles 5 and 7 against actual donor maps, exact local tile/collision requirements and authenticated graphics; use the approved boulder graphic or fail.",
     "Project only the two known layouts and reciprocal route contacts; do not substitute the all-campaign builder, invent a North/South connection or open other edges. Validate MapInfos new keys only, preserving every prior entry and payload.",
     "Pin the reviewed boulder runtime candidate. A future separate mount must authenticate compile inputs, confirm owned metadata and unchanged unrelated entries, then obtain approval before enabling any isolated readiness marker. Preserve all original inputs and no changes outside scratch.",
     "Future engine checks: closed before Factory or before real push; cancel/blocked push cannot open; existing FieldMove and exact movement record unlock once; R16->South at 11,15 facing north and both returns stay open after clearing readiness in disposable state. Headless CI is not a playable release."
-  ]
+  ],
+  "current_windows_seed": {
+    "state": "rejected_for_additive_path",
+    "indexed_target_ids": [
+      5095,
+      5125
+    ],
+    "native_map_contents_authenticated_for_promotion": false,
+    "allowed_target_replacements": [],
+    "required_next_evidence": "Audit exact existing 5095/5125 bytes and owner, event topology and geometry, previously enabled tables and read-only R15 arrival then propose a separate hash-pinned narrow promotion. Do not stage this additive plan on the current integrated seed."
+  }
 }
