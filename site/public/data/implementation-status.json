@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-08",
   "regions": [
     {
       "id": "decades",
@@ -38,6 +38,10 @@
         {
           "label": "Prova de ida e volta na cópia compartilhada",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/922419528fead8c9d56ef5c35736249a8bb1550e/data/regions/sinnoh-expansion-progress.json"
+        },
+        {
+          "label": "QA da exportação no Android (sem jogo no aparelho)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48037487813"
         }
       ],
       "maps": {
@@ -46,7 +50,8 @@
         "scope": "Mínimo confirmado na campanha-base, não censo de acesso",
         "description": "Cherryhill City, Map077 na referência nativa, é alcançável pelo agente regional. A base tem 207 mapas físicos no censo oficial; o total de mapas realmente acessíveis ainda não foi auditado.",
         "minimum": true
-      }
+      },
+      "detail": "A exportação Android tem testes isolados de preservação de arquivos e saves. Isso não comprova que a candidata abriu no aparelho e não altera o censo da campanha Decades."
     },
     {
       "id": "kanto",
@@ -108,6 +113,14 @@
         {
           "label": "Celadon: portas e serviços",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/922419528fead8c9d56ef5c35736249a8bb1550e/scripts/regions/KantoK06CeladonNativeCheck.rb"
+        },
+        {
+          "label": "QA das entradas de Saffron",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47996470751"
+        },
+        {
+          "label": "Compilação de teste de HM Flash",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47979591640"
         }
       ],
       "maps": {
@@ -116,7 +129,8 @@
         "scope": "Mínimo documentado no recorte de Kanto, sem Sevii",
         "description": "Pelo menos 85 mapas têm evidência de acesso: 25 no trecho inicial; nove em Cerulean, Rotas 24–25 e casa do Bill; 18 nos lotes do corredor, do porto e do ginásio de Vermilion; quatro da Rota 11/Diglett; cinco de Rock Tunnel; 12 em Lavender/Torre antes do topo; e 12 em Celadon e seus acessos. A contagem não trata os 182 arquivos instalados como jogáveis.",
         "minimum": true
-      }
+      },
+      "detail": "A correção das entradas de Saffron passou em QA de fonte: sem Chá, as entradas seguem bloqueadas. A build Windows de teste compilou HM Flash e confirmou a compatibilidade de Voltorb; ainda faltam os testes nativos da cura, do uso de Flash, das travessias e das entradas de Saffron no MapID."
     },
     {
       "id": "johto",
@@ -134,7 +148,7 @@
         "scope": "Fases de gameplay 04–16 no registro de QA",
         "description": "Testes sintéticos e preparação fora do jogo não contam como aprovação nativa."
       },
-      "detail": "J12: Farol, Chuck e volta costeira. J13: Amphy, Jasmine e Whirl Islands. J14: Lago da Fúria, Rocket, Pryce, Whirlpool e recado de Elm. A J15 tem 1/5 itens programados, com o início da ocupação da Rádio. Os lotes ainda não foram integrados à campanha.",
+      "detail": "O candidato do laboratório de Elm combina 17 ajustes visuais sem alterar eventos, inicial, saída ou colisão. Foi verificado em exportação isolada, ainda não no instalador. A auditoria de música encontrou 40 pontos adicionais em QA de metadados; não confirma reprodução. A contagem de mapas abaixo continua sendo da prévia Windows documentada.",
       "sources": [
         {
           "label": "Roteiro de Johto",
@@ -179,6 +193,14 @@
         {
           "label": "J15: ocupação inicial da Rádio",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7fedb49331b8a4baa54fb43b7cc61888aba0576d"
+        },
+        {
+          "label": "Laboratório de Elm — prova isolada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48105314253"
+        },
+        {
+          "label": "Música de Johto — QA de metadados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48054775183"
         }
       ],
       "maps": {
@@ -307,6 +329,10 @@
         {
           "label": "Menu de pausa usa transferência no jogo",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/922419528fead8c9d56ef5c35736249a8bb1550e/scripts/regions/SinnohQATeleport.rb"
+        },
+        {
+          "label": "Música de Sinnoh — verificação de reuso",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48055364815"
         }
       ],
       "maps": {
@@ -314,7 +340,8 @@
         "total": null,
         "scope": "Destinos exploráveis pelo menu de teleporte do piloto Windows de QA",
         "description": "140 mapas no piloto isolado: o menu gerado permite explorar os destinos com chegada transitável. Quatro andares de Eterna ficam fora deste menu e não entram na contagem. É evidência de acesso pela ferramenta de QA, não de todo o percurso da história ou de liberação pública."
-      }
+      },
+      "detail": "A abertura configurada cobre 10 mapas com música. Três reusos de faixas foram validados em QA de metadados; falta integrar e verificar a reprodução. Os destinos do piloto por teleporte não equivalem ao percurso completo da campanha."
     },
     {
       "id": "unova",
@@ -352,6 +379,14 @@
         {
           "label": "Jogo percorreu as portas e reabriu o save",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46084816170/job/140791803469"
+        },
+        {
+          "label": "Rota 2, N e Continuar — piloto Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47972245987"
+        },
+        {
+          "label": "Xtransceiver — teste isolado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48048048721"
         }
       ],
       "maps": {
@@ -359,7 +394,8 @@
         "total": null,
         "scope": "Corredor inicial acessível em piloto Windows de QA",
         "description": "Sete mapas utilizáveis, do quarto ao Centro Pokémon de Accumula. A execução registrada percorreu as doze portas e reabriu o save. O piloto não está publicado nem tem inventário físico aprovado para a região."
-      }
+      },
+      "detail": "Em uma cópia descartável Windows de 993 mapas, o teste percorreu a Rota 2, verificou a luta de N e o Continuar. O Xtransceiver passou em QA isolada; a ligação nativa da entrega ainda espera os arquivos exatos dos mapas. A evidência de Rota 2 não transforma o recorte abaixo em censo novo ou versão pública."
     },
     {
       "id": "kalos",
@@ -377,7 +413,7 @@
         "scope": "Aceites integrais do roteiro KA00–KA31",
         "description": "O denominador de aceite inclui regressão e publicação, além das etapas de implementação. Nenhum marco foi integralmente aceito."
       },
-      "detail": "KA19 tem 4/5 itens programados (80%); falta a travessia com Mamoswine. KA20 tem 3/5 (60%), com laboratório e acesso ao quartel de Geosenge. O ramo ainda não está integrado à campanha.",
+      "detail": "A escolha de Xerneas ou Yveltal e o retorno à mesma câmara após a Liga passaram em testes isolados. O protótipo da câmara tem duas chegadas e saída sem iniciar captura. As entradas físicas pelas ruínas e pelo perímetro ainda não estão ligadas no jogo.",
       "sources": [
         {
           "label": "Roteiro de Kalos",
@@ -418,6 +454,14 @@
         {
           "label": "KA20: quartel de Geosenge",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/e7f10c3ae81d66049895de176a5e7c5bac9e2941"
+        },
+        {
+          "label": "Regra de escolha dos lendários — QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48087023052"
+        },
+        {
+          "label": "Câmara compartilhada — protótipo",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48094849917"
         }
       ],
       "maps": {
@@ -456,6 +500,10 @@
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
+        },
+        {
+          "label": "Relatório consolidado de Alola",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ae0543cced8c0602787781c65216470ce6c966f/docs/alola/RELATORIO_CONSOLIDADO_ALOLA.md"
         }
       ],
       "maps": {
@@ -463,7 +511,8 @@
         "total": null,
         "scope": "Mapas jogáveis documentados no projeto",
         "description": "O planejamento de Alola descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
-      }
+      },
+      "detail": "Desenvolvimento pausado nesta frente. O relatório de transferência reúne os avanços, os testes e os bloqueios; protótipos não entram como campanha jogável."
     },
     {
       "id": "galar",
@@ -493,6 +542,18 @@
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
+        },
+        {
+          "label": "Guia dos ginásios em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d1e7a8d0b81ed5f8dafe452fd1dbad3884ef6eb2/docs/galar/GALAR_GINASIOS_QA_MAPID.md"
+        },
+        {
+          "label": "Capturas de Shield — fonte e QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48129271880"
+        },
+        {
+          "label": "Postwick e Weald — geometria isolada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48131638148"
         }
       ],
       "maps": {
@@ -500,7 +561,8 @@
         "total": null,
         "scope": "Mapas jogáveis documentados no projeto",
         "description": "O planejamento de Galar descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
-      }
+      },
+      "detail": "Os oito ginásios têm cobertura de QA para acesso, primeira luta e recompensa, separando Sword e Shield onde divergem. O pós-Liga original registra as duas capturas com donos distintos. As aproximações Postwick–Slumbering Weald passaram na planta, mas as bordas continuam fechadas. Nenhum desses testes comprova a campanha integrada."
     },
     {
       "id": "paldea",
@@ -530,6 +592,22 @@
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
+        },
+        {
+          "label": "Guia dos ginásios em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6abce055a3f22db40be812780aacf758a90e0c9f/docs/paldea/PALDEA_GINASIOS_QA_MAPID.md"
+        },
+        {
+          "label": "Conclusão da Victory Road — QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48109132289"
+        },
+        {
+          "label": "Fim da Path of Legends — QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48121545737"
+        },
+        {
+          "label": "Recompensas de Schedar — QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48131678303"
         }
       ],
       "maps": {
@@ -537,7 +615,8 @@
         "total": null,
         "scope": "Mapas jogáveis documentados no projeto",
         "description": "O planejamento de Paldea descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
-      }
+      },
+      "detail": "Os oito ginásios têm cobertura de QA. A Victory Road termina após Nemona; a Path of Legends termina após Arven, sem provar acesso à Área Zero. Segin e Schedar foram verificados em QA, inclusive a diferença observada de LP por ordem. Nenhuma dessas etapas foi montada no jogo nesta rodada."
     },
     {
       "id": "hisui",
