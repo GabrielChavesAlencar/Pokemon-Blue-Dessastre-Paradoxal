@@ -1,0 +1,42 @@
+name: Paldea Z08 Zero Lab exterior and entry evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-z08-zero-lab-exterior-entry]
+    paths: ['.github/workflows/paldea-z08-zero-lab-exterior-entry.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_z08_zero_lab_exterior_entry.py
+            /qa/mapid_lab/test_paldea_z08_zero_lab_exterior_entry.py
+            /qa/mapid_lab/paldea_z07_fourth_research_station.py
+            /qa/mapid_lab/test_paldea_z07_fourth_research_station.py
+            /qa/mapid_lab/paldea_z06_third_research_station.py
+            /qa/mapid_lab/test_paldea_z06_third_research_station.py
+            /qa/mapid_lab/paldea_z05_second_research_station.py
+            /qa/mapid_lab/test_paldea_z05_second_research_station.py
+            /qa/mapid_lab/paldea_z04_first_research_station.py
+            /qa/mapid_lab/test_paldea_z04_first_research_station.py
+            /qa/mapid_lab/paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/test_paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/test_paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/paldea_z01_zero_gate_invitation.py
+      - name: Check exact scope and Zero Lab exterior and entry
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 61b4ed11336bc91ac286db9536f3536646b4d124 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-z08-zero-lab-exterior-entry.yml' 'docs/paldea/Z08_ENTRADA_ZERO_LAB.md' 'qa/mapid_lab/paldea_z08_zero_lab_exterior_entry.py' 'qa/mapid_lab/test_paldea_z08_zero_lab_exterior_entry.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_z08_zero_lab_exterior_entry test_paldea_z07_fourth_research_station
+          test -z "$(git status --porcelain)"
