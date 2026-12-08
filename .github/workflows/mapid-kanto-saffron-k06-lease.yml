@@ -1,0 +1,36 @@
+name: Kanto MapID - portarias Saffron K06 (fonte)
+on:
+  push:
+    branches: [qa/mapid-kanto-saffron-k06-lease]
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+      - name: Reproduzir regressão antes e validar candidato sem executar o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin=scripts/battle_polish/KantoSaffronGates.rb
+          proof="$(mktemp -d)"
+          trap 'git show HEAD:"$plugin" > "$plugin"; rm -rf -- "$proof"' EXIT
+          git show HEAD^:"$plugin" > "$plugin"
+          if ruby tests/kanto_saffron_mapid_lease_runtime.rb > "$proof/before.txt" 2>&1; then
+            echo 'A falha MapID não foi reproduzida no predecessor.'
+            exit 1
+          fi
+          grep -F 'FAIL 108: old loaded room upgrades without changing event IDs' "$proof/before.txt"
+          git show HEAD:"$plugin" > "$plugin"
+          ruby -c "$plugin"
+          ruby tests/kanto_saffron_mapid_lease_runtime.rb
+          ruby tests/kanto_music_runtime.rb
+          git diff --exit-code -- "$plugin"

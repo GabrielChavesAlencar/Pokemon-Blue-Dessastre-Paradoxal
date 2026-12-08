@@ -16,6 +16,10 @@ module BlueKantoSaffronGates
   CLEAR = "pilot_saffron_tea_delivered".freeze
   PREFIX = "Blue Kanto Saffron ".freeze
   EVENT_BASE = 4100
+  # Only these exact K06 temporary authored events may be superseded.
+  K06_GATE_SOURCES = [108, 112].freeze
+  K06_PLACEHOLDER_ID = 2
+  K06_PLACEHOLDER_SCRIPT = 'pbMessage(BlueKantoPilot.t("The gate to Saffron is closed. Use the Underground Path.", "A portaria de Saffron esta fechada. Use a Passagem Subterranea."))'.freeze
   SCOPE_PATHS = ["Data/blue-kanto-install.json", "Kanto pilot.json"].freeze
   SPRITES = ["FRLG_Pilot_NPC 01", "NPC 01", "NPC_HGSS_Gatehouse_Employee_Man"].freeze
 
@@ -128,6 +132,28 @@ module BlueKantoSaffronGates
     event
   end
 
+  def self.k06_placeholder?(source, event)
+    return false unless K06_GATE_SOURCES.include?(source) && event &&
+      event.id == K06_PLACEHOLDER_ID && event.trigger == 1 &&
+      [event.x,event.y] == GATES.fetch(source)[3] && event.respond_to?(:list)
+    list = event.list
+    list.is_a?(Array) && list.length == 2 &&
+      [list[0].code,list[0].indent,list[0].parameters] == [355,0,[K06_PLACEHOLDER_SCRIPT]] &&
+      [list[1].code,list[1].indent,list[1].parameters] == [0,0,[]]
+  end
+
+  def self.managed_door?(source, event)
+    return false unless DOOR_NAMES.include?(event.name) && event.trigger == 1
+    return true if event.id >= EVENT_BASE
+    # Keep the legacy event ID stable for existing saves. Only the exact
+    # replacement city-door page may use the low-ID touch retry.
+    K06_GATE_SOURCES.include?(source) && event.id == K06_PLACEHOLDER_ID &&
+      event.name == PREFIX + "City entrance" && [event.x,event.y] == GATES.fetch(source)[3] &&
+      event.respond_to?(:list) && event.list.is_a?(Array) && event.list.size == 4 &&
+      [event.list[0].code,event.list[0].indent,event.list[0].parameters] ==
+        [111,0,[12,"BlueKantoSaffronGates.enter_city?(#{source})"]]
+  end
+
   def self.install(map)
     return false unless map && kanto? && map.events.is_a?(Hash) &&
       defined?(RPG::Event) && defined?(RPG::EventCommand) && defined?(Game_Event)
@@ -150,10 +176,17 @@ module BlueKantoSaffronGates
     added = false
     specs.each do |raw|
       next unless raw.x >= 0 && raw.y >= 0 && raw.x < map.width && raw.y < map.height
-      # Names/IDs are reserved only in these maps. A custom event at the
-      # coordinate or at the same ID wins; no other event is overwritten.
-      next if map.events[raw.id] ||
-              map.events.values.any? { |live| [live.x,live.y] == [raw.x,raw.y] }
+      # Only the two exact source-authored K06 "temporarily closed" entries
+      # are replaced. All other occupied IDs and coordinates still win.
+      next if map.events[raw.id]
+      occupants = map.events.values.select { |live| [live.x,live.y] == [raw.x,raw.y] }
+      if raw.id == EVENT_BASE + 1 && source != CITY && occupants.length == 1 &&
+         map.events[K06_PLACEHOLDER_ID].equal?(occupants.first) &&
+         k06_placeholder?(source, occupants.first)
+        raw.id = K06_PLACEHOLDER_ID
+      else
+        next unless occupants.empty?
+      end
       map.events[raw.id] = Game_Event.new(map.map_id, raw, map)
       added = true
     end
@@ -195,9 +228,8 @@ module BlueKantoSaffronGates
       return native unless gates.key?(source) || source == BlueKantoSaffronGates::CITY
       wanted_x, wanted_y = x + offset[0], y + offset[1]
       door = $game_map.events.values.find { |event|
-        event.id >= BlueKantoSaffronGates::EVENT_BASE &&
-          BlueKantoSaffronGates::DOOR_NAMES.include?(event.name) &&
-          event.trigger == 1 && !event.jumping? && event.at_coordinate?(wanted_x, wanted_y) }
+        BlueKantoSaffronGates.managed_door?(source,event) &&
+          !event.jumping? && event.at_coordinate?(wanted_x, wanted_y) }
       return native unless door
       door.start unless door.starting
       door.starting
