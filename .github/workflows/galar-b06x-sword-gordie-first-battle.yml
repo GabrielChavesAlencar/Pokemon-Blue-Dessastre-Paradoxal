@@ -1,0 +1,88 @@
+name: Galar B06x Sword first Gordie battle evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06x-sword-gordie-first-battle]
+    paths: [.github/workflows/galar-b06x-sword-gordie-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-gordie-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate mission and leader text and compare observed Sword roster
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Sword, original recordings; samples and observed HUD, not transition frames.
+          # https://www.youtube.com/watch?v=2TOJdLenyWY (iCABALi)
+          # https://www.youtube.com/watch?v=TYaktfIP1QY (Marriland)
+          # Official species/form corroboration:
+          # https://swordshield.pokemon.com/en-au/expansionpass/gigantamax-festival/
+          # No victory, prizes, exact input/coordinates, AI order rule, rematch, or
+          # Shield roster assertions. No video or map media saved or used in CI.
+          admission = (
+              (4540, "rock_symbol_portal"),
+              (4560, "separate_tunnel"),
+              (4570, "gordie_visible_in_arena"),
+          )
+          roster = (
+              (4610, "Barbaracle", 40),
+              (4650, "Shuckle", 40),
+              (4810, "Stonjourner", 41),
+              (4890, "Coalossal", 42),
+          )
+          transformed = (4890, "Coalossal", "Gigantamax")
+
+          class GordieEncounter(unittest.TestCase):
+              def test_mission_clear_offer_distinct_from_gordie_intro(self):
+                  mission = banks["main_event_1241"]
+                  leader = banks["main_event_1242"]
+                  self.assertLess(mission.index("Congratulations on completing"),
+                                  mission.index("face the Gym Leader at once"))
+                  self.assertIn("Gym mission cleared!", mission)
+                  self.assertNotIn("name’s Gordie", mission)
+                  self.assertIn("name’s Gordie", leader)
+                  self.assertNotIn("I am Melony", leader)
+                  self.assertEqual([ts for ts, _ in admission], sorted({ts for ts, _ in admission}))
+                  self.assertLess(admission[-1][0], roster[0][0])
+
+              def test_observed_first_roster_matches_sword_samples(self):
+                  self.assertEqual([row[1:] for row in roster], [
+                      ("Barbaracle", 40), ("Shuckle", 40), ("Stonjourner", 41), ("Coalossal", 42),
+                  ])
+                  self.assertEqual([r[0] for r in roster], sorted({r[0] for r in roster}))
+
+              def test_coalossal_transformation_is_not_a_second_roster_slot(self):
+                  self.assertEqual(transformed[1:], ("Coalossal", "Gigantamax"))
+                  self.assertEqual(roster[-1][1], transformed[1])
+                  # The Lv.42 HUD shows the transformed Coalossal here. No
+                  # assertion that the same clip shows an ordinary body first.
+                  self.assertEqual(roster[-1][0], transformed[0])
+                  self.assertLess(roster[2][0], 4850)  # visible Max Ball animation
+                  self.assertLess(4850, transformed[0])
+                  self.assertEqual(sum(row[1] == "Coalossal" for row in roster), 1)
+
+          unittest.main(verbosity=2)
+          PY
