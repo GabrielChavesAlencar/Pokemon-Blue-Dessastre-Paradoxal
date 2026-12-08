@@ -1,0 +1,40 @@
+name: "Paldea A06d - Recepcao de Cortondo e primeira Katy"
+on:
+  push:
+    branches: [qa/mapid-paldea-a06d-cortondo-first-katy]
+    paths:
+      - '.github/workflows/paldea-a06d-cortondo-first-katy.yml'
+      - 'docs/paldea/A06D_CORTONDO_RECEPCAO_E_PRIMEIRA_KATY.md'
+      - 'qa/mapid_lab/paldea_a06d_cortondo_first_katy.py'
+      - 'qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py'
+permissions:
+  contents: read
+jobs:
+  detached-cortondo-first-katy:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a06d_cortondo_first_katy.py
+            /qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py
+            /qa/mapid_lab/paldea_a06c_cortondo_olive_test_gate.py
+            /qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+      - name: Restringir o lote a quatro arquivos novos
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-status 1ea284b46f0338115cd84d6aac56ec9c9e12f198 HEAD)"
+          expected="$(printf '%s\n' '.github/workflows/paldea-a06d-cortondo-first-katy.yml' 'docs/paldea/A06D_CORTONDO_RECEPCAO_E_PRIMEIRA_KATY.md' 'qa/mapid_lab/paldea_a06d_cortondo_first_katy.py' 'qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py' | sed 's/^/A\t/')"
+          test "$actual" = "$expected"
+      - name: Testar recepcao e equipe de Katy com regressao A06c
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a06d_cortondo_first_katy.py
+          python3 -B qa/mapid_lab/test_paldea_a06c_cortondo_olive_test_gate.py
+          test -z "$(git status --porcelain --untracked-files=all)"
+          echo 'PALDEA_A06D_KATY_FIRST_BATTLE_OK reception_yes_escort=true roster=3 runtime=false'
