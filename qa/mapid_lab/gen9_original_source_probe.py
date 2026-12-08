@@ -1,12 +1,13 @@
 """Diagnostic for the pinned original Gen9 archive; no persistent/shared cache."""
 from hashlib import sha256
 from html.parser import HTMLParser
+from http.cookiejar import CookieJar
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPCookieProcessor
 
 from scripts.official_rules.restore import GEN9_DOWNLOAD_PAGE, GEN9_SHA256, GEN9_URL
 
@@ -94,7 +95,7 @@ def full_range_response(response):
 
 
 def fetch_original(target, *, opener=None):
-    opener = opener if opener is not None else build_opener(OriginalRedirect())
+    opener = opener if opener is not None else build_opener(OriginalRedirect(), HTTPCookieProcessor(CookieJar()))
     errors = []
     for url in (GEN9_URL, GEN9_DOWNLOAD_PAGE):
         origin = urlsplit(url).hostname
@@ -103,11 +104,26 @@ def fetch_original(target, *, opener=None):
                 prefix = response.read(8)
                 if prefix.startswith(RAR):
                     return ("direct", origin, write_verified(response, prefix, target, digest=GEN9_SHA256))
+
+                page_url = response.geturl() if hasattr(response,"geturl") else url
+                if not trusted(page_url):
+                    raise ValueError("redirect outside the pinned source families")
                 html = prefix + response.read(PAGE_LIMIT - len(prefix) + 1)
             link = html_download_link(html)
-            with opener.open(Request(link, headers={**HEADERS, "Range": "bytes=0-"}), timeout=25) as response:
+            # Preserve just the official referring origin, not dynamic query values.
+            referer = "https://" + urlsplit(page_url).hostname + "/"
+            requested = Request(link, headers={
+                **HEADERS, "Range": "bytes=0-", "Referer": referer,
+                "Accept": "application/octet-stream,*/*;q=0.1",
+            })
+            with opener.open(requested, timeout=25) as response:
                 full_range_response(response)
                 prefix = response.read(8)
+                if not prefix.startswith(RAR):
+                    rawtype = response.headers.get("Content-Type", "").split(";", 1)[0].lower() if hasattr(response,"headers") else ""
+                    category = ("html" if rawtype == "text/html" else "binary" if rawtype in
+                                ("application/octet-stream","application/vnd.rar","application/x-rar-compressed") else "other")
+                    raise ValueError("original response lacked RAR magic type=" + category)
                 return ("html", origin, write_verified(response, prefix, target, digest=GEN9_SHA256))
         except FileExistsError:
             raise
@@ -121,6 +137,10 @@ def fetch_original(target, *, opener=None):
                     "original archive exceeds", "original archive SHA-256 failed",
                     "original CDN did not return a complete byte range",
                 ) if str(e).startswith(prefix)), "unexpected source format")
+                if reason == "original response lacked RAR magic":
+                    m = re.search(r" type=(html|binary|other)\Z", str(e))
+                    if m:
+                        reason += f" type={m[1]}"
                 if reason == "original archive SHA-256 failed":
                     n = re.search(r"\(([0-9]{1,10}) bytes\)\Z", str(e))
                     if n:
