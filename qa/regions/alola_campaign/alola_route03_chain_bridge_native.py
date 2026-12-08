@@ -96,6 +96,18 @@ def sha256_file(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
+def move_records(text):
+    starts=list(re.finditer(r"(?m)^\[([^\]\n]+)\][ \t]*(?:#[^\n]*)?$",text))
+    rows={}
+    for i,m in enumerate(starts):
+        stop=starts[i+1].start() if i+1<len(starts) else len(text)
+        record_id=m[1]
+        need(record_id not in rows,"duplicate PBS id "+record_id)
+        rows[record_id]=text[m.end():stop]
+    need(bool(rows),"expected PBS records")
+    return rows
+
+
 def stage_recon_moves(game):
     # Exact four reviewed Essentials records; retain all other stock records.
     url = "https://raw.githubusercontent.com/Maruno17/pokemon-essentials/v21.1/PBS/moves.txt"
@@ -110,6 +122,8 @@ def stage_recon_moves(game):
     text = raw.decode("utf-8-sig").replace("\r\n","\n")
     if not text.endswith("\n"):
         text+="\n"
+    original=move_records(text)
+    restored=set()
     for move,fn in (("GROWL","LowerTargetAttack1"),("SANDATTACK","LowerTargetAccuracy1"),
                     ("BABYDOLLEYES","LowerTargetAttack1"),("HEADBUTT","FlinchTarget")):
         pattern = re.compile(r"(?ms)^\["+move+r"\][ \t]*(?:#[^\n]*)?\n.*?(?=^\[|\Z)")
@@ -119,6 +133,11 @@ def stage_recon_moves(game):
             need("Category = Status" in match[0] and "Power =" not in match[0],"wrong Sand Attack source")
         text, count=pattern.subn(lambda _: match[0],text)
         need(count==1,"move absent or duplicated in disposable PBS")
+        restored.add(move)
+    staged=move_records(text)
+    need(list(staged)==list(original) and
+         all(staged[k]==v for k,v in original.items() if k not in restored),
+         "source overlay changed an unrelated record")
     path.write_bytes((b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"")+text.encode("utf8"))
     compile_request=game/"Data/blue-compile-request.txt"
     if not compile_request.exists():
@@ -217,10 +236,14 @@ def main():
     duel=(data/"blue-alola-recon-battle-pass.txt").read_text(encoding="ascii").split(",")
     need(duel==[base[0],BATTLE_MARKER,"Dulse","2","1","Soliera","2","1","2","0"],
          "wrong native Recon duel receipt")
-    need(sha256_file(game/"PBS/moves.txt")==moves_sha,"disposable PBS changed during runtime")
+    # Game.exe may reserialize scratch PBS while compiling. Verify the exact
+    # native move fields in Ruby; keep both file hashes for provenance.
+    post_compile_moves_sha=sha256_file(game/"PBS/moves.txt")
     evidence.update(marker=BATTLE_MARKER,prior_contact_marker=CONTACT_MARKER,
                     prior_fork_marker=MARKER,recon_walk_steps=58,
                     recon_native_actor_actions=4,recon_facing_controls=2,
+                    recon_moves_pbs_sha_before_compile=moves_sha,
+                    recon_moves_pbs_sha_after_compile=post_compile_moves_sha,
                     recon_battles=4,recon_wins=2,recon_losses=2,duplicate_challenges_refused=2,recon_story_receipts=0,recon_slot=6037,fork=[6012,9,14],fork_steps=len(out)*2,
                     meadow_move_steps=meadow_steps,prerequisite_battle_replayed=False,
                     lillie_nebby_event=False,installed=False,source_pin=PIN,

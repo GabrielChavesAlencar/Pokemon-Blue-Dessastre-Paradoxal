@@ -3,7 +3,13 @@ module AlolaReconBattleQA
   MARK="ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
   CALLBACK_KEY=:blue_alola_recon_duel_qa
   ROSTER={"Dulse"=>0,"Soliera"=>1}.freeze
-  MOVES=[:GROWL,:SANDATTACK,:BABYDOLLEYES,:HEADBUTT].freeze
+  MOVE_FIELDS={
+    GROWL: ["LowerTargetAttack1",2,0,0,:AllNearFoes,0].freeze,
+    SANDATTACK: ["LowerTargetAccuracy1",2,0,0,:NearOther,0].freeze,
+    BABYDOLLEYES: ["LowerTargetAttack1",2,0,1,:NearOther,0].freeze,
+    HEADBUTT: ["FlinchTarget",0,70,0,:NearOther,30].freeze
+  }.freeze
+  MOVES=MOVE_FIELDS.keys.freeze
 
   def self.need(ok,why)
     AlolaReconContactQA.need(ok,"duel: #{why}")
@@ -144,10 +150,13 @@ module AlolaReconBattleQA
       AlolaReconBattleQA.need(defined?(DexNavMapData) && respond_to?(:safeAccessDexNav,true),
         "missing verified DexNav baseline")
       dex=safeAccessDexNav
-      sand=GameData::Move.get(:SANDATTACK)
-      AlolaReconBattleQA.need(dex.is_a?(DexNavMapData) && !dex.is_active? &&
-        sand.function_code=="LowerTargetAccuracy1" && sand.category==2 && sand.power==0,
-        "DexNav or compiled official Sand Attack differs")
+      AlolaReconBattleQA.need(dex.is_a?(DexNavMapData) && !dex.is_active?,
+        "DexNav baseline differs")
+      MOVE_FIELDS.each do |id,expected|
+        move=GameData::Move.get(id)
+        seen=[move.function_code,move.category,move.power,move.priority,move.target,move.effect_chance]
+        AlolaReconBattleQA.need(seen==expected,"compiled #{id} fields differ: #{seen.inspect}")
+      end
       @recon_outcomes={}
       @recon_refused=0
       @recon_progress=recon_progress
