@@ -1,4 +1,4 @@
-"""Observe the first USUM Verdant den on a sealed disposable Map6032."""
+"""Observe the first two USUM Verdant dens on a sealed disposable Map6032."""
 import struct
 import zlib
 import json
@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AP_NATIVE_VERDANT_FIRST_DEN_OK"
+CASE="ALOLA_AL01AQ_NATIVE_VERDANT_TWO_DENS_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -136,16 +136,18 @@ def main():
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                    BLUE_ALOLA_VERDANT_EDITION=edition)
         opponent=tuple(contract["variants"][edition]["den_first"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,1,1,0)))
+        require(tuple(contract["variants"][edition]["den_second"])==opponent,
+                "source roster differs between the first two dens")
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,2,3,0)))
         boot(game,case,phase,proof,local,1)
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
-        cases[edition] = {"verified_opponent":opponent,"battles":1,"repeat_denied":True}
+        cases[edition] = {"verified_opponent":opponent,"battles":2,"denials":3}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":2,"cases":cases,
+    receipt.write_text(json.dumps({"marker":CASE,"native_battles":4,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
         "terrain_tested":False,"doors_opened":False,"reward_granted":False,"installed":False},
         sort_keys=True)+"\n",encoding="utf8")

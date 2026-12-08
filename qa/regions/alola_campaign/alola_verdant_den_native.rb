@@ -5,9 +5,9 @@ require_relative "alola_starter_logic_native"
 module AlolaVerdantDenProbe
   MAP = 6032
   STAND = [MAP,12,12].freeze
-  EVENT_ID = 71
+  DENS = [:first,:second].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AP_NATIVE_VERDANT_FIRST_DEN_OK"
+  MARK = "ALOLA_AL01AQ_NATIVE_VERDANT_TWO_DENS_OK"
   CASES = {
     "ULTRA_SUN" => [:ROWLET,:YUNGOOS,0,11].freeze,
     "ULTRA_MOON" => [:LITTEN,:RATTATA,1,11].freeze
@@ -20,7 +20,7 @@ module AlolaVerdantDenProbe
   # Preserve ordinary wild scaling except for this actor's one exact battle in QA.
   def self.keep_fixed_den?(battle,args)
     return false unless active? && position == STAND && @actor &&
-      pbMapInterpreter.get_self.equal?(@actor) && $game_map.events[EVENT_ID].equal?(@actor) &&
+      pbMapInterpreter.get_self.equal?(@actor) && $game_map.events[@actor.id].equal?(@actor) &&
       args[4].nil? && args[2].is_a?(Array) && args[2].length == 1 && args[2].first.equal?(@foe) &&
       $game_temp.battle_rules["canLose"].equal?(true)
     need(@fixed.nil?,"den scaler exception used twice")
@@ -86,12 +86,15 @@ module AlolaVerdantDenProbe
     @callback = decision
   end
 
-  def self.interact
-    need(@actor && pbMapInterpreter.get_self.equal?(@actor) && position == STAND,"wrong den actor")
-    if @won
-      @repeat += 1
+  def self.interact(den)
+    need(@actor && @actors.fetch(den).equal?(@actor) &&
+      pbMapInterpreter.get_self.equal?(@actor) && position == STAND,"wrong den actor")
+    unless den == DENS[@wins.length]
+      @denied += 1
       return
     end
+    @fixed = @battle = @callback = @ended = @live_foe = nil
+    @commands = 0
     species,form,level = @expected
     @foe = Pokemon.new(species,level)
     @foe.form = form
@@ -104,14 +107,18 @@ module AlolaVerdantDenProbe
       result = WildBattle.start_core(@foe)
       need(result == 1 && @ended == 1 && @callback == 1 && @live_foe.fainted? &&
         !$game_temp.player_transferring && position == STAND,"den victory was not confirmed in Game.exe: #{result.inspect}")
-      @won = true
+      @wins << den
     ensure
       @active = false
       $game_temp.clear_battle_rules
     end
   end
 
-  def self.action(scene)
+  def self.action(scene,den)
+    @actor = @actors.fetch(den)
+    map = $game_map
+    need(map.events.empty?,"unexpected den actor before native Action")
+    map.events[@actor.id] = @actor
     $game_player.turn_generic(8)
     need($game_player.check_event_trigger_there([0]) && @actor.starting,"native Action did not start den")
     deadline = System.uptime + 110
@@ -121,6 +128,12 @@ module AlolaVerdantDenProbe
       scene.update
       need(System.uptime < deadline,"den Action timed out")
     end
+  ensure
+    if map && @actor
+      need(map.events[@actor.id].equal?(@actor),"den actor displaced")
+      map.events.delete(@actor.id)
+    end
+    @actor = nil
   end
 
   def self.prove(saves,edition)
@@ -146,42 +159,48 @@ module AlolaVerdantDenProbe
     map = $game_map
     need(position == STAND && map.events.empty? &&
       [6011,6012].none? { |id| File.exist?(format("Data/Map%03d.rxdata",id)) },"den is not isolated")
-    event = RPG::Event.new(12,11)
-    event.id = EVENT_ID
-    event.name = "Alola QA - ator neutro da toca 1"
-    page = event.pages.fetch(0)
-    page.graphic.character_name = "AlolaNeutralQASprite"
-    page.trigger = 0
-    page.list = [RPG::EventCommand.new(355,0,["AlolaVerdantDenProbe.interact"]),RPG::EventCommand.new(0,0,[])]
-    @actor = Game_Event.new(MAP,event,map)
-    map.events[EVENT_ID] = @actor
+    @actors = DENS.each_with_index.to_h do |den,index|
+      event = RPG::Event.new(12,11)
+      event.id = 71 + index
+      event.name = "Alola QA - ator neutro #{den}"
+      page = event.pages.fetch(0)
+      page.graphic.character_name = "AlolaNeutralQASprite"
+      page.trigger = 0
+      page.list = [RPG::EventCommand.new(355,0,["AlolaVerdantDenProbe.interact(:#{den})"]),
+        RPG::EventCommand.new(0,0,[])]
+      [den,Game_Event.new(MAP,event,map)]
+    end
     old_scene = $scene
     scene = Scene_Map.new
     $scene = scene
     $game_system.encounter_disabled = true
-    @commands = @repeat = 0
+    @commands = @denied = 0
+    @wins = []
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
     EventHandlers.add(:on_end_battle,:blue_alola_verdant_qa,proc { |d,lose| callback(d,lose) })
     scene.send(:createSpritesets)
     Graphics.transition(0)
     bag = Marshal.dump($bag)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
-      action(scene)
-      need(@won && @commands > 0,"first den not won")
-      count = @commands
-      action(scene)
-      need(@repeat == 1 && count == @commands,"first den opened a second battle")
+      action(scene,:second)
+      need(@wins.empty? && @denied == 1 && @battle.nil?,"second den opened early")
+      action(scene,:first)
+      need(@wins == [:first] && @commands > 0,"first den not won")
+      first_battle = @battle
+      action(scene,:first)
+      need(@denied == 2 && @battle.equal?(first_battle),"first den opened twice")
+      action(scene,:second)
+      need(@wins == DENS && @commands > 0 && !@battle.equal?(first_battle),"second den not won independently")
+      second_battle = @battle
+      action(scene,:second)
+      need(@denied == 3 && @battle.equal?(second_battle),"second den opened twice")
     end
-    need(Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
+    need(map.events.empty? && Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@expected,1,@repeat,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@expected,@wins.length,@denied,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
-    if map && @actor
-      need(map.events[EVENT_ID].equal?(@actor),"den actor displaced")
-      map.events.delete(EVENT_ID)
-    end
     scene.send(:disposeSpritesets) if scene
     $scene = old_scene if old_scene
   end
