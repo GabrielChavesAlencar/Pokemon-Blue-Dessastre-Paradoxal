@@ -148,7 +148,9 @@ module AlolaVerdantDenProbe
 
   def self.confirm_sos_targets?(battle,index,target_data)
     @totem_phase && @battle.equal?(battle) && index == 0 &&
-      @commands >= 2 && @live_ally && target_data.id == :AllNearFoes
+      # Essentials asks for targets inside the fight-menu yield, before played()
+      # counts the current command. The live ally is the gate for this turn.
+      @commands >= 1 && @live_ally && target_data.id == :AllNearFoes
   end
 
   def self.played(battle)
