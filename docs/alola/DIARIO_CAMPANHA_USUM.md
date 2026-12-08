@@ -326,3 +326,9 @@ AL01at aprovada no [Windows #48127261292](https://github.com/GabrielChavesAlenca
 ### AL01au — Ilima entrega o Normalium Z compilado, sem duplicar
 
 Exige o item real do catálogo, não cria uma definição em memória. Um ator provisório distinto deve recusar o prêmio antes da prova e após o recruta. Só a vitória contra Totem e aliado na mesma sessão autoriza a entrega de uma unidade; repetir a interação não altera o inventário. Compara todo o conteúdo da bolsa e preserva mapas, saves e portas da cópia de ensaio. Não instala a prova, não libera a Rota 3, não afirma persistência da entrega.
+
+AL01au aprovada no [Windows #48128193106](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48128193106) e no [controle #48128193403](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48128193403): um Normalium Z compilado por versão após a vitória; a bolsa ficou idêntica nas duas recusas antecipadas e na repetição. Dez batalhas e zero saves. Ainda é Verdant neutra, sem abertura da Rota 3 ou instalação.
+
+### AL01av — compor galeria e arena da Verdant com a paleta Caves de Kanto
+
+Reaproveita só os componentes de fonte já conferidos na [galeria #47746587614](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47746587614) e na [arena #47748921010](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47748921010). Alinha as duas entradas internas no único MapID de referência 6032; não reserva ID para a arena. O candidato deve preservar as três tocas e os marcos do recruta, Ilima e Totem, calcular o trajeto completo e a volta, confirmar que fechar a junção interrompe o acesso e manter toda borda e o acesso externo fechados. A auditoria verifica bytes, colisões e serialização na paleta original Caves sem ações nativas, eventos, warps, saves ou publicação.

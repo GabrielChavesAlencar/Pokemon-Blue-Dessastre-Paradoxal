@@ -1,0 +1,46 @@
+name: Alola Verdant composed Kanto terrain
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - 'qa/regions/alola_campaign/alola_verdant_compose.py'
+      - '.github/workflows/mapid-alola-campaign-verdant-palette.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3699122096aa0fa8a5de7a973b4eb30c5681ed83
+          path: alola-verdant-geometry
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            data/regions
+            server
+      - name: Revalidar os dois componentes históricos
+        shell: bash
+        run: |
+          python3 -B alola-verdant-geometry/qa/mapid_lab/alola_verdant_trial_gallery.py --self-test
+          python3 -B alola-verdant-geometry/qa/mapid_lab/alola_verdant_totem_den.py --self-test
+      - name: Compor exclusivamente com as colisões originais da Caves de Kanto
+        shell: bash
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python3 -B scripts/regions/ensure_source.py
+          python3 -B qa/regions/alola_campaign/alola_verdant_compose.py \
+            --reference alola-verdant-geometry/qa/mapid_lab \
+            --frlg '.blue-work/frlg-source/Essentials FRLG'
