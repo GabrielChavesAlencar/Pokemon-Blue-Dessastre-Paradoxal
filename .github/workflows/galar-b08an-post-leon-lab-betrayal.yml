@@ -1,0 +1,74 @@
+name: Galar B08an Sword lab doubles and Wishing Stars
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08an-post-leon-lab-betrayal]
+    paths: [.github/workflows/galar-b08an-post-leon-lab-betrayal.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-lab-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate staged battle win versus actual handoff of Wishing Stars
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword diary, Day12 lines 164–175 and img21/img22:
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Narrative contract only: no battle flags, writes or input inferred.
+          recorded = (
+              "arrive_at_lab_with_wishing_stars_disputed",
+              "player_and_hop_double_battle_against_both_brothers",
+              "player_and_hop_win",
+              "assistant_infiltration_revealed",
+              "assistant_hands_wishing_stars_to_brothers",
+          )
+          def describes_recording(edition, timeline):
+              return edition == "Sword" and timeline == recorded
+
+          class Evidence(unittest.TestCase):
+              def test_stock_battle_and_win_before_infiltration_and_transfer(self):
+                  b = banks["main_event_3095"]
+                  after = 0
+                  for s in ("Hand them over", "fight them together",
+                            "We really won", "infiltration mission",
+                            "handed the Wishing Stars over"):
+                      after = b.index(s, after) + len(s)
+                  self.assertTrue(describes_recording("Sword", recorded))
+
+              def test_fixtures_refuse_inverting_result_with_item_transfer(self):
+                  for false_transfer in ("stars_recovered_by_player", "stars_retained_by_sonia",
+                                         "rusted_relic_recovered_by_hop", "legendary_captured"):
+                      self.assertFalse(describes_recording("Sword", recorded[:-1] + (false_transfer,)))
+                  self.assertFalse(describes_recording("Sword", recorded[:2] + recorded[3:]))
+                  self.assertFalse(describes_recording("Sword", recorded[:2] + recorded[3:] + recorded[2:3]))
+
+              def test_battle_is_a_double_with_hop_not_weald_or_solo(self):
+                  for wrong in ("player_solo_against_sordward", "hop_solo_against_shielbert"):
+                      self.assertFalse(describes_recording("Sword", recorded[:1] + (wrong,) + recorded[2:]))
+                  self.assertFalse(describes_recording("Shield", recorded))
+
+          unittest.main()
+          PY
