@@ -15,7 +15,6 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            qa/mapid_lab/johto_lab_candidate.json
             qa/mapid_lab/johto_cue_coverage_plan.json
             qa/mapid_lab/johto_mortar_b2f_cue.py
           sparse-checkout-cone-mode: false
@@ -29,6 +28,7 @@ jobs:
           win=e3fa70479170882505b0291ce56771c4293085cc
           mobile=4259be61ba7efaca4a01e0e9033450122eec4a25
           fetch() { curl --proto '=https' -fsS --retry 2 --max-time 45 --max-filesize 120000 "$url/$1/$2" -o "$scratch/$3"; }
+          fetch "$win" qa/mapid_lab/johto_lab_candidate.json johto_lab_candidate.json
           fetch "$win" scripts/mapid_windows/assemble_sources.py win_setup.py
           fetch "$win" scripts/mapid_windows/physical_prologue_release.py win_physical.py
           fetch "$win" scripts/mapid_windows/johto_verified_bgm.py win_first.py
@@ -97,7 +97,7 @@ jobs:
           need(first==mobile_first and set(first)=={1002,1003,1026,1039,1040,1074},
                "opening map sets differ between platforms")
 
-          catalog=json.loads(exact(here/"johto_lab_candidate.json","0190aff1fc0857c4eb5213c0441fedac1a172e16"))
+          catalog=json.loads(exact(bench/"johto_lab_candidate.json","0190aff1fc0857c4eb5213c0441fedac1a172e16"))
           plan=json.loads(exact(here/"johto_cue_coverage_plan.json","9ef5e2a07c78549e597fc70c01b68b31242c998a"))
           rows={int(k):v for k,v in plan["maps"].items()}
           by_id={r["id"]:r for r in catalog["maps"]}
