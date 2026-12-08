@@ -1,0 +1,32 @@
+name: Paldea Z03 first Area Zero descent evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-z03-first-area-zero-descent]
+    paths: ['.github/workflows/paldea-z03-first-area-zero-descent.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/test_paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/test_paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/paldea_z01_zero_gate_invitation.py
+      - name: Check exact scope and first Area Zero descent
+        shell: bash
+        run: |
+          git diff --name-status --no-renames fd1e5bdc4d0893cfb7a75907b4f4c3a7b2abee09 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-z03-first-area-zero-descent.yml' 'docs/paldea/Z03_PRIMEIRA_DESCIDA_AREA_ZERO.md' 'qa/mapid_lab/paldea_z03_first_area_zero_descent.py' 'qa/mapid_lab/test_paldea_z03_first_area_zero_descent.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_z03_first_area_zero_descent test_paldea_z02_zero_gate_first_entrance
+          test -z "$(git status --porcelain)"
