@@ -38,7 +38,9 @@ end
 Dir.mktmpdir("blue-mapid-mapid-saffron-") do |folder|
   Dir.chdir(folder) do
     FileUtils.mkdir_p("Data")
-    File.write("Data/blue-kanto-install.json", JSON.generate("maps"=>mapping))
+    manifest = {"maps"=>mapping,"lab_only"=>true,"content_stage"=>"K06_CELADON_SERVICES_CI",
+                "mapid_runtime"=>"BlueMapIDLabWindows-v1"}
+    File.write("Data/blue-kanto-install.json", JSON.generate(manifest))
     mapping.each_value { |dest| File.write("Data/Map%03d.rxdata" % dest, "") }
     BlueKantoPilot.scope = mapping
     BlueKantoPilot.local = {}
@@ -86,6 +88,27 @@ Dir.mktmpdir("blue-mapid-mapid-saffron-") do |folder|
         check("#{source}: unrelated event at same ID/coordinate stays intact",
           custom.events.fetch(2).equal?(previous) && !custom.events.key?(4101))
       end
+    end
+    [ :legacy_manifest, :standalone_pilot, :bad_scope, :foreign ].each do |kind|
+      doc = manifest.dup
+      FileUtils.rm_f("Kanto pilot.json")
+      case kind
+      when :legacy_manifest then doc.delete("mapid_runtime")
+      when :standalone_pilot then File.write("Kanto pilot.json", File.read("Data/blue-kanto-install.json"))
+      when :bad_scope then BlueKantoPilot.scope = mapping.merge(107=>422)
+      end
+      File.write("Data/blue-kanto-install.json", JSON.generate(doc))
+      gates.instance_variable_set(:@stamp,nil)
+      BlueKantoPilot.active = false
+      map = Game_Map.new
+      map.setup(mapping.fetch(108))
+      stage_k06(map,gates,108,legacy_script)
+      previous = map.events.fetch(2)
+      BlueKantoPilot.active = kind != :foreign
+      gates.install(map)
+      check("#{kind}: original exact placeholder is untouched outside the MapID scope",
+        map.events.fetch(2).equal?(previous) && !map.events.key?(4101))
+      BlueKantoPilot.scope = mapping
     end
   end
 end

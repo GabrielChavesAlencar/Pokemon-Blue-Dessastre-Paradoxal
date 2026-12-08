@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
         with:
@@ -23,7 +23,7 @@ jobs:
           plugin=scripts/battle_polish/KantoSaffronGates.rb
           proof="$(mktemp -d)"
           trap 'git show HEAD:"$plugin" > "$plugin"; rm -rf -- "$proof"' EXIT
-          git show HEAD^:"$plugin" > "$plugin"
+          git show 9eb936c58cf1d0389bf2e261d75b3cdc9ef37c89:"$plugin" > "$plugin"
           if ruby tests/kanto_saffron_mapid_lease_runtime.rb > "$proof/before.txt" 2>&1; then
             echo 'A falha MapID não foi reproduzida no predecessor.'
             exit 1
@@ -33,4 +33,5 @@ jobs:
           ruby -c "$plugin"
           ruby tests/kanto_saffron_mapid_lease_runtime.rb
           ruby tests/kanto_music_runtime.rb
+          python -B -m qa.mapid_lab.kanto_saffron_source_chain
           git diff --exit-code -- "$plugin"

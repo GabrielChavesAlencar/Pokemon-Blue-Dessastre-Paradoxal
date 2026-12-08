@@ -18,6 +18,7 @@ module BlueKantoSaffronGates
   EVENT_BASE = 4100
   # Only these exact K06 temporary authored events may be superseded.
   K06_GATE_SOURCES = [108, 112].freeze
+  K06_LAB_MAPS = {56=>322,57=>323,61=>327,62=>328,107=>365,108=>366,111=>369,112=>370,168=>402}.freeze
   K06_PLACEHOLDER_ID = 2
   K06_PLACEHOLDER_SCRIPT = 'pbMessage(BlueKantoPilot.t("The gate to Saffron is closed. Use the Underground Path.", "A portaria de Saffron esta fechada. Use a Passagem Subterranea."))'.freeze
   SCOPE_PATHS = ["Data/blue-kanto-install.json", "Kanto pilot.json"].freeze
@@ -43,6 +44,14 @@ module BlueKantoSaffronGates
         data[source] = target
       end
       @scope = data.freeze
+      @k06_lab = false
+      if path == SCOPE_PATHS.first && !File.symlink?(path) && data == K06_LAB_MAPS
+        manifest = File.binread(path, 65537)
+        @k06_lab = manifest.bytesize <= 65536 &&
+          manifest.match?(/"lab_only"\s*:\s*true(?=\s*[,}])/) &&
+          manifest.match?(/"mapid_runtime"\s*:\s*"BlueMapIDLabWindows-v1"(?=\s*[,}])/) &&
+          manifest.match?(/"content_stage"\s*:\s*"K06_CELADON_SERVICES_CI"(?=\s*[,}])/)
+      end
       @stamp = stamp
     end
     @scope
@@ -132,8 +141,15 @@ module BlueKantoSaffronGates
     event
   end
 
+  def self.k06_lab_scope?
+    # The standalone K06 pilot intentionally keeps these exact gates shut.
+    # Only the MapID namespace created by runtime_kanto owns this migration;
+    # the original compatibility overlay is unchanged.
+    !File.file?(SCOPE_PATHS.last) && index == K06_LAB_MAPS && @k06_lab == true
+  end
+
   def self.k06_placeholder?(source, event)
-    return false unless K06_GATE_SOURCES.include?(source) && event &&
+    return false unless K06_GATE_SOURCES.include?(source) && event && k06_lab_scope? &&
       event.id == K06_PLACEHOLDER_ID && event.trigger == 1 &&
       [event.x,event.y] == GATES.fetch(source)[3] && event.respond_to?(:list)
     list = event.list
@@ -147,7 +163,7 @@ module BlueKantoSaffronGates
     return true if event.id >= EVENT_BASE
     # Keep the legacy event ID stable for existing saves. Only the exact
     # replacement city-door page may use the low-ID touch retry.
-    K06_GATE_SOURCES.include?(source) && event.id == K06_PLACEHOLDER_ID &&
+    K06_GATE_SOURCES.include?(source) && event.id == K06_PLACEHOLDER_ID && k06_lab_scope? &&
       event.name == PREFIX + "City entrance" && [event.x,event.y] == GATES.fetch(source)[3] &&
       event.respond_to?(:list) && event.list.is_a?(Array) && event.list.size == 4 &&
       [event.list[0].code,event.list[0].indent,event.list[0].parameters] ==
