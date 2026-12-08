@@ -126,8 +126,13 @@ def audit(donor, raw):
     require(all(schema.get(k, (None,))[0] == value for k, value in expected_fields.items()),
             "candidate fields differ from native schema")
     plural_fallback = next((line.strip() for line in item_src.splitlines()
-                            if "@real_name_plural =" in line and "hash[" in line), None)
-    require(plural_fallback is not None, "plural default could not be authenticated")
+                            if re.match(r"\s*@real_name_plural\s*=\s*hash\[", line)), None)
+    require(plural_fallback is not None and '"Unnamed"' in plural_fallback,
+            "Decades plural default differs or could not be authenticated")
+    require(schema.get("SectionName") == ("id", "m") and
+            {k: schema[k][1] for k in candidate} ==
+            {"Name": "s", "Pocket": "v", "Price": "u", "Flags": "*s", "Consumable": "b", "Description": "q"},
+            "native section key or PBS value type differs")
     require(any("Key Items" in src and ("BAG_POCKET_NAMES" in src or "bag_pocket_names" in src)
                 for _, src in code), "native Key Items pocket menu not found")
 
@@ -138,7 +143,7 @@ def audit(donor, raw):
             "stock_passive_key_item_examples": sorted(REFERENCE), "candidate_pocket": int(candidate["Pocket"]),
             "runtime_class_source": item_name, "matched_native_field_types": {k: schema[k][1] for k in candidate},
             "native_plural_fallback": plural_fallback,
-            "unresolved_fields": {"NamePlural": "Neither singular receipt nor native stock default proves original presentation for plural quantities."},
+            "unresolved_fields": {"NamePlural": "The capture proves only the singular. Omitting NamePlural falls back to Unnamed in the exact donor, so this stays inert."},
             "release_gate": "Offline candidate only. Confirm presentation fallback, authorized icon and merged target PBS inventory before any install.",
             "native_compile": False, "native_id_allocated": False, "icon_copied": False,
             "runtime_grant": False, "installed": False}
