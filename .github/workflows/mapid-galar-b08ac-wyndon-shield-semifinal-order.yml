@@ -1,0 +1,22 @@
+name: Galar B08ac - Shield semifinal order evidence boundary
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ac-wyndon-shield-semifinal-order]
+    paths:
+      - 'qa/mapid_lab/galar_b08ac_wyndon_shield_order.py'
+      - '.github/workflows/mapid-galar-b08ac-wyndon-shield-semifinal-order.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-campaign-b08ac-wyndon-shield-semifinal-order'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/galar_b08ac_wyndon_shield_order.py
+          sparse-checkout-cone-mode: false
+      - name: Verify reviewed evidence record without accessing a game or media archive
+        run: python -B qa/mapid_lab/galar_b08ac_wyndon_shield_order.py
