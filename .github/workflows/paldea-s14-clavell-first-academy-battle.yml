@@ -1,0 +1,31 @@
+name: Paldea S14 first Clavell academy battle evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s14-clavell-first-academy-battle]
+    paths: ['.github/workflows/paldea-s14-clavell-first-academy-battle.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/test_paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/paldea_s13_fifth_base_night_invitation.py
+            /qa/mapid_lab/test_paldea_s13_fifth_base_night_invitation.py
+      - name: Check exact scope and first Clavell battle evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 38614642d5ca8115479fce6b7359a22258409be6 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s14-clavell-first-academy-battle.yml' 'docs/paldea/S14_CLAVELL_PORTA_DA_ACADEMIA.md' 'qa/mapid_lab/paldea_s14_clavell_first_academy_battle.py' 'qa/mapid_lab/test_paldea_s14_clavell_first_academy_battle.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s14_clavell_first_academy_battle test_paldea_s13_fifth_base_night_invitation
+          test -z "$(git status --porcelain)"
