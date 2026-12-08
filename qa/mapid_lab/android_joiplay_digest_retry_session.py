@@ -140,7 +140,7 @@ def _migrate(private_stage, download_dir, journal_parent, *, source, owner, chec
                         os.unlink(temp, dir_fd=jf)
                     except FileNotFoundError:
                         pass
-            require(read_equal(jf, LEASE, MAX_CHECKPOINT)[0] == durable, "retry evidence readback differs")
+            require(read_equal(jf, lease, MAX_CHECKPOINT)[0] == durable, "retry evidence readback differs")
             roots = dict(private=src, public=pub, journal=jf)
             observed = {(loc,op.path):read(roots[loc],op.path) for loc,op in steps}
             todo = pending_steps(steps, observed)
