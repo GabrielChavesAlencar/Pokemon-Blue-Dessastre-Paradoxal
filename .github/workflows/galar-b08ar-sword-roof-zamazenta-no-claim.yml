@@ -1,0 +1,79 @@
+name: Galar B08ar Sword rooftop Zamazenta, no claim
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ar-sword-roof-zamazenta-no-claim]
+    paths: [.github/workflows/galar-b08ar-sword-roof-zamazenta-no-claim.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sword-roof-zamazenta-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check rooftop narrative defeat and distinguish relic from ownership
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Airis Sword Day12 img41–43; image 42 shows Zamazenta Lv70.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Independent Sword diary lines 243–246 describes final blow,
+          # Zacian intervention, Zamazenta leaving and Hop pursuing with relic.
+          # https://remotestland.blog.fc2.com/blog-entry-2094.html
+          # No attempted throw, rejection UI or later capture is prescribed.
+          roof_sword = (
+              "shielbert_galar_particles_and_rusted_shield",
+              "zamazenta_level_70_control_encounter_cannot_catch_here",
+              "zamazenta_defeated_in_battle",
+              "zacian_intervenes_to_protect_hop",
+              "zamazenta_leaves",
+              "hop_retrieves_rusted_shield_and_pursues",
+              "zacian_waits_separately",
+          )
+          def sample(edition, encounter, events):
+              return (edition == "Sword" and encounter == "first_rooftop_distress"
+                      and events == roof_sword)
+
+          class Evidence(unittest.TestCase):
+              def test_original_catch_warning_and_later_relic(self):
+                  source = banks["main_event_3170"].casefold()
+                  after = 0
+                  for phrase in ("following after the rusted shield", "bombarded it with galar particles",
+                                 "about catchin’ it", "hop! watch out!", "going to go after",
+                                 "hop took back", "waitin’ for you"):
+                      after = source.index(phrase, after) + len(phrase)
+                  self.assertTrue(sample("Sword", "first_rooftop_distress", roof_sword))
+
+              def test_no_ownership_from_defeat_relic_or_cameo(self):
+                  for false_outcome in ("zamazenta_owned_by_player", "zamazenta_owned_by_hop",
+                                        "zacian_captured_by_helping", "relic_is_pokemon", "throw_attempt_seen"):
+                      self.assertFalse(sample("Sword", "first_rooftop_distress", roof_sword + (false_outcome,)))
+                  self.assertFalse(sample("Sword", "first_rooftop_distress", roof_sword[:2] + roof_sword[3:]))
+
+              def test_no_other_encounter_or_edition_borrowing(self):
+                  for edition, scene in (("Shield", "first_rooftop_distress"),
+                                         ("Sword", "later_forest_encounter"), ("Sword", "later_zacian_battle")):
+                      self.assertFalse(sample(edition, scene, roof_sword))
+
+          unittest.main()
+          PY
