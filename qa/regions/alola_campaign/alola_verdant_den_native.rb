@@ -5,14 +5,17 @@ require_relative "alola_starter_logic_native"
 module AlolaVerdantDenProbe
   MAP = 6032
   STAND = [MAP,12,12].freeze
-  ORDER = [:first,:second,:grunt,:final].freeze
+  ORDER = [:first,:second,:grunt,:final,:totem].freeze
+  AURA = [:DEFENSE,1].freeze
   GRUNT = [:DROWZEE,0,11].freeze
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AS_NATIVE_VERDANT_FINAL_DEN_OK"
+  MARK = "ALOLA_AL01AT_NATIVE_VERDANT_TOTEM_SOS_OK"
   CASES = {
-    "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze].freeze,
-    "ULTRA_MOON" => [:LITTEN,[:RATTATA,1,11].freeze,[:RATICATE,1,11].freeze].freeze
+    "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze,
+      [:GUMSHOOS,0,12].freeze,[:YUNGOOS,0,10].freeze].freeze,
+    "ULTRA_MOON" => [:LITTEN,[:RATTATA,1,11].freeze,[:RATICATE,1,11].freeze,
+      [:RATICATE,1,12].freeze,[:RATTATA,1,10].freeze].freeze
   }.freeze
 
   def self.need(ok,message); raise message unless ok; end
@@ -55,7 +58,8 @@ module AlolaVerdantDenProbe
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
     def pbFightMenu(index,*)
-      slot = @battle.battlers[index].moves.index { |m| m && m.id == MOVE }
+      move = AlolaVerdantDenProbe.selected_move(@battle)
+      slot = @battle.battlers[index].moves.index { |m| m && m.id == move }
       AlolaVerdantDenProbe.need(!slot.nil? && (yield slot),"den attack unavailable")
       AlolaVerdantDenProbe.played(@battle)
     end
@@ -90,6 +94,27 @@ module AlolaVerdantDenProbe
     @battle = battle
   end
 
+  def self.selected_move(battle)
+    return MOVE unless @totem_phase
+    # A harmless first turn allows the genuine automatic end-of-round SOS call.
+    return :SPLASH if @commands == 0
+    if @commands == 1
+      leader = battle.battlers[1]
+      found = battle.battlers.compact.select { |b| b.opposes? && !b.equal?(leader) && !b.fainted? }
+      need(leader && leader.totemBattler && leader.pokemon.equal?(@live_foe) &&
+        leader.stages[:DEFENSE] >= 1 && battle.sosBattle && battle.sos_chain == 1 &&
+        !battle.canRun && battle.disablePokeBalls && found.one?,
+        "Totem aura, rules or automatic SOS were not observed")
+      ally = found.first
+      p = ally.pokemon
+      need(ally.wild? && !ally.totemBattler && !p.equal?(@live_foe) &&
+        [p.species,p.form,p.level] == @ally_expected,
+        "native SOS ally roster differs: #{[p.species,p.form,p.level].inspect}")
+      @live_ally = p
+    end
+    :SWIFT # hits both foes without forcing a target or faking a battle decision
+  end
+
   def self.played(battle)
     need(@battle.equal?(battle) && @commands < 18,"unowned den battle input")
     @commands += 1
@@ -119,9 +144,12 @@ module AlolaVerdantDenProbe
     @commands = 0
     @layers = []
     @trainer = nil
+    @totem_phase = den == :totem
+    @live_ally = nil
     @expected = case den
                 when :grunt then GRUNT
                 when :final then @final_expected
+                when :totem then @totem_expected
                 else @den_expected
                 end
     species,form,level = @expected
@@ -136,6 +164,10 @@ module AlolaVerdantDenProbe
         @trainer.party = [@foe]
         @trainer.lose_text = "Fim do teste."
         setBattleRule("single","canlose","cannotrun","noexp","nomoney","noanims","outcomevar",-1)
+      elsif @totem_phase
+        species,form,level = @ally_expected
+        setBattleRule("single","canlose","cannotrun","noexp","nomoney","noanims","outcomevar",-1,
+          "sosbattle","totembattle",AURA.dup,"setsospokemon",{species:species,form:form,level:level})
       else
         setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
       end
@@ -143,6 +175,10 @@ module AlolaVerdantDenProbe
       result = @trainer ? TrainerBattle.start_core(@trainer) : WildBattle.start_core(@foe)
       need(result == 1 && @ended == 1 && @callback == 1 && @live_foe.fainted? &&
         !$game_temp.player_transferring && position == STAND,"den victory was not confirmed in Game.exe: #{result.inspect}")
+      if @totem_phase
+        need(@live_ally && @live_ally.fainted?,"player did not defeat the native SOS ally")
+        @sos_victories += 1
+      end
       @wins << den
     ensure
       @active = false
@@ -176,7 +212,7 @@ module AlolaVerdantDenProbe
   def self.prove(saves,edition)
     AlolaHomeNative.start_isolated_home
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
-    starter,@den_expected,@final_expected = CASES.fetch(edition)
+    starter,@den_expected,@final_expected,@totem_expected,@ally_expected = CASES.fetch(edition)
     pick = AlolaStarterTransaction::STARTERS.index(starter.to_s)
     need(pick && AlolaStarterEvent.begin_journey(edition,nonce),"missing disposable journey")
     AlolaHomeNative.visit_route
@@ -188,7 +224,7 @@ module AlolaVerdantDenProbe
     chosen.level = 60
     chosen.calc_stats
     chosen.heal
-    chosen.moves = [Pokemon::Move.new(MOVE)]
+    chosen.moves = [MOVE,:SPLASH,:SWIFT].map { |id| Pokemon::Move.new(id) }
     $map_factory.setup(MAP)
     $game_player.moveto(*STAND[1..])
     map = $game_map
@@ -211,7 +247,7 @@ module AlolaVerdantDenProbe
     scene = Scene_Map.new
     $scene = scene
     $game_system.encounter_disabled = true
-    @commands = @denied = 0
+    @commands = @denied = @sos_victories = 0
     @wins = []
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
     EventHandlers.add(:on_end_battle,:blue_alola_verdant_qa,proc { |d,lose| callback(d,lose) })
@@ -219,42 +255,52 @@ module AlolaVerdantDenProbe
     Graphics.transition(0)
     bag = Marshal.dump($bag)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      action(scene,:totem)
+      need(@wins.empty? && @denied == 1 && @battle.nil?,"Totem opened before the trial")
       action(scene,:final)
-      need(@wins.empty? && @denied == 1 && @battle.nil?,"final den opened before the trial")
+      need(@wins.empty? && @denied == 2 && @battle.nil?,"final den opened before the trial")
       action(scene,:grunt)
-      need(@wins.empty? && @denied == 2 && @battle.nil?,"grunt opened before the dens")
+      need(@wins.empty? && @denied == 3 && @battle.nil?,"grunt opened before the dens")
       action(scene,:second)
-      need(@wins.empty? && @denied == 3 && @battle.nil?,"second den opened early")
+      need(@wins.empty? && @denied == 4 && @battle.nil?,"second den opened early")
       action(scene,:first)
       need(@wins == [:first] && @commands > 0,"first den not won")
       first_battle = @battle
       action(scene,:first)
-      need(@denied == 4 && @battle.equal?(first_battle),"first den opened twice")
+      need(@denied == 5 && @battle.equal?(first_battle),"first den opened twice")
       action(scene,:grunt)
-      need(@denied == 5 && @battle.equal?(first_battle),"grunt opened after only one den")
+      need(@denied == 6 && @battle.equal?(first_battle),"grunt opened after only one den")
       action(scene,:second)
       need(@wins == ORDER.take(2) && @commands > 0 && !@battle.equal?(first_battle),"second den not won independently")
       second_battle = @battle
       action(scene,:second)
-      need(@denied == 6 && @battle.equal?(second_battle),"second den opened twice")
+      need(@denied == 7 && @battle.equal?(second_battle),"second den opened twice")
       action(scene,:final)
-      need(@denied == 7 && @battle.equal?(second_battle),"final den opened before the grunt")
+      need(@denied == 8 && @battle.equal?(second_battle),"final den opened before the grunt")
       action(scene,:grunt)
       need(@wins == ORDER.take(3) && @commands > 0 && !@battle.equal?(second_battle),"player did not defeat the grunt in a distinct battle")
       grunt_battle = @battle
       action(scene,:grunt)
-      need(@denied == 8 && @battle.equal?(grunt_battle),"grunt opened twice")
+      need(@denied == 9 && @battle.equal?(grunt_battle),"grunt opened twice")
+      action(scene,:totem)
+      need(@denied == 10 && @battle.equal?(grunt_battle),"Totem opened before the final den")
       action(scene,:final)
-      need(@wins == ORDER && @commands > 0 && !@battle.equal?(grunt_battle),
+      need(@wins == ORDER.take(4) && @commands > 0 && !@battle.equal?(grunt_battle),
         "ending the Skull battle did not unlock an independent final den")
       final_battle = @battle
       action(scene,:final)
-      need(@denied == 9 && @battle.equal?(final_battle),"final den opened twice")
+      need(@denied == 11 && @battle.equal?(final_battle),"final den opened twice")
+      action(scene,:totem)
+      need(@wins == ORDER && @sos_victories == 1 && !@battle.equal?(final_battle),
+        "Totem account lacks the genuine ally and its defeat")
+      totem_battle = @battle
+      action(scene,:totem)
+      need(@denied == 12 && @sos_victories == 1 && @battle.equal?(totem_battle),"Totem opened twice")
     end
     need(map.events.empty? && Dir.empty?(saves) && Marshal.dump($bag) == bag && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,@wins.length,@denied,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene

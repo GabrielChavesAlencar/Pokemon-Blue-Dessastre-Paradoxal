@@ -1,4 +1,4 @@
-"""Observe the three USUM Verdant dens and grunt in order on a sealed disposable Map6032."""
+"""Observe the Verdant USUM trial through the native Totem SOS battle on a sealed disposable Map6032."""
 import struct
 import zlib
 import json
@@ -13,7 +13,7 @@ from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AS_NATIVE_VERDANT_FINAL_DEN_OK"
+CASE="ALOLA_AL01AT_NATIVE_VERDANT_TOTEM_SOS_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -161,17 +161,20 @@ def main():
                 "source roster differs between the first two dens")
         grunt=tuple(contract["team_skull"])
         final=tuple(contract["variants"][edition]["den_final"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,4,9,0)))
+        totem=tuple(contract["variants"][edition]["totem"])
+        ally=tuple(contract["variants"][edition]["ally"])
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,12,1,0)))
         boot(game,case,phase,proof,local,1)
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
-                          "battles":4,"denials":9}
+                          "verified_totem":totem,"verified_sos_ally":ally,
+                          "battles":5,"denials":12,"native_sos_victories":1}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":8,"grunt_trainer_type_authentic":False,"cases":cases,
+    receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
         "terrain_tested":False,"doors_opened":False,"reward_granted":False,"installed":False},
         sort_keys=True)+"\n",encoding="utf8")

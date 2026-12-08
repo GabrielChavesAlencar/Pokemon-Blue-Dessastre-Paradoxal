@@ -306,3 +306,9 @@ AL01ar aprovada no [Windows #48100536249](https://github.com/GabrielChavesAlenca
 ### AL01as — toca final de Verdant depois da Team Skull
 
 Acrescenta Gumshoos (Ultra Sun) ou Raticate de Alola (Ultra Moon), ambos nível 11, como uma batalha selvagem nativa distinta do recruta. Exige recusa antes da prova e após as duas tocas enquanto falta derrotar o recruta. Repetir a toca final vencida não deve iniciar nova luta. Sem Totem, aliado, Normalium Z, abertura de rota, prova de terreno, save ou publicação.
+
+AL01as aprovada no [Windows #48106778126](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48106778126) e no [controle #48106778151](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48106778151): oito batalhas nativas e 18 recusas nas duas versões, com Gumshoos ou Raticate de Alola nível 11 na toca final. 207 mapas preservados, zero saves, sem Totem ou prêmio.
+
+### AL01at — Totem e chegada nativa do aliado SOS
+
+Usa as opções `totembattle` e `setsospokemon` do [plugin SOS fixado no Decades](https://github.com/HazyCrazy/Pokemon-Decades/tree/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Plugins/%5BDBK_002%5D%20SOS%20Battles). Após a toca final, o teste exige Totem nível 12, ativação de uma aura de defesa no recorte de QA e chamada automática no fim do primeiro turno, sem inserir o aliado manualmente. Registra a chegada do aliado nível 10 com a forma da versão correta e a vitória sobre ambos. O jogador de QA usa um turno inofensivo e um golpe que atinge ambos; não fixa a dificuldade final, as artes ou a sequência de passos na caverna. Nenhum prêmio, save ou liberação de rota.
