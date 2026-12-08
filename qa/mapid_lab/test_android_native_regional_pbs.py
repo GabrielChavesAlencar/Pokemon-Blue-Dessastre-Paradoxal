@@ -257,3 +257,26 @@ end
         self.assertIn("launcher.export_manual_candidate=verified_regional_candidate",module.RUNNER)
         self.assertIn("# BLUE_MAPID_ANDROID_EXACT_REGIONAL_PBS",module.RUNNER)
         self.assertNotIn("retry.migrate(",module.RUNNER)
+
+
+    def test_alternate_lease_survives_interruption_and_is_read_back(self):
+        from unittest.mock import patch
+        from qa.mapid_lab import android_joiplay_digest_retry_session as owner
+        from qa.mapid_lab.test_android_joiplay_sos_native_merge_archive import DigestRetry
+
+        disk = DigestRetry()
+        self.addCleanup(disk.doCleanups)
+        leases = []
+
+        def under_region_lease(private, download, parent, *, source, owner, checkpoint=None):
+            lease = "fixture-regional-lease.json"
+            leases.append(parent)
+            return implementation._migrate(private,download,parent,source=source,owner=owner,
+                checkpoint=checkpoint,lease=lease,planner=implementation.plan)
+
+        implementation = owner
+        with patch.object(implementation,"migrate",under_region_lease):
+            disk.test_disk_retry_survives_interruption_without_touching_saves()
+        self.assertTrue(leases)
+        self.assertEqual(len(list(leases[0].glob("*/fixture-regional-lease.json"))),1)
+        self.assertFalse(list(leases[0].glob("*/"+implementation.LEASE)))
