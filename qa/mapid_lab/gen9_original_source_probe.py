@@ -71,7 +71,7 @@ def write_verified(stream, prefix, target, *, digest):
                 hashed.update(data)
                 handle.write(data)
         if hashed.hexdigest() != digest:
-            raise ValueError("original archive SHA-256 failed verification")
+            raise ValueError(f"original archive SHA-256 failed verification ({total} bytes)")
         verified = True
         return total
     finally:
@@ -97,7 +97,21 @@ def fetch_original(target, *, opener=None):
         except FileExistsError:
             raise
         except (HTTPError, URLError, OSError, ValueError) as e:
-            errors.append(origin + ":" + (str(e.code) if isinstance(e, HTTPError) else type(e).__name__))
+            if isinstance(e, HTTPError):
+                reason = f"http-{e.code}"
+            elif isinstance(e, ValueError):
+                reason = next((prefix for prefix in (
+                    "redirect outside", "original download page exceeds",
+                    "no unique trusted", "original response lacked RAR magic",
+                    "original archive exceeds", "original archive SHA-256 failed",
+                ) if str(e).startswith(prefix)), "unexpected source format")
+                if reason == "original archive SHA-256 failed":
+                    n = re.search(r"\(([0-9]{1,10}) bytes\)\Z", str(e))
+                    if n:
+                        reason += f" bytes={n[1]}"
+            else:
+                reason = type(e).__name__
+            errors.append(origin + ":" + reason)
     raise ValueError("GEN9_333_ORIGINAL_UNAVAILABLE " + " ".join(errors))
 
 
