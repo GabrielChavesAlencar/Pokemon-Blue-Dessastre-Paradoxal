@@ -56,7 +56,9 @@ jobs:
                   lobby = banks["main_event_1670"]
                   self.assertIn("tomorrow’s match is over", tower)
                   self.assertIn("head back to the hotel", tower)
-                  self.assertTrue(lobby.lstrip("\r\n").startswith("The next evening"))
+                  first = next(line.strip() for line in lobby.splitlines()
+                               if line.strip() and set(line.strip()) != {"~"})
+                  self.assertEqual(first, "The next evening...")
                   self.assertNotIn("The next morning", lobby)
 
               def test_hotel_escort_has_fallback_not_stadium_registration(self):
