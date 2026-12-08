@@ -1,0 +1,35 @@
+name: "Paldea A12e - Alfornada first Tulip source"
+on:
+  push:
+    branches: [qa/mapid-paldea-a12e-alfornada-first-tulip]
+    paths:
+      - '.github/workflows/paldea-a12e-alfornada-first-tulip.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Restrict to four new QA files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          diff -u <(printf 'A\t%s\n' 'qa/mapid_lab/paldea_a12e_alfornada_first_tulip.py' 'qa/mapid_lab/test_paldea_a12e_alfornada_first_tulip.py' 'docs/paldea/A12E_ALFORNADA_PRIMEIRA_BATALHA_TULIP.md' '.github/workflows/paldea-a12e-alfornada-first-tulip.yml' | sort) <(git diff --name-status --no-renames bf53d8fbc8f8bac51e64505c93fdfb2c24488b1d HEAD | sort)
+      - name: Regress A12b and compare first Tulip entry
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a12b_dendra_esp.py
+          python3 -B qa/mapid_lab/test_paldea_a12e_alfornada_first_tulip.py
+          test -z "$(git status --porcelain)"
