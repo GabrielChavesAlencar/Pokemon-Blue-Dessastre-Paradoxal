@@ -1,0 +1,86 @@
+name: Galar B08ak First Sword post-Leon Weald relic sequence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ak-post-leon-weald-relics]
+    paths: [.github/workflows/galar-b08ak-post-leon-weald-relics.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  weald-post-leon-relic-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate the first Weald return without inferring legendary capture
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword Day12, directly observed images img2–img6.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Output order independently backed by pinned 3000, 3010, 3030.
+          # Positive narrative only. A deferred/rejected battle or relic
+          # prompt was not played, and possession of relics != Pokémon capture.
+          def ordered(b, *needles):
+              after = 0
+              for s in needles:
+                  after = b.index(s, after) + len(s)
+
+          # These receipts are documentary sample labels, not runtime state.
+          sword_sample = (
+              "first_leon_victory_before_return",
+              "hop_requests_new_battle_at_weald",
+              "hop_battle_precedes_sonia_book",
+              "both_relics_returned_at_altar",
+              "brothers_interrupt_and_take_relics",
+              "player_faces_sordward",
+              "player_recovers_sword",
+              "hop_loses_to_shielbert",
+              "shield_remains_taken",
+          )
+          def accepts_sword_sample(edition, events):
+              return edition == "Sword" and events == sword_sample
+
+          class Evidence(unittest.TestCase):
+              def test_stock_opening_and_book_precede_relic_return(self):
+                  ordered(banks["main_event_3000"], "Congrats on your victory", "Would you be up")
+                  ordered(banks["main_event_3010"], "Wait a minute...", "Sonia’s Book", "back in their place")
+                  ordered(banks["main_event_3030"], "Return the [VAR", "returned the Rusted", "Detector is going off")
+
+              def test_stock_relic_taken_and_hop_loss_are_not_capture(self):
+                  ordered(banks["main_event_3030"], "Sordward took", "Shielbert took",
+                          "your opponent!", "You took back", "I lost to him")
+                  self.assertTrue(accepts_sword_sample("Sword", sword_sample))
+                  self.assertFalse(accepts_sword_sample("Shield", sword_sample))
+                  for capture in ("player_captures_zacian", "hop_captures_zamazenta"):
+                      self.assertFalse(accepts_sword_sample("Sword", sword_sample + (capture,)))
+
+              def test_return_is_not_pre_leon_or_simultaneous_recovery(self):
+                  for i, j in ((0, 3), (2, 3), (3, 4)):
+                      bounced = list(sword_sample)
+                      bounced[i], bounced[j] = bounced[j], bounced[i]
+                      self.assertFalse(accepts_sword_sample("Sword", tuple(bounced)))
+                  for bad in ("hop_recovers_shield", "both_relics_recovered", "hop_wins"):
+                      self.assertFalse(accepts_sword_sample("Sword", sword_sample[:-2] + (bad,)))
+
+          unittest.main()
+          PY
