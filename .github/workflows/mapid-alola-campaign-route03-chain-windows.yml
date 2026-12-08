@@ -1,11 +1,12 @@
 name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
-run-name: 'AL01bb: caminhada da bifurcacao e retorno por Meadow e Seaward'
+run-name: 'AL01bc: contato nativo dos dois pares Recon em Seaward'
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
     paths:
       - '.github/workflows/mapid-alola-campaign-route03-chain-windows.yml'
       - 'qa/regions/alola_campaign/alola_route03_chain_bridge_native.py'
+      - 'qa/regions/alola_campaign/alola_seaward_recon_contact_native.rb'
   workflow_dispatch:
 permissions:
   contents: read
@@ -96,12 +97,14 @@ jobs:
           $env:PYTHONPATH = "$pwd/pinned-route03/qa/mapid_lab;$pwd/pinned-route03/scripts/regions;$pwd/pinned-route03"
           python -B -m unittest discover -s pinned-route03/qa/mapid_lab -p 'test_alola_route03_meadow.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'Os guardas portáteis falharam.' }
+          ruby -c qa/regions/alola_campaign/alola_seaward_recon_contact_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Recon inválido.' }
           python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bb-route03-physical-chain
+          name: alola-al01bc-seaward-recon-contact
           path: ${{ runner.temp }}/blue-alola-route03-native.json
           if-no-files-found: error
           retention-days: 5

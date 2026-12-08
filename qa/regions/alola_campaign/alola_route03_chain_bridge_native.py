@@ -1,13 +1,16 @@
-"""Hosted-only AL01bb: bridge AL01ba's fork to the pinned corridor and back."""
+"""Hosted-only AL01bc: prove live Recon contact on the certified AL01bb corridor."""
 from collections import deque
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import struct
+import zlib
 
 import alola_route03_chain_windows as control
 import alola_route03_north as north
+import alola_seaward_approach as cave
 from alola_route03_native_admission import itinerary
 from alola_iki_stage import need
 
@@ -16,6 +19,7 @@ PIN = "d1a35288e2d330c39adffcd3e7ed21cd747c337b"
 BRANCH = "refs/heads/qa/mapid-alola-campaign-unified"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 MARKER = "ALOLA_AL01BB_NATIVE_FORK_MEADOW_SEAWARD_ROUNDTRIP_OK"
+CONTACT_MARKER = "ALOLA_AL01BC_NATIVE_RECON_CONTACT_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -60,6 +64,31 @@ def bytes_for(rows):
     return "".join(",".join(map(str,row))+"\n" for row in rows).encode("ascii")
 
 
+def seaward_legs():
+    plan = cave.read("alola_seaward_approach_layout.json")
+    entrance = tuple(plan["caps"]["meadow"]["approach"])
+    standing = (11,16)
+    dry = {(x,y) for y,row in enumerate(plan["rows"])
+           for x,symbol in enumerate(row) if symbol=="."}
+    actors = {(11,15),(12,15)}
+    need(entrance==(25,1) and tuple(plan["anchors"]["story_pocket"])==(11,15)
+         and actors | {(12,16),standing} <= dry,"Seaward source placement changed")
+    out = leg(entrance,standing,dry-actors)
+    back = leg(standing,entrance,dry-actors)
+    need(len(out)==len(back)==29,"historical Recon approach changed")
+    return out,back
+
+
+def neutral_sprite(p):
+    def chunk(kind,body):
+        return struct.pack(">I",len(body))+kind+body+struct.pack(">I",zlib.crc32(kind+body))
+    with p.open("xb") as f:
+        f.write(bytes.fromhex("89504e470d0a1a0a"))
+        f.write(chunk(b"IHDR",struct.pack(">IIBBBBB",32,32,8,6,0,0,0)))
+        f.write(chunk(b"IDAT",zlib.compress(bytes(32*(1+32*4)))))
+        f.write(chunk(b"IEND",b""))
+
+
 def main():
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -75,13 +104,19 @@ def main():
     game = ROOT/"pinned-kanto/.blue-work/kanto-mapid-reindexed-178"
     data = game/"Data"
     out,back = routes()
+    cave_out,cave_back = seaward_legs()
     meadow_steps = len(json.loads(itinerary()))
-    need(2*len(out)+meadow_steps+2<300,"this no-save probe would reach autosave")
+    need(2*len(out)+meadow_steps+2+len(cave_out)+len(cave_back)+4<300,"this no-save probe would reach autosave")
     handoff = scratch/"blue-alola-al01bb"
     handoff.mkdir()
-    for key,rows in (("out",out),("back",back)):
+    walks = (("out",out),("back",back),("cave-out",cave_out),("cave-back",cave_back))
+    for key,rows in walks:
         with (data/f"blue-alola-fork-{key}.csv").open("xb") as f:
             f.write(bytes_for(rows))
+    witness = Path(__file__).with_name("alola_seaward_recon_contact_native.rb")
+    with (data/witness.name).open("xb") as f:
+        f.write(witness.read_bytes())
+    neutral_sprite(game/"Graphics/Characters/AlolaNeutralReconQA.png")
 
     original = observer.read_text(encoding="utf8")
     def once(source, before, after):
@@ -119,7 +154,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby,encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -133,14 +168,19 @@ def main():
          evidence["save_files"]==0 and evidence["prior_map_files_byte_identical"]==385 and
          evidence["integrated"] is False and
          all((data/f"blue-alola-fork-{key}.csv").read_bytes()==bytes_for(rows)
-             for key,rows in (("out",out),("back",back))), "fork return proof incomplete")
-    evidence.update(marker=MARKER,fork=[6012,9,14],fork_steps=len(out)*2,
+             for key,rows in walks), "fork return proof incomplete")
+    contact = (data/"blue-alola-recon-contact-pass.txt").read_text(encoding="ascii").split(",")
+    need(contact==[base[0],CONTACT_MARKER,"Dulse","Zossie","Soliera","Phyco","58","4","2","0"],
+         "wrong native contact receipt")
+    evidence.update(marker=CONTACT_MARKER,prior_fork_marker=MARKER,recon_walk_steps=58,
+                    recon_native_actor_actions=4,recon_facing_controls=2,
+                    recon_battles=0,recon_story_receipts=0,recon_slot=6037,fork=[6012,9,14],fork_steps=len(out)*2,
                     meadow_move_steps=meadow_steps,prerequisite_battle_replayed=False,
                     lillie_nebby_event=False,installed=False,source_pin=PIN,
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(MARKER,flush=True)
+    print(CONTACT_MARKER,flush=True)
 
 
 if __name__=="__main__":
