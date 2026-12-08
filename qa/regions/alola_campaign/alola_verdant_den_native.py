@@ -9,12 +9,13 @@ import shutil
 
 from alola_home_native import boot, inject, require, sha, snap
 from alola_verdant_walk_native import cavern_and_steps
+from alola_route02_verdant_native import route_and_steps
 from alola_trainers_school import map_bytes
 from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-CASE="ALOLA_AL01AX_NATIVE_VERDANT_TRIAL_ON_TERRAIN_OK"
+CASE="ALOLA_AL01AZ_NATIVE_ROUTE02_TRIAL_RETURN_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 
 
@@ -136,6 +137,11 @@ def main():
     refs={row["id"]:row for row in ledger["maps"]}
     require(refs[6032]["key"]=="alola:usum:verdant_cavern" and
             refs[6032]["state"]=="reference_only","Verdant reference changed")
+    route, route_rows = route_and_steps(game,frlg)
+    require(sum(row[0] for row in route_rows)==116 and len(route_rows)==118,
+            "Route 2 itinerary differs from its native receipt")
+    (data/"alola-route02-verdant.txt").write_text(
+        "".join(",".join(map(str,row))+"\n" for row in route_rows),encoding="ascii")
     cave, anchors, legs = cavern_and_steps(game,frlg,segmented=True)
     roles = ("ilima_reward","first","second","grunt","final","totem","exit")
     require(len(legs)==len(roles) and len(anchors)==len(roles)+1,"broken landmarks")
@@ -144,7 +150,7 @@ def main():
         plan.append(",".join(map(str,("end",role,*anchor))))
         plan.extend(",".join(map(str,("step",direction,x,y))) for _,direction,x,y in steps)
     (data/"alola-verdant-physical.txt").write_text("\n".join(plan)+"\n",encoding="ascii")
-    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6032:cave}
+    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6032:cave}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -174,7 +180,7 @@ def main():
         final=tuple(contract["variants"][edition]["den_final"])
         totem=tuple(contract["variants"][edition]["totem"])
         ally=tuple(contract["variants"][edition]["ally"])
-        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,0)))
+        proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,116,2,3,0)))
         try:
             boot(game,case,phase,proof,local,1)
         except RuntimeError:
@@ -190,7 +196,7 @@ def main():
         print(f"{CASE} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
-                          "battles":5,"denials":5,"native_steps":174,"native_sos_victories":1,
+                          "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":116,"native_warps":2,"blocked_probes":3,"native_sos_victories":1,
                           "native_normalium_granted":1,"prize_denials":2}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
@@ -199,7 +205,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":True,"doors_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
+        "terrain_tested":True,"native_qa_doors":2,"route_3_opened":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)

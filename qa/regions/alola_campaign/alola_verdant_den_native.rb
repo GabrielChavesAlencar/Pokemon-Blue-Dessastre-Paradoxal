@@ -5,13 +5,16 @@ require_relative "alola_starter_logic_native"
 module AlolaVerdantDenProbe
   MAP = 6032
   START = [MAP,22,56].freeze
+  ROUTE_START = [6011,13,34].freeze
+  UPPER = [6011,22,1].freeze
+  ROUTE_LIP = [6011,36,3].freeze
   ORDER = [:first,:second,:grunt,:final,:totem].freeze
   AURA = [:DEFENSE,1].freeze
   GRUNT = [:DROWZEE,0,11].freeze
   PRIZE = :NORMALIUMZ
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
-  MARK = "ALOLA_AL01AX_NATIVE_VERDANT_TRIAL_ON_TERRAIN_OK"
+  MARK = "ALOLA_AL01AZ_NATIVE_ROUTE02_TRIAL_RETURN_OK"
   CASES = {
     "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze,
       [:GUMSHOOS,0,12].freeze,[:YUNGOOS,0,10].freeze].freeze,
@@ -321,6 +324,108 @@ module AlolaVerdantDenProbe
     end
   end
 
+  def self.quiet?
+    !$game_player.moving? && !$game_player.jumping? && !$game_temp.player_transferring &&
+      !pbMapInterpreter.running? && !$game_map.events.values.any?(&:starting)
+  end
+
+  def self.door_step(direction, dest, scene, allowed=true)
+    old=position
+    need(quiet? && !$game_player.through,"unstable movement before #{old.inspect}")
+    need($game_player.passable?(old[1],old[2],direction)==allowed,
+         "engine collision mismatch from #{old.inspect}/#{direction}")
+    $game_player.move_generic(direction,true)
+    deadline=System.uptime+12
+    quiet_ticks=0
+    loop do
+      Graphics.update
+      Input.update
+      scene.update
+      need(System.uptime<deadline,"expected #{dest.inspect}; actual #{position.inspect}")
+      quiet_ticks=position==dest && quiet? ? quiet_ticks+1 : 0
+      break if quiet_ticks>=3
+    end
+  end
+
+  def self.door_seen
+    owner,live,stand = @door
+    need(owner.equal?($game_map) && owner.events[live.id].equal?(live) &&
+      pbMapInterpreter.running? && pbMapInterpreter.get_self.equal?(live) &&
+      position==stand && @touches==0,"foreign or duplicate Verdant door event")
+    @touches += 1
+  end
+
+  def self.cross(stand,face,direction,destination,facing,scene)
+    owner = $game_map
+    need(position==stand && owner.events.empty? && @door.nil?,"wrong reciprocal door")
+    need(!$game_player.passable?(stand[1],stand[2],direction),"solid face was unsealed by terrain")
+    event=RPG::Event.new(*face)
+    event.id=1
+    event.name="Alola QA - ligação recíproca R02/Verdant"
+    page=event.pages.fetch(0)
+    page.trigger=0
+    page.through=true
+    page.list=[RPG::EventCommand.new(355,0,["AlolaVerdantDenProbe.door_seen"]),
+      RPG::EventCommand.new(201,0,[0,*destination,facing,0]),RPG::EventCommand.new(0,0,[])]
+    live=Game_Event.new(owner.map_id,event,owner)
+    owner.events[live.id]=live
+    @touches=0
+    @door=[owner,live,stand]
+    $game_player.turn_generic(direction)
+    need($game_player.check_event_trigger_there([0]) && live.starting,"native Action failed at solid face")
+    deadline=System.uptime+16
+    settle=0
+    loop do
+      Graphics.update
+      Input.update
+      scene.update
+      need(System.uptime<deadline,"native transfer did not arrive: #{position.inspect}")
+      settle=quiet? && position==destination ? settle+1 : 0
+      break if settle>=3
+    end
+    need(@touches==1 && $game_player.direction==facing && $game_map.events.empty?,
+         "native door did not resolve cleanly")
+  ensure
+    if live
+      need(owner.events[live.id].equal?(live),"door actor ownership changed")
+      owner.events.delete(live.id)
+    end
+    @door=nil
+  end
+
+  def self.route_rows
+    out = [[],[]]
+    blocks = 0
+    File.readlines("Data/alola-route02-verdant.txt").each do |row|
+      fields = row.strip.split(",").map { |v| Integer(v,10) }
+      allow,d,x,y = fields
+      need(fields.size==4 && [0,1].include?(allow) && [2,4,6,8].include?(d),"bad Route 2 itinerary")
+      blocks += 1 if allow==0
+      out[blocks>=2 && allow==1 ? 1 : 0] << fields
+    end
+    need(blocks==2 && out.flatten(1).count { |fields| fields.first==1 }==116,
+      "Route 2 replay differs from its verified plan")
+    out
+  end
+
+  def self.walk_route(scene, rows)
+    dirs={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+    rows.each do |allow,d,x,y|
+      from = position
+      dx,dy=dirs.fetch(d)
+      need(from[0]==6011 && (allow==1 ? [from[1]+dx,from[2]+dy]==[x,y] : from==[6011,x,y]),
+        "Route 2 traversal is not local")
+      door_step(d,[6011,x,y],scene,allow==1)
+      if allow==1
+        @route_steps+=1
+      else
+        @door_blocks+=1
+        need((@door_blocks==1 && position==UPPER) || (@door_blocks==2 && position==ROUTE_LIP),
+          "wrong closed external threshold")
+      end
+    end
+  end
+
   def self.prove(saves,edition)
     AlolaHomeNative.start_isolated_home
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
@@ -337,30 +442,18 @@ module AlolaVerdantDenProbe
     chosen.calc_stats
     chosen.heal
     chosen.moves = [MOVE,:SPLASH,:SWIFT].map { |id| Pokemon::Move.new(id) }
-    $map_factory.setup(MAP)
-    $game_player.moveto(*START[1..])
-    map = $game_map
+    $map_factory.setup(ROUTE_START[0])
+    $game_player.moveto(*ROUTE_START[1..])
+    need(position==ROUTE_START && $game_map.events.empty? && !File.exist?("Data/Map6012.rxdata"),
+      "wrong Route 2 start or Route 3 is present")
     terrain = load_data("Data/Map6032.rxdata")
-    need(position == START && [terrain.width,terrain.height]==[44,58] && map.events.empty? &&
-      [6011,6012].none? { |id| File.exist?(format("Data/Map%03d.rxdata",id)) },"den is not isolated")
+    need([terrain.width,terrain.height]==[44,58] && terrain.events.empty?,"Verdant is not the sealed candidate")
     @qa_type = QA_TYPES.find { |id| GameData::TrainerType.exists?(id) }
     need(@qa_type,"no placeholder grunt trainer class")
     item = GameData::Item.try_get(PRIZE)
     need(item && item.is_key_item? && item.has_flag?("ZCrystal"),"compiled Normalium Z is unavailable or incorrect")
     visits = physical_plan
     @stands = visits.to_h { |visit| [visit[0],visit[1]] }
-    @actors = (ORDER + [:ilima_reward]).each_with_index.to_h do |den,index|
-      _,x,y = @stands.fetch(den)
-      event = RPG::Event.new(x,y-1)
-      event.id = 71 + index
-      event.name = "Alola QA - ator neutro #{den}"
-      page = event.pages.fetch(0)
-      page.graphic.character_name = "AlolaNeutralQASprite"
-      page.trigger = 0
-      page.list = [RPG::EventCommand.new(355,0,["AlolaVerdantDenProbe.interact(:#{den})"]),
-        RPG::EventCommand.new(0,0,[])]
-      [den,Game_Event.new(MAP,event,map)]
-    end
     old_scene = $scene
     scene = Scene_Map.new
     $scene = scene
@@ -374,7 +467,27 @@ module AlolaVerdantDenProbe
     Graphics.transition(0)
     bag = Marshal.dump($bag)
     contents = inventory
+    map = nil
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      @route_steps = @door_blocks = @warps = 0
+      forward,backward = route_rows
+      walk_route(scene,forward)
+      need(position==ROUTE_LIP && @door_blocks==2,"cave or R03 closure did not hold")
+      cross(ROUTE_LIP,[36,2],8,START,8,scene)
+      @warps += 1
+      map = $game_map
+      @actors = (ORDER + [:ilima_reward]).each_with_index.to_h do |den,index|
+        _,x,y = @stands.fetch(den)
+        event = RPG::Event.new(x,y-1)
+        event.id = 71 + index
+        event.name = "Alola QA - ator neutro #{den}"
+        page = event.pages.fetch(0)
+        page.graphic.character_name = "AlolaNeutralQASprite"
+        page.trigger = 0
+        page.list = [RPG::EventCommand.new(355,0,["AlolaVerdantDenProbe.interact(:#{den})"]),
+          RPG::EventCommand.new(0,0,[])]
+        [den,Game_Event.new(MAP,event,map)]
+      end
       @walked = 0
       @seams = []
       visits.each do |role,stand,steps|
@@ -416,11 +529,18 @@ module AlolaVerdantDenProbe
       back = route.each_with_index.to_a.reverse.map { |step,idx| [inverse.fetch(step[0]),*prior[idx]] }
       walk_leg(scene,back)
       need(position==START && @walked==174,"prize detour did not return to the sealed entrance")
+      door_step(2,START,scene,false)
+      @door_blocks += 1
+      cross(START,[22,57],2,ROUTE_LIP,2,scene)
+      @warps += 1
+      walk_route(scene,backward)
+      need(position==ROUTE_START && @route_steps==116 && @warps==2 && @door_blocks==3 &&
+        $game_map.events.empty? && $bag.quantity(PRIZE)==1,"crystal or guarded roundtrip did not survive the return")
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,@route_steps,@warps,@door_blocks,0].join(","))
   ensure
     EventHandlers.remove(:on_end_battle,:blue_alola_verdant_qa)
     scene.send(:disposeSpritesets) if scene

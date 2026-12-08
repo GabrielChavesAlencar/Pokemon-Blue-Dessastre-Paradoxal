@@ -352,3 +352,9 @@ AL01ax aprovada no [Windows #48150983625](https://github.com/GabrielChavesAlenca
 ### AL01ay — duas transferências isoladas entre Rota 2 e Verdant
 
 Monta só na cópia de QA o [recesso selado da Rota 2](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47747892910) e a Verdant composta, usando as duas paletas originais de Kanto correspondentes. O protagonista precisa caminhar até o limite da Rota 3 e confirmar que ele continua bloqueado; depois chega à entrada da caverna. Um evento temporário de ação em cada face deve executar a transferência nativa e permitir ida e volta. As faces continuam sólidas à caminhada; não é saída livre nem ativação de campanha. Não usa batalhas ou prêmio nesse ensaio e não abre Rota 3, outros caminhos, saves ou slots.
+
+AL01ay aprovada no [Windows #48152632176](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48152632176) e no [controle #48152632135](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48152632135): 116 passos na Rota 2, seis em Verdant, duas transferências nativas por ação, três bloqueios sólidos, nenhum save. A Rota 3 não foi montada e seu limite permaneceu fechado. 385 mapas-base preservados.
+
+### AL01az — concluir a prova e voltar à Rota 2 com o cristal
+
+Junta os recortes já provados. Nas duas versões Ultra, caminha pela Rota 2, testa seu limite fechado para a Rota 3, entra em Verdant por evento temporário, percorre os cinco encontros no terreno composto, recebe um Normalium Z na bolsa e volta fisicamente à Rota 2 com o cristal. Não cria slots ou MapIDs, não monta Rota 3, não promete uma campanha distribuída e não substitui a validação posterior de derrota e persistência.
