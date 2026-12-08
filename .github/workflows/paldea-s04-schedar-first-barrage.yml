@@ -1,0 +1,35 @@
+name: Paldea S04 first Schedar Barrage source evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s04-schedar-first-barrage]
+    paths: ['.github/workflows/paldea-s04-schedar-first-barrage.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/test_paldea_s01_segin_first_barrage.py
+            /qa/mapid_lab/paldea_s02_giacomo_first_victory.py
+            /qa/mapid_lab/test_paldea_s02_giacomo_first_victory.py
+            /qa/mapid_lab/paldea_s03_segin_supply_handoff.py
+            /qa/mapid_lab/test_paldea_s03_segin_supply_handoff.py
+            /qa/mapid_lab/paldea_s04_schedar_first_barrage.py
+            /qa/mapid_lab/test_paldea_s04_schedar_first_barrage.py
+      - name: Check exact scope and Schedar guard to Barrage evidence
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 6e6b59bb5738aed7580039f4aac7b7c9241cee28 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s04-schedar-first-barrage.yml' 'docs/paldea/S04_SCHEDAR_GUARDA_E_PRIMEIRO_BARRAGE.md' 'qa/mapid_lab/paldea_s04_schedar_first_barrage.py' 'qa/mapid_lab/test_paldea_s04_schedar_first_barrage.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s01_segin_first_barrage test_paldea_s02_giacomo_first_victory test_paldea_s03_segin_supply_handoff test_paldea_s04_schedar_first_barrage
+          test -z "$(git status --porcelain)"
