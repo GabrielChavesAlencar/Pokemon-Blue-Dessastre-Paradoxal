@@ -80,9 +80,9 @@ jobs:
                   shield = banks["main_event_1000"]
                   sword = banks["main_event_0990"]
                   self.assertIn("Fighting Badge", sword)
-                  self.assertIn("Fighting-type uniform", sword)
+                  self.assertIn("Fighting Gym uniforms", sword)
                   self.assertNotIn("Fighting Badge", shield)
-                  self.assertNotIn("Fighting-type uniform", shield)
+                  self.assertNotIn("Fighting Gym uniforms", shield)
                   self.assertNotIn("Ghost Badge", sword)
                   self.assertNotIn("Ghost-type uniform", sword)
                   self.assertNotIn("Revenge", [event[2] for event in reviewed_shield_stills])
