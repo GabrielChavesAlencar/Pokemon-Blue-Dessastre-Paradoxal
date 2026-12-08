@@ -1,0 +1,93 @@
+name: Galar B01f Postwick and Weald sealed approaches
+on:
+  push:
+    branches: [qa/mapid-galar-b01f-postwick-weald-sealed-approaches]
+    paths: [.github/workflows/mapid-lab-galar-b01f-weald-sealed-approaches.yml]
+permissions:
+  contents: read
+jobs:
+  sealed-approaches:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read and compare the two authored Kanto-tile designs
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from collections import deque
+          from hashlib import sha1
+          import json
+          from pathlib import Path
+          import unittest
+
+          def read_layout(name, oid):
+              raw = (Path('qa/mapid_lab') / name).read_bytes()
+              expected = sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
+              if oid != expected:
+                  raise ValueError("reviewed authored geometry differs")
+              return json.loads(raw)
+
+          postwick = read_layout("galar_postwick_layout.json", "c8b40a5578a98aa56a40fb2989eaf358756e7f55")
+          weald = read_layout("galar_b01d_terrain_layouts.json", "e08ba52bc14a46711231b98602bdd806c13e18ee")["maps"]["weald"]
+
+          def distances(spec, start, allowed, unavailable=()):
+              w, h = spec["size"]
+              cells = {(x, y) for y, row in enumerate(spec["rows"]) for x, tile in enumerate(row)
+                       if tile in allowed and 0 <= x < w and 0 <= y < h} - set(unavailable)
+              if not start in cells:
+                  return {}
+              pending, seen = deque([start]), {start: 0}
+              while pending:
+                  x, y = pending.popleft()
+                  for other in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                      if other in cells and other not in seen:
+                          seen[other] = seen[(x,y)] + 1
+                          pending.append(other)
+              return seen
+
+          def contains_edge(spec, cells):
+              w, h = spec["size"]
+              return any(x in (0, w-1) or y in (0,h-1) for x,y in cells)
+
+          p = postwick["anchor_points"]
+          w = weald["marks"]
+          town = tuple(p["slumbering_weald_approach"])
+          wood = tuple(w["postwick"])
+          fog = tuple(w["fog_boundary"])
+          def tile(spec, location):
+              x, y = location
+              return spec["rows"][y][x]
+
+          class SealedApproachEvidence(unittest.TestCase):
+              def test_independent_west_and_east_approaches_have_no_shared_grid_row(self):
+                  pc = tuple(postwick["blocked_caps"]["slumbering_weald"])
+                  wc = tuple(weald["caps"]["postwick"])
+                  self.assertEqual(pc, (town[0] - 1, town[1]))
+                  self.assertEqual(wc, (wood[0] + 1, wood[1]))
+                  self.assertNotEqual(pc[1], wc[1])
+                  self.assertEqual(tile(postwick, pc), "B")
+                  self.assertEqual(tile(weald, wc), "B")
+                  self.assertEqual(tile(postwick, (0, wc[1])), "B")
+                  self.assertEqual(tile(weald, (34, pc[1])), "B")
+
+              def test_measure_town_approaches_from_spawn_and_front_of_home(self):
+                  self.assertEqual(distances(postwick, tuple(p["spawn"]), "PC")[town], 13)
+                  self.assertEqual(distances(postwick, tuple(p["player_house"]), "PC")[town], 15)
+                  self.assertEqual(distances(postwick, town, "PC")[tuple(p["spawn"])], 13)
+                  self.assertFalse(contains_edge(postwick, distances(postwick, town, "PC")))
+                  self.assertEqual(tile(postwick, postwick["blocked_caps"]["route_1"]), "B")
+
+              def test_forest_approach_and_safe_return_stop_inside_both_caps(self):
+                  ds = distances(weald, wood, "PH")
+                  self.assertEqual((ds[tuple(w["east_bank"])], ds[tuple(w["west_bank"])], ds[fog]), (13, 17, 42))
+                  self.assertEqual(distances(weald, fog, "PH")[wood], 42)
+                  self.assertFalse(contains_edge(weald, ds))
+                  self.assertEqual(tile(weald, weald["caps"]["untouched_depth"]), "B")
+                  self.assertNotIn(wood, distances(weald, fog, "PH", unavailable=[wood]))
+
+          unittest.main()
+          PY
