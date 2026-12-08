@@ -1,0 +1,71 @@
+name: Paldea Z12 Paradise guardian victory evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-z12-paradise-guardian-victory]
+    paths: ['.github/workflows/paldea-z12-paradise-guardian-victory.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_z12_paradise_guardian_victory.py
+            /qa/mapid_lab/test_paldea_z12_paradise_guardian_victory.py
+            /qa/mapid_lab/paldea_z11_paradise_guardian_start.py
+            /qa/mapid_lab/test_paldea_z11_paradise_guardian_start.py
+            /qa/mapid_lab/paldea_z10_first_ai_battle_boundaries.py
+            /qa/mapid_lab/test_paldea_z10_first_ai_battle_boundaries.py
+            /qa/mapid_lab/paldea_z09_zero_lab_ai_preparation.py
+            /qa/mapid_lab/test_paldea_z09_zero_lab_ai_preparation.py
+            /qa/mapid_lab/paldea_z08_zero_lab_exterior_entry.py
+            /qa/mapid_lab/test_paldea_z08_zero_lab_exterior_entry.py
+            /qa/mapid_lab/paldea_z07_fourth_research_station.py
+            /qa/mapid_lab/test_paldea_z07_fourth_research_station.py
+            /qa/mapid_lab/paldea_z06_third_research_station.py
+            /qa/mapid_lab/test_paldea_z06_third_research_station.py
+            /qa/mapid_lab/paldea_z05_second_research_station.py
+            /qa/mapid_lab/test_paldea_z05_second_research_station.py
+            /qa/mapid_lab/paldea_z04_first_research_station.py
+            /qa/mapid_lab/test_paldea_z04_first_research_station.py
+            /qa/mapid_lab/paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/test_paldea_z03_first_area_zero_descent.py
+            /qa/mapid_lab/paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/test_paldea_z02_zero_gate_first_entrance.py
+            /qa/mapid_lab/paldea_z01_zero_gate_invitation.py
+      - name: Read pinned A13as and A13at comparators
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: adf995c49b281d7613faf895d673a3caba18ae91
+          path: _prior_duel
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/test_paldea_a13ap_zero_lab_pedestal.py
+            /qa/mapid_lab/paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/test_paldea_a13aq_zero_lab_first_ai.py
+            /qa/mapid_lab/paldea_a13ar_zero_lab_paradise_handoff.py
+            /qa/mapid_lab/test_paldea_a13ar_zero_lab_paradise_handoff.py
+            /qa/mapid_lab/paldea_a13as_zero_lab_guardian_survival.py
+            /qa/mapid_lab/test_paldea_a13as_zero_lab_guardian_survival.py
+            /qa/mapid_lab/paldea_a13at_zero_lab_guardian_farewell.py
+            /qa/mapid_lab/test_paldea_a13at_zero_lab_guardian_farewell.py
+      - name: Check scope and stop at guardian victory
+        shell: bash
+        run: |
+          git diff --name-status --no-renames 87d0cab525da7907321c9be636233434a5beeb53 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-z12-paradise-guardian-victory.yml' 'docs/paldea/Z12_VITORIA_GUARDIAO_PARAISO.md' 'qa/mapid_lab/paldea_z12_paradise_guardian_victory.py' 'qa/mapid_lab/test_paldea_z12_paradise_guardian_victory.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          test "$(git -C _prior_duel rev-parse HEAD)" = 'adf995c49b281d7613faf895d673a3caba18ae91'
+          test -z "$(git -C _prior_duel status --porcelain)"
+          export PYTHONPATH="$GITHUB_WORKSPACE/_prior_duel/qa/mapid_lab"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_z12_paradise_guardian_victory test_paldea_z11_paradise_guardian_start test_paldea_a13as_zero_lab_guardian_survival test_paldea_a13at_zero_lab_guardian_farewell
+          test -z "$(git status --porcelain --untracked-files=all -- . ':(top,exclude)_prior_duel/**')"
