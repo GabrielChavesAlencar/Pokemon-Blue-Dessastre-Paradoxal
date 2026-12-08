@@ -1,0 +1,87 @@
+name: Galar B07d Sword Circhester to Route 9 evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07d-circhester-hero-bath-route9]
+    paths: [.github/workflows/galar-b07d-circhester-hero-bath-route9.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  circhester-to-route9-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate dialogue chronology and keep a hard route gate unclaimed
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original Sword first-play diaries, same author/avatar, episodes 7
+          # (Gordie, celebrations, Bath fight) and 8 (opens on Route 9).
+          # https://game.airis0.com/posts/pokemon-swsh-play7/
+          # https://game.airis0.com/posts/pokemon-swsh-play8/
+          # Episode 7 original captures: restaurant tapestry img23, heading
+          # to the Bath img29, Hop challenge img35, post-bout guidance img39.
+          # The episode break doesn't prove a transfer animation, absolute
+          # requirement, before-clear denial, defeat/retry, or Shield parity.
+          first_sword_trip = (
+              "sonia_invites_after_badge",
+              "restaurant_tapestry",
+              "hero_bath_hop_invitation",
+              "hop_bout_concluded",
+              "hop_states_own_route9_plan",
+              "player_on_route9_in_next_diary",
+          )
+
+          class CirchesterRoute9Handoff(unittest.TestCase):
+              def test_sonia_invitation_and_tapestry_precede_bath(self):
+                  invite = banks["main_event_1260"]
+                  restaurant = banks["main_event_1270"]
+                  self.assertIn("Bob’s Your Uncle", invite)
+                  self.assertIn("your win", invite)
+                  self.assertLess(restaurant.index("fifth tapestry"),
+                                  restaurant.index("Hero’s Bath"))
+                  self.assertEqual(first_sword_trip[:2],
+                                   ("sonia_invites_after_badge", "restaurant_tapestry"))
+
+              def test_hop_invitation_supports_deferring_not_automatic_battle(self):
+                  bath = banks["main_event_1280"]
+                  ask, yes, defer = (bath.index(t) for t in (
+                      "real heroic battle", "Absolutely!", "Give me a minute"
+                  ))
+                  self.assertLess(ask, yes)
+                  self.assertLess(yes, defer)
+                  self.assertGreater(bath.index("Prepare as much"), defer)
+                  self.assertLess(bath.index("exhibition match"), bath.index("gave a right proper battle"))
+
+              def test_hops_own_plan_is_separate_from_the_players_route_presence(self):
+                  bath = banks["main_event_1280"]
+                  post_bout = bath[bath.index("gave a right proper battle"):]
+                  self.assertRegex(post_bout, r"I’ll be heading for Route 9[^\n]+Spikemuth")
+                  self.assertEqual(first_sword_trip[-2:], (
+                      "hop_states_own_route9_plan",
+                      "player_on_route9_in_next_diary",
+                  ))
+                  self.assertNotIn("mandatory_hop_win_gate", first_sword_trip)
+
+          unittest.main(verbosity=2)
+          PY
