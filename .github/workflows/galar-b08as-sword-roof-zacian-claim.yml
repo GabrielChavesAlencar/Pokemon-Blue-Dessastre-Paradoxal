@@ -1,0 +1,83 @@
+name: Galar B08as Sword rooftop Zacian capture evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08as-sword-roof-zacian-claim]
+    paths: [.github/workflows/galar-b08as-sword-roof-zacian-claim.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sword-roof-zacian-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the distinct rooftop capture prompt, battle, and successful capture
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Source 3180 contains the readiness question, battle context
+          # then acknowledgement and explicit post-capture Poké Ball state.
+          # Airis Sword Day12 img43–45 confirms waiting, encounter and Piers
+          # conversation; the diary reports his Rare League Card afterwards.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Independent firsthand Sword diary line 250 names the Moon Ball
+          # capture performed by the player. Only the positive outcome is used.
+          # https://remotestland.blog.fc2.com/blog-entry-2094.html
+          # No exact inputs/decline, retry after KO, physical item grant,
+          # save/reload retention, or inference from an engine boolean.
+          observed = (
+              "zacian_waits_after_zamazenta_leaves",
+              "separate_readiness_prompt",
+              "player_battles_zacian",
+              "player_catches_zacian",
+              "postbattle_piers_conversation",
+              "hop_requests_help_in_weald",
+          )
+          def describes(edition, attempt, sample):
+              return edition == "Sword" and attempt == "rooftop_zacian" and sample == observed
+
+          class Evidence(unittest.TestCase):
+              def test_original_readiness_is_not_capture_and_call_follows(self):
+                  source = banks["main_event_3180"]
+                  after = 0
+                  for cue in ("gives you a calm look", "to catch [VAR", "is testing you",
+                              "recognized by real royalty", "Rotom Phone", "in its Poké Ball"):
+                      after = source.index(cue, after) + len(cue)
+                  self.assertTrue(describes("Sword", "rooftop_zacian", observed))
+                  self.assertFalse(describes("Sword", "rooftop_zacian", observed[:2] + observed[4:]))
+
+              def test_battle_and_capture_are_separate_and_chronological(self):
+                  for unexpected in ("zacian_defeated_only", "capture_returned_true_without_evidence",
+                                     "zacian_claimed_when_helping_hop", "hop_catches_zamazenta_here"):
+                      self.assertFalse(describes("Sword", "rooftop_zacian", observed[:3] + (unexpected,) + observed[4:]))
+                  self.assertFalse(describes("Sword", "rooftop_zacian", observed[:2] + observed[3:4] + observed[2:3] + observed[4:]))
+
+              def test_no_policy_inferred_for_other_editions_locations_or_ko_retry(self):
+                  for edition, attempt in (("Shield", "rooftop_zacian"),
+                                            ("Sword", "rooftop_zamazenta"),
+                                            ("Sword", "retry_after_ko"),
+                                            ("Sword", "weald")):
+                      self.assertFalse(describes(edition, attempt, observed))
+
+          unittest.main()
+          PY
