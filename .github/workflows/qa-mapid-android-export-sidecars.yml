@@ -8,6 +8,8 @@ on:
       - 'qa/mapid_lab/android_integrated_compile_receipt.py'
       - 'qa/mapid_lab/test_android_scoped_receipt_timestamp.py'
       - 'qa/mapid_lab/android_integrated_candidate_publish.py'
+      - 'qa/mapid_lab/android_regional_verifier_qa_bundle.py'
+      - 'qa/mapid_lab/test_android_regional_verifier_qa_bundle.py'
       - 'qa/mapid_lab/android_joiplay_controller_retry_launcher.py'
       - 'qa/mapid_lab/test_android_integrated_candidate_publish.py'
       - 'qa/mapid_lab/test_android_integrated_postcompile_plan.py'
@@ -27,3 +29,5 @@ jobs:
           qa.mapid_lab.test_android_integrated_candidate_publish
           qa.mapid_lab.test_android_scoped_receipt_timestamp
           qa.mapid_lab.test_android_integrated_compile_receipt
+          qa.mapid_lab.test_android_regional_verifier_qa_bundle
+      - run: python3 -m qa.mapid_lab.android_regional_verifier_qa_bundle "$RUNNER_TEMP/mapid-android-qa-verifier.py"
