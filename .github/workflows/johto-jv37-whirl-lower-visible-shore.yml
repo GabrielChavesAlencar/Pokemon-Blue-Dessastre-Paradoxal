@@ -1,0 +1,322 @@
+name: Johto JV37 - lower Whirl Islands path-facing shore audit
+on:
+  push:
+    branches: [qa/mapid-johto-jv37-whirl-lower-shore-visible]
+    paths: ['.github/workflows/johto-jv37-whirl-lower-visible-shore.yml']
+permissions:
+  contents: read
+jobs:
+  whirllower:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv37-whirl-lower-shore-visible'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            scripts/regions
+            server
+            data/regions
+          sparse-checkout-cone-mode: false
+      - name: Measure authentic dry-path boundary strips, no game mount or image output
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/jv37-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          mkdir -m 700 "$tmp/donor"
+          python3 -m venv "$tmp/venv"
+          "$tmp/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          curl --proto '=https' --tlsv1.2 -fsS --retry 1 --max-time 40 --max-filesize 1500000 \
+            'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' -o "$tmp/Scripts.rxdata"
+          test "$(git hash-object "$tmp/Scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          ruby --disable-gems -rzlib -e 's = Marshal.load(File.binread(ARGV[0])).select { |_,name,_| name=="TileDrawingHelper" }; abort unless s.length==1; STDOUT.binmode; STDOUT.write Zlib.inflate(s.first[2])' "$tmp/Scripts.rxdata" > "$tmp/drawing.rb"
+          PYTHONPATH="$PWD/qa/mapid_lab:$PWD" "$tmp/venv/bin/python" -B - "$tmp/donor" "$tmp/drawing.rb" <<'PY'
+          import ast
+          from collections import defaultdict, deque
+          from copy import deepcopy
+          from functools import lru_cache
+          from io import BytesIO
+          import json
+          import math
+          from pathlib import Path
+          import re
+          import shutil
+          import sys
+
+          from PIL import Image
+          import johto_jv17_whirl_islands_shoreline as proven
+
+          proven.need(proven.source.SHA256=="0ec75515960c8ce8a5b415afb6698ceb3ad141448f0196f8659c3bcf6e436db2","different author archive")
+          ROOMS={
+              124:(1045, "Whirl Islands B1F","55099c34b6e115d75354aad9998c54a07c67a8d3b7a069b9383620d2136bab38"),
+              125:(1046, "Whirl Islands B2F","41de1b4d6b21650709c67e88ac0994cfca592a2407be2a6444f52ff774e28612"),
+              126:(1047, "Whirl Islands B3F","fedc07d4634e5126562c27b9b3d47e0a2461d70189d045ae5dc44683cfe863ba"),
+          }
+          DIR=((1,0),(-1,0),(0,1),(0,-1))
+          WEAK=35
+
+          def patterns(p):
+              source=Path(p).read_bytes()
+              tab=re.search(rb"AUTOTILE_PATTERNS = (\[[\d\s,\[\]]+\n  \])", source)
+              proven.need(tab and len(tab.group(1))<2000,"pinned stock renderer pattern not located")
+              values=sum(ast.literal_eval(tab.group(1).decode()),[])
+              proven.need(len(values)==48 and all(len(q)==4 and all(1<=i<=48 for i in q) for q in values),"stock autotile shape")
+              return values
+          PATTERNS=patterns(sys.argv[2])
+
+          def parts(cache):
+              pin=proven.geometry.reviewed()
+              keys=[proven.NAMES,proven.PALETTE,proven.ATLAS,*[f"Data/Map{n:03}.rxdata" for n in ROOMS],
+                    *[k for k in pin if k.startswith("Graphics/Autotiles/")]]
+              proven.need(all(pin[f"Data/Map{n:03}.rxdata"][1]==entry[2] for n,entry in ROOMS.items()),"source member hash differs")
+              print("JOHTO_JV37_EXPECTED_AUTHOR_MEMBERS",','.join(keys[:6]),flush=True)
+              z=proven.source.acquire(cache,proven.fetch_exact_author_archive)
+              seven=Path(shutil.which("7z")).resolve(strict=True)
+              spec={key:pin[key] for key in keys}
+              raw=proven.geometry.sevenzip_reader(seven,z,[proven.geometry.ROOT+"/"+p for p in spec])
+              return proven.geometry.checked_stream(raw,spec)
+
+          def RGBA(blob):
+              with Image.open(BytesIO(blob)) as im:
+                  proven.need(im.format=="PNG" and im.width<=4096 and im.height<=16000,"unexpected palette image")
+                  return im.convert("RGBA")
+
+          def floors(dry, neighbors):
+              pending=set(dry)
+              result=[]
+              while pending:
+                  q=deque([min(pending)])
+                  group=set(q)
+                  pending.difference_update(group)
+                  while q:
+                      for v in neighbors(q.popleft()):
+                          if v in pending:
+                              q.append(v)
+                              group.add(v)
+                              pending.remove(v)
+                  result.append(group)
+              return sorted(result,key=lambda g:(-len(g),min(g)))
+
+          def edge(tile,dx,dy):
+              # Compare like pixel positions in paired 2px strips on opposite sides
+              # of a tile boundary; signs in the caller point from water to dry.
+              if dx:
+                  edge=tile.crop((30,0,32,32) if dx>0 else (0,0,2,32))
+              else:
+                  edge=tile.crop((0,30,32,32) if dy>0 else (0,0,32,2))
+              return tuple(edge.getdata())
+
+          def contrast(a,b):
+              contributions=[abs(proven.rgb_luma(p)-proven.rgb_luma(q)) for p,q in zip(a,b,strict=True)
+                             if p[3]>=235 and q[3]>=235]
+              return sum(contributions)/len(contributions) if len(contributions)>=48 else None
+
+          def analyze(source_id, info, data):
+              target,title,hash_expected=info
+              room_bytes=data[f"Data/Map{source_id:03}.rxdata"]
+              room=proven.loads(room_bytes)
+              stock=proven.loads(data[proven.PALETTE])
+              native=stock[22]
+              catalog=json.loads((proven.ROOT/"qa/mapid_lab/johto_lab_candidate.json").read_bytes())["maps"]
+              record=[v for v in catalog if v["source_id"]==source_id]
+              proven.need(len(record)==1 and
+                  (record[0]["id"],record[0]["title"],record[0]["sha256"],record[0]["tileset"])==(target,title,hash_expected,22)
+                  and proven.digest(room_bytes)==hash_expected and
+                  proven.text(proven.loads(data[proven.NAMES])[source_id].attrs["@name"])==title and
+                  room.name=="RPG::Map" and room.attrs["@tileset_id"]==22 and
+                  proven.text(native.attrs["@tileset_name"])=="Caves" and proven.digest(data[proven.ATLAS])==proven.ATLAS_SHA,
+                  "unverified source map or palette")
+              (w,h,d),cells=proven.table_values(room.attrs["@data"].data,3)
+              size=w*h
+              sig=tuple(zip(*(proven.table_values(native.attrs[k].data,1)[1] for k in proven.FLAGS),strict=True))
+              proven.need(d==3 and all(t<len(sig) for t in cells) and len(cells)==size*d,"unknown tile")
+              used=set(cells)
+              layers=lambda i: tuple(cells[i+z*size] for z in range(3) if cells[i+z*size])
+              stacks=[layers(i) for i in range(size)]
+              top=[a[-1] if a else 0 for a in stacks]
+              atlas=RGBA(data[proven.ATLAS])
+              names=native.attrs["@autotile_names"]
+              auto={}
+              for slot in range(len(names)):
+                  fn=f"Graphics/Autotiles/{proven.text(names[slot])}.png"
+                  if fn in data:
+                      auto[slot]=RGBA(data[fn])
+              occ={(e.attrs["@x"],e.attrs["@y"]) for e in room.attrs["@events"].values()}
+              dry={i for i,a in enumerate(stacks) if a and (i%w,i//w) not in occ and
+                   all(p&15==0 and priority==0 and terrain in (0,4) for p,priority,terrain in (sig[t] for t in a))}
+              def adjacent(i):
+                  x,y=i%w,i//w
+                  for dx,dy in DIR:
+                      if 0<=x+dx<w and 0<=y+dy<h:
+                          yield (y+dy)*w + x+dx
+              groups=floors(dry,adjacent)
+              # Exact dry component defined geometrically, not a claim about a mounted route.
+              component=groups[0] if groups and (len(groups)==1 or len(groups[0])>len(groups[1])) else set()
+              def wet(tile):
+                  return tile and sig[tile][2] in proven.WATER and sig[tile][1]==0
+              def slot(tile):
+                  return ("sheet",tile) if tile>=384 else ("auto",tile//48-1)
+
+              def frame_count(image,kind):
+                  if kind=="sheet":
+                      return 1
+                  if image.height==32 and image.width%32==0:
+                      return image.width//32
+                  if image.height in (128,192) and image.width%96==0:
+                      return image.width//96
+                  return 0
+
+              def tile_render(t,frame,alternate=None):
+                  kind,n=slot(t)
+                  base=atlas if kind=="sheet" else auto.get(n)
+                  if base is None or not frame_count(base,kind):
+                      return None
+                  sheet=alternate if alternate is not None else base
+                  if kind=="sheet":
+                      row,col=divmod(n-384,8)
+                      rect=(col*32,row*32,(col+1)*32,(row+1)*32)
+                      return sheet.crop(rect) if rect[3]<=sheet.height else None
+                  f=frame%frame_count(base,kind)
+                  if base.height==32:
+                      return sheet.crop((f*32,0,(f+1)*32,32))
+                  shape=t%48
+                  if base.height==192 and shape in (1,2,4,8):
+                      qx,qy={1:(0,128),2:(32,128),4:(32,160),8:(0,160)}[shape]
+                      qx+=96*f
+                      return sheet.crop((qx,qy,qx+32,qy+32))
+                  out=Image.new("RGBA",(32,32))
+                  for i,chunk in enumerate(PATTERNS[shape]):
+                      col,row=(chunk-1)%6,(chunk-1)//6
+                      x,y=col*16+96*f,row*16
+                      out.paste(sheet.crop((x,y,x+16,y+16)),((i%2)*16,(i//2)*16))
+                  return out
+
+              original_tile=lru_cache(maxsize=4096)(tile_render)
+              known=defaultdict(list)
+              potential=opacity_excluded=0
+              for i in sorted(component):
+                  for j in adjacent(i):
+                      if not wet(top[j]) or (j%w,j//w) in occ:
+                          continue
+                      potential+=1
+                      lt,wt=top[i],top[j]
+                      dx,dy=i%w-j%w,i//w-j//w
+                      # Never count a rock wall, occluded bank, or pixel lacking an
+                      # opaque authentic surface on either side. Alpha before and after
+                      # is conserved. No assertion about effects/sprites/fog at runtime.
+                      sources=[atlas if k=="sheet" else auto.get(n) for k,n in (slot(wt),slot(lt))]
+                      if any(s is None for s in sources):
+                          opacity_excluded+=1
+                          continue
+                      cycles=[frame_count(img,slot(t)[0]) for img,t in zip(sources,(wt,lt),strict=True)]
+                      cycle=math.lcm(*cycles)
+                      if not 1<=cycle<=64:
+                          opacity_excluded+=1
+                          continue
+                      values=[];landers=[]
+                      for f in range(cycle):
+                          wt_img,lt_img=original_tile(wt,f),original_tile(lt,f)
+                          if wt_img is None or lt_img is None:
+                              break
+                          lp=edge(lt_img,-dx,-dy)
+                          views=contrast(edge(wt_img,dx,dy),lp)
+                          if views is None:
+                              break
+                          landers.append(lp)
+                          values.append(views)
+                      if len(values)!=cycle:
+                          opacity_excluded+=1
+                          continue
+                      known[slot(wt)].append((i,j,wt,dx,dy,values,landers))
+              pairs=[x for seq in known.values() for x in seq]
+              weak=lambda row:max(row[5])<=WEAK
+              census=dict(map_id=target,source_map=source_id,shape=[w,h],hash=hash_expected,
+                          principal_dry=len(component),other_dry=len(dry)-len(component),
+                          candidate_water_neighbors=potential,opaque_boundaries=len(pairs),
+                          excluded_surface_or_opacity=opacity_excluded,
+                          weak_all_frames=sum(weak(row) for row in pairs),
+                          water_slots=len(known),events_preserved=len(occ))
+              print("JOHTO_JV37_WHIRL_VISIBLE_EDGE_CENSUS "+json.dumps(census,sort_keys=True),flush=True)
+              proposal=[]
+              for (kind,n),rows in known.items():
+                  if sum(weak(row) for row in rows)<3:
+                      continue
+                  matching={t for t in used if t>=48 and slot(t)==(kind,n)}
+                  if any(not wet(t) for t in matching):
+                      continue
+                  original=atlas if kind=="sheet" else auto[n]
+                  if kind=="sheet":
+                      row,col=divmod(n-384,8)
+                      rect=(col*32,row*32,(col+1)*32,(row+1)*32)
+                      patch_source=original.crop(rect)
+                  else:
+                      patch_source=original
+                  for delta in (-16,16,-24,24):
+                      patch=proven.visible_work(patch_source,delta)
+                      if kind=="sheet":
+                          candidate=original.copy()
+                          candidate.paste(patch,rect)
+                      else:
+                          candidate=patch
+                      observed=[]
+                      for i,j,t,dx,dy,before,lands in rows:
+                          scores=[contrast(edge(tile_render(t,f,candidate),dx,dy),land) for f,land in enumerate(lands)]
+                          proven.need(len(scores)==len(before) and all(s is not None for s in scores),"alpha/sample visibility changed")
+                          observed.append((before,scores))
+                      minima=[min(after)-min(before) for before,after in observed if max(before)<=WEAK]
+                      if not minima or min(minima)<3 or sum(minima)/len(minima)<8:
+                          continue
+                      if any(min(a)-min(b)<-3 for b,a in observed):
+                          continue
+                      proposal.append(((-len(minima),abs(delta),kind,n,delta),kind,n,original,candidate,observed,minima,rows))
+              if not proposal:
+                  return census,None
+              _,kind,n,original,candidate,observed,minima,rows=min(proposal,key=lambda q:q[0])
+              nd=deepcopy(native)
+              nd.attrs["@id"]=len(stock)
+              if kind=="sheet":
+                  nd.attrs["@tileset_name"]=b"QA_Detached_WhirlLower_Caves"
+              else:
+                  nd.attrs["@autotile_names"][n]=b"QA_Detached_WhirlLower_Shore"
+              tiles=proven.loads(proven.serialize([*stock,nd]))
+              room2=deepcopy(room)
+              room2.attrs["@tileset_id"]=len(stock)
+              rendered_room=proven.loads(proven.serialize(room2))
+              proven.need(tiles[:-1]==stock and
+                  all(v==tiles[-1].attrs[k] for k,v in native.attrs.items()
+                      if k not in {"@id","@tileset_name","@autotile_names"}) and
+                  all(v==rendered_room.attrs[k] for k,v in room.attrs.items() if k!="@tileset_id") and
+                  original.getchannel("A").tobytes()==candidate.getchannel("A").tobytes(), "physical behavior changed")
+              weak_index=next(i for i,v in enumerate(rows) if weak(v))
+              land,water,t,dx,dy,_,_=rows[weak_index]
+              sample=Image.new("RGBA",(64,64))
+              for side,im in enumerate((original_tile(t,0),tile_render(t,0,candidate))):
+                  dry_art=original_tile(top[land],0)
+                  if dx<0:
+                      sample.paste(dry_art,(0,side*32));sample.paste(im,(32,side*32))
+                  elif dx>0:
+                      sample.paste(im,(0,side*32));sample.paste(dry_art,(32,side*32))
+                  elif dy<0:
+                      sample.paste(dry_art,(side*32,0));sample.paste(im,(side*32,32))
+                  else:
+                      sample.paste(im,(side*32,0));sample.paste(dry_art,(side*32,32))
+              return census,dict(fixed_pairs=len(minima),gain_mean=round(sum(minima)/len(minima),2),
+                          weakest_before=round(min(b[0] for b,_ in observed),2),metric="paired opaque 2px Rec.709 strips",
+                          palette_binding=f"{kind}_{n}",pixels_changed=sum(a!=b for a,b in zip(original.getdata(),candidate.getdata(),strict=True)),
+                          example_dry=[land%w,land//w],example_water=[water%w,water//w],
+                          sample_only_sha256=proven.digest(proven.encode(sample)),file_outputs=0,runtime_tested=False)
+
+          data=parts(Path(sys.argv[1]).resolve(strict=True))
+          report=dict()
+          for key,v in ROOMS.items():
+              counts,candidate=analyze(key,v,data)
+              if candidate:
+                  report[counts["map_id"]]=candidate
+          print("JOHTO_JV37_WHIRL_LOWER_REVIEW_COMPLETE "+json.dumps({"checked_ids":[1045,1046,1047],
+                "candidate":({k:report[k]} if (k:=min(report,default=None)) else {}),
+                "native_maps_modified":0,"assets_published":0},sort_keys=True),flush=True)
+          PY
