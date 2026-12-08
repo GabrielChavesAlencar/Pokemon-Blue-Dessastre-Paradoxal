@@ -1,0 +1,123 @@
+name: Galar B06r Sword Ballonlea audition source evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06r-sword-ballonlea-audition]
+    paths: [.github/workflows/galar-b06r-sword-ballonlea-audition.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  audition-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare witnessed quiz sequence with exact battle and lobby messages
+        shell: bash
+        run: |
+          set -eu
+          common="$(mktemp)"
+          story="$(mktemp)"
+          trap 'rm -f "$common" "$story"' EXIT
+          base=https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 1447751 "$base/common/en.txt" -o "$common"
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 "$base/story/en.txt" -o "$story"
+          python3 - "$common" "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          def banks(path, size, digest):
+              raw = Path(path).read_bytes()
+              assert len(raw) == size and hashlib.sha256(raw).hexdigest() == digest
+              parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+              return dict(zip(parts[1::2], parts[2::2]))
+
+          common = banks(sys.argv.pop(1), 1447751, "bf05d3ed16def772ec757483d794f36627ce72f0ec54845104aa5c76f9667f0c")
+          story = banks(sys.argv.pop(1), 986725, "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322")
+
+          # GameSpot's original Sword gameplay reviewed in discrete frames:
+          # https://www.gamespot.com/videos/pokemon-sword-and-shield-part-7-fairy-gym-walkthro/2300-6451613/
+          # https://cdn.jwplayer.com/videos/acOj2Bm6-xYLOcIg0.mp4
+          # B05e 940d9099538d2efebab68037f18875e336a3a80d is a sealed studio
+          # layout only; it does not establish any playable registration/quiz.
+          # Stage magnitudes, alternate-branch stat changes not shown, gate flags,
+          # move/state carry-through, Shield parity, Opal battle and rewards omitted.
+          timeline = (
+              (2876, "lobby_accept_or_defer"),
+              (2878, "locker_room_instruction"),
+              (2900, "opal_white_uniform_talk"),
+              (2935, "audition_start"),
+              (2984, "fairy_weakness_menu"),
+              (2989, "steel_accepted"),
+              (2992.75, "active_inteleon_attack_and_special_attack_up"),
+              (3007, "annette_identified"),
+              (3074, "teresa_enters"),
+              (3136, "name_menu"),
+              (3138, "annette_answer_accepted"),
+              (3143, "active_coalossal_speed_up"),
+              (3232, "theodora_enters"),
+              (3279, "breakfast_menu"),
+              (3282, "omelets_accepted"),
+              (3287.75, "active_inteleon_defense_and_special_defense_up"),
+              (3498, "theodora_defeated"),
+              (3543, "player_prepares_before_leader"),
+              (3570, "staff_allows_player_to_head_in"),
+          )
+
+          class SwordAuditionEvidence(unittest.TestCase):
+              def test_registration_and_post_mission_invitation_are_separate(self):
+                  lobby = story["main_event_1120"]
+                  order = [lobby.index(key) for key in (
+                      "Would you like to challenge our Gym",
+                      "Of course!",
+                      "Hold on...",
+                      "change into your uniform",
+                  )]
+                  self.assertEqual(order, sorted(set(order)))
+                  mission = story["main_event_1130"]
+                  invite = mission.index("successfully completed")
+                  self.assertGreater(mission.index("immediately challenge the Gym Leader"), invite)
+                  self.assertGreater(mission.index("I need some time"), invite)
+
+              def test_three_quiz_topics_and_explicit_response_choices(self):
+                  text = common["btl_talk"]
+                  start = text.index("Do you know about Fairy type")
+                  names = text.index("previous Trainer’s name?", start)
+                  breakfast = text.index("eat for breakfast every morning?", names)
+                  first = text[start:names]
+                  second = text[names:breakfast]
+                  third = text[breakfast:breakfast + 450]
+                  self.assertIn("weaknesses is the Poison type", first)
+                  self.assertIn("weaknesses is the Steel type", first)
+                  self.assertIn("That’s right", first)
+                  self.assertRegex(second, r"Annetta\s+Annette")
+                  self.assertIn("Correct! The previous Trainer’s name was Annette", second)
+                  self.assertRegex(third, r"Curry\s+Omelets")
+                  self.assertIn("Correct! I prefer cheese omelets", third)
+
+              def test_original_rules_distinguish_stats_from_mission_completion(self):
+                  mission = story["main_event_1130"]
+                  self.assertIn("will get lowered", mission)
+                  self.assertIn("will get a stat boost", mission)
+                  self.assertIn("Don’t worry about right or wrong", mission)
+                  self.assertEqual([t for t, _ in timeline], sorted({t for t, _ in timeline}))
+                  observed = {event: t for t, event in timeline}
+                  self.assertLess(observed["lobby_accept_or_defer"], observed["audition_start"])
+                  self.assertLess(observed["annette_identified"], observed["teresa_enters"])
+                  self.assertLess(observed["teresa_enters"], observed["theodora_enters"])
+                  self.assertLess(observed["steel_accepted"], observed["annette_answer_accepted"])
+                  self.assertLess(observed["steel_accepted"], observed["active_inteleon_attack_and_special_attack_up"])
+                  self.assertLess(observed["annette_answer_accepted"], observed["active_coalossal_speed_up"])
+                  self.assertLess(observed["omelets_accepted"], observed["active_inteleon_defense_and_special_defense_up"])
+                  self.assertLess(observed["active_coalossal_speed_up"], observed["theodora_enters"])
+                  self.assertLess(observed["theodora_defeated"], observed["player_prepares_before_leader"])
+                  self.assertLess(observed["player_prepares_before_leader"], observed["staff_allows_player_to_head_in"])
+
+          unittest.main(verbosity=2)
+          PY
