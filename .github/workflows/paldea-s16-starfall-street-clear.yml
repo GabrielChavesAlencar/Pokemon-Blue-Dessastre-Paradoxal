@@ -1,0 +1,35 @@
+name: Paldea S16 Starfall Street closure evidence
+on:
+  push:
+    branches: [qa/mapid-paldea-s16-starfall-street-clear]
+    paths: ['.github/workflows/paldea-s16-starfall-street-clear.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/paldea_s16_starfall_street_clear.py
+            /qa/mapid_lab/test_paldea_s16_starfall_street_clear.py
+            /qa/mapid_lab/paldea_s15_penny_schoolyard_first_battle.py
+            /qa/mapid_lab/test_paldea_s15_penny_schoolyard_first_battle.py
+            /qa/mapid_lab/paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/test_paldea_s14_clavell_first_academy_battle.py
+            /qa/mapid_lab/paldea_s13_fifth_base_night_invitation.py
+            /qa/mapid_lab/test_paldea_s13_fifth_base_night_invitation.py
+      - name: Check exact scope and Starfall Street closure
+        shell: bash
+        run: |
+          git diff --name-status --no-renames fa11eeca23f977f84e56f49fc4f31fc0bdd317ba HEAD | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-actual"
+          printf 'A\t%s\n' '.github/workflows/paldea-s16-starfall-street-clear.yml' 'docs/paldea/S16_ENCERRAMENTO_STARFALL_STREET.md' 'qa/mapid_lab/paldea_s16_starfall_street_clear.py' 'qa/mapid_lab/test_paldea_s16_starfall_street_clear.py' | LC_ALL=C sort > "$RUNNER_TEMP/paldea-scope-expected"
+          diff -u "$RUNNER_TEMP/paldea-scope-expected" "$RUNNER_TEMP/paldea-scope-actual"
+          cd qa/mapid_lab
+          python3 -B -m unittest -v test_paldea_s16_starfall_street_clear test_paldea_s15_penny_schoolyard_first_battle test_paldea_s14_clavell_first_academy_battle test_paldea_s13_fifth_base_night_invitation
+          test -z "$(git status --porcelain)"
