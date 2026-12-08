@@ -1,6 +1,7 @@
 """Mount the reviewed Route 2 and authored BW1 N only in disposable Windows QA."""
 from build_johto_events import EVENT_CLASSES,event_page,ruby
 from scripts.mapid_windows.deployment import need,plain
+from scripts.mapid_windows.regional_start_stage import PLUGIN
 from scripts.regions.stage import serialize
 from server.ruby_marshal import loads
 from qa.mapid_lab.unova_windows_trial_provider import IDS
@@ -97,7 +98,7 @@ module BlueUnovaFirstN
 end
 BlueStory.singleton_class.prepend(BlueUnovaFirstN::StoryRoster)
 """
-    campaign=plain(game/"Plugins/Blue Battle Presentation and Story/Campaign.rb")
+    campaign=plain(game/PLUGIN/"Campaign.rb")
     old=campaign.read_bytes()
     base=(native.ROOT/"scripts/battle_polish/Campaign.rb").read_bytes()
     need(old.replace(b"\r\n",b"\n")==base.replace(b"\r\n",b"\n"),"campaign runtime differs from the audited checkout")
