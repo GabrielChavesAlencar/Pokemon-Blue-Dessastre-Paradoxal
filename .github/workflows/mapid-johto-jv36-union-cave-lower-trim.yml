@@ -1,0 +1,106 @@
+name: Johto JV36 - bounded Union Cave lower-floor polish
+on:
+  push:
+    branches: [qa/mapid-johto-jv36-union-cave-lower-trim]
+    paths: ['.github/workflows/mapid-johto-jv36-union-cave-lower-trim.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-johto-jv36-union-cave-lower-trim'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            qa/unified_campaign
+            scripts/regions
+            server
+            data/regions
+          sparse-checkout-cone-mode: false
+      - name: Repair at most one measurable visible wall mismatch in the exact authored lower floors
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$(mktemp -d "$RUNNER_TEMP/jv36-trim-XXXXXX")"
+          trap 'rm -rf -- "$cache"' EXIT
+          mkdir -m 700 "$cache/donor"
+          python3 -m venv "$cache/venv"
+          "$cache/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          test "$(git hash-object --no-filters qa/mapid_lab/johto_jv19_cave_trim_break.py)" = 683a41e28cbf78869b4134682984618d94e860d6
+          PYTHONPATH="$PWD/qa/mapid_lab:$PWD" "$cache/venv/bin/python" -B - "$cache/donor" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          from types import FunctionType
+          import johto_jv19_cave_trim_break as trim
+
+          area={111:1033,112:1034} # source map snapshots only, no remapping
+          original={
+              111:"8bb7ae5449be5133f57b3e6e3b03d7e7ce51c78acb5cb7e97c7841acb33f0173",
+              112:"21da384e05826d4078ff79b1364bea5eeac59de221ffb722397f0971234144d4",
+          }
+          scoped=dict(vars(trim),AREA=area)
+
+          def dry_in_reach(w,h,layers,sig,p):
+              x,y=p%w,p//w
+              for xx,yy in ((x+dx,y+dy) for dx in range(-2,3) for dy in range(-2,3) if 1<=abs(dx)+abs(dy)<=2):
+                  if not (0<xx<w-1 and 0<yy<h-1):
+                      continue
+                  key=yy*w+xx
+                  if layers[0][key] and all(not a[key] or sig[a[key]]==(0,0,0) for a in layers):
+                      return True
+              return False
+
+          def accessible_structural(w,h,layers,sig,events,swatches):
+              for candidate in trim.structural_runs(w,h,layers,sig,events,swatches):
+                  if dry_in_reach(w,h,layers,sig,candidate[0]):
+                      yield candidate
+
+          def contact_control():
+              w=h=11
+              center=5*w+5
+              signatures=((0,15,0),(15,1,0),(15,1,0),(0,0,0),(0,0,1))
+              a,b,c=[[0]*(w*h) for _ in range(3)]
+              for dx in (-2,-1,0,1,2):
+                  b[center+dx]=1 if not dx else 2
+              layers=[a,b,c]
+              args=(w,h,layers,signatures,[],{1:b'a',2:b'b'})
+              assert not list(accessible_structural(*args))
+              a[center+w]=4 # water/special terrain cannot count as a sightline
+              assert not list(accessible_structural(*args))
+              a[center+w]=3
+              assert list(accessible_structural(*args))==[(center,1,1,"horizontal",1,2)]
+
+          trim.synthetic_preflight()
+          contact_control()
+          scoped["structural_runs"]=accessible_structural
+          collect=FunctionType(trim.build.__code__,scoped)
+          polish=FunctionType(trim.patch.__code__,scoped)
+          exact=collect(Path(sys.argv[1]).resolve(strict=True))
+          fingerprint={k:trim.digest(v) for k,v in exact.items()}
+          trim.need(fingerprint[trim.ATL]=="2adc7757bffe8afdfd67aeb06c3c65dc49a8fc196268884368d43c0fa32ce814"
+                    and all(fingerprint[f"Data/Map{n:03d}.rxdata"]==digest for n,digest in original.items()),
+                    "unreviewed author map or cave palette")
+          try:
+              chosen=polish(exact)
+          except ValueError as error:
+              if str(error)!="No verified broken pattern in exact source; no candidate authored":
+                  raise
+              print("JOHTO_JV36_NO_SAFE_EXACT_SEAM",json.dumps({"checked":list(area.values()),
+                    "selected_map":None,"files_exported":0,"runtime_tested":False}),flush=True)
+              raise SystemExit(0)
+          trim.need(chosen["reservation"] in area.values() and chosen["warps_changed"]==0 and
+                    chosen["files_exported"]==0 and not chosen["runtime_tested"] and
+                    min(chosen["before_edge_error"])-max(chosen["after_edge_error"])>=800 and
+                    fingerprint=={k:trim.digest(v) for k,v in exact.items()},
+                    "proposal did not preserve original inputs or visual constraints")
+          print("JOHTO_JV36_UNION_LOWER_ONE_VISIBLE_TRIM_CELL",json.dumps({
+                **chosen,"distinct_draft_only":True,"changed_cells":1,"exact_authored_game_files_unchanged":True,
+                "existing_atlas_only":True,"same_collision_priority_terrain_every_cell":True,
+                "adjacent_ordinary_floor_within_two":True,"border_and_authored_event_cells_untouched":True,
+                "new_map_ids":0,"active_transfers":0},sort_keys=True))
+          PY
