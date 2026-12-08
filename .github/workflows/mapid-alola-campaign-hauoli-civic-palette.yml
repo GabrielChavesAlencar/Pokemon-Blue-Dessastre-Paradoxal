@@ -1,0 +1,72 @@
+name: Alola Hauoli civic street authentic Kanto palette
+on:
+  push:
+    branches: [qa/mapid-alola-campaign-unified]
+    paths:
+      - 'qa/regions/alola_campaign/alola_hauoli_civic_compose.py'
+      - '.github/workflows/mapid-alola-campaign-hauoli-civic-palette.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alola-campaign-hauoli-civic-palette
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-alola-campaign-unified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read pinned Alola layout references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fedb68b539ef824ccaf76798b5108d66a66e56aa
+          path: alola-beach-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_beachfront.py
+            qa/mapid_lab/alola_hauoli_beachfront_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/registry.py
+      - name: Read pinned shopping layout reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7dce91a0335582d05fb1cd5534d81a58cc91d7b9
+          path: alola-shopping-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_shopping.py
+            qa/mapid_lab/alola_hauoli_shopping_layout.json
+      - name: Read pinned civic layout reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6d7c9300e703be667095e97da5651072dc2f68b1
+          path: alola-civic-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_hauoli_civic.py
+            qa/mapid_lab/alola_hauoli_civic_layout.json
+      - name: Preparar fonte autenticada de Kanto em workspace descartável
+        run: |
+          set -euo pipefail
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install libarchive-tools
+          fi
+          python3 -B scripts/regions/ensure_source.py
+      - name: Validar colisão e serialização sem gravar mapa, jogo ou saves
+        run: |
+          set -euo pipefail
+          b="$PWD/alola-beach-reference/qa/mapid_lab"
+          s="$PWD/alola-shopping-reference/qa/mapid_lab"
+          c="$PWD/alola-civic-reference/qa/mapid_lab"
+          PYTHONPATH="$b:$s:$c:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_hauoli_civic_compose.py --beach "$b/alola_hauoli_beachfront_layout.json" --shopping "$s/alola_hauoli_shopping_layout.json" --civic "$c/alola_hauoli_civic_layout.json" --frlg '.blue-work/frlg-source/Essentials FRLG'
