@@ -1,0 +1,77 @@
+name: Galar B08ao Sword four stadium alerts
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b08ao-post-leon-four-stadium-alerts]
+    paths: [.github/workflows/galar-b08ao-post-leon-four-stadium-alerts.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  post-leon-four-alerts-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check alert count and Ballonlea exception against original sources
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Firsthand Sword Day12 lines 177–240; img23 confirms four signals,
+          # separately img24,27,32,35 show the four stadium lobby contacts.
+          # https://game.airis0.com/posts/pokemon-swsh-play12/
+          # Diary visit order is a trace, not proof of other permutations,
+          # entry radius, forced order, initial hard unlock, or four raids.
+          visits = (
+              ("Stow-on-Side", "raid_seen"),
+              ("Ballonlea", "bede_already_subdued_then_trainer_battle"),
+              ("Circhester", "raid_seen"),
+              ("Hammerlocke", "raid_seen"),
+          )
+          def matches_recording(edition, visit_trace):
+              return edition == "Sword" and visit_trace == visits
+
+          class Evidence(unittest.TestCase):
+              def test_four_town_map_alerts_spikemuth_explicit_exception(self):
+                  after = 0
+                  for s in ("Look at your Town Map", "reactions at four stadiums", "Spikemuth seems to be OK"):
+                      after = banks["main_event_3098"].index(s, after) + len(s)
+                  self.assertEqual(len({v for v, _ in visits}), 4)
+                  self.assertFalse(matches_recording("Sword", visits[:3] + (("Spikemuth", "raid_seen"),)))
+
+              def test_ballonlea_has_prior_resolution_and_separate_trainer_battle(self):
+                  b = banks["main_event_3120"]
+                  self.assertIn("already quieted three Dynamax Pokémon", b)
+                  self.assertIn("have a battle with you", b)
+                  self.assertIn("Thank you for the battle", b)
+                  self.assertTrue(matches_recording("Sword", visits))
+                  self.assertEqual(sum(k == "raid_seen" for _, k in visits), 3)
+                  self.assertFalse(matches_recording("Sword", tuple((v, "raid_seen") for v, _ in visits)))
+
+              def test_observed_lobbies_do_not_extend_to_cross_edition_or_other_order(self):
+                  self.assertIn("Stow-on-Side Stadium", banks["main_event_3110"])
+                  self.assertIn("Hammerlocke Stadium", banks["main_event_3100"])
+                  self.assertFalse(matches_recording("Shield", visits))
+                  self.assertFalse(matches_recording("Sword", visits[::-1]))
+                  self.assertFalse(matches_recording("Sword", (visits[0], visits[0], *visits[2:])))
+
+          unittest.main()
+          PY
