@@ -1,0 +1,80 @@
+name: Galar B07f Sword Spikemuth side entry evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b07f-spikemuth-marnie-side-entry]
+    paths: [.github/workflows/galar-b07f-spikemuth-marnie-side-entry.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  spikemuth-side-entry-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate the front shutter and the distinct first Marnie entry sequence
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original first-person Sword diary with in-game captures:
+          # https://game.airis0.com/posts/pokemon-swsh-play8/
+          # day8/img4 is the front shutter, img7 the side offer, img9–10
+          # battle, img11 approach after the battle, img12 inside Spikemuth.
+          # Those positive observations plus the stock condition prove this
+          # entry sequence, not an exercised refusal or loss. No exact gate
+          # geometry, map IDs, controls, retry effects, exterior shutter
+          # reopening, Shield equivalence, gym battle or native behavior.
+          positive_sword_visit = (
+              "front_shutter_closed", "marnie_side_route_offer",
+              "marnie_battle", "win_guidance", "side_entry", "town_inside"
+          )
+
+          class SpikemuthSideEntry(unittest.TestCase):
+              def test_front_closure_and_side_offer_are_different_events(self):
+                  front = banks["main_event_1320"]
+                  side = banks["main_event_1325"]
+                  self.assertIn("gate being shut", front)
+                  self.assertNotIn("another way in", front)
+                  self.assertIn("another way in", side)
+                  self.assertEqual(positive_sword_visit[:2],
+                                   ("front_shutter_closed", "marnie_side_route_offer"))
+
+              def test_offer_specs_a_win_and_can_be_deferred(self):
+                  side = banks["main_event_1325"]
+                  condition, accept, defer, wait, start = (
+                      side.index(s) for s in ("beat me in a battle first", "With pleasure!",
+                      "Let me think", "I’ll wait here", "win streak")
+                  )
+                  self.assertLess(condition, accept)
+                  self.assertLess(accept, defer)
+                  self.assertLess(defer, wait)
+                  self.assertLess(wait, start)
+
+              def test_postbattle_guidance_is_not_the_entry_itself(self):
+                  side = banks["main_event_1325"]
+                  self.assertLess(side.index("rematch"), side.index("I promised"))
+                  self.assertGreater(side.index("follow me!"), side.index("I’ll wait here"))
+                  self.assertEqual(positive_sword_visit[2:],
+                                   ("marnie_battle", "win_guidance", "side_entry", "town_inside"))
+
+          unittest.main(verbosity=2)
+          PY
