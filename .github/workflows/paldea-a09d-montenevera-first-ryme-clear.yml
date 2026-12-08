@@ -1,0 +1,36 @@
+name: "Paldea A09d - Montenevera first Ryme victory source"
+on:
+  push:
+    branches: [qa/mapid-paldea-a09d-montenevera-first-ryme-clear]
+    paths:
+      - '.github/workflows/paldea-a09d-montenevera-first-ryme-clear.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/
+            /scripts/regions/
+            /server/
+            /docs/PALDEA_PD02_INVENTARIO_E_PROGRESSAO.md
+      - name: Restrict to four new QA files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          diff -u <(printf 'A\t%s\n' 'qa/mapid_lab/paldea_a09d_montenevera_first_ryme_clear.py' 'qa/mapid_lab/test_paldea_a09d_montenevera_first_ryme_clear.py' 'docs/paldea/A09D_MONTENEVERA_PRIMEIRA_VITORIA_RYME.md' '.github/workflows/paldea-a09d-montenevera-first-ryme-clear.yml' | sort) <(git diff --name-status --no-renames 1a23389fc15f13e5e7b88e6ed99b8c3334ff1c6e HEAD | sort)
+      - name: Regress the warm-up and entry then compare first Ryme victory
+        run: |
+          set -euo pipefail
+          python3 -B qa/mapid_lab/test_paldea_a09b_ryme_warmup.py
+          python3 -B qa/mapid_lab/test_paldea_a09c_montenevera_first_ryme.py
+          python3 -B qa/mapid_lab/test_paldea_a09d_montenevera_first_ryme_clear.py
+          test -z "$(git status --porcelain)"
