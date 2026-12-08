@@ -1,0 +1,80 @@
+name: Galar B03e first Milo victory and handoff evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03e-milo-first-victory-handoff]
+    paths: [.github/workflows/galar-b03e-milo-first-victory-handoff.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  milo-first-victory-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate Milo's badge, separate lobby awards, and route advice
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Original gameplay photos: badge on pitch, TM10 and uniform in
+          # the reception lobby; the TM image shows the grassy lobby layout,
+          # not an item bought at a Pokémon Center or a reward from Milo.
+          # https://www.supersoluce.com/sites/default/files/node/2802101/soluce-pokemon-epee-bouclier-skifford-001.jpg
+          # https://www.pokeballinsider.com/images/sword-shield/tm10.jpg
+          # https://www.media.pokekalos.fr/img/jeux/pokemonepeebouclier/arenes/arene1-3.jpg
+          # Original Sword playthrough first gym and authored episode:
+          # https://www.youtube.com/watch?v=qUfifk_w2ys&t=10459s
+          # https://www.youtube.com/watch?v=GHVtaCsLw58
+          # Milo's guidance after the gym is separately captured in the lobby:
+          # https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=30
+          # No enforced Route 5 gate, travel, reply menu actually selected,
+          # fixed input/warp, TM move behavior, reward repetition or Shield.
+          awards = {"arena_milo": ("Grass Badge",),
+                    "different_reception_giver": ("TM10", "Grass Uniform")}
+
+          class MiloFirstVictory(unittest.TestCase):
+              def test_milo_awards_the_badge_after_fight_not_after_mission(self):
+                  self.assertNotIn("allow me to present", banks["main_event_0580"])
+                  arena = banks["main_event_0590"]
+                  badge = next(line for line in arena.splitlines() if "your very own Grass Badge" in line)
+                  self.assertLess(arena.index("fulfilling"), arena.index(badge))
+                  self.assertIn("[VAR 0114(000E)]", badge)
+                  self.assertEqual(awards["arena_milo"], ("Grass Badge",))
+
+              def test_reception_rewards_are_spoken_about_milo_not_by_milo(self):
+                  lines = banks["main_event_0590"].splitlines()
+                  tm = next(line for line in lines if "defeating Gym Leader Milo" in line and "accept this TM" in line)
+                  replica = next(line for line in lines if "Milo’s uniform" in line)
+                  self.assertNotIn("[VAR 0114(000E)]", tm + replica)
+                  self.assertIn("replica", replica)
+                  self.assertEqual(awards["different_reception_giver"],
+                                   ("TM10", "Grass Uniform"))
+
+              def test_route_five_is_milo_advice_not_passage_evidence(self):
+                  guide = banks["main_event_0616"]
+                  self.assertIn("Hulbury to meet Nessa", guide)
+                  self.assertIn("beyond Route 5", guide)
+                  self.assertIn("you could head to the Wild Area", guide)
+                  self.assertNotIn("accept this TM", guide)
+
+          unittest.main(verbosity=2)
+          PY
