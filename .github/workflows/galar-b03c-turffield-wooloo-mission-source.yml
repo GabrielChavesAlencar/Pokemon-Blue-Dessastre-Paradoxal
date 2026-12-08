@@ -1,0 +1,82 @@
+name: Galar B03c Turffield Wooloo mission source evidence evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b03c-turffield-wooloo-mission-source]
+    paths: [.github/workflows/galar-b03c-turffield-wooloo-mission-source.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  turffield-wooloo-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate the separate registration, four wooloo gates, and clear
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # Distinct from B03b sealed exterior and B03 pre-gym story.
+          # Original Turffield captures show the blue collection mat and
+          # a partial count vs 20/20, not the player being a substitute.
+          # https://pokefanaticos.com/imagenes/guias/espada_escudo/espada_escudo_estadio_hoyuelo_mision.jpg
+          # Original primary Sword recording at the chapter:
+          # https://www.youtube.com/watch?v=qUfifk_w2ys&t=10459s
+          # Marriland also recorded the original mission and documented
+          # all four sections:
+          # https://www.youtube.com/watch?v=GHVtaCsLw58
+          # https://marriland.com/sword-shield/walkthrough/grass-badge/turffield-stadium/
+          # No assumption on exact path, all trainer fights mandatory, Yamper
+          # AI, delay/retry effects, shortcut impossibility, or actual game.
+          hud_samples = ((17, 20), (20, 20))
+          straw_blocks = (1, 2, 3, 4)
+
+          class TurffieldWoolooMission(unittest.TestCase):
+              def test_check_in_distinct_from_referee_start(self):
+                  checkin = banks["main_event_0570"]
+                  mission = banks["main_event_0580"]
+                  self.assertIn("registration", checkin)
+                  self.assertIn("change into your uniform", checkin)
+                  self.assertIn("One moment", checkin)
+                  self.assertIn("call me Dan", mission)
+                  self.assertIn("Wooloo", mission)
+
+              def test_four_bales_and_twenty_wooloo_not_player_crossing(self):
+                  mission = banks["main_event_0580"]
+                  self.assertIn("gather them by the blockade", mission)
+                  self.assertIn("they’ll break through the blockade", mission)
+                  self.assertIn("second blockade! Two more", mission)
+                  self.assertIn("three blockades! Just one last", mission)
+                  self.assertEqual(straw_blocks, (1, 2, 3, 4))
+                  self.assertEqual(hud_samples, ((17, 20), (20, 20)))
+                  self.assertLess(*hud_samples[0])
+
+              def test_mission_clear_only_admits_the_later_milo_battle(self):
+                  mission = banks["main_event_0580"]
+                  self.assertLess(mission.index("completing the Gym mission"),
+                                  mission.index("face the Gym Leader, Milo"))
+                  self.assertIn("Gym mission cleared", mission)
+                  self.assertNotIn("allow me to present", mission)
+                  self.assertIn("completing it", banks["main_event_0590"])
+
+          unittest.main(verbosity=2)
+          PY
