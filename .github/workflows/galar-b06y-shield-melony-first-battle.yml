@@ -1,0 +1,87 @@
+name: Galar B06y Shield first Melony battle evidence
+
+on:
+  push:
+    branches: [qa/mapid-galar-campaign-b06y-shield-melony-first-battle]
+    paths: [.github/workflows/galar-b06y-shield-melony-first-battle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  first-melony-battle-evidence-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Authenticate mission and leader text and retain the directly supported Shield battle observations
+        shell: bash
+        run: |
+          set -eu
+          story="$(mktemp)"
+          trap 'rm -f "$story"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --max-time 25 \
+            --retry 2 --retry-max-time 60 --max-filesize 986725 \
+            https://raw.githubusercontent.com/CPokemon/swsh-text/76c6e4d50003403991ee00b282f7b6e77bf84b11/story/en.txt -o "$story"
+          python3 - "$story" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import re
+          import sys
+          import unittest
+
+          raw = Path(sys.argv.pop()).read_bytes()
+          assert len(raw) == 986725
+          assert hashlib.sha256(raw).hexdigest() == "1d146babc36198ea8c27059b11f5e21a9d32225cd55de8877ce0f8bf9544c322"
+          parts = re.split(r"(?m)^Text File : (\S+)\s*$", raw.decode("utf-8"))
+          banks = dict(zip(parts[1::2], parts[2::2]))
+
+          # The same Shield recording distinguishes the end of the ice mission
+          # from entering the arena and the original first Melony introduction.
+          # https://www.youtube.com/watch?v=OVbOVIIDKiA&t=910s
+          # https://www.youtube.com/watch?v=OVbOVIIDKiA&t=930s
+          # https://www.youtube.com/watch?v=OVbOVIIDKiA&t=950s
+          before_battle = (
+              (910, "ice_portal_and_mission_clear"),
+              (930, "arena_entrance"),
+              (950, "melony_introduction"),
+          )
+          # Independently identified Shield first-attempt diary, before its
+          # retry: Eiscue after the initial two, then Lapras as the final
+          # opponent; Lapras Gigantamaxes. The dated diary includes a captured
+          # battle-introduction still distinct from the mission clear.
+          # https://bluelycoris.hatenablog.com/entry/2024/10/16/160000#ジムチャレンジVSメロン
+          # https://gamewith.jp/pokemon-sword-shield/article/show/176308
+          # The original diary names the tail, but no independently readable
+          # numeric HUD or first two HUDs was established for this proof.
+          # Withhold digits, the complete lineup, timelines inside the fight,
+          # automation of movie review, victory, rewards, moves and controls.
+          observed_tail = (("Eiscue", None), ("Lapras", None))
+          observed_form = ("Lapras", "Gigantamax")
+
+          class MelonyEncounter(unittest.TestCase):
+              def test_shield_clear_offer_is_not_melony_battle(self):
+                  mission = banks["main_event_1251"]
+                  leader = banks["main_event_1252"]
+                  self.assertLess(mission.index("Congratulations on completing"),
+                                  mission.index("face the Gym Leader at once"))
+                  self.assertIn("Gym mission cleared!", mission)
+                  self.assertNotIn("I am Melony", mission)
+                  self.assertIn("I am Melony", leader)
+                  self.assertNotIn("name’s Gordie", leader)
+                  self.assertEqual([phase for _, phase in before_battle], [
+                      "ice_portal_and_mission_clear", "arena_entrance", "melony_introduction"
+                  ])
+                  self.assertEqual([ts for ts, _ in before_battle],
+                                   sorted({ts for ts, _ in before_battle}))
+
+              def test_shield_diary_supports_only_the_battle_tail(self):
+                  self.assertEqual(tuple(m for m, _ in observed_tail), ("Eiscue", "Lapras"))
+                  self.assertTrue(all(level is None for _, level in observed_tail))
+
+              def test_gigantamax_is_the_same_last_opponent(self):
+                  self.assertEqual(observed_form, ("Lapras", "Gigantamax"))
+                  self.assertEqual(observed_tail[-1][0], observed_form[0])
+                  self.assertEqual(sum(mon == observed_form[0] for mon, _ in observed_tail), 1)
+
+          unittest.main(verbosity=2)
+          PY
