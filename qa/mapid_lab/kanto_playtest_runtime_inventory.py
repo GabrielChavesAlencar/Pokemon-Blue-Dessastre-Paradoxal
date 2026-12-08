@@ -1,0 +1,122 @@
+"""Read-only gate for the exact fixes bundled in a disposable Windows Kanto runtime.
+
+This verifies installed source/cache identity and compiled Flash semantics. It
+does not launch the game, inspect saves, or measure natural frame time.
+"""
+from hashlib import sha256
+import json
+from pathlib import Path
+import zlib
+
+from scripts.mapid_windows.deployment import all_parents, need
+from scripts.mapid_windows.kanto_flash_machine import verify_compiled
+from server.ruby_marshal import loads
+
+PRESENTATION = "Blue Battle Presentation and Story"
+PRESENTATION_DIR = "ZZZZ Blue Story and Presentation"
+MUSIC = "Blue Music"
+MUSIC_DIR = "ZZZZ Blue Music"
+PILOT = "Blue Kanto Pilot"
+PILOT_DIR = "ZZZZZ Blue Kanto Pilot"
+MAX_SCRIPT = 2_000_000
+MAX_CACHE = 32_000_000
+START = "RegionStart.rb"
+PRESENTATION_FILES = ("Economy.rb", "RegionTravel.rb", "RegionalPolicy.rb")
+
+
+def direct(root, relative, limit=MAX_SCRIPT):
+    path = all_parents(root / relative)
+    need(path.is_file(), "missing runtime evidence: " + relative)
+    with path.open("rb") as stream:
+        result = stream.read(limit + 1)
+    need(0 < len(result) <= limit, "empty or oversized runtime evidence: " + relative)
+    return result
+
+
+def eol(raw):
+    return raw.replace(b"\r\n", b"\n")
+
+
+def compiled_scripts(raw, expected):
+    """Bounded Marshal/zlib proof; accept newline normalization but not source changes."""
+    rows = loads(raw)
+    need(isinstance(rows, list) and 1 <= len(rows) <= 2000, "unexpected compiled plugin table")
+    by_name = set()
+    checked = {}
+    for row in rows:
+        need(type(row) is list and len(row) == 3 and type(row[0]) is bytes and row[0] and
+             row[0] not in by_name and type(row[2]) is list and len(row[2]) <= 8000,
+             "malformed or duplicated compiled plugin")
+        name = row[0]
+        by_name.add(name)
+        scripts = set()
+        for pair in row[2]:
+            need(type(pair) is list and len(pair) == 2 and type(pair[0]) is bytes and pair[0] and
+                 pair[0] not in scripts and type(pair[1]) is bytes, "malformed or duplicate compiled script")
+            filename, payload = pair
+            scripts.add(filename)
+            key = name, filename
+            if key not in expected:
+                continue
+            decoder = zlib.decompressobj()
+            try:
+                script = decoder.decompress(payload, MAX_SCRIPT + 1)
+            except zlib.error as exc:
+                raise ValueError("bad compressed Kanto plugin script") from exc
+            need(len(script) <= MAX_SCRIPT and decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data,
+                 "invalid compressed Kanto plugin boundary")
+            wanted = expected[key]
+            need(eol(script) == eol(wanted), "stale compiled Kanto plugin: " + filename.decode("ascii"))
+            checked[filename.decode("ascii")] = sha256(eol(wanted)).hexdigest()
+    need(len(checked) == len(expected), "Kanto runtime cache lacks an expected plugin/script owner")
+    return checked
+
+
+def rendered_start(project):
+    # This is the same renderer the physical Windows recipe uses; it is not a
+    # hand-picked substring that a previous install could accidentally satisfy.
+    from qa.mapid_lab.kanto_reindexed_k06_native import render_gate
+    spec = json.loads(direct(project, "qa/mapid_lab/kanto_remap_candidate.json"))
+    maps = {row["source_id"]: row["candidate_id"] for row in spec["maps"].values()}
+    maps.update({row["source_id"]: row["candidate_id"] for row in
+                 spec["supplements"]["k06_celadon_services"]["maps"].values()})
+    need(len(maps) == 182 and maps.get(87) == 348 and maps.get(93) == 352,
+         "unexpected Kanto map scope for the connected route")
+    raw = direct(project, "scripts/battle_polish/" + START)
+    # runtime_kanto.prepare reads universal newlines and writes UTF-8 without BOM.
+    out, labels = render_gate(eol(raw).decode("utf-8-sig"), maps, qa=False)
+    need(not labels and "BlueMapIDLabWindows-v1" in out and "BLUE_MAPID_KR04D_NONCE" not in out,
+         "runtime source contains a QA gate")
+    return out.encode("utf8")
+
+
+def verify(game, project, *, pocket=9):
+    game = all_parents(Path(game).absolute())
+    project = all_parents(Path(project).absolute())
+    expected = {}
+
+    def attest(owner, directory, filename, wanted):
+        raw = direct(game, f"Plugins/{directory}/{filename}")
+        need(eol(raw) == eol(wanted), "wrong staged Kanto plugin: " + filename)
+        expected[owner.encode("ascii"), filename.encode("ascii")] = raw
+
+    for name in PRESENTATION_FILES:
+        attest(PRESENTATION, PRESENTATION_DIR, name,
+               direct(project, "scripts/battle_polish/" + name))
+    attest(PRESENTATION, PRESENTATION_DIR, START, rendered_start(project))
+    attest(MUSIC, MUSIC_DIR, "BlueMusic.rb", direct(project, "scripts/music/BlueMusic.rb"))
+    pilot = direct(game, f"Plugins/{PILOT_DIR}/KantoPilot.rb")
+    base = eol(direct(project, "scripts/regions/KantoPilot.rb"))
+    field = eol(direct(project, "scripts/regions/KantoK04Field.rb")).strip()
+    normalized = eol(pilot)
+    # Subsequent K05/K06 authored helper blocks may follow the K04 payload.
+    need(normalized.startswith(base + b"\n" + field + b"\n") and
+         normalized.count(b"  def self.route2_flash\n") == 1 and normalized.count(field) == 1,
+         "Kanto Pilot lacks the exact Route 2 Flash aide")
+    expected[PILOT.encode("ascii"), b"KantoPilot.rb"] = pilot
+    cache = direct(game, "Data/PluginScripts.rxdata", limit=MAX_CACHE)
+    witnessed = compiled_scripts(cache, expected)
+    verify_compiled(game, pocket)
+    return {"marker": "MAPID_KANTO_PLAYTEST_CACHE_ATTESTED", "count": len(witnessed),
+            "script_sha256": witnessed, "flash_pocket": pocket,
+            "native_gameplay_tested": False, "timing_measured": False, "release": False}
