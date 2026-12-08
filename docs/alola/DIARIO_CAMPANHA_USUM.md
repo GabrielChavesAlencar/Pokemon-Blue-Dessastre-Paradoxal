@@ -338,3 +338,5 @@ AL01av aprovada no [Actions #48138232963](https://github.com/GabrielChavesAlenca
 ### AL01aw — caminhada no Verdant composto, ida e volta
 
 Remonta exclusivamente a cópia de teste com o MapID de referência 6032, exigindo o mesmo SHA da geometria verificada e os bytes e máscaras da mesma paleta Caves no Kanto descartável. O Game.exe deve percorrer o roteiro físico dos 168 passos e cruzar a união galeria–arena nos dois sentidos, recusando caminhar contra a saída externa, a face da primeira toca e o pedestal. O teste mantém todos os eventos e warps fechados e não executa a prova nessa geometria; validação dos combates e da bolsa segue separada até integrar ambos os recortes.
+
+[Windows #48140820601](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48140820601) falhou antes de abrir o motor: faltava incluir `qa/mapid_lab` para a biblioteca de montagem da cópia. O pacote existe no ramo e já é usado pelos outros ensaios Windows. Corrigido só o caminho de importação; a composição, as verificações de colisão e os passos esperados permanecem iguais.
