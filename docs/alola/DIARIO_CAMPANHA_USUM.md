@@ -130,3 +130,5 @@ AL01q aprovada no [Actions #47939551708](https://github.com/GabrielChavesAlencar
 ### AL01r — colisão real Kanto no candidato 6010 e no pátio 6030
 
 Workflow de fonte separado verifica o manifesto FRLG, o PNG Outside e autotile Sea, a tabela de atributos e cada célula dos dois mapas. Registra apenas hashes das duas serializações em memória. Não grava mapa, disponibiliza o arquivo doador, roda o motor ou abre o acesso à escola. Se o download FRLG integral voltar a falhar, não substituir a paleta e não liberar a etapa dependente.
+
+A primeira [auditoria #47943935337](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47943935337) baixou e verificou o FRLG autêntico. Parou na célula (24,41), primeira peça do teto do Centro, por uma restrição da prova antiga que aceitava somente prioridade zero. A revisão lê a pilha de tiles e só admite prioridade elevada nas peças exatas da fachada; a máscara de colisão, os hashes e as portas fechadas continuam obrigatórios. A aprovação da colisão ainda depende da nova rodada.
