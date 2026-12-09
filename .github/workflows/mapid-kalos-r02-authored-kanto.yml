@@ -46,7 +46,7 @@ jobs:
           test "$(git -C "$stock" rev-parse HEAD)" = "$pin"
           python3 -m venv "$tmp/route-venv"
           "$tmp/route-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
-          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" "$tmp/route-venv/bin/python" -u - "$tmp" <<'PY'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" "$tmp/route-venv/bin/python" -u - "$tmp" <<'PY'
           from hashlib import sha256
           from pathlib import Path
           import sys
