@@ -68,7 +68,10 @@ def source(root,g):
         assert rows[o["peer"]]["symbol"]==symbol
         assert [a["trigger"],a["standing"]]==o["src"] and [b["trigger"],b["standing"]]==o["peer_src"]
         if "peer_event" in o:
-            assert b["event"]==o["peer_event"]
+            # The original assembler numbers ports missing an explicit event by sorted link.
+            numbered={target:spec.get("event",i) for i,(target,spec)
+                      in enumerate(sorted(v[symbol]["links"].items()),1)}
+            assert numbered[KEY]==o["peer_event"]
     assert [(n,list(xy),label,cb) for n,xy,label,cb in factory.ACTIONS[KEY]]==[
         (o["id"],o["src"],o["name"],o["call"]) for o in actors.values()]
     f={(x,y) for y,r in enumerate(z) for x,slot in enumerate(r) if slot==terrain.INDOOR["floor"]}
