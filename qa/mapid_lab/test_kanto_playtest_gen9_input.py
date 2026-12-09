@@ -17,7 +17,7 @@ class FakeArchive:
     def __init__(self, content, *, links=1, file_id=81):
         self.raw = content
         self.wire = SimpleNamespace(st_mode=stat.S_IFREG, st_nlink=links, st_size=len(content),
-              st_dev=5, st_ino=file_id, st_mtime_ns=19, st_ctime_ns=37)
+              st_dev=5, st_ino=file_id, st_mtime_ns=19, st_ctime_ns=37, st_birthtime_ns=31)
 
     def lstat(self):
         return self.wire
@@ -109,6 +109,35 @@ class InputAdapter(unittest.TestCase):
                                 (FakeArchive(baseline[:-1] + b"!"),"SHA-256")):
                 with self.subTest(message=message), self.assertRaisesRegex(ValueError,message):
                     source.authenticate(bad)
+
+    def test_windows_cross_api_ctime_and_existing_guards(self):
+        named = FakeArchive(b"current file").wire
+        named.st_ctime_ns = named.st_birthtime_ns
+        opened = SimpleNamespace(**{**vars(named), "st_ctime_ns": 211})
+        with patch.object(os, "name", "nt"):
+            self.assertTrue(source.same_open_file(named, opened))
+            for key in ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_nlink", "st_birthtime_ns"):
+                with self.subTest(key=key):
+                    altered = SimpleNamespace(**{**vars(opened), key: getattr(opened, key) + 1})
+                    self.assertFalse(source.same_open_file(named, altered))
+            missing = dict(vars(opened))
+            del missing["st_birthtime_ns"]
+            with self.assertRaisesRegex(ValueError, "creation time unavailable"):
+                source.same_open_file(named, SimpleNamespace(**missing))
+
+    def test_windows_distinct_ctime_does_not_allow_midread_handle_mutation(self):
+        baseline=b"Rar!\x1a\x07\x01\x00" + b"official bytes fixture"
+        good=FakeArchive(baseline)
+        good.wire.st_ctime_ns=good.wire.st_birthtime_ns
+        opened=SimpleNamespace(**{**vars(good.wire), "st_ctime_ns": 211})
+        later=SimpleNamespace(**{**vars(opened), "st_ctime_ns": 212})
+        with patch.object(os,"name","nt"), \
+             patch("scripts.mapid_windows.deployment.all_parents",side_effect=lambda p:p), \
+             patch.object(source,"GEN9_BYTES",len(baseline)), \
+             patch.object(source,"GEN9_SHA",sha256(baseline).hexdigest()), \
+             patch.object(os,"fstat",side_effect=[opened,later]):
+            with self.assertRaisesRegex(ValueError,"identity or SHA-256"):
+                source.authenticate(good)
 
     def test_real_binary_git_helper_matches_the_documented_source(self):
         workspace=Path(__file__).resolve().parents[2]

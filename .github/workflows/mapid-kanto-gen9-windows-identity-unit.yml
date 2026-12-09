@@ -1,0 +1,27 @@
+name: Kanto MapID - testes do adaptador de arquivo no Windows
+on:
+  push:
+    branches: [qa/mapid-kanto-gen9-windows-readback-1209]
+    paths: ['.github/workflows/mapid-kanto-gen9-windows-identity-unit.yml']
+permissions:
+  contents: read
+jobs:
+  file-identity:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-gen9-windows-readback-1209'
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kanto_playtest_gen9_input.py
+            qa/mapid_lab/test_kanto_playtest_gen9_input.py
+            qa/mapid_lab/gen9_original_source_probe.py
+            scripts/mapid_windows/deployment.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Conferir recusa de mudança do arquivo sem depender do download
+        run: python -B -m unittest qa.mapid_lab.test_kanto_playtest_gen9_input -v
