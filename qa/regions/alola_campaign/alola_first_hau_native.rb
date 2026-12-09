@@ -150,16 +150,13 @@ module AlolaHauBattleProbe
     need(position==SITE && !$game_temp.player_transferring && @response,"Hau moved the player or lost response")
   end
 
-  def self.exercise(nonce,profile,saves,starter,outcome)
+  # Uses the caller's existing player, map scene and write-denial fence.
+  def self.battle_on_route(scene,starter,outcome)
     @starter=starter
     @variant=AlolaStarterTransaction::STARTERS.index(starter)
-    need(@variant && %w[win loss].include?(outcome),"invalid native case selection")
+    need(@variant && %w[win loss].include?(outcome) && position==SITE &&
+      $scene.equal?(scene) && AlolaIkiSeamSaveBoundary.active,"invalid witnessed first Hau case")
     @edition=@variant==1 ? "ULTRA_MOON" : "ULTRA_SUN"
-    AlolaHomeNative.start_isolated_home
-    need(AlolaStarterEvent.begin_journey(@edition,nonce),"native scratch Alola new-game authority absent")
-    AlolaHomeNative.visit_route
-    AlolaHomeNative.script_choices([@variant])
-    AlolaHomeNative.with_action(saves) { |ev| AlolaHomeNative.action(ev,:granted) }
     starter_receipt=AlolaStarterEvent.receipt
     need(starter_receipt && starter_receipt["species"]==starter &&
       $player.party.one? && $player.party.first.species==starter.to_sym,"missing actual starter gift")
@@ -174,39 +171,51 @@ module AlolaHauBattleProbe
     @move=outcome=="win" ? [:LEAFAGE,:SCRATCH,:WATERGUN].fetch(@variant) : :GROWL
     chosen.moves=[Pokemon::Move.new(@move)]
     chosen.hp=1
-    $game_player.moveto(*SITE[1..])
     event=mount
+    owner=$game_map
+    BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
+    EventHandlers.add(:on_end_battle,:blue_alola_first_hau_gate_qa,proc { |d,lose| callback(d,lose) })
+    @commands=0
+    @accept=false
+    action(event,scene)
+    need(@response==:declined && @commands==0 && chosen.hp==1 && @gate.result.nil?,
+         "decline healed the party or advanced")
+    @accept=true
+    action(event,scene)
+    need(@receipt && @receipt["outcome"]==outcome && @receipt["starter"]==starter,
+         "native battle did not produce the expected directional outcome")
+    moves=@commands
+    action(event,scene)
+    need(@response==:already_completed && moves==@commands && @receipt.equal?(@gate.result) &&
+      $player.party.first.equal?(chosen),"repeat re-ran the duel or replaced the partner")
+    @receipt
+  ensure
+    EventHandlers.remove(:on_end_battle,:blue_alola_first_hau_gate_qa)
+    need(owner.events.delete(2).equal?(event),"Hau event owner drifted") if event
+  end
+
+  def self.exercise(nonce,_profile,saves,starter,outcome)
+    variant=AlolaStarterTransaction::STARTERS.index(starter)
+    need(variant && %w[win loss].include?(outcome),"invalid native case selection")
+    edition=variant==1 ? "ULTRA_MOON" : "ULTRA_SUN"
+    AlolaHomeNative.start_isolated_home
+    need(AlolaStarterEvent.begin_journey(edition,nonce),"native scratch Alola new-game authority absent")
+    AlolaHomeNative.visit_route
+    AlolaHomeNative.script_choices([variant])
+    AlolaHomeNative.with_action(saves) { |ev| AlolaHomeNative.action(ev,:granted) }
+    $game_player.moveto(*SITE[1..])
     original_scene=$scene
     scene=Scene_Map.new
     $scene=scene
     $game_system.encounter_disabled=true
-    BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
-    EventHandlers.add(:on_end_battle,:blue_alola_first_hau_gate_qa,proc { |d,lose| callback(d,lose) })
     scene.send(:createSpritesets)
     Graphics.transition(0)
-    @commands=0
-    @accept=false
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
-      action(event,scene)
-      need(@response==:declined && @commands==0 && chosen.hp==1 && @gate.result.nil?,
-           "decline healed the party or advanced")
-      @accept=true
-      action(event,scene)
-      need(@receipt && @receipt["outcome"]==outcome && @receipt["starter"]==starter,
-           "native battle did not produce the expected directional outcome")
-      moves=@commands
-      action(event,scene)
-      need(@response==:already_completed && moves==@commands && @receipt.equal?(@gate.result),
-           "repeat re-ran the battle")
+      battle_on_route(scene,starter,outcome)
     end
-    need(Dir.empty?(saves) && $player.party.first.equal?(chosen),"battle modified saves or replaced the chosen party")
+    need(Dir.empty?(saves),"battle wrote a save")
     File.binwrite("Data/alola-home6027-hau_#{starter.downcase}_#{outcome}.txt",[nonce,MARKER,starter,outcome].join(","))
   ensure
-    EventHandlers.remove(:on_end_battle,:blue_alola_first_hau_gate_qa)
-    if event
-      need($game_map.events[2].equal?(event),"Hau event owner drifted")
-      $game_map.events.delete(2)
-    end
     scene.send(:disposeSpritesets) if scene
     $scene=original_scene if original_scene
   end

@@ -1,5 +1,7 @@
 """Exercise exactly the Map6027 <-> Map6010 physical seam in hosted Windows."""
 from collections import deque
+import hashlib
+import subprocess
 import importlib.util
 import json
 import os
@@ -17,7 +19,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
 BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
-STARTER="ALOLA_AL01BT_NATIVE_HOME_STARTER_RETURN_OK"
+STARTER="ALOLA_AL01BU_NATIVE_HOME_STARTER_FIRST_HAU_OK"
 
 
 def prior_route(path):
@@ -46,7 +48,7 @@ def route_in(game, runner):
     route.assemble(game,output,doc,kanto,layers,blocked)
     return (output/"Data/Map6010.rxdata").read_bytes(), {
         (x,y) for y in range(1,h-1) for x in range(1,w-1)
-        if (x,y) not in blocked and (x,y) not in {(11,18),(32,24),(7,1)}
+        if (x,y) not in blocked and (x,y) not in {(11,18),(32,24),(7,1),(8,5)}
     }
 
 
@@ -79,8 +81,9 @@ def starter_rows(room,floor,data):
     house=trace(bed,exit_pt,indoor)+trace(exit_pt,(11,13),indoor)
     ret=trace((11,13),exit_pt,indoor)+trace(exit_pt,bed,indoor)
     route=trace((31,24),(11,19),floor)
-    entry=trace((11,19),(31,24),floor)
-    legs={"house":house,"house_return":ret,"field":route,"field_return":entry}
+    to_hau=trace((11,19),(7,5),floor)
+    entry=trace((7,5),(31,24),floor)
+    legs={"house":house,"house_return":ret,"field":route,"to_hau":to_hau,"field_return":entry}
     for label,rows in legs.items():
         require(0<len(rows)<=100,"invalid physical itinerary length")
         (data/f"alola-home-start-{label}.csv").write_text(
@@ -120,10 +123,30 @@ def main():
     require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
+    for rel,n,want in [
+        ("Graphics/Characters/NPC_USUM_Hau.png",7731,"2b75a16b324c7c8b71e94c412dad19d780407381"),
+        ("Graphics/Trainers/ALOLAN_USUM_HAU.png",2419,"a0f2c19bef92e3d910dce4d18ea0640d123beb2e")
+    ]:
+        raw=(game/rel).read_bytes()
+        content=hashlib.sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()
+        require(len(raw)==n and content==want,"stock Hau sprite identity changed")
     blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
-    for name in ("alola_starter_logic_native.rb","alola_starter_native.rb","alola_starter_delivery.rb",
-                 "alola_starter_transaction.rb","alola_starter_event.rb"):
+    for name in ("alola_starter_native.rb","alola_starter_logic_native.rb","alola_starter_delivery.rb",
+                 "alola_starter_transaction.rb","alola_starter_event.rb","alola_first_hau_gate.rb","alola_first_hau_native.rb"):
         shutil.copy2(Path(__file__).with_name(name),data/name)
+    ap06=(ROOT/"alola-route-fixture/qa/mapid_lab").resolve(strict=True)
+    shutil.copy2(ap06/"alola_hau_scaler_exemption.rb",data/"alola_hau_scaler_exemption.rb")
+    for role,file in (("campaign","Campaign.rb"),("story","Story.rb")):
+        rel=Path("Plugins/ZZZZ Blue Story and Presentation")/file
+        source=(original/rel).read_bytes().replace(b"\r\n",b"\n")
+        local=game/rel
+        require(local.read_bytes().replace(b"\r\n",b"\n")==source,"baseline scaler differs")
+        call=f'STDOUT.binmode; STDOUT.write AlolaHauScalerSourceProbe.preview(:{role},STDIN.binmode.read)'
+        t=subprocess.run(["ruby","-r",str(ap06/"alola_hau_scaler_source_probe.rb"),"-e",call],
+                         input=source,capture_output=True)
+        require(t.returncode==0 and len(t.stdout)>len(source),
+                "pinned AP06 scaler adapter did not match: "+t.stderr.decode("utf8","replace")[-2000:])
+        local.write_bytes(t.stdout)
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
@@ -158,16 +181,18 @@ def main():
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
     boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,3",env,1)
     for species in ("ROWLET","LITTEN","POPPLIO"):
-        case=profile/species.lower()
-        for d in ("appdata","local","home","saves"):
-            (case/d).mkdir(parents=True)
-        local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
-                   USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),BLUE_ALOLA_STARTER=species)
-        phase=f"home_starter_{species.lower()}"
-        proof=",".join(map(str,(nonce,STARTER,species,steps,2,6027,4,3,0)))
-        boot(game,case,phase,proof,local,1,timeout=180)
-        require(not any((case/"saves").iterdir()),"the starter round trip wrote a save")
-        print(f"{STARTER} CASE {species}",flush=True)
+        for outcome in ("win","loss"):
+            phase=f"home_starter_{species.lower()}_{outcome}"
+            case=profile/phase
+            for d in ("appdata","local","home","saves"):
+                (case/d).mkdir(parents=True)
+            local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
+                       USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
+                       BLUE_ALOLA_STARTER=species,BLUE_ALOLA_HAU_TARGET=outcome)
+            proof=",".join(map(str,(nonce,STARTER,species,outcome,steps,2,6027,4,3,0)))
+            boot(game,case,phase,proof,local,1,timeout=240)
+            require(not any((case/"saves").iterdir()),"the first Hau round trip wrote a save")
+            print(f"{STARTER} CASE {species} {outcome}",flush=True)
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or saves changed unexpectedly after native test")
@@ -176,7 +201,7 @@ def main():
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"caps":3,"old_maps":len(stock),
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
         "starter_event_tested":True,"starter_marker":STARTER,"native_steps_per_starter":steps,
-        "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True},sort_keys=True)+"\n",encoding="utf8")
+        "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True,"first_hau_battles":6,"iki_open":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
     print(STARTER)

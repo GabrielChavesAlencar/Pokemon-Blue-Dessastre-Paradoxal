@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "alola_seam_iki_diagnose"
-require_relative "alola_starter_logic_native"
+require_relative "alola_first_hau_native"
 
 module AlolaHomeRouteQA
   CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
@@ -130,7 +130,7 @@ module AlolaHomeRouteQA
 end
 
 module AlolaHomeRouteQA
-  STARTER="ALOLA_AL01BT_NATIVE_HOME_STARTER_RETURN_OK"
+  STARTER="ALOLA_AL01BU_NATIVE_HOME_STARTER_FIRST_HAU_OK"
 
   def self.leg(label,from,to)
     lines=File.readlines("Data/alola-home-start-#{label}.csv",chomp:true)
@@ -154,7 +154,8 @@ module AlolaHomeRouteQA
     species=ENV.fetch("BLUE_ALOLA_STARTER")
     index=AlolaStarterTransaction::STARTERS.index(species)
     edition=index==1 ? "ULTRA_MOON" : "ULTRA_SUN"
-    need(index && phase=="home_starter_#{species.downcase}" && Dir.empty?(saves) &&
+    outcome=ENV.fetch("BLUE_ALOLA_HAU_TARGET")
+    need(index && %w[win loss].include?(outcome) && phase=="home_starter_#{species.downcase}_#{outcome}" && Dir.empty?(saves) &&
       nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).casecmp?(profile),"not a fresh hosted starter case")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
@@ -189,13 +190,19 @@ module AlolaHomeRouteQA
       ensure
         need(visiting_map.events.delete(actor.id).equal?(actor),"starter actor moved")
       end
-      steps+=leg("field_return",site,ROUTE_LANDING)
+      rival=AlolaHauBattleProbe::SITE
+      steps+=leg("to_hau",site,rival)
+      proof=AlolaHauBattleProbe.battle_on_route($scene,species,outcome)
+      need(proof["owner"]==AlolaStarterEvent.receipt["owner"] &&
+        proof["outcome"]==outcome && $player.party.first.equal?(partner) &&
+        !$game_player.passable?(7,1,8),"first Hau receipt or sealed Iki threshold differs")
+      steps+=leg("field_return",rival,ROUTE_LANDING)
       cross(ROUTE_TOUCH,6,HOME_LANDING,8)
       steps+=leg("house_return",HOME_LANDING,bed)
       need($player.party.first.equal?(partner) && $game_map.events.empty? && Dir.empty?(saves),
         "round trip lost the starter or wrote a save")
     end
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,STARTER,species,steps,2,*position,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,STARTER,species,outcome,steps,2,*position,0].join(","))
   ensure
     if old
       $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
