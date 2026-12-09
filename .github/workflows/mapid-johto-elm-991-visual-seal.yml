@@ -1,0 +1,88 @@
+name: Johto MapID - selar três arquivos dos 17 ajustes de Elm
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-johto-elm-991-visual-seal.yml']
+permissions:
+  contents: read
+jobs:
+  source-trio:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a77a45fe7be19c3928f3b694028e2e8ee5cb3fa1
+          path: prior-jv39
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/johto-jv38-elm-research-desk-detail.yml
+            scripts/regions
+            server
+            data/regions
+            qa/mapid_lab
+            qa/unified_campaign
+          sparse-checkout-cone-mode: false
+      - name: Conferir identidade da montagem e 17 mudanças visualmente
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          test "$(git -C prior-jv39 rev-parse HEAD)" = 'a77a45fe7be19c3928f3b694028e2e8ee5cb3fa1'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          python3 -m venv "$tmp/visual-venv"
+          "$tmp/visual-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          check() { test "$(git -C prior-jv39 hash-object "$PWD/prior-jv39/$1")" = "$2"; }
+          check qa/mapid_lab/johto_jv01_elm_composed_floor.py 6d758a27d240b7d092e6d7a3119db19704c60dc9
+          check qa/mapid_lab/johto_jv10_elm_workstation.py b427981e5334c4eec4298a58a675519dd0df1d28
+          check .github/workflows/johto-jv38-elm-research-desk-detail.yml 84bd2ab37adb946c107803b618c4fee11c7f9048
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_boundary import REQUEST,RECEIPT
+          from qa.mapid_lab.android_integrated_compile_receipt import canonical_json,validate_owner
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          exe=tmp/"visual-venv/bin/python"
+          project=Path.cwd().resolve()
+          prior=project/"prior-jv39"
+          out=tmp/"verified-visual-triple"
+          names=("Data/Map1074.rxdata","Data/Tilesets.rxdata","Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png")
+          def candidate(root):
+              env=dict(os.environ, PYTHONPATH=f"{prior}/qa/mapid_lab:{prior}")
+              env.pop("GH_TOKEN",None)
+              subprocess.run([exe,"-u",project/"qa/mapid_lab/elm_991_visual_candidate_stage.py",tmp,root,out],cwd=prior,env=env,check=True,timeout=45)
+              return {rel:(out/rel).read_bytes() for rel in names}
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False,qa_elm_visual=candidate)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          assert len(loads((root/"Data/MapInfos.rxdata").read_bytes()))==991
+          assert len(loads((root/names[0]).read_bytes()).attrs["@events"])==5
+          validate_owner(scope,owner)
+          for rel in names:
+              actual=(root/rel).read_bytes()
+              assert actual==(out/rel).read_bytes() and scope["files"][rel]["sha256"]==sha256(actual).hexdigest()
+          assert owner["scope_digest"]==sha256(canonical_json(scope)).hexdigest()
+          assert (root/REQUEST).read_bytes()==(owner["nonce"]+","+owner["scope_digest"]).encode("ascii")
+          assert not (root/RECEIPT).exists()
+          print("MAPID_JOHTO_ELM_VISUAL_TRIPLE_SEALED_OK "+json.dumps({
+              "maps":991,"events_preserved":5,"attested_files":{rel:scope["files"][rel]["sha256"] for rel in names},
+              "native":False,"installer":False,"audio_changed":False,"published":False,
+          },sort_keys=True))
+          PY

@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 
-def prepare(tmp, *, termux=False, with_audio=False):
+def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None):
     if not __debug__:
         raise RuntimeError('execute a oficina sem otimização do Python')
     import json
@@ -287,6 +287,30 @@ def prepare(tmp, *, termux=False, with_audio=False):
             out.write(data)
     ids=tuple(sorted(loads((mounted/'Data/MapInfos.rxdata').read_bytes())))
     assert len(ids)==991 and 1074 in ids
+    elm_atlas="Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png"
+    elm_source=("Data/Map1074.rxdata","Data/Tilesets.rxdata",elm_atlas)
+    elm_expected={rel:joined["proposal_sha256"].get(rel) for rel in elm_source}
+    if qa_elm_visual is not None:
+        if termux or with_audio or os.getenv("GITHUB_ACTIONS")!="true" or os.getenv("GITHUB_REPOSITORY")!=\
+                "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" or os.getenv("GITHUB_WORKFLOW_REF")!=\
+                "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/mapid-johto-elm-991-visual-seal.yml@refs/heads/qa/mapid-android-integrated-parity":
+            raise ValueError("Elm visual QA is restricted to the named disposable workflow")
+        paths={rel:mounted/rel for rel in elm_source}
+        assert all(f.is_file() and f.resolve(strict=True)==f and sha256(f.read_bytes()).hexdigest()==elm_expected[rel]
+                   for rel,f in paths.items())
+        index_before=(mounted/"Data/MapInfos.rxdata").read_bytes()
+        delta=qa_elm_visual(mounted)
+        assert type(delta) is dict and set(delta)==set(paths)
+        assert all(type(data) is bytes and 0<len(data)<8_000_000 and sha256(data).hexdigest()!=elm_expected[rel]
+                   for rel,data in delta.items())
+        assert sha256(delta[elm_source[0]]).hexdigest()==\
+            "235410785153968e7d6ee7264ab29ca0d6c42fac7621dfe099f4b431f0679a30"
+        assert (mounted/"Data/MapInfos.rxdata").read_bytes()==index_before
+        assert all(f.resolve(strict=True)==f and sha256(f.read_bytes()).hexdigest()==elm_expected[rel] for rel,f in paths.items())
+        for rel,f in paths.items():
+            # The workshop remains private until all three files and the new receipt match.
+            f.write_bytes(delta[rel])
+            elm_expected[rel]=sha256(delta[rel]).hexdigest()
     get_verified_asset(mounted,birch)
     stage_title(mounted)
     append_verified_provider(mounted,joined,ids,installed=True)
@@ -384,10 +408,8 @@ def prepare(tmp, *, termux=False, with_audio=False):
         p=mounted/rel
         assert p.resolve(strict=True)==p and p.is_file() and not p.is_symlink()
         return p.read_bytes()
-    elm_atlas="Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png"
-    elm_source=("Data/Map1074.rxdata","Data/Tilesets.rxdata",elm_atlas)
     for rel in elm_source:
-        if sha256(checked_read(rel)).hexdigest()!=joined["proposal_sha256"].get(rel):
+        if sha256(checked_read(rel)).hexdigest()!=elm_expected[rel]:
             raise ValueError("Owned Elm file differs from the exact join output: "+rel)
     scope=scope|{elm_atlas}
     normal=checked_read(ARCHIVE)
