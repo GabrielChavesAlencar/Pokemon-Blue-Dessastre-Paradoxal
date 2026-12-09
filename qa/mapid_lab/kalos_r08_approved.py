@@ -1,5 +1,6 @@
 """Exact R08 V2 palette and independent terrain/collision QA, no event mounting."""
 from base64 import b64decode
+from copy import deepcopy
 from gzip import decompress
 from hashlib import sha256
 from io import BytesIO
