@@ -1,0 +1,17 @@
+# Alola USUM — primeira revisão visual da Rota 1 (6010)
+
+**Estado:** desenho separado para revisão. O roteiro Windows continua usando os mapas anteriores. Nenhuma alteração em conexões, eventos, outros mapas, registro central, instalador, saves ou distribuição.
+
+## Referências
+
+- [Guia de Gabriel](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/docs/mapid-referencias-visuais-pokeclicker/docs/MAPID_REFERENCIAS_VISUAIS_POKECLICKER.md).
+- [Rota 1 em Melemele](https://wiki.pokeclicker.com/#!Routes/Alola_Route_1) e [Rota 3 para conferir o limite](https://wiki.pokeclicker.com/#!Routes/Alola_Route_3), consultadas em 09/12/2026. A imagem regional enviada por Gabriel permitiu recortar o caminho a leste da ilha, sem incluir a cidade ou o trecho norte da Rota 3. A imagem externa não está no repositório nem na distribuição.
+- [Captura da Rota 1 no USUM](https://archives.bulbagarden.net/wiki/File:Alola_Route_1.png): confirma terra, vegetação, desnível, costa e um marco de orientação. O recorte regional é referência de forma e vizinhança, não uma planta de jogo tile por tile.
+
+## Desenho e validação
+
+As três camadas propostas estão em [alola_route01_visual_candidate.json](../../qa/regions/alola_campaign/alola_route01_visual_candidate.json), 34×29, com tiles Outside de Kanto/FRLG auditados. A baía vira uma costa que recua, o caminho contorna uma clareira, o mirante se abre para o mar e o relevo ganha dois níveis. A única fachada é a do início. Nenhum pixel da imagem da Wiki foi incorporado.
+
+Permanecem as coordenadas de aproximação da casa, escolha do inicial, encontro com Hau e escada para Iki. Na bancada estática, 65 posições dos caminhos certificados e ações permaneceram transitáveis pela tabela real do tileset; os dois limites antigos continuaram fechados. Algumas áreas fora desses caminhos ganharam obstáculos, portanto isso não equivale a colisão integral testada no motor.
+
+Depois da aprovação visual, a próxima etapa é compor só o setor principal da Rota 1 com a geometria compartilhada do 6010, sem redesenhar Hau’oli Outskirts, e retestar no Windows os dois sentidos das conexões e os eventos originais. A Rota 3 não foi alterada.
