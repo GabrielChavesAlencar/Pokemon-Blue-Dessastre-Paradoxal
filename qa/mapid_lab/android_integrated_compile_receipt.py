@@ -358,12 +358,16 @@ def validate_compiler_archive(archive, owner):
         require(v2_marker not in main[0], "v2 compiler cannot use a v1 receipt owner")
 
 
-def validate_cache(raw, bindings, sources):
+def validate_cache(raw, bindings, sources, *, extra=None):
     rows = loads(raw)
     require(type(rows) is list and 1 <= len(rows) <= 2_000, "compiled plugin cache is empty or malformed")
     names, matched = set(), set()
     expected = {(row["plugin"].encode("utf8"), BINDINGS[key].encode("ascii")): key
                 for key, row in bindings.items()}
+    # Extra identity pairs are selected from the exact owned Flash source scope,
+    # not from filenames discovered in a compiled cache.
+    extra = extra or {}
+    require(not (expected.keys() & extra.keys()), "duplicate requested cache identity")
     budget = 128_000_000
     for row in rows:
         require(type(row) is list and len(row) == 3 and type(row[0]) is bytes and
@@ -385,12 +389,17 @@ def validate_cache(raw, bindings, sources):
             require(len(script) <= MAX_PLUGIN_SOURCE and budget >= 0 and inflate.eof and
                     not inflate.unconsumed_tail and not inflate.unused_data,
                     "invalid compiled plugin zlib boundary")
-            key = expected.get((row[0], pair[0]))
+            identity = (row[0], pair[0])
+            if identity in extra:
+                require(script.replace(b"\r\n", b"\n") == extra[identity].replace(b"\r\n", b"\n"),
+                        "compiled plugin differs from its owned Flash source")
+                matched.add(identity)
+            key = expected.get(identity)
             if key is not None:
                 require(script.replace(b"\r\n", b"\n") == sources[key].replace(b"\r\n", b"\n"),
                         "compiled plugin differs from the attested source: " + key)
                 matched.add(key)
-    require(matched == bindings.keys(), "compiled plugin cache lacks required Android and regional scripts")
+    require(matched == bindings.keys() | extra.keys(), "compiled plugin cache lacks required Android and regional scripts")
 
 
 def verify_compile_receipt(root, expected_source, expected_owner, expected_output, *, hoenn_preimages=None):
@@ -431,6 +440,12 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
         files = expected_source["files"]
         bindings = expected_source["plugin_bindings"]
         retained = {INDEX, *(record["source"] for record in bindings.values())}
+        from qa.mapid_lab import android_d99_flash as flash
+        flash_owned = flash.PBS in files
+        if flash_owned:
+            require(expected_owner["schema"] == 2 and {flash.POLICY, flash.PILOT} <= files.keys(),
+                    "incomplete owned Flash source scope")
+            retained.update((flash.PBS, flash.POLICY, flash.PILOT))
         if expected_source["schema"] == RUNTIME_SOURCE_SCHEMA:
             retained.update(KANTO_MARKERS)
         mutable = {"Data/" + map_file(mid): OVERLAY + map_file(mid) for mid in KALOS_OPENING}
@@ -452,6 +467,9 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             if raw is not None:
                 sources[path] = raw
         verify_kanto_runtime(expected_source, sources)
+        if flash_owned:
+            require(sources[flash.PBS] == flash.ITEM_SOURCE and "Data/items.dat" in expected_output["files"],
+                    "missing or altered owned Flash input/output")
         validate_compiler_archive(observe(fd, ARCHIVE, expected_owner["compiler"], keep=True), expected_owner)
         out = {}
         for path, meta in expected_output["files"].items():
@@ -459,6 +477,8 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             if expected_owner["schema"] == 2:
                 from qa.mapid_lab.android_compiler_output_types import verify_output_family
                 verify_output_family(path, raw)
+                if flash_owned and path == "Data/items.dat":
+                    flash.verify_catalogue(raw)
             if path in COMPILED_OUTPUTS:
                 out[path] = raw
         if expected_owner["schema"] == 2:
@@ -473,7 +493,10 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
         require(all(type(mid) is int and mid in ids and isinstance(row, RubyObject) and
                     row.name == "GameData::MapMetadata" and row.attrs.get("@id") == mid
                     for mid, row in metadata.items()), "compiled metadata contains an unowned or incompatible entry")
-        validate_cache(out[CACHE], bindings, {key: sources[row["source"]] for key, row in bindings.items()})
+        extra_cache = ({(b"Blue Battle Presentation and Story", b"RegionalPolicy.rb"): sources[flash.POLICY],
+                        (b"Blue Kanto Pilot", b"KantoPilot.rb"): sources[flash.PILOT]} if flash_owned else {})
+        validate_cache(out[CACHE], bindings, {key: sources[row["source"]] for key, row in bindings.items()},
+                       extra=extra_cache)
     return {**geometry, "source_scope": scope, "compiler_receipt_structure_valid": True,
             "verified_compiled_files": sorted(expected_output["files"]), "verified_hoenn_normalizations": normalized_hoenn,
             "verifies_native_play": False,
