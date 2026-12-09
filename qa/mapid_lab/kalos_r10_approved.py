@@ -95,14 +95,18 @@ def stage(stock,source,frlg,out):
     visible={t for row in layers for t in row if t}
     need(all(384<=t<=4487 for t in visible),"unowned terrain tile")
     cache={}
+    transparency=set()
+    expected_transparency={4449,4450,4453,4454,4463,4464,4465,4466,4481,4482,4483,4484}
     for i,stack in enumerate(zip(*layers)):
-        for t in stack:
+        for z,t in enumerate(stack):
             if not t:continue
             if t not in cache:
                 row,col=divmod(t-384,8)
                 cache[t]=sheet.crop((col*32,row*32,col*32+32,row*32+32))
-                need(cache[t].getbbox(),"empty rendered ID")
+                if not cache[t].getchannel("A").getbbox(): transparency.add(t)
+            if t in transparency:need(z==1 and t in expected_transparency,"foreign transparent graphic")
             texture.alpha_composite(cache[t],(32*(i%W),32*(i//W)))
+    need(transparency==expected_transparency,"transparent menhir-padding contract differs")
     need(sha(texture.convert("RGB").tobytes())==RGB,"map does not reproduce the approved V1")
     new=deepcopy(orig);slot=len(palette);graphic="QA_Kalos_R10_V1"
     new.attrs.update({"@id":slot,"@name":b"Kalos Rota 9 V1 QA","@tileset_name":graphic.encode()})
