@@ -1,0 +1,89 @@
+name: Galar MapID - montar interior selado com os mapas Kanto produzidos
+on:
+  push:
+    branches: [qa/mapid-galar-magnolia-original-atlas]
+    paths: ['.github/workflows/mapid-galar-magnolia-kanto-stage.yml']
+permissions:
+  contents: read
+jobs:
+  magnolia-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-magnolia-original-atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reconstruir Kanto e testar Magnolia somente em pasta descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'kanto-178.json', tmp/'kanto-182.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          # The 182-map candidate is the actual project builder output, not a
+          # donor projection or an installed game. Prove the next sealed seam.
+          from hashlib import sha256
+          import galar_magnolia_house as magnolia
+          import galar_postwick_pilot as mguard
+          import galar_wedgehurst_station as atlas
+          guards = ("Data/Map277.rxdata","Data/Map278.rxdata","Data/MapInfos.rxdata","Data/Tilesets.rxdata")
+          def snapshot():
+              return {rel: sha256(mguard.safe_file(final,rel,8_000_000)).hexdigest() for rel in guards}
+          before = snapshot()
+          assert {277,278} <= set(idx) and 7025 not in idx
+          future = tmp / "sealed-magnolia-source-only"
+          layout = Path("qa/mapid_lab/galar_magnolia_house_layout.json")
+          proof = magnolia.stage(final, future, json.loads(layout.read_bytes()))
+          assert proof["id"] == 7025 and proof["maps_written"] == 1
+          assert proof["atlas_sha256"] == atlas.PNG_SHA and len(atlas.PNG_SHA) == 64
+          assert proof["sealed_landmarks"] == 1 and proof["events"] == proof["warps"] == 0
+          assert not proof["native"] and not proof["integrated"]
+          assert set(p.name for p in future.iterdir()) == {"Map7025.rxdata","magnolia-house-receipt.json"}
+          assert before == snapshot() and not (final/"Data/Map7025.rxdata").exists()
+          print("GALAR_MAGNOLIA_ON_BUILT_KANTO_SOURCE_OK " + json.dumps({
+              "source_candidate_index": len(idx), "sealed_map": 7025,
+              "prepared_map_sha256": proof["map_sha256"], "kanto_unchanged": before,
+              "atlas_sha256": proof["atlas_sha256"], "native": False,
+              "campaign_integrated": False, "assets_uploaded": False,
+          }, sort_keys=True))
+          PY
