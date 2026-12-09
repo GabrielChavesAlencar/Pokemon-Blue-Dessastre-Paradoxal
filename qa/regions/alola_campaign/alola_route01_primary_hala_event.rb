@@ -11,6 +11,8 @@ module BlueAlolaPrimaryHalaHandoff
   TEXT="Hala: Obrigado por ajudar Lillie e Nebby."
   FESTIVAL_TEXT="Hala: Venha ao festival de Iki. Hau está esperando por você."
   FESTIVAL_FIELD=:@blue_alola_primary_festival_invitation
+  LOAN_FIELD=:@blue_alola_primary_festival_loan
+  LOAN_TEXT="Hala: Pode me emprestar a Pedra Cintilante para o festival?"
 
   class << self
     attr_reader :last_result
@@ -30,8 +32,12 @@ module BlueAlolaPrimaryHalaHandoff
     end
 
     def interact
+      if loan_record_owned?
+        return @last_result=:festival_already_lent
+      end
       result=report
-      @last_result=(result==:already_reported ? invite_to_festival : result)
+      result=invite_to_festival if result==:already_reported
+      @last_result=(result==:festival_already_invited ? lend_festival_stone : result)
     end
 
     def report
@@ -60,6 +66,54 @@ module BlueAlolaPrimaryHalaHandoff
       $PokemonGlobal.instance_variable_set(FESTIVAL_FIELD,expected)
       announce(FESTIVAL_TEXT)
       :festival_invited
+    end
+
+    def loan_owner
+      journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+      report=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
+      win=HA.receipt
+      return nil unless journey.is_a?(Hash) && $player && journey["trainer"]==$player.id &&
+        report.is_a?(Hash) && report["key"]==REWARD::KEY && report["stage"]=="reported" &&
+        win.is_a?(Hash) && win["outcome"]=="win" &&
+        %w[owner edition starter].all? { |k| win[k].is_a?(String) && report[k]==win[k] } &&
+        %w[owner edition].all? { |k| journey[k]==win[k] }
+      owner=report.slice("owner","edition","starter").merge("key"=>AlolaIkiFestival::MATCH)
+      invitation=$PokemonGlobal.instance_variable_get(FESTIVAL_FIELD)
+      invitation==owner.merge("stage"=>"invited") ? owner : nil
+    end
+
+    def loan_record_owned?
+      return false unless owns? && $bag && $bag.quantity(REWARD::STONE)==0
+      owner=loan_owner
+      owner && $PokemonGlobal.instance_variable_get(LOAN_FIELD)==owner.merge("stage"=>"lent")
+    end
+
+    def lend_festival_stone
+      return :unavailable unless owns? && REWARD.state==:reported &&
+        !$PokemonGlobal.instance_variable_get(LOAN_FIELD)
+      owner=loan_owner
+      return :unavailable unless owner
+      report=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
+      before=REWARD.inventory
+      journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+      gate=BlueAlolaPrimaryFestivalAdmission.build(journey:journey,hau:HA.receipt,report:report,
+        presented_report:report,inventory:before)
+      return :unavailable unless gate && gate.stage==:reported
+      return :festival_loan_declined unless confirm_loan
+      return :unavailable unless owns? && loan_owner==owner && REWARD.inventory==before &&
+        report.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD))
+      return :unavailable unless $bag.remove(REWARD::STONE,1)
+      after=REWARD.inventory
+      unless gate.lend_stone(handoff:report,actor: :HALA,before:before,after:after)
+        raise "Unable to restore rejected festival loan" unless $bag.add(REWARD::STONE,1)
+        raise "Unexpected festival inventory changed"
+      end
+      $PokemonGlobal.instance_variable_set(LOAN_FIELD,owner.merge("stage"=>"lent").freeze)
+      :festival_lent
+    end
+
+    def confirm_loan
+      pbConfirmMessage(LOAN_TEXT)
     end
 
     def announce(line)

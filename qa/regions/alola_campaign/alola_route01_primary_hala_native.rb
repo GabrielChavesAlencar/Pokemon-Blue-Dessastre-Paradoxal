@@ -68,7 +68,7 @@ module AlolaPrimaryHalaProbe
         "Hala result expected #{expected}, got #{HALA.last_result.inspect}")
     end
 
-    def talk(saves,desired)
+    def talk(saves,desired,try_loan: false)
       old=$scene
       scene=Scene_Map.new
       $scene=scene
@@ -79,6 +79,9 @@ module AlolaPrimaryHalaProbe
         AlolaPrimaryHalaProbe.announcements << line
       end
       self.announcements=[]
+      answer=false
+      prompts=0
+      HALA.define_singleton_method(:confirm_loan) { prompts+=1; answer }
       AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
         actor=$game_map.events[3]
         record=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
@@ -87,7 +90,7 @@ module AlolaPrimaryHalaProbe
         before_state={unavailable: :new,reported: :received,festival_already_invited: :reported}.fetch(desired)
         earlier=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
         HA.need(REWARD.state==before_state,"unexpected state before report")
-        action(actor,desired)
+        action(actor,desired==:festival_already_invited ? :festival_loan_declined : desired)
         if desired==:reported
           current=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
           HA.need(REWARD.state==:reported && current==record.merge("stage"=>"reported") &&
@@ -97,7 +100,9 @@ module AlolaPrimaryHalaProbe
           action(actor,:festival_invited)
           current_invite=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
           check_invitation(current,current_invite)
-          action(actor,:festival_already_invited)
+          action(actor,:festival_loan_declined)
+          HA.need(prompts==1 && $PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD).nil?,
+            "declining changed the loan record")
           HA.need(announcements==[HALA::TEXT,HALA::FESTIVAL_TEXT] &&
             current.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD)) &&
             current_invite.equal?($PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)),
@@ -111,6 +116,19 @@ module AlolaPrimaryHalaProbe
           HA.need(earlier.nil?,"early Action issued invitation") if desired==:unavailable
         end
         HA.need(Marshal.dump($bag)==contents,"report altered the inventory")
+        if try_loan
+          HA.need(desired==:festival_already_invited && prompts==1 &&
+            $PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD).nil?,"loan ran before saved invitation")
+          untouched=REWARD.inventory.reject { |id,_| id==REWARD::STONE }
+          answer=true
+          action(actor,:festival_lent)
+          loan=$PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD)
+          HA.need(loan==earlier.merge("stage"=>"lent") && REWARD.inventory==untouched,
+            "loan did not remove exactly the stone or preserve ownership")
+          action(actor,:festival_already_lent)
+          HA.need(prompts==2 && REWARD.inventory==untouched &&
+            loan.equal?($PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD)), "loan repeated")
+        end
       end
     ensure
       scene.send(:disposeSpritesets) if scene
@@ -132,7 +150,8 @@ module AlolaPrimaryHalaProbe
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
     end
     def after_mahalo_walk(saves)
-      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported)
+      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported,
+        try_loan: AlolaPrimaryHalaProbe.cold?)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_south.csv",saves)
     end
   end
