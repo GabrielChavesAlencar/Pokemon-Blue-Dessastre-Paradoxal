@@ -313,7 +313,8 @@ def main():
             (case/directory).mkdir(parents=True)
         local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
-                   BLUE_ALOLA_VERDANT_EDITION=edition)
+                   # The reused Hala/Tauros witnesses write the Route 3 proof format.
+                   BLUE_ALOLA_ROUTE03_NONCE=nonce,BLUE_ALOLA_VERDANT_EDITION=edition)
         opponent=tuple(contract["variants"][edition]["den_first"])
         require(tuple(contract["variants"][edition]["den_second"])==opponent,
                 "source roster differs between the first two dens")
