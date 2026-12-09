@@ -1,0 +1,28 @@
+name: Kalos MapID - validar Galeria Cintilante V3 aprovado
+on:
+  push:
+    branches: [qa/mapid-kalos-glittering-gallery-approved-v3]
+    paths: ['.github/workflows/mapid-kalos-glittering-gallery-approved-v3.yml', 'qa/mapid_lab/kalos_glittering_gallery_v3_approved.py', 'qa/mapid_lab/glittering-gallery-v3-geometry.json']
+permissions:
+  contents: read
+jobs:
+  glittering-gallery-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kalos-glittering-gallery-approved-v3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Verificar geometria e passagens sem montar eventos
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" \
+            python3 -u qa/mapid_lab/kalos_glittering_gallery_v3_approved.py kalos-provenance
