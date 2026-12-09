@@ -446,3 +446,9 @@ AL01bm aprovada no [Windows #48222491072](https://github.com/GabrielChavesAlenca
 ### AL01bn — Ride Pager e colisão de Tauros Charge em QA
 
 Acrescenta o uso de campo pelo despachante nativo de itens em Iki. O registro de Hala deve permitir montar/desmontar no estado descartável, sem ativar bicicleta. Um obstáculo neutro de teste deve bloquear passo a pé e só montado, e ceder depois do comando de carga autorizado pelo recibo real da sessão. A Ação deve abrir exatamente esse lugar e deixar o bloqueio adjacente intacto. Sem arte de montaria, interface definitiva, rocha canônica alterada, save, efeito permanente, acesso a Akala ou publicação. Verdant ainda foi simulado; depois é preciso juntar o pré-requisito real e provar persistência.
+
+AL01bn aprovada no [Windows #48226468692](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48226468692) e [controle #48226468696](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48226468696): Ride Pager nativo, monta e desmonta em QA, uma colisão liberada exclusivamente por carga e controle adjacente preservado. Sem arte de montaria, save ou publicação.
+
+### AL01bo — Verdant real até o Prado na mesma sessão
+
+Retoma o corredor Rota 2 → Verdant → Rota 3 aprovado em AL01ba e estende sua mesma sessão até a entrada de Meadow (6036). A prova exige o Totem e aliado SOS vencidos, Normalium Z nativo, a travessia da Rota 3 e o passo a passo pelo flanco norte até o acesso do Prado. O acesso temporário deve recusar recibo falso e aceitar só o resultado do mesmo duelo/prova. Conserva equipe, bolsa e colisões. O autosave por passos fica suspenso apenas na extensão descartável. Não abre Seaward nem substitui ainda o pré-requisito simulado de Hala; o próximo passo depende de encadear o resultado real ao restante de AL01bk–bn.

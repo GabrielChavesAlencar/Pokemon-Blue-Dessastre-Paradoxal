@@ -1,4 +1,5 @@
-"""Observe the Verdant USUM trial through the native Totem SOS battle and compiled crystal while walking the composed, sealed Map6032."""
+"""Connect the actual Verdant victory through Route 3 to the Meadow landing."""
+from collections import deque
 import struct
 import zlib
 import json
@@ -17,6 +18,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01BA_NATIVE_GATED_ROUTE03_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
+MEADOW="ALOLA_AL01BO_NATIVE_VERDANT_TO_MEADOW_OK"
 
 
 def blank_probe_sprite(path):
@@ -34,6 +36,47 @@ def blank_map(size, valid_database_slot):
     w,h=size
     zero=[0]*(w*h)
     return map_bytes({"size":size}, (zero,zero,zero), valid_database_slot)
+
+
+def meadow_candidate(game,frlg,r3,walls3,outside,ledger):
+    import alola_melemele_meadow as meadow
+    from alola_trainers_school import audit_palette
+    row=next(x for x in ledger["maps"] if x["id"]==6036)
+    require(row["key"]=="alola:usum:melemele_meadow" and row["state"]=="reference_only",
+            "Meadow reference was replaced")
+    plan=meadow.load_plan()
+    layers,walls,_=meadow.geometry(plan)
+    require(plan["anchors"]["route3_approach"]==[40,14] and (41,14) in walls,
+            "Meadow reciprocal threshold no longer sealed")
+    meadow.exact(frlg,plan,layers,walls)
+    slots=loads((game/"Data/Tilesets.rxdata").read_bytes())
+    audit_palette(game,slots,outside,plan,layers,walls)
+    directions=((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
+    dry=r3.ground_paths()-walls3
+    dry={p for p in dry if not (12<=p[0]<=27 and 21<=p[1]<=23)}
+    def between(origin,goal):
+        q,prev=deque([origin]),{origin:None}
+        while q and goal not in prev:
+            x,y=q.popleft()
+            for d,dx,dy in directions:
+                nxt=x+dx,y+dy
+                if nxt in dry and nxt not in prev:
+                    prev[nxt]=((x,y),d)
+                    q.append(nxt)
+        require(goal in prev,"missing dry route 3 waypoint")
+        out=[]
+        while goal!=origin:
+            before,d=prev[goal]
+            out.append((d,*goal))
+            goal=before
+        return out[::-1]
+    steps=between((9,14),(19,7))+between((19,7),(32,14))+between((32,14),(35,2))
+    require(len(steps)==52 and len({step[1:] for step in steps})==52 and (35,0) in walls3 and
+            (35,1) not in walls3,"certified northern flank or threshold changed")
+    steps.append((8,35,1))
+    with (game/"Data/alola-verdant-meadow-itinerary.csv").open("x",encoding="ascii") as f:
+        f.writelines(",".join(map(str,row))+"\n" for row in steps)
+    return meadow.map_bytes(plan,layers,outside)
 
 
 def main():
@@ -131,7 +174,7 @@ def main():
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
     require(set(stock)==set(original_hash) and len(old)==385 and
-            not ({6000,6001,6010,6011,6012,6027,6030,6032}&set(old)),
+            not ({6000,6001,6010,6011,6012,6027,6030,6032,6036,6037}&set(old)),
             "an existing map owner would be replaced")
     ledger=read_json(LAB/"alola_lab_candidate.json")
     refs={row["id"]:row for row in ledger["maps"]}
@@ -153,6 +196,7 @@ def main():
     route3=r3.map_bytes(plan3,layers3,outside)
     require(set((x,14) for x in range(1,10)).isdisjoint(walls3) and (0,14) in walls3,
             "Route 3 entry path or western cap changed")
+    meadow=meadow_candidate(game,frlg,r3,walls3,outside,ledger)
     # Keep the proved south-to-cave leg; from the cave return to the distinct
     # northern checkpoint (not back to the southern start).
     negatives=[i for i,row in enumerate(route_rows) if row[0]==0]
@@ -174,7 +218,7 @@ def main():
         plan.append(",".join(map(str,("end",role,*anchor))))
         plan.extend(",".join(map(str,("step",direction,x,y))) for _,direction,x,y in steps)
     (data/"alola-verdant-physical.txt").write_text("\n".join(plan)+"\n",encoding="ascii")
-    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6012:route3,6032:cave}
+    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6012:route3,6032:cave,6036:meadow}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -217,23 +261,28 @@ def main():
                     print(diagnostic.read_text(encoding="utf8",errors="replace")[-10000:], flush=True)
             raise
         require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
+        mark=(data/f"alola-verdant-meadow-{side}.txt").read_text(encoding="ascii")
+        require(mark==",".join(map(str,(nonce,MEADOW,edition,53,1,1,1,6036,40,14,0))),
+                "the native Verdant result did not reach Meadow")
         print(f"{CASE} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
                           "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":route_steps,"native_warps":3,"blocked_probes":3,
                           "route3_refusals":2,"native_route3_steps":8,"native_sos_victories":1,
-                          "native_normalium_granted":1,"prize_denials":2}
+                          "native_normalium_granted":1,"prize_denials":2,"native_r03_to_meadow_steps":53,
+                          "native_meadow_actions":1,"meadow_forged_refusals":1}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
+    receipt.write_text(json.dumps({"marker":MEADOW,"prior_trial_marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":True,"native_qa_doors":3,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
+        "terrain_tested":True,"native_qa_doors":4,"meadow_same_session":True,"meadow_auto_save_suspended":True,
+        "meadow_live":False,"recon_replayed":False,"hala_verdant_fixture_replaced":False,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
-    print(CASE)
+    print(MEADOW)
 
 
 if __name__=="__main__":

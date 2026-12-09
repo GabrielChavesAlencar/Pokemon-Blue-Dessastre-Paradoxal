@@ -16,6 +16,10 @@ module AlolaVerdantDenProbe
   QA_TYPES = [:YOUNGSTER,:LASS,:ALOLAN_USUM_HAU].freeze
   MOVE = :TACKLE
   MARK = "ALOLA_AL01BA_NATIVE_GATED_ROUTE03_OK"
+  MEADOW = "ALOLA_AL01BO_NATIVE_VERDANT_TO_MEADOW_OK"
+  FORK = [6012,9,14].freeze
+  MEADOW_LIP = [6012,35,1].freeze
+  MEADOW_LAND = [6036,40,14].freeze
   CASES = {
     "ULTRA_SUN" => [:ROWLET,[:YUNGOOS,0,11].freeze,[:GUMSHOOS,0,11].freeze,
       [:GUMSHOOS,0,12].freeze,[:YUNGOOS,0,10].freeze].freeze,
@@ -444,6 +448,54 @@ module AlolaVerdantDenProbe
     true
   end
 
+  def self.meadow_pass?(receipt,scene)
+    return false unless receipt && @route_receipt.equal?(receipt) && @route3_used &&
+      @wins==ORDER && @sos_victories==1 && @prize && $bag.quantity(PRIZE)==1 &&
+      position==MEADOW_LIP && !@meadow_used
+    cross(MEADOW_LIP,[35,0],8,MEADOW_LAND,4,scene)
+    @meadow_used=true
+    true
+  end
+
+  def self.prove_meadow(scene,edition,nonce,saves)
+    need(position==FORK && @route3_used && quiet? && @route_receipt,
+      "physical Route 3 admission missing")
+    stood=$player.party.first
+    prior=Marshal.dump($bag)
+    steps=File.readlines("Data/alola-verdant-meadow-itinerary.csv",chomp:true)
+    need(steps.length==53,"wrong native Meadow itinerary")
+    @meadow_used=false
+    # Verdant remains under 300 steps by itself. Only the extension needs
+    # this exact disposable callback suspended; all other save guards stay on.
+    suspended=EventHandlers.remove(:on_player_step_taken,:auto_save)
+    need(suspended.instance_of?(Proc) &&
+      File.basename(suspended.source_location.fetch(0)).include?("Auto Multi Save.rb"),
+      "verified step autosave callback missing")
+    waypoint=false
+    steps.each do |row|
+      fields=row.split(",").map { |n| Integer(n,10) }
+      d,x,y=fields
+      dx,dy={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.fetch(d)
+      mid,cx,cy=position
+      need(fields.length==3 && mid==6012 && [cx+dx,cy+dy]==[x,y],"non-local Meadow walk")
+      door_step(d,[6012,x,y],scene)
+      waypoint=true if position==[6012,19,7]
+    end
+    need(position==MEADOW_LIP && waypoint && $game_map.events.empty?,
+      "north flank or Meadow threshold was not reached")
+    door_step(8,MEADOW_LIP,scene,false)
+    need(!meadow_pass?(Object.new,scene) && position==MEADOW_LIP && Marshal.dump($bag)==prior,
+      "forged trial receipt was allowed")
+    need(meadow_pass?(@route_receipt,scene) && position==MEADOW_LAND &&
+      $game_map.events.empty? && $player.party.first.equal?(stood) && Marshal.dump($bag)==prior &&
+      Dir.empty?(saves),"Meadow did not receive the same native player and trial prize")
+    side=edition.downcase
+    File.binwrite("Data/alola-verdant-meadow-#{side}.txt",
+      [nonce,MEADOW,edition,steps.length,1,1,1,*position,0].join(","))
+  ensure
+    EventHandlers.add(:on_player_step_taken,:auto_save,suspended) if suspended
+  end
+
   def self.prove(saves,edition)
     AlolaHomeNative.start_isolated_home
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
@@ -567,7 +619,9 @@ module AlolaVerdantDenProbe
         @route3_steps+=1
       end
       need($bag.quantity(PRIZE)==1 && @route_steps+@walked+@route3_steps<300 &&
-        !File.exist?("Data/Map6036.rxdata"),"Route 3 arrival changed the bag or unsealed Meadow")
+        File.exist?("Data/Map6036.rxdata") && load_data("Data/Map6036.rxdata").events.empty? &&
+        !File.exist?("Data/Map6037.rxdata"),"Route 3 arrival changed the bag or mounted an unneeded neighbor")
+      prove_meadow(scene,edition,nonce,saves)
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
