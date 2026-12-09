@@ -133,12 +133,32 @@ module AlolaRoute03HauQA
       AlolaRoute03HauQA.watch(self,actor) do
         AlolaRoute03HauQA.need($game_player.check_event_trigger_there([0]) && actor.starting,
           "engine did not start Hau from the physical approach")
-        settle(AT)
+        if expected==:won
+          settle_hau_battle
+        else
+          settle(AT)
+        end
       end
       AlolaRoute03HauQA.need(@hau_reply==expected && recon_progress==before &&
         !$game_temp.player_transferring,"unexpected result for #{name}/#{expected}")
     ensure
       @hau_attempt=nil
+    end
+
+    def settle_hau_battle
+      # Scene_Map.update enters the real battle loop synchronously. The
+      # ordinary 12s walking/transfer observer is not a battle timeout.
+      deadline=System.uptime+75
+      stable=0
+      loop do
+        Graphics.update
+        Input.update
+        @scene.update
+        stable=(position==AT && still?) ? stable+1 : 0
+        return if stable>=3
+        AlolaRoute03HauQA.need(System.uptime<deadline,
+          "battle Action did not settle at #{position.inspect}; interpreter=#{pbMapInterpreter.running?}")
+      end
     end
 
     def hau_heard
@@ -158,6 +178,10 @@ module AlolaRoute03HauQA
       @hau_denied[@hau_reply]+=1 unless @hau_reply==:won
     end
 
+    def trace_hau(line)
+      File.open("Data/blue-alola-route03-hau.trace","ab") { |file| file.puts(line) }
+    end
+
     def route03_hau_duel(starter,variant)
       old_mode=$PokemonGlobal.blue_story_mode
       prior=$player.party.dup
@@ -167,7 +191,13 @@ module AlolaRoute03HauQA
       $player.party.replace([ally])
       EventHandlers.add(:on_end_battle,CALLBACK,
         proc { |decision,lose| AlolaReconBattleQA.duel&.callback(decision,lose) })
-      AlolaReconBattleQA.run_observed(Duel.new(starter,variant))
+      trace_hau("native begin #{starter}")
+      result=AlolaReconBattleQA.run_observed(Duel.new(starter,variant))
+      trace_hau("native end #{result.inspect}")
+      result
+    rescue StandardError => e
+      trace_hau(e.full_message)
+      raise
     ensure
       EventHandlers.remove(:on_end_battle,CALLBACK)
       $player.party.replace(prior) if prior

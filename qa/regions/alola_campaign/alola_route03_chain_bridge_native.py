@@ -246,7 +246,13 @@ def main():
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
     control.ROOT,control.BRANCH,control.__file__ = ROOT,BRANCH,str(derived.with_suffix(".py"))
-    control.run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
+    try:
+        control.run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
+    except (ValueError,RuntimeError):
+        trace=data/"blue-alola-route03-hau.trace"
+        if trace.is_file():
+            print(trace.read_text(encoding="utf8",errors="replace")[-8000:],flush=True)
+        raise
     evidence = json.loads(receipts.read_text(encoding="utf8"))
     base = (data/"blue-alola-route03-pass.txt").read_text(encoding="ascii").split(",")
     exact = [base[0],MARKER,str(2*len(out)),"6012","9","14"]
