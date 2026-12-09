@@ -1,0 +1,7 @@
+# Rota 9 de Alola: primeira prévia com tiles de Hoenn
+
+**Estado:** prévia para revisão visual em Akala, sem instalação, teste no motor ou mudança de campanha.
+
+- Referências: [Tiled de Akala](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/other/Map%20tools/Alola_akala.tmx), [AlolaSVG](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/src/components/regionMaps/AlolaSVG.html) e [destaque da Rota 9](https://wiki.pokeclicker.com/#!Routes/Alola_Route_9). Os 15 retângulos somam **50 células únicas**, em `x=[38,53)`, `y=[50,59)`; todas têm revestimento ou trilha nas camadas do atlas. Quadro de contexto: `x=[36,57)`, `y=[46,60)`, 21 × 14 células a 32 px (672 × 448).
+- Mantidos a costa sul em degraus, o trajeto cinza vindo do oeste, a curva em terra e as aproximações do Túnel Diglett e do Memorial Hill. O prédio foi desenhado como posto policial, não como Centro Pokémon, para preservar a função em USUM. Konikoni, o túnel e Memorial Hill continuam áreas separadas. A boca do túnel, a costa de pesca e o posto não têm eventos ativos nesta prévia.
+- RSE Outside e RSE Ocean do [doador de Hoenn fixado](https://github.com/SocomSeal/The-PMon-World-Project/tree/c59233bdbaac4fbfeca6aa01c7f05be628da2a92). Nenhum pixel do atlas foi usado como textura. PNG de revisão separado; nenhuma folha de terceiros, reserva de MapID, mapa jogável ou instalador foi enviado ao GitHub.
