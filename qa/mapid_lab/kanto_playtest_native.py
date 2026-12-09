@@ -277,7 +277,9 @@ def run(tmp, mesa, candidate):
     a,b = (r/"runtime" for r in roots)
     report={"mechanics":None,"cache":None,"routing":None,"failed":[],"release":False}
     try:
-        cache_receipt = readiness.verify(b,PROJECT,physical=True)
+        hoenn_source = d.all_parents(tmp / "kqa" / "BlueMapIDLabSetupCache" / "recipe-b" / "scratch" /
+                                     "blue-mapid-hr06-stage" / "source")
+        cache_receipt = readiness.verify(b, PROJECT, physical=True, hoenn_source=hoenn_source)
         report["cache"]=cache_receipt
         print(d.wire(cache_receipt).decode("utf8").strip(),flush=True)
         try:

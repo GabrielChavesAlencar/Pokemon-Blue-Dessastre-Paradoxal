@@ -113,10 +113,56 @@ def restore_pinned_phone(raw, manifest, token, git_blob):
     return donor
 
 
-def rendered_physical_controls(game, project, start, travel):
-    """Replay Decades travel, Johto audio and the physical providers on scratch only."""
+def verified_hoenn_bindings(game, project, source):
+    """Reconstruct the optional Hoenn cues from pinned donor maps and sealed audio."""
+    from hoenn_lab_inventory import REV, read_entries
+    from scripts.mapid_windows.hoenn_verified_bgm import (
+        LITTLEROOT, LITTLEROOT_SHA256, R101, alias_for, track_for, valid_blob,
+    )
+    ledger, allowed = read_entries()
+    catalog = json.loads(direct(project, "qa/mapid_lab/hoenn_lab_candidate.json"))
+    rows = [row for row in catalog["maps"] if row["origin"] == "author"]
+    owners = {row["source_id"]: row for row in rows}
+    need(catalog["author_revision"] == REV and len(owners) == len(rows) == 205 and
+         set(owners) == allowed and len({row["id"] for row in rows}) == 205 and
+         all(type(row["id"]) is int and 2000 <= row["id"] <= 2210 for row in rows),
+         "Hoenn cue replay: wrong owner inventory")
+    source = all_parents(Path(source).absolute())
+    need(source.is_dir(), "Hoenn cue replay: missing donor maps")
+    planned = {}
+    for source_id, row in owners.items():
+        rel = f"Data/Map{source_id:03d}.rxdata"
+        record = ledger[rel]
+        data = direct(source, rel, limit=4_000_000)
+        need((record["size"], record["sha"]) == (row["size"], row["blob"]) and
+             valid_blob(data, record), f"Hoenn cue replay: wrong donor bytes at map {source_id}")
+        cue = track_for(loads(data), ledger)
+        if cue:
+            planned[row["id"]] = cue
+    need({mid: planned[mid][0] for mid in (2000, 2001, 2004)} ==
+         {2000: LITTLEROOT, 2001: R101, 2004: LITTLEROOT}, "Hoenn cue replay: wrong opening")
+    aliases = {rel: alias_for(rel, ledger[rel]) for rel, _ in planned.values()}
+    need(len(set(alias.casefold() for alias in aliases.values())) == len(aliases), "Hoenn cue alias collision")
+    present = set()
+    audio = all_parents(game / "Audio" / "BGM")
+    for rel, alias in sorted(aliases.items()):
+        name = alias + ".ogg"
+        file = all_parents(audio / name)
+        if not file.exists():
+            continue
+        raw = direct(audio, name, limit=4_000_000)
+        need(valid_blob(raw, ledger[rel], ogg=True) and
+             (rel != LITTLEROOT or sha256(raw).hexdigest() == LITTLEROOT_SHA256),
+             "Hoenn cue replay: mounted track differs from pinned blob: " + alias)
+        present.add(rel)
+    return {mid: (aliases[rel], volume) for mid, (rel, volume) in planned.items() if rel in present}
+
+
+def rendered_physical_controls(game, project, start, travel, hoenn_source):
+    """Replay Decades travel, regional audio and physical providers on scratch only."""
     from decades_9000 import git_blob
     from decades_9000_install import PHONE, PHONE_DESTINATION, scoped_references
+    from scripts.mapid_windows.hoenn_verified_bgm import render as render_hoenn
     from scripts.mapid_windows.johto_verified_bgm import MAPS
     from scripts.mapid_windows.regional_opening_audio import render_johto
     from physical_prologue_native_stage import append_verified_provider
@@ -130,7 +176,9 @@ def rendered_physical_controls(game, project, start, travel):
         elm = root / "Data" / "blue-mapid-johto-elm-prologue.rb"
         elm.parent.mkdir()
         elm.write_bytes(direct(project, "scripts/regions/JohtoElmMapIDPrologue.rb"))
-        (plug / START).write_bytes(render_johto(start.decode("utf8"),
+        hoenn = verified_hoenn_bindings(game, project, hoenn_source)
+        with_hoenn = render_hoenn(start.decode("utf8"), hoenn) if hoenn else start.decode("utf8")
+        (plug / START).write_bytes(render_johto(with_hoenn,
             {mid: (row[2], 85) for mid, row in MAPS.items()}).encode("utf8"))
 
         # Dead reckoning from the vanilla track is insufficient: the recipe
@@ -155,7 +203,7 @@ def rendered_physical_controls(game, project, start, travel):
         return {name: (plug / name).read_bytes() for name in (START,"RegionTravel.rb")}
 
 
-def verify(game, project, *, pocket=9, physical=False):
+def verify(game, project, *, pocket=9, physical=False, hoenn_source=None):
     game = all_parents(Path(game).absolute())
     project = all_parents(Path(project).absolute())
     expected = {}
@@ -168,7 +216,9 @@ def verify(game, project, *, pocket=9, physical=False):
     controls = {name: direct(project, "scripts/battle_polish/" + name) for name in PRESENTATION_FILES}
     controls[START] = rendered_start(project)
     if physical:
-        controls.update(rendered_physical_controls(game, project, controls[START], controls["RegionTravel.rb"]))
+        need(hoenn_source is not None, "physical Kanto readiness needs the verified Hoenn source")
+        controls.update(rendered_physical_controls(game, project, controls[START],
+                                                   controls["RegionTravel.rb"], hoenn_source))
     for name, wanted in controls.items():
         attest(PRESENTATION, PRESENTATION_DIR, name, wanted)
     attest(MUSIC, MUSIC_DIR, "BlueMusic.rb", direct(project, "scripts/music/BlueMusic.rb"))
