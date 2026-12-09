@@ -32,6 +32,15 @@ jobs:
             qa/mapid_lab/kalos_r03_approved.py
             qa/mapid_lab/kalos_r03_v3_tiles.json
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '61275b5493dffd305b02825c6b6c3fa52900221d'
+          path: approved-r04
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r04_approved.py
+            qa/mapid_lab/kalos_r04_v2_cells.json
+          sparse-checkout-cone-mode: false
       - name: Selar os desenhos aprovados preservando o índice compartilhado
         shell: bash
         env:
@@ -144,4 +153,85 @@ jobs:
               "profiles":{"ordinary":ordinary,"approved_r01_r03":approved},
               "opening_edges_preserved":20,"stock_loader_used":True,
               "shadowed_primary_negatives":4,"scene_map":False,"published":False},sort_keys=True))
+          from scripts.regions.stage import serialize
+          assert subprocess.check_output(["git","-C","approved-r04","rev-parse","HEAD"],text=True).strip()=="61275b5493dffd305b02825c6b6c3fa52900221d"
+          import importlib.util
+          file=Path("approved-r04/qa/mapid_lab/kalos_r04_approved.py").resolve(strict=True)
+          modspec=importlib.util.spec_from_file_location("kalos_r04_exact_profile",file)
+          r4=importlib.util.module_from_spec(modspec)
+          modspec.loader.exec_module(r4)
+          # Its catalogue is authenticated by the earlier isolated R04 checker. Put
+          # the identical catalogue beside the two checked-out R04 source files.
+          loc=file.with_name("kalos_lab_candidate.json")
+          assert not loc.exists()
+          loc.write_bytes(Path("qa/mapid_lab/kalos_lab_candidate.json").read_bytes())
+          upstream=tmp/"mapid-kalos-r04-approved-real-991"
+          upstream.mkdir()
+          out=upstream/"route"
+          frlg=Path(".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+          stock=Path("game").resolve(strict=True)
+          r4.stage(stock,provenance,frlg,out)
+          import struct
+          def source_raw(rel):
+              p=root/rel
+              assert p.resolve(strict=True)==p and p.is_file()
+              byte=p.read_bytes()
+              assert scope["files"][rel]["sha256"]==sha256(byte).hexdigest()
+              return byte
+          original=source_raw("Data/Map5109.rxdata")
+          assert sha256(original).hexdigest()=="c488d4b1985c6f2a3c2357ff3d9642ffb6e56b87e9817c259cbaac255415ccd7"
+          assert not loads(original).attrs["@events"]
+          before_index=source_raw("Data/MapInfos.rxdata")
+          base_pal=loads(source_raw("Data/Tilesets.rxdata"))
+          candidate=loads((out/"Map5109.rxdata").read_bytes())
+          payload=loads((out/"Tilesets.rxdata").read_bytes())
+          chosen=deepcopy(payload[candidate.attrs["@tileset_id"]])
+          chosen_name=chosen.attrs["@tileset_name"].decode("ascii")
+          assert chosen_name=="QA_Kalos_Win_R04_Approved_V2"
+          assert all(p is None or p.attrs["@tileset_name"]!=chosen_name.encode() for p in base_pal)
+          art=(out/(chosen_name+".png")).read_bytes()
+          slot=len(base_pal)
+          chosen.attrs["@id"]=slot
+          candidate.attrs["@tileset_id"]=slot
+          combined_pal=[*base_pal,chosen]
+          assert combined_pal[:-1]==base_pal
+          combined=serialize(candidate,rules.EVENT_CLASSES)
+          combined_pal_bytes=serialize(combined_pal)
+          assert loads(combined)==candidate and loads(combined_pal_bytes)==combined_pal
+          assert [candidate.attrs[k] for k in ("@width","@height")]==[31,56]
+          def walkable(m,pal,xy):
+              x,y=xy
+              blob=m.attrs["@data"].data
+              t,w,h,z,n=struct.unpack_from("<5i",blob)
+              assert (t,z,n)==(3,3,3*w*h) and 0<=x<w and 0<=y<h
+              offsets=[20+(x+y*w+z*w*h)*2 for z in range(3)]
+              tiles=[struct.unpack_from("<H",blob,i)[0] for i in offsets]
+              passage=pal.attrs["@passages"].data
+              return any(tiles) and all(t==0 or struct.unpack_from("<H",passage,20+2*t)[0]&15==0 for t in tiles)
+          def portal(obj,id):
+              rows=[(e.attrs["@id"],p.attrs["@trigger"],[e.attrs["@x"],e.attrs["@y"]],c.attrs["@parameters"])
+                    for e in obj.attrs["@events"].values() for p in e.attrs["@pages"] for c in p.attrs["@list"]
+                    if c.attrs["@code"]==201 and c.attrs["@parameters"][1]==id]
+              assert len(rows)==1
+              return rows[0]
+          cand_ret=portal(candidate,5008)
+          assert cand_ret[1:]==(1,[15,55],[0,5008,15,1,2,0])
+          profiles={}
+          for label in ("ordinary","approved"):
+              selected=tmp/("qa-santalune-"+label)/"Data/Map5008.rxdata"
+              city=loads(selected.read_bytes())
+              route=portal(city,5109)
+              assert route[1:]==(1,[15,0],[0,5109,15,54,8,0])
+              assert walkable(city,base_pal[city.attrs["@tileset_id"]],(15,1))
+              assert walkable(candidate,chosen,(15,54))
+              assert walkable(candidate,chosen,(15,55))
+              assert walkable(city,base_pal[city.attrs["@tileset_id"]],(15,0))
+              profiles[label]={"santalune_event":route[0],"r04_event":cand_ret[0],
+                               "santalune_return":[15,1,2],"r04_arrival":[15,54,8]}
+          assert source_raw("Data/MapInfos.rxdata")==before_index
+          assert source_raw("Data/Map5109.rxdata")==original
+          print("KALOS_R04_SANTALUNE_RECIPROCAL_991_SOURCE_OK "+json.dumps({
+              "profiles":profiles,"index_unchanged":991,"map_candidate":sha256(combined).hexdigest(),
+              "one_append_only_palette":slot,"art_sha256":sha256(art).hexdigest(),
+              "native":False,"published":False,"installer":False},sort_keys=True))
           PY
