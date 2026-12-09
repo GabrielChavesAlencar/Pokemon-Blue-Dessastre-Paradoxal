@@ -42,6 +42,8 @@ module AlolaPrimaryNebbyRewardProbe
 
     def after_win_response; :reward_complete; end
 
+    def cold_reward_state; :received; end
+
     def cold_reward_action(saves)
       old=$scene
       local=Scene_Map.new
@@ -49,7 +51,7 @@ module AlolaPrimaryNebbyRewardProbe
       local.send(:createSpritesets)
       Graphics.transition(0)
       AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
-        HA.need(REWARD.state==:received && $bag.quantity(REWARD::STONE)==1,
+        HA.need(REWARD.state==cold_reward_state && $bag.quantity(REWARD::STONE)==1,
           "cold load did not preserve the unique reward and owner")
         contents=Marshal.dump($bag)
         receipt=$PokemonGlobal.instance_variable_get(REWARD::FIELD)

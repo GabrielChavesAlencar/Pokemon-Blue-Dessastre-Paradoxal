@@ -10,4 +10,6 @@ A entrada em fonte recompõe a vitória autenticada de Hau a partir do recibo do
 
 **Validação do resgate:** [Game.exe, rodada 48376188873](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48376188873), revisão `d1eeb27de600eb104b271ccb242b22e07e3d47ca`, marcador `ALOLA_PRIMARY_RESCUE_NATIVE_OK`. Seis cenas no terreno autoral, 36 sinais em ordem, comandos nativos e atores gravados no mapa. A bolsa ficou intacta e as Ruínas do Conflito ficaram fechadas.
 
-**Próxima prova:** a Sparkling Stone é concedida uma vez, só no fim autenticado da cena, e seu recibo fica no save da mesma jornada. O teste registra o item-chave em memória somente se ele não existir no catálogo compilado. A visita a Hala em Iki ainda não está ligada; não é publicação da campanha.
+**Validação da Sparkling Stone:** [Game.exe, rodada 48380767188](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48380767188), revisão `73dc41d9a0bc81b074458751984d7085fde467d7`, marcador `ALOLA_PRIMARY_STONE_NATIVE_OK`. Três entregas únicas depois do resgate e três recargas confirmadas sem repetição ou alteração de outras bolsas. Nenhum save pessoal, publicação ou mudança ao instalador.
+
+**Próxima prova:** conversa com Hala em Iki. O NPC fica ao lado do jogador em (15,2), junto de Lillie em (13,2), sem ocupar as duas passagens. Confirmação exige a pedra recebida na mesma jornada e não consome o item; save/recarga ainda a testar. Atores neutros e eventual item registrado em memória permanecem apenas no QA até integração.

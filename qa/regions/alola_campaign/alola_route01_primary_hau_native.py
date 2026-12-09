@@ -40,7 +40,8 @@ def route_bytes(game):
                         (slot, school.map_bytes))
 
 
-def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, stone=False):
+def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, stone=False, hala=False):
+    require(not hala or stone, "Hala handoff requires the owned reward")
     require(not stone or rescue, "Sparkling Stone proof requires the completed scene")
     require(not rescue or spearow, "rescue requires the preceding native combat")
     require(not spearow or nebby, "Spearow requires the persisted Lillie event")
@@ -60,13 +61,14 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     game=runner/"blue-alola-primary-hau-runtime"
     profile=runner/"blue-alola-primary-hau-profile"
     original=legacy/".blue-work/kanto-mapid-reindexed-178"
-    marker = ("ALOLA_PRIMARY_STONE_NATIVE_OK" if stone else
+    marker = ("ALOLA_PRIMARY_HALA_HANDOFF_NATIVE_OK" if hala else
+              "ALOLA_PRIMARY_STONE_NATIVE_OK" if stone else
               "ALOLA_PRIMARY_RESCUE_NATIVE_OK" if rescue else
               "ALOLA_PRIMARY_SPEAROW_NATIVE_OK" if spearow else
               "ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK" if nebby else
               "ALOLA_PRIMARY_MAHALO_NATIVE_ROUNDTRIP_OK" if mahalo else
               "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE)
-    slug = "stone" if stone else "rescue" if rescue else "spearow" if spearow else "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
+    slug = "hala" if hala else "stone" if stone else "rescue" if rescue else "spearow" if spearow else "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
     receipt=runner/f"blue-alola-primary-{slug}-native.json"
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
@@ -104,6 +106,10 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                             for name in (entry,"alola_route01_primary_nebby_reward.rb"):
                                 shutil.copy2(Path(__file__).with_name(name),data/name)
                             entry="alola_route01_primary_stone_native.rb"
+                            if hala:
+                                for name in (entry,"alola_route01_primary_hala_event.rb"):
+                                    shutil.copy2(Path(__file__).with_name(name),data/name)
+                                entry="alola_route01_primary_hala_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
                 blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
         else:
@@ -221,6 +227,9 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         trail_floor={(x,y) for x in range(26) for y in range(31)}-trail_blocked
         payloads.update(wire_mahalo(payloads[6000],trail,floor,trail_floor,
                                     read_json(LAB/"extended_registry.json")))
+        if hala:
+            from alola_route01_primary_hala import HALA,LILLIE,wire_hala
+            payloads[6000]=wire_hala(payloads[6000],floor)
         cap=tuple(trail_doc["anchors"]["plank_bridge_approach"])
         walkable=tread-{TRAIL_PORT}
         start=TRAIL_PAD
@@ -235,8 +244,11 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         upper=[(d,6028,x,y) for d,x,y in path(start,cap,walkable)]
         lower=[(d,6028,x,y) for d,x,y in path(cap,TRAIL_PAD,walkable)]
         require(len(upper)>(10 if nebby else 30) and len(lower)>30,"native Mahalo itinerary skips landmark chain")
-        north=[(d,6000,x,y) for d,x,y in path((14,24),IKI_PAD,floor-{IKI_PORT,IKI_GATE})]
-        south=[(d,6000,x,y) for d,x,y in path(IKI_PAD,(14,24),floor-{IKI_PORT,IKI_GATE})]
+        iki_floor=floor-{IKI_PORT,IKI_GATE}
+        if hala:
+            iki_floor=iki_floor-{HALA,LILLIE}
+        north=[(d,6000,x,y) for d,x,y in path((14,24),IKI_PAD,iki_floor)]
+        south=[(d,6000,x,y) for d,x,y in path(IKI_PAD,(14,24),iki_floor)]
         start_rows=north+[(8,6028,*TRAIL_PAD)]
         if nebby:
             start_rows += [(d,6028,x,y) for d,x,y in entry_path(tread)]
@@ -244,7 +256,14 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                 "".join(",".join(map(str,row))+"\n" for row in upper), encoding="ascii")
         else:
             start_rows += upper
-        for leg,rows in (("out",start_rows),("back",lower+[(2,6000,*IKI_PAD)]+south)):
+        end_rows=lower+[(2,6000,*IKI_PAD)]+south
+        if hala:
+            start_rows=start_rows[len(north):]
+            end_rows=end_rows[:-len(south)]
+            for leg,rows in (("hala_north",north),("hala_south",south)):
+                (data/f"alola-primary-mahalo-{leg}.csv").write_text(
+                    "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
+        for leg,rows in (("out",start_rows),("back",end_rows)):
             (data/f"alola-primary-mahalo-{leg}.csv").write_text(
                 "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
     index=dict(old)
@@ -269,13 +288,15 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                    BLUE_ALOLA_STARTER=species)
         run="hau_"+species.lower()
         reopen="haucold_"+species.lower()
-        win_marker = ("ALOLA_PRIMARY_STONE_LIVE_OK" if stone else
+        win_marker = ("ALOLA_PRIMARY_HALA_LIVE_OK" if hala else
+                      "ALOLA_PRIMARY_STONE_LIVE_OK" if stone else
                       "ALOLA_PRIMARY_RESCUE_LIVE_OK" if rescue else
                       "ALOLA_PRIMARY_SPEAROW_LIVE_OK" if spearow else
                       "ALOLA_PRIMARY_NEBBY_ENTRY_LIVE_OK" if nebby else
                       "ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK" if mahalo else
                       "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK")
-        cold_marker = ("ALOLA_PRIMARY_STONE_COLD_OK" if stone else
+        cold_marker = ("ALOLA_PRIMARY_HALA_COLD_OK" if hala else
+                       "ALOLA_PRIMARY_STONE_COLD_OK" if stone else
                        "ALOLA_PRIMARY_RESCUE_COLD_OK" if rescue else
                        "ALOLA_PRIMARY_SPEAROW_COLD_OK" if spearow else
                        "ALOLA_PRIMARY_NEBBY_ENTRY_COLD_OK" if nebby else
@@ -307,6 +328,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         "native_rescue_sequences":(3 if stone else 6) if rescue else 0,
         "native_rescue_cues":(18 if stone else 36) if rescue else 0,
         "unique_native_stone_grants":3 if stone else 0,"cold_stone_cases":3 if stone else 0,
+        "native_hala_reports":3 if hala else 0,"cold_hala_cases":3 if hala else 0,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
