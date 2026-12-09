@@ -1,0 +1,93 @@
+name: Kalos MapID - verificar os desembarques das Rotas 5 e 6
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kalos-r05-r06-991-receiving.yml']
+permissions:
+  contents: read
+jobs:
+  physical-ownership:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir terrenos de chegada sem montar eventos
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json, struct, sys
+          from pathlib import Path
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_receipt import validate_owner
+          from server.ruby_marshal import loads
+          root=Path(sys.argv[1]).resolve(strict=True)
+          mounted,_,scope,owner=prepare(root,termux=False,with_audio=False)
+          validate_owner(scope,owner)
+          def raw(rel):
+              file=mounted/rel
+              assert file.resolve(strict=True)==file and file.is_file()
+              data=file.read_bytes()
+              assert sha256(data).hexdigest()==scope["files"][rel]["sha256"]
+              return data
+          index=raw("Data/MapInfos.rxdata")
+          pal_bytes=raw("Data/Tilesets.rxdata")
+          palettes=loads(pal_bytes)
+          ids=loads(index)
+          assert len(ids)==991
+          provenance=(Path.cwd()/"kalos-provenance").resolve(strict=True)
+          sys.path[:0]=[str(provenance/"qa/kalos_fossil_windows"),str(provenance/"scripts/regions"),str(provenance)]
+          import kalos_opening_bundle as src
+          import kalos_camphrier as cam
+          assert all(Path(m.__file__).resolve().is_relative_to(provenance) for m in (src,cam))
+          spec=src.opening_layouts(camphrier=True)
+          receivers=[
+            (5099,"LUMIOSE_SUL",5110,"R05",0,18,1,18,"1036b4d4395bcec22c5a98c2f3d7188c85bdb7d1222ab712a2b328aaa76648c2"),
+            (5022,"CAMPHRIER",5110,"R05",32,14,31,14,"ac7a2edc6c19887e3a16f1ebd2133959a0712c26ee0822d27e878330899749ab"),
+            (5106,"PARFUM_JARDIM",5111,"R06",15,28,15,27,"72408540f221715e6fac2360877469833ef73a8be4bd0c4c74afaf8f3150f211"),
+            (5112,"R07_LESTE",5111,"R06",10,0,10,1,"000afde66b33720536a1be302efc07c3cffbae346b1599f164086167b2fe15fc"),
+          ]
+          def stack(obj,coords):
+              x,y=coords; data=obj.attrs["@data"].data
+              d,w,h,z,c=struct.unpack_from("<5i",data)
+              assert d==3 and z==3 and c==3*w*h and 0<=x<w and 0<=y<h
+              return [struct.unpack_from("<H",data,20+2*(x+y*w+k*w*h))[0] for k in range(3)]
+          def dry(obj,coords):
+              tiles=stack(obj,coords)
+              table=palettes[obj.attrs["@tileset_id"]].attrs["@passages"].data
+              masks=[struct.unpack_from("<H",table,20+2*t)[0]&15 for t in tiles if t]
+              return bool(masks) and set(masks)=={0}
+          proof=[]
+          for mid,role,dest,route,x,y,sx,sy,pin in receivers:
+              rel=f"Data/Map{mid}.rxdata"
+              data=raw(rel); assert sha256(data).hexdigest()==pin
+              assert ids[mid].attrs["@name"]==role.encode() and ids[dest].attrs["@name"]==route.encode()
+              obj=loads(data)
+              assert len(obj.attrs["@events"])==0,"non-terrain preimage requires a separate ownership plan"
+              link=spec[role]["links"][route]
+              assert link["trigger"]==[x,y] and link["standing"]==[sx,sy] and role in spec[route]["links"]
+              gate=cam.GATES.get((role,route))
+              proof.append({"owner":mid,"target":dest,"threshold":[x,y],"landing":[sx,sy],
+                            "threshold_dry":dry(obj,(x,y)),"landing_dry":dry(obj,(sx,sy)),
+                            "threshold_tiles":stack(obj,(x,y)),"landing_tiles":stack(obj,(sx,sy)),
+                            "source_gate":gate[0] if gate else None})
+          assert raw("Data/MapInfos.rxdata")==index and raw("Data/Tilesets.rxdata")==pal_bytes
+          print("KALOS_R05_R06_991_RECEIVERS_OK "+json.dumps({
+              "receivers":proof,"requires_dry_correction":sum(
+                  not (r["threshold_dry"] and r["landing_dry"]) for r in proof),
+              "unchanged_ids":991,"mounted":False,"native":False,"published":False},sort_keys=True))
+          PY
