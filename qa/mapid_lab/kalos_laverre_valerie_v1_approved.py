@@ -61,7 +61,11 @@ def source(root,g):
     assert {(x,y) for y,r in enumerate(z) for x,slot in enumerate(r) if slot==terrain.INDOOR["floor"]}==set(map(tuple,g["source_floor"]))
     p=g["port"];a,b=m["links"][PEER],v[PEER]["links"][KEY]
     assert [a["trigger"],a["standing"]]==p["source"] and a.get("event",1)==1
-    assert [b["trigger"],b["standing"]]==p["peer_source"] and b["event"]==3
+    assert [b["trigger"],b["standing"]]==p["peer_source"]
+    # Match the original assembler's numbering for ports without an explicit event.
+    east_ids={target:spec.get("event",i) for i,(target,spec)
+              in enumerate(sorted(v[PEER]["links"].items()),1)}
+    assert east_ids[KEY]==p["peer_event"]==3
     assert gym.ACTIONS[KEY]==((3301,(10,4),"KALOS_FAIRY_VALERIE","valerie"),)
     assert gym.GATES[(PEER,KEY)][0]=="arena"
     rb=(Path(gym.__file__).parent/gym.RUNTIME).read_text(encoding="utf-8")
