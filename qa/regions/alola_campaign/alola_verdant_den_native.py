@@ -22,6 +22,7 @@ MEADOW="ALOLA_AL01BO_NATIVE_VERDANT_TO_MEADOW_OK"
 SEAWARD="ALOLA_AL01BP_NATIVE_VERDANT_RECON_MEADOW_RETURN_OK"
 HALA="ALOLA_AL01BQ_NATIVE_REAL_VERDANT_TO_HALA_OK"
 REOPEN="ALOLA_AL01BR_NATIVE_MELEMELE_COLD_REOPEN_OK"
+AUTO_REOPEN="ALOLA_AL01BS_NATIVE_MELEMELE_STEP_AUTOSAVE_OK"
 
 
 def blank_probe_sprite(path):
@@ -237,7 +238,10 @@ def main():
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
-    save_check=os.getenv("BLUE_ALOLA_MELEMELE_SAVE")=="1"
+    save_mode=os.getenv("BLUE_ALOLA_MELEMELE_SAVE","0")
+    require(save_mode in ("0","1","auto"),"unknown save QA mode")
+    save_check=save_mode!="0"
+    cold_marker=AUTO_REOPEN if save_mode=="auto" else REOPEN
     env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
                BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
@@ -318,7 +322,7 @@ def main():
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                    # The reused Hala/Tauros witnesses write the Route 3 proof format.
                    BLUE_ALOLA_ROUTE03_NONCE=nonce,BLUE_ALOLA_VERDANT_EDITION=edition,
-                   BLUE_ALOLA_MELEMELE_SAVE="1" if save_check else "0")
+                   BLUE_ALOLA_MELEMELE_SAVE=save_mode)
         opponent=tuple(contract["variants"][edition]["den_first"])
         require(tuple(contract["variants"][edition]["den_second"])==opponent,
                 "source roster differs between the first two dens")
@@ -355,11 +359,11 @@ def main():
             candidate,=tuple((case/"saves").iterdir())
             require(candidate.is_file() and not candidate.is_symlink(),"save is not a file")
             original_digest=sha(candidate)
-            reopen=",".join(map(str,(nonce,REOPEN,edition,starter,6000,14,9,1,1,1)))
+            reopen=",".join(map(str,(nonce,cold_marker,edition,starter,6000,14,9,1,1,1)))
             boot(game,case,f"reopen_{side}",reopen,local,1,timeout=150)
             require(tuple((case/"saves").iterdir())==(candidate,) and sha(candidate)==original_digest,
                     "cold boot modified or duplicated the disposable save")
-            print(f"{REOPEN} CASE {edition}", flush=True)
+            print(f"{cold_marker} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
                           "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":route_steps,"native_warps":3,"blocked_probes":3,
@@ -380,7 +384,7 @@ def main():
     receipt.write_text(json.dumps({"marker":HALA,"prior_seaward_marker":SEAWARD,"prior_meadow_marker":MEADOW,
         "prior_trial_marker":CASE,"native_battles":20,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":len(cases) if save_check else 0,
-        "cold_reopen_marker":REOPEN if save_check else None,"automatic_save_tested":False,"verdant_reference":6032,
+        "cold_reopen_marker":cold_marker if save_check else None,"automatic_save_tested":save_mode=="auto","verdant_reference":6032,
         "terrain_tested":True,"native_qa_doors":9,"meadow_same_session":True,"meadow_auto_save_suspended":True,
         "meadow_live":False,"recon_replayed":True,"recon_witness_returned":True,"hala_verdant_fixture_replaced":True,
         "route_and_hala_same_process":True,"installed":False,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled"},
@@ -388,7 +392,7 @@ def main():
     print(receipt.read_text(encoding="utf8"))
     print(HALA)
     if save_check:
-        print(REOPEN)
+        print(cold_marker)
 
 
 if __name__=="__main__":

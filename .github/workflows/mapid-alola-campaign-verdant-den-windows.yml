@@ -23,7 +23,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 37
     env:
-      BLUE_ALOLA_MELEMELE_SAVE: '1'
+      BLUE_ALOLA_MELEMELE_SAVE: 'auto'
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
       GIT_CONFIG_COUNT: '2'
@@ -117,7 +117,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Provar Verdant até Hala e reabrir o slot descartável
+      - name: Provar o autosave por passos e reabrir o slot descartável
         run: |
           $env:PYTHONPATH = "$pwd/alola-route02-verdant-reference/qa/mapid_lab;$pwd/pinned-route03/qa/mapid_lab;$pwd/alola-layout-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           python -B -m unittest discover -s qa/regions/alola_campaign -p test_alola_verdant_trial.py
@@ -136,7 +136,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa de Melemele ou reabertura do slot descartável.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01br-melemele-save-receipt
+          name: alola-al01bs-melemele-autosave-receipt
           path: ${{ runner.temp }}/blue-alola-verdant-den.json
           if-no-files-found: error
           retention-days: 5

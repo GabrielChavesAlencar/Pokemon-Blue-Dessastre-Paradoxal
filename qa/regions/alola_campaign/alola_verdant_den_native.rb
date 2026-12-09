@@ -630,8 +630,12 @@ module AlolaVerdantDenProbe
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
-    AlolaMelemeleSaveQA.save!(saves,edition,starter,nonce,joined.persisted_progress) if
-      ENV["BLUE_ALOLA_MELEMELE_SAVE"]=="1"
+    case ENV["BLUE_ALOLA_MELEMELE_SAVE"]
+    when "1"
+      AlolaMelemeleSaveQA.save!(saves,edition,starter,nonce,joined.persisted_progress)
+    when "auto"
+      AlolaMelemeleSaveQA.autosave!(saves,edition,starter,nonce,joined.persisted_progress,scene)
+    end
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,@route_steps,@warps,@door_blocks,@route3_refusals,@route3_steps,0].join(","))
   ensure
@@ -652,7 +656,7 @@ module AlolaHomeNative
     saves = File.realpath(File.join(profile,"saves"))
     edition = ENV.fetch("BLUE_ALOLA_VERDANT_EDITION")
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
-    reopen = phase == "reopen_#{edition.downcase}" && ENV["BLUE_ALOLA_MELEMELE_SAVE"]=="1"
+    reopen = phase == "reopen_#{edition.downcase}" && ["1","auto"].include?(ENV["BLUE_ALOLA_MELEMELE_SAVE"])
     need(AlolaVerdantDenProbe::CASES.key?(edition) && nonce.match?(/\A[0-9a-f]{24}\z/) &&
       (reopen || (phase == "verdant_#{edition.downcase}" && Dir.empty?(saves))) &&
       File.dirname(saves).casecmp?(profile),"not a disposable den profile")
