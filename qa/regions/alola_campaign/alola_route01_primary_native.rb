@@ -89,4 +89,3 @@ module AlolaHomeNative
     end
   end
 end
-

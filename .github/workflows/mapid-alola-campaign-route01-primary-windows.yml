@@ -3,8 +3,7 @@ on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
     paths:
-      - 'qa/regions/alola_campaign/alola_route01_primary*.py'
-      - 'qa/regions/alola_campaign/alola_route01_primary_native.rb'
+      - 'qa/regions/alola_campaign/alola_route01_primary.py'
       - 'qa/regions/alola_campaign/alola_route01?_usum_v02.json'
   workflow_dispatch:
 
