@@ -53,13 +53,15 @@ def source(root,g):
     import kalos_opening_bundle as b
     import kalos_connecting as c
     import kalos_route_seven as r
-    need(all(Path(m.__file__).resolve().is_relative_to(root) for m in (b,c,r)),"Wrong source module")
+    import kalos_opening_terrain as t
+    need(all(Path(m.__file__).resolve().is_relative_to(root) for m in (b,c,r,t)),"Wrong source module")
     index=json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_bytes())
     owners={x["id"]:x["symbol"] for x in index["maps"]}
     need(index["source"]==PIN and [owners[k] for k in (5025,5113,5114)]==["CAVERNA_CONEXAO","R07_OESTE","R08_ALTA"],"Wrong IDs")
     view=b.opening_layouts(connecting=True);cave=view["CAVERNA_CONEXAO"];tab=cave["local_tile_slots"]
     need(len(tab)==19 and all(len(row)==29 for row in tab) and
-         {(x,y) for y,row in enumerate(tab) for x,v in enumerate(row) if v==(610,0)}==points(g["old"]),"Wrong native floor")
+         {(x,y) for y,row in enumerate(tab) for x,v in enumerate(row) if v==t.INDOOR["floor"]}==points(g["old"]) and cave["automatic_cave_palette"] is True and
+         cave["kanto_map_role"]=="36","Wrong source floor or cave palette")
     need(set(cave["links"])==set(g["ports"]),"New actual opening")
     for k,(tr,st) in g["ports"].items():
         need((cave["links"][k]["trigger"],cave["links"][k]["standing"])==(tr,st),"Moved original contact")
