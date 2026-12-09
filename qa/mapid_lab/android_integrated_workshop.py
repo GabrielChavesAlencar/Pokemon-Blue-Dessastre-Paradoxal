@@ -299,6 +299,8 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     assert len(ids)==991 and 1074 in ids
     get_verified_asset(mounted,birch)
     stage_title(mounted, android_single_new_game=True)
+    from qa.mapid_lab import android_d99_flash as flash
+    flash_paths = flash.stage(mounted)
     append_verified_provider(mounted,joined,ids,installed=True)
     if with_audio:
         from scripts.mapid_windows.regional_opening_audio import render_johto, JOHTO_PLUGIN
@@ -391,7 +393,7 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
         'region_travel': {'plugin':'Blue Battle Presentation and Story','source':str(PLUGIN/'RegionTravel.rb')},
         'title': {'plugin':'Blue Battle Presentation and Story','source':str(PLUGIN/'TitleKanto.rb')},
     }
-    scope=PRIMARY|KANTO_RUNTIME|{'Data/'+map_file(i) for i in ids}|{OVERLAY+map_file(i) for i in KALOS_OPENING}|{row['source'] for row in bindings.values()}
+    scope=PRIMARY|KANTO_RUNTIME|flash_paths|{'Data/'+map_file(i) for i in ids}|{OVERLAY+map_file(i) for i in KALOS_OPENING}|{row['source'] for row in bindings.values()}
     def checked_read(rel):
         p=mounted/rel
         require(p.is_file() and not p.is_symlink() and p.resolve(strict=True)==p,
