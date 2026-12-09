@@ -2,7 +2,7 @@ name: Johto MapID - selar três arquivos dos 17 ajustes de Elm
 on:
   push:
     branches: [qa/mapid-android-integrated-parity]
-    paths: ['.github/workflows/mapid-johto-elm-991-visual-seal.yml']
+    paths: ['.github/workflows/mapid-johto-elm-991-visual-seal.yml', 'qa/mapid_lab/elm_991_visual_candidate_stage.py']
 permissions:
   contents: read
 jobs:

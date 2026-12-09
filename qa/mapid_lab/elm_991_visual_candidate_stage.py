@@ -156,8 +156,13 @@ def main(tmp,root,out):
     e.need({(i%a.width//32+2,i//a.width//32+3) for i in diff}==union and
            a.getchannel("A").tobytes()==b.getchannel("A").tobytes(),
            "one visual change is hidden, shape changed, or candidate leaked")
-    out=Image.new("RGBA",(a.width*2,a.height))
-    out.paste(a);out.paste(b,(a.width,0));png=BytesIO();out.save(png,format="PNG")
+    comparison_image=Image.new("RGBA",(a.width*2,a.height))
+    comparison_image.paste(a)
+    comparison_image.paste(b,(a.width,0))
+    png=BytesIO()
+    comparison_image.save(png,format="PNG")
+    e.need(e.digest(png.getvalue())=="f6f1144a90a0ca3f9deb94f1ddb9f4444ff0d88e877b19743b5ccec0990d2fb7",
+           "Elm preview differs from green visual proof")
     e.need(all(e.digest((root/name).read_bytes())==digest for name,digest in before_identity.items()),
            "mounted source bytes changed")
     e.need(e.digest(map_bytes)=="235410785153968e7d6ee7264ab29ca0d6c42fac7621dfe099f4b431f0679a30",
