@@ -2,6 +2,7 @@
 require_relative "alola_route01_primary_stone_native"
 require_relative "alola_route01_primary_hala_event"
 require_relative "alola_route01_primary_festival_battle"
+require_relative "alola_route01_primary_lab_door"
 
 module AlolaPrimaryHalaProbe
   HA=BlueAlolaFirstHauPrimary
@@ -256,6 +257,51 @@ module AlolaPrimaryHalaProbe
       File.delete(path)
     end
 
+    def lab_case(saves,result)
+      door=BlueAlolaPrimaryLabDoor
+      player=$player
+      steps=player.autosave_steps
+      player.autosave_steps=0
+      HA.need(HA.position==HA::SITE && !File.exist?("Data/Map6031.rxdata") &&
+        !File.exist?("Data/Map6030.rxdata"),"lab approach requires both destinations sealed")
+      AlolaHomeNative.physical_leg("alola-primary-lab-to.csv",saves)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      before=Marshal.dump($bag)
+      calls=0
+      door.define_singleton_method(:announce) { |_line| calls+=1 }
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        actor=$game_map.events[5]
+        door.clear
+        $game_player.turn_generic(8)
+        HA.need(actor && HA.position==[6010,53,55] &&
+          $game_player.check_event_trigger_there([0]) && actor.starting,
+          "Action did not reach the approved lab facade")
+        deadline=System.uptime+10
+        loop do
+          Graphics.update
+          Input.update
+          $scene.update
+          HA.need(System.uptime<deadline,"sealed lab Action timed out")
+          break unless actor.starting || pbMapInterpreter.running?
+        end
+        HA.need(door.last_result==result && calls==1 && HA.position==[6010,53,55] &&
+          !$game_temp.player_transferring && Marshal.dump($bag)==before,"lab gate changed play or inventory")
+      end
+      $scene.send(:disposeSpritesets)
+      $scene=old
+      AlolaHomeNative.physical_leg("alola-primary-lab-back.csv",saves)
+      HA.need(HA.position==HA::SITE,"lab walk did not return")
+    ensure
+      if old && !$scene.equal?(old)
+        $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+        $scene=old
+      end
+      player.autosave_steps=steps if player && steps.is_a?(Integer)
+    end
+
     def cold?; ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("haucold_"); end
   end
 
@@ -278,11 +324,23 @@ module AlolaPrimaryHalaProbe
   end
 
   module Marks
+    def route_event_ids; [1,2,3,4,5]; end
     def win_marker; AlolaPrimaryHalaProbe::MARK; end
     def cold_marker; AlolaPrimaryHalaProbe::COLD; end
+    def play(saves,slot,*args)
+      super
+      fence=File.join(File.dirname(saves),"lab_fence")
+      Dir.mkdir(fence)
+      AlolaPrimaryHalaProbe.lab_case(fence,:locked_for_festival)
+      HA.need(Dir.empty?(fence),"early lab check saved unexpectedly")
+    end
     def cold(saves,slot,*args)
       super
       AlolaPrimaryHalaProbe.verify_ring_save(saves,slot)
+      fence=File.join(File.dirname(saves),"lab_fence_cold")
+      Dir.mkdir(fence)
+      AlolaPrimaryHalaProbe.lab_case(fence,:ready_but_sealed)
+      HA.need(Dir.empty?(fence),"post-festival lab check saved unexpectedly")
     end
   end
 end

@@ -32,7 +32,7 @@ module AlolaPrimaryIkiProbe
     trace.clear
     walk("to",saves)
     HA.need(HA.position==[6010,8,4] && trace.empty? &&
-      $game_map.events.keys.sort==[1,2,3,4],"wrong Route 1A edge or an early transfer")
+      $game_map.events.keys.sort==AlolaPrimaryHauProbe.route_event_ids,"wrong Route 1A edge or an early transfer")
     if state==:closed
       HA.need(original.nil?,"unexpected pre-win receipt")
       walk("denied",saves)
@@ -49,7 +49,7 @@ module AlolaPrimaryIkiProbe
       HA.need(trace==trace_on_return,"native return did not use the owned gate")
     end
     HA.need(HA.position==HA::SITE && HA.receipt.equal?(original) && Dir.empty?(saves) &&
-      $game_map.events.keys.sort==[1,2,3,4],"Iki traversal changed the receipt, map events or save")
+      $game_map.events.keys.sort==AlolaPrimaryHauProbe.route_event_ids,"Iki traversal changed the receipt, map events or save")
   end
 
   module Contract

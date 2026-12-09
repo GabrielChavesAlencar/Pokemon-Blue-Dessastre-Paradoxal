@@ -110,7 +110,9 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                             if hala:
                                 for name in (entry, "alola_route01_primary_hala_event.rb",
                                              "alola_route01_primary_festival_admission.rb", "alola_iki_festival.rb",
-                                             "alola_route01_primary_festival_battle.rb"):
+                                             "alola_route01_primary_festival_battle.rb",
+                                             "alola_route01_primary_lab_admission.rb",
+                                             "alola_route01_primary_lab_door.rb"):
                                     shutil.copy2(Path(__file__).with_name(name),data/name)
                                 entry="alola_route01_primary_hala_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
@@ -267,7 +269,13 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                                 native_rescue=rescue, hala_report=hala)
     require(set(payloads) == new_ids, "opening bundle does not match the registered build scope")
     if hala:
+        from alola_route01_primary_lab_door import wire_lab_door
         payloads[6000] = wire_festival_hau(payloads[6000], floor)
+        payloads[6010], lab_to, lab_back = wire_lab_door(payloads[6010], sheet,
+                                                       read_json(LAB/"extended_registry.json"))
+        for leg, rows in (("to", lab_to), ("back", lab_back)):
+            (data/f"alola-primary-lab-{leg}.csv").write_text(
+                "".join(f"{direction},6010,{x},{y}\n" for direction,x,y in rows), encoding="ascii")
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -340,6 +348,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     if hala:
         print("ALOLA_PRIMARY_FESTIVAL_INVITATION_NATIVE_OK")
         print("ALOLA_PRIMARY_FESTIVAL_BATTLE_NATIVE_OK")
+        print("ALOLA_PRIMARY_LAB_DOOR_SEALED_NATIVE_OK")
 
 
 if __name__=="__main__":
