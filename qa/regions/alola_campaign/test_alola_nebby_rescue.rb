@@ -93,6 +93,28 @@ class TestAlolaNebbyRescue < Minitest::Test
     end
   end
 
+  def test_primary_entry_needs_same_native_journey_winner_and_owned_actor
+    _, win=first_hau(1)
+    _, loss=first_hau(2)
+    params={trainer:123,journey:{"trainer"=>123,"owner"=>@owner,"edition"=>@edition},
+      gift:@starter,win:Marshal.load(Marshal.dump(win)),scene:@scene,
+      position:Rule::PRIMARY_APPROACH,facing:8,owned_actor:true}
+    [
+      {win:nil}, {win:loss}, {win:win.merge("key"=>"other")}, {win:win.merge("starter"=>"LITTEN")},
+      {trainer:456}, {journey:params[:journey].merge("edition"=>"ULTRA_MOON")}, {gift:nil},
+      {owned_actor:false}, {owned_actor:1}, {scene:nil}, {position:[6029,*Rule::PRIMARY_APPROACH[1..]]},
+      {position:Rule::PRIMARY_TRIGGER}, {facing:6}
+    ].each do |changes|
+      assert_nil Rule.open_primary(**params.merge(changes)),changes.inspect
+    end
+    r=Rule.open_primary(**params)
+    assert_equal :approach,r.stage
+    refute stone(r)
+    refute r.iki_handoff(scene:@scene,site:Rule::IKI,actor: :LILLIE,listener: :HALA)
+    assert heal(r)
+    assert ambush(r)
+  end
+
   def test_no_progress_from_negative_or_inconsistent_decisions
     [[2,2,false],[3,3,false],[4,4,false],[nil,nil,false],[1,2,true],[1,1,false]].each do |cb,rt,defeat|
       r = rule(*first_hau(1))

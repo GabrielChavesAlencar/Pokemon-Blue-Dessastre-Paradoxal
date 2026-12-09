@@ -16,6 +16,21 @@ class AlolaNebbyRescue
 
   attr_reader :stage
 
+  # The campaign entry is reconstructed from the same trainer's persisted Hau
+  # victory, never from a coordinate, a battle loss or the prior QA session.
+  PRIMARY_APPROACH = [6028,11,14].freeze
+  PRIMARY_TRIGGER = [6028,11,13].freeze
+
+  def self.open_primary(trainer:,journey:,gift:,win:,scene:,position:,facing:,owned_actor:)
+    return nil unless scene && position==PRIMARY_APPROACH && facing==8 && owned_actor.equal?(true) &&
+      trainer.is_a?(Integer) && journey.is_a?(Hash) && journey["trainer"]==trainer &&
+      gift.is_a?(Hash) && win.is_a?(Hash)
+    owner,edition = journey.values_at("owner","edition")
+    gate = AlolaFirstHauGate.new(owner:owner,edition:edition,starter_receipt:gift,prior:win,layout: :primary)
+    return nil unless gate.result && gate.result["outcome"]=="win"
+    new(hau_gate:gate,hau_receipt:gate.result,scene:scene,owner:owner,edition:edition)
+  end
+
   def initialize(hau_gate:, hau_receipt:, scene:, owner:, edition:)
     fresh = hau_gate.instance_of?(AlolaFirstHauGate) && hau_receipt.instance_of?(Hash) &&
       hau_gate.result.equal?(hau_receipt) && hau_receipt["owner"] == owner &&
