@@ -1,0 +1,104 @@
+name: Kanto MapID - conferir a linhagem da base Rota 10 e Lavender
+on:
+  push:
+    branches: [qa/mapid-kanto-seam-lineage-source]
+    paths: ['.github/workflows/mapid-kanto-seam-lineage-source.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-seam-lineage-source'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: referência
+            rev: '8eed341c521798e2c00059048ce017836fcd9f66'
+          - label: receita-windows
+            rev: '63f9b52aab7e0cca0bc368e3ebc1f461eb15a9ba'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.rev }}
+          persist-credentials: false
+      - name: Comparar mapas de origem e regras de áudio no ambiente descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '${{ matrix.rev }}'
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'kanto-178.json', tmp/'kanto-182.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          from hashlib import sha256
+          from scripts.regions.stage import serialize
+          from scripts.regions.build_johto_events import EVENT_CLASSES
+          from pathlib import Path
+          def digest(p):
+              return sha256(p).hexdigest()
+          final_data=final/"Data"
+          owned={348:"ROUTE_10",352:"LAVENDER"}
+          findings={}
+          for mid in owned:
+              raw=(final_data/f"Map{mid}.rxdata").read_bytes()
+              obj=loads(raw)
+              assert obj.name=="RPG::Map"
+              data=obj.attrs
+              facts={}
+              for k in ("@width","@height","@tileset_id","@autoplay_bgm","@autoplay_bgs","@encounter_step"):
+                  facts[k]=data[k]
+              facts["grid_sha256"]=digest(data["@data"].data)
+              facts["raw_sha256"]=digest(raw)
+              facts["serialized_semantic_sha256"]=digest(serialize(obj,EVENT_CLASSES))
+              assert loads(serialize(obj,EVENT_CLASSES))==obj
+              facts["events"]=len(data["@events"])
+              facts["encounters"]=len(data["@encounter_list"])
+              facts["bgm"]=[str(data["@bgm"].attrs["@name"]),data["@bgm"].attrs["@volume"],data["@bgm"].attrs["@pitch"]]
+              findings[mid]=facts
+          music=final_data/"blue-kanto-music.txt"
+          shared=final_data/"blue-music.rxdata"
+          ledger={p.name:digest(p.read_bytes()) for p in (music,shared,final_data/"Tilesets.rxdata") if p.is_file()}
+          print("MAPID_KANTO_SEAM_SOURCE_LINEAGE_OK "+json.dumps(
+            {"fixture":"kanto-182-only","source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+             "maps":findings,"ledger":ledger,"windows_compiled":False,"native":False},sort_keys=True))
+          PY
