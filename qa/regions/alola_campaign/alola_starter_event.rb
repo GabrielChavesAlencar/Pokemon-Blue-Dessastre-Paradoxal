@@ -8,6 +8,9 @@ module AlolaStarterEvent
   JOURNEY = :@blue_alola_native_journey
   SITE = [6010,11,19].freeze
   OFFER = [11,18].freeze
+  PRIMARY_SITE = [6010,14,11].freeze
+  PRIMARY_OFFER = [14,10].freeze
+  PRIMARY_SIZE = [68,65].freeze
   ACTOR = "Alola QA - inicial na Rota 1"
   CANCEL = "Voltar"
   def self.begin_journey(edition, journey_key)
@@ -25,12 +28,30 @@ module AlolaStarterEvent
     $PokemonGlobal.instance_variable_get(AlolaStarterDelivery::RECEIPT_IVAR)
   end
 
+  def self.primary_layout?
+    $game_map&.map_id == 6010 && [$game_map.width,$game_map.height] == PRIMARY_SIZE
+  end
+
+  def self.last_primary_result
+    @last_primary_result
+  end
+
+  def self.clear_primary_result
+    @last_primary_result = nil
+  end
+
+  def self.run_primary
+    @last_primary_result = primary_layout? ? play : :wrong_location
+  end
+
   def self.play
-    return :wrong_location unless [$game_map&.map_id,$game_player&.x,$game_player&.y]==SITE &&
+    site, offer = primary_layout? ? [PRIMARY_SITE, PRIMARY_OFFER] : [SITE, OFFER]
+    return :wrong_location unless [$game_map&.map_id,$game_player&.x,$game_player&.y]==site &&
       $game_player.direction==8 && pbMapInterpreter.running?
     actor=pbMapInterpreter.get_self
     return :wrong_event unless actor && actor.equal?($game_map.events[actor.id]) &&
-      actor.name==ACTOR && [actor.x,actor.y]==OFFER && actor.trigger==0
+      actor.name==ACTOR && [actor.x,actor.y]==offer && actor.trigger==0 &&
+      (!primary_layout? || actor.id==3)
     journey=$PokemonGlobal.instance_variable_get(JOURNEY)
     return :visitor unless journey.is_a?(Hash) && journey["trainer"]==$player.id
     context={owner:journey["owner"],edition:journey["edition"],entry: :new_game,region: :alola,

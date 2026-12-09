@@ -1,0 +1,5 @@
+# Inicial USUM no terreno principal da Rota 1A
+
+A porta da casa (6027 ↔ 6010) passou no [Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48325539835): duas transferências gravadas e 385 mapas preservados. Não abriu Iki, Escola ou Rota 3.
+
+A próxima composição adiciona o evento 3 na Rota 1A em (14,10), com ação a partir de (14,11) olhando para cima. O evento da casa (1) permanece idêntico. A variante antiga do ponto de escolha continua apenas nas provas antigas; o mapa principal 68×65 exige o ponto e a identidade do novo evento. A entrega conserva as autoridades existentes: início em Alola, visitante não recebe, cancelar não consome a escolha, uma entrega por jornada e proteção contra duplicação. O runner deve sair da casa pela porta gravada, andar até o evento, escolher cada inicial em perfil separado e validar a reabertura de um save descartável. Isso não ativa a campanha distribuída nem migra Hau ou Iki nesta revisão. Rota 2 só começa depois da integração efetiva da Rota 1A/1B.
