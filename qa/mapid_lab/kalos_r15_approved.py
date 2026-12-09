@@ -94,7 +94,7 @@ def stage(stock,source,frlg,out):
 
     sheets,graphics,tiles=standalone.palettes(frlg,b.loads((stock/"Data/Tilesets.rxdata").read_bytes()))
     palette=b.loads(tiles)
-    template,_=b.native_map(layouts["R15"],sheets[layouts["R15"]["kanto_map_role"]])
+    template,_=b.native_map(town["R15"],sheets[town["R15"]["kanto_map_role"]])
     slot0=template.attrs["@tileset_id"]
     orig=palette[slot0]
     raw=graphics["Graphics/Tilesets/"+orig.attrs["@tileset_name"].decode()+".png"]
@@ -119,7 +119,7 @@ def stage(stock,source,frlg,out):
             texture.alpha_composite(cache[t],(32*(i%W),32*(i//W)))
     need(sha(texture.convert("RGB").tobytes())==RGB,"map does not reproduce the approved V1")
     new=deepcopy(orig);slot=len(palette);graphic="QA_Kalos_R15_V1"
-    new.attrs.update({"@id":slot,"@name":b"Kalos Rota 9 V1 QA","@tileset_name":graphic.encode()})
+    new.attrs.update({"@id":slot,"@name":b"Kalos Rota 15 V1 QA","@tileset_name":graphic.encode()})
     masks=resize_table(new,"@passages",sealed+8,{t:15 if t==sealed else 0 for t in visible|{sealed}})
     resize_table(new,"@priorities",sealed+8,dict.fromkeys(visible|{sealed},0))
     resize_table(new,"@terrain_tags",sealed+8,dict.fromkeys(visible|{sealed},0))
