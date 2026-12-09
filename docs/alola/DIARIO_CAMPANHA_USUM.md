@@ -410,3 +410,9 @@ AL01bg aprovada no [Windows #48202934769](https://github.com/GabrielChavesAlenca
 ### AL01bh — geometria e transferências destacadas da saída sul para a Rota 1
 
 Compara a Rota 3 do candidato com a Rota 1 composta. Reserva zero IDs: a boca sul existente (35,27) usa uma chegada provisória separada no platô norte da Rota 1 (16,1), a nove passos da boca já existente de Iki. Não reutiliza a porta de casa/arredores, não mexe no portão de Iki e não usa a ponte de tábuas de Mahalo. O ensaio de fonte deve provar os caminhos em terreno fechado e serializar apenas dois eventos recíprocos de Ação em mapas exclusivamente destacados; colisão e todos os demais detalhes ficam intactos. Não prova a travessia no motor ou acesso de campanha. Próximo: autenticar as paletas da montagem, atravessar a ponte no Windows e só depois juntar com Iki e Hala.
+
+AL01bh aprovada em [Actions #48206650587](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48206650587). Prova de fonte: 16 passos candidatos no lado de Rota 3, nove no platô de Rota 1, dois eventos em bytes destacados e nenhuma mudança de terreno, dono ou mapa instalado.
+
+### AL01bi — travessia nativa isolada da ponte sul, ida e volta
+
+A prova usa os dois mapas e a paleta externa Kanto autenticada, na cópia descartável do motor. Parte da junção após o flanco sul, caminha até a face, testa suas colisões, cruza só com Ação, vai até a boca fechada de Iki (sem montar a cidade), refaz o caminho e cruza de volta até a mesma junção. Não repete Kukui nesta cópia e não abre o retorno na campanha. Só depois de aprovar este motor será elegível compor Kukui → ponte → Iki.
