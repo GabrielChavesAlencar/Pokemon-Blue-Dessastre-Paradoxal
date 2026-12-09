@@ -143,7 +143,7 @@ module AlolaHomeRouteQA
       need(id==from[0] && [ox+dx,oy+dy]==[x,y],"non-adjacent step in #{label}")
       step(d,[id,x,y])
     end
-    need(position==to,"did not reach #{label} destination")
+    need(position==to,"#{label} expected #{to.inspect}; reached #{position.inspect}")
     lines.length
   end
 

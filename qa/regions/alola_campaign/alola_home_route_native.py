@@ -118,8 +118,13 @@ def iki_mahalo(game,runner,data):
         require({(11,13),(11,14),(10,14),(9,14),(9,15),(12,14),(13,14),(13,15),(14,14),(15,14)}<=dry,
                 "the provisional Lillie stage is outside the proved Mahalo tread")
         pairs=list(zip(anchors,anchors[1:]))
-        lillie=sum((trace(x,y,dry) for x,y in pairs[:2]),[])
-        out=sum((trace(x,y,dry) for x,y in pairs[2:]),[])
+        lillie_at=tuple(mountain["anchors"]["lillie_approach"])
+        require(lillie_at==(11,14) and lillie_at in anchors[1:-1],"Lillie staging anchor changed")
+        split=anchors.index(lillie_at)
+        lillie=sum((trace(x,y,dry) for x,y in pairs[:split]),[])
+        out=sum((trace(x,y,dry) for x,y in pairs[split:]),[])
+        require(lillie[-1][1:]==lillie_at and out[-1][1:]==anchors[-1],
+                "the two Mahalo legs do not reach their authored landmarks")
         back=sum((trace(y,x,dry) for x,y in reversed(pairs)),[])
         for title,rows in (("mahalo_lillie",lillie),("mahalo_out",out),("mahalo_back",back)):
             require(0<len(rows)<=100,"invalid Mahalo itinerary")
