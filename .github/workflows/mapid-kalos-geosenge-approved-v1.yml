@@ -1,0 +1,28 @@
+name: Kalos MapID - validar Geosenge V1 aprovada
+on:
+  push:
+    branches: [qa/mapid-kalos-geosenge-approved-v1]
+    paths: ['.github/workflows/mapid-kalos-geosenge-approved-v1.yml', 'qa/mapid_lab/kalos_geosenge_v1_approved.py', 'qa/mapid_lab/geosenge-v1-geometry.json']
+permissions:
+  contents: read
+jobs:
+  geosenge-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kalos-geosenge-approved-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Verificar geometria e passagens sem montar eventos
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" \
+            python3 -u qa/mapid_lab/kalos_geosenge_v1_approved.py kalos-provenance
