@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
     paths:
+      - 'qa/regions/alola_campaign/alola_route01_primary_outskirts.py'
       - 'qa/regions/alola_campaign/items_alola_route01.txt'
       - '.github/workflows/mapid-alola-campaign-route01-primary-hala-windows.yml'
       - 'qa/regions/alola_campaign/alola_route01_primary_hala*'
@@ -111,6 +112,8 @@ jobs:
         run: |
           $env:PYTHONPATH = "$pwd/alola-layout-reference/qa/mapid_lab;$pwd/alola-hau-fixture/qa/mapid_lab;$pwd/qa/regions/alola_campaign;$pwd;$pwd/scripts/regions"
           $env:BLUE_ALOLA_ITEM_SOURCE = (Resolve-Path 'qa/regions/alola_campaign/items_alola_route01.txt').Path
+          python -B qa/regions/alola_campaign/alola_route01_primary_outskirts.py
+          if ($LASTEXITCODE -ne 0) { throw 'Auditoria da Rota 1B inválida.' }
           ruby -c qa/regions/alola_campaign/alola_route01_primary_nebby_reward.rb
           if ($LASTEXITCODE -ne 0) { throw 'Evento Ruby inválido.' }
           ruby -c qa/regions/alola_campaign/alola_route01_primary_hala_native.rb
