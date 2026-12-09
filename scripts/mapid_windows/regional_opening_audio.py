@@ -4,7 +4,7 @@ from zipfile import BadZipFile
 from scripts.mapid_windows.deployment import all_parents, need, plain
 from scripts.mapid_windows.johto_verified_bgm import MAPS as JOHTO_MAPS, stage as stage_johto
 from scripts.mapid_windows.sinnoh_opening_bgm import (
-    MAPS as SINNOH_MAPS, map_path, member_specs, proposal as propose_sinnoh,
+    MAPS as SINNOH_MAPS, map_path, member_specs, proposal as propose_sinnoh, verified_followup,
 )
 
 JOHTO_PLUGIN = "Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb"
@@ -35,7 +35,7 @@ def inject_johto(game, scratch):
     return bindings
 
 
-def stage_sinnoh(game, scratch, overrides):
+def stage_sinnoh(game, scratch, overrides, *, qa_followup=False):
     archive = scratch / "mapid-sinnoh-sr02" / "Sinnoh Maps.zip"
     try:
         proposed, proof = propose_sinnoh(game, archive, overlays=overrides)
@@ -48,6 +48,8 @@ def stage_sinnoh(game, scratch, overrides):
     maps = {map_path(mid) for mid in SINNOH_MAPS}
     tracks = set(member_specs())
     need(set(proposed) == maps | tracks, "Sinnoh BGM: unexpected staged path")
+    extra = verified_followup(game, proposed, overlays=overrides) if qa_followup else {}
+    need(not (set(extra) & set(proposed)), "Sinnoh follow-up overlaps the opening proposal")
     bgm = all_parents(game / "Audio" / "BGM")
     credit = all_parents(game / SINNOH_CREDIT)
     need(not credit.exists() and all(not all_parents(game / rel).exists() for rel in tracks),
@@ -59,7 +61,7 @@ def stage_sinnoh(game, scratch, overrides):
             out.write(proposed[rel])
     with credit.open("xb") as out:
         out.write(("\n".join((proof["credits"], *proof["sources"])) + "\n").encode("utf-8"))
-    overrides.update({rel: proposed[rel] for rel in maps})
+    overrides.update({rel: proposed[rel] for rel in maps} | extra)
     print("MAPID_SINNOH_OPENING_BGM_STAGED maps=10/10 tracks=7/7 daytime=4 nighttime=3",
           flush=True)
     return proof

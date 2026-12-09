@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 
-def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None):
+def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None, qa_sinnoh_seal=False):
     if not __debug__:
         raise RuntimeError('execute a oficina sem otimização do Python')
     import json
@@ -18,6 +18,10 @@ def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None):
 
     root = Path.cwd().resolve()
     tmp = tmp.resolve(strict=True)
+    if qa_sinnoh_seal and (termux or with_audio or qa_elm_visual is not None or
+            os.getenv("GITHUB_ACTIONS")!="true" or os.getenv("GITHUB_WORKFLOW_REF")!=
+            "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/mapid-sinnoh-991-audio-seal.yml@refs/heads/qa/mapid-android-integrated-parity"):
+        raise ValueError("Sinnoh audio seal requires the named disposable Linux job")
     if termux:
         from qa.mapid_lab.android_integrated_termux_context import verified
         revision=verified(root,tmp)
@@ -267,11 +271,14 @@ def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None):
     from physical_prologue_native_stage import append_verified_provider, get_verified_asset, ELM_META
     from scripts.mapid_windows.runtime_prepare import SCRIPT as COMPILE_HELPER
 
-    if with_audio:
+    if with_audio or qa_sinnoh_seal:
         from scripts.mapid_windows.regional_opening_audio import stage_sinnoh
-        need_audio=stage_sinnoh(mounted,tmp,overrides)
+        need_audio=stage_sinnoh(mounted,tmp,overrides,qa_followup=qa_sinnoh_seal)
         if not need_audio:
             raise RuntimeError('A fonte original do áudio de Sinnoh não foi verificada.')
+        if qa_sinnoh_seal:
+            with (tmp/"sinnoh-991-audio-preseal.json").open('x',encoding='utf-8') as out:
+                json.dump(need_audio,out,sort_keys=True)
     # The joined source is now mounted ONLY in the disposable assembly.
     # An intact compile request prevents the provider from offering uncompiled starts.
     pending=mounted/'Data/blue-compile-request.txt'
