@@ -1,0 +1,28 @@
+name: MapID Android - um New Game (QA)
+on:
+  push:
+    branches: [qa/mapid-android-single-new-game]
+    paths:
+      - '.github/workflows/mapid-android-single-new-game-qa.yml'
+      - 'scripts/mapid_windows/regional_title_adapter.py'
+      - 'scripts/mapid_windows/regional_start_stage.py'
+      - 'qa/mapid_lab/android_integrated_workshop.py'
+      - 'qa/mapid_lab/test_android_single_new_game.py'
+permissions:
+  contents: read
+jobs:
+  title:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-single-new-game'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercitar a cena Ruby renderizada e verificar os três pontos de montagem
+        run: |
+          set -euo pipefail
+          command -v ruby
+          ruby --version
+          python3 -m py_compile scripts/mapid_windows/regional_title_adapter.py scripts/mapid_windows/regional_start_stage.py qa/mapid_lab/android_integrated_workshop.py
+          python3 -m unittest -v qa.mapid_lab.test_android_single_new_game
