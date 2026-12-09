@@ -1,0 +1,88 @@
+name: Kalos MapID - validar juntas as Rotas 2 e 3 aprovadas
+on:
+  push:
+    branches: [qa/mapid-kalos-r03-approved-v3]
+    paths: ['.github/workflows/mapid-kalos-r02-r03-approved-pair.yml']
+permissions:
+  contents: read
+jobs:
+  approved-opening-pair:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kalos-r03-approved-v3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Preservar as duas paletas e as passagens entre as rotas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/mapid-kalos-r03-approved-XXXXXX")"
+          mkdir "$tmp/bin" "$tmp/stock"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          unset GH_TOKEN
+          stock="$tmp/stock"
+          pin=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" init -q
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" config remote.origin.promisor true
+          git -C "$stock" config remote.origin.partialclonefilter blob:none
+          git -C "$stock" sparse-checkout set --no-cone /Data/MapInfos.rxdata /Data/Tilesets.rxdata
+          git -C "$stock" -c http.version=HTTP/1.1 fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pin"
+          git -C "$stock" checkout --quiet --detach "$pin"
+          test "$(git -C "$stock" rev-parse HEAD)" = "$pin"
+          python3 -m venv "$tmp/route-venv"
+          "$tmp/route-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" "$tmp/route-venv/bin/python" -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          import sys
+          from kalos_lab_windows_opening_doors import stage
+          from qa.mapid_lab.kalos_r02_authored_kanto import apply_approved
+          from qa.mapid_lab.kalos_r03_approved import apply, audit_event, get, maprel, CFG
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          source=Path("kalos-provenance").resolve(strict=True)
+          frlg=Path(".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+          opening=tmp/"real-kalos-opening"
+          h,cfg=stage(tmp/"stock",source,frlg,opening)
+          pal="Data/Tilesets.rxdata"
+          before=loads((opening/pal).read_bytes())
+          r2=apply_approved(opening,{"files":{k:{"sha256":v} for k,v in h.items()}},tmp/"r02-proof",standalone=True)
+          prior_r2=(opening/maprel(5005)).read_bytes()
+          p2=loads((opening/pal).read_bytes())
+          assert p2[:-1]==before and len(p2)==len(before)+1 and r2["doors_preserved"]==2
+          h.update({k:sha256((opening/k).read_bytes()).hexdigest() for k in (pal,maprel(5005))})
+          apply(opening,h)
+          p3=loads((opening/pal).read_bytes())
+          assert p3[:-1]==p2 and len(p3)==len(before)+2
+          assert (opening/maprel(5005)).read_bytes()==prior_r2
+          ids=[5004,5005,5006,5007,5008]
+          route={mid:loads((opening/maprel(mid)).read_bytes()) for mid in ids}
+          assert route[5005].attrs["@tileset_id"]==len(before)
+          assert route[5007].attrs["@tileset_id"]==len(before)+1
+          receipt=loads((opening/CFG).read_bytes())
+          pairs={(get(r,"source"),get(r,"destination")):r for r in get(receipt,"doors")}
+          journey=ids+ids[-2::-1]
+          for a,b in zip(journey,journey[1:]):
+              audit_event(pairs[a,b],route[a])
+          assert len(loads((opening/"Data/MapInfos.rxdata").read_bytes()))==218
+          print("KALOS_R02_R03_APPROVED_PAIR_QA_OK "+json.dumps({
+              "maps":218,"independent_palette_slots":2,"reciprocal_connections_checked":8,
+              "native":False,"release":False,"route2_rgb_unchanged_after_route3":True,
+          },sort_keys=True))
+          PY
