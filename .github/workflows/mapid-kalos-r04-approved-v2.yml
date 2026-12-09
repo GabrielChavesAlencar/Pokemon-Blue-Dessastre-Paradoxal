@@ -40,7 +40,7 @@ jobs:
           git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
           git -C "$stock" config remote.origin.promisor true
           git -C "$stock" config remote.origin.partialclonefilter blob:none
-          git -C "$stock" sparse-checkout set --no-cone /Data/MapInfos.rxdata /Data/Tilesets.rxdata
+          git -C "$stock" sparse-checkout set --no-cone /Data/MapInfos.rxdata /Data/Tilesets.rxdata "/Graphics/Characters/Object ball.png"
           git -C "$stock" -c http.version=HTTP/1.1 fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pin"
           git -C "$stock" checkout --quiet --detach "$pin"
           test "$(git -C "$stock" rev-parse HEAD)" = "$pin"

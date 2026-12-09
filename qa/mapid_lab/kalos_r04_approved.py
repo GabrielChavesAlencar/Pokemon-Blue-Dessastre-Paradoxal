@@ -116,8 +116,11 @@ def stage(stock,source,frlg,out):
     need(len(set(ids.values()))==14,"duplicate ID")
     need(sha(json.dumps(layouts["R04"]["local_tile_slots"],separators=(",",":")).encode())==GEOMETRY,
          "not the exact source layout fixed in the registry")
-    marker=next((m for m in bundle.MARKERS if (frlg/f"Graphics/Characters/{m}.png").is_file()),None)
-    need(marker is not None,"source actor marker is absent")
+    # Existing Decades QA marker, not an authored player-facing NPC sprite.
+    marker="Object ball"
+    sprite=(stock/f"Graphics/Characters/{marker}.png").read_bytes()
+    need(sprite.startswith(bytes.fromhex("89504e470d0a1a0a")) and
+         sha(sprite)=="749ce201df023237c76a5a1621ff21aa474ae04f6f6cb50aa051e43afe10fc7d","pinned disposable actor marker differs")
     maps,ports={},{}
     for area,spec in layouts.items():
         sheet=sheets[spec["kanto_map_role"]]
