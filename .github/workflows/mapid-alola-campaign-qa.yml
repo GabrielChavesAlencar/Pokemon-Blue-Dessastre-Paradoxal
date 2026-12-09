@@ -47,6 +47,7 @@ jobs:
           ruby qa/regions/alola_campaign/test_alola_iki_festival.rb
           ruby qa/regions/alola_campaign/test_alola_route01_primary_festival_admission.rb
           ruby qa/regions/alola_campaign/test_alola_route01_primary_lab_admission.rb
+          PYTHONPATH="$PWD:$PWD/qa/mapid_lab:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route01_primary_kukui_lab_plan.py
           ruby qa/regions/alola_campaign/test_alola_school_progress.rb
           ruby qa/regions/alola_campaign/test_alola_school_exit.rb
           ruby qa/regions/alola_campaign/test_alola_school_spaces.rb
