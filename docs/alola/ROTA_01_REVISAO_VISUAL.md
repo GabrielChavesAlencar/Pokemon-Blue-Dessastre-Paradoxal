@@ -15,3 +15,9 @@ As três camadas propostas estão em [alola_route01_visual_candidate.json](../..
 Permanecem as coordenadas de aproximação da casa, escolha do inicial, encontro com Hau e escada para Iki. Na bancada estática, 65 posições dos caminhos certificados e ações permaneceram transitáveis pela tabela real do tileset; os dois limites antigos continuaram fechados. Algumas áreas fora desses caminhos ganharam obstáculos, portanto isso não equivale a colisão integral testada no motor.
 
 Depois da aprovação visual, a próxima etapa é compor só o setor principal da Rota 1 com a geometria compartilhada do 6010, sem redesenhar Hau’oli Outskirts, e retestar no Windows os dois sentidos das conexões e os eventos originais. A Rota 3 não foi alterada.
+
+## V2 — traçado mais próximo do recorte de Melemele
+
+A forma foi refeita, não apenas decorada: o caminho desce do quadrante norte/oeste, vira para leste, acompanha a enseada, contorna a ilha de vegetação e vira para sul junto à casa. Ao sul, os patamares baixos, tufos de relva e rochas acompanham a composição do recorte. As peças continuam sendo Kanto/FRLG; a árvore central não é uma palmeira copiada. Não há pixels da referência na candidata.
+
+[Tilemap visual V2](../../qa/regions/alola_campaign/alola_route01_visual_v2.json) tem 36×20, com entrada da casa, Hau, inicial, mirante e aproximação a Iki indicados em coordenadas **propostas**, não reutilizados da V1. A bancada com as tabelas de passagem e prioridade de Kanto conectou os seis pontos em 350 tiles internos. A V2 não substitui a V1 nem o mapa testado; precisa de encaixe no 6010 composto, revalidação das primeiras ações e conexões em cópia do Game.exe antes de qualquer uso em campanha. Nenhuma mudança na Rota 3, Outskirts, IDs, saves ou instalação.
