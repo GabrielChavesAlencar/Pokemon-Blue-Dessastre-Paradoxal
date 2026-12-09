@@ -35,7 +35,8 @@ def require(ok, message):
 
 def read_panel(spec):
     filename, kind, height, _, _, digest = spec
-    buf = (HERE / filename).read_bytes()
+    # Git on Windows may check out text with CRLF; pin the canonical LF bytes.
+    buf = (HERE / filename).read_bytes().replace(b"\r\n", b"\n")
     require(sha256(buf).hexdigest() == digest, f"approved geometry changed: {kind}")
     panel = json.loads(buf)
     require(panel["project_map_candidate"] == MAP_ID and panel["part"] == kind and
