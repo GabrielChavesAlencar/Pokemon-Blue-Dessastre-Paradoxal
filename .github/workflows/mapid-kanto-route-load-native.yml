@@ -75,6 +75,8 @@ jobs:
             raise "idempotency" unless bind.call { |x| phases << x } == [proof,saves] && phases.size==1
             raise "foreign folder changed" unless Dir.empty?(foreign)
           end
+          sink=BlueMapIDKantoPlaytestQA::VisualSink.new
+          raise "missing speech teardown" unless sink.respond_to?(:pbForceEndSpeech) && sink.pbForceEndSpeech.nil?
           puts "MAPID_KANTO_OWNED_EMPTY_PROFILE_PREFLIGHT_OK positive=2 negatives=2 originals_untouched=1"
           RUBY
   native-comparison:
@@ -187,8 +189,10 @@ jobs:
               }
             }
           }
-      - name: Verificar poções Flash e o percurso Rota 10 / Lavender
+      - name: Repetir somente o teste nativo de poções e Flash
         shell: pwsh
+        env:
+          BLUE_MAPID_KANTO_QA_MECHANICS_ONLY: "1"
         run: |
           $ErrorActionPreference = 'Stop'
           $env:PYTHONPATH = 'qa/mapid_lab;scripts/regions;.'

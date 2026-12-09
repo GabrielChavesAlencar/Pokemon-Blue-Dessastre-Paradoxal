@@ -394,7 +394,9 @@ def run(tmp, mesa, candidate):
 
     fence()
     a,b = (r/"runtime" for r in roots)
-    report={"mechanics":None,"cache":None,"routing":None,"failed":[],"release":False}
+    mechanics_only=os.getenv("BLUE_MAPID_KANTO_QA_MECHANICS_ONLY")=="1"
+    report={"mechanics":None,"cache":None,"routing":None,"failed":[],"release":False,
+            "route_benchmark_reused":mechanics_only}
     try:
         hoenn_source = d.all_parents(tmp / "kqa" / "BlueMapIDLabSetupCache" / "recipe-b" / "scratch" /
                                      "blue-mapid-hr06-stage" / "source")
@@ -411,23 +413,27 @@ def run(tmp, mesa, candidate):
             print("MAPID_KANTO_MECHANICS_FAILED",str(exc),flush=True)
         # Never continue from a damaged or incompletely restored runtime.
         fence()
-        try:
-            sig=route_signature(a)
-            d.need(route_signature(b)==sig,"A/B map, connection, assets, or engine differ")
-            timing=[one(game,mesa,proof/label,"route",label,rev,sig) for label,game,rev in
-                    (("before",a,BASE),("candidate",b,candidate),("after",a,BASE))]
-            report["routing"]=compare(*timing)
-            print(d.wire({"marker":"MAPID_KANTO_NATIVE_ROUTE_OBSERVED","result":report["routing"]}).decode("utf8").strip(),
-                  flush=True)
-        except (OSError,ValueError,RuntimeError) as exc:
-            report["failed"].append("routing")
-            print("MAPID_KANTO_ROUTING_FAILED",str(exc),flush=True)
+        if not mechanics_only:
+            try:
+                sig=route_signature(a)
+                d.need(route_signature(b)==sig,"A/B map, connection, assets, or engine differ")
+                timing=[one(game,mesa,proof/label,"route",label,rev,sig) for label,game,rev in
+                        (("before",a,BASE),("candidate",b,candidate),("after",a,BASE))]
+                report["routing"]=compare(*timing)
+                print(d.wire({"marker":"MAPID_KANTO_NATIVE_ROUTE_OBSERVED","result":report["routing"]}).decode("utf8").strip(),
+                      flush=True)
+            except (OSError,ValueError,RuntimeError) as exc:
+                report["failed"].append("routing")
+                print("MAPID_KANTO_ROUTING_FAILED",str(exc),flush=True)
     finally:
         fence()
     with (proof/"report.json").open("xb") as out:
         out.write(d.wire(report))
     d.need(not report["failed"],"failed native lanes: " + ", ".join(report["failed"]))
-    print("MAPID_KANTO_NATIVE_FIXTURES_OK healing=36 flash=1 seam_samples=48 stable_unchanged=1",flush=True)
+    if mechanics_only:
+        print("MAPID_KANTO_NATIVE_MECHANICS_ONLY_OK healing=36 flash=1 route_not_repeated=1 stable_unchanged=1",flush=True)
+    else:
+        print("MAPID_KANTO_NATIVE_FIXTURES_OK healing=36 flash=1 seam_samples=48 stable_unchanged=1",flush=True)
 
 
 if __name__ == "__main__":

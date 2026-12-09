@@ -16,6 +16,9 @@ module BlueMapIDKantoPlaytestQA
     def pbDisplay(*); end
     def pbDisplayMessage(*); end
     def pbClearAnnotations; end
+    # Deluxe Battle Kit closes the current speech box before applying a battle item.
+    # There is no speech box in this hosted-only scene; keep the real item handlers.
+    def pbForceEndSpeech; end
     def pbHardRefresh; end
     def pbRefresh; end
     def pbHPChanged(*); end
