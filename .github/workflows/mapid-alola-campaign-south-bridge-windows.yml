@@ -1,4 +1,4 @@
-name: Alola USUM south bridge roundtrip in Game.exe
+name: Alola USUM south bridge and Iki roundtrip in Game.exe
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -92,7 +92,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Cruzar a ponte sul da Rota 3 por Ação e voltar
+      - name: Cruzar a ponte sul e chegar à praça de Iki com recibo nativo
         run: |
           $env:PYTHONPATH = "$pwd/alola-layout-reference/qa/mapid_lab;$pwd/alola-south-route03-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           ruby -c qa/regions/alola_campaign/alola_route03_route01_south_native.rb
@@ -101,7 +101,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa da ponte sul, retorno e bloqueio de Iki.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bi-south-bridge-receipt
+          name: alola-al01bj-south-bridge-iki-receipt
           path: ${{ runner.temp }}/blue-alola-south-bridge-native.json
           if-no-files-found: error
           retention-days: 5

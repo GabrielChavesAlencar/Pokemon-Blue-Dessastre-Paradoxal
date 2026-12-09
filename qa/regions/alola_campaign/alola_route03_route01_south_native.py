@@ -1,4 +1,4 @@
-"""Hosted Windows: exact AL01bh paired boundary in a disposable Kanto baseline."""
+"""Hosted Windows: join the physical south bridge to a gated Iki return in a disposable Kanto baseline."""
 import json
 import os
 from pathlib import Path
@@ -8,11 +8,12 @@ from alola_home_native import boot, inject, require, sha, snap
 from alola_outskirts_walk_native import route_and_steps
 from al00_baseline import LAB, ROOT, check
 import alola_route03_route01_south_source as bridge
+import alola_iki_stage as iki
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
 
-BASE="ALOLA_AL01BI_STOCK_BASELINE_OK"
-CASE="ALOLA_AL01BI_NATIVE_SOUTH_BRIDGE_ROUNDTRIP_OK"
+BASE="ALOLA_AL01BJ_STOCK_BASELINE_OK"
+CASE="ALOLA_AL01BJ_NATIVE_SOUTH_BRIDGE_TO_IKI_ROUNDTRIP_OK"
 
 
 def main():
@@ -81,6 +82,21 @@ def main():
     require(all(loads(sealed[n])==loads(blob) for n,blob in exact.items()),
             "native target differs from exact-source auth and admitted tile roles")
     payloads=bridge.overlay(sealed)
+    town=bridge.read(r3ref,"alola_iki_layout.json")
+    require(town["id"]==6000 and town["key"]=="alola:usum:iki_town" and
+            town["south"]==[14,25] and town["north"]==[14,1] and
+            town["future_ports"]=={"south":"alola:usum:route_01","north":"alola:usum:mahalo_trail"},
+            "Iki identity or approaches changed")
+    town_layers,town_walls=iki.cells(town)
+    require({(14,26),(14,0)}<=town_walls and
+            not (town_walls & {(14,y) for y in range(9,26)}) and town["ceremonial_platform"]==[14,9],
+            "town cap, stair or terrace changed")
+    donor=loads((data/"Map276.rxdata").read_bytes()).attrs["@tileset_id"]
+    palettes=loads((data/"Tilesets.rxdata").read_bytes())
+    sheet=palettes[donor]
+    art=sheet.attrs["@tileset_name"].decode("ascii")
+    iki.audit_slots(sheet,(game/"Graphics/Tilesets"/(art+".png")).read_bytes(),town_layers,town_walls,town)
+    payloads[6000]=bridge.school.map_bytes(town,town_layers,donor)
     rows={}
     for mid,leg in steps.items():
         origin=bridge.MERGE if mid==6012 else bridge.R1_STAND
@@ -104,15 +120,16 @@ def main():
           "@expanded":False,"@scroll_x":0,"@scroll_y":0})
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
-    boot(game,profile,"southbridge",f"{nonce},{CASE},16,9,50,2,3,0",env,1)
+    boot(game,profile,"southbridge",f"{nonce},{CASE},16,9,32,82,4,4,2,0",env,1)
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or saves changed unexpectedly after native test")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"native_steps":50,"caps":3,"native_warps":2,"source_refs":[6012,6010],"old_maps":len(stock),
+    receipt.write_text(json.dumps({"marker":CASE,"native_steps":82,"native_iki_steps":32,"caps":4,"native_warps":4,"source_refs":[6012,6010,6000],"old_maps":len(stock),
         "preserved":True,"save_files":0,"on_disk_fixture_events":2,"installed":False,"live_campaign":False,
-        "school_entry_opened":False,"iki_entry_opened":False,"kukui_replayed":False},sort_keys=True)+"\n",encoding="utf8")
+        "school_entry_opened":False,"native_iki_entry_opened":True,"iki_live":False,
+        "iki_owns_bridge_receipt":True,"iki_receipt_refusals":2,"hala_enabled":False,"kukui_replayed":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
 

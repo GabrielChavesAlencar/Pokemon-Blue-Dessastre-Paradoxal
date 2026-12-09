@@ -416,3 +416,9 @@ AL01bh aprovada em [Actions #48206650587](https://github.com/GabrielChavesAlenca
 ### AL01bi — travessia nativa isolada da ponte sul, ida e volta
 
 A prova usa os dois mapas e a paleta externa Kanto autenticada, na cópia descartável do motor. Parte da junção após o flanco sul, caminha até a face, testa suas colisões, cruza só com Ação, vai até a boca fechada de Iki (sem montar a cidade), refaz o caminho e cruza de volta até a mesma junção. Não repete Kukui nesta cópia e não abre o retorno na campanha. Só depois de aprovar este motor será elegível compor Kukui → ponte → Iki.
+
+AL01bi aprovada no [Windows #48206869730](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48206869730): 50 passos, duas passagens nativas, três bloqueios, 385 mapas-base intactos e zero saves. Iki permaneceu fechado.
+
+### AL01bj — ponte sul até a praça de Iki, ida e volta em uma sessão descartável
+
+Acrescenta o mapa autoral de Iki (6000) com a paleta externa Kanto autenticada. A entrada deve aceitar só o testemunho daquela travessia de ponte e recusar cópia estranha e repetição. O jogador anda da chegada sul até a praça, retorna pelo mesmo caminho e volta pela ponte até a junção da Rota 3. Mahalo não abre; não há duelo, emblema, cristal, Tauros ou publicação. Esse recibo ainda não foi ligado ao convite emitido no ensaio de Kukui.

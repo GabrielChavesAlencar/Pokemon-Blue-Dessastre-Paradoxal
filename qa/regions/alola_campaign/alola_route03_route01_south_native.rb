@@ -3,13 +3,16 @@
 require_relative "alola_seam_iki_diagnose"
 
 module AlolaHomeNative
-  CASE="ALOLA_AL01BI_NATIVE_SOUTH_BRIDGE_ROUNDTRIP_OK"
-  BASE="ALOLA_AL01BI_STOCK_BASELINE_OK"
+  CASE="ALOLA_AL01BJ_NATIVE_SOUTH_BRIDGE_TO_IKI_ROUNDTRIP_OK"
+  BASE="ALOLA_AL01BJ_STOCK_BASELINE_OK"
   START=[6012,32,14].freeze
   LIP=[6012,35,27].freeze
   LAND=[6010,16,1].freeze
   IKI=[6010,7,1].freeze
   ID=996
+  DOOR=997
+  TOWN=[6000,14,25].freeze
+  PLATFORM=[6000,14,9].freeze
 
   def self.need(condition, text)
     raise text unless condition
@@ -79,6 +82,64 @@ module AlolaHomeNative
       "arrival changed facing or carried a foreign event")
   end
 
+  def self.door_seen
+    map,event,from=@door
+    need(event && map.equal?($game_map) && map.events[event.id].equal?(event) &&
+      pbMapInterpreter.running? && pbMapInterpreter.get_self.equal?(event) &&
+      position==from && !@door_seen,"wrong temporary Iki door interpreter")
+    @door_seen=true
+  end
+
+  def self.iki_door(from,edge,d,to,back_facing)
+    map=$game_map
+    baseline=map.events.keys
+    need(position==from && quiet? && !baseline.include?(DOOR) &&
+      !$game_player.passable?(from[1],from[2],d),"Iki threshold does not remain solid")
+    ev=RPG::Event.new(*edge)
+    ev.id=DOOR
+    ev.name="Alola QA - passagem de Iki"
+    page=ev.pages.fetch(0)
+    page.trigger=0
+    page.through=true
+    page.list=[RPG::EventCommand.new(355,0,["AlolaHomeNative.door_seen"]),
+               RPG::EventCommand.new(201,0,[0,*to,back_facing,0]),
+               RPG::EventCommand.new(0,0,[])]
+    target=Game_Event.new(from[0],ev,map)
+    map.events[DOOR]=target
+    @door=[map,target,from]
+    @door_seen=false
+    $game_player.turn_generic(d)
+    need($game_player.check_event_trigger_there([0]) && target.starting,"Iki Action did not start")
+    deadline=System.uptime+16
+    stable=0
+    while stable<3
+      Graphics.update
+      Input.update
+      $scene.update
+      need(System.uptime<deadline,"Iki transfer did not return control")
+      stable=quiet? && position==to ? stable+1 : 0
+    end
+    need(@door_seen && $game_player.direction==back_facing,"Iki did not use the native owned door")
+    @iki_crossings+=1
+  ensure
+    if target
+      need(map.events.delete(DOOR).equal?(target) && map.events.keys==baseline,
+        "temporary door cleanup changed base events")
+    end
+    @door=nil
+  end
+
+  def self.enter_town(receipt)
+    need(position==IKI && quiet?,"not at the exact Route 1 gate")
+    unless @bridge_ticket && @bridge_ticket.equal?(receipt) && !@used
+      @refused+=1
+      return false
+    end
+    iki_door(IKI,[7,0],8,TOWN,8)
+    @used=true
+    true
+  end
+
   def self.run
     nonce=ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
     profile=File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
@@ -92,17 +153,19 @@ module AlolaHomeNative
     need($game_map.map_id==278 && GameData::Species.try_get(:BULBASAUR),"Kanto baseline missing")
     phase=ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     if phase=="baseline"
-      need([6010,6012].none? { |id| File.exist?("Data/Map#{id}.rxdata") },"Alola in baseline")
+      need([6000,6010,6012].none? { |id| File.exist?("Data/Map#{id}.rxdata") },"Alola in baseline")
       File.binwrite("Data/alola-home6027-baseline.txt",[nonce,BASE,278].join(","))
       return
     end
-    need(phase=="southbridge" && [6000,6011,6028,6030,6036].none? { |id|
+    need(phase=="southbridge" && [6011,6028,6030,6036].none? { |id|
       File.exist?("Data/Map#{id}.rxdata") },"unexpected adjacent map in isolated bridge")
     r1=load_data("Data/Map6010.rxdata")
     r3=load_data("Data/Map6012.rxdata")
+    town=load_data("Data/Map6000.rxdata")
     donor=load_data("Data/Map276.rxdata").tileset_id
     need([r1.width,r1.height,r3.width,r3.height]==[38,59,43,29] &&
-      [r1.tileset_id,r3.tileset_id]==[donor,donor] &&
+      [r1.tileset_id,r3.tileset_id,town.tileset_id]==[donor,donor,donor] &&
+      [town.width,town.height]==[29,27] && town.events.empty? &&
       r1.events.keys==[ID] && r3.events.keys==[ID],"wrong admitted maps or palette")
     $map_factory.setup(START[0])
     $game_player.moveto(*START[1..]) # initial disposable spawn; no later teleport
@@ -117,15 +180,30 @@ module AlolaHomeNative
         leg(6012,"forward",LIP,16)
         step(2,LIP,false)
         cross(LIP,2,LAND,[35,28])
+        @bridge_ticket=Object.new.freeze
+        @used=false
+        @refused=@iki_crossings=0
         leg(6010,"forward",IKI,9)
         step(8,IKI,false)
+        need(!enter_town(Object.new) && position==IKI && $game_map.events.keys==[ID],
+          "forged invitation opened Iki")
+        need(enter_town(@bridge_ticket) && position==TOWN && $game_map.events.empty?,
+          "native bridge arrival failed to admit Iki")
+        (9..24).to_a.reverse.each { |y| step(8,[6000,14,y]) }
+        need(position==PLATFORM && $game_map.events.empty? &&
+          town.data[14,0,1]==town.data[14,26,1],"Iki plaza or opposite Mahalo cap differs")
+        (10..25).each { |y| step(2,[6000,14,y]) }
+        step(2,TOWN,false)
+        iki_door(TOWN,[14,26],2,IKI,2)
+        need(!enter_town(@bridge_ticket) && @refused==2 && @iki_crossings==2,
+          "already consumed bridge receipt reopened Iki")
         leg(6010,"return",LAND,9)
         step(8,LAND,false)
         cross(LAND,8,LIP,[16,0])
         leg(6012,"return",START,16)
         need(position==START && quiet? && Dir.empty?(saves),"wrong native return or save")
       end
-      File.binwrite("Data/alola-home6027-southbridge.txt",[nonce,CASE,16,9,50,2,3,0].join(","))
+      File.binwrite("Data/alola-home6027-southbridge.txt",[nonce,CASE,16,9,32,82,4,4,2,0].join(","))
       puts CASE
     ensure
       $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
