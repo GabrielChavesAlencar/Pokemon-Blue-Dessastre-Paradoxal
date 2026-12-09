@@ -174,6 +174,7 @@ module AlolaHalaIkiTrialQA
                       AlolaHalaIkiTrialQA.need($bag.quantity(ITEM)==0 && $bag.add(ITEM,1) &&
                         $bag.quantity(ITEM)==1,"native bag failed to deliver exactly one crystal")
                       @hala_awards+=1
+                      after_hala_crystal
                       :won
                     else
                       :lost
@@ -181,6 +182,8 @@ module AlolaHalaIkiTrialQA
                   end
       @hala_denied+=1 if [:missing,:forged,:repeat].include?(@hala_reply)
     end
+
+    def after_hala_crystal; end
 
     def trace_hala(line)
       File.open("Data/blue-alola-hala-trial.trace","ab") { |f| f.puts(line) }

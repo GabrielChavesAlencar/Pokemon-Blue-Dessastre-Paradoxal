@@ -1,5 +1,5 @@
 name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
-run-name: 'AL01bl: Hala, revanche e Fightinium em Iki'
+run-name: 'AL01bm: carimbo, Ride Pager e registro de Tauros'
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -14,6 +14,7 @@ on:
       - 'qa/regions/alola_campaign/alola_route03_kukui_iki_chain_native.rb'
       - 'qa/regions/alola_campaign/alola_route03_route01_south_source.py'
       - 'qa/regions/alola_campaign/alola_hala_iki_trial_native.rb'
+      - 'qa/regions/alola_campaign/alola_hala_reward_set_native.rb'
   workflow_dispatch:
 permissions:
   contents: read
@@ -131,12 +132,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Observador de continuação para Iki inválido.' }
           ruby -c qa/regions/alola_campaign/alola_hala_iki_trial_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador de Hala inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_hala_reward_set_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador das recompensas de Hala inválido.' }
           python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bl-hala-iki-trial
+          name: alola-al01bm-hala-reward-set
           path: ${{ runner.temp }}/blue-alola-route03-native.json
           if-no-files-found: error
           retention-days: 5

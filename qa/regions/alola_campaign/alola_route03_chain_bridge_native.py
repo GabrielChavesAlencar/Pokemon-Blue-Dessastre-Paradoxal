@@ -1,4 +1,4 @@
-"""Hosted-only AL01bl: test Hala's gated native duel and single crystal in Iki."""
+"""Hosted-only AL01bm: separate Hala's reward set from actual Tauros mounting."""
 from collections import deque
 import hashlib
 import inspect
@@ -30,6 +30,7 @@ HAU_MARKER = "ALOLA_AL01BF_NATIVE_ROUTE03_HAU_AFTER_NEBBY_OK"
 KUKUI_MARKER = "ALOLA_AL01BG_NATIVE_KUKUI_SOUTH_LANE_OK"
 IKI_MARKER = "ALOLA_AL01BK_NATIVE_KUKUI_BRIDGE_IKI_CHAIN_OK"
 HALA_MARKER = "ALOLA_AL01BL_NATIVE_HALA_RETRY_FIGHTINIUM_OK"
+RIDE_MARKER = "ALOLA_AL01BM_NATIVE_HALA_STAMP_PAGER_TAUROS_REGISTRATION_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -226,6 +227,29 @@ def isolated_run(admit):
     return g["run"]
 
 
+def stage_ride_pager(game):
+    path=game/"PBS/items.txt"
+    raw=path.read_bytes()
+    text=raw.decode("utf-8-sig").replace("\r\n","\n")
+    if not text.endswith("\n"):
+        text+="\n"
+    original=move_records(text)
+    key="ALOLA_USUM_RIDE_PAGER"
+    need(key not in original and "RIDEPAGER" not in original and "RIDE_PAGER" not in original,
+         "Ride Pager candidate would replace another item")
+    added=("[ALOLA_USUM_RIDE_PAGER]\n"
+           "Name = Ride Pager\nNamePlural = Ride Pagers\nPocket = 8\n"
+           "Price = 0\nFlags = KeyItem\n"
+           "Description = Um aparelho para chamar Pokémon registrados na Poké Montaria.\n")
+    updated=text+added
+    check=move_records(updated)
+    need(list(check)==list(original)+[key] and all(check[k]==v for k,v in original.items()),
+         "standalone Ride Pager changed a stock item")
+    path.write_bytes((b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"")+
+                     updated.encode("utf8"))
+    return sha256_file(path)
+
+
 def main():
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -290,10 +314,11 @@ def main():
     need(hashlib.sha1(f"blob {len(avatar)}\0".encode("ascii")+avatar).hexdigest()==
          "589032fc7fe0f664b5bd376162591afb16b71795","Hala Kanto fallback changed")
     for name in ("alola_route03_route01_south_native.rb","alola_route03_kukui_iki_chain_native.rb",
-                 "alola_hala_iki_trial_native.rb"):
+                 "alola_hala_iki_trial_native.rb","alola_hala_reward_set_native.rb"):
         with (data/name).open("xb") as f:
             f.write(Path(__file__).with_name(name).read_bytes())
     env_run=chain_builder(control.admit,game,pinned)
+    items_sha=stage_ride_pager(game)
     moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
@@ -332,7 +357,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\nrequire_relative "alola_route03_route01_south_native"\nrequire_relative "alola_route03_kukui_iki_chain_native"\nrequire_relative "alola_hala_iki_trial_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\nrequire_relative "alola_route03_route01_south_native"\nrequire_relative "alola_route03_kukui_iki_chain_native"\nrequire_relative "alola_hala_iki_trial_native"\nrequire_relative "alola_hala_reward_set_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -380,10 +405,17 @@ def main():
     hala=(data/"blue-alola-hala-trial-pass.txt").read_text(encoding="ascii").split(",")
     need(hala==[base[0],HALA_MARKER,"2","1","1","3","1","6000","14","9","0"],
          "native Hala decision or unique Fightinium reward missing")
-    evidence.update(marker=HALA_MARKER,prior_iki_marker=IKI_MARKER,
+    rewards=(data/"blue-alola-hala-rewards-pass.txt").read_text(encoding="ascii").split(",")
+    need(rewards==[base[0],RIDE_MARKER,"1","1","1","1","3","0","0","6000","14","9"],
+         "stamp, Ride Pager or Tauros registration was not witnessed")
+    evidence.update(marker=RIDE_MARKER,prior_hala_marker=HALA_MARKER,
+                    hala_unique_stamp=1,hala_native_ride_pager=1,hala_tauros_registration=1,
+                    fixture_items_pbs_sha_before_compile=items_sha,
+                    fixture_items_pbs_sha_after_compile=sha256_file(game/"PBS/items.txt"),
+                    tauros_mounted=False,tauros_collision_tested=False,prior_iki_marker=IKI_MARKER,
                     hala_actual_duels=2,hala_defeat_then_win=True,hala_compiled_fightinium_granted=1,
                     hala_denied_contacts=3,hala_verdant_is_fixture=True,hala_was_installed=False,
-                    tauros_granted=False,prior_kukui_marker=KUKUI_MARKER,
+                    tauros_charge_enabled=False,prior_kukui_marker=KUKUI_MARKER,
                     kukui_iki_same_session=True,kukui_iki_additional_steps=82,
                     kukui_iki_additional_native_actions=4,kukui_iki_caps=4,
                     kukui_iki_ticket_refusals=2,kukui_iki_auto_save_suspended=True,
@@ -409,7 +441,7 @@ def main():
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(HALA_MARKER,flush=True)
+    print(RIDE_MARKER,flush=True)
 
 
 if __name__=="__main__":

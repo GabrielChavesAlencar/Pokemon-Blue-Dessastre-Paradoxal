@@ -434,3 +434,9 @@ AL01bk aprovada no [Windows #48211886935](https://github.com/GabrielChavesAlenca
 ### AL01bl — Hala, derrota e revanche; Fightinium Z único
 
 O candidato usa a chegada física a Iki e o reencontro de Meadow verificados em AL01bk. O estado de Verdant falta por padrão (o contato deve negar) e é representado explicitamente por um testemunho descartável em memória; a Rota 2/Verdant não foi jogada nessa mesma sessão. Hala deve recusar testemunho copiado, permitir revanche após derrota, dar um Fightinium Z compilado só na vitória e negar repetição, sem alterar os demais efeitos de progressão. Usa Gentleman de Kanto como provisório. Não concede carimbo, Ride Pager/Tauros ou TM54, não faz publicação.
+
+AL01bl aprovada no [Windows #48215837251](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48215837251) e [controle #48215837343](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48215837343): derrota e revanche nativas, um Fightinium Z compilado, três recusas e nenhum save. O testemunho de Verdant usado aqui é simulado.
+
+### AL01bm — carimbo, Ride Pager e registro de Tauros após Hala
+
+O Ride Pager é um item-chave novo de QA, compilado apenas no PBS descartável e verificado na bolsa do motor. Carimbo de Melemele e registro de Tauros Charge são estados distintos da sessão, emitidos uma vez após a vitória nativa, sem mascarar o emblema de outra região. A derrota e o contato precoce não os concedem; a segunda solicitação não duplica. Ainda não monta Tauros, não quebra rochas e não entrega TM54 (separado, de Kukui). O runtime de campanha e a persistência continuam sem validação, e o requisito Verdant segue simulado.
