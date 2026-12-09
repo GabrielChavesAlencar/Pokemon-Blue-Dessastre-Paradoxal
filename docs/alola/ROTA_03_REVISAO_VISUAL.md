@@ -1,6 +1,6 @@
 # Rota 3 de Alola — primeira prévia com tiles de Hoenn
 
-**Estado:** revisão de arte somente; não altera o 6012 que já entra nos testes de Verdant, Prado e Hala. PNG de revisão entregue no chat, sem os arquivos de gráficos de Hoenn no GitHub. Nenhum outro mapa foi redesenhado ou instalado.
+**Estado:** prévia de arte aceita provisoriamente em 09/12/2026; não altera o 6012 que já entra nos testes de Verdant, Prado e Hala. PNG de revisão entregue no chat, sem os arquivos de gráficos de Hoenn no GitHub. Nenhum outro mapa foi redesenhado ou instalado.
 
 ## Método e medidas
 
@@ -11,4 +11,4 @@
 
 ## Limites
 
-Rota 1 (6010), Rota 2 (6011), Melemele Meadow (6036), Seaward Cave (6037) e Kala’e Bay (6038) mantêm seus registros separados. A ponte, o acesso ao Prado e as bordas são apenas visuais nessa prévia, sem portas, eventos ou novas reservas. Depois do aceite visual, conferir a aproximação dos dois lados da ponte, a beira do penhasco, as entradas, o piso e as ações já validadas antes de qualquer troca da geometria.
+Rota 1 (6010), Rota 2 (6011), Melemele Meadow (6036), Seaward Cave (6037) e Kala’e Bay (6038) mantêm seus registros separados. A ponte, o acesso ao Prado e as bordas são apenas visuais nessa prévia, sem portas, eventos ou novas reservas. Antes de integrar, conferir a aproximação dos dois lados da ponte, a beira do penhasco, as entradas, o piso e as ações já validadas antes de qualquer troca da geometria.
