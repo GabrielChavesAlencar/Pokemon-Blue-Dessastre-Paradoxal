@@ -70,18 +70,20 @@ module BlueMapIDKantoPlaytestQA
     user = on_bench ? Pokemon.new(:PIKACHU, 20) : target
     party = on_bench ? [user,target] : [target]
     scene = VisualSink.new
-    battle = Battle.new(scene, party, [Pokemon.new(:RATTATA, 10)], $player, nil)
+    $player.party.replace(party)
+    battle = Battle.new(scene, $player.party, [Pokemon.new(:RATTATA, 10)], $player, nil)
     battle.send(:pbCreateBattler, 0, user, 0)
     battler = battle.battlers.fetch(0)
     idx = on_bench ? 1 : 0
     before = hp == :full ? target.totalhp : (hp == :cap ? target.totalhp - 6 : hp)
-    if on_bench
-      target.hp = before
-    else
-      battler.hp = before
-    end
-    need(target.hp == before && battle.pbFindBattler(idx,0) == (on_bench ? nil : battler),
-         "native bench/active setup drift")
+    target.hp = before
+    battler.hp = before unless on_bench
+    picked = battle.pbFindBattler(idx,0)
+    need(battle.pbParty(0).fetch(idx).equal?(target), "wrong battle party object bench=#{on_bench}")
+    need(target.hp == before && (on_bench || battler.hp == before),
+         "bad initial HP bench=#{on_bench} item=#{item} test_hp=#{hp} target=#{target.hp} active=#{battler.hp} expected=#{before}")
+    need(on_bench ? picked.nil? : picked.equal?(battler),
+         "bad target routing bench=#{on_bench} idx=#{idx} real_index=#{battler.pokemonIndex} selected=#{picked&.index}")
     possible(item)
     need(battle.pbRegisterItem(0,item,idx) && $bag.quantity(item) == 0,
          "native battle did not reserve one item")
@@ -266,7 +268,7 @@ module BlueMapIDKantoPlaytestQA
     mode,label=h[3],h[4]
     config={"nonce"=>h[1],"revision"=>h[2],"mode"=>mode,"label"=>label}
     if mode=="mechanics"
-      need(label=="mechanics" && rows.empty?, "unexpected mechanics fields")
+      need(%w[mechanics field active bench flash].include?(label) && rows.empty?, "unexpected mechanics fields")
       return config
     end
     need(mode=="route" && ["before","candidate","after"].include?(label) && rows.length==3,
@@ -307,6 +309,29 @@ module BlueMapIDKantoPlaytestQA
          flags.all? { |v| v==true } && output.fetch("save_created")==false,"invalid mechanics result")
     ["BLUE_KANTO_MECHANICS_1",output.fetch("nonce"),output.fetch("revision"),
       *counts,*nums,*flags.map { |v| v ? 1 : 0 },0].join("\t")+"\n"
+  end
+
+  def self.mechanics_part(label)
+    if label=="flash"
+      f=flash
+      vals=[f.fetch("dark_map"),*f.fetch("radius"),*%w[native_effect thunder_required waterfall_preserved moves_unchanged].map { |k| f.fetch(k) ? 1 : 0 }]
+      need(vals[0]==350 && vals[1]>0 && vals[2]>vals[1] && vals[3,4]==[1,1,1,1],"invalid Flash split proof")
+      return vals
+    end
+    need(%w[field active bench].include?(label) && BlueCampaign::FIXED_POTION_HP==HP,"invalid potion split case")
+    count=0
+    HP.each do |item,amount|
+      [[61,amount,true],[:cap,6,true],[0,0,false],[:full,0,false]].each do |hp,gain,used|
+        if label=="field"
+          field_potion(item,gain,hp,used)
+        else
+          battle_potion(item,gain,hp,used,label=="bench")
+        end
+        count+=1
+      end
+    end
+    need(count==12,"incomplete split potion proof")
+    [count,20,60,120]
   end
 
   def self.bind_owned_profile(phase)
@@ -361,6 +386,14 @@ module BlueMapIDKantoPlaytestQA
          "native start did not reach fresh Kanto")
     if is_route
       route(config,proof,saves,nonce)
+    elsif config.fetch("label")!="mechanics"
+      label=config.fetch("label")
+      phase&.call("before_#{label}")
+      result=mechanics_part(label)
+      need(Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "unexpected split save creation")
+      wire=["BLUE_KANTO_PART_1",nonce,config.fetch("revision"),label,*result,0].join("\t")+"\n"
+      File.open(File.join(proof,"mechanics-part.tsv"),"wbx") { |out| out.write(wire) }
+      phase&.call("after_#{label}")
     else
       need(config.fetch("mode")=="mechanics", "unrecognized mode")
       phase&.call("before_potions")

@@ -222,7 +222,7 @@ def plan_wire(plan):
     rows=[["BLUE_KANTO_QA_1",plan["nonce"],plan["revision"],mode,label]]
     common={"nonce","revision","mode","label"}
     if mode=="mechanics":
-        d.need(label=="mechanics" and set(plan)==common,"wrong mechanics plan fields")
+        d.need(label in ("mechanics","field","active","bench","flash") and set(plan)==common,"wrong mechanics plan fields")
     else:
         d.need(mode=="route" and label in ("before","candidate","after") and
                set(plan)==common|{"connection","geometry","music"} and
@@ -254,6 +254,21 @@ def read_mechanics_wire(raw, nonce, revision):
          "flash":{"dark_map":a[6],"radius":a[7:9],"native_effect":True,"thunder_required":True,
                   "waterfall_preserved":True,"moves_unchanged":True},"save_created":False}
     return read_mechanics(json.dumps(doc).encode("ascii"),nonce,revision)
+
+
+def read_mechanics_part(raw, nonce, revision, label):
+    d.need(re.fullmatch(rb"BLUE_KANTO_PART_1\t[0-9a-f]{32}\t[0-9a-f]{40}\t(?:field|active|bench|flash)"
+                       rb"(?:\t(?:0|[1-9][0-9]{0,4})){5,8}\n",raw),"invalid split mechanics wire")
+    _,n,r,kind,*nums=raw[:-1].decode("ascii").split("\t")
+    d.need((n,r,kind)==(nonce,revision,label),"wrong split mechanics identity")
+    a=list(map(int,nums))
+    if label!="flash":
+        d.need(a==[12,20,60,120,0],"incomplete split potion cases")
+        return {"count":12,"amounts":[20,60,120],"save_created":False}
+    d.need(len(a)==8 and a[0]==350 and 0<a[1]<a[2]<=65535 and a[3:]==[1,1,1,1,0],
+           "incomplete split Flash cases")
+    return {"dark_map":a[0],"radius":a[1:3],"native_effect":True,
+            "thunder_required":True,"waterfall_preserved":True,"moves_unchanged":True}
 
 
 def read_mechanics(raw, nonce, revision):
@@ -356,6 +371,9 @@ def one(game, mesa, base, mode, label, revision, signature=None):
     d.need(code==0,"native fixture failed: "+log.read_text("utf-8",errors="replace")[-2500:])
     d.need(not any(saves.iterdir()), "fixture created a save")
     if mode=="mechanics":
+        if label!="mechanics":
+            raw=readiness.direct(base,"mechanics-part.tsv",limit=4096)
+            return read_mechanics_part(raw,nonce,revision,label)
         raw=readiness.direct(base,"mechanics.tsv",limit=4096)
         return read_mechanics_wire(raw,nonce,revision)
     raw=readiness.direct(base,"kanto-route-frames.tsv",limit=512000)
@@ -403,14 +421,29 @@ def run(tmp, mesa, candidate):
         cache_receipt = readiness.verify(b, PROJECT, physical=True, hoenn_source=hoenn_source)
         report["cache"]=cache_receipt
         print(d.wire(cache_receipt).decode("utf8").strip(),flush=True)
-        try:
-            mechanics=one(b,mesa,proof/"mechanics","mechanics","mechanics",candidate)
-            report["mechanics"]=mechanics
-            print(d.wire({"marker":"MAPID_KANTO_NATIVE_MECHANICS_OBSERVED","result":mechanics}).decode("utf8").strip(),
-                  flush=True)
-        except (OSError,ValueError,RuntimeError) as exc:
-            report["failed"].append("mechanics")
-            print("MAPID_KANTO_MECHANICS_FAILED",str(exc),flush=True)
+        if mechanics_only:
+            split={}
+            for label in ("field","active","bench","flash"):
+                try:
+                    value=one(b,mesa,proof/label,"mechanics",label,candidate)
+                    split[label]=value
+                    print(d.wire({"marker":"MAPID_KANTO_NATIVE_MECHANICS_PART_OK","case":label,
+                                  "candidate":candidate,"result":value}).decode("utf8").strip(),flush=True)
+                except (OSError,ValueError,RuntimeError) as exc:
+                    report["failed"].append(label)
+                    print("MAPID_KANTO_NATIVE_MECHANICS_PART_FAILED",label,str(exc),flush=True)
+                fence()
+            report["mechanics"]=split
+            d.need(set(split)|set(report["failed"])=={"field","active","bench","flash"},"missing split run")
+        else:
+            try:
+                mechanics=one(b,mesa,proof/"mechanics","mechanics","mechanics",candidate)
+                report["mechanics"]=mechanics
+                print(d.wire({"marker":"MAPID_KANTO_NATIVE_MECHANICS_OBSERVED","result":mechanics}).decode("utf8").strip(),
+                      flush=True)
+            except (OSError,ValueError,RuntimeError) as exc:
+                report["failed"].append("mechanics")
+                print("MAPID_KANTO_MECHANICS_FAILED",str(exc),flush=True)
         # Never continue from a damaged or incompletely restored runtime.
         fence()
         if not mechanics_only:

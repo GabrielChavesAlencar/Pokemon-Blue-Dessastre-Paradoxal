@@ -190,7 +190,7 @@ jobs:
               }
             }
           }
-      - name: Repetir somente o teste nativo de poções e Flash
+      - name: Registrar poção fora de batalha, ativo, reserva e Flash separadamente
         shell: pwsh
         env:
           BLUE_MAPID_KANTO_QA_MECHANICS_ONLY: "1"
