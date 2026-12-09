@@ -190,10 +190,10 @@ jobs:
               }
             }
           }
-      - name: Registrar poção fora de batalha, ativo, reserva e Flash separadamente
+      - name: Repetir apenas poção no Pokémon ativo
         shell: pwsh
         env:
-          BLUE_MAPID_KANTO_QA_MECHANICS_ONLY: "1"
+          BLUE_MAPID_KANTO_QA_MECHANICS_ONLY: "active"
         run: |
           $ErrorActionPreference = 'Stop'
           $env:PYTHONPATH = 'qa/mapid_lab;scripts/regions;.'

@@ -82,8 +82,12 @@ module BlueMapIDKantoPlaytestQA
     need(battle.pbParty(0).fetch(idx).equal?(target), "wrong battle party object bench=#{on_bench}")
     need(target.hp == before && (on_bench || battler.hp == before),
          "bad initial HP bench=#{on_bench} item=#{item} test_hp=#{hp} target=#{target.hp} active=#{battler.hp} expected=#{before}")
-    need(on_bench ? picked.nil? : picked.equal?(battler),
-         "bad target routing bench=#{on_bench} idx=#{idx} real_index=#{battler.pokemonIndex} selected=#{picked&.index}")
+    # Essentials' active-target selector excludes fainted battlers. Keep that
+    # native behavior, and still demand the real potion path refuse HP=0.
+    active_fainted=!on_bench && before==0
+    need(!active_fainted || battler.fainted?, "active zero-HP fixture must be fainted")
+    need((on_bench || active_fainted) ? picked.nil? : picked.equal?(battler),
+         "bad target routing bench=#{on_bench} item=#{item} hp=#{before} idx=#{idx} real_index=#{battler.pokemonIndex} selected=#{picked&.index}")
     possible(item)
     need(battle.pbRegisterItem(0,item,idx) && $bag.quantity(item) == 0,
          "native battle did not reserve one item")

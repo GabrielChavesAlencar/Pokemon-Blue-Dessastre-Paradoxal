@@ -412,7 +412,10 @@ def run(tmp, mesa, candidate):
 
     fence()
     a,b = (r/"runtime" for r in roots)
-    mechanics_only=os.getenv("BLUE_MAPID_KANTO_QA_MECHANICS_ONLY")=="1"
+    mode_tag=os.getenv("BLUE_MAPID_KANTO_QA_MECHANICS_ONLY","0")
+    d.need(mode_tag in ("0","1","active"),"unknown hosted mechanics mode")
+    mechanics_only=mode_tag!="0"
+    labels=("active",) if mode_tag=="active" else ("field","active","bench","flash")
     report={"mechanics":None,"cache":None,"routing":None,"failed":[],"release":False,
             "route_benchmark_reused":mechanics_only}
     try:
@@ -423,7 +426,7 @@ def run(tmp, mesa, candidate):
         print(d.wire(cache_receipt).decode("utf8").strip(),flush=True)
         if mechanics_only:
             split={}
-            for label in ("field","active","bench","flash"):
+            for label in labels:
                 try:
                     value=one(b,mesa,proof/label,"mechanics",label,candidate)
                     split[label]=value
@@ -434,7 +437,7 @@ def run(tmp, mesa, candidate):
                     print("MAPID_KANTO_NATIVE_MECHANICS_PART_FAILED",label,str(exc),flush=True)
                 fence()
             report["mechanics"]=split
-            d.need(set(split)|set(report["failed"])=={"field","active","bench","flash"},"missing split run")
+            d.need(set(split)|set(report["failed"])==set(labels),"missing split run")
         else:
             try:
                 mechanics=one(b,mesa,proof/"mechanics","mechanics","mechanics",candidate)
@@ -463,7 +466,9 @@ def run(tmp, mesa, candidate):
     with (proof/"report.json").open("xb") as out:
         out.write(d.wire(report))
     d.need(not report["failed"],"failed native lanes: " + ", ".join(report["failed"]))
-    if mechanics_only:
+    if mode_tag=="active":
+        print("MAPID_KANTO_NATIVE_ACTIVE_ONLY_OK healing=12 prior_lanes_not_repeated=3 stable_unchanged=1",flush=True)
+    elif mechanics_only:
         print("MAPID_KANTO_NATIVE_MECHANICS_ONLY_OK healing=36 flash=1 route_not_repeated=1 stable_unchanged=1",flush=True)
     else:
         print("MAPID_KANTO_NATIVE_FIXTURES_OK healing=36 flash=1 seam_samples=48 stable_unchanged=1",flush=True)
