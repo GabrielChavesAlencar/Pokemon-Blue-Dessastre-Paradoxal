@@ -19,6 +19,8 @@ module BlueMapIDKantoPlaytestQA
     # Deluxe Battle Kit closes the current speech box before applying a battle item.
     # There is no speech box in this hosted-only scene; keep the real item handlers.
     def pbForceEndSpeech; end
+    # DBK calls this presentation hook before the real ItemHandlers dispatch.
+    def pbItemUseAnimation(_battler_index); end
     def pbHardRefresh; end
     def pbRefresh; end
     def pbHPChanged(*); end
