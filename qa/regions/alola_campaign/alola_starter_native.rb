@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require "digest"
 require_relative "alola_seam_iki_diagnose"
 require_relative "alola_starter_event"
 
@@ -178,9 +177,9 @@ module AlolaHomeNative
 
   def self.cold_case(saves,nonce,species,slot)
     need(File.file?(slot),"cold process missing scratch File A")
-    bytes=Digest::SHA256.file(slot).hexdigest
+    bytes=File.binread(slot)
     data=SaveData.read_from_file(slot)
-    need(SaveData.valid?(data),"same-sha slot invalid before cold load")
+    need(SaveData.valid?(data),"scratch slot invalid before cold load")
     SaveData.mark_values_as_unloaded
     previous=$player
     Game.load(data)
@@ -189,7 +188,7 @@ module AlolaHomeNative
       EVENT.receipt["species"]==species,"native cold load lost starter, position or receipt")
     script_choices([])
     with_action_after_save(saves) { |ev| action(ev,:already_granted) }
-    need(@prompts==0 && $player.party.length==1 && Digest::SHA256.file(slot).hexdigest==bytes,
+    need(@prompts==0 && $player.party.length==1 && File.binread(slot)==bytes,
       "reopening duplicated a starter or rewrote the slot")
     File.binwrite("Data/alola-home6027-reopen_#{species.downcase}.txt",[nonce,COLD,species].join(","))
   end
