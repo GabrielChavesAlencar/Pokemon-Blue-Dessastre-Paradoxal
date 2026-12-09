@@ -52,16 +52,37 @@ def once(source, old, new):
     return source.replace(old, new, 1)
 
 
-def render(source):
+def render(source, *, android_single_new_game=False):
     if "module BlueKantoTitle" not in source or not all(
         symbol in source for symbol in ("[:blue_test_kanto", "def self.install", "def self.launch_hoenn")
     ):
         raise ValueError("previous shared title does not match")
+    if "def self.mapid_request_new_game(region)" in source or "MAPID_ANDROID_SINGLE_NEW_GAME" in source:
+        raise ValueError("shared title was already staged")
+    labels, choice = LABELS, CHOICE
+    if android_single_new_game:
+        source = once(source, "module BlueKantoTitle\n",
+                      "module BlueKantoTitle\n  MAPID_ANDROID_SINGLE_NEW_GAME = true\n")
+        source = once(source, "    indices = (0...commands.length).to_a\n",
+                      "    indices = (0...commands.length).to_a\n"
+                      "    return indices if MAPID_ANDROID_SINGLE_NEW_GAME\n")
+        # The integrated mobile build never falls through to legacy EXE/ZIP launchers,
+        # even when a regional readiness proof is missing or invalid.
+        labels = once(labels, "if mapid_lab_title? && ",
+                      "if (MAPID_ANDROID_SINGLE_NEW_GAME || mapid_lab_title?) && ")
+        choice = once(choice, "if mapid_lab_title? && ",
+                      "if (MAPID_ANDROID_SINGLE_NEW_GAME || mapid_lab_title?) && ")
+        source = once(source, "          return original unless @blue_kanto_quit\n",
+                      "          return original unless @blue_kanto_quit || "
+                      "BlueKantoTitle::MAPID_ANDROID_SINGLE_NEW_GAME\n")
+        source = once(source, "          when :launched then return @blue_kanto_quit\n",
+                      "          when :launched\n"
+                      "            return @blue_kanto_quit unless BlueKantoTitle::MAPID_ANDROID_SINGLE_NEW_GAME\n")
     source = once(source, "  def self.start_region_names\n", HELPER + "  def self.start_region_names\n")
     source = once(source, "    START_REGIONS.map do |name, region|\n",
-                  "    START_REGIONS.map do |name, region|\n" + LABELS)
+                  "    START_REGIONS.map do |name, region|\n" + labels)
     source = once(source, "      region = START_REGIONS[choice][1]\n",
-                  "      region = START_REGIONS[choice][1]\n" + CHOICE)
+                  "      region = START_REGIONS[choice][1]\n" + choice)
     return source
 
 
