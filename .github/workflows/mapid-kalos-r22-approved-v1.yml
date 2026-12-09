@@ -1,0 +1,31 @@
+name: Kalos MapID - validar a Rota 22 V1 aprovada
+on:
+  push:
+    branches: [qa/mapid-kalos-r22-approved-v1]
+    paths: ['.github/workflows/mapid-kalos-r22-approved-v1.yml', 'qa/mapid_lab/kalos_r22_approved.py', 'qa/mapid_lab/r22-*']
+permissions:
+  contents: read
+jobs:
+  route22-terrain:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kalos-r22-approved-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Verificar pixels, cascata, malha e bloqueios sem montar eventos
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          tmp="$(mktemp -d "$RUNNER_TEMP/mapid-kalos-r22-approved-XXXXXX")"
+          python3 -m venv "$tmp/venv"
+          "$tmp/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" \
+            "$tmp/venv/bin/python" -u qa/mapid_lab/kalos_r22_approved.py kalos-provenance
