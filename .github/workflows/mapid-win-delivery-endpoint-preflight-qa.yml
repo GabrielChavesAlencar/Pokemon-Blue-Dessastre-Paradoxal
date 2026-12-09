@@ -1,0 +1,75 @@
+name: MapID Windows - preflight WASAPI antes da montagem (QA)
+on:
+  push:
+    branches: [qa/mapid-win-delivery-endpoint-preflight]
+    paths: ['.github/workflows/mapid-win-delivery-endpoint-preflight-qa.yml']
+permissions:
+  contents: read
+jobs:
+  ordering-and-refusal:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-win-delivery-endpoint-preflight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/mapid-physical-installer-parity.yml
+            .github/workflows/mapid-win-delivery-endpoint-preflight-qa.yml
+          sparse-checkout-cone-mode: false
+      - name: Conferir ordem, recusas e preservação da prova de entrega
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import contextlib
+          import io
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import types
+
+          name = ".github/workflows/mapid-physical-installer-parity.yml"
+          old = subprocess.check_output(["git", "show", "424a6226e14617e2dd89a07e9b03bf44ef75b9bf:" + name]).decode()
+          new = pathlib.Path(name).read_text(encoding="utf-8")
+          focus = "      - name: Confirmar a saída WASAPI padrão antes da montagem\n"
+          a = "      - name: Fixar fonte do instalador anterior\n"
+          b = "      - uses: actions/setup-python@"
+          c = "      - name: Verificar transações e retomada sem jogo"
+          assert new.count(focus) == 1 and new.index(b) < new.index(focus) < new.index(a) < new.index(c)
+          assert new[:new.index(b)] == old[:old.index(a)]
+          assert new[new.index(b):new.index(focus)] == old[old.index(b):old.index(c)]
+          assert new[new.index(a):new.index(c)] == old[old.index(a):old.index(b)]
+          assert new[new.index(c):] == old[old.index(c):], "mudou a prova, download ou entrega"
+          block = new[new.index(focus):new.index(a)]
+          m = re.search(r"(?ms)^          @'\n(.*?)^          '@ \| python -B -\n(.*)$", block)
+          assert m and "$LASTEXITCODE -ne 0" in m[2] and "throw " in m[2]
+          stub = types.ModuleType("qa.mapid_lab.windows_default_audio_endpoint")
+          stub.query_default_render_endpoint = lambda: None
+          sys.modules[stub.__name__] = stub
+          scope = {"__name__": "_isolated_test"}
+          exec(compile("".join(line[10:] if line.strip() else line for line in m[1].splitlines(True)), "<workflow-endpoint>", "exec"), scope)
+          def result(state, hresult, stage="GetDefaultAudioEndpoint"):
+              return {"state":state,"stage":stage,"hresult":hresult}
+          def check(query, code, marker):
+              out = io.StringIO()
+              with contextlib.redirect_stdout(out):
+                  got = scope["main"](query)
+              assert got == code and out.getvalue().strip() == marker, (got, out.getvalue())
+          check(lambda: result("present","0x00000000"),0,"MAPID_DELIVERY_ENDPOINT_PREFLIGHT_PRESENT")
+          check(lambda: result("no_default_endpoint","0x80070490"),2,
+                "MAPID_DELIVERY_ENDPOINT_PREFLIGHT_UNAVAILABLE no_default_endpoint")
+          bad = [None, result("present","0x00000001"),
+                 result("present","0x00000000","invented"),
+                 result("endpoint_query_failed","0x80004005","CoCreateInstance"),
+                 {**result("present","0x00000000"),"unsupported":True}]
+          for row in bad:
+              check(lambda row=row:row,3,"MAPID_DELIVERY_ENDPOINT_PREFLIGHT_UNAVAILABLE query_failed")
+          def fail():
+              raise OSError("local details must not be printed")
+          check(fail,3,"MAPID_DELIVERY_ENDPOINT_PREFLIGHT_UNAVAILABLE query_failed")
+          print("MAPID_WASAPI_DELIVERY_GUARD_QA_OK cases=8 early=1 final_gate_unchanged=1 real_endpoint_tested=0")
+          PY

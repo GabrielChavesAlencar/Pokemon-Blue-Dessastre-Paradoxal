@@ -16,15 +16,39 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirmar a saída WASAPI padrão antes da montagem
+        shell: pwsh
+        run: |
+          @'
+          from qa.mapid_lab.windows_default_audio_endpoint import query_default_render_endpoint
+
+          def main(query):
+              try:
+                  result = query()
+              except (OSError, RuntimeError):
+                  result = {"state": "endpoint_query_failed", "stage": "query", "hresult": None}
+              if result == {"state": "present", "stage": "GetDefaultAudioEndpoint", "hresult": "0x00000000"}:
+                  print("MAPID_DELIVERY_ENDPOINT_PREFLIGHT_PRESENT")
+                  return 0
+              if result == {"state": "no_default_endpoint", "stage": "GetDefaultAudioEndpoint", "hresult": "0x80070490"}:
+                  print("MAPID_DELIVERY_ENDPOINT_PREFLIGHT_UNAVAILABLE no_default_endpoint")
+                  return 2
+              print("MAPID_DELIVERY_ENDPOINT_PREFLIGHT_UNAVAILABLE query_failed")
+              return 3
+
+          if __name__ == "__main__":
+              raise SystemExit(main(query_default_render_endpoint))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Montagem final não iniciada: saída WASAPI não comprovada no runner.' }
       - name: Fixar fonte do instalador anterior
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 373fccf77f6ee08d6aec00f288531dec65a9e0f5
           path: previous-recipe
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Verificar transações e retomada sem jogo
         shell: pwsh
         run: |
