@@ -50,6 +50,22 @@ class NativeReceiptFixtures(unittest.TestCase):
         self.assertEqual(report["groups"]["352->348:warm:resident1"]["candidate"]["hooks"]["auto_deposit"],
                          {"calls": 8, "inclusive_ms": 0.72})
 
+    def test_no_cue_requires_matching_sealed_routes(self):
+        witness={"348":["__NO_MAP_CUE__",0,100],"352":["__NO_MAP_CUE__",0,100]}
+        rec=[]
+        for i in range(3):
+            revision=CANDIDATE if i==1 else BASE
+            data=wire(LABELS[i],NONCES[i],revision,audio="__NO_MAP_CUE__").replace(
+                b"__NO_MAP_CUE__\t80\t100",b"__NO_MAP_CUE__\t0\t100")
+            with self.assertRaisesRegex(ValueError,"invalid BGM"):
+                parse(data,i)
+            rec.append(load_receipt(data,label=LABELS[i],revision=revision,geometry=GEOMETRY,
+                                    nonce=NONCES[i],expected_music=witness))
+        self.assertEqual(compare(*rec)["audio_mode"],"no_map_cue")
+        with self.assertRaisesRegex(ValueError,"does not match sealed"):
+            load_receipt(wire("candidate",NONCES[1],CANDIDATE),label="candidate",revision=CANDIDATE,
+                         geometry=GEOMETRY,nonce=NONCES[1],expected_music=witness)
+
     def test_declines_different_geometry_nonce_or_same_candidate(self):
         with self.assertRaisesRegex(ValueError, "stale"):
             receipt(1, geometry="e" * 64)

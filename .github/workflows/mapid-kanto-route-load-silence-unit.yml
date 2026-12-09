@@ -1,0 +1,36 @@
+name: Kanto MapID - testar regressões do observador antes de rodar Windows
+on:
+  push:
+    branches: [qa/mapid-kanto-route-load-silence-unit]
+    paths: ['.github/workflows/mapid-kanto-route-load-silence-unit.yml','qa/mapid_lab/kanto_playtest_native.*','qa/mapid_lab/kanto_route_load_*','qa/mapid_lab/test_kanto*']
+permissions:
+  contents: read
+jobs:
+  v:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-silence-unit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir os recibos de música e logs da prova
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/qa/mapid_lab:$PWD/scripts/regions:$PWD"
+          python3 -B -m unittest qa.mapid_lab.test_kanto_playtest_native qa.mapid_lab.test_kanto_route_load_metrics qa.mapid_lab.test_kanto_playtest_runtime_inventory qa.mapid_lab.test_kanto_playtest_gen9_input
+          ruby -c qa/mapid_lab/kanto_playtest_native.rb
+          ruby -c qa/mapid_lab/kanto_route_load_probe.rb
+          python3 -B - <<'PY'
+          from pathlib import Path
+          import os,zlib
+          from qa.mapid_lab.kanto_playtest_native import inject,ANCHOR
+          from scripts.official_rules.prepare_restore import dump,Marshal
+          body=("    Game.set_up_system\n"+ANCHOR+"\n    run_stock_title\n").encode()
+          raw=b"\x04\x08"+dump([[23,b"Main",zlib.compress(body)]])
+          result=Marshal(inject(raw)).read()
+          Path(os.environ["RUNNER_TEMP"],"kanto-patched-main.rb").write_bytes(zlib.decompress(result[0][2]))
+          PY
+          ruby -c "$RUNNER_TEMP/kanto-patched-main.rb"
+          echo MAPID_KANTO_NATIVE_DRIVER_SILENCE_CONTRACT_OK

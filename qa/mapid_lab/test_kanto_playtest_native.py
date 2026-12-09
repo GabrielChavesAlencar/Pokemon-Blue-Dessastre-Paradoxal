@@ -51,6 +51,21 @@ class NativePlaytestContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"invalid route music"):
             fixture.exact_music(BGM.replace(b"Kanto/1-38. Lavender Town.mp3",b"Kanto/../else.mp3"))
 
+    def test_absence_is_explicit_and_never_guessed(self):
+        raw = BGM.split(b"MAP\t",1)[0]
+        all_absent={"348":None,"352":None}
+        self.assertEqual(fixture.exact_music(raw,all_absent,allow_verified_silence=True),
+                         {"348":list(fixture.NO_CUE),"352":list(fixture.NO_CUE)})
+        with self.assertRaisesRegex(ValueError,"no exact native autoplay"):
+            fixture.exact_music(raw,{"348":None},allow_verified_silence=True)
+        with self.assertRaisesRegex(ValueError,"no exact native autoplay"):
+            fixture.exact_music(raw,all_absent)
+        exact=fixture.exact_music(BGM,{"348":["Native",80,100]},
+            shared_rows=fixture.shared_music(b"\x04\x08"+dump([1,[],[[352,b"custom",b"Shared.ogg",72,100]]])))
+        self.assertEqual(exact["352"],["Shared.ogg",72,100])
+        with self.assertRaisesRegex(ValueError,"unsupported shared route"):
+            fixture.shared_music(b"\x04\x08"+dump([1,[],[[352,b"mute",b"",0,100]]]))
+
     def test_receipt_needs_active_bench_field_and_full_darkness_reduction(self):
         expected=dict(nonce=NONCE,revision=REV,save_created=False,
                       potions=dict(field=12,battle_active=12,battle_bench=12,amounts=[20,60,120]),

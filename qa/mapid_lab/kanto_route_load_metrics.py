@@ -63,7 +63,7 @@ class Receipt:
     edges: tuple
 
 
-def load_receipt(data, *, label, revision, geometry, nonce):
+def load_receipt(data, *, label, revision, geometry, nonce, expected_music=None):
     need(len(data) <= 512_000 and data.endswith(b"\n"), "invalid native receipt size/terminator")
     lines = data.decode("utf-8", errors="strict").splitlines()
     need(len(lines) == EDGE_COUNT + 1 and all(line for line in lines), "wrong native sample count")
@@ -87,9 +87,14 @@ def load_receipt(data, *, label, revision, geometry, nonce):
              "geometry outside the known reciprocal native edge")
         need(start[0] == source[0] and (start != source if i == 0 else start == source == edges[-1].dest),
              "warp/reposition in the timed pair")
-        need(title and title.strip() == title and len(title.encode("utf-8")) <= 200
-             and all(ord(char) >= 32 for char in title) and 1 <= vol <= 100 and 50 <= pt <= 150,
-             "invalid BGM witness")
+        witness=(title,vol,pt)
+        no_cue=("__NO_MAP_CUE__",0,100)
+        if expected_music is not None:
+            need(witness==tuple(expected_music[str(dest[0])]),"BGM witness does not match sealed route")
+        need((witness==no_cue and expected_music is not None) or
+             (title!="__NO_MAP_CUE__" and title and title.strip()==title and
+              len(title.encode("utf-8"))<=200 and all(ord(char)>=32 for char in title) and
+              1<=vol<=100 and 50<=pt<=150),"invalid BGM witness")
         deltas = numbers(gaps)
         need(72 <= len(deltas) <= 900 and all(deltas), "missing/non-monotonic frame gaps")
         flat = [numbers(value, 1)[0] for value in row[12:]]
@@ -145,6 +150,7 @@ def compare(before, candidate, after):
             "candidate": candidate.revision, "geometry": before.geometry, "settings": before.config,
             "p95_method": "nearest-rank", "paired_round_trips": EDGE_COUNT // 2,
             "groups": output, "pairs": pair_rows,
+            "audio_mode": "no_map_cue" if all(e.audio[0]=="__NO_MAP_CUE__" for e in candidate.edges) else "native_cue",
             "guarantees": "no absolute frame-time requirement; native host observations only"}
 
 

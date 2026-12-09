@@ -37,18 +37,42 @@ def inject(archive):
     current = zlib.decompress(main[2]).decode("utf-8")
     d.need(current.count(ANCHOR) == 1 and SIDE not in current,
            "native release provider anchor missing, duplicated, or already instrumented")
+    startup = r'''
+    kanto_qa_phase = nil
+    if ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_OS"]=="Windows" &&
+       ENV["RUNNER_ENVIRONMENT"]=="github-hosted" &&
+       ENV["GITHUB_REPOSITORY"]=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" &&
+       ENV["GITHUB_REF"]=="refs/heads/qa/mapid-kanto-route-load-native" &&
+       ENV["BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED"]=="1" && ENV["BLUE_MAPID_KANTO_PLAYTEST_PROOF"]
+      qa_temp=File.realpath(ENV.fetch("RUNNER_TEMP"))
+      qa_proof=File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_PROOF"))
+      qa_norm=->(p) {p.tr("\\","/").downcase}
+      if qa_norm.call(qa_proof).start_with?(qa_norm.call(qa_temp)+"/blue-mapid-kanto-native-playtest/")
+        trace=File.join(qa_proof,"boot-phases.txt")
+        kanto_qa_phase=->(name) { File.open(trace,"ab") { |out| out.puts(name); out.flush } }
+        kanto_qa_phase.call("before_game_system")
+      end
+    end
+'''
     hook = f'''
     if ENV["BLUE_MAPID_KANTO_PLAYTEST_PROOF"]
       begin
+        kanto_qa_phase&.call("after_release_providers")
         load "{SIDE}"
-        BlueMapIDKantoPlaytestQA.run
+        kanto_qa_phase&.call("sidecar_loaded")
+        BlueMapIDKantoPlaytestQA.run(kanto_qa_phase)
       rescue LoadError, SyntaxError, StandardError => error
-        warn(error.full_message)
+        kanto_qa_phase&.call("error=" + error.class.name + ":" + error.message.to_s.gsub(/[\\r\\n]/, " ")[0,600])
+        $stderr.puts(error.full_message)
+        $stderr.flush
         exit! 1
       end
     end
 '''
-    main[2] = RubyString(zlib.compress(current.replace(ANCHOR, ANCHOR + hook, 1).encode("utf-8")))
+    setup = "    Game.set_up_system"
+    d.need(current.count(setup)==1, "native game system anchor changed")
+    traced = current.replace(setup,startup+setup,1)
+    main[2] = RubyString(zlib.compress(traced.replace(ANCHOR, ANCHOR + hook, 1).encode("utf-8")))
     return b"\x04\x08" + dump(rows)
 
 
@@ -71,7 +95,31 @@ def one_seam(rows):
     return row
 
 
-def exact_music(raw, native_rows=None):
+NO_CUE = ("__NO_MAP_CUE__", 0, 100)
+
+
+def shared_music(raw):
+    if raw is None:
+        return {}
+    value = loads(raw)
+    d.need(type(value) is list and len(value)==3 and value[0]==1 and type(value[2]) is list,
+           "invalid shared music table")
+    result={}
+    for row in value[2]:
+        if type(row) is not list or not row:
+            continue
+        key=direction(row[0])
+        if str(key) not in {"348","352"}:
+            continue
+        key=str(key)
+        d.need(key not in result and len(row)==5 and row[1]==b"custom" and
+               type(row[2]) is bytes and row[2] and type(row[3]) is int and 1<=row[3]<=100 and
+               type(row[4]) is int and 50<=row[4]<=150, "unsupported shared route music entry: "+key)
+        result[key]=[row[2].decode("utf8"),row[3],row[4]]
+    return result
+
+
+def exact_music(raw, native_rows=None, *, shared_rows=None, allow_verified_silence=False):
     first, *rows = raw.decode("utf-8").splitlines()
     d.need(re.fullmatch(r"BLUE_KANTO_MUSIC_V1\tKANTO\t[0-9a-f]{64}",first), "bad installed music layout")
     scope, wanted = {}, {}
@@ -90,12 +138,18 @@ def exact_music(raw, native_rows=None):
                    1 <= int(cols[3]) <=100 and 50 <= int(cols[4])<=150, "invalid route music assets")
             wanted[map_id] = [cols[2],int(cols[3]),int(cols[4])]
     d.need(set(scope)=={"348","352"}, "both exact nonpreview music scopes required")
-    # The curated Kanto override file need not own every map. In its
-    # absence the only alternate witness is that compiled map's native
-    # autoplay BGM, with a unique physical asset under Audio/BGM.
+    # BlueMusic: a shared map entry wins over the regional map entry.
+    # The reviewed route symbols have no regional alias fallback.
+    d.need(scope=={"348":"ROUTE_10","352":"LAVENDER_TOWN"},"wrong Kanto route scope symbols")
+    shared_rows=shared_rows or {}
+    d.need(set(shared_rows)<=set(scope),"shared override escapes the test route")
+    wanted.update(shared_rows)
     native_rows = native_rows or {}
     for map_id in sorted(scope.keys()-wanted.keys()):
         row = native_rows.get(map_id)
+        if allow_verified_silence and map_id in native_rows and row is None:
+            wanted[map_id] = list(NO_CUE)
+            continue
         need_track = isinstance(row,list) and len(row)==3 and type(row[0]) is str and bool(row[0])
         d.need(need_track and type(row[1]) is int and 1<=row[1]<=100 and
                type(row[2]) is int and 50<=row[2]<=150,"no exact native autoplay BGM: "+map_id)
@@ -134,12 +188,27 @@ def route_signature(game):
     selected = {p:d.digest(d.all_parents(game/p)) for p in rels}
     connections = loads(readiness.direct(game,"Data/map_connections.dat"))
     seam = one_seam(connections)
+    shared_path="Data/blue-music.rxdata"
+    shared_file=d.all_parents(game/shared_path)
+    raw_shared=readiness.direct(game,shared_path,limit=4_000_000) if shared_file.is_file() else None
+    if raw_shared is not None:
+        selected[shared_path]=sha256(raw_shared).hexdigest()
     music = exact_music(readiness.direct(game,"Data/blue-kanto-music.txt"),
-                        {str(mid):native_music(game,mid) for mid in (348,352)})
-    for track,_,_ in music.values():
-        rel = asset_for(game,track)
+                        {str(mid):native_music(game,mid) for mid in (348,352)},
+                        shared_rows=shared_music(raw_shared),allow_verified_silence=True)
+    silent=[row==list(NO_CUE) for row in music.values()]
+    d.need(len(set(silent))==1,"cannot compare mixed inherited-cue and audible routes")
+    if all(silent):
+        proven = {"Data/Map348.rxdata":"6ee51c655958abe142d4076ac6f74c07511a8366b57adf064989fc6fd24e585d",
+                  "Data/Map352.rxdata":"7fcd307ca022db6c352c44de811d44b481fe860ac015ace41ec90bfd7560eb32"}
+        d.need(all(selected[k]==value for k,value in proven.items()),
+               "candidate silent seam differs from the authenticated Kanto source maps")
+    for item in music.values():
+        if item==list(NO_CUE):
+            continue
+        rel = asset_for(game,item[0])
         selected[rel] = d.digest(d.all_parents(game/rel))
-    doc = {"connection":seam,"music":music,"files":selected}
+    doc = {"connection":seam,"music":music,"files":selected,"shared_config_present":raw_shared is not None}
     return {**doc,"geometry":sha256(d.wire(doc)).hexdigest()}
 
 
@@ -235,13 +304,19 @@ def one(game, mesa, base, mode, label, revision, signature=None):
             while code is None and time.monotonic()<t:
                 code=job.poll(100)
             d.need(code is not None, "native fixture timed out")
+    phases_path=base/"boot-phases.txt"
+    phases=(readiness.direct(base,"boot-phases.txt",limit=16000).decode("utf-8",errors="replace").splitlines()
+            if phases_path.is_file() else [])
+    print(d.wire({"marker":"MAPID_KANTO_BOOT_PHASES","mode":mode,"exit_status":code,
+                  "stages":phases}).decode("utf-8").strip(),flush=True)
     d.need(code==0,"native fixture failed: "+log.read_text("utf-8",errors="replace")[-2500:])
     d.need(not any(saves.iterdir()), "fixture created a save")
     if mode=="mechanics":
         raw=readiness.direct(base,"mechanics.json",limit=16000)
         return read_mechanics(raw,nonce,revision)
     raw=readiness.direct(base,"kanto-route-frames.tsv",limit=512000)
-    return load_receipt(raw,label=label,revision=revision,geometry=signature["geometry"],nonce=nonce)
+    return load_receipt(raw,label=label,revision=revision,geometry=signature["geometry"],nonce=nonce,
+                        expected_music=signature["music"])
 
 
 def run(tmp, mesa, candidate):

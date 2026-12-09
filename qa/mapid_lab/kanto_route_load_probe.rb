@@ -104,8 +104,12 @@ module BlueMapIDKantoRouteProbe
   module AudioHooks
     def bgm_play(*args, **kwargs, &block)
       result = super
-      BlueMapIDKantoRouteProbe.instance_variable_set(:@engine_audio,
-        BlueMapIDKantoRouteProbe.engine_track(args.first))
+      played = BlueMapIDKantoRouteProbe.engine_track(args.first)
+      BlueMapIDKantoRouteProbe.instance_variable_set(:@engine_audio, played)
+      if played && !played.empty?
+        n = BlueMapIDKantoRouteProbe.instance_variable_get(:@engine_starts).to_i
+        BlueMapIDKantoRouteProbe.instance_variable_set(:@engine_starts,n+1)
+      end
       result
     end
 
@@ -165,8 +169,14 @@ module BlueMapIDKantoRouteProbe
     point.is_a?(Array) && point.size == 3 && point.all? { |n| n.instance_of?(Integer) && n >= 0 }
   end
 
-  def self.audio_name
+  def self.audio_name(expected)
     track = BlueMusic.current_bgm
+    if expected==["__NO_MAP_CUE__",0,100]
+      raw_map = $game_map.instance_variable_get(:@map)
+      need(raw_map && !raw_map.autoplay_bgm && @engine_audio.nil? &&
+           (track.nil? || track.name.to_s.empty?), "unexpected map cue in the verified silent pair")
+      return ["__NO_MAP_CUE__",0,100]
+    end
     need(track && track.volume > 0 && $PokemonSystem.bgmvolume > 0, "outdoor BGM is silent")
     name = track.name
     need(name.is_a?(String) && !name.empty? && name.bytesize <= 200 && !name.match?(/[\t\r\n]/),
@@ -197,8 +207,9 @@ module BlueMapIDKantoRouteProbe
     factory = $map_factory
     neighbor = factory.maps.compact.any? { |map| map.map_id == to.first } ? 1 : 0
     before = snapshot
+    starts = @engine_starts.to_i
     if index.positive?
-      need(audio_name == @last_audio, "previous landing cue did not persist")
+      need(audio_name(@last_audio) == @last_audio, "previous landing cue did not persist")
     end
     need(!@trace, "nested samples")
     @trace = { :last_frame=>nil, :gaps=>[], :hooks=>HOOKS.to_h { |key| [key,[0,0]] } }
@@ -215,7 +226,8 @@ module BlueMapIDKantoRouteProbe
     need(position == to && !$game_player.moving? && quiet? &&
          $map_factory.equal?(factory) && Dir.empty?(saves) && snapshot == before,
          "landing, save, checkpoint, lock, team or region mutated")
-    @last_audio = audio_name
+    @last_audio = audio_name(expected)
+    need(@engine_starts.to_i==starts,"unexpected audio start during silent edge") if expected==["__NO_MAP_CUE__",0,100]
     need(@last_audio == expected, "wrong installed BGM, volume or pitch at #{to.inspect}")
     gaps = captured.fetch(:gaps)
     need(gaps.size.between?(POST_FRAMES,900) && gaps.all? { |value| value > 0 }, "bad frame evidence")

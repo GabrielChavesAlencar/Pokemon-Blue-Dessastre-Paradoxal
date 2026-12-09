@@ -231,8 +231,12 @@ module BlueMapIDKantoPlaytestQA
     scene = Scene_Map.new
     $scene = scene
     scene.send(:createSpritesets)
-    $game_map.autoplay
     music = config.fetch("music")
+    absent=["__NO_MAP_CUE__",0,100]
+    silent=music.values.all? { |value| value==absent }
+    need(silent || music.values.none? { |value| value==absent }, "mixed audio witness")
+    pbBGMStop if silent
+    $game_map.autoplay
     fixtures = 16.times.map do |i|
       forward = i.even?
       a,b = forward ? [[348,*from],[352,*to]] : [[352,*to],[348,*from]]
@@ -245,12 +249,14 @@ module BlueMapIDKantoPlaytestQA
     scene.send(:disposeSpritesets) if scene && scene.respond_to?(:disposeSpritesets,true)
   end
 
-  def self.run
+  def self.run(phase=nil)
     need(ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_OS"]=="Windows" &&
          ENV["RUNNER_ENVIRONMENT"]=="github-hosted" && ENV["GITHUB_REPOSITORY"]==REPO &&
          ENV["GITHUB_REF"]==REF && ENV["BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED"]=="1" && !$DEBUG,
          "disposable hosted scope only")
+    phase&.call("owned_scope")
     require "json"
+    phase&.call("json_ready")
     proof = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_PROOF"))
     root = File.realpath(ENV.fetch("RUNNER_TEMP"))
     saves = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_SAVES"))
@@ -259,6 +265,7 @@ module BlueMapIDKantoPlaytestQA
          norm.call(saves).start_with?(norm.call(proof)+"/") &&
          norm.call(saves)==norm.call(File.realpath(SaveData::SAVE_DIR)) &&
          Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "owned empty profile required")
+    phase&.call("profile_ready")
     config = JSON.parse(File.binread(File.join(proof,"plan.json"),32768))
     nonce = config.fetch("nonce")
     need(nonce.is_a?(String) && /\A[a-f0-9]{32}\z/.match?(nonce) &&
@@ -266,15 +273,22 @@ module BlueMapIDKantoPlaytestQA
     is_route = config.fetch("mode")=="route"
     BlueMapIDKantoRouteProbe.install! if is_route
     need(BlueRegionStart.request_initial("KANTO"), "Kanto native start unavailable")
+    phase&.call("initial_region_requested")
     Game.start_new
+    phase&.call("new_game_returned")
     need($PokemonGlobal.blue_regions["current"]=="KANTO" && $player.party.empty?,
          "native start did not reach fresh Kanto")
     if is_route
       route(config,proof,saves,nonce)
     else
       need(config.fetch("mode")=="mechanics", "unrecognized mode")
+      phase&.call("before_potions")
+      potions_result=potions
+      phase&.call("after_potions")
+      flash_result=flash
+      phase&.call("after_flash")
       output = { "nonce"=>nonce, "revision"=>config.fetch("revision"),
-                 "potions"=>potions, "flash"=>flash, "save_created"=>false }
+                 "potions"=>potions_result, "flash"=>flash_result, "save_created"=>false }
       need(Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "unexpected save creation")
       File.open(File.join(proof,"mechanics.json"),"wbx") { |out| out.write(JSON.generate(output)+"\n") }
     end
