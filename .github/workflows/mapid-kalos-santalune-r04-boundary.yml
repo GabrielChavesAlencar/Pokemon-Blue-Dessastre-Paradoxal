@@ -1,0 +1,121 @@
+name: Kalos MapID - verificar a fronteira de Santalune a Rota 4
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kalos-santalune-r04-boundary.yml']
+permissions:
+  contents: read
+jobs:
+  physical-ownership:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar apenas a saída norte de Santalune
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from copy import deepcopy
+          from hashlib import sha256
+          import json, struct, sys
+          from pathlib import Path
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_receipt import validate_owner
+          from server.ruby_marshal import loads
+
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          final,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          validate_owner(scope,owner)
+          def raw(rel):
+              f=final/rel
+              assert f.resolve(strict=True)==f and f.is_file()
+              b=f.read_bytes()
+              assert sha256(b).hexdigest()==scope["files"][rel]["sha256"]
+              return b
+          overlay="Data/blue-mapid-ib04k-overlay/Map5008.rxdata"
+          index="Data/MapInfos.rxdata"
+          provenance=(Path.cwd()/"kalos-provenance").resolve(strict=True)
+          sys.path[:0]=[str(provenance/"qa/kalos_fossil_windows"),str(provenance/"scripts/regions"),str(provenance)]
+          import kalos_opening_bundle as b
+          import kalos_post_viola as p
+          assert all(Path(m.__file__).resolve().is_relative_to(provenance) for m in (b,p))
+          snapshots={rel:raw(rel) for rel in (overlay,index,"Data/Map5109.rxdata","Data/Tilesets.rxdata")}
+          assert sha256(snapshots[overlay]).hexdigest()=="5a727766949686af4f1c2973f728c9286c579ba44456b50dada4a573f81fbfa6"
+          assert sha256(snapshots["Data/Map5109.rxdata"]).hexdigest()=="c488d4b1985c6f2a3c2357ff3d9642ffb6e56b87e9817c259cbaac255415ccd7"
+          idx=loads(snapshots[index])
+          assert len(idx)==991 and idx[5008].attrs["@name"]==b"SANTALUNE" and idx[5109].attrs["@name"]==b"R04"
+          orig=b.opening_layouts()["SANTALUNE"]
+          post=b.opening_layouts(post_viola=True)["SANTALUNE"]
+          def ids(s):
+              links=s["links"]
+              return {k:x.get("event",i) for i,(k,x) in enumerate(sorted(links.items()),1)}
+          old,new=ids(orig),ids(post)
+          assert len(old)==3 and set(new)==set(old)|{"R04"} and all(new[k]==v for k,v in old.items())
+          e=new["R04"]
+          assert post["links"]["R04"]["trigger"]==[15,0] and post["links"]["R04"]["standing"]==[15,1]
+          raw_before=loads(snapshots[overlay])
+          obj=deepcopy(raw_before)
+          events=obj.attrs["@events"]
+          assert set(events)==set(old.values()) and e not in events
+          for role,num in old.items():
+              v=events[num].attrs
+              assert [v["@x"],v["@y"]]==orig["links"][role]["trigger"]
+          assert not {(ev.attrs["@x"],ev.attrs["@y"]) for ev in events.values()}&{(15,0),(15,1)}
+          data=obj.attrs["@data"].data
+          mode,w,h,depth,count=struct.unpack_from("<5i",data)
+          assert (mode,depth,count)==(3,3,w*h*3)
+          values=list(struct.unpack_from(f"<{count}H",data,20))
+          pal=loads(snapshots["Data/Tilesets.rxdata"])[obj.attrs["@tileset_id"]]
+          def layers(item):
+              return ((item,) if type(item) is int else tuple(item))+(0,)*(
+                      2 if type(item) is int else 3-len(item))
+          coords={(x,y) for y in range(h) for x in range(w)
+                  if layers(orig["local_tile_slots"][y][x])!=layers(post["local_tile_slots"][y][x])}
+          assert coords and coords<={(15,0),(15,1)}
+          for x,y in coords:
+              before=layers(orig["local_tile_slots"][y][x])
+              after=layers(post["local_tile_slots"][y][x])
+              offsets=[x+y*w+k*w*h for k in range(3)]
+              assert [values[o] for o in offsets]==list(before)
+              for t in after:
+                  if t:
+                      assert struct.unpack_from("<H",pal.attrs["@passages"].data,20+2*t)[0]&15==0
+              for o,t in zip(offsets,after):
+                  values[o]=t
+          obj.attrs["@data"].data=data[:20]+struct.pack(f"<{count}H",*values)
+          gate=b.event_page(warp=(5109,15,54),touch=True)
+          gate.attrs["@list"][0].attrs["@parameters"][4]=8
+          p.gate_r04(gate)
+          ops=gate.attrs["@list"]
+          assert [op.attrs["@code"] for op in ops]==[111,201,0,411,355,0,412,0]
+          assert ops[0].attrs["@parameters"]==[12,b"BlueKalosPostViola.r04_open?"]
+          assert ops[1].attrs["@parameters"]==[0,5109,15,54,8,0]
+          events[e]=b.ruby("RPG::Event",id=e,x=15,y=0,name=b"QA Kalos R04 boundary",pages=[gate])
+          verified=deepcopy(obj)
+          del verified.attrs["@events"][e]
+          verified.attrs["@data"].data=data
+          assert verified==raw_before
+          result=b.serialize(obj,b.EVENT_CLASSES)
+          assert loads(result)==obj
+          assert all(raw(rel)==v for rel,v in snapshots.items())
+          assert raw(index)==snapshots[index]
+          print("KALOS_R04_SANTALUNE_BOUNDARY_DETACHED_OK "+json.dumps({
+              "ids_unchanged":991,"old_events_preserved":sorted(old.values()),"proposed_event":e,
+              "replaced_cells":sorted(coords),"proposed_sha256":sha256(result).hexdigest(),
+              "destination":[5109,15,54,8],"map_owned":5008,"guard_present":True,
+              "mount":False,"native":False,"published":False},sort_keys=True))
+          PY
