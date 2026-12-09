@@ -128,6 +128,18 @@ module AlolaHomeNative
     alias_method :before_primary_hau, :run
   end
 
+  # The starter-only harness demands exactly events 1 and 3. Its action
+  # check is reused here with the stricter combined-map inventory instead.
+  def self.mount
+    starter=$game_map.events[3]
+    hau=$game_map.events[2]
+    need(position==PRIMARY_SITE && $game_map.events.keys.sort==[1,2,3] &&
+      starter && starter.name==EVENT::ACTOR && [starter.x,starter.y]==EVENT::PRIMARY_OFFER &&
+      starter.trigger==0 && hau && hau.name==BlueAlolaFirstHauPrimary::ACTOR_NAME &&
+      [hau.x,hau.y]==[10,10] && hau.trigger==0,"combined map lost persisted starter or Hau")
+    starter
+  end
+
   def self.run
     phase=ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     return before_primary_hau if phase=="baseline"
