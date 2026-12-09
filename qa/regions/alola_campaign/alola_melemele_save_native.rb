@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require "digest"
 
 # Hosted QA only. No installed game or automatic save loads this module.
 module AlolaMelemeleSaveQA
@@ -51,7 +50,7 @@ module AlolaMelemeleSaveQA
     path=slot(saves)
     need(File.file?(path) && !File.symlink?(path) && Dir.children(saves)==[File.basename(path)],
       "reopen requires only the original disposable File A")
-    hash=Digest::SHA256.file(path).hexdigest
+    before=File.binread(path)
     original=$player
     data=SaveData.read_from_file(path)
     need(SaveData.valid?(data),"invalid saved state")
@@ -63,7 +62,7 @@ module AlolaMelemeleSaveQA
       need($scene.is_a?(Scene_Map) && !$player.equal?(original),"no fresh map/player on reopen")
       verify(edition,starter,nonce)
     end
-    need(Digest::SHA256.file(path).hexdigest==hash && Dir.empty?(empty) &&
+    need(File.binread(path)==before && Dir.empty?(empty) &&
       Dir.children(saves)==[File.basename(path)],"reopen changed the save or wrote another slot")
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,starter,*AT,1,1,1].join(","))
   end
