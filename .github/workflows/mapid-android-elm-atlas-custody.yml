@@ -1,0 +1,20 @@
+name: MapID Android - custody of Elm atlas (QA)
+on:
+  push:
+    branches: [qa/mapid-android-elm-atlas-custody]
+    paths:
+      - '.github/workflows/mapid-android-elm-atlas-custody.yml'
+      - 'qa/mapid_lab/test_android_elm_atlas_custody.py'
+permissions:
+  contents: read
+jobs:
+  atlas-receipt:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-elm-atlas-custody'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the Android postcompile plan with disposable assets
+        run: python3 -B -m unittest -v qa.mapid_lab.test_android_elm_atlas_custody
