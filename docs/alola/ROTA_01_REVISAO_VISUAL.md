@@ -25,3 +25,7 @@ A forma foi refeita, não apenas decorada: o caminho desce do quadrante norte/oe
 ## V3 — morros, patamares e bordas reparados
 
 Revisei todo o relevo do trecho: o morro a oeste e os dois patamares ao sul agora são linhas contínuas com as quinas nativas de Kanto voltadas no sentido correto, sem as barras de pedra soltas da V2. A enseada tem reentrâncias de areia, contorno de pedra ou grama conforme o trecho e uma faixa de terra visível entre a estrada e a água. Mantive a casa e os seis pontos propostos; a verificação estática aos seis pontos encontrou 347 células internas conectadas com as tabelas do tileset autenticado. O [tilemap V3](../../qa/regions/alola_campaign/alola_route01_visual_v3.json) não foi colocado no jogo; o encaixe, colisões e eventos de campanha dependem de aprovação e da futura rodada Windows.
+
+## Aceite visual de Gabriel — 09/12/2026
+
+A **V3** foi escolhida como base visual da Rota 1, com polimento fino ainda em aberto. A referência aprovada é [alola_route01_visual_v3.json no commit original](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9915132bd061d9d9f29d7ebe8b6adaa6a52f209/qa/regions/alola_campaign/alola_route01_visual_v3.json). Não equivale a aprovar a substituição do Map6010 composto ou publicar o instalador. O próximo desenho é a **Rota 2**, antes da Rota 3.
