@@ -102,10 +102,17 @@ module AlolaReconBattleQA
 
   def self.run(name,goal)
     need(@duel.nil? && ROSTER.key?(name) && [1,2].include?(goal),"foreign duel")
-    @duel=Duel.new(name,goal)
-    @duel.start
-  ensure
-    @duel=nil
+    run_observed(Duel.new(name,goal))
+  end
+
+  def self.run_observed(duel)
+    need(@duel.nil? && duel.is_a?(Duel),"foreign observed battle")
+    @duel=duel
+    begin
+      @duel.start
+    ensure
+      @duel=nil
+    end
   end
 
   module Witness

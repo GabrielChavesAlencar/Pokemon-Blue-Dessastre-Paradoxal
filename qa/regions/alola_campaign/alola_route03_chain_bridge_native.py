@@ -1,4 +1,4 @@
-"""Hosted-only AL01be: gate Meadow's contact on the owned native Recon result."""
+"""Hosted-only AL01bf: check Route 3 Hau after the native Meadow reunion."""
 from collections import deque
 import hashlib
 import json
@@ -25,6 +25,7 @@ MARKER = "ALOLA_AL01BB_NATIVE_FORK_MEADOW_SEAWARD_ROUNDTRIP_OK"
 CONTACT_MARKER = "ALOLA_AL01BC_NATIVE_RECON_CONTACT_OK"
 BATTLE_MARKER = "ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
 MEADOW_MARKER = "ALOLA_AL01BE_NATIVE_LILLIE_NEBBY_RETURN_OK"
+HAU_MARKER = "ALOLA_AL01BF_NATIVE_ROUTE03_HAU_AFTER_NEBBY_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -187,6 +188,21 @@ def main():
     need(plan["anchors"]["seaward_approach"]==[1,16] and
          not (walls & {(1,16),(1,17),(2,17)}) and (0,16) in walls,
          "Meadow reunion is not on the reviewed dry contact tiles")
+    hau = Path(__file__).with_name("alola_route03_hau_native.rb")
+    with (data/hau.name).open("xb") as f:
+        f.write(hau.read_bytes())
+    route=north.load_plan()
+    _,walls,_=north.geometry(route)
+    need(not (walls & {(35,1),(34,1)}) and (35,0) in walls,
+         "Route 3 Hau encounter/adjoining collision changed")
+    for name,size,digest in (
+        ("NPC_USUM_Hau.png",7731,"2b75a16b324c7c8b71e94c412dad19d780407381"),
+        ("ALOLAN_USUM_HAU.png",2419,"a0f2c19bef92e3d910dce4d18ea0640d123beb2e"),
+    ):
+        art=game/"Graphics"/("Characters" if name.startswith("NPC") else "Trainers")/name
+        raw=art.read_bytes()
+        got=hashlib.sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()
+        need(len(raw)==size and got==digest,"Hau stock sprite differs")
     moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
@@ -225,7 +241,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -253,7 +269,13 @@ def main():
     reunion_proof=reunion_path.read_text(encoding="ascii").split(",")
     need(reunion_proof==[base[0],MEADOW_MARKER,"2","1","2","2","2","6012","9","14","0"],
          "signed native Meadow witness differs")
-    evidence.update(marker=MEADOW_MARKER,prior_duel_marker=BATTLE_MARKER,
+    hau=(data/"blue-alola-route03-hau-pass.txt").read_text(encoding="ascii").split(",")
+    need(hau==[base[0],HAU_MARKER,"ROWLET","POPPLIO","LITTEN","ROWLET",
+               "2","1","2","2","6012","9","14","0"],"wrong native Route 3 Hau proof")
+    evidence.update(marker=HAU_MARKER,prior_reunion_marker=MEADOW_MARKER,
+                    route03_hau_native_cases=2,route03_hau_third_roster_source_only=True,
+                    route03_hau_wins=2,route03_hau_refusals=5,kukui_prompt=False,
+                    prior_duel_marker=BATTLE_MARKER,
                     prior_contact_marker=CONTACT_MARKER,
                     meadow_session_handoffs=2,meadow_premature_denials=1,
                     meadow_forged_denials=2,meadow_repeat_denials=2,
@@ -268,7 +290,7 @@ def main():
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(MEADOW_MARKER,flush=True)
+    print(HAU_MARKER,flush=True)
 
 
 if __name__=="__main__":
