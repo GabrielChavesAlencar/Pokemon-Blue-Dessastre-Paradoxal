@@ -1,0 +1,28 @@
+name: MapID Android - regressão Flash (QA)
+on:
+  push:
+    branches: [qa/mapid-android-d99-flash]
+    paths:
+      - '.github/workflows/mapid-android-d99-flash-qa.yml'
+      - 'qa/mapid_lab/android_d99_flash.py'
+      - 'qa/mapid_lab/test_android_d99_flash.py'
+      - 'qa/mapid_lab/android_integrated_workshop.py'
+      - 'qa/mapid_lab/android_integrated_compile_receipt.py'
+permissions:
+  contents: read
+jobs:
+  flash:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-d99-flash'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Exercitar lookup da bolsa e regras Ruby de Flash com fixture sem save
+        run: |
+          set -euo pipefail
+          command -v ruby
+          ruby --version
+          python3 -m py_compile qa/mapid_lab/android_d99_flash.py qa/mapid_lab/android_integrated_workshop.py qa/mapid_lab/android_integrated_compile_receipt.py
+          python3 -m unittest -v qa.mapid_lab.test_android_d99_flash qa.mapid_lab.test_android_single_new_game
