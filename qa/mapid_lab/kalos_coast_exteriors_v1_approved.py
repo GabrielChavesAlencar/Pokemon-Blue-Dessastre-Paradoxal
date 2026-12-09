@@ -73,7 +73,7 @@ def source(path,key):
         need(rows[mid]["symbol"]==k and shape(view["links"][k])==own and
              shape(rail[k]["links"][name])==peer,"source pair drift")
     if key=="rancho":
-        need(c.NPCS[RAN]==((1901,(13,12),"KALOS_R12_RANCH_NOTICE","ranch_notice"),),"ranch actor role drift")
+        need(c.EVENTS[RAN]==((1901,(13,12),"KALOS_R12_RANCH_NOTICE","ranch_notice"),),"ranch actor role drift")
     else:
         need("COUMARINE_ESTACAO_ALTA" not in rail[MAR]["links"] and
              STA in rail["COUMARINE_ESTACAO_ALTA"]["links"] and
