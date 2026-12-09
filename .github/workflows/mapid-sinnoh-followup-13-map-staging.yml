@@ -1,0 +1,85 @@
+name: Sinnoh MapID - juntar as três músicas reutilizadas à abertura
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-sinnoh-followup-13-map-staging.yml']
+permissions:
+  contents: read
+jobs:
+  real-source-preimages:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir 13 mapas e sete gravações juntas sem alterar o original
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from scripts.mapid_windows import sinnoh_opening_bgm as b
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          archive=tmp/"mapid-sinnoh-sr02/Sinnoh Maps.zip"
+          ten,receipt=b.proposal(root,archive)
+          assert len(ten)==17 and len(receipt["maps"])==10 and len(receipt["tracks"])==7
+          saved={k:sha256(v).hexdigest() for k,v in ten.items()}
+          delta=b.verified_followup(root,ten)
+          assert len(delta)==3 and not set(delta)&set(ten) and set(delta)=={b.map_path(mid) for mid in b.FOLLOWUP}
+          for mid in b.FOLLOWUP:
+              rel=b.map_path(mid)
+              try:
+                  b.verified_followup(root,ten,overlays={rel:(root/rel).read_bytes()+b"altered"})
+              except ValueError as exc:
+                  assert "preimage differs" in str(exc)
+              else:
+                  raise AssertionError("accepted a changed source map")
+          for track in b.FOLLOWUP_TRACKS:
+              damaged=ten|{track:ten[track]+b"altered"}
+              try:
+                  b.verified_followup(root,damaged)
+              except ValueError as exc:
+                  assert "reused audio differs" in str(exc)
+              else:
+                  raise AssertionError("accepted changed stock recording")
+          assert saved=={k:sha256(v).hexdigest() for k,v in ten.items()}
+          out=tmp/"sinnoh-bgm-13-map-disposable"
+          out.mkdir()
+          for rel,raw in sorted((ten|delta).items()):
+              target=out/rel
+              target.parent.mkdir(parents=True,exist_ok=True)
+              with target.open("xb") as file:
+                  file.write(raw)
+              assert target.read_bytes()==raw
+          assert b.verify_compiled(out,receipt)
+          for mid,(label,key,before,after) in b.FOLLOWUP.items():
+              path=b.map_path(mid)
+              assert sha256((root/path).read_bytes()).hexdigest()==before
+              assert sha256((out/path).read_bytes()).hexdigest()==after
+              assert loads((out/path).read_bytes()).attrs["@bgm"].attrs["@name"]==f"BlueLab_Sinnoh_{key}".encode()
+          assert sum(p.is_file() for p in out.rglob("*"))==20
+          assert all(not (root/name).exists() for name in b.member_specs())
+          print("MAPID_SINNOH_13_MAP_AUDIO_STAGING_OK "+json.dumps({
+             "opening_preserved":10,"followup":sorted(b.FOLLOWUP),"total_maps":13,"existing_tracks":7,
+             "new_media":0,"negative_cases":6,"native":False,"installed":False,"published":False
+          },sort_keys=True))
+          PY

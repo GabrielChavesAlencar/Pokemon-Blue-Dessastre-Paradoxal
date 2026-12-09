@@ -192,3 +192,60 @@ def verify_compiled(runtime, receipt):
         need(digest(all_parents(root / rel).read_bytes()) == item["sha256"],
              "Sinnoh BGM: compiler dropped or changed exact source member " + rel)
     return True
+
+
+# Three independently decoded reuses, bound to the exact assembled preimages.
+FOLLOWUP = {
+    3041: ("Route 219", "Route201", "e8ad840fd76c48b167e7c6232f0035ed2ac928bd1a50b4f91eabfff980ca7af6",
+           "f8a706b3ffc85c9758b4ab0fec8a494695e66ee370a12ee8196b15f138ef2819"),
+    3069: ("Lake Acuity", "Lake", "87cda28ca2bf7dcdfff28915a38b62ef8a2afad4f0a7975feb9a80a8c8481fa9",
+           "5dd99a7f05d36acb69ef3517f08752df84bf608b24b4bb9b6604e69318b8cd52"),
+    3087: ("Lake Valor", "Lake", "db01e2873d7b727465ee4ce00eb3637ab2a12715526e0b8d4cac9766bdc42580",
+           "3306c52130001a1424fd5d3cfe5bfdee8031511759782068e5ba3abc84f1b969"),
+}
+FOLLOWUP_TRACKS = {
+    track_path("Route201"): "34b9f79cfe3810b5947462f4e6e3e86f09d26d2f31cbbe6f7f365453e8c02f1b",
+    track_path("Route201","_n"): "88255c11ac3e8888d4706376f80b46a38a73ecc7b33ca1f07028f4dba5c1e752",
+    track_path("Lake"): "b9c322d55f7a941fac38b203fa2896e3fd9e0014ed9f8976feae8a84122e36a0",
+}
+
+
+def verified_followup(runtime, initial, *, overlays=None):
+    """Derive only three new map byte strings; never rewrite the first ten or audio."""
+    root=all_parents(Path(runtime).absolute())
+    overlays={} if overlays is None else overlays
+    need(isinstance(overlays,Mapping) and isinstance(initial,Mapping),"Sinnoh follow-up: invalid inputs")
+    past={map_path(mid) for mid in MAPS} | member_specs().keys()
+    need(set(initial)==past,"Sinnoh follow-up: initial opening package differs")
+    need(all(digest(initial[name])==expected for name,expected in FOLLOWUP_TRACKS.items()),
+         "Sinnoh follow-up: reused audio differs")
+    def current(rel):
+        return overlays[rel] if rel in overlays else all_parents(root/rel).read_bytes()
+    index=loads(current(INDEX))
+    need(type(index) is dict and len(index)==991,"Sinnoh follow-up: expected 991-map custody")
+    delta={}
+    for mid,(label,key,before,after) in FOLLOWUP.items():
+        row=index.get(mid)
+        need(isinstance(row,RubyObject) and row.name=="RPG::MapInfo","Sinnoh follow-up: map ID absent")
+        actual=row.attrs["@name"].decode("utf8")
+        normalize=lambda t:"".join(c for c in t.casefold() if c.isalnum())
+        need(normalize(label) in normalize(actual),"Sinnoh follow-up: wrong map identity")
+        rel=map_path(mid)
+        raw=current(rel)
+        need(digest(raw)==before,"Sinnoh follow-up: preimage differs "+rel)
+        world=loads(raw)
+        attrs=world.attrs
+        prior=attrs.get("@bgm")
+        need(world.name=="RPG::Map" and attrs["@autoplay_bgm"] is False and not attrs["@events"] and
+             is_audio_record(prior) and prior.attrs["@name"]==b"","Sinnoh follow-up: non-empty source cue")
+        edited=deepcopy(world)
+        edited.attrs.update({"@autoplay_bgm":True,
+            "@bgm":RubyObject("RPG::AudioFile",{"@name":f"{PREFIX}{key}".encode("ascii"),
+                                                "@volume":100,"@pitch":100})})
+        data=serialize(edited,EVENT_CLASSES)
+        restored=loads(data)
+        need(restored==edited and digest(data)==after,"Sinnoh follow-up: candidate differs "+rel)
+        restored.attrs.update({"@autoplay_bgm":False,"@bgm":prior})
+        need(restored==world,"Sinnoh follow-up: unrelated map change")
+        delta[rel]=data
+    return delta
