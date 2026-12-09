@@ -45,7 +45,7 @@ def stage(stock,source,frlg,out):
     rows={r["symbol"]:r for r in catalog["maps"]}
     need(catalog["source"]==PIN and {a:rows[a]["id"] for a in ID}==ID,"wrong regional identities")
     early=b.opening_layouts(route13_fly_mode=True)
-    joined=b.opening_layouts(power_plant=True)
+    joined=b.opening_layouts(power_plant_mode=True)
     late=b.opening_layouts(lumiose_north_mode=True)
     need(set(early["R13_NORTE"]["links"])=={"COUMARINE_ALTA"} and "R13_SUL" not in early and
          "LUMIOSE_NORTE" not in joined["R13_SUL"]["links"],"source frontier no longer stays closed")
