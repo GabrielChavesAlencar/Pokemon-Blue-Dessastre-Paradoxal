@@ -68,3 +68,20 @@ jobs:
           set -euo pipefail
           reference="$PWD/alola-layout-reference/qa/mapid_lab"
           PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route_outskirts_compose.py --reference "$reference" --registry qa/mapid_lab/extended_registry.json
+      - name: Read pinned Route 3 south approach
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d1a35288e2d330c39adffcd3e7ed21cd747c337b
+          path: alola-south-route03-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
+      - name: Verify detached Route 3 south bridge and distinct Route 1 landing
+        shell: bash
+        run: |
+          set -euo pipefail
+          r1="$PWD/alola-layout-reference/qa/mapid_lab"
+          r3="$PWD/alola-south-route03-reference/qa/mapid_lab"
+          PYTHONPATH="$r1:$r3:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route03_route01_south_source.py \
+            --layout-ref "$r1" --route03-ref "$r3" --registry qa/mapid_lab/extended_registry.json

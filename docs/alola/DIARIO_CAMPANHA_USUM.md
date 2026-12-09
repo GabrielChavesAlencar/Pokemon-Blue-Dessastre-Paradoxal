@@ -404,3 +404,9 @@ AL01bf aprovada no [Windows #48197060251](https://github.com/GabrielChavesAlenca
 ### AL01bg — convite de Kukui e percurso pelo flanco sul da Rota 3
 
 Acrescenta uma Ação física de Kukui em R03, com ator neutro. A interação só deve gerar um convite de QA para Iki depois do duelo de Hau, sem alterar bolso, bandeiras ou destinos. A sonda deve recusar contato precoce, recibo clonado e repetição, e caminhar da bifurcação (9,14) pelo flanco sul existente (19,22) até a junção (32,14), sem abrir a ponte, Rota 1 ou Iki. O convite é um recibo de QA e não conteúdo distribuído. Próximo: comprovar a boca sul e o lado R01 com a paleta Kanto, antes de ligar o caminho realmente a Iki.
+
+AL01bg aprovada no [Windows #48202934769](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48202934769) e [controle #48202934732](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48202934732): dois convites descartáveis, cinco recusas, 39 passos no flanco sul e chegada à junção da Rota 3. Ponte e Iki continuam fechados. 385 mapas-base preservados e zero saves.
+
+### AL01bh — geometria e transferências destacadas da saída sul para a Rota 1
+
+Compara a Rota 3 do candidato com a Rota 1 composta. Reserva zero IDs: a boca sul existente (35,27) usa uma chegada provisória separada no platô norte da Rota 1 (16,1), a nove passos da boca já existente de Iki. Não reutiliza a porta de casa/arredores, não mexe no portão de Iki e não usa a ponte de tábuas de Mahalo. O ensaio de fonte deve provar os caminhos em terreno fechado e serializar apenas dois eventos recíprocos de Ação em mapas exclusivamente destacados; colisão e todos os demais detalhes ficam intactos. Não prova a travessia no motor ou acesso de campanha. Próximo: autenticar as paletas da montagem, atravessar a ponte no Windows e só depois juntar com Iki e Hala.
