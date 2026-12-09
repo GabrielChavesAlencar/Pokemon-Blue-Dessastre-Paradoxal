@@ -1,5 +1,5 @@
 name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
-run-name: 'AL01bg: convite de Kukui e flanco sul da Rota 3'
+run-name: 'AL01bk: Kukui, ponte sul e Iki na mesma sessão'
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -11,6 +11,8 @@ on:
       - 'qa/regions/alola_campaign/alola_meadow_nebby_return_native.rb'
       - 'qa/regions/alola_campaign/alola_route03_hau_native.rb'
       - 'qa/regions/alola_campaign/alola_route03_kukui_native.rb'
+      - 'qa/regions/alola_campaign/alola_route03_kukui_iki_chain_native.rb'
+      - 'qa/regions/alola_campaign/alola_route03_route01_south_source.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,6 +58,19 @@ jobs:
             scripts/official_rules
             server
             data/regions
+      - name: Ler fonte fixada da Rota 1 composta
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38771bdf2d8862325fc13e6547b19eb695706ec1
+          path: alola-layout-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/alola_route01_layout.json
+            qa/mapid_lab/alola_outskirts_school_approach.py
+            qa/mapid_lab/alola_outskirts_school_approach_layout.json
+            qa/mapid_lab/alola_trainers_school_layout.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -98,7 +113,7 @@ jobs:
           if ((git -C pinned-route03 rev-parse HEAD) -cne 'd1a35288e2d330c39adffcd3e7ed21cd747c337b') { throw 'Revisão do terreno histórico mudou.' }
           ruby -c pinned-route03/qa/mapid_lab/alola_route03_chain_windows.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador Ruby inválido.' }
-          $env:PYTHONPATH = "$pwd/pinned-route03/qa/mapid_lab;$pwd/pinned-route03/scripts/regions;$pwd/pinned-route03"
+          $env:PYTHONPATH = "$pwd/pinned-route03/qa/mapid_lab;$pwd/alola-layout-reference/qa/mapid_lab;$pwd/pinned-route03/scripts/regions;$pwd/pinned-route03"
           python -B -m unittest discover -s pinned-route03/qa/mapid_lab -p 'test_alola_route03_meadow.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'Os guardas portáteis falharam.' }
           ruby -c qa/regions/alola_campaign/alola_seaward_recon_contact_native.rb
@@ -111,12 +126,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Observador Hau R03 inválido.' }
           ruby -c qa/regions/alola_campaign/alola_route03_kukui_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador Kukui inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_route03_kukui_iki_chain_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador de continuação para Iki inválido.' }
           python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bg-kukui-south-lane
+          name: alola-al01bk-kukui-iki-chain
           path: ${{ runner.temp }}/blue-alola-route03-native.json
           if-no-files-found: error
           retention-days: 5

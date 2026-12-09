@@ -1,6 +1,7 @@
-"""Hosted-only AL01bg: check Kukui's handoff and the southern fork lane."""
+"""Hosted-only AL01bk: certify a contiguous Meadow -> Hau -> Kukui -> Iki session."""
 from collections import deque
 import hashlib
+import inspect
 import json
 import re
 from urllib.request import urlopen
@@ -27,6 +28,7 @@ BATTLE_MARKER = "ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
 MEADOW_MARKER = "ALOLA_AL01BE_NATIVE_LILLIE_NEBBY_RETURN_OK"
 HAU_MARKER = "ALOLA_AL01BF_NATIVE_ROUTE03_HAU_AFTER_NEBBY_OK"
 KUKUI_MARKER = "ALOLA_AL01BG_NATIVE_KUKUI_SOUTH_LANE_OK"
+IKI_MARKER = "ALOLA_AL01BK_NATIVE_KUKUI_BRIDGE_IKI_CHAIN_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -162,6 +164,67 @@ def stage_recon_moves(game):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def chain_builder(historical,game,root):
+    from alola_outskirts_walk_native import route_and_steps
+    import alola_route03_route01_south_source as bridge
+    import alola_iki_stage as town
+    from server.ruby_marshal import loads
+    donor=(ROOT/"pinned-kanto/.blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+    layout_ref=ROOT/"alola-layout-reference/qa/mapid_lab"
+    r3ref=root/"qa/mapid_lab"
+    maps,steps=bridge.prepare(layout_ref,r3ref,ROOT/"qa/mapid_lab/extended_registry.json")
+    need(set(maps)=={6012,6010} and {k:len(v) for k,v in steps.items()}=={6012:16,6010:9},
+         "south bridge source handoff changed")
+    for mid,leg in steps.items():
+        start=bridge.MERGE if mid==6012 else bridge.R1_STAND
+        opposite={2:8,4:6,6:4,8:2}
+        before=[start,*(point[1:] for point in leg[:-1])]
+        back=[(opposite[d],*p) for (d,_,_),p in reversed(list(zip(leg,before)))]
+        for label,rows in (("forward",leg),("return",back)):
+            with (game/"Data"/f"alola-south-{mid}-{label}.csv").open("xb") as f:
+                f.write(bytes_for(rows))
+
+    def admit(g):
+        source,report=historical(g)
+        route01,_=route_and_steps(g,donor)
+        data=g/"Data"
+        index=loads((data/"MapInfos.rxdata").read_bytes())
+        need(not ({6010,6000,6011,6028,6030}&set(index)),"adjacent map already belongs to base")
+        doc=bridge.read(r3ref,"alola_iki_layout.json")
+        layers,walls=town.cells(doc)
+        need(doc["key"]=="alola:usum:iki_town" and doc["id"]==6000 and
+             (14,26) in walls and (14,0) in walls and doc["ceremonial_platform"]==[14,9],
+             "Iki source identity changed")
+        slot=loads((data/"Map276.rxdata").read_bytes()).attrs["@tileset_id"]
+        sheet=loads((data/"Tilesets.rxdata").read_bytes())[slot]
+        art=sheet.attrs["@tileset_name"].decode("ascii")
+        town.audit_slots(sheet,(g/"Graphics/Tilesets"/(art+".png")).read_bytes(),layers,walls,doc)
+        result={**source,6010:route01,6000:bridge.school.map_bytes(doc,layers,slot)}
+        need(all(loads(result[mid]).attrs["@events"]=={} for mid in (6010,6000)),
+             "southern maps cannot carry story events on disk")
+        report.update(source_maps=sorted(result),native_slots={**report["native_slots"],6010:slot,6000:slot})
+        return result,report
+    return admit
+
+
+def isolated_run(admit):
+    # Adapt just the admitted map list and process deadline of the SHA-pinned
+    # historical host. Keep its byte checks and exact native receipts in force.
+    run_src=inspect.getsource(control.run)
+    edits=(
+        ("{6000,6001,6012,6036,6037,6038}", "{6000,6001,6010,6011,6012,6028,6030,6036,6037,6038}"),
+        ("{6012,6036,6037} and staged", "{6012,6036,6037,6010,6000} and staged"),
+        ('("Seaward Cave",6037)):', '("Seaward Cave",6037),("Route 1",6010),("Iki Town",6000)):'),
+        ('timeout=210 if phase=="route" else 160','timeout=270 if phase=="route" else 160')
+    )
+    for before,after in edits:
+        need(run_src.count(before)==1,"historical host anchor changed: "+before)
+        run_src=run_src.replace(before,after)
+    g=dict(vars(control),admit=admit)
+    exec(compile(run_src,"<pinned AL01bk native host>","exec"),g)
+    return g["run"]
+
+
 def main():
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -221,6 +284,10 @@ def main():
     with (data/kukui.name).open("xb") as f:
         f.write(kukui.read_bytes())
     need((36,1) not in walls,"Kukui's proposed stand is not dry")
+    for name in ("alola_route03_route01_south_native.rb","alola_route03_kukui_iki_chain_native.rb"):
+        with (data/name).open("xb") as f:
+            f.write(Path(__file__).with_name(name).read_bytes())
+    env_run=chain_builder(control.admit,game,pinned)
     moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
@@ -259,13 +326,14 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\nrequire_relative "alola_route03_route01_south_native"\nrequire_relative "alola_route03_kukui_iki_chain_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
     control.ROOT,control.BRANCH,control.__file__ = ROOT,BRANCH,str(derived.with_suffix(".py"))
+    run=isolated_run(env_run)
     try:
-        control.run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
+        run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
     except (ValueError,RuntimeError):
         trace=data/"blue-alola-route03-hau.trace"
         if trace.is_file():
@@ -299,7 +367,15 @@ def main():
     kukui=(data/"blue-alola-route03-kukui-pass.txt").read_text(encoding="ascii").split(",")
     need(kukui==[base[0],KUKUI_MARKER,"2","1","2","2",str(len(south)),"6012","32","14","0"],
          "Kukui prompt or southern lane was not witnessed in Game.exe")
-    evidence.update(marker=KUKUI_MARKER,prior_hau_marker=HAU_MARKER,
+    iki=(data/"blue-alola-route03-iki-chain-pass.txt").read_text(encoding="ascii").split(",")
+    need(iki==[base[0],IKI_MARKER,"4","82","4","2","1","6012","32","14","0"],
+         "Kukui-to-Iki same-session route was not verified")
+    evidence.update(marker=IKI_MARKER,prior_kukui_marker=KUKUI_MARKER,
+                    kukui_iki_same_session=True,kukui_iki_additional_steps=82,
+                    kukui_iki_additional_native_actions=4,kukui_iki_caps=4,
+                    kukui_iki_ticket_refusals=2,kukui_iki_auto_save_suspended=True,
+                    total_native_walk_steps=2*len(out)+meadow_steps+2+len(cave_out)+len(cave_back)+4+len(south)+82,
+                    prior_hau_marker=HAU_MARKER,
                     kukui_invites=2,kukui_refusals=5,south_lane_steps=len(south),
                     south_lane_final=[6012,32,14],route01_return_live=False,
                     prior_reunion_marker=MEADOW_MARKER,
@@ -309,7 +385,7 @@ def main():
                     prior_contact_marker=CONTACT_MARKER,
                     meadow_session_handoffs=2,meadow_premature_denials=1,
                     meadow_forged_denials=2,meadow_repeat_denials=2,
-                    meadow_facing_denials=2,iki_return_live=False,
+                    meadow_facing_denials=2,iki_return_live=False,iki_platform_native=True,
                     prior_fork_marker=MARKER,recon_walk_steps=58,
                     recon_native_actor_actions=4,recon_facing_controls=2,
                     recon_moves_pbs_sha_before_compile=moves_sha,
@@ -320,7 +396,7 @@ def main():
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(KUKUI_MARKER,flush=True)
+    print(IKI_MARKER,flush=True)
 
 
 if __name__=="__main__":

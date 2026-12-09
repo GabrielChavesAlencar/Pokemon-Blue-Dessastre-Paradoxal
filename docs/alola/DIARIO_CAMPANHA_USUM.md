@@ -422,3 +422,9 @@ AL01bi aprovada no [Windows #48206869730](https://github.com/GabrielChavesAlenca
 ### AL01bj — ponte sul até a praça de Iki, ida e volta em uma sessão descartável
 
 Acrescenta o mapa autoral de Iki (6000) com a paleta externa Kanto autenticada. A entrada deve aceitar só o testemunho daquela travessia de ponte e recusar cópia estranha e repetição. O jogador anda da chegada sul até a praça, retorna pelo mesmo caminho e volta pela ponte até a junção da Rota 3. Mahalo não abre; não há duelo, emblema, cristal, Tauros ou publicação. Esse recibo ainda não foi ligado ao convite emitido no ensaio de Kukui.
+
+AL01bj aprovada no [Windows #48210945037](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48210945037): ida e volta da praça, 82 passos, quatro transferências reais, quatro bloqueios, duas recusas e nenhum save. 385 mapas-base preservados; Kukui ainda não foi repetido nessa sessão.
+
+### AL01bk — continuidade de Meadow, Hau e Kukui até Iki na mesma sessão
+
+Monta os cinco mapas somente na cópia do runner. Encadeia as provas nativas Recon, Meadow, Hau e Kukui com a caminhada sul, a ponte e a ida até a praça de Iki. O convite próprio da sessão deve aceitar só uma travessia de saída e recusar cópia e repetição. As quatro transferências adicionais são por Ação temporária, e o retorno conserva posição, mapas e bolsa. Por passar os 300 passos, somente o callback verificado de autosave por passo fica suspenso nessa cópia e é restaurado; a proteção contra gravações inesperadas segue ativa. Ainda não prova persistência normal, Hala, Tauros, integração ao início de Verdant ou publicação de campanha.

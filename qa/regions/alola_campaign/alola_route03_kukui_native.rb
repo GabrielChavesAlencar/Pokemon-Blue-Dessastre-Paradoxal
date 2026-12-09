@@ -9,6 +9,13 @@ module AlolaRoute03KukuiQA
   ID=995
   Invite=Struct.new(:owner,:challenger,:goal)
 
+  def self.neighbor_mount_expected?
+    defined?(AlolaRoute03KukuiIkiQA).nil? ?
+      !File.exist?("Data/Map6010.rxdata") && !File.exist?("Data/Map6000.rxdata") :
+      [6010,6000].all? { |id| File.exist?("Data/Map#{id}.rxdata") &&
+        load_data("Data/Map#{id}.rxdata").events.empty? }
+  end
+
   def self.need(ok,why)
     AlolaReconContactQA.need(ok,"Kukui: #{why}")
   end
@@ -53,8 +60,7 @@ module AlolaRoute03KukuiQA
         walk(d,[6012,x,y])
         saw=true if position==WAYPOINT
       end
-      AlolaRoute03KukuiQA.need(position==ENDPOINT && saw && !File.exist?("Data/Map6010.rxdata") &&
-        !File.exist?("Data/Map6000.rxdata"),"south lane bypass or unexpected route unlock")
+      AlolaRoute03KukuiQA.need(position==ENDPOINT && saw && AlolaRoute03KukuiQA.neighbor_mount_expected?,"south lane bypass or unexpected route unlock")
       File.binwrite("Data/blue-alola-route03-kukui-pass.txt",
         [ENV.fetch("BLUE_ALOLA_ROUTE03_NONCE"),MARK,@kukui_invites.length,
          @kukui_denied.fetch(:early),@kukui_denied.fetch(:forged),@kukui_denied.fetch(:repeat),
