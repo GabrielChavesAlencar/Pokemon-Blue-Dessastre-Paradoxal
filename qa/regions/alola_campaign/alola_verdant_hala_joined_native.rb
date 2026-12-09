@@ -94,6 +94,14 @@ module AlolaVerdantHalaJoinedQA
         "Lillie accepted the wrong return")
     end
 
+    def persisted_progress
+      need(@verdant_qa.equal?(@recon_owner) && @hala_results==[2,1] && @hala_awards==1 &&
+        owned_ride?(@hala_ride) && @hala_stamp.island==:melemele && @tauros_breaks==1 &&
+        !@tauros && !@tauros_charge && position==PLATFORM,"unfinished campaign cannot produce saved progress")
+      journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+      AlolaMelemeleSaveQA.record(@edition,@starter.species,journey).freeze
+    end
+
     def grand_trial(nonce,saves)
       name=@hala_challenger
       cross(MEADOW_EAST,[41,14],6,R03_MOUTH,2)

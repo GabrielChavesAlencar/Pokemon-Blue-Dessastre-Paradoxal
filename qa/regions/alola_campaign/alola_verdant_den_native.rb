@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 require_relative "alola_starter_logic_native"
 require_relative "alola_verdant_seaward_native"
+require_relative "alola_melemele_save_native"
 
 # The den is a QA actor on a blank reference map, not an installed encounter.
 module AlolaVerdantDenProbe
@@ -544,6 +545,7 @@ module AlolaVerdantDenProbe
     bag = Marshal.dump($bag)
     contents = inventory
     map = nil
+    joined = nil
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
       @route_steps = @door_blocks = @warps = 0
       forward,backward = route_rows
@@ -624,10 +626,12 @@ module AlolaVerdantDenProbe
         File.exist?("Data/Map6036.rxdata") && load_data("Data/Map6036.rxdata").events.empty? &&
         File.exist?("Data/Map6037.rxdata") && load_data("Data/Map6037.rxdata").events.empty?,
         "Route 3 arrival changed the bag or loaded an unexpected cave event")
-      prove_meadow(scene,edition,nonce,saves)
+      joined = prove_meadow(scene,edition,nonce,saves)
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),
       "den wrote a save, replaced starter or gave an item")
+    AlolaMelemeleSaveQA.save!(saves,edition,starter,nonce,joined.persisted_progress) if
+      ENV["BLUE_ALOLA_MELEMELE_SAVE"]=="1"
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,edition,*@den_expected,*GRUNT,*@final_expected,*@totem_expected,*@ally_expected,@wins.length,@denied,@sos_victories,$bag.quantity(PRIZE),@prize_denied,@walked,@route_steps,@warps,@door_blocks,@route3_refusals,@route3_steps,0].join(","))
   ensure
@@ -647,12 +651,19 @@ module AlolaHomeNative
     profile = File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
     saves = File.realpath(File.join(profile,"saves"))
     edition = ENV.fetch("BLUE_ALOLA_VERDANT_EDITION")
-    need(AlolaVerdantDenProbe::CASES.key?(edition) && phase == "verdant_#{edition.downcase}" &&
-      File.dirname(saves).downcase == profile.downcase && Dir.empty?(saves),"not a disposable den profile")
+    nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
+    reopen = phase == "reopen_#{edition.downcase}" && ENV["BLUE_ALOLA_MELEMELE_SAVE"]=="1"
+    need(AlolaVerdantDenProbe::CASES.key?(edition) && nonce.match?(/\A[0-9a-f]{24}\z/) &&
+      (reopen || (phase == "verdant_#{edition.downcase}" && Dir.empty?(saves))) &&
+      File.dirname(saves).casecmp?(profile),"not a disposable den profile")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     AlolaIkiSeamSaveBoundary.install!
-    AlolaVerdantDenProbe.prove(saves,edition)
+    if reopen
+      AlolaMelemeleSaveQA.reopen!(saves,edition,AlolaVerdantDenProbe::CASES.fetch(edition).first,nonce,phase)
+    else
+      AlolaVerdantDenProbe.prove(saves,edition)
+    end
   end
 end

@@ -21,6 +21,7 @@ BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 MEADOW="ALOLA_AL01BO_NATIVE_VERDANT_TO_MEADOW_OK"
 SEAWARD="ALOLA_AL01BP_NATIVE_VERDANT_RECON_MEADOW_RETURN_OK"
 HALA="ALOLA_AL01BQ_NATIVE_REAL_VERDANT_TO_HALA_OK"
+REOPEN="ALOLA_AL01BR_NATIVE_MELEMELE_COLD_REOPEN_OK"
 
 
 def blank_probe_sprite(path):
@@ -187,6 +188,7 @@ def main():
             shutil.copy2(src,game/renderer)
     require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
+    shutil.copy2(Path(__file__).with_name("alola_melemele_save_native.rb"),data/"alola_melemele_save_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
     blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
     stage_seaward_source(game)
@@ -235,6 +237,7 @@ def main():
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
+    save_check=os.getenv("BLUE_ALOLA_MELEMELE_SAVE")=="1"
     env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
                BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
@@ -314,7 +317,8 @@ def main():
         local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
                    USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                    # The reused Hala/Tauros witnesses write the Route 3 proof format.
-                   BLUE_ALOLA_ROUTE03_NONCE=nonce,BLUE_ALOLA_VERDANT_EDITION=edition)
+                   BLUE_ALOLA_ROUTE03_NONCE=nonce,BLUE_ALOLA_VERDANT_EDITION=edition,
+                   BLUE_ALOLA_MELEMELE_SAVE="1" if save_check else "0")
         opponent=tuple(contract["variants"][edition]["den_first"])
         require(tuple(contract["variants"][edition]["den_second"])==opponent,
                 "source roster differs between the first two dens")
@@ -334,7 +338,7 @@ def main():
                     print(f"--- {diagnostic.name} ---", flush=True)
                     print(diagnostic.read_text(encoding="utf8",errors="replace")[-10000:], flush=True)
             raise
-        require(not any((case/"saves").iterdir()),"Verdant den wrote a save")
+        require(len(list((case/"saves").iterdir()))==int(save_check),"unexpected disposable slot count")
         mark=(data/f"alola-verdant-meadow-{side}.txt").read_text(encoding="ascii")
         require(mark==",".join(map(str,(nonce,MEADOW,edition,53,1,1,1,6036,40,14,0))),
                 "the native Verdant result did not reach Meadow")
@@ -347,6 +351,15 @@ def main():
         require(mark==",".join(map(str,(nonce,HALA,edition,starter,challenge,2,1,1,1,1,1,53,3,6000,14,9,0))),
                 "actual Verdant did not reach native Hala, Tauros and rewards")
         print(f"{HALA} CASE {edition}", flush=True)
+        if save_check:
+            candidate,=tuple((case/"saves").iterdir())
+            require(candidate.is_file() and not candidate.is_symlink(),"save is not a file")
+            original_digest=sha(candidate)
+            reopen=",".join(map(str,(nonce,REOPEN,edition,starter,6000,14,9,1,1,1)))
+            boot(game,case,f"reopen_{side}",reopen,local,1,timeout=150)
+            require(tuple((case/"saves").iterdir())==(candidate,) and sha(candidate)==original_digest,
+                    "cold boot modified or duplicated the disposable save")
+            print(f"{REOPEN} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
                           "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":route_steps,"native_warps":3,"blocked_probes":3,
@@ -366,13 +379,16 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":HALA,"prior_seaward_marker":SEAWARD,"prior_meadow_marker":MEADOW,
         "prior_trial_marker":CASE,"native_battles":20,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
-        "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
+        "old_maps":len(stock),"preserved":True,"saves":len(cases) if save_check else 0,
+        "cold_reopen_marker":REOPEN if save_check else None,"automatic_save_tested":False,"verdant_reference":6032,
         "terrain_tested":True,"native_qa_doors":9,"meadow_same_session":True,"meadow_auto_save_suspended":True,
         "meadow_live":False,"recon_replayed":True,"recon_witness_returned":True,"hala_verdant_fixture_replaced":True,
         "route_and_hala_same_process":True,"installed":False,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled"},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(HALA)
+    if save_check:
+        print(REOPEN)
 
 
 if __name__=="__main__":

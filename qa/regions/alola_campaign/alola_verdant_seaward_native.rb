@@ -157,6 +157,7 @@ module AlolaVerdantSeawardQA
     File.binwrite("Data/alola-verdant-recon-#{edition.downcase}.txt",
       [nonce,MARK,edition,@name,*@results,meadow_steps,cave_steps,2,3,*v.position,0].join(","))
     joined.grand_trial(nonce,saves)
+    joined
   end
 end
 require_relative "alola_verdant_hala_joined_native"

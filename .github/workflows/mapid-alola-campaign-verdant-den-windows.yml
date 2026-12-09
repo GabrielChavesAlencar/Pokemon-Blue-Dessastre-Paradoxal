@@ -7,7 +7,7 @@ on:
       - 'qa/regions/alola_campaign/alola_verdant_den_native.*'
       - 'qa/regions/alola_campaign/alola_verdant_seaward_native.rb'
       - 'qa/regions/alola_campaign/alola_verdant_hala_joined_native.rb'
-      - 'qa/regions/alola_campaign/alola_verdant_seaward_native.rb'
+      - 'qa/regions/alola_campaign/alola_melemele_save_native.rb'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 37
     env:
+      BLUE_ALOLA_MELEMELE_SAVE: '1'
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
       GIT_CONFIG_COUNT: '2'
@@ -116,7 +117,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Provar a passagem de Verdant à Rota 3 e ao Prado na mesma sessão
+      - name: Provar Verdant até Hala e reabrir o slot descartável
         run: |
           $env:PYTHONPATH = "$pwd/alola-route02-verdant-reference/qa/mapid_lab;$pwd/pinned-route03/qa/mapid_lab;$pwd/alola-layout-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           python -B -m unittest discover -s qa/regions/alola_campaign -p test_alola_verdant_trial.py
@@ -129,11 +130,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Observador Hala unificado inválido.' }
           ruby -c qa/regions/alola_campaign/alola_tauros_charge_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador Tauros ligado inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_melemele_save_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sonda de reabertura inválida.' }
           python -B qa/regions/alola_campaign/alola_verdant_den_native.py
-          if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do cristal Normalium Z.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa de Melemele ou reabertura do slot descartável.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bq-real-verdant-hala-receipt
+          name: alola-al01br-melemele-save-receipt
           path: ${{ runner.temp }}/blue-alola-verdant-den.json
           if-no-files-found: error
           retention-days: 5
