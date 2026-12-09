@@ -18,6 +18,11 @@ module AlolaHauBattleProbe
   def self.active; @active; end
   def self.move; @move; end
 
+  def self.with_owned_result(proof)
+    need(owns_result?(proof),"foreign first Hau continuation")
+    yield @gate
+  end
+
   module WitnessScene
     def pbStartBattle(battle)
       super

@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-require_relative "alola_mahalo_transit_native"
+require_relative "alola_mahalo_transit_native" unless ENV["BLUE_ALOLA_JOINED_NEBBY"]=="1"
 require_relative "alola_nebby_rescue"
 
 # Windows-only action in the neutral Mahalo fixture. The approach and actor
@@ -24,7 +24,7 @@ module AlolaNebbyBattleProbe
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
     def pbFightMenu(index,*)
-      slot = @battle.battlers[index].moves.index { |m| m && m.id == :LEAFAGE }
+      slot = @battle.battlers[index].moves.index { |m| m && m.id == AlolaNebbyBattleProbe.player_move }
       AlolaNebbyBattleProbe.need(!slot.nil? && (yield slot),"native Spearow move not selected")
       AlolaNebbyBattleProbe.played(@battle)
     end
@@ -43,13 +43,16 @@ module AlolaNebbyBattleProbe
   end
 
   def self.active?; @active.equal?(true); end
-  def self.position; AlolaIkiTransitProbe.position; end
+  def self.position; AlolaHomeNative.position; end
+  def self.point(x,y); @authored ? [x-7,y-13] : [x,y]; end
+  def self.approach; [6028,*point(18,27)]; end
+  def self.player_move; @player_move || :LEAFAGE; end
   def self.healthy_party; $player.party.map { |p| [p,p.hp,p.totalhp] }; end
 
   # Called only from the pinned scratch copy of Journey.rb. Keep all regular
   # campaign wild scaling, except for this one exact narrative combat.
   def self.keep_fixed_spearow?(battle, args)
-    return false unless active? && @actor && position == APPROACH &&
+    return false unless active? && @actor && position == approach &&
       pbMapInterpreter.get_self.equal?(@actor) && $game_map.events[EVENT_ID].equal?(@actor) &&
       args[4].nil? && args[2].is_a?(Array) && args[2].length == 1 &&
       args[2].first.equal?(@foe) && $game_temp.battle_rules["canLose"].equal?(true)
@@ -62,7 +65,7 @@ module AlolaNebbyBattleProbe
     party = battle.pbParty(1).compact
     need(battle.wildBattle? && !battle.trainerBattle?, "probe got a trainer battle")
     need(!@battle && @fixed_battle.equal?(battle), "native battle did not consume the exact authored wild guard")
-    need(position == APPROACH, "native battle started outside the scratch Mahalo approach: #{position.inspect}")
+    need(position == approach, "native battle started outside the scratch Mahalo approach: #{position.inspect}")
     need(party.size == 1, "native wild opponent count #{party.size}, expected one")
     p = party.first
     # Some Essentials layers clone the Pokemon for battle. The Pokemon entering
@@ -91,13 +94,13 @@ module AlolaNebbyBattleProbe
 
   def self.callback(decision,can_lose)
     return unless active?
-    need(can_lose.equal?(true) && decision == @ended && position == APPROACH &&
+    need(can_lose.equal?(true) && decision == @ended && position == approach &&
       @callback.nil?,"wrong native after-battle callback")
     @callback = decision
   end
 
   def self.interact
-    need(position == APPROACH && pbMapInterpreter.get_self.equal?(@actor),
+    need(position == approach && pbMapInterpreter.get_self.equal?(@actor),
       "rescue interpreter is not the scratch actor")
     return if @rule.stage == :sequence
     begin
@@ -120,7 +123,7 @@ module AlolaNebbyBattleProbe
         raw = WildBattle.start_core(@foe)
         need(@rule.battle_result(battle:@battle,foe:@live_foe,callback:@callback,
           returned:raw,defeated:@live_foe && @live_foe.fainted?) && !$game_temp.player_transferring &&
-          position == APPROACH,"native victory was not independently confirmed")
+          position == approach,"native victory was not independently confirmed")
       ensure
         @active = false
         $game_temp.clear_battle_rules
@@ -182,17 +185,17 @@ module AlolaNebbyBattleProbe
            $game_screen.instance_variable_get(:@shake_duration)>0,
            "native shake was not issued")
     when :PLAYER
-      need(position==APPROACH && $game_player.passable?(18,27,6),"cannot reach protective stance")
+      need(position == approach && $game_player.passable?(*point(18,27),6),"cannot reach protective stance")
       $game_player.move_generic(6,true)
-      need(position==[6028,19,27],"player never took the protective step")
+      need(position==[6028,*point(19,27)],"player never took the protective step")
     when :NEBBY
-      need(position==[6028,19,27] && [live.x,live.y]==[20,27],"collapse staging shifted")
+      need(position==[6028,*point(19,27)] && [live.x,live.y]==point(20,27),"collapse staging shifted")
       live.move_generic(2)
-      need([live.x,live.y]==[20,28],"Nebby collapse witness did not move")
+      need([live.x,live.y]==point(20,28),"Nebby collapse witness did not move")
     when :TAPU_KOKO
-      need(position==[6028,19,27] && [live.x,live.y]==[22,27],"rescue staging shifted")
+      need(position==[6028,*point(19,27)] && [live.x,live.y]==point(22,27),"rescue staging shifted")
       live.move_generic(4)
-      need([live.x,live.y]==[21,27],"Tapu Koko witness never approached")
+      need([live.x,live.y]==point(21,27),"Tapu Koko witness never approached")
     else
       raise "unknown sequence role"
     end
@@ -212,7 +215,7 @@ module AlolaNebbyBattleProbe
     AlolaNebbyRescue::SEQUENCE.each_with_index do |(signal,role),i|
       @shake_power=i+2 if role==:BRIDGE
       x,y={BRIDGE:[16,27],PLAYER:[16,28],NEBBY:[20,27],TAPU_KOKO:[22,27]}.fetch(role)
-      live=mount_sequence_event(owner,30+i,x,y,role)
+      live=mount_sequence_event(owner,30+i,*point(x,y),role)
       actors[live.id]=live
       @sequence_action=[owner,live,role,signal]
       live.start
@@ -227,7 +230,7 @@ module AlolaNebbyBattleProbe
     need(!@rule.observe(scene:@owner,site:AlolaNebbyRescue::SITE,actor: :TAPU_KOKO,signal: :rescue),
          "rescue could repeat")
     $game_player.move_generic(4,true)
-    tick_until(scene,"return from protective stance failed") { position==APPROACH && !$game_player.moving? }
+    tick_until(scene,"return from protective stance failed") { position == approach && !$game_player.moving? }
   ensure
     @sequence_action=nil
     actors&.each do |id,live|
@@ -286,7 +289,7 @@ module AlolaNebbyBattleProbe
 
   def self.give_stone
     check_story_actor(@reward_actor)
-    need(position==APPROACH,"reward actor is not in the Mahalo fixture")
+    need(position == approach,"reward actor is not in the Mahalo fixture")
     if @rule.stage!=:rescued
       @reward_state=:denied
       return
@@ -310,7 +313,7 @@ module AlolaNebbyBattleProbe
   def self.prove_post_rescue_reward(scene,owner)
     stone_item
     before=native_inventory
-    @reward_actor=story_event(owner,40,17,27,:LILLIE,"AlolaNebbyBattleProbe.give_stone")
+    @reward_actor=story_event(owner,40,*point(17,27),:LILLIE,"AlolaNebbyBattleProbe.give_stone")
     @reward_state=nil
     run_queued(scene,@reward_actor)
     need(@reward_state==:gifted && native_inventory==before.merge(AlolaNebbyRescue::STONE=>1),
@@ -364,8 +367,9 @@ module AlolaNebbyBattleProbe
     @iki_lillie=@iki_hala=nil
   end
 
-  def self.prove(scene,gate,receipt)
-    need(position == APPROACH && $game_map.events.empty? && !File.exist?("Data/Map6029.rxdata"),
+  def self.prove(scene,gate,receipt,authored:false)
+    @authored=authored
+    need(position == approach && $game_map.events.empty? && !File.exist?("Data/Map6029.rxdata"),
       "not an isolated Mahalo approach")
     from = $game_map
     @owner = Object.new
@@ -373,9 +377,13 @@ module AlolaNebbyBattleProbe
       owner:receipt.fetch("owner"),edition:receipt.fetch("edition"))
     need(@rule.stage == :approach,"native first Hau prerequisite absent")
     member = $player.party.first
-    need(member && member.hp > 0 && $player.party.one? && member.species == :ROWLET,"starter changed")
+    choices=authored ? {ROWLET: :LEAFAGE,LITTEN: :SCRATCH,POPPLIO: :WATERGUN} : {ROWLET: :LEAFAGE}
+    need(member && member.hp>0 && $player.party.one? && receipt["starter"]==member.species.to_s &&
+      choices.key?(member.species),"starter changed")
+    @player_move=choices.fetch(member.species)
+    need(member.moves.any? { |m| m.id==@player_move },"starter test move missing")
     member.hp = 1
-    event = RPG::Event.new(18,26)
+    event = RPG::Event.new(*point(18,26))
     event.id = EVENT_ID
     event.name = "Alola QA - batalha isolada, fora da ponte"
     page = event.pages.fetch(0)
@@ -398,6 +406,8 @@ module AlolaNebbyBattleProbe
     perform_sequence(scene,from)
     prove_post_rescue_reward(scene,from)
   ensure
+    @authored=false
+    @player_move=nil
     EventHandlers.remove(:on_end_battle,:blue_alola_nebby_spearow_qa)
     if from && @actor
       need(from.events[EVENT_ID].equal?(@actor),"Spearow scratch actor displaced")
@@ -425,4 +435,5 @@ module AlolaNebbyBattleProbe
   end
 end
 
-AlolaIkiTransitProbe.singleton_class.prepend(AlolaNebbyBattleProbe::MahaloWitness)
+AlolaIkiTransitProbe.singleton_class.prepend(AlolaNebbyBattleProbe::MahaloWitness) unless
+  ENV["BLUE_ALOLA_JOINED_NEBBY"]=="1"

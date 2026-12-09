@@ -2,6 +2,7 @@
 
 require_relative "alola_seam_iki_diagnose"
 require_relative "alola_first_hau_native"
+require_relative "alola_nebby_handoff_native"
 
 module AlolaHomeRouteQA
   CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
@@ -130,7 +131,7 @@ module AlolaHomeRouteQA
 end
 
 module AlolaHomeRouteQA
-  STARTER="ALOLA_AL01BV_NATIVE_HOME_IKI_MAHALO_OK"
+  STARTER="ALOLA_AL01BW_NATIVE_HOME_NEBBY_HANDOFF_OK"
 
   def self.leg(label,from,to)
     lines=File.readlines("Data/alola-home-start-#{label}.csv",chomp:true)
@@ -161,11 +162,18 @@ module AlolaHomeRouteQA
     if outcome=="win"
       cross([6000,14,1],8,from_mahalo,8)
       lip=[6028,13,1]
-      steps+=leg("mahalo_out",from_mahalo,lip)
+      lillie=[6028,11,14]
+      steps+=leg("mahalo_lillie",from_mahalo,lillie)
+      AlolaHauBattleProbe.with_owned_result(proof) do |gate|
+        AlolaNebbyBattleProbe.prove($scene,gate,proof,authored:true)
+      end
+      steps+=leg("mahalo_out",lillie,lip)
       step(8,lip,false)
       need($game_map.events.empty? && !File.exist?("Data/Map6029.rxdata"),"bridge or ruins opened")
       steps+=leg("mahalo_back",lip,from_mahalo)
       cross([6028,18,29],2,north,2)
+      need(AlolaNebbyBattleProbe.ready_for_handoff?,"Nebby reward did not cross to Iki")
+      AlolaNebbyBattleProbe.prove_handoff($scene)
       crossings+=2
     else
       # This outcome covers the Iki round trip only. Do not assert a

@@ -20,7 +20,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
 BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
-STARTER="ALOLA_AL01BV_NATIVE_HOME_IKI_MAHALO_OK"
+STARTER="ALOLA_AL01BW_NATIVE_HOME_NEBBY_HANDOFF_OK"
 
 
 def pinned_module(path):
@@ -115,9 +115,13 @@ def iki_mahalo(game,runner,data):
                 "Mahalo approach changed or an unowned bridge opened")
         anchors=[(18,28),(10,22),(10,16),(11,14),(16,13),(16,9),(13,1)]
         dry=tread-{(18,29)}
-        out=sum((trace(x,y,dry) for x,y in zip(anchors,anchors[1:])),[])
-        back=sum((trace(y,x,dry) for x,y in reversed(list(zip(anchors,anchors[1:])))),[])
-        for title,rows in (("mahalo_out",out),("mahalo_back",back)):
+        require({(11,13),(11,14),(10,14),(9,14),(9,15),(12,14),(13,14),(13,15),(14,14),(15,14)}<=dry,
+                "the provisional Lillie stage is outside the proved Mahalo tread")
+        pairs=list(zip(anchors,anchors[1:]))
+        lillie=sum((trace(x,y,dry) for x,y in pairs[:2]),[])
+        out=sum((trace(x,y,dry) for x,y in pairs[2:]),[])
+        back=sum((trace(y,x,dry) for x,y in reversed(pairs)),[])
+        for title,rows in (("mahalo_lillie",lillie),("mahalo_out",out),("mahalo_back",back)):
             require(0<len(rows)<=100,"invalid Mahalo itinerary")
             (data/f"alola-home-start-{title}.csv").write_text(
                 "".join(",".join(map(str,row))+"\n" for row in rows),encoding="ascii")
@@ -126,7 +130,7 @@ def iki_mahalo(game,runner,data):
         iki.build(game,out_iki,village,donor)
         mahalo.export_overlay(game,out_mahalo,mountain,donor,layers,blocked)
         return {6000:(out_iki/"Data/Map6000.rxdata").read_bytes(),
-                6028:(out_mahalo/"Data/Map6028.rxdata").read_bytes()},len(out)+len(back)
+                6028:(out_mahalo/"Data/Map6028.rxdata").read_bytes()},len(lillie)+len(out)+len(back)
     finally:
         if prior_iki is None:
             sys.modules.pop("alola_iki_stage",None)
@@ -175,7 +179,8 @@ def main():
         require(len(raw)==n and content==want,"stock Hau sprite identity changed")
     blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
     for name in ("alola_starter_native.rb","alola_starter_logic_native.rb","alola_starter_delivery.rb",
-                 "alola_starter_transaction.rb","alola_starter_event.rb","alola_first_hau_gate.rb","alola_first_hau_native.rb"):
+                 "alola_starter_transaction.rb","alola_starter_event.rb","alola_first_hau_gate.rb","alola_first_hau_native.rb",
+                 "alola_nebby_handoff_native.rb","alola_nebby_rescue.rb"):
         shutil.copy2(Path(__file__).with_name(name),data/name)
     ap06=(ROOT/"alola-route-fixture/qa/mapid_lab").resolve(strict=True)
     shutil.copy2(ap06/"alola_hau_scaler_exemption.rb",data/"alola_hau_scaler_exemption.rb")
@@ -190,13 +195,26 @@ def main():
         require(t.returncode==0 and len(t.stdout)>len(scaler_bytes),
                 "pinned AP06 scaler adapter did not match: "+t.stderr.decode("utf8","replace")[-2000:])
         local.write_bytes(t.stdout)
+    # Change only the verified wild-team initializer in the disposable copy.
+    journey = Path("Plugins/ZZZZ Blue Story and Presentation/Journey.rb")
+    wild_source = (original/journey).read_bytes().replace(b"\r\n", b"\n")
+    local = game/journey
+    require(local.read_bytes().replace(b"\r\n", b"\n") == wild_source,
+            "stock Journey scaler differs")
+    old_guard = (b"  module WildTeams\n    def initialize(*args)\n"
+                 b"      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)\n")
+    new_guard = (b"  module WildTeams\n    def initialize(*args)\n"
+                 b"      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?) &&\n"
+                 b"          !(defined?(AlolaNebbyBattleProbe) && AlolaNebbyBattleProbe.keep_fixed_spearow?(self,args))\n")
+    require(wild_source.count(old_guard) == 1, "pinned Journey WildTeams anchor changed")
+    local.write_bytes(wild_source.replace(old_guard, new_guard, 1))
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
     env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
                BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
-               BLUE_ALOLA_STOCK_MAP="278",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+               BLUE_ALOLA_STOCK_MAP="278",BLUE_ALOLA_JOINED_NEBBY="1",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     boot(game,profile,"baseline",f"{nonce},{BASE},278",env,2)
     stock=snap(data)
     infos=data/"MapInfos.rxdata"
@@ -246,6 +264,14 @@ def main():
             crossings=6 if outcome=="win" else 4
             proof=",".join(map(str,(nonce,STARTER,species,outcome,walked,crossings,6027,4,3,0)))
             boot(game,case,phase,proof,local,1,timeout=240)
+            nebby=data/f"alola-nebby-handoff-{phase}.txt"
+            if outcome=="win":
+                fields=nebby.read_text(encoding="ascii").split(",")
+                expected=f"{nonce},ALOLA_AL01AN_NATIVE_NEBBY_STONE_AND_HANDOFF_OK,1,4,KEENEYE,LEER,PURSUIT,6,3,1,1"
+                require(fields[:-1]==expected.split(",") and fields[-1] in ("compiled","memory_fixture"),
+                        "Spearow, rescue, unique stone or Iki handoff receipt did not match")
+            else:
+                require(not nebby.exists(),"Iki-only control produced a Nebby reward")
             require(not any((case/"saves").iterdir()),"the first Hau round trip wrote a save")
             print(f"{STARTER} CASE {species} {outcome}",flush=True)
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
@@ -257,7 +283,8 @@ def main():
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
         "starter_event_tested":True,"starter_marker":STARTER,"native_steps_per_starter":steps,
         "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True,"first_hau_battles":6,"iki_cases":6,"mahalo_winner_cases":3,
-        "mahalo_native_steps":mahalo_steps,"plank_bridge_open":False},sort_keys=True)+"\n",encoding="utf8")
+        "mahalo_native_steps":mahalo_steps,"plank_bridge_open":False,
+        "native_nebby_rescues":3,"native_iki_handoffs":3,"permanent_stone_catalog_changed":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
     print(STARTER)

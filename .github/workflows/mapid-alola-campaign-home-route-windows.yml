@@ -93,7 +93,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa da ida e volta.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bv-home-iki-mahalo-native-receipt
+          name: alola-al01bw-native-nebby-handoff-receipt
           path: ${{ runner.temp }}/blue-alola-home-r01-native.json
           if-no-files-found: error
           retention-days: 5
