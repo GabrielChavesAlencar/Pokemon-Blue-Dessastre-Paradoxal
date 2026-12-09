@@ -1,0 +1,112 @@
+name: Galar MapID - identificar porta dourada por uso comprovado na fonte Kanto
+on:
+  push:
+    branches: [qa/mapid-galar-magnolia-original-atlas]
+    paths: ['.github/workflows/mapid-galar-magnolia-door-role-source.yml']
+permissions:
+  contents: read
+jobs:
+  doorway-role:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-magnolia-original-atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            data/regions
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preparar leitor de RAR no runner descartável
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install libarchive-tools
+          fi
+      - name: Conferir porta original e transferência direta, sem abrir a Rota 2
+        env:
+          PYTHONPATH: qa/mapid_lab:scripts/regions:.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          from collections import Counter
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import subprocess
+          from tempfile import TemporaryDirectory
+          from urllib.error import URLError
+
+          import ensure_source as donor
+          import galar_postwick_pilot as project
+          import galar_wedgehurst as facade
+
+          assert facade.GOLD[-1][1:3]==(1953,1953), "reviewed window substitute drift"
+          source_sha = "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683"
+          cfg=json.loads(Path("data/regions/kanto-source.json").read_bytes())
+          assert cfg["sha256"]==source_sha
+          ids=(5,9,10,25,39,64,114,144,168,199)
+          prefix="Essentials FRLG/Data/"
+          with TemporaryDirectory(prefix="galar-door-donor-") as tmp:
+              archive=Path(tmp)/"source.rar"
+              for url in (donor.SOURCE_URL,donor.SOURCE_FALLBACK):
+                  try:
+                      donor.download_pinned(url,archive,source_sha)
+                      break
+                  except (OSError,RuntimeError,URLError):
+                      pass
+              else:
+                  raise SystemExit("FRLG oficial indisponível; nenhuma aparência inferida.")
+              names=Counter(subprocess.check_output(["bsdtar","-tf",str(archive)],timeout=60).decode().splitlines())
+              def read(member):
+                  assert names[member]==1, "source member missing/duplicate"
+                  with subprocess.Popen(["bsdtar","-xOf",str(archive),member],stdout=subprocess.PIPE) as proc:
+                      payload=proc.stdout.read(8_000_001)
+                      if len(payload)>8_000_000:
+                          proc.kill()
+                          raise ValueError("source member exceeds cap")
+                      assert payload and proc.wait(timeout=30)==0
+                  return payload
+              tiles=project.loads(read(prefix+"Tilesets.rxdata"))
+              index=project.loads(read(prefix+"MapInfos.rxdata"))
+              witnesses=[]
+              for sid in ids:
+                  raw=read(prefix+f"Map{sid:03d}.rxdata")
+                  m=project.loads(raw).attrs
+                  pal=tiles[m["@tileset_id"]].attrs
+                  if pal["@tileset_name"].decode("ascii") not in project.SHEET_NAMES or not all(
+                      sha256(pal[k].data).hexdigest()==h for k,h in project.TABLE_SHA.items()
+                  ):
+                      continue
+                  (rank,w,h,depth),cells=project.table_values(m["@data"])
+                  assert rank==3 and depth==3 and len(cells)==w*h*3
+                  def stack(x,y): return [cells[x+y*w+z*w*h] for z in range(3)]
+                  for eid,ev in m["@events"].items():
+                      attrs=ev.attrs
+                      x,y=attrs["@x"],attrs["@y"]
+                      if not 0<=x<w or not 0<=y+1<h:
+                          continue
+                      mouth=stack(x,y)
+                      if 1954 not in mouth:
+                          continue
+                      for page in attrs["@pages"]:
+                          for command in page.attrs["@list"]:
+                              co=command.attrs
+                              if co["@code"]!=201 or len(co["@parameters"])<5:
+                                  continue
+                              params=co["@parameters"]
+                              if params[0]!=0 or type(params[1]) is not int or params[1]==sid or params[1] not in index:
+                                  continue
+                              support=stack(x,y+1)
+                              witnesses.append({"source_map":sid,"source_sha256":sha256(raw).hexdigest(),
+                                                "event":eid,"xy":[x,y],"stack":mouth,"south_stack":support,
+                                                "direct_target":params[1]})
+          assert all(row["stack"].count(1954)==1 for row in witnesses)
+          print("GALAR_GOLD_DOOR_ROLE_SOURCE_READBACK "+json.dumps({
+              "maps_examined":len(ids),"role":1954,"decorative_reference":1953,
+              "direct_transfer_witnesses":witnesses[:12], "witness_count":len(witnesses),
+              "door_may_be_planned":bool(witnesses),"edits":0,"assets_uploaded":False,
+          },sort_keys=True))
+          PY
