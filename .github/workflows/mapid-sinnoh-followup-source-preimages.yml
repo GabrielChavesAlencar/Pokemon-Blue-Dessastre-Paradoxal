@@ -1,0 +1,80 @@
+name: Sinnoh MapID - conferir fonte real das próximas três músicas
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-sinnoh-followup-source-preimages.yml']
+permissions:
+  contents: read
+jobs:
+  real-source-preimages:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar Rota 219, Lake Acuity e Lake Valor sem buscar trilhas novas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from server.ruby_marshal import loads,text,RubyObject
+          from stage import serialize
+
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          provenance=json.loads((tmp/"mapid-sinnoh-sr02/provenance.json").read_bytes())
+          before=json.loads((tmp/"blue-mapid-ib02.json").read_bytes())
+          assert provenance["exact_original_archive_sha256"]=="79a7a4e4d176039daa9d3a2866540ced4daad4c9043a9a82378dae45a60e9e26"
+          assert provenance["source_original_verified"]==128 and before["maps_indexed"]==990
+          info=loads((root/"Data/MapInfos.rxdata").read_bytes())
+          assert len(info)==991 and sum(3000<=i<4000 for i in info)==144
+          rows=json.loads('[[3041,"SINNOH_ROUTE_219",198,"df085702136c6f4d8bddff5efb723b119b4829d2fdae30cc0ed5966928308013","Route 219","Audio/BGM/BlueLab_Sinnoh_Route201.ogg","Audio/BGM/BlueLab_Sinnoh_Route201_n.ogg"],[3069,"SINNOH_LAKE_ACUITY",161,"52a99d22be85cc5783433eab28ec5e051025654727c585fcd739183a2b217e72","Lake Acuity","Audio/BGM/BlueLab_Sinnoh_Lake.ogg",null],[3087,"SINNOH_LAKE_VALOR",215,"c5189c0c594f163ef92d60d730eb4e08c9537067c1454ca19827f2851e2c8267","Lake Valor","Audio/BGM/BlueLab_Sinnoh_Lake.ogg",null]]')
+          checked={}
+          for mid,symbol,donor_id,donor_sha,label,day,night in rows:
+              role=provenance["by_symbol"][symbol]
+              assert role["class"]=="original" and (role["id"],role["source_file_id"],role["sha256"])==(mid,donor_id,donor_sha)
+              path=f"Data/Map{mid}.rxdata"
+              f=root/path
+              assert f.is_file() and not f.is_symlink() and f.resolve(strict=True)==f
+              raw=f.read_bytes()
+              identity=sha256(raw).hexdigest()
+              assert identity==before["staged_sha256"][path]==scope["files"][path]["sha256"]
+              normalize=lambda s:"".join(ch for ch in s.casefold() if ch.isalnum())
+              assert normalize(label) in normalize(text(info[mid].attrs["@name"]))
+              m=loads(raw)
+              attrs=m.attrs
+              assert m.name=="RPG::Map" and attrs["@autoplay_bgm"] is False and not attrs["@events"]
+              baseline=dict(attrs)
+              assert attrs["@bgm"].name=="RPG::AudioFile" and not text(attrs["@bgm"].attrs["@name"])
+              proposed=RubyObject(m.name,{**attrs,"@autoplay_bgm":True,
+                  "@bgm":RubyObject("RPG::AudioFile",{"@name":Path(day).stem.encode("ascii"),"@volume":100,"@pitch":100})})
+              output=serialize(proposed)
+              candidate=loads(output).attrs
+              assert {k for k in candidate if candidate[k]!=baseline[k]}=={"@bgm","@autoplay_bgm"}
+              assert sha256(f.read_bytes()).hexdigest()==identity
+              checked[str(mid)]={"donor_sha256":donor_sha,"mounted_before":identity,
+                                 "proposed_only":sha256(output).hexdigest(),"day":day,"night":night}
+          assert len(checked)==3 and not (root/"Data/blue-mapid-setup-compiled.txt").exists()
+          print("SINNOH_AUDIO_FOLLOWUP_REAL_PREIMAGES_OK "+json.dumps({
+              "checked":checked,"map_data_written":0,"new_audio_acquired":False,"audio_readback":False,
+              "night_selection_verified_in_game":False,"native":False,"installed":False,
+          },sort_keys=True))
+          PY
