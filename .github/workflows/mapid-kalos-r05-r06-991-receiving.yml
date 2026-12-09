@@ -90,4 +90,65 @@ jobs:
               "receivers":proof,"requires_dry_correction":sum(
                   not (r["threshold_dry"] and r["landing_dry"]) for r in proof),
               "unchanged_ids":991,"mounted":False,"native":False,"published":False},sort_keys=True))
+          from copy import deepcopy
+          assert all(row["threshold_dry"] and row["landing_dry"] for row in proof)
+          # Project only reviewed receiver mouths; no object in the real 991 area is written.
+          # These are not activated cities or imported full city maps.
+          candidates={}
+          def plan(mid,role,route,destination,near,far,source_guard):
+              key=f"Data/Map{mid}.rxdata"
+              base=loads(raw(key))
+              obj=candidates.setdefault(mid,deepcopy(base))
+              links=spec[role]["links"]
+              event_id,link=next((v.get("event",n),v) for n,(name,v) in enumerate(sorted(links.items()),1) if name==route)
+              assert link["trigger"]==list(near[:2]) and link["standing"]==list(near[2:])
+              assert not obj.attrs["@events"].get(event_id) and all(
+                  (e.attrs["@x"],e.attrs["@y"])!=tuple(near[:2]) for e in obj.attrs["@events"].values())
+              assert dry(obj,near[:2]) and dry(obj,near[2:])
+              trigger,standing=far
+              direction=src.ARRIVAL_DIRECTION[tuple(y-x for x,y in zip(trigger,standing))]
+              page=src.event_page(warp=(destination,*standing),touch=True)
+              page.attrs["@list"][0].attrs["@parameters"][4]=direction
+              condition=cam.GATES.get((role,route))
+              assert (condition[0] if condition else None)==source_guard
+              if condition:
+                  cam.apply_gate(page,source_guard)
+              assert page.attrs["@trigger"]==1
+              ops=page.attrs["@list"]
+              assert [x.attrs["@code"] for x in ops]==([111,201,0,411,355,0,412,0] if condition else [201,0])
+              cmd=ops[1] if condition else ops[0]
+              if condition:
+                  assert ops[0].attrs["@parameters"]==[12,("BlueKalosCamphrier."+source_guard+"_open?").encode()]
+              assert cmd.attrs["@parameters"]==[0,destination,*standing,direction,0]
+              x,y=near[:2]
+              obj.attrs["@events"][event_id]=src.ruby("RPG::Event",id=event_id,x=x,y=y,
+                                                    name=b"QA Kalos reserved receiver",pages=[page])
+              return {"map":mid,"event":event_id,"destination":destination,"arrival":[*standing,direction],
+                      "guard":source_guard}
+          # The alternate route from Lumiose to R04 gets its own original event.
+          l4=spec["LUMIOSE_SUL"]["links"]["R04"]
+          r4=spec["R04"]["links"]["LUMIOSE_SUL"]
+          marker4=plan(5099,"LUMIOSE_SUL","R04",5109,[*l4["trigger"],*l4["standing"]],
+                       (r4["trigger"],r4["standing"]),None)
+          added=[marker4,
+              plan(5099,"LUMIOSE_SUL","R05",5110,[0,18,1,18],((64,13),(63,13)),"r05"),
+              plan(5022,"CAMPHRIER","R05",5110,[32,14,31,14],((0,37),(1,37)),None),
+              plan(5106,"PARFUM_JARDIM","R06",5111,[15,28,15,27],((38,0),(38,1)),None),
+              plan(5112,"R07_LESTE","R06",5111,[10,0,10,1],((38,67),(38,66)),"r06")]
+          assert [row["event"] for row in added if row["map"]==5099]==[2,3]
+          assert len({(row["map"],row["event"]) for row in added})==5
+          checks={}
+          for mid,proposed in candidates.items():
+              base_file=f"Data/Map{mid}.rxdata"
+              baseline=loads(raw(base_file))
+              o=deepcopy(proposed)
+              o.attrs["@events"]=deepcopy(baseline.attrs["@events"])
+              assert o==baseline,"receiver projection touched tiles or pre-existing attributes"
+              blob=src.serialize(proposed,src.EVENT_CLASSES)
+              assert loads(blob)==proposed
+              checks[mid]=sha256(blob).hexdigest()
+          assert raw("Data/MapInfos.rxdata")==index and raw("Data/Tilesets.rxdata")==pal_bytes
+          print("KALOS_R05_R06_991_RECEIVER_EVENTS_DETACHED_OK "+json.dumps({
+              "reserved_receivers":added,"map_fingerprints":checks,"unchanged_ids":991,
+              "terrain_changed":False,"mount":False,"native":False,"published":False},sort_keys=True))
           PY
