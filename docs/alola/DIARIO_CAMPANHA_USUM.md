@@ -440,3 +440,9 @@ AL01bl aprovada no [Windows #48215837251](https://github.com/GabrielChavesAlenca
 ### AL01bm — carimbo, Ride Pager e registro de Tauros após Hala
 
 O Ride Pager é um item-chave novo de QA, compilado apenas no PBS descartável e verificado na bolsa do motor. Carimbo de Melemele e registro de Tauros Charge são estados distintos da sessão, emitidos uma vez após a vitória nativa, sem mascarar o emblema de outra região. A derrota e o contato precoce não os concedem; a segunda solicitação não duplica. Ainda não monta Tauros, não quebra rochas e não entrega TM54 (separado, de Kukui). O runtime de campanha e a persistência continuam sem validação, e o requisito Verdant segue simulado.
+
+AL01bm aprovada no [Windows #48222491072](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48222491072): um carimbo Melemele em sessão, um Ride Pager compilado na bolsa, um registro de Tauros Charge, nenhum save. O motor não montou Tauros nessa rodada.
+
+### AL01bn — Ride Pager e colisão de Tauros Charge em QA
+
+Acrescenta o uso de campo pelo despachante nativo de itens em Iki. O registro de Hala deve permitir montar/desmontar no estado descartável, sem ativar bicicleta. Um obstáculo neutro de teste deve bloquear passo a pé e só montado, e ceder depois do comando de carga autorizado pelo recibo real da sessão. A Ação deve abrir exatamente esse lugar e deixar o bloqueio adjacente intacto. Sem arte de montaria, interface definitiva, rocha canônica alterada, save, efeito permanente, acesso a Akala ou publicação. Verdant ainda foi simulado; depois é preciso juntar o pré-requisito real e provar persistência.
