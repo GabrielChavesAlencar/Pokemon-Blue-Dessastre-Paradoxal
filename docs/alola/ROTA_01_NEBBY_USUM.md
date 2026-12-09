@@ -8,4 +8,6 @@ A entrada em fonte recompõe a vitória autenticada de Hau a partir do recibo do
 
 **Validação de Spearow:** [Game.exe, rodada 48367889915](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48367889915), revisão `f3bc7533a45620f199d72df4c9c3561c3da053e7`, marcador `ALOLA_PRIMARY_SPEAROW_NATIVE_OK`. Doze batalhas nativas: derrota e revanche dos três iniciais antes e depois de recarregar o jogo. Vitória libera somente a sequência desta sessão e não concede pedra nem abre ruínas. Os resultados não estão distribuídos.
 
-**Próxima prova:** o elenco provisório da sequência foi montado em fonte sobre as posições da trilha autoral, sem abertura de ponte. A cena ainda depende da verificação do movimento e de seis sinais nativos em ordem; moeda/item não muda nesta etapa. A Sparkling Stone e o relato a Hala vêm depois.
+**Validação do resgate:** [Game.exe, rodada 48376188873](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48376188873), revisão `d1eeb27de600eb104b271ccb242b22e07e3d47ca`, marcador `ALOLA_PRIMARY_RESCUE_NATIVE_OK`. Seis cenas no terreno autoral, 36 sinais em ordem, comandos nativos e atores gravados no mapa. A bolsa ficou intacta e as Ruínas do Conflito ficaram fechadas.
+
+**Próxima prova:** a Sparkling Stone é concedida uma vez, só no fim autenticado da cena, e seu recibo fica no save da mesma jornada. O teste registra o item-chave em memória somente se ele não existir no catálogo compilado. A visita a Hala em Iki ainda não está ligada; não é publicação da campanha.

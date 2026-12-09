@@ -10,9 +10,9 @@ module AlolaPrimaryRescueProbe
 
   module Trial
     def action(expected,actor)
-      SEQUENCE.reset_probe_witness unless expected==:battle_complete
+      SEQUENCE.reset_probe_witness if SEQUENCE.signals.nil? || ![:battle_complete,:reward_complete].include?(expected)
       super
-      if expected==:spearow_won || expected==:battle_complete
+      if [:spearow_won,:battle_complete].include?(expected) || (expected==:reward_complete && SEQUENCE.finished)
         HA.need(SEQUENCE.finished==AlolaNebbyRescue::SEQUENCE.map(&:first) &&
           [$game_map.events[5].x,$game_map.events[5].y]==[13,15] &&
           [$game_map.events[6].x,$game_map.events[6].y]==[14,14] &&

@@ -35,6 +35,8 @@ module AlolaPrimarySpearowProbe
 
   module Trial
     def action_wait; 150; end
+    def inventory_after_win?(bag); Marshal.dump($bag)==bag; end
+    def after_win_response; :battle_complete; end
     def prove_acceptance(actor,mon,original,bag)
       AlolaPrimarySpearowProbe.inputs=AlolaPrimarySpearowProbe.scenes=0
       level,moves=mon.level,mon.moves.dup
@@ -58,9 +60,9 @@ module AlolaPrimarySpearowProbe
       action(:spearow_won,actor)
       HA.need(ENTRY.stage==:sequence && BlueAlolaPrimarySpearow.completed? &&
         AlolaPrimarySpearowProbe.inputs>loss_inputs && AlolaPrimarySpearowProbe.scenes==2 &&
-        $player.party==[mon] && HA.receipt.equal?(original) && Marshal.dump($bag)==bag,
+        $player.party==[mon] && HA.receipt.equal?(original) && inventory_after_win?(bag),
         "Spearow victory did not unlock just the sequence")
-      action(:battle_complete,actor)
+      action(after_win_response,actor)
       HA.need(prompts==3 && AlolaPrimarySpearowProbe.scenes==2,"repeat prompt restarted Spearow")
     ensure
       if level && moves

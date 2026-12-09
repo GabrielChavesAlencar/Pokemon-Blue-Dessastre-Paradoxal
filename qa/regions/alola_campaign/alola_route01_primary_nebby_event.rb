@@ -39,6 +39,11 @@ module BlueAlolaPrimaryNebbyEntry
         gift:AlolaStarterEvent.receipt,win:BlueAlolaFirstHauPrimary.receipt,scene:scene,
         position:BlueAlolaFirstHauPrimary.position,facing:$game_player.direction,owned_actor:true)
       return :unavailable unless rule && !$player.party.empty?
+      if defined?(BlueAlolaPrimaryNebbyReward)
+        reward=BlueAlolaPrimaryNebbyReward.state
+        return :reward_complete if [:received,:reported].include?(reward)
+        return :unavailable unless reward==:new
+      end
       run_battle=defined?(BlueAlolaPrimarySpearow)
       return :battle_complete if run_battle && BlueAlolaPrimarySpearow.completed?
       return :declined unless ask

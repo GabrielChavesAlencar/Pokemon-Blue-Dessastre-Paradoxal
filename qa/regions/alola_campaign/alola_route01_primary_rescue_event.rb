@@ -94,11 +94,19 @@ module BlueAlolaPrimaryRescue
       witnessed(:TAPU_KOKO,:rescue,HA.position==[6028,12,14] && [event.x,event.y]==[14,14])
     end
 
+    def reward_context?(rule,token)
+      rule.equal?(@rule) && token.equal?(@token) && @signals==AlolaNebbyRescue::SEQUENCE.map(&:first)
+    end
+
     def finish
       HA.need(owned_frame? && @rule.stage==:rescued &&
         HA.position==AlolaNebbyRescue::PRIMARY_APPROACH &&
         @signals==AlolaNebbyRescue::SEQUENCE.map(&:first) && Marshal.dump($bag)==@bag,
         "native rescue did not return correctly or changed the inventory")
+      if defined?(BlueAlolaPrimaryNebbyReward)
+        outcome=BlueAlolaPrimaryNebbyReward.deliver(@rule,@token)
+        HA.need(outcome==:gifted,"Sparkling Stone not delivered: #{outcome}")
+      end
       @finished=@signals.dup.freeze
       @rule=@token=@map=@actor=@cast=@bag=@hau=nil
       true
