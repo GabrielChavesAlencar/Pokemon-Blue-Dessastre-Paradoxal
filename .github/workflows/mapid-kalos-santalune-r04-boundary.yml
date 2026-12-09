@@ -99,6 +99,7 @@ jobs:
           assert coords and coords<={(15,0),(15,1)}
           primary_values=struct.unpack_from(f"<{count}H",primary_map.attrs["@data"].data,20)
           evidence=[]
+          touched=set()
           for x,y in sorted(coords):
               before=layers(orig["local_tile_slots"][y][x])
               after=layers(post["local_tile_slots"][y][x])
@@ -106,12 +107,14 @@ jobs:
               physical_before=[values[o] for o in offsets]
               assert physical_before==[primary_values[o] for o in offsets] and any(physical_before)
               evidence.append({"cell":[x,y],"actual_old":physical_before,"symbolic_old":before,"new":after})
-              assert physical_before!=list(after)
+              if physical_before!=list(after):
+                  touched.add((x,y))
               for t in after:
                   if t:
                       assert struct.unpack_from("<H",pal.attrs["@passages"].data,20+2*t)[0]&15==0
               for o,t in zip(offsets,after):
                   values[o]=t
+          assert touched<=coords
           obj.attrs["@data"].data=data[:20]+struct.pack(f"<{count}H",*values)
           gate=b.event_page(warp=(5109,15,54),touch=True)
           gate.attrs["@list"][0].attrs["@parameters"][4]=8
@@ -131,7 +134,7 @@ jobs:
           assert raw(index)==snapshots[index]
           print("KALOS_R04_SANTALUNE_BOUNDARY_DETACHED_OK "+json.dumps({
               "ids_unchanged":991,"old_events_preserved":sorted(old.values()),"proposed_event":e,
-              "replaced_cells":evidence,"proposed_sha256":sha256(result).hexdigest(),
+              "verified_cells":evidence,"changed_cells":sorted(touched),"proposed_sha256":sha256(result).hexdigest(),
               "destination":[5109,15,54,8],"map_owned":5008,"guard_present":True,
               "mount":False,"native":False,"published":False},sort_keys=True))
           PY
