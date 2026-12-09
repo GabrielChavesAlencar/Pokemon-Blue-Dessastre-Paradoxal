@@ -9,6 +9,8 @@ on:
       - 'qa/regions/alola_campaign/alola_route01_primary_hala*'
       - 'qa/regions/alola_campaign/alola_route01_primary_stone*'
       - 'qa/regions/alola_campaign/alola_route01_primary_hala_event.rb'
+      - 'qa/regions/alola_campaign/alola_route01_primary_festival_admission.rb'
+      - 'qa/regions/alola_campaign/alola_iki_festival.rb'
       - 'qa/regions/alola_campaign/alola_route01_primary_rescue*'
       - 'qa/regions/alola_campaign/alola_route01_primary_spearow*'
       - 'qa/regions/alola_campaign/alola_route01_primary_nebby*'

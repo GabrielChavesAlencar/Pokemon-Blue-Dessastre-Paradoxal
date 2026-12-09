@@ -75,34 +75,51 @@ module AlolaPrimaryHalaProbe
       scene.send(:createSpritesets)
       Graphics.transition(0)
       HALA.define_singleton_method(:announce) do |line|
-        HA.need(line==HALA::TEXT,"wrong report dialogue")
-        AlolaPrimaryHalaProbe.announcements+=1
+        HA.need([HALA::TEXT,HALA::FESTIVAL_TEXT].include?(line),"wrong Hala dialogue")
+        AlolaPrimaryHalaProbe.announcements << line
       end
-      self.announcements=0
+      self.announcements=[]
       AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
         actor=$game_map.events[3]
         record=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
         contents=Marshal.dump($bag)
         HA.need(actor && $game_map.events.keys.sort==[1,2,3,4] && HA.position==HALA::PLACE,"Iki handoff pose lost")
-        before_state={unavailable: :new,reported: :received,already_reported: :reported}.fetch(desired)
+        before_state={unavailable: :new,reported: :received,festival_already_invited: :reported}.fetch(desired)
+        earlier=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
         HA.need(REWARD.state==before_state,"unexpected state before report")
         action(actor,desired)
         if desired==:reported
           current=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
-          HA.need(REWARD.state==:reported && current==record.merge("stage"=>"reported") && announcements==1,
-            "report failed or rewrote reward ownership")
-          action(actor,:already_reported)
-          HA.need(announcements==1 && current.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD)),
-            "duplicate Hala handoff")
+          HA.need(REWARD.state==:reported && current==record.merge("stage"=>"reported") &&
+            announcements==[HALA::TEXT] && earlier.nil? &&
+            $PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD).nil?,
+            "report failed or issued the festival invitation too early")
+          action(actor,:festival_invited)
+          current_invite=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
+          check_invitation(current,current_invite)
+          action(actor,:festival_already_invited)
+          HA.need(announcements==[HALA::TEXT,HALA::FESTIVAL_TEXT] &&
+            current.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD)) &&
+            current_invite.equal?($PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)),
+            "repeated Action rewrote the invitation or report")
         else
-          HA.need(REWARD.state==before_state && announcements==0 &&
-            record.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD)),"cold or early report changed the record")
+          check_invitation(record,earlier) if desired==:festival_already_invited
+          HA.need(REWARD.state==before_state && announcements.empty? &&
+            record.equal?($PokemonGlobal.instance_variable_get(REWARD::FIELD)) &&
+            earlier.equal?($PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)),
+            "cold or early Action changed a record")
+          HA.need(earlier.nil?,"early Action issued invitation") if desired==:unavailable
         end
         HA.need(Marshal.dump($bag)==contents,"report altered the inventory")
       end
     ensure
       scene.send(:disposeSpritesets) if scene
       $scene=old
+    end
+
+    def check_invitation(report,invitation)
+      HA.need(invitation==report.slice("owner","edition","starter").merge(
+        "key"=>AlolaIkiFestival::MATCH,"stage"=>"invited"), "wrong festival invitation owner")
     end
 
     def cold?; ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("haucold_"); end
@@ -112,7 +129,7 @@ module AlolaPrimaryHalaProbe
     def town_ids; [1,2,3,4]; end
     def before_mahalo_walk(saves)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_north.csv",saves)
-      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :already_reported : :unavailable)
+      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
     end
     def after_mahalo_walk(saves)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :already_reported : :reported)
