@@ -20,6 +20,9 @@ jobs:
             scripts/mapid_windows/deployment.py
             scripts/official_rules
           sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
       - name: Ler o arquivo original completo, sem montar o jogo
         shell: pwsh
         run: |
@@ -28,8 +31,9 @@ jobs:
           from pathlib import Path
           from tempfile import TemporaryDirectory
           import os
+          from types import SimpleNamespace
           from qa.mapid_lab.kanto_playtest_gen9_input import (
-              read_helper_blob, authenticate, GEN9_BYTES, GEN9_SHA, FILENAME,
+              read_helper_blob, authenticate, same_open_file, GEN9_BYTES, GEN9_SHA, FILENAME,
           )
           workspace=Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
           assert Path.cwd().resolve(strict=True)==workspace and os.name=="nt"
@@ -41,7 +45,20 @@ jobs:
           with TemporaryDirectory(prefix="gen9-readback-",dir=os.environ["RUNNER_TEMP"]) as work:
               path=Path(work)/FILENAME
               mode,origin,size=env["fetch_original"](path)
-              assert size==GEN9_BYTES and authenticate(path)==path
+              assert size==GEN9_BYTES
+              a=path.lstat()
+              with path.open("rb") as stream:
+                  b=os.fstat(stream.fileno())
+              print("GEN9_WINDOWS_STAT_DIAGNOSTIC differing="+",".join(n for n in (
+                  "st_dev","st_ino","st_size","st_mtime_ns","st_ctime_ns","st_nlink","st_birthtime_ns",
+              ) if getattr(a,n,None)!=getattr(b,n,None)))
+              assert same_open_file(a,b)
+              fields={n:getattr(b,n) for n in
+                      ("st_dev","st_ino","st_size","st_mtime_ns","st_nlink","st_birthtime_ns")}
+              for n in fields:
+                  bad=SimpleNamespace(**{**fields,n:fields[n]+1})
+                  assert not same_open_file(a,bad), n
+              assert authenticate(path)==path
               print(f"GEN9_WINDOWS_FRESH_READBACK_OK bytes={size} sha256={GEN9_SHA} origin={origin} mode={mode} game_started=0")
           '@ | python -B -
           exit $LASTEXITCODE

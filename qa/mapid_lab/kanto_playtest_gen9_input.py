@@ -46,6 +46,22 @@ def fingerprint(s):
     return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink
 
 
+def same_open_file(named, opened):
+    if os.name != "nt":
+        return fingerprint(named) == fingerprint(opened)
+    # CPython 3.12 lstat exposes creation time as ctime, while fstat can
+    # expose the NTFS change timestamp as ctime on that very same handle.
+    # Cross-check creation time explicitly and keep both ctime ledgers
+    # unchanged within their own APIs throughout the hash below.
+    def windows_identity(info):
+        created = getattr(info, "st_birthtime_ns", None)
+        need(isinstance(created, int) and created > 0 and info.st_ino > 0,
+             "Windows Gen 9 file identity or creation time unavailable")
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                info.st_nlink, created)
+    return windows_identity(named) == windows_identity(opened)
+
+
 def authenticate(path):
     from scripts.mapid_windows.deployment import all_parents
     path = all_parents(path)
@@ -53,7 +69,8 @@ def authenticate(path):
     need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_size == GEN9_BYTES,
          "Gen 9 exact source size or regular ownership differs")
     with path.open("rb") as stream:
-        need(fingerprint(before) == fingerprint(os.fstat(stream.fileno())),
+        opened = os.fstat(stream.fileno())
+        need(same_open_file(before, opened),
              "Gen 9 archive changed before hashing")
         prefix = stream.read(8)
         need(any(prefix.startswith(magic) for magic in FORMAT), "Gen 9 original RAR signature absent")
@@ -64,7 +81,7 @@ def authenticate(path):
             need(block, "Gen 9 archive ended during authentication")
             h.update(block)
             remaining -= len(block)
-        need(not stream.read(1) and fingerprint(before) == fingerprint(os.fstat(stream.fileno())) and
+        need(not stream.read(1) and fingerprint(opened) == fingerprint(os.fstat(stream.fileno())) and
              fingerprint(before) == fingerprint(all_parents(path).lstat()) and h.hexdigest() == GEN9_SHA,
              "Gen 9 archive identity or SHA-256 differs")
     return path
