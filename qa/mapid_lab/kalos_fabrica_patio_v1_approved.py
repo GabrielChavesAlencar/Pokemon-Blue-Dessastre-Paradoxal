@@ -62,7 +62,9 @@ def source(root):
     for n,dest,a,c,back in [(1,FACTORY,[14,9],[14,10],([15,20],[15,19])),
                              (2,CITY,[14,19],[14,18],([21,0],[21,1]))]:
         link=y["links"][dest]
-        need(link["event"]==n and shape(link)==(a,c) and shape(view[dest]["links"][YARD])==back,"source pair drift")
+        # The runtime builder numbers otherwise-unlabeled contacts in sorted target order.
+        numbering={target:port.get("event",i) for i,(target,port) in enumerate(sorted(y["links"].items()),1)}
+        need(numbering[dest]==n and shape(link)==(a,c) and shape(view[dest]["links"][YARD])==back,"source pair drift")
     need(view[CITY]["links"][YARD]["event"]==5 and f.GATES[(CITY,YARD)][0]==f.GATES[(YARD,FACTORY)][0]=="factory"
          and (YARD,CITY) not in f.GATES,"guard ownership changed")
     pg=b.event_page(warp=(5051,15,19),touch=True)
