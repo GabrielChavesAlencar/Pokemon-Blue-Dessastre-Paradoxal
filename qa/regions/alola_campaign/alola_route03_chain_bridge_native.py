@@ -1,4 +1,4 @@
-"""Hosted-only AL01bf: check Route 3 Hau after the native Meadow reunion."""
+"""Hosted-only AL01bg: check Kukui's handoff and the southern fork lane."""
 from collections import deque
 import hashlib
 import json
@@ -26,6 +26,7 @@ CONTACT_MARKER = "ALOLA_AL01BC_NATIVE_RECON_CONTACT_OK"
 BATTLE_MARKER = "ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
 MEADOW_MARKER = "ALOLA_AL01BE_NATIVE_LILLIE_NEBBY_RETURN_OK"
 HAU_MARKER = "ALOLA_AL01BF_NATIVE_ROUTE03_HAU_AFTER_NEBBY_OK"
+KUKUI_MARKER = "ALOLA_AL01BG_NATIVE_KUKUI_SOUTH_LANE_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -64,6 +65,18 @@ def routes():
     before = [fork,*(step[1:] for step in out[:-1])]
     back = [(reverse[d],*pos) for (d,_,_),pos in reversed(list(zip(out,before)))]
     return out,back
+
+
+def south_lane():
+    plan=north.load_plan()
+    _,walls,_=north.geometry(plan)
+    anchors=[tuple(plan["anchors"][key]) for key in ("split","south_lane","merge")]
+    need(anchors==[(9,14),(19,22),(32,14)],"south lane anchors changed")
+    dry={p for p in north.ground_paths()-walls if not (12<=p[0]<=27 and 6<=p[1]<=8)}
+    out=leg(anchors[0],anchors[1],dry)+leg(anchors[1],anchors[2],dry)
+    need(35<=len(out)<=48 and len({s[1:] for s in out})==len(out),
+         "southern witness lengths, geometry or locality differ")
+    return out
 
 
 def bytes_for(rows):
@@ -165,11 +178,12 @@ def main():
     data = game/"Data"
     out,back = routes()
     cave_out,cave_back = seaward_legs()
+    south=south_lane()
     meadow_steps = len(json.loads(itinerary()))
-    need(2*len(out)+meadow_steps+2+len(cave_out)+len(cave_back)+4<300,"this no-save probe would reach autosave")
+    need(2*len(out)+meadow_steps+2+len(cave_out)+len(cave_back)+4+len(south)<300,"this no-save probe would reach autosave")
     handoff = scratch/"blue-alola-al01bb"
     handoff.mkdir()
-    walks = (("out",out),("back",back),("cave-out",cave_out),("cave-back",cave_back))
+    walks = (("out",out),("back",back),("cave-out",cave_out),("cave-back",cave_back),("south",south))
     for key,rows in walks:
         with (data/f"blue-alola-fork-{key}.csv").open("xb") as f:
             f.write(bytes_for(rows))
@@ -203,6 +217,10 @@ def main():
         raw=art.read_bytes()
         got=hashlib.sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()
         need(len(raw)==size and got==digest,"Hau stock sprite differs")
+    kukui = Path(__file__).with_name("alola_route03_kukui_native.rb")
+    with (data/kukui.name).open("xb") as f:
+        f.write(kukui.read_bytes())
+    need((36,1) not in walls,"Kukui's proposed stand is not dry")
     moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
@@ -241,7 +259,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -278,9 +296,15 @@ def main():
     hau=(data/"blue-alola-route03-hau-pass.txt").read_text(encoding="ascii").split(",")
     need(hau==[base[0],HAU_MARKER,"ROWLET","POPPLIO","LITTEN","ROWLET",
                "2","1","2","2","6012","9","14","0"],"wrong native Route 3 Hau proof")
-    evidence.update(marker=HAU_MARKER,prior_reunion_marker=MEADOW_MARKER,
+    kukui=(data/"blue-alola-route03-kukui-pass.txt").read_text(encoding="ascii").split(",")
+    need(kukui==[base[0],KUKUI_MARKER,"2","1","2","2",str(len(south)),"6012","32","14","0"],
+         "Kukui prompt or southern lane was not witnessed in Game.exe")
+    evidence.update(marker=KUKUI_MARKER,prior_hau_marker=HAU_MARKER,
+                    kukui_invites=2,kukui_refusals=5,south_lane_steps=len(south),
+                    south_lane_final=[6012,32,14],route01_return_live=False,
+                    prior_reunion_marker=MEADOW_MARKER,
                     route03_hau_native_cases=2,route03_hau_third_roster_source_only=True,
-                    route03_hau_wins=2,route03_hau_refusals=5,kukui_prompt=False,
+                    route03_hau_wins=2,route03_hau_refusals=5,kukui_prompt=True,kukui_is_fixture=True,
                     prior_duel_marker=BATTLE_MARKER,
                     prior_contact_marker=CONTACT_MARKER,
                     meadow_session_handoffs=2,meadow_premature_denials=1,
@@ -296,7 +320,7 @@ def main():
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(HAU_MARKER,flush=True)
+    print(KUKUI_MARKER,flush=True)
 
 
 if __name__=="__main__":
