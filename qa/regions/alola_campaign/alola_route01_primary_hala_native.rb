@@ -132,7 +132,7 @@ module AlolaPrimaryHalaProbe
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
     end
     def after_mahalo_walk(saves)
-      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :already_reported : :reported)
+      AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_south.csv",saves)
     end
   end
