@@ -130,7 +130,7 @@ module AlolaHomeRouteQA
 end
 
 module AlolaHomeRouteQA
-  STARTER="ALOLA_AL01BU_NATIVE_HOME_STARTER_FIRST_HAU_OK"
+  STARTER="ALOLA_AL01BV_NATIVE_HOME_IKI_MAHALO_OK"
 
   def self.leg(label,from,to)
     lines=File.readlines("Data/alola-home-start-#{label}.csv",chomp:true)
@@ -144,6 +144,40 @@ module AlolaHomeRouteQA
     end
     need(position==to,"did not reach #{label} destination")
     lines.length
+  end
+
+  def self.iki_mahalo(proof,outcome,partner)
+    owner=AlolaStarterEvent.receipt
+    need(AlolaHauBattleProbe.owns_result?(proof) && proof["owner"]==owner["owner"] &&
+      proof["starter"]==owner["species"] && proof["outcome"]==outcome,"wrong first Hau result")
+    [4,3,2].each { |y| step(8,[6010,7,y]) }
+    from_iki=[6000,14,24]
+    from_mahalo=[6028,18,28]
+    cross([6010,7,1],8,from_iki,8)
+    23.downto(2) { |y| step(8,[6000,14,y]) }
+    north=[6000,14,2]
+    crossings=2
+    steps=50 # 3 R01 steps + 22 Iki steps each direction; saved separately from transfers.
+    if outcome=="win"
+      cross([6000,14,1],8,from_mahalo,8)
+      lip=[6028,13,1]
+      steps+=leg("mahalo_out",from_mahalo,lip)
+      step(8,lip,false)
+      need($game_map.events.empty? && !File.exist?("Data/Map6029.rxdata"),"bridge or ruins opened")
+      steps+=leg("mahalo_back",lip,from_mahalo)
+      cross([6028,18,29],2,north,2)
+      crossings+=2
+    else
+      # This outcome covers the Iki round trip only. Do not assert a
+      # campaign rule that a loss would lock Mahalo.
+      need(position==north && $game_map.events.empty?,"unexpected Iki arrival after a loss")
+    end
+    3.upto(24) { |y| step(2,[6000,14,y]) }
+    cross([6000,14,25],2,[6010,7,2],2)
+    [3,4,5].each { |y| step(2,[6010,7,y]) }
+    need(AlolaHauBattleProbe.owns_result?(proof) && $player.party.first.equal?(partner) &&
+      $game_map.events.empty?,"Iki/Mahalo changed the partner or the result")
+    [steps,crossings]
   end
 
   def self.starter_journey
@@ -172,6 +206,7 @@ module AlolaHomeRouteQA
     $game_system.encounter_disabled=true
     AlolaIkiSeamSaveBoundary.install!
     steps=0
+    crossings=2
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
       steps+=leg("house",bed,HOME_LANDING)
       cross(HOME_TOUCH,2,ROUTE_LANDING,4)
@@ -192,17 +227,26 @@ module AlolaHomeRouteQA
       end
       rival=AlolaHauBattleProbe::SITE
       steps+=leg("to_hau",site,rival)
+      [4,3,2,1].each { |y| step(8,[6010,7,y]) }
+      step(8,[6010,7,1],false)
+      [2,3,4,5].each { |y| step(2,[6010,7,y]) }
+      steps+=8
+      need($game_map.events.empty? && position==rival && AlolaStarterEvent.receipt,
+        "Iki transferred before the first Hau battle")
       proof=AlolaHauBattleProbe.battle_on_route($scene,species,outcome)
       need(proof["owner"]==AlolaStarterEvent.receipt["owner"] &&
         proof["outcome"]==outcome && $player.party.first.equal?(partner) &&
         !$game_player.passable?(7,1,8),"first Hau receipt or sealed Iki threshold differs")
+      added,extra_crossings=iki_mahalo(proof,outcome,partner)
+      steps+=added
+      crossings+=extra_crossings
       steps+=leg("field_return",rival,ROUTE_LANDING)
       cross(ROUTE_TOUCH,6,HOME_LANDING,8)
       steps+=leg("house_return",HOME_LANDING,bed)
       need($player.party.first.equal?(partner) && $game_map.events.empty? && Dir.empty?(saves),
         "round trip lost the starter or wrote a save")
     end
-    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,STARTER,species,outcome,steps,2,*position,0].join(","))
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,STARTER,species,outcome,steps,crossings,*position,0].join(","))
   ensure
     if old
       $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)

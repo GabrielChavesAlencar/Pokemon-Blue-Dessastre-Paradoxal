@@ -2,6 +2,7 @@
 from collections import deque
 import hashlib
 import subprocess
+import sys
 import importlib.util
 import json
 import os
@@ -19,7 +20,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
 BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
-STARTER="ALOLA_AL01BU_NATIVE_HOME_STARTER_FIRST_HAU_OK"
+STARTER="ALOLA_AL01BV_NATIVE_HOME_IKI_MAHALO_OK"
 
 
 def prior_route(path):
@@ -91,6 +92,42 @@ def starter_rows(room,floor,data):
     return sum(map(len,legs.values()))
 
 
+def iki_mahalo(game,runner,data):
+    pinned=ROOT/"alola-route-fixture/qa/mapid_lab"
+    sys.path.insert(0,str(pinned))
+    try:
+        import alola_iki_stage as iki
+        import alola_mahalo_stage as mahalo
+        village,donor=iki.plans()
+        mountain,donor2=mahalo.load_plan()
+        require(donor==donor2==276 and village["south"]==[14,25] and village["north"]==[14,1],
+                "the approved palette or Iki approaches changed")
+        _,walls=iki.cells(village)
+        require(not walls & {(14,y) for y in range(1,26)} and {(14,0),(14,26)}<=walls,
+                "Iki stairs or perimeter changed")
+        layers,blocked,tread=mahalo.draw(mountain)
+        mahalo.verify(mountain,layers,blocked,tread)
+        require(mountain["anchors"]["iki_approach"]==[18,29] and
+                mountain["anchors"]["plank_bridge_approach"]==[13,1],
+                "Mahalo approach changed or an unowned bridge opened")
+        anchors=[(18,28),(10,22),(10,16),(11,14),(16,13),(16,9),(13,1)]
+        dry=tread-{(18,29)}
+        out=sum((trace(x,y,dry) for x,y in zip(anchors,anchors[1:])),[])
+        back=sum((trace(y,x,dry) for x,y in reversed(list(zip(anchors,anchors[1:])))),[])
+        for title,rows in (("mahalo_out",out),("mahalo_back",back)):
+            require(0<len(rows)<=100,"invalid Mahalo itinerary")
+            (data/f"alola-home-start-{title}.csv").write_text(
+                "".join(",".join(map(str,row))+"\n" for row in rows),encoding="ascii")
+        out_iki=runner/"blue-alola-home-iki-detached"
+        out_mahalo=runner/"blue-alola-home-mahalo-detached"
+        iki.build(game,out_iki,village,donor)
+        mahalo.export_overlay(game,out_mahalo,mountain,donor,layers,blocked)
+        return {6000:(out_iki/"Data/Map6000.rxdata").read_bytes(),
+                6028:(out_mahalo/"Data/Map6028.rxdata").read_bytes()},len(out)+len(back)
+    finally:
+        sys.path.remove(str(pinned))
+
+
 def main():
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
             os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -159,7 +196,7 @@ def main():
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(set(stock)==set(original_hash) and len(old)==385 and not ({6010,6027}&set(old)),
+    require(set(stock)==set(original_hash) and len(old)==385 and not ({6000,6010,6027,6028,6029}&set(old)),
             "an existing owner would be replaced")
     room_doc=read_json(PATH)
     require(room_doc["anchor"]["front_door_approach"]==[11,14] and
@@ -180,6 +217,16 @@ def main():
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
     boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,3",env,1)
+    portals,mahalo_steps=iki_mahalo(game,runner,data)
+    for offset,(mid,blob) in enumerate(sorted(portals.items()),3):
+        dest=data/f"Map{mid:03}.rxdata"
+        with dest.open("xb") as handle:
+            handle.write(blob)
+        issued[dest.name.casefold()]=sha(dest)
+        index[mid]=RubyObject("RPG::MapInfo",{"@name":f"[Alola QA] {mid}".encode("ascii"),
+          "@parent_id":0,"@order":max(v.attrs["@order"] for v in old.values())+offset,
+          "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+    infos.write_bytes(serialize(index))
     for species in ("ROWLET","LITTEN","POPPLIO"):
         for outcome in ("win","loss"):
             phase=f"home_starter_{species.lower()}_{outcome}"
@@ -189,7 +236,9 @@ def main():
             local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
                        USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),
                        BLUE_ALOLA_STARTER=species,BLUE_ALOLA_HAU_TARGET=outcome)
-            proof=",".join(map(str,(nonce,STARTER,species,outcome,steps,2,6027,4,3,0)))
+            walked=steps+58+(mahalo_steps if outcome=="win" else 0)
+            crossings=6 if outcome=="win" else 4
+            proof=",".join(map(str,(nonce,STARTER,species,outcome,walked,crossings,6027,4,3,0)))
             boot(game,case,phase,proof,local,1,timeout=240)
             require(not any((case/"saves").iterdir()),"the first Hau round trip wrote a save")
             print(f"{STARTER} CASE {species} {outcome}",flush=True)
@@ -201,7 +250,8 @@ def main():
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"caps":3,"old_maps":len(stock),
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
         "starter_event_tested":True,"starter_marker":STARTER,"native_steps_per_starter":steps,
-        "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True,"first_hau_battles":6,"iki_open":False},sort_keys=True)+"\n",encoding="utf8")
+        "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True,"first_hau_battles":6,"iki_cases":6,"mahalo_winner_cases":3,
+        "mahalo_native_steps":mahalo_steps,"plank_bridge_open":False},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
     print(STARTER)

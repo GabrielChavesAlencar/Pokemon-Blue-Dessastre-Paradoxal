@@ -51,6 +51,11 @@ jobs:
             qa/mapid_lab/alola_lab_candidate.json
             qa/mapid_lab/alola_hau_scaler_exemption.rb
             qa/mapid_lab/alola_hau_scaler_source_probe.rb
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_iki_layout.json
+            qa/mapid_lab/alola_mahalo_stage.py
+            qa/mapid_lab/alola_mahalo_layout.json
+            qa/mapid_lab/kanto_remap_candidate.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -88,7 +93,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa da ida e volta.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bu-home-first-hau-native-receipt
+          name: alola-al01bv-home-iki-mahalo-native-receipt
           path: ${{ runner.temp }}/blue-alola-home-r01-native.json
           if-no-files-found: error
           retention-days: 5

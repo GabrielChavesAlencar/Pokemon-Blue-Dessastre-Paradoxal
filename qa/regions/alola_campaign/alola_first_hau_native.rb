@@ -11,6 +11,10 @@ module AlolaHauBattleProbe
 
   def self.need(ok,msg); raise msg unless ok; end
   def self.position; [$game_map.map_id,$game_player.x,$game_player.y]; end
+
+  def self.owns_result?(proof)
+    !!(proof && @gate && @gate.result.equal?(proof) && @receipt.equal?(proof))
+  end
   def self.active; @active; end
   def self.move; @move; end
 
