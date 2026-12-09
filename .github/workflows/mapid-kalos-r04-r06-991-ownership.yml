@@ -1,0 +1,87 @@
+name: Kalos MapID - inventariar Rotas 4 a 6 na montagem 991
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kalos-r04-r06-991-ownership.yml']
+permissions:
+  contents: read
+jobs:
+  physical-ownership:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir proprietário e transferências sem alterar o índice
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import hashlib
+          from pathlib import Path
+          import json, sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_receipt import validate_owner
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          final,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          validate_owner(scope,owner)
+          target={5008:"Santalune",5022:"Camphrier",5099:"Lumiose Sul",5106:"Parfum",
+                  5109:"R04",5110:"R05",5111:"R06",5112:"R07 east"}
+          old_opening={5003,5005,5007,5008}
+          index="Data/MapInfos.rxdata"
+          pal="Data/Tilesets.rxdata"
+          def raw(rel):
+              p=final/rel
+              assert p.resolve(strict=True)==p and p.is_file()
+              b=p.read_bytes()
+              assert scope["files"][rel]["sha256"]==hashlib.sha256(b).hexdigest()
+              return b
+          paths=[index,pal]+["Data/blue-mapid-ib04k-overlay/Map%d.rxdata"%i for i in sorted(old_opening)]
+          before={rel:hashlib.sha256(raw(rel)).hexdigest() for rel in paths}
+          idx=loads(raw(index))
+          assert type(idx) is dict and len(idx)==991 and old_opening<=idx.keys()
+          def ports(data):
+              obj=loads(data)
+              assert obj.name=="RPG::Map"
+              res=[]
+              for eid,event in obj.attrs["@events"].items():
+                  for pi,page in enumerate(event.attrs["@pages"]):
+                      for ci,cmd in enumerate(page.attrs["@list"]):
+                          if cmd.attrs["@code"]==201:
+                              p=cmd.attrs["@parameters"]
+                              assert len(p)==6
+                              if type(p[1]) is int and p[1] in target:
+                                  res.append({"event":eid,"page":pi,"command":ci,"destination":p[1],
+                                              "launch":[event.attrs["@x"],event.attrs["@y"]],
+                                              "landing":p[2:5]})
+              return res
+          rows={}
+          for mid,role in target.items():
+              rel="Data/Map%d.rxdata"%mid
+              ov="Data/blue-mapid-ib04k-overlay/Map%d.rxdata"%mid
+              physical={}
+              for key in (rel,ov):
+                  if (final/key).exists():
+                      b=raw(key)
+                      physical[key]={"sha256":hashlib.sha256(b).hexdigest(),"pending_lot_transfers":ports(b)}
+              name=idx[mid].attrs["@name"].decode("utf-8") if mid in idx else None
+              classification="occupied" if mid in idx else "orphan" if physical else "free"
+              rows[mid]={"role":role,"index_name":name,"ownership":classification,"files":physical}
+          assert before=={rel:hashlib.sha256(raw(rel)).hexdigest() for rel in paths}
+          print("KALOS_R04_R06_991_OWNERSHIP_OK "+json.dumps({
+              "maps_before":991,"maps_after":len(loads(raw(index))),"owned_records":rows,
+              "protected_opening":before,"mounted":False,"native":False,"published":False}, sort_keys=True))
+          PY
