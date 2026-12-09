@@ -13,3 +13,19 @@ A entrada em fonte recompõe a vitória autenticada de Hau a partir do recibo do
 **Validação da Sparkling Stone:** [Game.exe, rodada 48380767188](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48380767188), revisão `73dc41d9a0bc81b074458751984d7085fde467d7`, marcador `ALOLA_PRIMARY_STONE_NATIVE_OK`. Três entregas únicas depois do resgate e três recargas confirmadas sem repetição ou alteração de outras bolsas. Nenhum save pessoal, publicação ou mudança ao instalador.
 
 **Próxima prova:** conversa com Hala em Iki. O NPC fica ao lado do jogador em (15,2), junto de Lillie em (13,2), sem ocupar as duas passagens. Confirmação exige a pedra recebida na mesma jornada e não consome o item; save/recarga ainda a testar. Atores neutros e eventual item registrado em memória permanecem apenas no QA até integração.
+
+## Encaminhamento após a validação de Hala
+
+A conversa em Iki passou no [Windows Game.exe #48384470642](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48384470642), revisão `73685c01fd7f3a7829771409630d6a2aaa7b5a2b`, marcador `ALOLA_PRIMARY_HALA_HANDOFF_NATIVE_OK`. Os três iniciais completaram o diálogo depois do resgate e da entrega da pedra; três recargas a frio preservaram o relato e a bolsa. A caminhada começou na casa e utilizou os dois setores aprovados do Map6010. Os 385 mapas de base foram preservados. O [controle de fonte #48384470507](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48384470507) e as sete regressões da revisão passaram. Isso é execução de uma instalação descartável, com atores neutros de QA; não é campanha distribuída.
+
+Para substituir o terreno provisório na campanha, use o mesmo dono de 6010 e as matrizes v02 intactas. A receita de QA monta os mapas em `alola_route01_primary_hau_native.py`; ela não é carregada pela entrada normal de `scripts/install_game.py`. Extraia a composição de mapa e eventos (não o injetor, os atores neutros ou os testemunhos de teste) para uma receita reutilizável, primeiro em cópia Windows descartável. Antes de habilitar essa receita, confira o catálogo compilado de itens e os recursos visíveis dos atores sem recorrer ao registro em memória usado no QA.
+
+| Passagem | Estado desta revisão |
+|---|---|
+| Casa (6027) ⇄ Rota 1B (6010) | Verificada com a porta da matriz aprovada. |
+| Rota 1A (6010) ⇄ Iki (6000) ⇄ Mahalo (6028) | Verificada no motor com os bloqueios da história. O limite norte de Mahalo permanece fechado. |
+| Rota 1B ⇄ Escola e caminho de Hau’oli | Referências visuais na v02. A prova antiga do pátio não confirma a conexão nesta matriz; confirmar portas, retorno e desbloqueio. |
+| Rota 1A ⇄ Rota 3 (6012) | A prova antiga usava outra matriz da Rota 1: conferir o encaixe, a colisão e o retorno na v02, sem adiantar o desbloqueio da história. |
+| Lab. Kukui, costa e Ten Carat | Âncoras de referência não equivalem a transfer instalado; conservar os bloqueios até evidência do acesso original e da lógica do projeto. |
+
+A Rota 2 (6011) continua fora desta rodada. Nenhum MapID foi alocado ou renumerado. Antes de tratá-la como próxima revisão, verificar que o mapa 6010 aprovado substituiu de fato o provisório no fluxo normal do jogo. Publicação ou ativação no instalador não fazem parte desta prova.
