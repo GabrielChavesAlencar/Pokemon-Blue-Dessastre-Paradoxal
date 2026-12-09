@@ -1,6 +1,6 @@
 # Rota 5 de Alola: primeira prévia com tiles de Hoenn
 
-**Estado:** prévia visual em Akala. Sem mapa instalado, sem validação no motor e sem alteração da campanha.
+**Estado:** prévia visual em Akala aceita provisoriamente em 09/12/2026. Sem mapa instalado, sem validação no motor e sem alteração da campanha.
 
 - Fontes: [Tiled de Akala](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/other/Map%20tools/Alola_akala.tmx), [geometria de destaque](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/src/components/regionMaps/AlolaSVG.html) e [visualização da Rota 5](https://wiki.pokeclicker.com/#!Routes/Alola_Route_5). O recorte usa `x=[53,73)`, `y=[14,27)` no atlas; 20 × 13 células, 640 × 416 px na prévia. Três retângulos do SVG identificam 33 células únicas, todas cobertas por marcas de trilha nas camadas Routes e Land +2. Isso não equivale a uma malha de colisão.
 - A composição destaca a subida desde Paniola Ranch, o braço para oeste com duas células de escadaria rumo a Brooklet Hill, a separação dos níveis da trilha e o paredão a leste. O recorte mostra contexto dos vizinhos; não instala Brooklet Hill, Paniola Ranch, Lush Jungle nem a Rota 8. A relação entre as duas partes da rota e os bloqueios da campanha deve ser confirmada antes de qualquer conexão real.
