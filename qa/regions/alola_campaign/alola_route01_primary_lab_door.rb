@@ -22,7 +22,7 @@ module BlueAlolaPrimaryLabDoor
       actor=map.events[5]
       return false unless actor && pbMapInterpreter.get_self.equal?(actor) &&
         [actor.id,actor.name,actor.x,actor.y,actor.trigger]==[5,NAME,*ADMIT::DOOR,0] &&
-        actor.character_name==""
+        actor.character_name==BlueAlolaPrimaryNebbyEntry::CHARACTER && !actor.through
       list=actor.list
       list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[]
     end

@@ -276,6 +276,8 @@ module AlolaPrimaryHalaProbe
         actor=$game_map.events[5]
         door.clear
         $game_player.turn_generic(8)
+        HA.need(!$game_player.passable?(53,55,8), "lab facade is not sealed by the event")
+        $game_player.move_generic(8,true)
         HA.need(actor && HA.position==[6010,53,55] &&
           $game_player.check_event_trigger_there([0]) && actor.starting,
           "Action did not reach the approved lab facade")
