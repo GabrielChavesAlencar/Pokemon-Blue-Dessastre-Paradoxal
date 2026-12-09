@@ -1,0 +1,56 @@
+name: Kalos MapID - Rota 2 desenhada com a paleta de Kanto
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kalos-r02-authored-kanto.yml', 'qa/mapid_lab/kalos_r02_authored_kanto.py']
+permissions:
+  contents: read
+jobs:
+  route2-art:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Desenhar e conferir a Rota 2 na montagem descartável
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e game && test ! -e .blue-work
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_receipt import SOURCE,validate_owner
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          validate_owner(scope,owner)
+          (tmp/"route-root.txt").write_text(root.name,encoding="ascii")
+          assert (root/SOURCE).is_file()
+          PY
+          unset GH_TOKEN
+          python3 -m venv "$tmp/map-preview-venv"
+          "$tmp/map-preview-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" "$tmp/map-preview-venv/bin/python" -u - "$tmp" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_compile_receipt import SOURCE
+          from qa.mapid_lab.kalos_r02_authored_kanto import main
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root=(tmp/(tmp/"route-root.txt").read_text(encoding="ascii")).resolve(strict=True)
+          assert root.parent==tmp and root.is_dir()
+          main(root,json.loads((root/SOURCE).read_bytes()),tmp/"kalos-r02-drawn-candidate")
+          PY
