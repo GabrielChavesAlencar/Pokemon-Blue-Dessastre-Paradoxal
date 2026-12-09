@@ -6,6 +6,10 @@ module AlolaPrimaryMahaloProbe
   MARK="ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK"
   COLD="ALOLA_PRIMARY_MAHALO_GATE_COLD_OK"
 
+  def self.trail_ids; [1]; end
+
+  def self.before_bridge_cap(_saves); end
+
   def self.bridge_cap(saves)
     old=$scene
     scene=Scene_Map.new
@@ -13,7 +17,7 @@ module AlolaPrimaryMahaloProbe
     scene.send(:createSpritesets)
     Graphics.transition(0)
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
-      HA.need(HA.position==[6028,13,1] && $game_map.events.keys==[1] &&
+      HA.need(HA.position==[6028,13,1] && $game_map.events.keys.sort==trail_ids &&
         !$game_player.through && !$game_player.passable?(13,1,8),"unsealed Mahalo bridge approach")
       $game_player.move_generic(8,true)
       deadline=System.uptime+12
@@ -50,8 +54,9 @@ module AlolaPrimaryMahaloProbe
       HA.need(steps.is_a?(Integer) && steps.between?(0,299),"invalid native autosave counter")
       player.autosave_steps=0
       AlolaHomeNative.physical_leg("alola-primary-mahalo-out.csv",saves)
-      HA.need(trace==[[6010,true],[6000,true]] && $game_map.events.keys==[1],
+      HA.need(trace==[[6010,true],[6000,true]] && $game_map.events.keys.sort==AlolaPrimaryMahaloProbe.trail_ids,
         "north Iki seam did not use the authenticated victory gate")
+      AlolaPrimaryMahaloProbe.before_bridge_cap(saves)
       AlolaPrimaryMahaloProbe.bridge_cap(saves)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-back.csv",saves)
       HA.need(HA.position==[6000,14,24] && $game_map.events.keys.sort==town_ids &&
