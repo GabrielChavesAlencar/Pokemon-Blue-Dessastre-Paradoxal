@@ -1,0 +1,371 @@
+name: Galar MapID - conferir os dois lados selados de Magnolia
+on:
+  push:
+    branches: [qa/mapid-galar-magnolia-original-atlas]
+    paths: ['.github/workflows/mapid-galar-magnolia-two-mouths-source.yml']
+permissions:
+  contents: read
+jobs:
+  paired-sealed-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-magnolia-original-atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reconstruir Kanto e testar Magnolia somente em pasta descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'kanto-178.json', tmp/'kanto-182.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          # The 182-map candidate is the actual project builder output, not a
+          # donor projection or an installed game. Prove the next sealed seam.
+          from hashlib import sha256
+          import galar_magnolia_house as magnolia
+          import galar_postwick_pilot as mguard
+          import galar_wedgehurst_station as atlas
+          guards = ("Data/Map277.rxdata","Data/Map278.rxdata","Data/MapInfos.rxdata","Data/Tilesets.rxdata")
+          def snapshot():
+              return {rel: sha256(mguard.safe_file(final,rel,8_000_000)).hexdigest() for rel in guards}
+          before = snapshot()
+          assert {277,278} <= set(idx) and 7025 not in idx
+          future = tmp / "sealed-magnolia-source-only"
+          layout = Path("qa/mapid_lab/galar_magnolia_house_layout.json")
+          proof = magnolia.stage(final, future, json.loads(layout.read_bytes()))
+          assert proof["id"] == 7025 and proof["maps_written"] == 1
+          assert proof["atlas_sha256"] == atlas.PNG_SHA and len(atlas.PNG_SHA) == 64
+          assert proof["sealed_landmarks"] == 1 and proof["events"] == proof["warps"] == 0
+          assert not proof["native"] and not proof["integrated"]
+          assert set(p.name for p in future.iterdir()) == {"Map7025.rxdata","magnolia-house-receipt.json"}
+          assert before == snapshot() and not (final/"Data/Map7025.rxdata").exists()
+          print("GALAR_MAGNOLIA_ON_BUILT_KANTO_SOURCE_OK " + json.dumps({
+              "source_candidate_index": len(idx), "sealed_map": 7025,
+              "prepared_map_sha256": proof["map_sha256"], "kanto_unchanged": before,
+              "atlas_sha256": proof["atlas_sha256"], "native": False,
+              "campaign_integrated": False, "assets_uploaded": False,
+          }, sort_keys=True))
+          from copy import deepcopy
+          import struct
+          from stage import serialize
+          from server.ruby_marshal import RubyData
+          import galar_sonia_lab as lab
+          expected = {
+              "Data/Map277.rxdata": "e4ce3e1f9955f98334b734b034bde92cde0aa22cfeb73676497e965634effb42",
+              "Data/Map278.rxdata": "e26386b2fa85f9b6d5c947937166cce30ca14b4e363fbdfa738017d2779728d1",
+              "Data/MapInfos.rxdata": "e7a6e06e62170cd37c65637e488698038943af589ad2150410e0f7f6b40a207d",
+              "Data/Tilesets.rxdata": "b1bce3fcf8d1c39a187fc42149ed4585ecada99c21c5a09815d5e53b0d2b8743",
+          }
+          assert before == expected and proof["map_sha256"] == "2a85e3d2164ad7b543446149becd38577823571e3b2663e1f902a4b2242f2f58"
+          catalog_raw = mguard.safe_file(final,"Data/Tilesets.rxdata",8_000_000)
+          catalog = loads(catalog_raw)
+          room = loads((future/"Map7025.rxdata").read_bytes())
+          old_id = room.attrs["@tileset_id"]
+          new_id = len(catalog)
+          assert type(old_id) is int and 0 < old_id < new_id
+          palette = catalog[old_id]
+          assert palette.name == "RPG::Tileset" and palette.attrs["@id"] == old_id
+          keys = ("@passages","@priorities","@terrain_tags")
+          assert all(sha256(palette.attrs[k].data).hexdigest()==lab.PALETTE_TABLES[k] for k in lab.PALETTE_TABLES)
+          table = tuple(mguard.table_values(palette.attrs[k])[1] for k in keys)
+          w,h = magnolia.SIZE
+          _,cells = mguard.table_values(room.attrs["@data"])
+          n=w*h
+          grid = [[cells[j+z*n] for z in range(3)] for j in range(n)]
+          wanted = {1663: {(9,6),(11,6),(13,6)}, 1675: {(10,10),(12,10),(14,10)}}
+          for i,tile in enumerate((1936,1938,1945)):
+              wanted[tile] = {(x,y) for x,y in magnolia.TABLE if (x+y)%3==i}
+          def roles_for(tables):
+              return {str(t): [a[t] for a in tables] for t in sorted(set(cells))}
+          roles = roles_for(table)
+          assert all(roles[str(t)] == [0,0,0] for t in wanted) and roles["521"] == [15,0,0]
+          assert sum(map(len,wanted.values()))==24
+          for tile,coordinates in wanted.items():
+              occurrences = {(i%w,i//w) for i,s in enumerate(grid) if tile in s}
+              assert occurrences==coordinates and all(grid[x+y*w]==[521,tile,0] for x,y in occurrences)
+          pas=list(table[0])
+          for tile in wanted:
+              pas[tile] |= 15
+          assert {i for i,(x,y) in enumerate(zip(table[0],pas,strict=True)) if x!=y}==set(wanted)
+          clone = deepcopy(palette)
+          clone.attrs["@id"]=new_id
+          clone.attrs["@name"]=b"QA Magnolia 7025 interior"
+          clone.attrs["@passages"]=RubyData("Table",palette.attrs["@passages"].data[:20]+struct.pack(f"<{len(pas)}H",*pas))
+          assert all(clone.attrs[k]==v for k,v in palette.attrs.items() if k not in {"@id","@name","@passages"})
+          assert clone.attrs["@tileset_name"]==palette.attrs["@tileset_name"]
+          room2 = mguard.map_bytes(w,h,cells,new_id)
+          out_catalog = serialize([*catalog,clone])
+          reread=loads(out_catalog)
+          assert reread[:-1]==catalog and reread[-1]==clone and len(reread)==new_id+1
+          attrs=loads(room2).attrs
+          assert attrs["@tileset_id"] == new_id and all(attrs[k]==v for k,v in room.attrs.items() if k!="@tileset_id")
+          tissue = tmp/"local-palette-ab-qa"
+          tissue.mkdir()
+          for name,data in (("Tilesets.rxdata",out_catalog),("Map7025.rxdata",room2)):
+              dst=tissue/name
+              with dst.open("xb") as file:
+                  file.write(data)
+              assert dst.read_bytes()==data
+          checked=loads((tissue/"Tilesets.rxdata").read_bytes())[-1]
+          checked_tables=tuple(mguard.table_values(checked.attrs[k])[1] for k in keys)
+          assert checked_tables == (tuple(pas),table[1],table[2])
+          _,dry,solid=magnolia.shape(json.loads(layout.read_bytes()))
+          with (tmp/"real-palette-context.json").open("x",encoding="utf8") as out:
+              json.dump([w,h,grid,roles,sorted(dry),sorted(solid),roles_for(checked_tables)],out)
+          assert snapshot()==expected and not (final/"Data/Map7025.rxdata").exists()
+          print("GALAR_MAGNOLIA_REAL_PALETTE_PAIR_WRITTEN scratch=1 staging=182 maps_edited_in_Kanto=0")
+          from collections import deque
+          import galar_route02 as route2
+          def distance(start,goal,opened):
+              steps={start:0}
+              queue=deque([start])
+              assert {start,goal}<=opened
+              while queue:
+                  x,y=queue.popleft()
+                  if (x,y)==goal:
+                      return steps[(x,y)]
+                  for dx,dy in ((0,1),(0,-1),(1,0),(-1,0)):
+                      point=x+dx,y+dy
+                      if point in opened and point not in steps:
+                          steps[point]=steps[(x,y)]+1
+                          queue.append(point)
+              raise ValueError("no dry approach in the generated map")
+          outside_doc=json.loads(Path("qa/mapid_lab/galar_route02_layout.json").read_bytes())
+          pal276="Data/Map276.rxdata"
+          outside_guard=sha256(mguard.safe_file(final,pal276,4_000_000)).hexdigest()
+          outdoor_dir=tmp/"sealed-route2"
+          outside=route2.stage(final,outdoor_dir,outside_doc)
+          outdoor_raw=(outdoor_dir/"Map7012.rxdata").read_bytes()
+          assert sha256(outdoor_raw).hexdigest()==outside["map_sha256"] and outside["id"]==7012
+          outer=loads(outdoor_raw).attrs
+          assert outer["@events"]=={} and outer["@encounter_list"]==[]
+          assert not outside["native"] and not outside["integrated"]
+          wp,hp=route2.SIZE
+          _,field=mguard.table_values(outer["@data"])
+          expect_field,by=route2.geometry(outside_doc)
+          assert tuple(expect_field)==field
+          outer_id=outer["@tileset_id"]
+          assert 0<outer_id<len(catalog) and outer_id!=old_id and reread[outer_id]==catalog[outer_id]
+          pass_outer=tuple(mguard.table_values(reread[outer_id].attrs["@passages"])[1])
+          tags_outer=tuple(mguard.table_values(reread[outer_id].attrs["@terrain_tags"])[1])
+          route2.actual_passage(field,by,pass_outer,tags_outer)
+          actual_dry=mguard.dry_cells(wp,hp,field,pass_outer)
+          door_outer=tuple(route2.SEALED["magnolia_door"])
+          door_inner=tuple(magnolia.SEALED["route_2_door"])
+          approach_outer=tuple(route2.MARKS["magnolia_approach"])
+          approach_inner=tuple(magnolia.MARKS["entrance"])
+          dry_inner=mguard.dry_cells(w,h,cells,checked_tables[0])
+          assert (door_outer,approach_outer,door_inner,approach_inner)==((42,11),(42,12),(11,17),(11,16))
+          assert door_outer not in actual_dry and door_inner not in dry_inner
+          assert tuple(route2.SEALED["wedgehurst"]) not in actual_dry
+          court=distance(tuple(route2.MARKS["courtyard"]),approach_outer,actual_dry)
+          edge=distance(tuple(route2.MARKS["wedgehurst_approach"]),approach_outer,actual_dry)
+          hall=distance(approach_inner,tuple(magnolia.MARKS["central_aisle"]),dry_inner)
+          assert (court,edge,hall)==(9,62,3), (court,edge,hall)
+          assert {7012,7025}.isdisjoint(idx) and snapshot()==expected
+          assert outside_guard==sha256(mguard.safe_file(final,pal276,4_000_000)).hexdigest()
+          assert attrs["@events"]=={} and attrs["@encounter_list"]==[]
+          def stack(t,x,y,w,h):
+              return [t[x+y*w+z*w*h] for z in range(3)]
+          print("GALAR_MAGNOLIA_PAIRED_SEALED_STAGE_OK "+json.dumps({
+              "route2":7012,"interior":7025,"exterior_mouth":door_outer,"exterior_landing":approach_outer,
+              "interior_mouth":door_inner,"interior_landing":approach_inner,"exterior_tile_stack":stack(field,*door_outer,wp,hp),
+              "interior_tile_stack":stack(cells,*door_inner,w,h),"court_steps":court,"route_steps":edge,"inside_steps":hall,
+              "old_kanto_unchanged":True,"active_warps":0,"native_game":False,"assets_uploaded":False,
+          },sort_keys=True))
+          PY
+          git -C game cat-file blob 'ff6091b23603b3298ad72a7584b02a51e1d01c0e:Data/Scripts.rxdata' > "$tmp/stock-scripts.rxdata"
+          test "$(git hash-object "$tmp/stock-scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          ruby - "$tmp/stock-scripts.rxdata" "$tmp/real-palette-context.json" <<'RB'
+          require "json"
+          require "zlib"
+          srcs = Marshal.load(File.binread(ARGV.fetch(0))).map { |entry| Zlib.inflate(entry.fetch(2)) }
+          srcs = srcs.select { |s| s.include?("class Game_Map") && s.include?("def playerPassable?") }
+          raise "unexpected Game_Map section count" unless srcs.length == 1
+          method_source = srcs.first[/^  def playerPassable\?\([^\n]*\).*?^  end\s*$/m]
+          raise "player method unavailable" if method_source.nil?
+          raise "unexpected stock layer order" unless method_source.include?("[2, 1, 0].each") && method_source.include?("@priorities[tile_id] == 0")
+
+          # No terrain modifiers, events, world or renderer: the authentic method
+          # decides collision solely from the tagged normal indoor tile stacks.
+          module GameData
+            module TerrainTag
+              Normal = Struct.new(:bridge, :can_surf, :waterfall, :must_walk, :must_walk_or_run, :ignore_passability)
+              NONE = Normal.new(false,false,false,false,false,false).freeze
+              def self.try_get(id)
+                raise "unsupported terrain #{id.inspect}" unless id == 0
+                NONE
+              end
+            end
+          end
+          $PokemonGlobal = Struct.new(:bridge,:surfing,:bicycle).new(0,false,false)
+          SceneData = Struct.new(:w,:grid) do
+            def [](x,y,z); grid.fetch(x+y*w).fetch(z); end
+          end
+          class RoomCollision
+            attr_reader :data
+            def initialize(w,grid,roles)
+              @data = SceneData.new(w,grid)
+              @passages,@priorities,@terrain_tags = 3.times.map do |i|
+                roles.to_h { |tile,r| [Integer(tile),r.fetch(i)] }
+              end
+            end
+          end
+          RoomCollision.class_eval(method_source, "Decades(Game_Map)", 1)
+
+          w,h,grid,roles,dry,solid,staged_roles = JSON.parse(File.binread(ARGV.fetch(1)))
+          chair_north = [[9,6],[11,6],[13,6]]
+          chair_south = [[10,10],[12,10],[14,10]]
+          table = (7..9).flat_map { |y| (9..14).map { |x| [x,y] } }
+          table_classes = %w[1936 1938 1945]
+          targets = {"1663" => chair_north, "1675" => chair_south}
+          table_classes.each_with_index { |tile,i| targets[tile] = table.select { |x,y| (x+y) % 3 == i } }
+          targets.each_value(&:freeze)
+          targets.freeze
+          [grid,roles,dry,solid].each(&:freeze)
+
+          def make_local_clone(owner,source,grid,w,targets,label)
+            raise ArgumentError, "owner or label" unless owner == 7025 && label == "qa-magnolia-7025-local"
+            targets.each do |tile, positions|
+              raise ArgumentError, "role preimage" unless source[tile] == [0,0,0]
+              occurrences = grid.each_index.select { |i| grid[i].include?(Integer(tile)) }
+              raise ArgumentError, "tile use outside intended furniture" unless
+                occurrences.map { |i| [i%w,i/w] } == positions
+              raise ArgumentError, "unexpected layer stack" unless
+                occurrences.all? { |i| grid[i] == [521,Integer(tile),0] }
+            end
+            raise ArgumentError, "solid base preimage" unless source["521"] == [15,0,0]
+            clone = source.to_h { |k,v| [k,v.dup] }
+            targets.each_key { |tile| clone.fetch(tile)[0] |= 15 }
+            [owner,label,clone]
+          end
+
+          def verify_local_clone(candidate,source,targets)
+            unless candidate.is_a?(Array) && candidate.length == 3 &&
+                candidate[0..1] == [7025,"qa-magnolia-7025-local"]
+              raise ArgumentError, "foreign or mislabeled clone"
+            end
+            copy = candidate.fetch(2)
+            unless copy.is_a?(Hash) && copy.keys.sort == source.keys.sort
+              raise ArgumentError, "role keys"
+            end
+            if copy.equal?(source) || source.any? { |k,v| v.equal?(copy[k]) }
+              raise ArgumentError, "aliased role data"
+            end
+            source.each do |k,v|
+              required = targets.key?(k) ? [v[0] | 15,v[1],v[2]] : v
+              raise ArgumentError, "role delta outside mask" unless copy[k] == required
+            end
+            copy
+          end
+
+          def refuse(label)
+            yield
+            raise "refusal unexpectedly accepted: #{label}"
+          rescue ArgumentError
+            true
+          end
+
+          label = "qa-magnolia-7025-local"
+          base_snapshot = JSON.generate(roles)
+          grid_snapshot = JSON.generate(grid)
+          candidate = make_local_clone(7025,roles,grid,w,targets,label)
+          copy = verify_local_clone(candidate,roles,targets)
+          refuse("foreign map") { make_local_clone(7024,roles,grid,w,targets,label) }
+          refuse("shared Kanto label") { make_local_clone(7025,roles,grid,w,targets,"Kanto Interior") }
+          refuse("same table") { verify_local_clone([7025,label,roles],roles,targets) }
+          alias_rows = copy.dup
+          alias_rows["521"] = roles.fetch("521")
+          refuse("shared row") { verify_local_clone([7025,label,alias_rows],roles,targets) }
+          bad = copy.transform_values(&:dup)
+          bad["521"][0] = 0
+          refuse("widened delta") { verify_local_clone([7025,label,bad],roles,targets) }
+          bad = copy.transform_values(&:dup)
+          bad["1663"][1] = 1
+          refuse("altered visual priority") { verify_local_clone([7025,label,bad],roles,targets) }
+          moved = grid.map(&:dup)
+          moving = 9+6*w
+          outside = 11+13*w
+          moved[moving],moved[outside] = moved[outside],moved[moving]
+          refuse("same tile class on non-target floor, counts unchanged") {
+            make_local_clone(7025,roles,moved,w,targets,label)
+          }
+          stale = roles.transform_values(&:dup)
+          stale["1936"][0] = 15
+          refuse("stale preimage") { make_local_clone(7025,stale,grid,w,targets,label) }
+
+          old = RoomCollision.new(w,grid,roles)
+          raise 'serialized real palette differs from engine model' unless copy == staged_roles
+          new = RoomCollision.new(w,grid,staged_roles)
+          directions = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}
+          changed = []
+          dry_states = []
+          h.times do |y|
+            w.times do |x|
+              a = directions.keys.map { |d| old.playerPassable?(x,y,d) }
+              b = directions.keys.map { |d| new.playerPassable?(x,y,d) }
+              changed << [x,y] if a != b
+              dry_states << [x,y] if b.all?
+              raise "unexpected partial tile mask" unless b.all? || b.none?
+            end
+          end
+          expected = targets.values.flatten(1).sort
+          raise "wrong furniture cells" unless expected.length == 24 && changed.sort == expected
+          raise "passable cells or existing closed perimeter changed" unless dry_states.sort == dry
+          raise "solid cell still passable" unless solid.none? { |x,y| directions.keys.any? { |d| new.playerPassable?(x,y,d) } }
+          contacts = 0
+          expected.each do |x,y|
+            raise "unexpected directional behavior" unless directions.keys.all? { |d| old.playerPassable?(x,y,d) && !new.playerPassable?(x,y,d) }
+            directions.each do |d,(dx,dy)|
+              a = [x-dx,y-dy]
+              next unless dry.include?(a)
+              raise "original should admit dry-to-furniture contact" unless old.playerPassable?(*a,d) && old.playerPassable?(x,y,10-d)
+              raise "expected floor untouched and furniture blocked" unless new.playerPassable?(*a,d) && !new.playerPassable?(x,y,10-d)
+              contacts += 1
+            end
+          end
+          raise "source grid or Kanto role rows mutated" unless JSON.generate(roles) == base_snapshot && JSON.generate(grid) == grid_snapshot
+          raise "not all four new classes covered" unless %w[1675 1936 1938 1945].sum { |tile| targets.fetch(tile).length } == 21
+          puts "GALAR_MAGNOLIA_REAL_LOCAL_PALETTE_OK furniture=24 unaffected=408 dry=299 solid=133 dry_contacts=#{contacts} real_palette_files=2 engine_method=stock native_game=0 installed=0"
+          RB
