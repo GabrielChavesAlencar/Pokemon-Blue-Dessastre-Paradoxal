@@ -72,4 +72,76 @@ jobs:
           assert (root/REQUEST).read_bytes()==(owner["nonce"]+","+owner["scope_digest"]).encode("ascii")
           assert not (root/RECEIPT).exists()
           print("MAPID_KALOS_APPROVED_OPENING_991_SEALED_OK "+json.dumps(proof|{"maps":991,"native":False,"installer":False,"published":False},sort_keys=True))
+          from copy import deepcopy
+          import subprocess
+          provenance=(Path.cwd()/"kalos-provenance").resolve(strict=True)
+          sys.path[:0]=[str(provenance/"qa/kalos_fossil_windows"),str(provenance/"scripts/regions"),str(provenance)]
+          import kalos_opening_bundle as rules
+          import kalos_post_viola as post
+          assert all(Path(m.__file__).resolve().is_relative_to(provenance) for m in (rules,post))
+          ruby_source=(Path.cwd()/"scripts/mapid_windows/CompileGeography.rb").resolve(strict=True)
+          shim=(Path.cwd()/"qa/mapid_lab/kalos_santalune_mount_profiles.rb").resolve(strict=True)
+          ids=range(5000,5011)
+          old=tmp/"blue-mapid-ib04k-overlay"
+          accepted=root/"Data/blue-mapid-ib04k-overlay"
+          def emit_inputs(label, overlay):
+              out=tmp/("qa-santalune-"+label)
+              (out/"Data").mkdir(parents=True)
+              (out/"opening").mkdir()
+              for mid in ids:
+                  name=f"Map{mid}.rxdata"
+                  for src,dest in ((root/"Data"/name,out/"Data"/name),(overlay/name,out/"opening"/name)):
+                      assert src.is_file() and src.resolve(strict=True)==src
+                      (dest).write_bytes(src.read_bytes())
+              for name in ("MapInfos.rxdata","Tilesets.rxdata"):
+                  (out/"Data"/name).write_bytes((root/"Data"/name).read_bytes())
+              (out/"opening/config.dat").write_bytes((overlay/"config.dat").read_bytes())
+              return out
+          def route3(map_obj):
+              rows=[c.attrs["@parameters"] for e in map_obj.attrs["@events"].values()
+                    for p in e.attrs["@pages"] for c in p.attrs["@list"]
+                    if c.attrs["@code"]==201 and c.attrs["@parameters"][1]==5007]
+              assert len(rows)==1
+              return rows[0]
+          def build_profile(label, overlay):
+              out=emit_inputs(label,overlay)
+              prior=(out/"opening/Map5008.rxdata").read_bytes()
+              s=loads(prior)
+              e=s.attrs["@events"]
+              assert set(e)=={1,2,3}
+              data=s.attrs["@data"].data
+              import struct
+              mode,w,h,depth,size=struct.unpack_from("<5i",data)
+              assert (mode,depth,size)==(3,3,3*w*h)
+              # Both approved opening versions already have the two physical path cells.
+              for x,y in ((15,0),(15,1)):
+                  assert [struct.unpack_from("<H",data,20+2*(x+y*w+z*w*h))[0] for z in range(3)]==[401,0,0]
+              page=rules.event_page(warp=(5109,15,54),touch=True)
+              page.attrs["@list"][0].attrs["@parameters"][4]=8
+              post.gate_r04(page)
+              e[4]=rules.ruby("RPG::Event",id=4,x=15,y=0,name=b"QA Kalos R04 boundary",pages=[page])
+              projected=rules.serialize(s,rules.EVENT_CLASSES)
+              assert loads(projected)==s
+              check=deepcopy(s)
+              del check.attrs["@events"][4]
+              assert check==loads(prior)
+              (out/"later-map5008.rxdata").write_bytes(projected)
+              seed=(out/"Data/Map5008.rxdata").read_bytes()
+              assert sha256(seed).hexdigest()=="839875de597f99f440493b06f7ac9cd63b2e3c771a0e446f1c804c07979bbc22"
+              row={"opening":sha256(prior).hexdigest(),"qualified":sha256(projected).hexdigest(),
+                   "cfg":sha256((out/"opening/config.dat").read_bytes()).hexdigest(),
+                   "return_route3":route3(check),"base":sha256(seed).hexdigest()}
+              (out/"proof.json").write_text(json.dumps(row))
+              subprocess.run(["ruby",str(shim),str(ruby_source),label],cwd=out,check=True)
+              return row
+          ordinary=build_profile("ordinary",old)
+          approved=build_profile("approved",accepted)
+          assert ordinary["opening"]=="5a727766949686af4f1c2973f728c9286c579ba44456b50dada4a573f81fbfa6"
+          assert ordinary["opening"]!=approved["opening"] and ordinary["cfg"]!=approved["cfg"]
+          assert ordinary["return_route3"]!=approved["return_route3"]
+          assert sha256((accepted/"Map5008.rxdata").read_bytes()).hexdigest()==approved["opening"]
+          print("KALOS_R04_EFFECTIVE_MOUNT_PROFILES_OK "+json.dumps({
+              "profiles":{"ordinary":ordinary,"approved_r01_r03":approved},
+              "opening_edges_preserved":20,"stock_loader_used":True,
+              "shadowed_primary_negatives":4,"scene_map":False,"published":False},sort_keys=True))
           PY
