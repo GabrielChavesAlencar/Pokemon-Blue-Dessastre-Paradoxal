@@ -12,6 +12,10 @@ module BlueAlolaPrimaryHalaHandoff
   FESTIVAL_TEXT="Hala: Venha ao festival de Iki. Hau está esperando por você."
   FESTIVAL_FIELD=:@blue_alola_primary_festival_invitation
   LOAN_FIELD=:@blue_alola_primary_festival_loan
+  VICTORY_FIELD=:@blue_alola_primary_festival_victory
+  RING_FIELD=:@blue_alola_primary_festival_ring
+  RING=:ZPOWERRING
+  RING_TEXT="Hala: Aqui está seu Anel Z de Poder, feito com a Pedra Cintilante."
   LOAN_TEXT="Hala: Pode me emprestar a Pedra Cintilante para o festival?"
 
   class << self
@@ -33,7 +37,7 @@ module BlueAlolaPrimaryHalaHandoff
 
     def interact
       if loan_record_owned?
-        return @last_result=:festival_already_lent
+        return @last_result=grant_festival_ring
       end
       result=report
       result=invite_to_festival if result==:already_reported
@@ -110,6 +114,29 @@ module BlueAlolaPrimaryHalaHandoff
       end
       $PokemonGlobal.instance_variable_set(LOAN_FIELD,owner.merge("stage"=>"lent").freeze)
       :festival_lent
+    end
+
+    def grant_festival_ring
+      return :unavailable unless loan_record_owned?
+      owner=loan_owner
+      victory=$PokemonGlobal.instance_variable_get(VICTORY_FIELD)
+      return :festival_already_lent if victory.nil?
+      return :unavailable unless victory==owner.merge("stage"=>"won")
+      receipt=owner.merge("stage"=>"ring_delivered").freeze
+      prior=$PokemonGlobal.instance_variable_get(RING_FIELD)
+      return (prior==receipt && $bag.quantity(RING)==1 ? :festival_ring_claimed : :unavailable) if prior
+      item=GameData::Item.try_get(RING)
+      return :festival_ring_unavailable unless item && item.is_key_item? && item.has_flag?("ZRing")
+      before=REWARD.inventory
+      return :unavailable if before.key?(RING) || before.key?(REWARD::STONE)
+      return :festival_ring_unavailable unless $bag.add(RING,1)
+      unless REWARD.inventory==before.merge(RING=>1)
+        raise "Unable to undo rejected Z-Power Ring delivery" unless $bag.remove(RING,1)
+        raise "Z-Power Ring delivery changed unexpected inventory"
+      end
+      $PokemonGlobal.instance_variable_set(RING_FIELD,receipt)
+      announce(RING_TEXT)
+      :festival_ring_delivered
     end
 
     def confirm_loan

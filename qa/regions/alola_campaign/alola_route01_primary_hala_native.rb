@@ -85,7 +85,7 @@ module AlolaPrimaryHalaProbe
       scene.send(:createSpritesets)
       Graphics.transition(0)
       HALA.define_singleton_method(:announce) do |line|
-        HA.need([HALA::TEXT,HALA::FESTIVAL_TEXT].include?(line),"wrong Hala dialogue")
+        HA.need([HALA::TEXT,HALA::FESTIVAL_TEXT,HALA::RING_TEXT].include?(line),"wrong Hala dialogue")
         AlolaPrimaryHalaProbe.announcements << line
       end
       self.announcements=[]
@@ -207,6 +207,53 @@ module AlolaPrimaryHalaProbe
       HA.need(calls==2 && win.equal?($PokemonGlobal.instance_variable_get(FESTIVAL::FIELD)) &&
         first.equal?(HA.receipt) && REWARD.inventory==before,"festival replay changed ownership or items")
       AlolaHomeNative.physical_leg("alola-primary-festival-back.csv",saves)
+      ring_case(saves,win,before)
+    end
+
+    def ring_case(saves,win,before)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      before_lines=announcements.dup
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        actor=$game_map.events[3]
+        HA.need(!$PokemonGlobal.instance_variable_get(HALA::RING_FIELD) && !before.key?(HALA::RING),
+          "festival had a ring before the victory reward")
+        action(actor,:festival_ring_delivered)
+        record=$PokemonGlobal.instance_variable_get(HALA::RING_FIELD)
+        action(actor,:festival_ring_claimed)
+        HA.need(record==win.merge("stage"=>"ring_delivered") &&
+          record.equal?($PokemonGlobal.instance_variable_get(HALA::RING_FIELD)) &&
+          REWARD.inventory==before.merge(HALA::RING=>1) &&
+          announcements==before_lines+[HALA::RING_TEXT],"ring did not persist in the same journal and bag")
+      end
+    ensure
+      $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+      $scene=old
+    end
+
+    def verify_ring_save(saves,slot)
+      path=File.expand_path(SaveData.get_full_path("File B"))
+      HA.need(File.dirname(path)==saves && path!=slot && !File.exist?(path),
+        "festival save did not select a new disposable slot")
+      original=File.binread(slot)
+      records=[HALA::LOAN_FIELD,FESTIVAL::FIELD,HALA::RING_FIELD].to_h do |field|
+        [field,$PokemonGlobal.instance_variable_get(field)]
+      end
+      bag=REWARD.inventory
+      position=HA.position
+      HA.need(bag[HALA::RING]==1 && bag.fetch(REWARD::STONE,0)==0 &&
+        records.values.none?(&:nil?), "missing state before second-slot save")
+      HA.need(Game.save("File B",safe:true) && File.file?(path),"festival second-slot save failed")
+      data=SaveData.read_from_file(path)
+      HA.need(SaveData.valid?(data),"festival second-slot file invalid")
+      SaveData.mark_values_as_unloaded
+      Game.load(data)
+      HA.need(records.all? { |field,value| $PokemonGlobal.instance_variable_get(field)==value } &&
+        REWARD.inventory==bag && HA.position==position && File.binread(slot)==original,
+        "festival reloaded save lost ownership, bag or position")
+      File.delete(path)
     end
 
     def cold?; ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("haucold_"); end
@@ -233,6 +280,10 @@ module AlolaPrimaryHalaProbe
   module Marks
     def win_marker; AlolaPrimaryHalaProbe::MARK; end
     def cold_marker; AlolaPrimaryHalaProbe::COLD; end
+    def cold(saves,slot,*args)
+      super
+      AlolaPrimaryHalaProbe.verify_ring_save(saves,slot)
+    end
   end
 end
 

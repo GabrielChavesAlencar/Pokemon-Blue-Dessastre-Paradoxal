@@ -9,7 +9,7 @@ module BlueAlolaPrimaryFestivalBattle
   PLACE=[6000,14,9].freeze
   NAME="Alola: Hau no festival"
   CALL="BlueAlolaPrimaryFestivalBattle.interact"
-  FIELD=:@blue_alola_primary_festival_victory
+  FIELD=HALA::VICTORY_FIELD
   HANDLER=:blue_alola_primary_festival_battle
 
   class << self
