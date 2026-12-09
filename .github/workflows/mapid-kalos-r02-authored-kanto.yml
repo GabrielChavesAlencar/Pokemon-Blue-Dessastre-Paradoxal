@@ -1,4 +1,4 @@
-name: Kalos MapID - Rota 2 desenhada com a paleta de Kanto
+name: Kalos MapID - aplicar a Rota 2 aprovada
 on:
   push:
     branches: [qa/mapid-android-integrated-parity]
@@ -6,51 +6,61 @@ on:
 permissions:
   contents: read
 jobs:
-  route2-art:
+  route2-opening-application:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
     runs-on: ubuntu-24.04
-    timeout-minutes: 46
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Desenhar e conferir a Rota 2 na montagem descartável
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - name: Aplicar o desenho aprovado à abertura com as duas passagens originais
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test ! -e game && test ! -e .blue-work
+          test ! -e .blue-work && test ! -e game
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
-          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
-          mkdir "$tmp/bin"
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/mapid-kalos-r02-approved-XXXXXX")"
+          mkdir "$tmp/bin" "$tmp/stock"
           ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
           export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
           python3 scripts/regions/ensure_source.py
-          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
-          from pathlib import Path
-          import sys
-          from qa.mapid_lab.android_integrated_workshop import prepare
-          from qa.mapid_lab.android_integrated_compile_receipt import SOURCE,validate_owner
-          tmp=Path(sys.argv[1]).resolve(strict=True)
-          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
-          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
-          validate_owner(scope,owner)
-          (tmp/"route-root.txt").write_text(root.name,encoding="ascii")
-          assert (root/SOURCE).is_file()
-          PY
           unset GH_TOKEN
-          python3 -m venv "$tmp/map-preview-venv"
-          "$tmp/map-preview-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
-          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" "$tmp/map-preview-venv/bin/python" -u - "$tmp" <<'PY'
-          import json
+          stock="$tmp/stock"
+          pin=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" init -q
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" config remote.origin.promisor true
+          git -C "$stock" config remote.origin.partialclonefilter blob:none
+          git -C "$stock" sparse-checkout set --no-cone /Data/MapInfos.rxdata /Data/Tilesets.rxdata
+          git -C "$stock" -c http.version=HTTP/1.1 fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pin"
+          git -C "$stock" checkout --quiet --detach "$pin"
+          test "$(git -C "$stock" rev-parse HEAD)" = "$pin"
+          python3 -m venv "$tmp/route-venv"
+          "$tmp/route-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" "$tmp/route-venv/bin/python" -u - "$tmp" <<'PY'
+          from hashlib import sha256
           from pathlib import Path
           import sys
-          from qa.mapid_lab.android_integrated_compile_receipt import SOURCE
-          from qa.mapid_lab.kalos_r02_authored_kanto import main
+          from kalos_lab_windows_opening_doors import stage
+          from qa.mapid_lab.kalos_r02_authored_kanto import apply_approved
           tmp=Path(sys.argv[1]).resolve(strict=True)
-          root=(tmp/(tmp/"route-root.txt").read_text(encoding="ascii")).resolve(strict=True)
-          assert root.parent==tmp and root.is_dir()
-          main(root,json.loads((root/SOURCE).read_bytes()),tmp/"kalos-r02-drawn-candidate")
+          source=Path("kalos-provenance").resolve(strict=True)
+          frlg=Path(".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+          opening=tmp/"real-kalos-opening"
+          fingerprints,cfg=stage(tmp/"stock",source,frlg,opening)
+          assert len(cfg["doors"])==20 and cfg["ids"]==list(range(5000,5011))
+          scope={"files":{name:{"sha256":value} for name,value in fingerprints.items()}}
+          result=apply_approved(opening,scope,tmp/"applied-route-proof",standalone=True)
+          other=[name for name in fingerprints if name not in ("Data/Map5005.rxdata","Data/Tilesets.rxdata")]
+          assert all(sha256((opening/name).read_bytes()).hexdigest()==fingerprints[name] for name in other)
+          assert result["doors_preserved"]==2 and result["trees_clipped"]==0
           PY
