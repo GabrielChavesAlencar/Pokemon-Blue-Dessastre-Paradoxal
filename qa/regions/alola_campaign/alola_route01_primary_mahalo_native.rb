@@ -16,13 +16,20 @@ module AlolaPrimaryMahaloProbe
       HA.need(HA.position==[6028,13,1] && $game_map.events.keys==[1] &&
         !$game_player.through && !$game_player.passable?(13,1,8),"unsealed Mahalo bridge approach")
       $game_player.move_generic(8,true)
-      8.times do
+      deadline=System.uptime+12
+      quiet=0
+      loop do
+        state=[HA.position,$game_temp.player_transferring,$game_player.moving?,
+          $game_player.jumping?,pbMapInterpreter.running?]
+        HA.need(state[0]==[6028,13,1] && !state[1],
+          "bridge cap actually moved or transferred the player: #{state.inspect}")
+        quiet=state[2..].none? ? quiet+1 : 0
+        break if quiet>=3
+        HA.need(System.uptime<deadline,"bridge collision never settled: #{state.inspect}")
         Graphics.update
         Input.update
         scene.update
       end
-      HA.need(HA.position==[6028,13,1] && !$game_temp.player_transferring &&
-        !$game_player.moving? && !pbMapInterpreter.running?,"bridge cap permitted transfer or movement")
     end
   ensure
     scene.send(:disposeSpritesets) if scene
