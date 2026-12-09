@@ -1,0 +1,98 @@
+name: Galar MapID - confirmar fonte original do interior de Magnolia
+on:
+  push:
+    branches: [qa/mapid-galar-magnolia-original-atlas]
+    paths: ['.github/workflows/mapid-galar-magnolia-original-atlas.yml']
+permissions:
+  contents: read
+jobs:
+  authentic-donor:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-galar-magnolia-original-atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            data/regions
+            qa/mapid_lab
+            scripts/regions
+            server
+      - name: Preparar leitor de RAR no runner descartável
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install libarchive-tools
+          fi
+      - name: Verificar só cinco registros do doador FRLG, sem instalar
+        env:
+          PYTHONPATH: qa/mapid_lab:scripts/regions:.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import subprocess
+          from tempfile import TemporaryDirectory
+          from urllib.error import URLError
+
+          import ensure_source as donor
+          import galar_magnolia_house as magnolia
+          import galar_postwick_pilot as p
+
+          source_sha = "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683"
+          cfg = json.loads(Path("data/regions/kanto-source.json").read_bytes())
+          assert cfg["sha256"] == source_sha and cfg["maps"]["6"] == "OAK_LAB" and cfg["maps"]["7"] == "PLAYER_HOME"
+          prefix = "Essentials FRLG/"
+          members = {
+              "index": (prefix+"Data/MapInfos.rxdata", 4_000_000),
+              "tilesets": (prefix+"Data/Tilesets.rxdata", 8_000_000),
+              "lab": (prefix+"Data/Map006.rxdata", 4_000_000),
+              "home": (prefix+"Data/Map007.rxdata", 4_000_000),
+              "atlas": (prefix+"Graphics/Tilesets/Interior general.png", 134214),
+          }
+          with TemporaryDirectory(prefix="magnolia-frlg-") as tmp:
+              archive = Path(tmp)/"original.rar"
+              for url in (donor.SOURCE_URL, donor.SOURCE_FALLBACK):
+                  try:
+                      donor.download_pinned(url, archive, source_sha)
+                      break
+                  except (OSError, RuntimeError, URLError):
+                      pass
+              else:
+                  raise SystemExit("FRLG oficial com SHA fixado indisponível; nada extraído.")
+              listing = subprocess.check_output(["bsdtar","-tf",str(archive)], timeout=60).decode().splitlines()
+              assert all(listing.count(member)==1 for member,_ in members.values()), "membro exato ausente ou repetido"
+              raw = {}
+              for key,(member,cap) in members.items():
+                  with subprocess.Popen(["bsdtar","-xOf",str(archive),member], stdout=subprocess.PIPE) as proc:
+                      raw[key] = proc.stdout.read(cap+1)
+                      if len(raw[key])>cap:
+                          proc.kill()
+                          raise ValueError("membro acima do limite: "+key)
+                      if not raw[key] or proc.wait(timeout=30)!=0:
+                          raise ValueError("leitura do membro recusada: "+key)
+          index=p.loads(raw["index"])
+          assert 6 in index and 7 in index
+          names=[index[i].attrs["@name"].decode("utf-8-sig").casefold() for i in (6,7)]
+          assert "oak" in names[0] and ("player" in names[1] or "jogador" in names[1])
+          lab=p.loads(raw["lab"]).attrs
+          home=p.loads(raw["home"]).attrs
+          number=lab["@tileset_id"]
+          catalog=p.loads(raw["tilesets"])
+          assert type(number) is int and 0<number<len(catalog)
+          assert catalog[number].name=="RPG::Tileset"
+          pal=catalog[number].attrs
+          assert sha256(raw["atlas"]).hexdigest()=="4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440"
+          doc=json.loads(Path("qa/mapid_lab/galar_magnolia_house_layout.json").read_bytes())
+          _, proof=magnolia.source_map(doc,raw["atlas"],pal,number,lab,home)
+          assert proof["id"]==7025 and proof["events"]==proof["warps"]==0 and proof["sealed_landmarks"]==1
+          assert not proof["native"] and not proof["integrated"] and proof["maps_written"]==0
+          print("GALAR_MAGNOLIA_ORIGINAL_DONOR_OK "+json.dumps({
+              "archive_sha256":source_sha, "member_sha256":{k:sha256(b).hexdigest() for k,b in raw.items()},
+              "target":7025,"sealed_door":1,"original_roles":2,"map_in_memory":True,
+              "native":False,"mounted":False,"assets_uploaded":False,
+          },sort_keys=True))
+          PY
