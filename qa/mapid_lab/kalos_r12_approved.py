@@ -49,7 +49,7 @@ def stage(stock,source,frlg,out):
          "AZURE_ESTREITO" not in town["R12_LESTE"]["links"],"source-stage frontier no longer stays closed")
     need(surf.GATE==("SHALOUR","R12_OESTE") and
          ("R12_LESTE","AZURE_ESTREITO") in azure.EDGES,"foreign owner for a guard")
-    need((1701,(4,12),"KALOS_R12_BREEDER","lapras") in surf.NPCS["R12_OESTE"] and
+    need((1701,(4,12),"KALOS_R12_BREEDER","lapras") in surf.EVENTS["R12_OESTE"] and
          b'"KALOS_R12_BREEDER", [4, 12]' in Path(surf.__file__).with_name(surf.RUNTIME).read_bytes(),
          "wrong position-bound Lapras source")
     page=b.event_page(warp=(5120,1,13,6),touch=True)
@@ -68,7 +68,7 @@ def stage(stock,source,frlg,out):
         need((lhs["trigger"],lhs["standing"])==front and (rhs["trigger"],rhs["standing"])==back,
              "source-staged reciprocal port differs: "+a+" / "+z)
     need(town["RANCHO_BAA"]["links"].keys()=={"R12_LESTE","RANCHO_BAA_SEDE"} and
-         all("SKIDDO" not in row[2] for row in coast.NPCS["RANCHO_BAA"]),"ranch roles changed")
+         all("SKIDDO" not in row[2] for row in coast.EVENTS["RANCHO_BAA"]),"ranch roles changed")
 
     plan=json.loads(load_asset("cells.json",CELLS))
     need(plan["composite_only"] is True and plan["source"]==PIN and plan["size"]==[W,H] and
