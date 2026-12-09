@@ -19,6 +19,7 @@ module BlueAlolaPrimaryNebbyEntry
         actor && actor.id==2 && actor.equal?(map.events[2]) && [6028,actor.x,actor.y]==AlolaNebbyRescue::PRIMARY_TRIGGER &&
         actor.name==NAME && actor.character_name==CHARACTER && actor.trigger==0 && pbMapInterpreter.running?
       cmds=actor.list
+      return BlueAlolaPrimaryRescue.valid_commands?(cmds) if defined?(BlueAlolaPrimaryRescue)
       !!(cmds && cmds.map(&:code)==[355,0] && cmds[0].parameters==[CALL] && cmds[1].parameters==[])
     end
 

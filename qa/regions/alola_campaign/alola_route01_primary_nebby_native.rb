@@ -28,6 +28,7 @@ module AlolaPrimaryNebbyProbe
     end
 
     def action_wait; 12; end
+    def entry_event_ids; [1,2]; end
 
     def prove_acceptance(actor,mon,original,bag)
       self.accept=true
@@ -45,7 +46,7 @@ module AlolaPrimaryNebbyProbe
       Graphics.transition(0)
       AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
         actor=$game_map.events[2]
-        HA.need(actor && $game_map.events.keys.sort==[1,2] && $player.party.one? &&
+        HA.need(actor && $game_map.events.keys.sort==entry_event_ids && $player.party.one? &&
           HA.position==AlolaNebbyRescue::PRIMARY_APPROACH,"Lillie approach or event owners changed")
         original=HA.receipt
         HA.need(original && original["outcome"]=="win","no owned first Hau")

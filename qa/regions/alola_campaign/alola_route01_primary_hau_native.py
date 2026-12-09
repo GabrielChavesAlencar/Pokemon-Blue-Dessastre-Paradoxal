@@ -40,7 +40,8 @@ def route_bytes(game):
                         (slot, school.map_bytes))
 
 
-def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
+def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False):
+    require(not rescue or spearow, "rescue requires the preceding native combat")
     require(not spearow or nebby, "Spearow requires the persisted Lillie event")
     require(not nebby or mahalo, "Lillie proof requires the authored Mahalo route")
     require(not mahalo or iki, "Mahalo proof requires the owned Iki route")
@@ -58,11 +59,12 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
     game=runner/"blue-alola-primary-hau-runtime"
     profile=runner/"blue-alola-primary-hau-profile"
     original=legacy/".blue-work/kanto-mapid-reindexed-178"
-    marker = ("ALOLA_PRIMARY_SPEAROW_NATIVE_OK" if spearow else
+    marker = ("ALOLA_PRIMARY_RESCUE_NATIVE_OK" if rescue else
+              "ALOLA_PRIMARY_SPEAROW_NATIVE_OK" if spearow else
               "ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK" if nebby else
               "ALOLA_PRIMARY_MAHALO_NATIVE_ROUNDTRIP_OK" if mahalo else
               "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE)
-    slug = "spearow" if spearow else "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
+    slug = "rescue" if rescue else "spearow" if spearow else "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
     receipt=runner/f"blue-alola-primary-{slug}-native.json"
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
@@ -92,6 +94,10 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
                     for name in (entry,"alola_route01_primary_spearow_event.rb"):
                         shutil.copy2(Path(__file__).with_name(name),data/name)
                     entry="alola_route01_primary_spearow_native.rb"
+                    if rescue:
+                        for name in (entry,"alola_route01_primary_rescue_event.rb"):
+                            shutil.copy2(Path(__file__).with_name(name),data/name)
+                        entry="alola_route01_primary_rescue_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
                 blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
         else:
@@ -215,6 +221,9 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
         if nebby:
             from alola_route01_primary_nebby import CAST, SITE as LILLIE_SITE, entry_path, wire_lillie
             payloads[6028]=wire_lillie(payloads[6028],tread,read_json(LAB/"extended_registry.json"))
+            if rescue:
+                from alola_route01_primary_rescue import wire_rescue
+                payloads[6028]=wire_rescue(payloads[6028],trail_floor,native=True)
             walkable=walkable-{CAST}
             start=LILLIE_SITE
         upper=[(d,6028,x,y) for d,x,y in path(start,cap,walkable)]
@@ -254,11 +263,13 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
                    BLUE_ALOLA_STARTER=species)
         run="hau_"+species.lower()
         reopen="haucold_"+species.lower()
-        win_marker = ("ALOLA_PRIMARY_SPEAROW_LIVE_OK" if spearow else
+        win_marker = ("ALOLA_PRIMARY_RESCUE_LIVE_OK" if rescue else
+                      "ALOLA_PRIMARY_SPEAROW_LIVE_OK" if spearow else
                       "ALOLA_PRIMARY_NEBBY_ENTRY_LIVE_OK" if nebby else
                       "ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK" if mahalo else
                       "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK")
-        cold_marker = ("ALOLA_PRIMARY_SPEAROW_COLD_OK" if spearow else
+        cold_marker = ("ALOLA_PRIMARY_RESCUE_COLD_OK" if rescue else
+                       "ALOLA_PRIMARY_SPEAROW_COLD_OK" if spearow else
                        "ALOLA_PRIMARY_NEBBY_ENTRY_COLD_OK" if nebby else
                        "ALOLA_PRIMARY_MAHALO_GATE_COLD_OK" if mahalo else
                        "ALOLA_PRIMARY_IKI_GATE_COLD_OK" if iki else "ALOLA_PRIMARY_HAU_COLD_OK")
@@ -284,7 +295,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
         "native_iki_transfers":12 if iki else 0,"native_mahalo_transfers":12 if mahalo else 0,
         "bridge_caps_checked":6 if mahalo else 0,"plank_bridge_open":False,
         "lillie_native_entries":6 if nebby else 0,"lillie_qa_only_sprite":nebby,"spearow_active":spearow,
-        "spearow_native_battles":12 if spearow else 0,"nebby_reward_active":False,
+        "spearow_native_battles":12 if spearow else 0,"nebby_reward_active":False,"native_rescue_sequences":6 if rescue else 0,
+        "native_rescue_cues":36 if rescue else 0,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
