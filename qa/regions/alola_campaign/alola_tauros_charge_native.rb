@@ -116,6 +116,14 @@ module AlolaTaurosChargeQA
       AlolaTaurosChargeQA.need(@tauros_reply==expected,"charge or rock reply differs")
     end
 
+    def tauros_collision_step(direction)
+      if @native_joined_verdant
+        AlolaVerdantDenProbe.door_step(direction,AT,@scene,false)
+      else
+        AlolaHomeNative.step(direction,AT,false)
+      end
+    end
+
     def verify_charge_corridor
       map=$game_map
       before=recon_progress
@@ -125,12 +133,11 @@ module AlolaTaurosChargeQA
       control=own_rock(CONTROL,15,9,false)
       map.events[ROCK]=rock
       map.events[CONTROL]=control
-      seam=AlolaHomeNative
-      seam.step(8,AT,false)
+      tauros_collision_step(8)
       press_rock(rock,:blocked)
       AlolaTaurosChargeQA.need(ItemHandlers.triggerUseInField(PAGER)==1 &&
         @tauros.equal?(@hala_ride) && !$PokemonGlobal.bicycle,"Ride Pager did not mount Tauros scope")
-      seam.step(8,AT,false)
+      tauros_collision_step(8)
       press_rock(rock,:blocked)
       $game_player.turn_up
       AlolaTaurosChargeQA.need(!arm_charge(@hala_ride.dup.freeze) && arm_charge(@hala_ride) &&
@@ -139,7 +146,7 @@ module AlolaTaurosChargeQA
       AlolaTaurosChargeQA.need(map.events.delete(ROCK).equal?(rock) &&
         $game_player.passable?(14,9,8) && !@tauros_charge && $game_map.events[CONTROL].equal?(control),
         "native collision did not release only the authorized tile")
-      seam.step(6,AT,false)
+      tauros_collision_step(6)
       walk(8,PAST)
       walk(2,AT)
       $game_player.turn_up

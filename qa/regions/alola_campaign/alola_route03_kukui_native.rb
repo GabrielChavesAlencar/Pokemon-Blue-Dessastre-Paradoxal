@@ -95,7 +95,7 @@ module AlolaRoute03KukuiQA
 
     def with_kukui
       owner=$game_map
-      AlolaRoute03KukuiQA.need(position==AT && still? && owner.events.keys==[902],
+      AlolaRoute03KukuiQA.need(position==AT && still? && owner.events.keys==route03_base_events,
         "wrong stage for Kukui")
       ev=RPG::Event.new(36,1)
       ev.id=ID

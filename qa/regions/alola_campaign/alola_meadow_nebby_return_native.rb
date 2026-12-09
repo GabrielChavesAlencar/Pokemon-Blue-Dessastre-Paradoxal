@@ -87,11 +87,13 @@ module AlolaMeadowNebbyReturnQA
       end
     end
 
+    def meadow_base_events; [901,902]; end
+
     def with_meadow_pair
       owner=$game_map
       ids=owner.events.keys.sort
       actors=[]
-      AlolaMeadowNebbyReturnQA.need(position==AT && still? && ids==[901,902],"wrong Meadow staging")
+      AlolaMeadowNebbyReturnQA.need(position==AT && still? && ids==meadow_base_events,"wrong Meadow staging")
       [[1,17,"Lillie"],[2,17,"Nebby"]].zip(IDS).each do |data,id|
         x,y,name=data
         ev=RPG::Event.new(x,y)

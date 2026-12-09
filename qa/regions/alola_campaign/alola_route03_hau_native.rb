@@ -100,9 +100,11 @@ module AlolaRoute03HauQA
       end
     end
 
+    def route03_base_events; [902]; end
+
     def with_hau
       owner=$game_map
-      AlolaRoute03HauQA.need(position==AT && still? && owner.events.keys==[902],
+      AlolaRoute03HauQA.need(position==AT && still? && owner.events.keys==route03_base_events,
         "wrong stage for Route 3 actor")
       event=RPG::Event.new(34,1)
       event.id=ID

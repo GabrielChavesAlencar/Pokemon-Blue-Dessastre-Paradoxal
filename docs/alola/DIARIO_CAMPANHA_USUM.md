@@ -458,3 +458,9 @@ AL01bo aprovada no [Windows #48230071976](https://github.com/GabrielChavesAlenca
 ### AL01bp — Verdant real, Recon e retorno a Meadow em uma só sessão
 
 Prossegue sem recriar o jogador após Verdant. A sonda deve caminhar do Prado a Seaward, encontrar Dulse ou Soliera conforme a edição, perder e vencer a revanche real do Furfrou e recusar repetição. Volta ao mesmo ponto de Meadow, mantendo o inicial e a bolsa de antes da caverna. As duas travessias dessa extensão são Ações temporárias; não abre o nível inferior da caverna, não joga Hala nessa rodada e não publica. O testemunho combinado prepara a retirada do Verdant simulado da prova de Hala.
+
+AL01bp aprovada no [Windows #48234038502](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48234038502), com [regressão de casa #48234038554](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48234038554): em cada Ultra, Verdant real, duas lutas de Recon e retorno ao Prado, com 82 passos no Prado e 58 em Seaward, mesmos inicial e Normalium Z, zero saves.
+
+### AL01bq — Verdant real até Hala e Tauros, na mesma sessão
+
+A prova deve retomar o resultado nativo de AL01bp ainda no mesmo cenário, sem segundo início ou teleporte após chegar ao Prado. Lillie e Nebby, Hau da Rota 3 e o convite de Kukui devem levar fisicamente à ponte, à Rota 1 e à praça de Iki. Hala deve consumir o resultado que de fato venceu Verdant, não o testemunho simulado de AL01bl. O teste planejado inclui derrota e revanche, ambos cristais, Ride Pager e a rocha provisória de Tauros. Continua excluindo autosave normal, liberação de Akala, montagem em campanha distribuída e os trechos iniciais ainda não encadeados.

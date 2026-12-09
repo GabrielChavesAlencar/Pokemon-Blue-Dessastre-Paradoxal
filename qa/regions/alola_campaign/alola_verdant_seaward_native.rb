@@ -145,14 +145,18 @@ module AlolaVerdantSeawardQA
     cave_steps+=cave_walk(scene,"back")
     v.door_step(8,CAVE,scene,false)
     v.cross(CAVE,[25,0],8,MEADOW,6,scene)
+    @return_receipt=Receipt.new(verdant,edition,@name,starter).freeze
+    joined=AlolaVerdantHalaJoinedQA::Witness.new(scene,@return_receipt,verdant,starter)
+    joined.reunion
     meadow_steps+=route_meadow(scene,ENTRY)
     v.door_step(6,ENTRY,scene,false)
     need(meadow_steps==82 && cave_steps==58 && v.position==ENTRY &&
       $player.party.first.equal?(starter) && Marshal.dump($bag)==bag &&
       vars==Marshal.dump([$game_switches,$game_self_switches,$player.badges,$player.money]) &&
       Dir.empty?(saves),"physical return, starter, crystals or saves changed")
-    @return_receipt=Receipt.new(verdant,edition,@name,starter).freeze
     File.binwrite("Data/alola-verdant-recon-#{edition.downcase}.txt",
       [nonce,MARK,edition,@name,*@results,meadow_steps,cave_steps,2,3,*v.position,0].join(","))
+    joined.grand_trial(nonce,saves)
   end
 end
+require_relative "alola_verdant_hala_joined_native"

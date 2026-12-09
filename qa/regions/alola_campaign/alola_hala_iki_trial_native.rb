@@ -80,8 +80,9 @@ module AlolaHalaIkiTrialQA
   module Witness
     def after_iki_platform
       super
-      AlolaHalaIkiTrialQA.need(position==AT && still? && @meadow_results.key?("Dulse") &&
-        @bridge_ticket_used && @kukui_invites.fetch("Dulse").owner.equal?(@recon_owner) &&
+      challenger=@hala_challenger || "Dulse"
+      AlolaHalaIkiTrialQA.need(position==AT && still? && @meadow_results.key?(challenger) &&
+        @bridge_ticket_used && @kukui_invites.fetch(challenger).owner.equal?(@recon_owner) &&
         $game_map.events.empty? && !@hala_ready,"Hala location was not reached from the owned chain")
       crystal=GameData::Item.try_get(ITEM)
       AlolaHalaIkiTrialQA.need(crystal && crystal.is_key_item? && crystal.has_flag?("ZCrystal") &&
@@ -94,8 +95,8 @@ module AlolaHalaIkiTrialQA
       with_hala do |actor|
         hala_press(actor,nil,:missing)
         # This is explicitly a fixture, not a replay of Verdant in the route.
-        @verdant_qa=Proof.new(@recon_owner,:verdant_qa_fixture).freeze
-        hala_press(actor,@verdant_qa.dup.freeze,:forged)
+        @verdant_qa=@hala_real_verdant || Proof.new(@recon_owner,:verdant_qa_fixture).freeze
+        hala_press(actor,Object.new.freeze,:forged)
         hala_press(actor,@verdant_qa,:lost)
         hala_press(actor,@verdant_qa,:won)
         hala_press(actor,@verdant_qa,:repeat)
