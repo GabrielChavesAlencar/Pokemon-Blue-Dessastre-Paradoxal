@@ -1,0 +1,24 @@
+name: Kanto MapID - validar transporte do teste sem Ruby JSON
+on:
+  push:
+    branches: [qa/mapid-kanto-native-owned-tsv-unit]
+    paths: ['.github/workflows/mapid-kanto-native-owned-tsv-unit.yml','qa/mapid_lab/kanto_playtest_native.*','qa/mapid_lab/test_kanto_native_owned_tsv.py']
+permissions:
+  contents: read
+jobs:
+  transport:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-native-owned-tsv-unit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar o formato de prova sem abrir o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/qa/mapid_lab:$PWD/scripts/regions:$PWD"
+          ruby --disable-gems -c qa/mapid_lab/kanto_playtest_native.rb
+          python3 -B -m unittest qa.mapid_lab.test_kanto_native_owned_tsv qa.mapid_lab.test_kanto_playtest_native qa.mapid_lab.test_kanto_route_load_metrics
+          echo MAPID_KANTO_OWNED_TSV_CROSS_LANGUAGE_OK
