@@ -4,4 +4,6 @@ O registro mantém a Trilha de Mahalo em `6028`, Iki em `6000` e as Ruínas do C
 
 A entrada em fonte recompõe a vitória autenticada de Hau a partir do recibo do mesmo treinador, edição, jornada e inicial. Recusa visitante, derrota, posição ou ator incorreto. A entrega da pedra continua proibida até completar batalha e sequência do resgate. O teste provisório antigo permanece um controle separado.
 
-**Próxima prova:** evento de Lillie real no mapa autoral, verificação do ator e da ação nativa, cura, Spearow, sequência do resgate, entrega única da Sparkling Stone e retorno com Hala em Iki. Não inserir a história ou portas nas ruínas antes de validar estes requisitos. Este commit contém somente regra da entrada e testes em código; não ativa o evento no Game.exe ou na campanha distribuída.
+**Validação da entrada:** [Game.exe, rodada 48364475411](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48364475411), revisão `51adcef1968af18d68e7d8739cfb1314f4ecb716`, marcador `ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK`. Seis encontros a pé (três iniciais e reabertura), bloqueio sem vitória de Hau, recusa sem cura e aceitação com cura da mesma equipe, sem mexer na bolsa. Lillie usa sprite neutro apenas em QA.
+
+**Próxima prova:** combate nativo com Spearow nível 4, derrota/revanche e vitória sem prêmio ou ruínas. A sequência do resgate, a entrega da Sparkling Stone e o retorno a Hala serão testados separadamente. Nenhuma distribuição.

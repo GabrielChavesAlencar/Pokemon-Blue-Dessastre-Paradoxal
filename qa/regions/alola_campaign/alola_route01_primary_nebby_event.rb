@@ -38,12 +38,18 @@ module BlueAlolaPrimaryNebbyEntry
         gift:AlolaStarterEvent.receipt,win:BlueAlolaFirstHauPrimary.receipt,scene:scene,
         position:BlueAlolaFirstHauPrimary.position,facing:$game_player.direction,owned_actor:true)
       return :unavailable unless rule && !$player.party.empty?
+      run_battle=defined?(BlueAlolaPrimarySpearow)
+      return :battle_complete if run_battle && BlueAlolaPrimarySpearow.completed?
       return :declined unless ask
       before=party
       $player.party.each(&:heal)
       raise "Lillie heal not witnessed" unless rule.accept_lillie_heal(scene:scene,
         site:AlolaNebbyRescue::SITE,actor: :LILLIE,before:before,after:party)
-      # This candidate ends before Spearow. No progress or gift is persisted.
+      if run_battle
+        result=BlueAlolaPrimarySpearow.play(rule,scene,pbMapInterpreter.get_self)
+        @stage=rule.stage
+        return result
+      end
       @stage=rule.stage
       :healed
     end

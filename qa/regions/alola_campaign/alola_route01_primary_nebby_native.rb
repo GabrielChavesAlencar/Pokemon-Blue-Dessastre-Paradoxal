@@ -14,7 +14,7 @@ module AlolaPrimaryNebbyProbe
       EVENT.clear
       $game_player.turn_up
       HA.need($game_player.check_event_trigger_there([0]) && actor.starting,"Lillie Action did not trigger")
-      timeout=System.uptime+12
+      timeout=System.uptime+action_wait
       loop do
         Graphics.update
         Input.update
@@ -25,6 +25,16 @@ module AlolaPrimaryNebbyProbe
       HA.need(EVENT.last_result==expected && HA.position==AlolaNebbyRescue::PRIMARY_APPROACH &&
         !$game_temp.player_transferring && $game_map.events[2].equal?(actor),
         "Lillie action should be #{expected}, was #{EVENT.last_result.inspect}")
+    end
+
+    def action_wait; 12; end
+
+    def prove_acceptance(actor,mon,original,bag)
+      self.accept=true
+      action(:healed,actor)
+      HA.need(prompts==2 && mon.hp==mon.totalhp && EVENT.stage==:healed &&
+        $player.party==[mon] && HA.receipt.equal?(original) && Marshal.dump($bag)==bag,
+        "Lillie did not heal the original party or changed the campaign prematurely")
     end
 
     def scene(saves)
@@ -57,11 +67,7 @@ module AlolaPrimaryNebbyProbe
         self.accept=false
         action(:declined,actor)
         HA.need(prompts==1 && mon.hp==1 && EVENT.stage.nil?,"declining healed or advanced")
-        self.accept=true
-        action(:healed,actor)
-        HA.need(prompts==2 && mon.hp==mon.totalhp && EVENT.stage==:healed &&
-          $player.party==[mon] && HA.receipt.equal?(original) && Marshal.dump($bag)==bag,
-          "Lillie did not heal the original party or changed the campaign prematurely")
+        prove_acceptance(actor,mon,original,bag)
       end
     ensure
       local.send(:disposeSpritesets) if local

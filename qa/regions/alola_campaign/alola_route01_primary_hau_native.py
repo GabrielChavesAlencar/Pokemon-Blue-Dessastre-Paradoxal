@@ -40,7 +40,8 @@ def route_bytes(game):
                         (slot, school.map_bytes))
 
 
-def main(*, iki=False, mahalo=False, nebby=False):
+def main(*, iki=False, mahalo=False, nebby=False, spearow=False):
+    require(not spearow or nebby, "Spearow requires the persisted Lillie event")
     require(not nebby or mahalo, "Lillie proof requires the authored Mahalo route")
     require(not mahalo or iki, "Mahalo proof requires the owned Iki route")
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
@@ -57,10 +58,11 @@ def main(*, iki=False, mahalo=False, nebby=False):
     game=runner/"blue-alola-primary-hau-runtime"
     profile=runner/"blue-alola-primary-hau-profile"
     original=legacy/".blue-work/kanto-mapid-reindexed-178"
-    marker = ("ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK" if nebby else
+    marker = ("ALOLA_PRIMARY_SPEAROW_NATIVE_OK" if spearow else
+              "ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK" if nebby else
               "ALOLA_PRIMARY_MAHALO_NATIVE_ROUNDTRIP_OK" if mahalo else
               "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE)
-    slug = "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
+    slug = "spearow" if spearow else "nebby-entry" if nebby else "mahalo" if mahalo else "iki" if iki else "hau"
     receipt=runner/f"blue-alola-primary-{slug}-native.json"
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
@@ -86,6 +88,10 @@ def main(*, iki=False, mahalo=False, nebby=False):
                 for name in (entry,"alola_route01_primary_nebby_event.rb","alola_nebby_rescue.rb"):
                     shutil.copy2(Path(__file__).with_name(name),data/name)
                 entry="alola_route01_primary_nebby_native.rb"
+                if spearow:
+                    for name in (entry,"alola_route01_primary_spearow_event.rb"):
+                        shutil.copy2(Path(__file__).with_name(name),data/name)
+                    entry="alola_route01_primary_spearow_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
                 blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
         else:
@@ -119,6 +125,17 @@ def main(*, iki=False, mahalo=False, nebby=False):
         require(t.returncode==0 and len(t.stdout)>len(plugin_source),
                 "pinned AP06 scaler adapter did not match: "+t.stderr.decode("utf8","replace")[-2000:])
         local.write_bytes(t.stdout)
+    if spearow:
+        journey=Path("Plugins/ZZZZ Blue Story and Presentation/Journey.rb")
+        stock_journey=(original/journey).read_bytes().replace(b"\r\n",b"\n")
+        local=game/journey
+        require(local.read_bytes().replace(b"\r\n",b"\n")==stock_journey,"stock Journey scaler differs")
+        anchor=(b"  module WildTeams\n    def initialize(*args)\n"
+                b"      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)\n")
+        adapter=(anchor.rstrip(b"\n")+b" &&\n"
+                 b"          !(defined?(BlueAlolaPrimarySpearow) && BlueAlolaPrimarySpearow.keep_fixed_spearow?(self,args))\n")
+        require(stock_journey.count(anchor)==1,"pinned Journey initializer not unique")
+        local.write_bytes(stock_journey.replace(anchor,adapter,1))
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
@@ -237,10 +254,12 @@ def main(*, iki=False, mahalo=False, nebby=False):
                    BLUE_ALOLA_STARTER=species)
         run="hau_"+species.lower()
         reopen="haucold_"+species.lower()
-        win_marker = ("ALOLA_PRIMARY_NEBBY_ENTRY_LIVE_OK" if nebby else
+        win_marker = ("ALOLA_PRIMARY_SPEAROW_LIVE_OK" if spearow else
+                      "ALOLA_PRIMARY_NEBBY_ENTRY_LIVE_OK" if nebby else
                       "ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK" if mahalo else
                       "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK")
-        cold_marker = ("ALOLA_PRIMARY_NEBBY_ENTRY_COLD_OK" if nebby else
+        cold_marker = ("ALOLA_PRIMARY_SPEAROW_COLD_OK" if spearow else
+                       "ALOLA_PRIMARY_NEBBY_ENTRY_COLD_OK" if nebby else
                        "ALOLA_PRIMARY_MAHALO_GATE_COLD_OK" if mahalo else
                        "ALOLA_PRIMARY_IKI_GATE_COLD_OK" if iki else "ALOLA_PRIMARY_HAU_COLD_OK")
         boot(game,case,run,f"{nonce},{win_marker},{species}",local,1,timeout=340)
@@ -248,7 +267,7 @@ def main(*, iki=False, mahalo=False, nebby=False):
         require(len(savefiles)==1 and savefiles[0].is_file() and not savefiles[0].is_symlink(),
                 "expected exactly one disposable File A")
         original_save=sha(savefiles[0])
-        boot(game,case,reopen,f"{nonce},{cold_marker},{species}",local,1)
+        boot(game,case,reopen,f"{nonce},{cold_marker},{species}",local,1,timeout=340 if spearow else 210)
         require(list((case/"saves").iterdir())==savefiles and sha(savefiles[0])==original_save,
                 "cold reopening rewrote the disposable save")
         checked[species]={"decline":True,"loss_retry":True,"win":True,"repeat_blocked":True,
@@ -264,7 +283,8 @@ def main(*, iki=False, mahalo=False, nebby=False):
         "hau_walk_steps":len(hau),"native_battles":2*len(checked),"iki_open":iki,"iki_walk_steps":iki_steps,"denied_before_or_after_loss":6 if iki else 0,
         "native_iki_transfers":12 if iki else 0,"native_mahalo_transfers":12 if mahalo else 0,
         "bridge_caps_checked":6 if mahalo else 0,"plank_bridge_open":False,
-        "lillie_native_entries":6 if nebby else 0,"lillie_qa_only_sprite":nebby,"spearow_active":False,
+        "lillie_native_entries":6 if nebby else 0,"lillie_qa_only_sprite":nebby,"spearow_active":spearow,
+        "spearow_native_battles":12 if spearow else 0,"nebby_reward_active":False,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
