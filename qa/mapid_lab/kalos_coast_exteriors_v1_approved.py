@@ -60,8 +60,8 @@ def source(path,key):
     cat=json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_bytes());rows={m["id"]:m for m in cat["maps"]}
     mid,name,_,(w,h),_,_,geom=SPECS[key]
     need(cat["source"]==PIN and rows[mid]["symbol"]==name and rows[mid]["geometry_sha256"]==geom,"catalog drift")
-    coast=b.opening_layouts(coumarine_coast=True)
-    rail=b.opening_layouts(coumarine_rail=True)
+    coast=b.opening_layouts(coumarine_coast_mode=True)
+    rail=b.opening_layouts(coumarine_rail_mode=True)
     base=b.opening_layouts(route12_surf_mode=True)
     need(name not in base,"area unexpectedly exists in pre-coast profile")
     need(set(coast[name]["links"])==(set(PORTS[name]) if key=="rancho" else {R12}) and
