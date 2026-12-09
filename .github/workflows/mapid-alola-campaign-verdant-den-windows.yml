@@ -1,10 +1,11 @@
-name: Alola USUM Verdant to Meadow same-session in Game.exe
+name: Alola USUM Verdant to Seaward same-session in Game.exe
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
     paths:
       - '.github/workflows/mapid-alola-campaign-verdant-den-windows.yml'
       - 'qa/regions/alola_campaign/alola_verdant_den_native.*'
+      - 'qa/regions/alola_campaign/alola_verdant_seaward_native.rb'
   workflow_dispatch:
 
 permissions:
@@ -63,6 +64,15 @@ jobs:
             scripts/regions
             data/regions
             server
+      - name: Read pinned Seaward admission source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d1a35288e2d330c39adffcd3e7ed21cd747c337b
+          path: pinned-route03
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -93,16 +103,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
       - name: Provar a passagem de Verdant à Rota 3 e ao Prado na mesma sessão
         run: |
-          $env:PYTHONPATH = "$pwd/alola-route02-verdant-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
+          $env:PYTHONPATH = "$pwd/alola-route02-verdant-reference/qa/mapid_lab;$pwd/pinned-route03/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           python -B -m unittest discover -s qa/regions/alola_campaign -p test_alola_verdant_trial.py
           if ($LASTEXITCODE -ne 0) { throw 'O contrato de Verdant precisa passar antes do motor.' }
           ruby -c qa/regions/alola_campaign/alola_verdant_den_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_verdant_seaward_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Recon da tarefa unificada inválido.' }
           python -B qa/regions/alola_campaign/alola_verdant_den_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do cristal Normalium Z.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bo-verdant-meadow-receipt
+          name: alola-al01bp-verdant-seaward-receipt
           path: ${{ runner.temp }}/blue-alola-verdant-den.json
           if-no-files-found: error
           retention-days: 5

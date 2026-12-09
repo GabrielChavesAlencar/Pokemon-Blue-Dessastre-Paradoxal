@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require_relative "alola_starter_logic_native"
+require_relative "alola_verdant_seaward_native"
 
 # The den is a QA actor on a blank reference map, not an installed encounter.
 module AlolaVerdantDenProbe
@@ -492,6 +493,7 @@ module AlolaVerdantDenProbe
     side=edition.downcase
     File.binwrite("Data/alola-verdant-meadow-#{side}.txt",
       [nonce,MEADOW,edition,steps.length,1,1,1,*position,0].join(","))
+    AlolaVerdantSeawardQA.prove(scene,edition,nonce,saves,@route_receipt,stood)
   ensure
     EventHandlers.add(:on_player_step_taken,:auto_save,suspended) if suspended
   end
@@ -620,7 +622,8 @@ module AlolaVerdantDenProbe
       end
       need($bag.quantity(PRIZE)==1 && @route_steps+@walked+@route3_steps<300 &&
         File.exist?("Data/Map6036.rxdata") && load_data("Data/Map6036.rxdata").events.empty? &&
-        !File.exist?("Data/Map6037.rxdata"),"Route 3 arrival changed the bag or mounted an unneeded neighbor")
+        File.exist?("Data/Map6037.rxdata") && load_data("Data/Map6037.rxdata").events.empty?,
+        "Route 3 arrival changed the bag or loaded an unexpected cave event")
       prove_meadow(scene,edition,nonce,saves)
     end
     need(map.events.empty? && Dir.empty?(saves) && $bag.quantity(PRIZE) == 1 && $player.party.first.equal?(chosen),

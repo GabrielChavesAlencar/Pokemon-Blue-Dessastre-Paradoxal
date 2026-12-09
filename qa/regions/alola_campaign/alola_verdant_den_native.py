@@ -1,4 +1,4 @@
-"""Connect the actual Verdant victory through Route 3 to the Meadow landing."""
+"""Connect the actual Verdant victory through Meadow to Seaward, and back."""
 from collections import deque
 import struct
 import zlib
@@ -19,6 +19,7 @@ from stage import serialize
 CASE="ALOLA_AL01BA_NATIVE_GATED_ROUTE03_OK"
 BASE="ALOLA_AL01G_STOCK_BASELINE_OK"
 MEADOW="ALOLA_AL01BO_NATIVE_VERDANT_TO_MEADOW_OK"
+SEAWARD="ALOLA_AL01BP_NATIVE_VERDANT_RECON_MEADOW_RETURN_OK"
 
 
 def blank_probe_sprite(path):
@@ -79,6 +80,38 @@ def meadow_candidate(game,frlg,r3,walls3,outside,ledger):
     return meadow.map_bytes(plan,layers,outside)
 
 
+def stage_seaward_source(game):
+    from alola_route03_chain_bridge_native import stage_recon_moves
+    # Only these isolated PBS records change; no unrelated campaign data is written.
+    stage_recon_moves(game)
+    for name in ("alola_verdant_seaward_native.rb","alola_seaward_recon_contact_native.rb",
+                 "alola_seaward_recon_battle_native.rb"):
+        shutil.copy2(Path(__file__).with_name(name),game/"Data"/name)
+    blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralReconQA.png")
+
+
+def seaward_shape_and_steps(game):
+    from alola_route03_chain_bridge_native import seaward_legs,bytes_for
+    from alola_route03_native_admission import itinerary
+    from alola_seaward_native_admission import admit, CAVE
+    from build_johto_events import EVENT_CLASSES
+    pair,report=admit(game)
+    require(CAVE==6037 and report["checked_actions"]==2 and report["lower_cave_open"] is False,
+            "wrong exact Seaward source pair")
+    sealed=loads(pair[CAVE])
+    events=sealed.attrs["@events"]
+    require(set(events)=={901},"Seaward original geometry must have only the known return control")
+    events.clear()
+    data=game/"Data"
+    for key,rows in zip(("out","back"),seaward_legs()):
+        with (data/f"alola-verdant-seaward-{key}.csv").open("xb") as f:
+            f.write(bytes_for(rows))
+    meadow=json.loads(itinerary())
+    with (data/"alola-verdant-meadow-controls.txt").open("x",encoding="ascii") as f:
+        f.writelines(f"{key}={d}\n" for key,d in sorted(meadow.items()))
+    return serialize(sealed,EVENT_CLASSES)
+
+
 def main():
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
             os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -119,6 +152,7 @@ def main():
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
     blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
+    stage_seaward_source(game)
     for name in ("alola_starter_native.rb","alola_starter_logic_native.rb","alola_starter_delivery.rb",
                  "alola_starter_transaction.rb","alola_starter_event.rb"):
         shutil.copy2(Path(__file__).with_name(name),data/name)
@@ -197,6 +231,7 @@ def main():
     require(set((x,14) for x in range(1,10)).isdisjoint(walls3) and (0,14) in walls3,
             "Route 3 entry path or western cap changed")
     meadow=meadow_candidate(game,frlg,r3,walls3,outside,ledger)
+    seaward=seaward_shape_and_steps(game)
     # Keep the proved south-to-cave leg; from the cave return to the distinct
     # northern checkpoint (not back to the southern start).
     negatives=[i for i,row in enumerate(route_rows) if row[0]==0]
@@ -218,7 +253,7 @@ def main():
         plan.append(",".join(map(str,("end",role,*anchor))))
         plan.extend(",".join(map(str,("step",direction,x,y))) for _,direction,x,y in steps)
     (data/"alola-verdant-physical.txt").write_text("\n".join(plan)+"\n",encoding="ascii")
-    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6012:route3,6032:cave,6036:meadow}
+    payloads={6027:blank_map([22,16],slot),6010:blank_map([34,29],slot),6011:route,6012:route3,6032:cave,6036:meadow,6037:seaward}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -250,7 +285,7 @@ def main():
         ally=tuple(contract["variants"][edition]["ally"])
         proof=",".join(map(str,(nonce,CASE,edition,*opponent,*grunt,*final,*totem,*ally,5,5,1,1,2,174,route_steps,3,3,2,8,0)))
         try:
-            boot(game,case,phase,proof,local,1)
+            boot(game,case,phase,proof,local,1,timeout=320)
         except RuntimeError:
             diagnostic_paths = (
                 data/f"alola-verdant-{phase}.trace", data/"alola-home6027-error.txt",
@@ -264,25 +299,31 @@ def main():
         mark=(data/f"alola-verdant-meadow-{side}.txt").read_text(encoding="ascii")
         require(mark==",".join(map(str,(nonce,MEADOW,edition,53,1,1,1,6036,40,14,0))),
                 "the native Verdant result did not reach Meadow")
-        print(f"{CASE} CASE {edition}", flush=True)
+        challenge="Dulse" if edition=="ULTRA_SUN" else "Soliera"
+        mark=(data/f"alola-verdant-recon-{side}.txt").read_text(encoding="ascii")
+        require(mark==",".join(map(str,(nonce,SEAWARD,edition,challenge,2,1,82,58,2,3,6036,40,14,0))),
+                "native Recon defeat/retry or physical Meadow return not proved")
+        print(f"{SEAWARD} CASE {edition}", flush=True)
         cases[edition] = {"verified_opponent":opponent,"verified_grunt":grunt,"verified_final_den":final,
                           "verified_totem":totem,"verified_sos_ally":ally,
                           "battles":5,"denials":5,"native_cave_steps":174,"native_route_steps":route_steps,"native_warps":3,"blocked_probes":3,
                           "route3_refusals":2,"native_route3_steps":8,"native_sos_victories":1,
                           "native_normalium_granted":1,"prize_denials":2,"native_r03_to_meadow_steps":53,
-                          "native_meadow_actions":1,"meadow_forged_refusals":1}
+                          "native_meadow_actions":1,"meadow_forged_refusals":1,
+                          "recon_battles":2,"recon_wins":1,"recon_losses":1,"recon_duplicate_refusals":1,
+                          "meadow_roundtrip_steps":82,"seaward_roundtrip_steps":58,"seaward_qa_actions":2}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":MEADOW,"prior_trial_marker":CASE,"native_battles":10,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
+    receipt.write_text(json.dumps({"marker":SEAWARD,"prior_meadow_marker":MEADOW,"prior_trial_marker":CASE,"native_battles":14,"native_sos_victories":2,"grunt_trainer_type_authentic":False,"cases":cases,
         "old_maps":len(stock),"preserved":True,"saves":0,"verdant_reference":6032,
-        "terrain_tested":True,"native_qa_doors":4,"meadow_same_session":True,"meadow_auto_save_suspended":True,
-        "meadow_live":False,"recon_replayed":False,"hala_verdant_fixture_replaced":False,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
+        "terrain_tested":True,"native_qa_doors":6,"meadow_same_session":True,"meadow_auto_save_suspended":True,
+        "meadow_live":False,"recon_replayed":True,"recon_witness_returned":True,"hala_verdant_fixture_replaced":False,"route_3_opened_in_qa":True,"route_3_live_access":False,"reward_granted":True,"reward_definition":"compiled","installed":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
-    print(MEADOW)
+    print(SEAWARD)
 
 
 if __name__=="__main__":

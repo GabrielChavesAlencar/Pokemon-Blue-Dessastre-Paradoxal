@@ -452,3 +452,9 @@ AL01bn aprovada no [Windows #48226468692](https://github.com/GabrielChavesAlenca
 ### AL01bo — Verdant real até o Prado na mesma sessão
 
 Retoma o corredor Rota 2 → Verdant → Rota 3 aprovado em AL01ba e estende sua mesma sessão até a entrada de Meadow (6036). A prova exige o Totem e aliado SOS vencidos, Normalium Z nativo, a travessia da Rota 3 e o passo a passo pelo flanco norte até o acesso do Prado. O acesso temporário deve recusar recibo falso e aceitar só o resultado do mesmo duelo/prova. Conserva equipe, bolsa e colisões. O autosave por passos fica suspenso apenas na extensão descartável. Não abre Seaward nem substitui ainda o pré-requisito simulado de Hala; o próximo passo depende de encadear o resultado real ao restante de AL01bk–bn.
+
+AL01bo aprovada no [Windows #48230071976](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48230071976) e [controle #48230071833](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48230071833): vitória real em Verdant, Normalium Z mantido e travessia para Meadow nas duas versões Ultra, com recibo falso recusado. Nenhum save.
+
+### AL01bp — Verdant real, Recon e retorno a Meadow em uma só sessão
+
+Prossegue sem recriar o jogador após Verdant. A sonda deve caminhar do Prado a Seaward, encontrar Dulse ou Soliera conforme a edição, perder e vencer a revanche real do Furfrou e recusar repetição. Volta ao mesmo ponto de Meadow, mantendo o inicial e a bolsa de antes da caverna. As duas travessias dessa extensão são Ações temporárias; não abre o nível inferior da caverna, não joga Hala nessa rodada e não publica. O testemunho combinado prepara a retirada do Verdant simulado da prova de Hala.

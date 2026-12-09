@@ -99,7 +99,7 @@ def inject(raw):
     return b"\x04\x08"+dump(rows)
 
 
-def boot(game, profile, phase, expected, common, attempts):
+def boot(game, profile, phase, expected, common, attempts, *, timeout=210):
     data=game/"Data"
     passfile=data/f"alola-home6027-{phase}.txt"
     error=data/"alola-home6027-error.txt"
@@ -110,7 +110,7 @@ def boot(game, profile, phase, expected, common, attempts):
                                   stdout=log,stderr=subprocess.STDOUT,
                                   env=dict(common,BLUE_ALOLA_HOME6027_PHASE=phase))
             try:
-                code=proc.wait(timeout=210)
+                code=proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
