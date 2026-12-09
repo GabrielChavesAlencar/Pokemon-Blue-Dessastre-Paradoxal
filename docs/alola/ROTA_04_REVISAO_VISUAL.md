@@ -1,6 +1,6 @@
 # Rota 4 de Alola: primeira prévia com tiles de Hoenn
 
-**Estado:** arte para revisão, sem instalação, teste no motor ou publicação. O PNG foi preparado para revisão no chat; nenhuma folha de terceiros foi adicionada ao GitHub.
+**Estado:** prévia de arte aceita provisoriamente em 09/12/2026, sem instalação, teste no motor ou publicação. O PNG foi preparado para revisão no chat; nenhuma folha de terceiros foi adicionada ao GitHub.
 
 ## Referência e recorte
 
@@ -10,4 +10,4 @@
 
 ## Limites e próximo passo
 
-A arte foi composta com RSE Outside e RSE Ocean do mesmo [doador fixado](https://github.com/SocomSeal/The-PMon-World-Project/tree/c59233bdbaac4fbfeca6aa01c7f05be628da2a92), sem copiar pixels do atlas do PokéClicker. O registro central não foi alterado, não houve nova reserva de MapID e as rotas anteriores permanecem intactas. Aguardar revisão do traçado e dos desníveis antes de preparar geometria, colisão e transições reais.
+A arte foi composta com RSE Outside e RSE Ocean do mesmo [doador fixado](https://github.com/SocomSeal/The-PMon-World-Project/tree/c59233bdbaac4fbfeca6aa01c7f05be628da2a92), sem copiar pixels do atlas do PokéClicker. O registro central não foi alterado, não houve nova reserva de MapID e as rotas anteriores permanecem intactas. Conferir o traçado e os desníveis antes de preparar geometria, colisão e transições reais.
