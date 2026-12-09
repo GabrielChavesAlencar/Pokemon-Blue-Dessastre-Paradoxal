@@ -138,13 +138,13 @@ def main():
     shutil.copy2(ap06/"alola_hau_scaler_exemption.rb",data/"alola_hau_scaler_exemption.rb")
     for role,file in (("campaign","Campaign.rb"),("story","Story.rb")):
         rel=Path("Plugins/ZZZZ Blue Story and Presentation")/file
-        source=(original/rel).read_bytes().replace(b"\r\n",b"\n")
+        scaler_bytes=(original/rel).read_bytes().replace(b"\r\n",b"\n")
         local=game/rel
-        require(local.read_bytes().replace(b"\r\n",b"\n")==source,"baseline scaler differs")
+        require(local.read_bytes().replace(b"\r\n",b"\n")==scaler_bytes,"baseline scaler differs")
         call=f'STDOUT.binmode; STDOUT.write AlolaHauScalerSourceProbe.preview(:{role},STDIN.binmode.read)'
         t=subprocess.run(["ruby","-r",str(ap06/"alola_hau_scaler_source_probe.rb"),"-e",call],
-                         input=source,capture_output=True)
-        require(t.returncode==0 and len(t.stdout)>len(source),
+                         input=scaler_bytes,capture_output=True)
+        require(t.returncode==0 and len(t.stdout)>len(scaler_bytes),
                 "pinned AP06 scaler adapter did not match: "+t.stderr.decode("utf8","replace")[-2000:])
         local.write_bytes(t.stdout)
     scripts=data/"Scripts.rxdata"
