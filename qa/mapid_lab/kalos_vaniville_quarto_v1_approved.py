@@ -42,9 +42,10 @@ def geometry():
 
 def source(root,g):
     need(subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()==PIN,"Wrong source")
-    raw=(root/"data/regions/kalos/opening-original-layouts.json").read_bytes()
-    need(sha256(raw).hexdigest()=="d28b936d83899824d0e573b50e2da24ee085771733e2d65e2c68549d92447406",
-         "Wrong opening source layout")
+    obj="HEAD:data/regions/kalos/opening-original-layouts.json"
+    actual=subprocess.check_output(["git","-C",str(root),"rev-parse",obj],text=True).strip()
+    need(actual=="b7aa78a0baf540ac9beab31f2bacbc970c342b04","Wrong pinned layout blob")
+    raw=subprocess.check_output(["git","-C",str(root),"cat-file","blob",actual])
     c=json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_bytes())
     m={x["id"]:x["symbol"] for x in c["maps"]}
     need(c["source"]==PIN and [m[i] for i in (5000,5001,5002)]==["QUARTO","TERREO","VANIVILLE"],"Wrong map owners")
