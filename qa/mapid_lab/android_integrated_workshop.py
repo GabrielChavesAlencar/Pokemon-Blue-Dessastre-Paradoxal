@@ -298,7 +298,7 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     ids=tuple(sorted(loads((mounted/'Data/MapInfos.rxdata').read_bytes())))
     assert len(ids)==991 and 1074 in ids
     get_verified_asset(mounted,birch)
-    stage_title(mounted)
+    stage_title(mounted, android_single_new_game=True)
     append_verified_provider(mounted,joined,ids,installed=True)
     if with_audio:
         from scripts.mapid_windows.regional_opening_audio import render_johto, JOHTO_PLUGIN
@@ -331,6 +331,7 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     assert start.count('BlueMapIDLabRegionalStart.enable!')==1 and 'BlueMapIDRegionalPrologue' in start
     assert 'BlueMapIDHoennPhysicalRelease.ready?' in start and '"Data/blue-compile-request.txt"' in start
     assert title.count('def self.mapid_request_new_game(region)')==1
+    assert title.count('MAPID_ANDROID_SINGLE_NEW_GAME = true')==1
     assert travel.count('BlueMapIDRegionalPrologue.exact_world?(index)')==5
     if not termux:
         for rel in (PLUGIN/'RegionStart.rb', PLUGIN/'RegionTravel.rb', PLUGIN/'TitleKanto.rb', COMPILE_HELPER):
