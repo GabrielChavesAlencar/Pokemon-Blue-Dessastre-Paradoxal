@@ -23,8 +23,8 @@ BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
 STARTER="ALOLA_AL01BV_NATIVE_HOME_IKI_MAHALO_OK"
 
 
-def prior_route(path):
-    spec=importlib.util.spec_from_file_location("alola_legacy_route01_fixture",path)
+def pinned_module(path):
+    spec=importlib.util.spec_from_file_location(f"_alola_pinned_{path.stem}",path)
     require(spec is not None and spec.loader is not None,"pinned AP03b not found")
     mod=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -33,7 +33,7 @@ def prior_route(path):
 
 
 def route_in(game, runner):
-    route=prior_route(ROOT/"alola-route-fixture/qa/mapid_lab/alola_route01_stage.py")
+    route=pinned_module(ROOT/"alola-route-fixture/qa/mapid_lab/alola_route01_stage.py")
     doc,kanto=route.layout()
     layers,blocked,path=route.terrain(doc)
     route.verify(doc,layers,blocked,path)
@@ -94,10 +94,13 @@ def starter_rows(room,floor,data):
 
 def iki_mahalo(game,runner,data):
     pinned=ROOT/"alola-route-fixture/qa/mapid_lab"
-    sys.path.insert(0,str(pinned))
+    # The branch can already have loaded its own Iki module through another
+    # builder. Mahalo imports HERE from Iki, so bind the exact pinned pair.
+    iki=pinned_module(pinned/"alola_iki_stage.py")
+    prior_iki=sys.modules.get("alola_iki_stage")
+    sys.modules["alola_iki_stage"]=iki
     try:
-        import alola_iki_stage as iki
-        import alola_mahalo_stage as mahalo
+        mahalo=pinned_module(pinned/"alola_mahalo_stage.py")
         village,donor=iki.plans()
         mountain,donor2=mahalo.load_plan()
         require(donor==donor2==276 and village["south"]==[14,25] and village["north"]==[14,1],
@@ -125,7 +128,10 @@ def iki_mahalo(game,runner,data):
         return {6000:(out_iki/"Data/Map6000.rxdata").read_bytes(),
                 6028:(out_mahalo/"Data/Map6028.rxdata").read_bytes()},len(out)+len(back)
     finally:
-        sys.path.remove(str(pinned))
+        if prior_iki is None:
+            sys.modules.pop("alola_iki_stage",None)
+        else:
+            sys.modules["alola_iki_stage"]=prior_iki
 
 
 def main():
