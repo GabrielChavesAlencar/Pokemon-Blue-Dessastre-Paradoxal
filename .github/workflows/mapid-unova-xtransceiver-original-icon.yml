@@ -1,0 +1,53 @@
+name: Unova MapID - validar ícone autoral do Xtransceiver
+on:
+  push:
+    branches: [qa/mapid-unova-xtransceiver-original-icon]
+    paths: ['.github/workflows/mapid-unova-xtransceiver-original-icon.yml']
+permissions:
+  contents: read
+jobs:
+  item-icon:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-xtransceiver-original-icon'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/unova_xtransceiver_icon_candidate.py
+            qa/mapid_lab/unova_bw1_xtransceiver_registry.py
+            server/ruby_marshal.py
+          sparse-checkout-cone-mode: false
+      - name: Verificar formato original e contrato dos gráficos do item
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/unova-xtransceiver-XXXXXX")"
+          out="$(mktemp -d "$RUNNER_TEMP/unova-icon-XXXXXX")"
+          base='https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          curl --proto '=https' -fLsS --retry 2 --connect-timeout 12 --max-time 40 --max-filesize 2000000 "$base/Data/Scripts.rxdata" -o "$work/scripts"
+          test "$(git hash-object "$work/scripts")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          for record in '000:6f2ba9931c379fec9bdb953ce50104ca08f99d57' 'DEVONSCOPE:3e39722c14d9280a878136a6ddcd8427ce4d6127' 'SILPHSCOPE:7d3f6ae406debaf7cdfe3f53b88ca0ff845f34cf'; do
+            file="${record%%:*}"; hash="${record#*:}"
+            curl --proto '=https' -fLsS --retry 2 --connect-timeout 12 --max-time 30 --max-filesize 100000 "$base/Graphics/Items/$file.png" -o "$work/$file.png"
+            test "$(git hash-object "$work/$file.png")" = "$hash"
+          done
+          PYTHONPATH=qa/mapid_lab:. python3 -B - "$work" <<'PY'
+          from pathlib import Path
+          from struct import unpack_from
+          import re
+          import sys
+          from unova_bw1_xtransceiver_registry import compiled_scripts, EXPECTED, KEY
+          root=Path(sys.argv[1])
+          assert KEY=="XTRANSCEIVER" and EXPECTED["Pocket"]=="8"
+          src=list(compiled_scripts((root/"scripts").read_bytes()))
+          item=[s for _,s in src if "class Item" in s and '"NamePlural"' in s and '"BattleUse"' in s and '"Pocket"' in s]
+          assert len(item)==1
+          resolver=[s for _,s in src if "Graphics/Items/" in s and "pbResolveBitmap" in s and "icon_filename" in s]
+          assert resolver and any("Graphics/Items/000" in s for s in resolver)
+          for img in sorted(root.glob("*.png")):
+              assert unpack_from(">II",img.read_bytes(),16)==(48,48)
+          assert len(list(root.glob("*.png")))==3
+          print("UNOVA_ITEM_ICON_STOCK_CONTRACT_OK key_item_pocket=8 stock_icons=3 png=48x48 resolver_static=1")
+          PY
+          python3 -B qa/mapid_lab/unova_xtransceiver_icon_candidate.py "$out"
