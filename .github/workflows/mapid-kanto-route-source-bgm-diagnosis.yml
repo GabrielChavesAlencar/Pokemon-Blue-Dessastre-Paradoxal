@@ -1,0 +1,127 @@
+name: Kanto MapID - diagnosticar três origens de música da Rota 10 e Lavender
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kanto-route-source-bgm-diagnosis.yml']
+permissions:
+  contents: read
+jobs:
+  kanto-source-assembly:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Inspecionar música compartilhada, regras de Kanto e mapa original
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from scripts.install_game import BASE_COMMIT, install
+          from kanto_reindexed_build import stage_verified as stage_kanto
+          from kanto_reindexed_k06 import stage_verified as stage_celadon
+          from server.ruby_marshal import loads
+
+          root = Path.cwd().resolve()
+          tmp = Path(sys.argv[1]).resolve(strict=True)
+          runner = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          assert sys.platform == 'linux' and tmp.parent == runner and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          game = root/'game'
+          assert not game.exists() and BASE_COMMIT == 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          install(root, game, skip_kanto=True, install_windows_editor=False, isolated_region='kanto')
+          assert subprocess.check_output(['git','--no-replace-objects','-C',game,'rev-parse','HEAD'],text=True).strip() == BASE_COMMIT
+          work = root/'.blue-work'
+          frlg = work/'frlg-source/Essentials FRLG'
+          first, final = work/'kanto-mapid-reindexed-178', work/'kanto-mapid-reindexed-182'
+          receipt, verified = tmp/'kanto-178.json', tmp/'kanto-182.json'
+          original = (game/'Data/MapInfos.rxdata').read_bytes()
+          stage_kanto(game, frlg, first, receipt)
+          stage_celadon(frlg, first, final, receipt, verified)
+          idx = loads((final/'Data/MapInfos.rxdata').read_bytes())
+          base = loads(original)
+          assert len(idx) == 389 and len(base) == 207 and set(base) < set(idx)
+          assert all(idx[k] == row for k, row in base.items())
+          assert (game/'Data/MapInfos.rxdata').read_bytes() == original
+          doc = json.loads(verified.read_text())
+          assert doc['total_candidate_maps'] == 182 and doc['base_maps_preserved'] == 207
+          print('MAPID_ANDROID_KANTO_SOURCE_ASSEMBLY_OK maps=182 stock=207 native=false installer=false')
+          from hashlib import sha256
+          from pathlib import PurePosixPath
+          import re
+          index=loads((final/"Data/MapInfos.rxdata").read_bytes())
+          owned={348:"ROUTE_10",352:"LAVENDER"}
+          report={}
+          def decode(value):
+              return value.decode("utf-8") if isinstance(value,bytes) else value
+          def file_sha(path):
+              return sha256(path.read_bytes()).hexdigest()
+          def track_asset(name,native=False):
+              name=decode(name)
+              if not name:
+                  return None
+              rel=PurePosixPath(name)
+              assert not rel.is_absolute() and 1<=len(rel.parts)<=3 and all(re.fullmatch(
+                  r"[A-Za-z0-9 ._()'&+,-]+",part) and part not in (".","..") for part in rel.parts),name
+              extensions=(".ogg",".mp3",".wav",".mid",".midi")
+              probes=[str(rel)] if not native or str(rel.suffix).casefold() in extensions else [str(rel)+e for e in extensions]
+              found=[]
+              for leaf in probes:
+                  path=final/"Audio/BGM"/leaf
+                  if path.is_file():
+                      assert not path.is_symlink() and path.resolve(strict=True)==path and path.stat().st_size>0
+                      found.append({"path":"Audio/BGM/"+leaf,"sha256":file_sha(path)})
+              return found
+          shared_file=final/"Data/blue-music.rxdata"
+          shared=loads(shared_file.read_bytes()) if shared_file.is_file() else [1,[],[]]
+          assert len(shared)==3 and shared[0]==1 and isinstance(shared[2],list)
+          rules=final/"Data/blue-kanto-music.txt"
+          manifest=rules.read_text(encoding="utf-8").splitlines() if rules.is_file() else []
+          scoped={}
+          explicit={}
+          if manifest:
+              assert re.fullmatch(r"BLUE_KANTO_MUSIC_V1\tKANTO\t[0-9a-f]{64}",manifest[0])
+              for line in manifest[1:]:
+                  q=line.split("\t")
+                  if len(q)>1 and q[1] in ("348","352"):
+                      dest=scoped if q[0]=="SCOPE" else explicit if q[0]=="MAP" else None
+                      if dest is not None:
+                          assert int(q[1]) not in dest
+                          dest[int(q[1])]=q[2:]
+          for mid,symbol in owned.items():
+              assert mid in index and index[mid].name=="RPG::MapInfo"
+              if mid in scoped:
+                  assert len(scoped[mid])==2 and re.fullmatch(r"[A-Z0-9_]+",scoped[mid][0]) and scoped[mid][1]=="0",(mid,scoped)
+              sh=[row for row in shared[2] if isinstance(row,list) and row and str(decode(row[0]))==str(mid)]
+              assert len(sh)<=1
+              sh=[decode(v) for v in sh[0]] if sh else None
+              fallback=explicit.get(mid)
+              assert sh is None or (len(sh)>=2 and (sh[1]!="custom" or len(sh)>=5)),sh
+              m=loads((final/f"Data/Map{mid}.rxdata").read_bytes()).attrs
+              bgm=m["@bgm"].attrs
+              native=[decode(bgm["@name"]),bgm["@volume"],bgm["@pitch"]]
+              sources={
+                  "shared":{"rule":sh,"assets":track_asset(sh[2]) if sh and sh[1]=="custom" else None},
+                  "kanto":{"rule":fallback,"assets":track_asset(fallback[0]) if fallback else None,"scope":scoped.get(mid)},
+                  "native":{"autoplay":m["@autoplay_bgm"],"rule":native,"assets":track_asset(native[0],True)},
+              }
+              report[mid]={"sources":sources,"map_sha256":file_sha(final/f"Data/Map{mid}.rxdata")}
+          print("KANTO_ROUTE_REAL_SOURCE_BGM_CENSUS_OK "+json.dumps({
+              "maps":report,"shared_config_present":shared_file.is_file(),"kanto_manifest_present":rules.is_file(),
+              "platform":"Linux assembled source","native_playback":False,"windows_ab_attested":False,"mutated":False,
+          },sort_keys=True))
+          PY
