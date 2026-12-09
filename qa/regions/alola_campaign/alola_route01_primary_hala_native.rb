@@ -257,13 +257,41 @@ module AlolaPrimaryHalaProbe
       File.delete(path)
     end
 
+    def lab_transfer_action(actor,direction,target)
+      $game_player.turn_generic(direction)
+      HA.need(actor && $game_player.check_event_trigger_there([0]) && actor.starting,
+        "Action did not reach the owned lab door")
+      deadline=System.uptime+15
+      loop do
+        Graphics.update
+        Input.update
+        $scene.update
+        HA.need(System.uptime<deadline,"native lab door timed out")
+        break unless actor.starting || pbMapInterpreter.running? || $game_temp.player_transferring
+      end
+      HA.need(HA.position==target,"native lab door landed at #{HA.position.inspect}, expected #{target.inspect}")
+    end
+
+    def in_lab_walk(saves)
+      # Movement is exercised on the real staged interior, not a teleport
+      # to a fabricated NPC or another floor.
+      go=12.downto(8).map { |y| "8,6031,10,#{y}\n" }.join
+      back=(9..13).map { |y| "2,6031,10,#{y}\n" }.join
+      File.binwrite("Data/alola-primary-lab-inside-go.csv",go)
+      File.binwrite("Data/alola-primary-lab-inside-back.csv",back)
+      AlolaHomeNative.physical_leg("alola-primary-lab-inside-go.csv",saves)
+      HA.need(HA.position==[6031,10,8] && $game_map.events.keys==[1],
+        "lab meeting approach or interior doors changed")
+      AlolaHomeNative.physical_leg("alola-primary-lab-inside-back.csv",saves)
+    end
+
     def lab_case(saves,result)
       door=BlueAlolaPrimaryLabDoor
       player=$player
       steps=player.autosave_steps
       player.autosave_steps=0
-      HA.need(HA.position==HA::SITE && !File.exist?("Data/Map6031.rxdata") &&
-        !File.exist?("Data/Map6030.rxdata"),"lab approach requires both destinations sealed")
+      HA.need(HA.position==HA::SITE && File.file?("Data/Map6031.rxdata") &&
+        !File.exist?("Data/Map6030.rxdata"),"only the owned lab destination may be mounted")
       AlolaHomeNative.physical_leg("alola-primary-lab-to.csv",saves)
       old=$scene
       $scene=Scene_Map.new
@@ -272,28 +300,29 @@ module AlolaPrimaryHalaProbe
       before=Marshal.dump($bag)
       calls=0
       door.define_singleton_method(:announce) { |_line| calls+=1 }
+      enter=result==:entering
       AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
-        actor=$game_map.events[5]
         door.clear
-        $game_player.turn_generic(8)
-        HA.need(!$game_player.passable?(53,55,8), "lab facade is not sealed by the event")
+        HA.need(!$game_player.passable?(53,55,8),"lab facade bypasses its owned Action")
         $game_player.move_generic(8,true)
-        HA.need(actor && HA.position==[6010,53,55] &&
-          $game_player.check_event_trigger_there([0]) && actor.starting,
-          "Action did not reach the approved lab facade")
-        deadline=System.uptime+10
-        loop do
-          Graphics.update
-          Input.update
-          $scene.update
-          HA.need(System.uptime<deadline,"sealed lab Action timed out")
-          break unless actor.starting || pbMapInterpreter.running?
-        end
-        HA.need(door.last_result==result && calls==1 && HA.position==[6010,53,55] &&
-          !$game_temp.player_transferring && Marshal.dump($bag)==before,"lab gate changed play or inventory")
+        HA.need(HA.position==[6010,53,55],"walking opened the gate")
+        lab_transfer_action($game_map.events[5],8,enter ? [6031,10,13] : [6010,53,55])
+        HA.need(door.last_result==result && calls==(enter ? 0 : 1),"wrong lab admission result")
       end
       $scene.send(:disposeSpritesets)
       $scene=old
+      if enter
+        in_lab_walk(saves)
+        $scene=Scene_Map.new
+        $scene.send(:createSpritesets)
+        Graphics.transition(0)
+        AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+          lab_transfer_action($game_map.events[1],2,[6010,53,55])
+        end
+        $scene.send(:disposeSpritesets)
+        $scene=old
+      end
+      HA.need(Marshal.dump($bag)==before,"lab round trip changed the bag")
       AlolaHomeNative.physical_leg("alola-primary-lab-back.csv",saves)
       HA.need(HA.position==HA::SITE,"lab walk did not return")
     ensure
@@ -341,7 +370,7 @@ module AlolaPrimaryHalaProbe
       AlolaPrimaryHalaProbe.verify_ring_save(saves,slot)
       fence=File.join(File.dirname(saves),"lab_fence_cold")
       Dir.mkdir(fence)
-      AlolaPrimaryHalaProbe.lab_case(fence,:ready_but_sealed)
+      AlolaPrimaryHalaProbe.lab_case(fence,:entering)
       HA.need(Dir.empty?(fence),"post-festival lab check saved unexpectedly")
     end
   end

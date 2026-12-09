@@ -1,7 +1,7 @@
-"""Wire only the sealed authored Lab facade; do not add Map6031 or warp."""
+"""Wire native transfers between the authored facade and the detached lab."""
 from alola_route01_primary import WIDTH, HEIGHT, compose, require
 from alola_route01_primary_hala import listener
-from alola_route01_primary_home import CLASSES, ROUTE_DOOR
+from alola_route01_primary_home import CLASSES, ROUTE_DOOR, obj, transfer_event
 from alola_route01_primary_iki import ROUTE_GATE, verify_ownership
 from alola_route01_primary_hau import APPROACH as HAU_APPROACH, ACTOR_POS
 from alola_route01_primary_starter import OFFER, path, route_floor
@@ -10,7 +10,8 @@ from stage import serialize
 
 DOOR, APPROACH = (53, 54), (53, 55)
 NAME = "Alola: porta do laboratório de Kukui".encode("utf8")
-CALL = b"BlueAlolaPrimaryLabDoor.interact"
+CALL = b"BlueAlolaPrimaryLabDoor.allowed?"
+RETURN = b"Alola: saida do laboratorio"
 
 
 def wire_lab_door(blob, sheet, registry):
@@ -34,8 +35,27 @@ def wire_lab_door(blob, sheet, registry):
     require(walk and back and walk[-1][1:] == APPROACH and back[-1][1:] == HAU_APPROACH,
             "no safe lab round trip on the approved terrain")
     event = listener(5,DOOR,NAME,2,CALL)
-    event.attrs["@pages"][0].attrs["@graphic"].attrs["@opacity"] = 0
+    page = event.attrs["@pages"][0].attrs
+    page["@graphic"].attrs["@opacity"] = 0
+    page["@list"] = [obj("EventCommand",code=111,indent=0,parameters=[12,CALL]),
+                     obj("EventCommand",code=201,indent=1,parameters=[0,6031,10,13,8,0]),
+                     obj("EventCommand",code=412,indent=0,parameters=[]),
+                     obj("EventCommand",code=0,indent=0,parameters=[])]
     meta["@events"][5] = event
     out = serialize(route, extra_classes=CLASSES)
     require(loads(out)==route, "sealed lab serialization changed")
     return out, walk, back
+
+
+def wire_lab_exit(blob):
+    lab=loads(blob)
+    attrs=lab.attrs
+    require((attrs["@width"],attrs["@height"])==(20,16) and attrs["@events"]=={},
+            "wrong detached lab or duplicate door")
+    event=transfer_event((10,14),(6010,*APPROACH),2)
+    event.attrs["@name"]=RETURN
+    event.attrs["@pages"][0].attrs["@trigger"]=0
+    attrs["@events"]={1:event}
+    out=serialize(lab,extra_classes=CLASSES)
+    require(loads(out)==lab,"return door serialization changed")
+    return out

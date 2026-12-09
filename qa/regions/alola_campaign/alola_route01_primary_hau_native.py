@@ -172,6 +172,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
     new_ids = ({6000,6010,6027,6028} if mahalo else {6000,6010,6027} if iki else {6010,6027})
+    if hala:
+        new_ids.add(6031)
     require(set(stock)==set(original_hash) and len(old)==385 and not (new_ids & set(old)),
             "an existing owner would be replaced")
     room_doc=read_json(PATH)
@@ -267,15 +269,18 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     payloads = compose_opening(home, route, sheet, read_json(LAB/"extended_registry.json"),
                                 iki=town_input, mahalo=trail_input, lillie=nebby,
                                 native_rescue=rescue, hala_report=hala)
-    require(set(payloads) == new_ids, "opening bundle does not match the registered build scope")
     if hala:
-        from alola_route01_primary_lab_door import wire_lab_door
+        from alola_route01_primary_kukui_lab_plan import compile_sealed
+        from alola_route01_primary_lab_door import wire_lab_door, wire_lab_exit
+        payloads[6031] = wire_lab_exit(compile_sealed(source, read_json(LAB/"extended_registry.json"),
+                                                      slot=validate_palette(data,source)))
         payloads[6000] = wire_festival_hau(payloads[6000], floor)
         payloads[6010], lab_to, lab_back = wire_lab_door(payloads[6010], sheet,
                                                        read_json(LAB/"extended_registry.json"))
         for leg, rows in (("to", lab_to), ("back", lab_back)):
             (data/f"alola-primary-lab-{leg}.csv").write_text(
                 "".join(f"{direction},6010,{x},{y}\n" for direction,x,y in rows), encoding="ascii")
+    require(set(payloads) == new_ids, "opening bundle does not match the registered build scope")
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -341,14 +346,15 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         "native_hala_reports":3 if hala else 0,"cold_hala_cases":3 if hala else 0,
         "native_festival_invitations":3 if hala else 0,"cold_festival_checks":3 if hala else 0,
         "festival_battle_active":hala,"native_festival_victories":3 if hala else 0,
-        "festivals_saved":False,
+        "festivals_saved":False,"native_lab_roundtrips":3 if hala else 0,
+        "lab_interior_story_active":False,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
     if hala:
         print("ALOLA_PRIMARY_FESTIVAL_INVITATION_NATIVE_OK")
         print("ALOLA_PRIMARY_FESTIVAL_BATTLE_NATIVE_OK")
-        print("ALOLA_PRIMARY_LAB_DOOR_SEALED_NATIVE_OK")
+        print("ALOLA_PRIMARY_LAB_ROUNDTRIP_NATIVE_OK")
 
 
 if __name__=="__main__":
