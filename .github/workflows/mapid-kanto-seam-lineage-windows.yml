@@ -1,0 +1,132 @@
+name: Kanto MapID - localizar a divergência dos mapas no Windows
+on:
+  push:
+    branches: [qa/mapid-kanto-route-load-native]
+    paths:
+      - '.github/workflows/mapid-kanto-seam-lineage-windows.yml'
+      - 'qa/mapid_lab/kanto_seam_windows_lineage.py'
+concurrency:
+  group: mapid-kanto-route-load-native
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  windows-phase-readback:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-native'
+    runs-on: windows-2022
+    timeout-minutes: 80
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED: '1'
+      BLUE_MAPID_KANTO_ROUTE_NATIVE_AUTHORIZED: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Fixar A, B e ferramentas; montar em namespaces descartáveis
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          $base = '424a6226e14617e2dd89a07e9b03bf44ef75b9bf'
+          $candidate = $env:GITHUB_SHA
+          $tmp = (Resolve-Path -LiteralPath $env:RUNNER_TEMP).Path
+          $workspace = (Resolve-Path -LiteralPath $env:GITHUB_WORKSPACE).Path
+          $lab = Join-Path $tmp 'kqa'
+          if (Test-Path -LiteralPath $lab) { throw 'Área da prova já existe.' }
+          New-Item -ItemType Directory -Path $lab | Out-Null
+          $cache = Join-Path $lab 'BlueMapIDLabSetupCache'
+          New-Item -ItemType Directory -Path $cache | Out-Null
+          $owner = Join-Path $cache '.blue-mapid-setup-owner'
+          $marker = [Text.Encoding]::ASCII.GetBytes('blue-mapid-lab-setup-cache-v1')
+          $lease = [IO.File]::Open($owner, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+          try { $lease.Write($marker, 0, $marker.Length) } finally { $lease.Dispose() }
+          if ((git -C $workspace rev-parse HEAD) -cne $candidate) { throw 'Receita B diferente.' }
+          git -C $workspace config core.longpaths true
+          if ($LASTEXITCODE) { throw 'Git não suporta os caminhos isolados.' }
+          git -C $workspace config core.autocrlf false
+          if ($LASTEXITCODE) { throw 'Não foi possível preservar os bytes dos scripts.' }
+          git -C $workspace -c http.version=HTTP/1.1 fetch --no-tags --depth=1 origin $base
+          if ($LASTEXITCODE -or (git -C $workspace rev-parse FETCH_HEAD) -cne $base) { throw 'Receita A diferente.' }
+
+          function Fetch-Pinned([string]$url,[string]$target,[string]$sha) {
+            Invoke-WebRequest -UseBasicParsing $url -OutFile $target
+            if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -cne $sha) {
+              throw 'O hash de uma ferramenta oficial da prova divergiu.'
+            }
+          }
+          Push-Location -LiteralPath $workspace
+          try {
+            python -B -m unittest qa.mapid_lab.test_kanto_playtest_gen9_input
+            if ($LASTEXITCODE) { throw 'Regressão do adaptador Gen 9 falhou.' }
+            python -B -m qa.mapid_lab.kanto_playtest_gen9_input "$tmp"
+            if ($LASTEXITCODE) { throw 'A origem oficial Gen 9 não passou no SHA-256.' }
+          } finally { Pop-Location }
+          $mesa = Join-Path $lab 'mesa'
+          $mesaZip = Join-Path $lab 'mesa.7z'
+          $sevenBoot = Join-Path $lab '7zr.exe'
+          $sevenZip = Join-Path $lab '7zip.7z'
+          $gitZip = Join-Path $lab 'git.zip'
+          Fetch-Pinned 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' $mesaZip 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388'
+          Fetch-Pinned 'https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe' $sevenBoot 'e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc'
+          Fetch-Pinned 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z' $sevenZip '396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104'
+          Fetch-Pinned 'https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.4/MinGit-2.56.0.4-64-bit.zip' $gitZip 'e3bf78351fe777fba47ddee5950082f8a98bb0f02604fdc7ba3ee2cb68ffa877'
+          $gitDir = Join-Path $lab 'tools/git'
+          Expand-Archive -LiteralPath $gitZip -DestinationPath $gitDir
+          $git = Join-Path $gitDir 'cmd/git.exe'
+          if (!(Test-Path -LiteralPath $git -PathType Leaf)) { throw 'MinGit incompleto.' }
+          & $sevenBoot x $mesaZip "-o$mesa" x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll -y -bd
+          if ($LASTEXITCODE) { throw 'Impossível extrair Mesa fixo.' }
+          $env:Path = "$(Join-Path $gitDir 'cmd');$env:ProgramFiles\7-Zip;$env:Path"
+          $env:GIT_CONFIG_NOSYSTEM = '1'
+          $env:GIT_CONFIG_COUNT = '2'
+          $env:GIT_CONFIG_KEY_0 = 'core.longpaths'
+          $env:GIT_CONFIG_VALUE_0 = 'true'
+          $env:GIT_CONFIG_KEY_1 = 'http.version'
+          $env:GIT_CONFIG_VALUE_1 = 'HTTP/1.1'
+          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          $builder = Join-Path $workspace 'qa/mapid_lab/kanto_seam_windows_lineage.py'
+          foreach ($kind in @('a','b')) {
+            $rev = if ($kind -ceq 'a') { $base } else { $candidate }
+            $area = Join-Path $cache "recipe-$kind"
+            $project = Join-Path $area 'project'
+            $scratch = Join-Path $area 'scratch'
+            New-Item -ItemType Directory -Path $scratch | Out-Null
+            & $sevenBoot x $sevenZip "-o$area" x64/7za.exe -y -bd
+            if ($LASTEXITCODE) { throw 'Impossível extrair 7za fixo.' }
+            & $git -C $workspace worktree add --detach $project $rev
+            if ($LASTEXITCODE -or (& $git -C $project rev-parse HEAD) -cne $rev) { throw 'Worktree da receita incorreta.' }
+            Push-Location -LiteralPath $project
+            try {
+              python -B $builder $project $scratch $git $mesa $rev
+              if ($LASTEXITCODE) { throw "Receita $kind não selou uma runtime compilada." }
+            } finally { Pop-Location }
+            if ($kind -ceq 'a') {
+              foreach ($leaf in @('game','.blue-work','kalos-provenance')) {
+                $owned = Join-Path $project $leaf
+                if ((Resolve-Path -LiteralPath $owned).Path -cne $owned) { throw 'Predecessor fora do escopo descartável.' }
+                $entries = @(Get-Item -LiteralPath $owned -Force) + @(Get-ChildItem -LiteralPath $owned -Attributes ReparsePoint -Force -Recurse)
+                if (@($entries | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count) {
+                  throw 'Predecessor redirecionado; não será removido.'
+                }
+                Remove-Item -LiteralPath $owned -Force -Recurse
+              }
+            }
+          }
+      - name: Confirmar que as duas árvores foram verificadas sem abrir o modo história
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in @('recipe-a','recipe-b')) {
+            $file = Join-Path $env:RUNNER_TEMP "kqa/BlueMapIDLabSetupCache/$name/scratch/kanto-seam-lineage.json"
+            if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw 'A prova de origem não foi gerada.' }
+            Get-Content -LiteralPath $file
+          }
+          Write-Output 'MAPID_KANTO_SEAM_WINDOWS_DIAGNOSTIC_OK'
