@@ -1,6 +1,6 @@
 # Rota 7 de Alola: primeira prévia com tiles de Hoenn
 
-**Estado:** arte de referência em Akala para revisão. Sem instalação, playtest ou liberação de progressão.
+**Estado:** prévia visual em Akala aceita provisoriamente em 09/12/2026. Sem instalação, playtest ou liberação de progressão.
 
 - As referências são o [Tiled de Akala](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/other/Map%20tools/Alola_akala.tmx), os [retângulos do AlolaSVG](https://github.com/pokeclicker/pokeclicker/blob/b6b4200d6a7f8d0528727b64155028bf18bba5bf/src/components/regionMaps/AlolaSVG.html) e a [visão da rota na wiki](https://wiki.pokeclicker.com/#!Routes/Alola_Route_7).
 - Os 13 retângulos abrangem 130 células distintas, de `x=[79,94)` e `y=[7,24)`. A prévia tem 21 × 20 células a 32 px (672 × 640 px), no recorte `x=[75,96)`, `y=[5,25)`. O destaque inclui mar, não define células caminháveis, Surf ou colisões.
