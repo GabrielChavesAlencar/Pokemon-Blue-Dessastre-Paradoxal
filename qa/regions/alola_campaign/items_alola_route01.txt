@@ -1,0 +1,9 @@
+#-------------------------------
+[SPARKLINGSTONE]
+Name = Pedra Cintilante
+NamePlural = Pedras Cintilantes
+Pocket = 8
+Price = 0
+Consumable = false
+Flags = KeyItem
+Description = Uma pedra que brilha com uma luz misteriosa.

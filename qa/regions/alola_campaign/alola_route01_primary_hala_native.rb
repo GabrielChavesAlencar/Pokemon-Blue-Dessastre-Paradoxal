@@ -9,6 +9,46 @@ module AlolaPrimaryHalaProbe
   MARK="ALOLA_PRIMARY_HALA_LIVE_OK"
   COLD="ALOLA_PRIMARY_HALA_COLD_OK"
 
+
+  # This run proves the real PBS compiler and the data loaded by later Game.exe
+  # processes. It never uses the stone probe's in-memory catalog substitute.
+  module CompiledStone
+    def ensure_catalog
+      item_class = GameData::Item
+      item = item_class.try_get(REWARD::STONE)
+      if !item
+        phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+        HA.need(phase == "hau_rowlet", "compiled stone missing after reopening")
+        source = File.expand_path(ENV.fetch("BLUE_ALOLA_ITEM_SOURCE"))
+        target = "Data/items.dat"
+        HA.need(File.file?(source) && File.basename(source) == "items_alola_route01.txt" &&
+          File.file?(target), "missing authored PBS or compiled catalog")
+        disk = File.binread(target)
+        catalog = item_class::DATA.dup
+        begin
+          Compiler.compile_items(source)
+          fragment = item_class::DATA.dup
+          HA.need(fragment.keys == [REWARD::STONE], "unexpected entries in Alola PBS fragment")
+          item_class::DATA.replace(catalog.merge(fragment))
+          Compiler.validate_all_compiled_items
+          item_class.save
+          item_class.load
+          original = item_class::DATA.reject { |id, _| id == REWARD::STONE }
+          HA.need(Marshal.dump(original) == Marshal.dump(catalog), "existing compiled items changed")
+          item = item_class.get(REWARD::STONE)
+          puts "ALOLA_PRIMARY_STONE_PBS_COMPILED_OK"
+        rescue Exception
+          File.binwrite(target, disk)
+          item_class::DATA.replace(catalog)
+          raise
+        end
+      end
+      HA.need(item.is_key_item? && item.pocket == item_class.get(:TOWNMAP).pocket &&
+        item.real_name == "Pedra Cintilante", "the authorial compiled key item did not load")
+      puts "ALOLA_PRIMARY_STONE_PBS_RELOADED_OK"
+    end
+  end
+
   class << self
     attr_accessor :announcements
 
@@ -90,6 +130,7 @@ module AlolaPrimaryHalaProbe
   end
 end
 
+AlolaPrimaryNebbyRewardProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::CompiledStone)
 AlolaPrimaryIkiProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Iki)
 AlolaPrimaryNebbyProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Stone)
 AlolaPrimaryHauProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Marks)

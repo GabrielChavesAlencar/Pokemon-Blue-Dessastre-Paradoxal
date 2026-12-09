@@ -29,3 +29,7 @@ Para substituir o terreno provisório na campanha, use o mesmo dono de 6010 e as
 | Lab. Kukui, costa e Ten Carat | Âncoras de referência não equivalem a transfer instalado; conservar os bloqueios até evidência do acesso original e da lógica do projeto. |
 
 A Rota 2 (6011) continua fora desta rodada. Nenhum MapID foi alocado ou renumerado. Antes de tratá-la como próxima revisão, verificar que o mapa 6010 aprovado substituiu de fato o provisório no fluxo normal do jogo. Publicação ou ativação no instalador não fazem parte desta prova.
+
+A montagem foi extraída para `alola_route01_primary_opening.py`, sem acesso a disco, e passou no [controle de fonte #48390363360](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48390363360) (31 testes) e nas oito rodadas Windows de `c5965bce4254983d09427b8a944037c2d591ed73`, incluindo [Hala #48390363395](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48390363395). A montagem no ramo ainda não ativa o jogo principal.
+
+A base de QA Decades usa Pocket 8 para `TOWNMAP` no [PBS de itens](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/items.txt). O fragmento autoral `items_alola_route01.txt` usa essa mesma bolsa de itens-chave. O teste Windows de Hala agora exige a pedra compilada pelo motor, preservação do catálogo anterior e reabertura sem registrar o item em memória. Essa rodada não prepara assets para distribuição.
