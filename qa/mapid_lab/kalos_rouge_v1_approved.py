@@ -68,7 +68,11 @@ def source(root):
     alley=view[ROUGE]
     keys={owners[p[0]] for p in PORTS}
     need(set(alley["links"])==keys and keys=={l.STATION,l.OFFICE,*l.VENUES} and
-         ROUGE not in view["LUMIOSE_NORTE"]["links"] and ROUGE not in view["R14"]["links"],"extra source destination")
+         all(ROUGE not in layout["links"] for k,layout in view.items() if k not in keys),
+         "extra source destination in isolated Looker profile")
+    full = b.opening_layouts(looker_mode=True,laverre_trail_mode=True)
+    need(all(name in full and ROUGE not in full[name]["links"] for name in ("LUMIOSE_NORTE","R14")),
+         "Rouge leaked into the city or R14 in the combined source profile")
     need(len(alley["local_tile_slots"])==20 and all(len(row)==29 for row in alley["local_tile_slots"]),
          "native rectangle changed")
     def shape(row):return tuple(row["trigger"]),tuple(row["standing"])
