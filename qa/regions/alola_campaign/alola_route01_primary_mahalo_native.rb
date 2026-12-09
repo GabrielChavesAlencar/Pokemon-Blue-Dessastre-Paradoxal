@@ -42,6 +42,13 @@ module AlolaPrimaryMahaloProbe
     def trace_on_return; [[6010,true],[6000,true],[6028,true],[6000,true]]; end
 
     def check_mahalo(saves)
+      # The combined QA itinerary can cross the stock 300-step threshold.
+      # Keep its two walks in a fresh counter window; restore the caller's
+      # counter and preserve the write-denial fence and stock save handler.
+      player=$player
+      steps=player.autosave_steps
+      HA.need(steps.is_a?(Integer) && steps.between?(0,299),"invalid native autosave counter")
+      player.autosave_steps=0
       AlolaHomeNative.physical_leg("alola-primary-mahalo-out.csv",saves)
       HA.need(trace==[[6010,true],[6000,true]] && $game_map.events.keys==[1],
         "north Iki seam did not use the authenticated victory gate")
@@ -50,6 +57,9 @@ module AlolaPrimaryMahaloProbe
       HA.need(HA.position==[6000,14,24] && $game_map.events.keys.sort==town_ids &&
         trace==[[6010,true],[6000,true],[6028,true]] && Dir.empty?(saves),
         "Mahalo round trip lost a port or bounced")
+      HA.need($player.equal?(player) && player.autosave_steps.between?(1,299),"Mahalo changed the scratch player or step count")
+    ensure
+      player.autosave_steps=steps if player && steps.is_a?(Integer)
     end
   end
 
