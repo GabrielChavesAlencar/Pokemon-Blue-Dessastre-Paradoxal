@@ -16,6 +16,15 @@ module BlueAlolaPrimarySpearow
       win && @issued && @issued[0].equal?($PokemonGlobal) && @issued[1].equal?(win)
     end
 
+    def take_rescue
+      return nil unless completed? && ENTRY.owned? && HA.position==PLACE &&
+        @rescue && pbMapInterpreter.get_self.equal?(@rescue[2]) &&
+        @rescue[0].stage==:sequence && @rescue[3].equal?($game_map)
+      work=@rescue.take(2)
+      @rescue=nil
+      work.freeze
+    end
+
     def play(rule,scene,actor)
       return :unavailable unless ENTRY.owned? && pbMapInterpreter.get_self.equal?(actor) &&
         HA.position==PLACE && rule.stage==:healed &&
@@ -36,6 +45,7 @@ module BlueAlolaPrimarySpearow
         returned:raw,defeated:@foe.fainted?)
       if won
         @issued=[$PokemonGlobal,HA.receipt]
+        @rescue=[rule,scene,actor,$game_map].freeze
         return :spearow_won
       end
       HA.need(rule.stage==:unresolved,"Spearow loss or exit did not close the sequence")

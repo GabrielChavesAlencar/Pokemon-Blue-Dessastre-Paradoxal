@@ -6,4 +6,6 @@ A entrada em fonte recompõe a vitória autenticada de Hau a partir do recibo do
 
 **Validação da entrada:** [Game.exe, rodada 48364475411](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48364475411), revisão `51adcef1968af18d68e7d8739cfb1314f4ecb716`, marcador `ALOLA_PRIMARY_NEBBY_ENTRY_NATIVE_OK`. Seis encontros a pé (três iniciais e reabertura), bloqueio sem vitória de Hau, recusa sem cura e aceitação com cura da mesma equipe, sem mexer na bolsa. Lillie usa sprite neutro apenas em QA.
 
-**Próxima prova:** combate nativo com Spearow nível 4, derrota/revanche e vitória sem prêmio ou ruínas. A sequência do resgate, a entrega da Sparkling Stone e o retorno a Hala serão testados separadamente. Nenhuma distribuição.
+**Validação de Spearow:** [Game.exe, rodada 48367889915](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48367889915), revisão `f3bc7533a45620f199d72df4c9c3561c3da053e7`, marcador `ALOLA_PRIMARY_SPEAROW_NATIVE_OK`. Doze batalhas nativas: derrota e revanche dos três iniciais antes e depois de recarregar o jogo. Vitória libera somente a sequência desta sessão e não concede pedra nem abre ruínas. Os resultados não estão distribuídos.
+
+**Próxima prova:** o elenco provisório da sequência foi montado em fonte sobre as posições da trilha autoral, sem abertura de ponte. A cena ainda depende da verificação do movimento e de seis sinais nativos em ordem; moeda/item não muda nesta etapa. A Sparkling Stone e o relato a Hala vêm depois.
