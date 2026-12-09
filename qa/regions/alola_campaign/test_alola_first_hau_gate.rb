@@ -60,4 +60,28 @@ equal(:accepted,offer(g))
 equal(true,g.reset_unconfirmed)
 equal(:accepted,offer(g))
 equal(nil,g.result)
+primary=AlolaFirstHauGate::PRIMARY_APPROACH
+receipt=gift("ROWLET","ULTRA_SUN")
+fresh=->(prior=nil) { AlolaFirstHauGate.new(owner:receipt["owner"],edition:receipt["edition"],
+  starter_receipt:receipt,prior:prior,layout: :primary) }
+g=fresh.call
+equal(:unavailable,offer(g))
+[2,1].each do |decision|
+  equal(:accepted,g.offer(position:primary,facing:6,accepted:true,owned_actor:true))
+  mon,battle=Object.new,Object.new
+  equal(true,g.witness_heal([[mon,1,20]],[[mon,20,20]]))
+  equal(true,g.witness_start(battle,AlolaFirstHauGate::TYPE,[want["ROWLET"]],true))
+  equal(false,g.witness_callback(battle,decision,AP))
+  equal(true,g.witness_callback(battle,decision,primary))
+  actual=g.witness_return(battle,decision,primary,blackout:false)
+  if decision==2
+    equal(:retry,actual)
+    equal(nil,g.result)
+  else
+    equal("win",actual["outcome"])
+    equal(:already_completed,fresh.call(actual).offer(position:primary,facing:6,accepted:true,owned_actor:true))
+    equal(:unavailable,fresh.call(actual.merge("outcome"=>"loss")).offer(position:primary,
+      facing:6,accepted:true,owned_actor:true))
+  end
+end
 puts "ALOLA_AL01H_FIRST_HAU_RULE_OK native=false installed=false"

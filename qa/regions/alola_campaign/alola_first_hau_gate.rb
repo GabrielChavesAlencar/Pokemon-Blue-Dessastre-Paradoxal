@@ -8,6 +8,7 @@ class AlolaFirstHauGate
   TYPE = :ALOLAN_USUM_HAU
   MATCH = "alola:usum:route_01:first_hau"
   APPROACH = [6010,7,5].freeze
+  PRIMARY_APPROACH = [6010,9,10].freeze
   FACING = 6
   EXPECTED = {
     "ROWLET" => [:POPPLIO,5,1,:TORRENT,nil,[:POUND,:WATERGUN,:GROWL].freeze].freeze,
@@ -18,10 +19,12 @@ class AlolaFirstHauGate
 
   attr_reader :result
 
-  def initialize(owner:, edition:, starter_receipt:, prior: nil)
+  def initialize(owner:, edition:, starter_receipt:, prior: nil, layout: :legacy)
     @owner,@edition=owner,edition
+    @approach=({legacy: APPROACH, primary: PRIMARY_APPROACH})[layout]
+    @retry_on_loss=(layout==:primary)
     @starter=starter_receipt.is_a?(Hash) ? starter_receipt["species"] : nil
-    @valid=owner.is_a?(String) && !owner.empty? && AlolaStarterTransaction::EDITIONS.include?(edition) &&
+    @valid=!@approach.nil? && owner.is_a?(String) && !owner.empty? && AlolaStarterTransaction::EDITIONS.include?(edition) &&
       starter_receipt.is_a?(Hash) && starter_receipt.size==4 &&
       starter_receipt["owner"]==owner && starter_receipt["edition"]==edition &&
       starter_receipt["key"]==AlolaStarterTransaction::RECEIPT_KEY && EXPECTED.key?(@starter)
@@ -34,7 +37,7 @@ class AlolaFirstHauGate
   end
 
   def offer(position:, facing:, accepted:, owned_actor:)
-    return :unavailable unless @valid && position==APPROACH && facing==FACING && owned_actor.equal?(true)
+    return :unavailable unless @valid && position==@approach && facing==FACING && owned_actor.equal?(true)
     return :already_completed if @result
     return :unavailable unless @state==:idle
     return :declined unless accepted.equal?(true)
@@ -70,7 +73,7 @@ class AlolaFirstHauGate
 
   def witness_callback(battle, decision, position)
     return false unless @state==:fighting && @battle.equal?(battle) &&
-      OUTCOMES.key?(decision) && position==APPROACH
+      OUTCOMES.key?(decision) && position==@approach
     @decision=decision
     @state=:callback
     true
@@ -78,7 +81,12 @@ class AlolaFirstHauGate
 
   def witness_return(battle, decision, position, blackout:)
     return nil unless @state==:callback && @battle.equal?(battle) && decision==@decision &&
-      position==APPROACH && blackout.equal?(false)
+      position==@approach && blackout.equal?(false)
+    if @retry_on_loss && decision==2
+      @battle=@decision=nil
+      @state=:idle
+      return :retry
+    end
     @result={"key"=>MATCH,"owner"=>@owner,"edition"=>@edition,"starter"=>@starter,
       "outcome"=>OUTCOMES.fetch(decision)}.freeze
     @battle=nil
@@ -100,7 +108,7 @@ class AlolaFirstHauGate
   def validate_prior(value)
     return nil unless @valid && value.is_a?(Hash) && value.size==5 && value["key"]==MATCH &&
       value["owner"]==@owner && value["edition"]==@edition && value["starter"]==@starter &&
-      OUTCOMES.value?(value["outcome"])
+      OUTCOMES.value?(value["outcome"]) && (!@retry_on_loss || value["outcome"]=="win")
     value.transform_values { |v| v.dup.freeze }.freeze
   end
 end
