@@ -11,13 +11,14 @@ from alola_home_layout import PATH
 from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
 from stage import serialize
-from alola_route01_primary_home import wire_home, ROUTE_WALK
-from alola_route01_primary_starter import path, route_floor, SITE, OFFER, wire_starter
+from alola_route01_primary_home import ROUTE_WALK
+from alola_route01_primary_opening import compose_opening
+from alola_route01_primary_starter import path, route_floor, SITE, OFFER
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
 import re
 import subprocess
-from alola_route01_primary_hau import hau_walk, wire_hau
+from alola_route01_primary_hau import hau_walk
 
 CASE="ALOLA_PRIMARY_HAU_NATIVE_ROUNDTRIP_OK"
 BASE="ALOLA_PRIMARY_STARTER_STOCK_OK"
@@ -174,8 +175,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
             room_doc["grid"][13][11]=="." and room_doc["grid"][15][11]=="#", "home anchor mismatch")
     sheet, route = route_bytes(game)
     home = compile_source(source,room_doc,validate_palette(data,source),return_bytes=True)
-    payloads = wire_home(home,route)
-    payloads[6010] = wire_hau(wire_starter(payloads[6010]), sheet)
+    town_input = trail_input = None
     indoor={(x,y) for y,line in enumerate(room_doc["grid"]) for x,t in enumerate(line) if t=="."}
     first = [(d,6027,x,y) for d,x,y in path((4,3),(11,13),indoor)]
     across = [(2,6010,*ROUTE_WALK)]
@@ -190,7 +190,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     iki_steps = 0
     if iki:
         from alola_iki_stage import audit_slots, cells
-        from alola_route01_primary_iki import ROUTE_GATE, ROUTE_PAD, IKI_GATE, IKI_PAD, route_to_iki, wire_iki
+        from alola_route01_primary_iki import ROUTE_GATE, ROUTE_PAD, IKI_GATE, IKI_PAD, route_to_iki
         doc = read_json(ROOT/"alola-layout-reference/qa/mapid_lab/alola_iki_layout.json")
         require(doc["id"]==6000 and doc["south"]==list(IKI_GATE),"Iki reference south anchor changed")
         layers,blocked = cells(doc)
@@ -199,7 +199,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         name = sheet.attrs["@tileset_name"].decode("ascii")
         audit_slots(sheet,(game/"Graphics/Tilesets"/(name+".png")).read_bytes(),layers,blocked,doc)
         town = school.map_bytes(doc,layers,slot)
-        payloads.update(wire_iki(payloads[6010],town,sheet,floor,read_json(LAB/"extended_registry.json")))
+        town_input = (town, floor)
         forward = route_to_iki(sheet)
         require(forward[-1][1:]==ROUTE_PAD and forward[0][1:]!=(10,10),"Iki itinerary crosses wrong landmark")
         delta={2:(0,1),4:(-1,0),6:(1,0),8:(0,-1)}
@@ -215,7 +215,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         iki_steps=len(forward)
     if mahalo:
         from alola_mahalo_stage import draw, verify, export_overlay
-        from alola_route01_primary_mahalo import wire_mahalo, IKI_PORT, IKI_PAD, TRAIL_PORT, TRAIL_PAD
+        from alola_route01_primary_mahalo import IKI_PORT, IKI_PAD, TRAIL_PORT, TRAIL_PAD
         trail_doc = read_json(ROOT/"alola-hau-fixture/qa/mapid_lab/alola_mahalo_layout.json")
         require(trail_doc["id"]==6028 and trail_doc["anchors"]["iki_approach"]==list(TRAIL_PORT),
                 "Mahalo registration or southern anchor changed")
@@ -225,20 +225,14 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         export_overlay(game,overlay,trail_doc,276,trail_layers,trail_blocked)
         trail=(overlay/"Data/Map6028.rxdata").read_bytes()
         trail_floor={(x,y) for x in range(26) for y in range(31)}-trail_blocked
-        payloads.update(wire_mahalo(payloads[6000],trail,floor,trail_floor,
-                                    read_json(LAB/"extended_registry.json")))
+        trail_input = (trail, trail_floor, tread)
         if hala:
-            from alola_route01_primary_hala import HALA,LILLIE,wire_hala
-            payloads[6000]=wire_hala(payloads[6000],floor)
+            from alola_route01_primary_hala import HALA, LILLIE
         cap=tuple(trail_doc["anchors"]["plank_bridge_approach"])
         walkable=tread-{TRAIL_PORT}
         start=TRAIL_PAD
         if nebby:
-            from alola_route01_primary_nebby import CAST, SITE as LILLIE_SITE, entry_path, wire_lillie
-            payloads[6028]=wire_lillie(payloads[6028],tread,read_json(LAB/"extended_registry.json"))
-            if rescue:
-                from alola_route01_primary_rescue import wire_rescue
-                payloads[6028]=wire_rescue(payloads[6028],trail_floor,native=True)
+            from alola_route01_primary_nebby import CAST, SITE as LILLIE_SITE, entry_path
             walkable=walkable-{CAST}
             start=LILLIE_SITE
         upper=[(d,6028,x,y) for d,x,y in path(start,cap,walkable)]
@@ -266,6 +260,10 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         for leg,rows in (("out",start_rows),("back",end_rows)):
             (data/f"alola-primary-mahalo-{leg}.csv").write_text(
                 "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
+    payloads = compose_opening(home, route, sheet, read_json(LAB/"extended_registry.json"),
+                                iki=town_input, mahalo=trail_input, lillie=nebby,
+                                native_rescue=rescue, hala_report=hala)
+    require(set(payloads) == new_ids, "opening bundle does not match the registered build scope")
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
