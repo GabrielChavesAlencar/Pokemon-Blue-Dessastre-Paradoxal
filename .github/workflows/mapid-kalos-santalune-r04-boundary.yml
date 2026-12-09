@@ -53,7 +53,18 @@ jobs:
           import kalos_opening_bundle as b
           import kalos_post_viola as p
           assert all(Path(m.__file__).resolve().is_relative_to(provenance) for m in (b,p))
-          snapshots={rel:raw(rel) for rel in (overlay,index,"Data/Map5109.rxdata","Data/Tilesets.rxdata")}
+          primary="Data/Map5008.rxdata"
+          snapshots={rel:raw(rel) for rel in (overlay,primary,index,"Data/Map5109.rxdata","Data/Tilesets.rxdata")}
+          assert sha256(snapshots[primary]).hexdigest()=="839875de597f99f440493b06f7ac9cd63b2e3c771a0e446f1c804c07979bbc22"
+          mounted_receipt=json.loads((tmp/"blue-mapid-ib04k-preflight.json").read_bytes())
+          receipt5008=mounted_receipt["maps"][primary]
+          assert receipt5008["projected_sha256"]==sha256(snapshots[overlay]).hexdigest()
+          # The symbolic layout differs from the renderer's pinned primary stack.
+          # Match the two actual authorized projections rather than substituting raw symbolic tiles.
+          primary_map=loads(snapshots[primary])
+          overlay_map=loads(snapshots[overlay])
+          assert primary_map.attrs["@events"]=={} and primary_map.attrs["@data"]==overlay_map.attrs["@data"]
+          assert primary_map.attrs["@tileset_id"]==overlay_map.attrs["@tileset_id"]==receipt5008["palette_id"]
           assert sha256(snapshots[overlay]).hexdigest()=="5a727766949686af4f1c2973f728c9286c579ba44456b50dada4a573f81fbfa6"
           assert sha256(snapshots["Data/Map5109.rxdata"]).hexdigest()=="c488d4b1985c6f2a3c2357ff3d9642ffb6e56b87e9817c259cbaac255415ccd7"
           idx=loads(snapshots[index])
@@ -86,11 +97,16 @@ jobs:
           coords={(x,y) for y in range(h) for x in range(w)
                   if layers(orig["local_tile_slots"][y][x])!=layers(post["local_tile_slots"][y][x])}
           assert coords and coords<={(15,0),(15,1)}
-          for x,y in coords:
+          primary_values=struct.unpack_from(f"<{count}H",primary_map.attrs["@data"].data,20)
+          evidence=[]
+          for x,y in sorted(coords):
               before=layers(orig["local_tile_slots"][y][x])
               after=layers(post["local_tile_slots"][y][x])
               offsets=[x+y*w+k*w*h for k in range(3)]
-              assert [values[o] for o in offsets]==list(before)
+              physical_before=[values[o] for o in offsets]
+              assert physical_before==[primary_values[o] for o in offsets] and any(physical_before)
+              evidence.append({"cell":[x,y],"actual_old":physical_before,"symbolic_old":before,"new":after})
+              assert physical_before!=list(after)
               for t in after:
                   if t:
                       assert struct.unpack_from("<H",pal.attrs["@passages"].data,20+2*t)[0]&15==0
@@ -115,7 +131,7 @@ jobs:
           assert raw(index)==snapshots[index]
           print("KALOS_R04_SANTALUNE_BOUNDARY_DETACHED_OK "+json.dumps({
               "ids_unchanged":991,"old_events_preserved":sorted(old.values()),"proposed_event":e,
-              "replaced_cells":sorted(coords),"proposed_sha256":sha256(result).hexdigest(),
+              "replaced_cells":evidence,"proposed_sha256":sha256(result).hexdigest(),
               "destination":[5109,15,54,8],"map_owned":5008,"guard_present":True,
               "mount":False,"native":False,"published":False},sort_keys=True))
           PY
