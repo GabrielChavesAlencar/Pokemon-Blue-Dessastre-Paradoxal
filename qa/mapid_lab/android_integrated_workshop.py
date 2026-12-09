@@ -384,6 +384,12 @@ def prepare(tmp, *, termux=False, with_audio=False):
         p=mounted/rel
         assert p.resolve(strict=True)==p and p.is_file() and not p.is_symlink()
         return p.read_bytes()
+    elm_atlas="Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png"
+    elm_source=("Data/Map1074.rxdata","Data/Tilesets.rxdata",elm_atlas)
+    for rel in elm_source:
+        if sha256(checked_read(rel)).hexdigest()!=joined["proposal_sha256"].get(rel):
+            raise ValueError("Owned Elm file differs from the exact join output: "+rel)
+    scope=scope|{elm_atlas}
     normal=checked_read(ARCHIVE)
     source={'schema':1,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
             'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}

@@ -1,0 +1,83 @@
+name: Johto MapID - vincular os três arquivos de Elm ao recibo do compilador
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-johto-elm-991-atlas-attestation.yml']
+permissions:
+  contents: read
+jobs:
+  source-trio:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Comparar Elm, paleta e imagem ao recibo da montagem sem compilar
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import struct
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from server.ruby_marshal import loads, text
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          assert owner["nonce"] and 1074 not in scope["baseline_ids"]
+          joined=json.loads((tmp/"physical-prologue-joined-report.json").read_bytes())
+          assert joined["event_inventory"]["1074"]==5 and not joined["game_exe_started"] and not joined["installer_created"]
+          trio=("Data/Map1074.rxdata","Data/Tilesets.rxdata","Graphics/Tilesets/BLUE_JOHTO_ELM_INSIDE.png")
+          raw={}
+          for name in trio:
+              file=root/name
+              assert file.is_file() and file.resolve(strict=True)==file and not file.is_symlink()
+              raw[name]=file.read_bytes()
+              assert 0<len(raw[name])<8_000_000
+              assert sha256(raw[name]).hexdigest()==joined["proposal_sha256"][name],name
+          blob,index,png = (raw[n] for n in trio)
+          maps=loads((root/"Data/MapInfos.rxdata").read_bytes())
+          assert len(maps)==991 and 1074 in maps and 1074 not in scope["baseline_ids"]
+          inner=loads(blob).attrs
+          assert len(inner["@events"])==5 and not inner["@encounter_list"]
+          tiles=loads(index)
+          tid=inner["@tileset_id"]
+          assert tid==joined["added_tileset_id"] and tid==len(tiles)-1
+          assert text(tiles[tid].attrs["@tileset_name"])=="BLUE_JOHTO_ELM_INSIDE"
+          assert png.startswith(b"\x89PNG\r\n\x1a\n") and png[12:16]==b"IHDR"
+          w,h=struct.unpack_from(">II",png,16)
+          assert w==256 and h>0 and h%32==0
+          for name in trio[:2]:
+              assert name in scope["files"],name
+              assert scope["files"][name]["sha256"]==sha256(raw[name]).hexdigest()
+          from qa.mapid_lab.android_integrated_compile_boundary import REQUEST, RECEIPT
+          from qa.mapid_lab.android_integrated_compile_receipt import canonical_json, validate_owner
+          validate_owner(scope,owner)
+          assert trio[2] in scope["files"]
+          assert scope["files"][trio[2]]["sha256"]==sha256(png).hexdigest()
+          assert owner["scope_digest"]==sha256(canonical_json(scope)).hexdigest()
+          assert (root/REQUEST).read_bytes()==(owner["nonce"]+","+owner["scope_digest"]).encode("ascii")
+          assert not (root/RECEIPT).exists()
+          atlas_state="attested"
+          print("MAPID_JOHTO_ELM_991_ATLAS_ATTESTED_OK "+json.dumps({
+              "maps":991,"events":5,"tileset":tid,"atlas_size":[w,h],
+              "source_atlas_scope":atlas_state,"all_three_match_join":True,
+              "sha256":{n:sha256(data).hexdigest() for n,data in raw.items()},
+              "published":False,"native":False,"test_assets_uploaded":False,
+          },sort_keys=True))
+          PY
