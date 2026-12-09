@@ -199,10 +199,12 @@ def route_signature(game):
     silent=[row==list(NO_CUE) for row in music.values()]
     d.need(len(set(silent))==1,"cannot compare mixed inherited-cue and audible routes")
     if all(silent):
-        proven = {"Data/Map348.rxdata":"6ee51c655958abe142d4076ac6f74c07511a8366b57adf064989fc6fd24e585d",
-                  "Data/Map352.rxdata":"7fcd307ca022db6c352c44de811d44b481fe860ac015ace41ec90bfd7560eb32"}
+        # Windows phase readback 48325089174: compiler rewrites only events;
+        # both exact A/B compiler artifacts equal the sealed deployment.
+        proven = {"Data/Map348.rxdata":"bbfdc5f3722aa8f1f8cbb96bef9558ce77094ef9a48490e759eefb7dec407647",
+                  "Data/Map352.rxdata":"bfe531361ec681da51f78e13df3f4ee1136181f50006c926032390bb2c3cef21"}
         d.need(all(selected[k]==value for k,value in proven.items()),
-               "candidate silent seam differs from the authenticated Kanto source maps")
+               "candidate silent seam differs from the attested compiled Kanto maps")
     for item in music.values():
         if item==list(NO_CUE):
             continue
@@ -210,6 +212,48 @@ def route_signature(game):
         selected[rel] = d.digest(d.all_parents(game/rel))
     doc = {"connection":seam,"music":music,"files":selected,"shared_config_present":raw_shared is not None}
     return {**doc,"geometry":sha256(d.wire(doc)).hexdigest()}
+
+
+def plan_wire(plan):
+    """Restricted QA-only request. Audio names are UTF-8 hex, never executable."""
+    d.need(type(plan) is dict and re.fullmatch(r"[a-f0-9]{32}",plan["nonce"]) and
+           SHA.fullmatch(plan["revision"]), "invalid QA plan identity")
+    mode,label=plan["mode"],plan["label"]
+    rows=[["BLUE_KANTO_QA_1",plan["nonce"],plan["revision"],mode,label]]
+    common={"nonce","revision","mode","label"}
+    if mode=="mechanics":
+        d.need(label=="mechanics" and set(plan)==common,"wrong mechanics plan fields")
+    else:
+        d.need(mode=="route" and label in ("before","candidate","after") and
+               set(plan)==common|{"connection","geometry","music"} and
+               re.fullmatch(r"[a-f0-9]{64}",plan["geometry"]),"wrong route plan identity")
+        link=plan["connection"]
+        d.need(one_seam([link])==link,"wrong route connection")
+        rows.append(["seam",str(link[2]),str(link[5]),plan["geometry"]])
+        d.need(set(plan["music"])=={"348","352"},"wrong music identity")
+        for mid in ("348","352"):
+            name,vol,pitch=plan["music"][mid]
+            d.need(type(name) is str and 1<=len(name.encode("utf-8"))<=512 and
+                   not any(ord(c)<32 or ord(c)==127 for c in name) and
+                   type(vol) is int and type(pitch) is int and
+                   ([name,vol,pitch]==list(NO_CUE) or
+                    name!=NO_CUE[0] and 1<=vol<=100 and 50<=pitch<=150),"wrong music witness")
+            rows.append(["music",mid,name.encode("utf-8").hex(),str(vol),str(pitch)])
+    out=("\n".join("\t".join(row) for row in rows)+"\n").encode("ascii")
+    d.need(len(out)<4096,"oversized plan")
+    return out
+
+
+def read_mechanics_wire(raw, nonce, revision):
+    d.need(re.fullmatch(rb"BLUE_KANTO_MECHANICS_1\t[0-9a-f]{32}\t[0-9a-f]{40}"
+                       rb"(?:\t(?:0|[1-9][0-9]{0,4})){14}\n",raw),"invalid mechanics wire")
+    _,n,r,*rest=raw[:-1].decode("ascii").split("\t")
+    a=list(map(int,rest))
+    d.need(all(0<=k<=65535 for k in a) and a[9:]==[1,1,1,1,0],"invalid mechanics flags")
+    doc={"nonce":n,"revision":r,"potions":{"field":a[0],"battle_active":a[1],"battle_bench":a[2],"amounts":a[3:6]},
+         "flash":{"dark_map":a[6],"radius":a[7:9],"native_effect":True,"thunder_required":True,
+                  "waterfall_preserved":True,"moves_unchanged":True},"save_created":False}
+    return read_mechanics(json.dumps(doc).encode("ascii"),nonce,revision)
 
 
 def read_mechanics(raw, nonce, revision):
@@ -290,7 +334,7 @@ def one(game, mesa, base, mode, label, revision, signature=None):
     plan = {"nonce":nonce,"revision":revision,"mode":mode,"label":label}
     if signature is not None:
         plan.update({k:signature[k] for k in ("connection","music","geometry")})
-    (base/"plan.json").write_bytes(d.wire(plan))
+    (base/"plan.tsv").write_bytes(plan_wire(plan))
     env = {k:v for k,v in os.environ.items() if not any(c in k.upper() for c in ("PASSWORD","TOKEN","SECRET"))}
     env.update(private, BLUE_MAPID_KANTO_PLAYTEST_PROOF=str(base),
                BLUE_MAPID_KANTO_PLAYTEST_SAVES=str(saves), BLUE_MAPID_KANTO_PLAYTEST_NONCE=nonce,
@@ -312,8 +356,8 @@ def one(game, mesa, base, mode, label, revision, signature=None):
     d.need(code==0,"native fixture failed: "+log.read_text("utf-8",errors="replace")[-2500:])
     d.need(not any(saves.iterdir()), "fixture created a save")
     if mode=="mechanics":
-        raw=readiness.direct(base,"mechanics.json",limit=16000)
-        return read_mechanics(raw,nonce,revision)
+        raw=readiness.direct(base,"mechanics.tsv",limit=4096)
+        return read_mechanics_wire(raw,nonce,revision)
     raw=readiness.direct(base,"kanto-route-frames.tsv",limit=512000)
     return load_receipt(raw,label=label,revision=revision,geometry=signature["geometry"],nonce=nonce,
                         expected_music=signature["music"])

@@ -249,14 +249,67 @@ module BlueMapIDKantoPlaytestQA
     scene.send(:disposeSpritesets) if scene && scene.respond_to?(:disposeSpritesets,true)
   end
 
+  # Private, fixed-format QA wire. RGSS need not ship the JSON standard library.
+  def self.decode_plan(raw)
+    need(raw.bytesize < 4096 && raw.ascii_only? && raw.end_with?("\n") &&
+         !raw.include?("\r") && !raw.include?("\0"), "invalid plan envelope")
+    rows=raw.split("\n",-1)
+    need(rows.length>=2, "missing plan header")
+    h=rows.shift.split("\t",-1)
+    need(h.length==5 && h[0]=="BLUE_KANTO_QA_1" && rows.pop=="" &&
+         /\A[0-9a-f]{32}\z/.match?(h[1]) && /\A[0-9a-f]{40}\z/.match?(h[2]), "invalid plan header")
+    mode,label=h[3],h[4]
+    config={"nonce"=>h[1],"revision"=>h[2],"mode"=>mode,"label"=>label}
+    if mode=="mechanics"
+      need(label=="mechanics" && rows.empty?, "unexpected mechanics fields")
+      return config
+    end
+    need(mode=="route" && ["before","candidate","after"].include?(label) && rows.length==3,
+         "invalid route scope")
+    part=rows.shift.split("\t",-1)
+    need(part.length==4 && part[0]=="seam" && /\A[0-9a-f]{64}\z/.match?(part[3]) &&
+         part[1,2].all? { |v| /\A(?:0|[1-9][0-9]{0,3})\z/.match?(v) && v.to_i<=1000 },
+         "invalid route geometry")
+    config["geometry"]=part[3]
+    config["connection"]=[348,"S",part[1].to_i,352,"N",part[2].to_i]
+    music={}
+    rows.zip(["348","352"]).each do |line,map|
+      fields=line.split("\t",-1)
+      need(fields.length==5 && fields[0]=="music" && fields[1]==map &&
+           /\A(?:[0-9a-f]{2}){1,512}\z/.match?(fields[2]) &&
+           /\A(?:0|[1-9][0-9]{0,2})\z/.match?(fields[3]) &&
+           /\A[1-9][0-9]{0,2}\z/.match?(fields[4]), "invalid audio witness")
+      name=[fields[2]].pack("H*").force_encoding(Encoding::UTF_8)
+      vol,pitch=fields[3].to_i,fields[4].to_i
+      need(name.valid_encoding? && !/[\x00-\x1f\x7f]/.match?(name) &&
+           ((name=="__NO_MAP_CUE__" && vol==0 && pitch==100) ||
+            (name!="__NO_MAP_CUE__" && vol.between?(1,100) && pitch.between?(50,150))),
+           "invalid audio tuple")
+      music[map]=[name,vol,pitch]
+    end
+    config["music"]=music
+    config
+  end
+
+  def self.encode_mechanics(output)
+    h=output.fetch("potions")
+    f=output.fetch("flash")
+    counts=[h.fetch("field"),h.fetch("battle_active"),h.fetch("battle_bench"),*h.fetch("amounts")]
+    nums=[f.fetch("dark_map"),*f.fetch("radius")]
+    flags=%w[native_effect thunder_required waterfall_preserved moves_unchanged].map { |k| f.fetch(k) }
+    need(counts==[12,12,12,20,60,120] && nums.length==3 &&
+         nums.all? { |v| v.is_a?(Integer) && v.between?(0,65535) } &&
+         flags.all? { |v| v==true } && output.fetch("save_created")==false,"invalid mechanics result")
+    ["BLUE_KANTO_MECHANICS_1",output.fetch("nonce"),output.fetch("revision"),
+      *counts,*nums,*flags.map { |v| v ? 1 : 0 },0].join("\t")+"\n"
+  end
+
   def self.run(phase=nil)
     need(ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_OS"]=="Windows" &&
          ENV["RUNNER_ENVIRONMENT"]=="github-hosted" && ENV["GITHUB_REPOSITORY"]==REPO &&
          ENV["GITHUB_REF"]==REF && ENV["BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED"]=="1" && !$DEBUG,
          "disposable hosted scope only")
     phase&.call("owned_scope")
-    require "json"
-    phase&.call("json_ready")
     proof = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_PROOF"))
     root = File.realpath(ENV.fetch("RUNNER_TEMP"))
     saves = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_SAVES"))
@@ -266,7 +319,8 @@ module BlueMapIDKantoPlaytestQA
          norm.call(saves)==norm.call(File.realpath(SaveData::SAVE_DIR)) &&
          Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "owned empty profile required")
     phase&.call("profile_ready")
-    config = JSON.parse(File.binread(File.join(proof,"plan.json"),32768))
+    config = decode_plan(File.binread(File.join(proof,"plan.tsv"),4096))
+    phase&.call("plan_ready")
     nonce = config.fetch("nonce")
     need(nonce.is_a?(String) && /\A[a-f0-9]{32}\z/.match?(nonce) &&
          nonce==ENV["BLUE_MAPID_KANTO_PLAYTEST_NONCE"], "wrong receipt nonce")
@@ -290,7 +344,7 @@ module BlueMapIDKantoPlaytestQA
       output = { "nonce"=>nonce, "revision"=>config.fetch("revision"),
                  "potions"=>potions_result, "flash"=>flash_result, "save_created"=>false }
       need(Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "unexpected save creation")
-      File.open(File.join(proof,"mechanics.json"),"wbx") { |out| out.write(JSON.generate(output)+"\n") }
+      File.open(File.join(proof,"mechanics.tsv"),"wbx") { |out| out.write(encode_mechanics(output)) }
     end
     need(Dir.empty?(saves), "fixture created a save")
     exit
