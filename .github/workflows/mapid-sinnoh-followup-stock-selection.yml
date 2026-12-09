@@ -1,0 +1,196 @@
+name: Sinnoh MapID - verificar seleção diurna e noturna no motor original
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-sinnoh-followup-stock-selection.yml']
+permissions:
+  contents: read
+jobs:
+  real-source-preimages:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Executar a seleção de BGM original em três mapas, sem dispositivo de áudio
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from server.ruby_marshal import loads,text,RubyObject
+          from stage import serialize
+          from scripts.mapid_windows.sinnoh_opening_bgm import official_audio
+
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False)
+          assert root.parent==tmp and root.is_dir() and not root.is_symlink()
+          provenance=json.loads((tmp/"mapid-sinnoh-sr02/provenance.json").read_bytes())
+          before=json.loads((tmp/"blue-mapid-ib02.json").read_bytes())
+          assert provenance["exact_original_archive_sha256"]=="79a7a4e4d176039daa9d3a2866540ced4daad4c9043a9a82378dae45a60e9e26"
+          assert provenance["source_original_verified"]==128 and before["maps_indexed"]==990
+          info=loads((root/"Data/MapInfos.rxdata").read_bytes())
+          assert len(info)==991 and sum(3000<=i<4000 for i in info)==144
+          rows=json.loads('[[3041,"SINNOH_ROUTE_219",198,"df085702136c6f4d8bddff5efb723b119b4829d2fdae30cc0ed5966928308013","Route 219","Audio/BGM/BlueLab_Sinnoh_Route201.ogg","Audio/BGM/BlueLab_Sinnoh_Route201_n.ogg"],[3069,"SINNOH_LAKE_ACUITY",161,"52a99d22be85cc5783433eab28ec5e051025654727c585fcd739183a2b217e72","Lake Acuity","Audio/BGM/BlueLab_Sinnoh_Lake.ogg",null],[3087,"SINNOH_LAKE_VALOR",215,"c5189c0c594f163ef92d60d730eb4e08c9537067c1454ca19827f2851e2c8267","Lake Valor","Audio/BGM/BlueLab_Sinnoh_Lake.ogg",null]]')
+          expected={
+              3041:"e8ad840fd76c48b167e7c6232f0035ed2ac928bd1a50b4f91eabfff980ca7af6",
+              3069:"87cda28ca2bf7dcdfff28915a38b62ef8a2afad4f0a7975feb9a80a8c8481fa9",
+              3087:"db01e2873d7b727465ee4ce00eb3637ab2a12715526e0b8d4cac9766bdc42580",
+          }
+          checked={}
+          changed={}
+          for mid,symbol,donor_id,donor_sha,label,day,night in rows:
+              role=provenance["by_symbol"][symbol]
+              assert role["class"]=="original" and (role["id"],role["source_file_id"],role["sha256"])==(mid,donor_id,donor_sha)
+              path=f"Data/Map{mid}.rxdata"
+              f=root/path
+              assert f.is_file() and not f.is_symlink() and f.resolve(strict=True)==f
+              raw=f.read_bytes()
+              identity=sha256(raw).hexdigest()
+              assert identity==before["staged_sha256"][path]==scope["files"][path]["sha256"]==expected[mid]
+              normalize=lambda s:"".join(ch for ch in s.casefold() if ch.isalnum())
+              assert normalize(label) in normalize(text(info[mid].attrs["@name"]))
+              m=loads(raw)
+              attrs=m.attrs
+              assert m.name=="RPG::Map" and attrs["@autoplay_bgm"] is False and not attrs["@events"]
+              baseline=dict(attrs)
+              assert attrs["@bgm"].name=="RPG::AudioFile" and not text(attrs["@bgm"].attrs["@name"])
+              proposed=RubyObject(m.name,{**attrs,"@autoplay_bgm":True,
+                  "@bgm":RubyObject("RPG::AudioFile",{"@name":Path(day).stem.encode("ascii"),"@volume":100,"@pitch":100})})
+              output=serialize(proposed)
+              candidate=loads(output).attrs
+              assert {k for k in candidate if candidate[k]!=baseline[k]}=={"@bgm","@autoplay_bgm"}
+              assert sha256(f.read_bytes()).hexdigest()==identity
+              changed[path]=output
+              checked[str(mid)]={"donor_sha256":donor_sha,"mounted_before":identity,
+                                 "proposed_only":sha256(output).hexdigest(),"day":day,"night":night}
+          assert len(checked)==3 and not (root/"Data/blue-mapid-setup-compiled.txt").exists()
+          all_audio=official_audio(tmp/"mapid-sinnoh-sr02/Sinnoh Maps.zip")
+          selected={name for q in checked.values() for name in (q["day"],q["night"]) if name}
+          assert len(selected)==3 and selected<=set(all_audio)
+          assert len({sha256(all_audio[name]).hexdigest() for name in selected})==3
+          delta=changed | {name:all_audio[name] for name in selected}
+          assert len(delta)==6 and all(not (root/name).exists() for name in selected)
+          patch=tmp/"sinnoh-audio-three-maps-proof"
+          patch.mkdir()
+          for name,data in sorted(delta.items()):
+              dest=patch/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              with dest.open("xb") as out:
+                  out.write(data)
+              assert dest.read_bytes()==data
+          hashes={
+              "Audio/BGM/BlueLab_Sinnoh_Lake.ogg":"b9c322d55f7a941fac38b203fa2896e3fd9e0014ed9f8976feae8a84122e36a0",
+              "Audio/BGM/BlueLab_Sinnoh_Route201.ogg":"34b9f79cfe3810b5947462f4e6e3e86f09d26d2f31cbbe6f7f365453e8c02f1b",
+              "Audio/BGM/BlueLab_Sinnoh_Route201_n.ogg":"88255c11ac3e8888d4706376f80b46a38a73ecc7b33ca1f07028f4dba5c1e752",
+          }
+          assert set(hashes)==selected and all(sha256((patch/name).read_bytes()).hexdigest()==digest
+                                                for name,digest in hashes.items())
+          (tmp/"map-root.txt").write_text(root.name,encoding="ascii")
+          PY
+          git -C game cat-file blob 'ff6091b23603b3298ad72a7584b02a51e1d01c0e:Data/Scripts.rxdata' > "$tmp/stock-scripts.rxdata"
+          test "$(git hash-object "$tmp/stock-scripts.rxdata")" = 0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35
+          ruby - "$tmp" <<'RB'
+          require "json"
+          require "zlib"
+          require "fileutils"
+          require "tmpdir"
+          tmp=File.realpath(ARGV.fetch(0))
+          archives=Marshal.load(File.binread(File.join(tmp,"stock-scripts.rxdata")))
+          sources=archives.map { |entry| Zlib.inflate(entry.fetch(2)) }
+          source, *duplicates = sources.select { |s| s.include?("class Game_Map") &&
+              s.include?("def bgm_name") && s.include?("def autoplayAsCue") }
+          raise "unexpected original Game_Map archive" if source.nil? || !duplicates.empty?
+          names=[:bgm_name,:autoplay,:autoplayAsCue]
+          nodes={}
+          visit=lambda do |node|
+            next unless node.is_a?(RubyVM::AbstractSyntaxTree::Node)
+            if node.type==:DEFN && names.include?(node.children[0])
+              name=node.children[0]
+              raise "duplicate BGM method" if nodes.key?(name)
+              nodes[name]=node
+            end
+            node.children.each { |child| visit.call(child) }
+          end
+          visit.call(RubyVM::AbstractSyntaxTree.parse(source))
+          raise "missing original BGM method" unless nodes.keys.sort==names.sort
+          module RPG
+            class Map
+              attr_reader :bgm,:autoplay_bgm,:bgs,:autoplay_bgs
+            end
+            class AudioFile
+              attr_reader :name,:volume,:pitch
+            end
+          end
+          class Table
+            def self._load(data); new; end
+          end
+          module PBDayNight
+            def self.isNight?; $test_night; end
+          end
+          module FileTest
+            def self.audio_exist?(rel); File.file?(rel+".ogg"); end
+          end
+          class Game_Map
+            def initialize(map); @map=map; end
+            def pbBGMPlay(*args); $calls << ["immediate", *args]; end
+            def pbCueBGM(*args); $calls << ["cue", *args]; end
+            def pbBGSPlay(*args); raise "unexpected BGS on reviewed maps"; end
+          end
+          lines=source.lines
+          names.each do |name|
+            node=nodes.fetch(name)
+            Game_Map.class_eval(lines[(node.first_lineno-1)...node.last_lineno].join,"pinned-original-Game_Map",node.first_lineno)
+          end
+          patch=File.join(tmp,"sinnoh-audio-three-maps-proof")
+          source_dir=File.join(tmp,File.read(File.join(tmp,"map-root.txt")))
+          raise "source escaped scratch" unless File.dirname(File.realpath(source_dir))==tmp
+          maps={3041=>"BlueLab_Sinnoh_Route201",3069=>"BlueLab_Sinnoh_Lake",3087=>"BlueLab_Sinnoh_Lake"}
+          observed=[]
+          Dir.chdir(patch) do
+            maps.each do |id,day|
+              map=Game_Map.new(Marshal.load(File.binread("Data/Map#{id}.rxdata")))
+              [false,true].each do |night|
+                $test_night=night
+                $calls=[]
+                target=(id==3041 && night) ? day+"_n" : day
+                map.autoplay
+                map.autoplayAsCue
+                raise "wrong selected BGM at #{id}" unless $calls==[["immediate",target,100,100],["cue",target,1.0,100,100]]
+                observed << [id,night,target]
+              end
+              $calls=[]
+              Game_Map.new(Marshal.load(File.binread(File.join(source_dir,"Data/Map#{id}.rxdata")))).autoplay
+              raise "unmodified map unexpectedly selected BGM" unless $calls.empty?
+            end
+          end
+          Dir.mktmpdir("sinnoh-bgm-day-only-",tmp) do |day_only|
+            Dir.chdir(day_only) do
+              FileUtils.mkdir_p("Audio/BGM")
+              FileUtils.cp(File.join(patch,"Audio/BGM/BlueLab_Sinnoh_Route201.ogg"),"Audio/BGM/")
+              $test_night=true
+              $calls=[]
+              Game_Map.new(Marshal.load(File.binread(File.join(patch,"Data/Map3041.rxdata")))).autoplay
+              raise "no exact day fallback" unless $calls==[["immediate","BlueLab_Sinnoh_Route201",100,100]]
+            end
+          end
+          puts "SINNOH_AUDIO_STOCK_MAP_SELECTION_OK "+JSON.generate(
+            maps:maps.keys, pairs:observed, calls:12, silent_controls:3, missing_night_fallback:true,
+            sound_device:false, game_started:false, published:false)
+          RB
