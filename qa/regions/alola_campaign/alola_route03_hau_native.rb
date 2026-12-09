@@ -100,12 +100,12 @@ module AlolaRoute03HauQA
       end
     end
 
-    def route03_base_events; [902]; end
+    def route03_base_events; @native_joined_verdant ? [] : [902]; end
 
     def with_hau
       owner=$game_map
       AlolaRoute03HauQA.need(position==AT && still? && owner.events.keys==route03_base_events,
-        "wrong stage for Route 3 actor")
+        "wrong stage for Route 3 actor at #{position.inspect}; events=#{owner.events.keys.inspect}")
       event=RPG::Event.new(34,1)
       event.id=ID
       event.name="Hau"

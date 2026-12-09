@@ -72,8 +72,6 @@ module AlolaVerdantHalaJoinedQA
       AlolaVerdantDenProbe.cross(from,face,d,to,arrive,@scene)
       @native_links+=1
     end
-    def meadow_base_events; []; end
-    def route03_base_events; []; end
     def after_iki_platform; end
     def iki_chain_progress_preserved?(baseline); recon_progress==baseline; end
     def recon_progress
