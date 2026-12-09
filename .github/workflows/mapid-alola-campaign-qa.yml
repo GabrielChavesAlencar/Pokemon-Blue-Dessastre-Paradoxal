@@ -37,6 +37,7 @@ jobs:
             exit 1
           fi
           python3 -B qa/regions/alola_campaign/al00_baseline.py
+          # The discovered Route 1 tests pin both approved panels without running Game.exe.
           python3 -B -m unittest discover -s qa/regions/alola_campaign -v
           ruby qa/regions/alola_campaign/test_alola_starter_transaction.rb
           ruby qa/regions/alola_campaign/test_alola_starter_delivery.rb
