@@ -36,3 +36,18 @@ def wire_hala(blob, floor):
     result=serialize(m,extra_classes=CLASSES)
     require(loads(result)==m,"Iki handoff serialization changed")
     return result
+
+
+def wire_festival_hau(blob, floor):
+    """Mount only the existing NPC visual on Iki's ceremonial platform."""
+    m=loads(blob)
+    events=m.attrs["@events"]
+    require(set(events)=={1,2,3,4} and { (14,9), (15,9) } <= floor,
+            "ceremonial platform or Iki ownership changed")
+    actor=listener(5,(15,9),b"Alola: Hau no festival",4,
+                   b"BlueAlolaPrimaryFestivalBattle.interact")
+    actor.attrs["@pages"][0].attrs["@graphic"].attrs["@character_name"]=b"NPC_USUM_Hau"
+    events[5]=actor
+    out=serialize(m,extra_classes=CLASSES)
+    require(loads(out)==m,"festival actor serialization changed")
+    return out

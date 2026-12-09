@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 require_relative "alola_route01_primary_stone_native"
 require_relative "alola_route01_primary_hala_event"
+require_relative "alola_route01_primary_festival_battle"
 
 module AlolaPrimaryHalaProbe
   HA=BlueAlolaFirstHauPrimary
   HALA=BlueAlolaPrimaryHalaHandoff
   REWARD=BlueAlolaPrimaryNebbyReward
+  FESTIVAL=BlueAlolaPrimaryFestivalBattle
   MARK="ALOLA_PRIMARY_HALA_LIVE_OK"
   COLD="ALOLA_PRIMARY_HALA_COLD_OK"
 
@@ -49,6 +51,14 @@ module AlolaPrimaryHalaProbe
     end
   end
 
+  module FestivalInputs
+    def create_battle_scene
+      scene=super
+      scene.extend(AlolaPrimaryHauProbe::SimulatedInputs) if FESTIVAL.active?
+      scene
+    end
+  end
+
   class << self
     attr_accessor :announcements
 
@@ -86,7 +96,7 @@ module AlolaPrimaryHalaProbe
         actor=$game_map.events[3]
         record=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
         contents=Marshal.dump($bag)
-        HA.need(actor && $game_map.events.keys.sort==[1,2,3,4] && HA.position==HALA::PLACE,"Iki handoff pose lost")
+        HA.need(actor && $game_map.events.keys.sort==[1,2,3,4,5] && HA.position==HALA::PLACE,"Iki handoff pose lost")
         before_state={unavailable: :new,reported: :received,festival_already_invited: :reported}.fetch(desired)
         earlier=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
         HA.need(REWARD.state==before_state,"unexpected state before report")
@@ -140,11 +150,70 @@ module AlolaPrimaryHalaProbe
         "key"=>AlolaIkiFestival::MATCH,"stage"=>"invited"), "wrong festival invitation owner")
     end
 
+    def festival_action(saves,expected)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        actor=$game_map.events[5]
+        FESTIVAL.clear
+        $game_player.turn_generic(6)
+        HA.need(actor && HA.position==FESTIVAL::PLACE &&
+          $game_player.check_event_trigger_there([0]) && actor.starting,"festival Hau Action did not trigger")
+        deadline=System.uptime+145
+        loop do
+          Graphics.update
+          Input.update
+          $scene.update
+          HA.need(System.uptime<deadline,"festival battle timed out")
+          break unless actor.starting || pbMapInterpreter.running?
+        end
+        HA.need(FESTIVAL.last_result==expected && HA.position==FESTIVAL::PLACE &&
+          !$game_temp.player_transferring,"wrong festival action result: #{FESTIVAL.last_result.inspect}")
+      end
+    ensure
+      $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+      $scene=old
+    end
+
+    def festival_case(saves)
+      # The already-proven centreline runs through the festival platform.
+      rows=(3..9).map { |y| "2,6000,14,#{y}\n" }.join
+      back=8.downto(2).map { |y| "8,6000,14,#{y}\n" }.join
+      File.binwrite("Data/alola-primary-festival-go.csv",rows)
+      File.binwrite("Data/alola-primary-festival-back.csv",back)
+      AlolaHomeNative.physical_leg("alola-primary-festival-go.csv",saves)
+      before=REWARD.inventory
+      first=HA.receipt
+      loan=$PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD)
+      accepted=false
+      calls=0
+      FESTIVAL.define_singleton_method(:ask) { calls+=1; accepted }
+      festival_action(saves,:declined)
+      HA.need(calls==1 && !$PokemonGlobal.instance_variable_get(FESTIVAL::FIELD),"decline minted a victory")
+      probe=AlolaPrimaryHauProbe
+      probe.commands=0
+      probe.move=:WATERGUN
+      mon=$player.party.first
+      mon.level=50
+      mon.calc_stats
+      mon.moves=[Pokemon::Move.new(probe.move)]
+      accepted=true
+      festival_action(saves,:win)
+      win=$PokemonGlobal.instance_variable_get(FESTIVAL::FIELD)
+      HA.need(probe.commands>0 && win==loan.merge("stage"=>"won"),"festival win not owned by native battle")
+      festival_action(saves,:already_won)
+      HA.need(calls==2 && win.equal?($PokemonGlobal.instance_variable_get(FESTIVAL::FIELD)) &&
+        first.equal?(HA.receipt) && REWARD.inventory==before,"festival replay changed ownership or items")
+      AlolaHomeNative.physical_leg("alola-primary-festival-back.csv",saves)
+    end
+
     def cold?; ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("haucold_"); end
   end
 
   module Iki
-    def town_ids; [1,2,3,4]; end
+    def town_ids; [1,2,3,4,5]; end
     def before_mahalo_walk(saves)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_north.csv",saves)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
@@ -152,6 +221,7 @@ module AlolaPrimaryHalaProbe
     def after_mahalo_walk(saves)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported,
         try_loan: AlolaPrimaryHalaProbe.cold?)
+      AlolaPrimaryHalaProbe.festival_case(saves) if AlolaPrimaryHalaProbe.cold?
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_south.csv",saves)
     end
   end
@@ -170,3 +240,5 @@ AlolaPrimaryNebbyRewardProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Comp
 AlolaPrimaryIkiProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Iki)
 AlolaPrimaryNebbyProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Stone)
 AlolaPrimaryHauProbe.singleton_class.prepend(AlolaPrimaryHalaProbe::Marks)
+
+BattleCreationHelperMethods.singleton_class.prepend(AlolaPrimaryHalaProbe::FestivalInputs)

@@ -109,7 +109,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                             entry="alola_route01_primary_stone_native.rb"
                             if hala:
                                 for name in (entry, "alola_route01_primary_hala_event.rb",
-                                             "alola_route01_primary_festival_admission.rb", "alola_iki_festival.rb"):
+                                             "alola_route01_primary_festival_admission.rb", "alola_iki_festival.rb",
+                                             "alola_route01_primary_festival_battle.rb"):
                                     shutil.copy2(Path(__file__).with_name(name),data/name)
                                 entry="alola_route01_primary_hala_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
@@ -228,7 +229,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         trail_floor={(x,y) for x in range(26) for y in range(31)}-trail_blocked
         trail_input = (trail, trail_floor, tread)
         if hala:
-            from alola_route01_primary_hala import HALA, LILLIE
+            from alola_route01_primary_hala import HALA, LILLIE, wire_festival_hau
         cap=tuple(trail_doc["anchors"]["plank_bridge_approach"])
         walkable=tread-{TRAIL_PORT}
         start=TRAIL_PAD
@@ -265,6 +266,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                                 iki=town_input, mahalo=trail_input, lillie=nebby,
                                 native_rescue=rescue, hala_report=hala)
     require(set(payloads) == new_ids, "opening bundle does not match the registered build scope")
+    if hala:
+        payloads[6000] = wire_festival_hau(payloads[6000], floor)
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -329,12 +332,14 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         "unique_native_stone_grants":3 if stone else 0,"cold_stone_cases":3 if stone else 0,
         "native_hala_reports":3 if hala else 0,"cold_hala_cases":3 if hala else 0,
         "native_festival_invitations":3 if hala else 0,"cold_festival_checks":3 if hala else 0,
-        "festival_battle_active":False,
+        "festival_battle_active":hala,"native_festival_victories":3 if hala else 0,
+        "festivals_saved":False,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
     if hala:
         print("ALOLA_PRIMARY_FESTIVAL_INVITATION_NATIVE_OK")
+        print("ALOLA_PRIMARY_FESTIVAL_BATTLE_NATIVE_OK")
 
 
 if __name__=="__main__":
