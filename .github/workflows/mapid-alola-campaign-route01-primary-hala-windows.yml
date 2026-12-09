@@ -122,9 +122,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
           python -B -c "from alola_route01_primary_hau_native import main; main(iki=True, mahalo=True, nebby=True, spearow=True, rescue=True, stone=True, hala=True)"
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do relato a Hala e reabertura.' }
+      - name: Conferir Pokédex real nas etapas de Melemele
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $profile = Join-Path $env:RUNNER_TEMP 'blue-alola-primary-hau-profile'
+          $report = @()
+          foreach ($starter in 'rowlet','litten','popplio') {
+            foreach ($phase in 'warm','cold') {
+              $file = Join-Path $profile "$starter/native-dex-$phase.csv"
+              $rows = @(Get-Content -LiteralPath $file | ConvertFrom-Csv -Header 'point','pokedex')
+              $expected = 'before_mahalo,after_rescue_report'
+              if ($phase -eq 'cold') { $expected += ',kukui_approach' }
+              if (($rows.point -join ',') -cne $expected -or
+                @($rows | Where-Object { $_.pokedex -cnotin @('true','false') }).Count -ne 0) {
+                throw "Faltam medidas do Pokédex real em $starter / $phase."
+              }
+              $report += @{starter=$starter;phase=$phase;states=$rows}
+            }
+          }
+          $file = Join-Path $env:RUNNER_TEMP 'blue-alola-primary-native-dex.json'
+          ConvertTo-Json -InputObject $report -Depth 5 | Set-Content -LiteralPath $file -Encoding utf8
+          Get-Content -LiteralPath $file
+          Write-Output 'ALOLA_PRIMARY_NATIVE_DEX_OBSERVED_OK samples=15 approaches=3 grant_injected=false'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-route01-primary-hala-native-receipt
-          path: ${{ runner.temp }}/blue-alola-primary-hala-native.json
+          path: |
+            ${{ runner.temp }}/blue-alola-primary-hala-native.json
+            ${{ runner.temp }}/blue-alola-primary-native-dex.json
           if-no-files-found: error
           retention-days: 5

@@ -272,6 +272,21 @@ module AlolaPrimaryHalaProbe
       HA.need(HA.position==target,"native lab door landed at #{HA.position.inspect}, expected #{target.inspect}")
     end
 
+    def observe_native_dex(point)
+      player=$player
+      journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+      HA.need(journey.is_a?(Hash) && journey["trainer"]==player.id &&
+        player.respond_to?(:pokedex) && player.respond_to?(:has_pokedex),
+        "native player Pokédex API or journey absent")
+      dex=player.pokedex
+      owned=player.has_pokedex
+      HA.need(dex.is_a?(Player::Pokedex) && (owned.equal?(true) || owned.equal?(false)),
+        "unexpected native Pokédex representation")
+      profile=File.expand_path(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
+      name="native-dex-#{cold? ? 'cold' : 'warm'}.csv"
+      File.open(File.join(profile,name),"ab") { |io| io.puts("#{point},#{owned}") }
+    end
+
     def in_lab_walk(saves)
       # Movement is exercised on the real staged interior, not a teleport
       # to a fabricated NPC or another floor.
@@ -282,6 +297,7 @@ module AlolaPrimaryHalaProbe
       AlolaHomeNative.physical_leg("alola-primary-lab-inside-go.csv",saves)
       HA.need(HA.position==[6031,10,8] && $game_map.events.keys==[1],
         "lab meeting approach or interior doors changed")
+      observe_native_dex(:kukui_approach)
       AlolaHomeNative.physical_leg("alola-primary-lab-inside-back.csv",saves)
     end
 
@@ -340,11 +356,13 @@ module AlolaPrimaryHalaProbe
     def town_ids; [1,2,3,4,5]; end
     def before_mahalo_walk(saves)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_north.csv",saves)
+      AlolaPrimaryHalaProbe.observe_native_dex(:before_mahalo)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
     end
     def after_mahalo_walk(saves)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported,
         try_loan: AlolaPrimaryHalaProbe.cold?)
+      AlolaPrimaryHalaProbe.observe_native_dex(:after_rescue_report)
       AlolaPrimaryHalaProbe.festival_case(saves) if AlolaPrimaryHalaProbe.cold?
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_south.csv",saves)
     end
