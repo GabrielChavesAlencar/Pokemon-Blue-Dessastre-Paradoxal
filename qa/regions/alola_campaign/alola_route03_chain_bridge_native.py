@@ -1,4 +1,4 @@
-"""Hosted-only AL01bd: play the sealed Recon duel and retry in both variants."""
+"""Hosted-only AL01be: gate Meadow's contact on the owned native Recon result."""
 from collections import deque
 import hashlib
 import json
@@ -13,6 +13,7 @@ import zlib
 import alola_route03_chain_windows as control
 import alola_route03_north as north
 import alola_seaward_approach as cave
+import alola_melemele_meadow as meadow
 from alola_route03_native_admission import itinerary
 from alola_iki_stage import need
 
@@ -23,6 +24,7 @@ REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 MARKER = "ALOLA_AL01BB_NATIVE_FORK_MEADOW_SEAWARD_ROUNDTRIP_OK"
 CONTACT_MARKER = "ALOLA_AL01BC_NATIVE_RECON_CONTACT_OK"
 BATTLE_MARKER = "ALOLA_AL01BD_NATIVE_RECON_FURFROU_RETRY_OK"
+MEADOW_MARKER = "ALOLA_AL01BE_NATIVE_LILLIE_NEBBY_RETURN_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -177,6 +179,14 @@ def main():
     battle = Path(__file__).with_name("alola_seaward_recon_battle_native.rb")
     with (data/battle.name).open("xb") as f:
         f.write(battle.read_bytes())
+    reunion = Path(__file__).with_name("alola_meadow_nebby_return_native.rb")
+    with (data/reunion.name).open("xb") as f:
+        f.write(reunion.read_bytes())
+    plan=meadow.load_plan()
+    _,walls,_=meadow.geometry(plan)
+    need(plan["anchors"]["seaward_approach"]==[1,16] and
+         not (walls & {(1,16),(1,17),(2,17)}) and (0,16) in walls,
+         "Meadow reunion is not on the reviewed dry contact tiles")
     moves_sha = stage_recon_moves(game)
 
     original = observer.read_text(encoding="utf8")
@@ -215,7 +225,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -239,18 +249,26 @@ def main():
     # Game.exe may reserialize scratch PBS while compiling. Verify the exact
     # native move fields in Ruby; keep both file hashes for provenance.
     post_compile_moves_sha=sha256_file(game/"PBS/moves.txt")
-    evidence.update(marker=BATTLE_MARKER,prior_contact_marker=CONTACT_MARKER,
+    reunion_path=data/"blue-alola-meadow-nebby-pass.txt"
+    reunion_proof=reunion_path.read_text(encoding="ascii").split(",")
+    need(reunion_proof==[base[0],MEADOW_MARKER,"2","1","2","2","2","6012","9","14","0"],
+         "signed native Meadow witness differs")
+    evidence.update(marker=MEADOW_MARKER,prior_duel_marker=BATTLE_MARKER,
+                    prior_contact_marker=CONTACT_MARKER,
+                    meadow_session_handoffs=2,meadow_premature_denials=1,
+                    meadow_forged_denials=2,meadow_repeat_denials=2,
+                    meadow_facing_denials=2,iki_return_live=False,
                     prior_fork_marker=MARKER,recon_walk_steps=58,
                     recon_native_actor_actions=4,recon_facing_controls=2,
                     recon_moves_pbs_sha_before_compile=moves_sha,
                     recon_moves_pbs_sha_after_compile=post_compile_moves_sha,
                     recon_battles=4,recon_wins=2,recon_losses=2,duplicate_challenges_refused=2,recon_story_receipts=0,recon_slot=6037,fork=[6012,9,14],fork_steps=len(out)*2,
                     meadow_move_steps=meadow_steps,prerequisite_battle_replayed=False,
-                    lillie_nebby_event=False,installed=False,source_pin=PIN,
+                    lillie_nebby_event=True,lillie_nebby_is_fixture=True,installed=False,source_pin=PIN,
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(BATTLE_MARKER,flush=True)
+    print(MEADOW_MARKER,flush=True)
 
 
 if __name__=="__main__":

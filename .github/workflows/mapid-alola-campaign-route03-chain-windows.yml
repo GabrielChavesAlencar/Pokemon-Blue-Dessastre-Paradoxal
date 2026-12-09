@@ -1,5 +1,5 @@
 name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
-run-name: 'AL01bd: derrota e revanche Furfrou em Seaward'
+run-name: 'AL01be: reencontro de Lillie e Nebby após Seaward'
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -8,6 +8,7 @@ on:
       - 'qa/regions/alola_campaign/alola_route03_chain_bridge_native.py'
       - 'qa/regions/alola_campaign/alola_seaward_recon_contact_native.rb'
       - 'qa/regions/alola_campaign/alola_seaward_recon_battle_native.rb'
+      - 'qa/regions/alola_campaign/alola_meadow_nebby_return_native.rb'
   workflow_dispatch:
 permissions:
   contents: read
@@ -102,12 +103,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Observador Recon inválido.' }
           ruby -c qa/regions/alola_campaign/alola_seaward_recon_battle_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador do duelo Recon inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_meadow_nebby_return_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador Meadow inválido.' }
           python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bd-seaward-recon-battle
+          name: alola-al01be-meadow-nebby-return
           path: ${{ runner.temp }}/blue-alola-route03-native.json
           if-no-files-found: error
           retention-days: 5
