@@ -3,7 +3,6 @@ on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
     paths:
-      - '.github/workflows/mapid-alola-campaign-route01-primary-windows.yml'
       - 'qa/regions/alola_campaign/alola_route01_primary*.py'
       - 'qa/regions/alola_campaign/alola_route01_primary_native.rb'
       - 'qa/regions/alola_campaign/alola_route01?_usum_v02.json'
@@ -98,4 +97,3 @@ jobs:
           path: ${{ runner.temp }}/blue-alola-route01-primary-native.json
           if-no-files-found: error
           retention-days: 5
-
