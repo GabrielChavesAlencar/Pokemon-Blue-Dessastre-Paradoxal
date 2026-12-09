@@ -43,6 +43,7 @@ module AlolaRoute03KukuiIkiQA
       AlolaRoute03KukuiIkiQA.need(position==PLATFORM && still? &&
         [6011,6028,6030].none? { |mid| File.exist?("Data/Map#{mid}.rxdata") },
         "Iki plaza or unrelated passage differs")
+      after_iki_platform
       (10..25).each { |y| seam.step(2,[6000,14,y]) }
       seam.step(2,TOWN,false)
       seam.iki_door(TOWN,[14,26],2,IKI,2)
@@ -54,11 +55,17 @@ module AlolaRoute03KukuiIkiQA
       seam.leg(6012,"return",MERGE,16)
       native=seam.instance_variable_get(:@iki_crossings)
       AlolaRoute03KukuiIkiQA.need(position==MERGE && still? && native==4 &&
-        recon_progress==baseline,"roundtrip, ownership or progression leakage")
+        iki_chain_progress_preserved?(baseline),"roundtrip, ownership or progression leakage")
       File.binwrite("Data/blue-alola-route03-iki-chain-pass.txt",
         [ENV.fetch("BLUE_ALOLA_ROUTE03_NONCE"),MARK,native,82,4,@ticket_denied,1,*position,0].join(","))
     ensure
       EventHandlers.add(:on_player_step_taken,:auto_save,suspended) if suspended
+    end
+
+    def after_iki_platform; end
+
+    def iki_chain_progress_preserved?(baseline)
+      recon_progress==baseline
     end
 
     def bridge_from_invite(invite)

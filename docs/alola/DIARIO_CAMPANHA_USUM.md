@@ -428,3 +428,9 @@ AL01bj aprovada no [Windows #48210945037](https://github.com/GabrielChavesAlenca
 ### AL01bk — continuidade de Meadow, Hau e Kukui até Iki na mesma sessão
 
 Monta os cinco mapas somente na cópia do runner. Encadeia as provas nativas Recon, Meadow, Hau e Kukui com a caminhada sul, a ponte e a ida até a praça de Iki. O convite próprio da sessão deve aceitar só uma travessia de saída e recusar cópia e repetição. As quatro transferências adicionais são por Ação temporária, e o retorno conserva posição, mapas e bolsa. Por passar os 300 passos, somente o callback verificado de autosave por passo fica suspenso nessa cópia e é restaurado; a proteção contra gravações inesperadas segue ativa. Ainda não prova persistência normal, Hala, Tauros, integração ao início de Verdant ou publicação de campanha.
+
+AL01bk aprovada no [Windows #48211886935](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48211886935) e [controle #48211886873](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48211886873): 371 passos, oito transferências nativas no total, cinco mapas na cópia, 385 mapas-base intactos e nenhum save. O autosave por passos ficou suspenso apenas nessa sonda; persistência normal continua pendente.
+
+### AL01bl — Hala, derrota e revanche; Fightinium Z único
+
+O candidato usa a chegada física a Iki e o reencontro de Meadow verificados em AL01bk. O estado de Verdant falta por padrão (o contato deve negar) e é representado explicitamente por um testemunho descartável em memória; a Rota 2/Verdant não foi jogada nessa mesma sessão. Hala deve recusar testemunho copiado, permitir revanche após derrota, dar um Fightinium Z compilado só na vitória e negar repetição, sem alterar os demais efeitos de progressão. Usa Gentleman de Kanto como provisório. Não concede carimbo, Ride Pager/Tauros ou TM54, não faz publicação.

@@ -1,5 +1,5 @@
 name: 'Alola USUM - bifurcacao, Meadow e Seaward no Windows'
-run-name: 'AL01bk: Kukui, ponte sul e Iki na mesma sessão'
+run-name: 'AL01bl: Hala, revanche e Fightinium em Iki'
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -13,6 +13,7 @@ on:
       - 'qa/regions/alola_campaign/alola_route03_kukui_native.rb'
       - 'qa/regions/alola_campaign/alola_route03_kukui_iki_chain_native.rb'
       - 'qa/regions/alola_campaign/alola_route03_route01_south_source.py'
+      - 'qa/regions/alola_campaign/alola_hala_iki_trial_native.rb'
   workflow_dispatch:
 permissions:
   contents: read
@@ -128,12 +129,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Observador Kukui inválido.' }
           ruby -c qa/regions/alola_campaign/alola_route03_kukui_iki_chain_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Observador de continuação para Iki inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_hala_iki_trial_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Observador de Hala inválido.' }
           python -B qa/regions/alola_campaign/alola_route03_chain_bridge_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Sem comprovação da ida e volta e dos bloqueios no Game.exe.' }
       - name: Anexar só recibo de teste
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: alola-al01bk-kukui-iki-chain
+          name: alola-al01bl-hala-iki-trial
           path: ${{ runner.temp }}/blue-alola-route03-native.json
           if-no-files-found: error
           retention-days: 5

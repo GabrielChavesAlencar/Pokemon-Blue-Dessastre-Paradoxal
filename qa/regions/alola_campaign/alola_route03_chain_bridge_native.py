@@ -1,4 +1,4 @@
-"""Hosted-only AL01bk: certify a contiguous Meadow -> Hau -> Kukui -> Iki session."""
+"""Hosted-only AL01bl: test Hala's gated native duel and single crystal in Iki."""
 from collections import deque
 import hashlib
 import inspect
@@ -29,6 +29,7 @@ MEADOW_MARKER = "ALOLA_AL01BE_NATIVE_LILLIE_NEBBY_RETURN_OK"
 HAU_MARKER = "ALOLA_AL01BF_NATIVE_ROUTE03_HAU_AFTER_NEBBY_OK"
 KUKUI_MARKER = "ALOLA_AL01BG_NATIVE_KUKUI_SOUTH_LANE_OK"
 IKI_MARKER = "ALOLA_AL01BK_NATIVE_KUKUI_BRIDGE_IKI_CHAIN_OK"
+HALA_MARKER = "ALOLA_AL01BL_NATIVE_HALA_RETRY_FIGHTINIUM_OK"
 DIRS = ((6,1,0),(8,0,-1),(4,-1,0),(2,0,1))
 
 
@@ -215,7 +216,7 @@ def isolated_run(admit):
         ("{6000,6001,6012,6036,6037,6038}", "{6000,6001,6010,6011,6012,6028,6030,6036,6037,6038}"),
         ("{6012,6036,6037} and staged", "{6012,6036,6037,6010,6000} and staged"),
         ('("Seaward Cave",6037)):', '("Seaward Cave",6037),("Route 1",6010),("Iki Town",6000)):'),
-        ('timeout=210 if phase=="route" else 160','timeout=270 if phase=="route" else 160')
+        ('timeout=210 if phase=="route" else 160','timeout=330 if phase=="route" else 160')
     )
     for before,after in edits:
         need(run_src.count(before)==1,"historical host anchor changed: "+before)
@@ -284,7 +285,12 @@ def main():
     with (data/kukui.name).open("xb") as f:
         f.write(kukui.read_bytes())
     need((36,1) not in walls,"Kukui's proposed stand is not dry")
-    for name in ("alola_route03_route01_south_native.rb","alola_route03_kukui_iki_chain_native.rb"):
+    hala_art=game/"Graphics/Characters/NPC_FRLG_Gentleman.png"
+    avatar=hala_art.read_bytes()
+    need(hashlib.sha1(f"blob {len(avatar)}\0".encode("ascii")+avatar).hexdigest()==
+         "589032fc7fe0f664b5bd376162591afb16b71795","Hala Kanto fallback changed")
+    for name in ("alola_route03_route01_south_native.rb","alola_route03_kukui_iki_chain_native.rb",
+                 "alola_hala_iki_trial_native.rb"):
         with (data/name).open("xb") as f:
             f.write(Path(__file__).with_name(name).read_bytes())
     env_run=chain_builder(control.admit,game,pinned)
@@ -326,7 +332,7 @@ def main():
 
     def between_meadow(x,y)''')
     derived = handoff/"alola_route03_chain_windows.rb"
-    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\nrequire_relative "alola_route03_route01_south_native"\nrequire_relative "alola_route03_kukui_iki_chain_native"\n',encoding="utf8")
+    derived.write_text(ruby + '\nrequire_relative "alola_seaward_recon_contact_native"\nrequire_relative "alola_seaward_recon_battle_native"\nrequire_relative "alola_meadow_nebby_return_native"\nrequire_relative "alola_route03_hau_native"\nrequire_relative "alola_route03_kukui_native"\nrequire_relative "alola_route03_route01_south_native"\nrequire_relative "alola_route03_kukui_iki_chain_native"\nrequire_relative "alola_hala_iki_trial_native"\n',encoding="utf8")
     subprocess.run(["ruby","-c",str(derived)],check=True)
     receipts = scratch/"blue-alola-route03-native.json"
     need(not receipts.exists(), "stale AL01bb receipt")
@@ -336,8 +342,9 @@ def main():
         run(game,scratch/"blue-alola-route03-kanto.json",scratch/"blue-alola-route03-mesa",receipts)
     except (ValueError,RuntimeError):
         trace=data/"blue-alola-route03-hau.trace"
-        if trace.is_file():
-            print(trace.read_text(encoding="utf8",errors="replace")[-8000:],flush=True)
+        for log in (trace,data/"blue-alola-hala-trial.trace"):
+            if log.is_file():
+                print(log.read_text(encoding="utf8",errors="replace")[-8000:],flush=True)
         raise
     evidence = json.loads(receipts.read_text(encoding="utf8"))
     base = (data/"blue-alola-route03-pass.txt").read_text(encoding="ascii").split(",")
@@ -370,7 +377,13 @@ def main():
     iki=(data/"blue-alola-route03-iki-chain-pass.txt").read_text(encoding="ascii").split(",")
     need(iki==[base[0],IKI_MARKER,"4","82","4","2","1","6012","32","14","0"],
          "Kukui-to-Iki same-session route was not verified")
-    evidence.update(marker=IKI_MARKER,prior_kukui_marker=KUKUI_MARKER,
+    hala=(data/"blue-alola-hala-trial-pass.txt").read_text(encoding="ascii").split(",")
+    need(hala==[base[0],HALA_MARKER,"2","1","1","3","1","6000","14","9","0"],
+         "native Hala decision or unique Fightinium reward missing")
+    evidence.update(marker=HALA_MARKER,prior_iki_marker=IKI_MARKER,
+                    hala_actual_duels=2,hala_defeat_then_win=True,hala_compiled_fightinium_granted=1,
+                    hala_denied_contacts=3,hala_verdant_is_fixture=True,hala_was_installed=False,
+                    tauros_granted=False,prior_kukui_marker=KUKUI_MARKER,
                     kukui_iki_same_session=True,kukui_iki_additional_steps=82,
                     kukui_iki_additional_native_actions=4,kukui_iki_caps=4,
                     kukui_iki_ticket_refusals=2,kukui_iki_auto_save_suspended=True,
@@ -396,7 +409,7 @@ def main():
                     observer_sha256=hashlib.sha256(derived.read_bytes()).hexdigest())
     receipts.write_text(json.dumps(evidence,sort_keys=True)+"\n",encoding="utf8")
     print(receipts.read_text(encoding="utf8"),flush=True)
-    print(IKI_MARKER,flush=True)
+    print(HALA_MARKER,flush=True)
 
 
 if __name__=="__main__":
