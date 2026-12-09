@@ -1,0 +1,75 @@
+name: Kalos MapID - selar as rotas aprovadas 1 a 3 na oficina 991
+on:
+  push:
+    branches: [qa/mapid-android-integrated-parity]
+    paths: ['.github/workflows/mapid-kalos-approved-opening-991.yml']
+permissions:
+  contents: read
+jobs:
+  approved-opening-precompile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-integrated-parity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f
+          path: approved-r01
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r01_approved.py
+            qa/mapid_lab/kalos_r01_v1_tiles.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 25b59d096b79f270e45ab4ff32b7801c22f68432
+          path: approved-r03
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r03_approved.py
+            qa/mapid_lab/kalos_r03_v3_tiles.json
+          sparse-checkout-cone-mode: false
+      - name: Selar os desenhos aprovados preservando o índice compartilhado
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          test "$(git -C approved-r01 rev-parse HEAD)" = 1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f
+          test "$(git -C approved-r03 rev-parse HEAD)" = 25b59d096b79f270e45ab4ff32b7801c22f68432
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          python3 -m venv "$tmp/opening-venv"
+          "$tmp/opening-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE:$GITHUB_WORKSPACE/approved-r01:$GITHUB_WORKSPACE/approved-r03" "$tmp/opening-venv/bin/python" -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_boundary import REQUEST, RECEIPT
+          from qa.mapid_lab.android_integrated_compile_receipt import validate_owner, canonical_json
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False,qa_kalos_opening_seal=True)
+          proof=json.loads((tmp/"kalos-approved-opening-preseal.json").read_bytes())
+          assert proof["existing_routes"]==[5003,5005,5007] and proof["reciprocal_commands"]==20
+          assert len(proof["new_atlases"])==2 and len(proof["rebased_palette_slots"])==3
+          assert len(loads((root/"Data/MapInfos.rxdata").read_bytes()))==991
+          assert all(scope["files"][rel]["sha256"]==sha256((root/rel).read_bytes()).hexdigest() for rel in proof["compile_assets"])
+          assert scope["files"]["Data/Tilesets.rxdata"]["sha256"]==sha256((root/"Data/Tilesets.rxdata").read_bytes()).hexdigest()
+          validate_owner(scope,owner)
+          assert owner["scope_digest"]==sha256(canonical_json(scope)).hexdigest()
+          assert (root/REQUEST).read_bytes()==(owner["nonce"]+","+owner["scope_digest"]).encode("ascii")
+          assert not (root/RECEIPT).exists()
+          print("MAPID_KALOS_APPROVED_OPENING_991_SEALED_OK "+json.dumps(proof|{"maps":991,"native":False,"installer":False,"published":False},sort_keys=True))
+          PY

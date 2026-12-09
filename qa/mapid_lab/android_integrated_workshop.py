@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 
-def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None, qa_sinnoh_seal=False):
+def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None, qa_sinnoh_seal=False, qa_kalos_opening_seal=False):
     if not __debug__:
         raise RuntimeError('execute a oficina sem otimização do Python')
     import json
@@ -22,6 +22,10 @@ def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None, qa_sinno
             os.getenv("GITHUB_ACTIONS")!="true" or os.getenv("GITHUB_WORKFLOW_REF")!=
             "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/mapid-sinnoh-991-audio-seal.yml@refs/heads/qa/mapid-android-integrated-parity"):
         raise ValueError("Sinnoh audio seal requires the named disposable Linux job")
+    if qa_kalos_opening_seal and (termux or with_audio or qa_elm_visual is not None or qa_sinnoh_seal or
+            os.getenv("GITHUB_ACTIONS")!="true" or os.getenv("GITHUB_WORKFLOW_REF")!=
+            "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/.github/workflows/mapid-kalos-approved-opening-991.yml@refs/heads/qa/mapid-android-integrated-parity"):
+        raise ValueError("Kalos opening seal requires the named disposable Linux job")
     if termux:
         from qa.mapid_lab.android_integrated_termux_context import verified
         revision=verified(root,tmp)
@@ -419,6 +423,12 @@ def prepare(tmp, *, termux=False, with_audio=False, qa_elm_visual=None, qa_sinno
         if sha256(checked_read(rel)).hexdigest()!=elm_expected[rel]:
             raise ValueError("Owned Elm file differs from the exact join output: "+rel)
     scope=scope|{elm_atlas}
+    if qa_kalos_opening_seal:
+        from qa.mapid_lab.kalos_approved_opening_991 import apply
+        opening=apply(mounted,tmp)
+        scope=scope|set(opening["compile_assets"])
+        with (tmp/"kalos-approved-opening-preseal.json").open("x",encoding="utf-8") as out:
+            json.dump(opening,out,sort_keys=True)
     normal=checked_read(ARCHIVE)
     source={'schema':1,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
             'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}
