@@ -1,0 +1,66 @@
+name: Sinnoh MapID - selar 13 mapas com música na oficina de 991
+on:
+  push:
+    branches: [qa/mapid-sinnoh-991-audio-seal]
+    paths: ['.github/workflows/mapid-sinnoh-991-audio-seal.yml']
+permissions:
+  contents: read
+jobs:
+  real-audio-before-compile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-sinnoh-991-audio-seal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir 13 mapas e sete gravações juntas sem alterar o original
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools p7zip-full
+          tmp="$(mktemp -d "$RUNNER_TEMP/android-kanto-stage-XXXXXX")"
+          mkdir "$tmp/bin"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" python3 -u - "$tmp" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          from qa.mapid_lab.android_integrated_workshop import prepare
+          from qa.mapid_lab.android_integrated_compile_boundary import REQUEST, RECEIPT
+          from qa.mapid_lab.android_integrated_compile_receipt import canonical_json, validate_owner
+          from scripts.mapid_windows import sinnoh_opening_bgm as b
+          from server.ruby_marshal import loads
+          tmp=Path(sys.argv[1]).resolve(strict=True)
+          root,_,scope,owner=prepare(tmp,termux=False,with_audio=False,qa_sinnoh_seal=True)
+          assert root.parent==tmp and len(loads((root/b.INDEX).read_bytes()))==991
+          receipt=json.loads((tmp/"sinnoh-991-audio-preseal.json").read_bytes())
+          assert b.verify_compiled(root,receipt)
+          validate_owner(scope,owner)
+          assert owner["scope_digest"]==sha256(canonical_json(scope)).hexdigest()
+          assert (root/REQUEST).read_bytes()==(owner["nonce"]+","+owner["scope_digest"]).encode("ascii")
+          assert not (root/RECEIPT).exists()
+          names={b.map_path(mid) for mid in b.MAPS}
+          names|={b.map_path(mid) for mid in b.FOLLOWUP}
+          assert len(names)==13 and len(receipt["tracks"])==7
+          assert all(scope["files"][rel]["sha256"]==sha256((root/rel).read_bytes()).hexdigest() for rel in names)
+          examples={}
+          for mid,(label,key,before,after) in b.FOLLOWUP.items():
+              rel=b.map_path(mid)
+              actual=(root/rel).read_bytes()
+              assert sha256(actual).hexdigest()==after
+              assert loads(actual).attrs["@bgm"].attrs["@name"]==f"BlueLab_Sinnoh_{key}".encode()
+              examples[str(mid)]=after
+          assert set(receipt["tracks"])==set(b.member_specs())
+          print("MAPID_SINNOH_991_AUDIO_INPUTS_SEALED_OK "+json.dumps({
+              "total_maps":991,"sinnoh_maps_in_compiler_receipt":13,"verified_local_tracks":7,
+              "followup":examples,"compiled":False,"native_audio":False,"installer":False,"published":False,
+          },sort_keys=True))
+          PY
