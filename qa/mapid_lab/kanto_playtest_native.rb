@@ -304,20 +304,42 @@ module BlueMapIDKantoPlaytestQA
       *counts,*nums,*flags.map { |v| v ? 1 : 0 },0].join("\t")+"\n"
   end
 
-  def self.run(phase=nil)
-    need(ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_OS"]=="Windows" &&
-         ENV["RUNNER_ENVIRONMENT"]=="github-hosted" && ENV["GITHUB_REPOSITORY"]==REPO &&
-         ENV["GITHUB_REF"]==REF && ENV["BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED"]=="1" && !$DEBUG,
-         "disposable hosted scope only")
-    phase&.call("owned_scope")
+  def self.bind_owned_profile(phase)
     proof = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_PROOF"))
     root = File.realpath(ENV.fetch("RUNNER_TEMP"))
     saves = File.realpath(ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_SAVES"))
     norm = ->(p) { p.tr("\\","/").downcase }
     need(norm.call(proof).start_with?(norm.call(root)+"/") &&
          norm.call(saves).start_with?(norm.call(proof)+"/") &&
-         norm.call(saves)==norm.call(File.realpath(SaveData::SAVE_DIR)) &&
+         Dir.empty?(saves), "owned empty target required before profile binding")
+    need(SaveData.const_defined?(:SAVE_DIR, false) && SaveData.respond_to?(:get_full_path) &&
+         SaveData.respond_to?(:get_newest_save_slot), "expected Auto Multi Save unavailable")
+    # The Windows engine can select a data folder independently of a child's APPDATA.
+    # Route only this in-memory QA process to its own empty folder, as in Johto native QA.
+    # Never inspect or move slots from the engine-selected folder.
+    original = SaveData.const_get(:SAVE_DIR, false)
+    need(original.is_a?(String), "unexpected original save-directory type")
+    if norm.call(File.expand_path(original)) != norm.call(saves)
+      SaveData.send(:remove_const, :SAVE_DIR)
+      SaveData.const_set(:SAVE_DIR, saves.freeze)
+      phase&.call("owned_profile_rebound")
+    end
+    probe = File.expand_path(SaveData.get_full_path("Blue Kanto QA sentinel"))
+    need(norm.call(File.realpath(SaveData::SAVE_DIR))==norm.call(saves) &&
+         norm.call(File.dirname(probe))==norm.call(saves) &&
+         File.basename(probe)=="Blue Kanto QA sentinel.rxdata" &&
          Dir.empty?(saves) && SaveData.get_newest_save_slot.nil?, "owned empty profile required")
+    [proof,saves]
+  end
+  private_class_method :bind_owned_profile
+
+  def self.run(phase=nil)
+    need(ENV["GITHUB_ACTIONS"]=="true" && ENV["RUNNER_OS"]=="Windows" &&
+         ENV["RUNNER_ENVIRONMENT"]=="github-hosted" && ENV["GITHUB_REPOSITORY"]==REPO &&
+         ENV["GITHUB_REF"]==REF && ENV["BLUE_MAPID_KANTO_PLAYTEST_AUTHORIZED"]=="1" && !$DEBUG,
+         "disposable hosted scope only")
+    phase&.call("owned_scope")
+    proof,saves = bind_owned_profile(phase)
     phase&.call("profile_ready")
     config = decode_plan(File.binread(File.join(proof,"plan.tsv"),4096))
     phase&.call("plan_ready")

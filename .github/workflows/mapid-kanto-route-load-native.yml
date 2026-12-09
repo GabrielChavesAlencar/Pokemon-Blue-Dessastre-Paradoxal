@@ -17,7 +17,68 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  profile-preflight:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-native'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provar vínculo de perfil descartável antes do Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -c qa/mapid_lab/kanto_playtest_native.rb
+          ruby - <<'RUBY'
+          require "tmpdir"
+          require "fileutils"
+          require_relative "qa/mapid_lab/kanto_playtest_native"
+          module SaveData
+            def self.get_full_path(slot)
+              File.join(self::SAVE_DIR, "#{slot}.rxdata")
+            end
+            def self.get_newest_save_slot
+              raise "would read original folder" unless self::SAVE_DIR==ENV.fetch("BLUE_MAPID_KANTO_PLAYTEST_SAVES")
+              Dir.empty?(self::SAVE_DIR) ? nil : "unexpected slot"
+            end
+          end
+          bind=->(&phase) { BlueMapIDKantoPlaytestQA.send(:bind_owned_profile,phase) }
+          reject=->(&action) do
+            begin
+              action.call
+            rescue RuntimeError => e
+              raise unless e.message.include?("owned empty target required")
+              next
+            end
+            raise "unexpected admission"
+          end
+          Dir.mktmpdir do |root|
+            proof=File.join(root,"proof")
+            saves=File.join(proof,"saves")
+            foreign=File.join(root,"foreign")
+            FileUtils.mkdir_p([saves,foreign])
+            SaveData.const_set(:SAVE_DIR,foreign)
+            ENV["RUNNER_TEMP"]=root
+            ENV["BLUE_MAPID_KANTO_PLAYTEST_PROOF"]=proof
+            ENV["BLUE_MAPID_KANTO_PLAYTEST_SAVES"]=foreign
+            reject.call { bind.call }
+            ENV["BLUE_MAPID_KANTO_PLAYTEST_SAVES"]=saves
+            sentinel=File.join(saves,"sentinel")
+            File.write(sentinel,"occupied")
+            reject.call { bind.call }
+            File.unlink(sentinel)
+            raise "early rebinding" unless SaveData::SAVE_DIR==foreign
+            phases=[]
+            raise "wrong result" unless bind.call { |x| phases << x } == [proof,saves]
+            raise "missing trace" unless phases==["owned_profile_rebound"]
+            raise "idempotency" unless bind.call { |x| phases << x } == [proof,saves] && phases.size==1
+            raise "foreign folder changed" unless Dir.empty?(foreign)
+          end
+          puts "MAPID_KANTO_OWNED_EMPTY_PROFILE_PREFLIGHT_OK positive=2 negatives=2 originals_untouched=1"
+          RUBY
   native-comparison:
+    needs: profile-preflight
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-kanto-route-load-native'
     runs-on: windows-2022
     timeout-minutes: 80
