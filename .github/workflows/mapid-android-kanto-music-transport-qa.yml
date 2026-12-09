@@ -1,0 +1,34 @@
+name: MapID Android - regressão de transporte da música de Kanto
+on:
+  push:
+    branches: [qa/mapid-android-kanto-music-transport]
+    paths:
+      - '.github/workflows/mapid-android-kanto-music-transport-qa.yml'
+      - 'qa/mapid_lab/music-transport-proposal/**'
+permissions:
+  contents: read
+jobs:
+  isolated-audio-transport:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-kanto-music-transport'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bf0ba3ce38888d381897adfa879c25f0c51b615b
+          path: pinned-core
+          persist-credentials: false
+      - name: Verificar transportes, recibos e regressões sem mídia ou saves
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-core rev-parse HEAD)" = bf0ba3ce38888d381897adfa879c25f0c51b615b
+          for f in android_integrated_workshop.py android_integrated_compile_receipt.py android_kanto_overworld_music.py test_android_kanto_overworld_music.py verify_transport.py; do
+            cp "qa/mapid_lab/music-transport-proposal/$f" "pinned-core/qa/mapid_lab/$f"
+          done
+          cd pinned-core
+          python3 -m py_compile qa/mapid_lab/{android_integrated_workshop,android_integrated_compile_receipt,android_kanto_overworld_music}.py
+          python3 -m unittest -v qa.mapid_lab.test_android_kanto_overworld_music qa.mapid_lab.test_android_d99_flash qa.mapid_lab.test_android_single_new_game
+          python3 -m qa.mapid_lab.verify_transport
