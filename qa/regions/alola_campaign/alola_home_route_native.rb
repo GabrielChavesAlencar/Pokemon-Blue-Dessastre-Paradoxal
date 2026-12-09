@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 require_relative "alola_seam_iki_diagnose"
+require_relative "alola_starter_logic_native"
 
-module AlolaHomeNative
+module AlolaHomeRouteQA
   CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
   BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
   HOME_LANDING=[6027,11,13].freeze
@@ -58,7 +59,7 @@ module AlolaHomeNative
     page=event.pages.fetch(0)
     page.through=true
     page.trigger=1
-    page.list=[RPG::EventCommand.new(355,0,["AlolaHomeNative.touch"]),
+    page.list=[RPG::EventCommand.new(355,0,["AlolaHomeRouteQA.touch"]),
       RPG::EventCommand.new(201,0,[0,*destination,facing,0]),RPG::EventCommand.new(0,0,[])]
     live=Game_Event.new(owner.map_id,event,owner)
     owner.events[live.id]=live
@@ -124,6 +125,91 @@ module AlolaHomeNative
     ensure
       $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
       $scene=old
+    end
+  end
+end
+
+module AlolaHomeRouteQA
+  STARTER="ALOLA_AL01BT_NATIVE_HOME_STARTER_RETURN_OK"
+
+  def self.leg(label,from,to)
+    lines=File.readlines("Data/alola-home-start-#{label}.csv",chomp:true)
+    need(position==from && lines.length.between?(1,100),"bad physical #{label} itinerary start")
+    lines.each do |line|
+      d,x,y=line.split(",").map { |value| Integer(value,10) }
+      dx,dy={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.fetch(d)
+      id,ox,oy=position
+      need(id==from[0] && [ox+dx,oy+dy]==[x,y],"non-adjacent step in #{label}")
+      step(d,[id,x,y])
+    end
+    need(position==to,"did not reach #{label} destination")
+    lines.length
+  end
+
+  def self.starter_journey
+    phase=ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    profile=File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
+    saves=File.realpath(File.join(profile,"saves"))
+    nonce=ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
+    species=ENV.fetch("BLUE_ALOLA_STARTER")
+    index=AlolaStarterTransaction::STARTERS.index(species)
+    edition=index==1 ? "ULTRA_MOON" : "ULTRA_SUN"
+    need(index && phase=="home_starter_#{species.downcase}" && Dir.empty?(saves) &&
+      nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).casecmp?(profile),"not a fresh hosted starter case")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    SaveData.initialize_bootup_values
+    AlolaHomeNative.start_isolated_home
+    bed=[6027,4,3]
+    site=AlolaStarterEvent::SITE
+    need(position==bed && $player.party.empty? && AlolaStarterEvent.receipt.nil? &&
+      AlolaStarterEvent.begin_journey(edition,nonce),"incorrect new game or starter session owner")
+    old=$scene
+    $scene=Scene_Map.new
+    $scene.send(:createSpritesets)
+    Graphics.transition(0)
+    $game_system.encounter_disabled=true
+    AlolaIkiSeamSaveBoundary.install!
+    steps=0
+    AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      steps+=leg("house",bed,HOME_LANDING)
+      cross(HOME_TOUCH,2,ROUTE_LANDING,4)
+      steps+=leg("field",ROUTE_LANDING,site)
+      visiting_map=$game_map
+      actor=AlolaHomeNative.mount
+      AlolaHomeNative.script_choices([3,index])
+      begin
+        AlolaHomeNative.action(actor,:cancelled)
+        need($player.party.empty? && AlolaStarterEvent.receipt.nil?,"cancellation spent the choice")
+        AlolaHomeNative.action(actor,:granted)
+        partner=$player.party.first
+        AlolaHomeNative.action(actor,:already_granted)
+        need(partner && $player.party==[partner] && partner.species==species.to_sym &&
+          partner.level==5 && AlolaStarterEvent.receipt.fetch("species")==species,"gift or repeat differed")
+      ensure
+        need(visiting_map.events.delete(actor.id).equal?(actor),"starter actor moved")
+      end
+      steps+=leg("field_return",site,ROUTE_LANDING)
+      cross(ROUTE_TOUCH,6,HOME_LANDING,8)
+      steps+=leg("house_return",HOME_LANDING,bed)
+      need($player.party.first.equal?(partner) && $game_map.events.empty? && Dir.empty?(saves),
+        "round trip lost the starter or wrote a save")
+    end
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,STARTER,species,steps,2,*position,0].join(","))
+  ensure
+    if old
+      $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+      $scene=old
+    end
+  end
+end
+
+module AlolaHomeNative
+  def self.run
+    if ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("home_starter_")
+      AlolaHomeRouteQA.starter_journey
+    else
+      AlolaHomeRouteQA.run
     end
   end
 end

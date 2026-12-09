@@ -482,3 +482,9 @@ AL01br aprovada no [Windows #48253668742](https://github.com/GabrielChavesAlenca
 ### AL01bs — limite do autosave nativo por passos
 
 Depois de concluir Verdant e Hala, a prova mantém o callback original do jogo na cópia Windows e começa com o contador preparado em 298. O passo 299 não pode escrever; o passo 300 deve gravar só `Auto 1` com progresso e prêmios e zerar o contador. Mais dois passos não podem duplicar nem reescrever o arquivo. Novo Game.exe deve reabrir esse autosave sem tocar nos bytes. É uma prova do limite, não uma afirmação de ter caminhado 300 passos seguidos com autosave ligado; não verifica a rotação dos três slots. Nada é instalado ou distribuído.
+
+AL01bs aprovada no [Windows #48258404501](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48258404501) e no [controle #48258404506](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48258404506), commit `7bf6b491afc82220c1c9ac7b3709357766d35017`. Nas duas edições, partindo do contador 298, o passo 299 não gravou e o passo 300 gravou somente Auto 1. Dois passos adicionais não regravaram, e o novo Game.exe reabriu o autosave em Iki com o inicial, os prêmios e o progresso intactos. Não prova 300 passos completos nem a rotação dos slots.
+
+### AL01bt — começar no quarto, escolher o inicial e voltar caminhando
+
+Combina a geometria destacada de AL01f e o evento de AL01g. A prova parte do hook nativo de novo jogo no quarto 6027, segue pela única saída, cruza a porta até a Rota 1 (6010) pelo toque e chega ao ator do inicial sem `moveto` nem `setup` depois do spawn. Para Rowlet, Litten e Popplio em sessões separadas, deve aceitar cancelamento e uma escolha, recusar repetição e voltar ao quarto com o mesmo Pokémon, sem saves. O piloto de ida e volta anterior é preservado como controle. O ator é temporário de QA; não ativa Iki, Mahalo, Escola, Akala ou publicação.

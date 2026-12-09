@@ -1,4 +1,5 @@
 """Exercise exactly the Map6027 <-> Map6010 physical seam in hosted Windows."""
+from collections import deque
 import importlib.util
 import json
 import os
@@ -8,6 +9,7 @@ import shutil
 
 from alola_home_native import boot, inject, require, sha, snap, validate_palette
 from alola_home_compile import compile_source
+from alola_starter_logic_native import blank_probe_sprite
 from alola_home_layout import PATH
 from al00_baseline import LAB, ROOT, check
 from server.ruby_marshal import RubyObject, loads
@@ -15,6 +17,7 @@ from stage import serialize
 
 CASE="ALOLA_AL01F_HOME_ROUTE01_NATIVE_ROUNDTRIP_OK"
 BASE="ALOLA_AL01F_STOCK_BASELINE_OK"
+STARTER="ALOLA_AL01BT_NATIVE_HOME_STARTER_RETURN_OK"
 
 
 def prior_route(path):
@@ -41,7 +44,48 @@ def route_in(game, runner):
             and {(33,24),(7,0)}<=blocked, "R01 historical landmarks differ")
     output=runner/"alola-home-route01-detached"
     route.assemble(game,output,doc,kanto,layers,blocked)
-    return (output/"Data/Map6010.rxdata").read_bytes()
+    return (output/"Data/Map6010.rxdata").read_bytes(), {
+        (x,y) for y in range(1,h-1) for x in range(1,w-1)
+        if (x,y) not in blocked and (x,y) not in {(11,18),(32,24),(7,1)}
+    }
+
+
+def trace(start,end,walkable):
+    require(start in walkable and end in walkable,"walk endpoints outside authored floor")
+    parents={start:None}
+    fifo=deque([start])
+    while fifo and end not in parents:
+        p=fifo.popleft()
+        for d,dx,dy in ((2,0,1),(4,-1,0),(6,1,0),(8,0,-1)):
+            q=(p[0]+dx,p[1]+dy)
+            if q in walkable and q not in parents:
+                parents[q]=(p,d)
+                fifo.append(q)
+    require(end in parents,"the authored waypoints do not connect")
+    result=[]
+    while end!=start:
+        p,d=parents[end]
+        result.append((d,*end))
+        end=p
+    return list(reversed(result))
+
+
+def starter_rows(room,floor,data):
+    indoor={(x,y) for y,line in enumerate(room["grid"]) for x,tile in enumerate(line)
+            if tile=="." and (x,y)!=(11,14)}
+    bed=tuple(room["anchor"]["bedroom_spawn"])
+    exit_pt=tuple(room["anchor"]["bedroom_exit"])
+    require(bed==(4,3) and exit_pt==(6,6),"house spawn or only bedroom exit changed")
+    house=trace(bed,exit_pt,indoor)+trace(exit_pt,(11,13),indoor)
+    ret=trace((11,13),exit_pt,indoor)+trace(exit_pt,bed,indoor)
+    route=trace((31,24),(11,19),floor)
+    entry=trace((11,19),(31,24),floor)
+    legs={"house":house,"house_return":ret,"field":route,"field_return":entry}
+    for label,rows in legs.items():
+        require(0<len(rows)<=100,"invalid physical itinerary length")
+        (data/f"alola-home-start-{label}.csv").write_text(
+            "".join(",".join(map(str,row))+"\n" for row in rows),encoding="ascii")
+    return sum(map(len,legs.values()))
 
 
 def main():
@@ -76,13 +120,17 @@ def main():
     require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
     shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
+    blank_probe_sprite(game/"Graphics/Characters/AlolaNeutralQASprite.png")
+    for name in ("alola_starter_logic_native.rb","alola_starter_native.rb","alola_starter_delivery.rb",
+                 "alola_starter_transaction.rb","alola_starter_event.rb"):
+        shutil.copy2(Path(__file__).with_name(name),data/name)
     scripts=data/"Scripts.rxdata"
     scripts.write_bytes(inject(scripts.read_bytes()))
     nonce=secrets.token_hex(12)
     env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
                BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
-               GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+               BLUE_ALOLA_STOCK_MAP="278",GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     boot(game,profile,"baseline",f"{nonce},{BASE},278",env,2)
     stock=snap(data)
     infos=data/"MapInfos.rxdata"
@@ -93,8 +141,9 @@ def main():
     room_doc=read_json(PATH)
     require(room_doc["anchor"]["front_door_approach"]==[11,14] and
             room_doc["grid"][13][11]=="." and room_doc["grid"][15][11]=="#", "home anchor mismatch")
-    payloads={6027:compile_source(source,room_doc,validate_palette(data,source),return_bytes=True),
-              6010:route_in(game,runner)}
+    route,floor=route_in(game,runner)
+    steps=starter_rows(room_doc,floor,data)
+    payloads={6027:compile_source(source,room_doc,validate_palette(data,source),return_bytes=True),6010:route}
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -108,6 +157,17 @@ def main():
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
     boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,3",env,1)
+    for species in ("ROWLET","LITTEN","POPPLIO"):
+        case=profile/species.lower()
+        for d in ("appdata","local","home","saves"):
+            (case/d).mkdir(parents=True)
+        local=dict(env,APPDATA=str(case/"appdata"),LOCALAPPDATA=str(case/"local"),
+                   USERPROFILE=str(case/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(case),BLUE_ALOLA_STARTER=species)
+        phase=f"home_starter_{species.lower()}"
+        proof=",".join(map(str,(nonce,STARTER,species,steps,2,6027,4,3,0)))
+        boot(game,case,phase,proof,local,1,timeout=180)
+        require(not any((case/"saves").iterdir()),"the starter round trip wrote a save")
+        print(f"{STARTER} CASE {species}",flush=True)
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
             "maps, palette or saves changed unexpectedly after native test")
@@ -115,9 +175,11 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"caps":3,"old_maps":len(stock),
         "preserved":True,"save_files":0,"event_persisted":False,"installed":False,
-        "starter_event_tested":False},sort_keys=True)+"\n",encoding="utf8")
+        "starter_event_tested":True,"starter_marker":STARTER,"native_steps_per_starter":steps,
+        "starters":["ROWLET","LITTEN","POPPLIO"],"physical_start":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
+    print(STARTER)
 
 
 if __name__=="__main__":
