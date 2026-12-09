@@ -33,6 +33,12 @@ module AlolaPrimaryHauProbe
     end
   end
 
+  def self.route_event_ids; [1,2,3]; end
+  def self.win_marker; MARK; end
+  def self.cold_marker; COLD; end
+
+  def self.check_iki(_state,_saves); end
+
   def self.action(expected,saves)
     old=$scene
     $scene=Scene_Map.new
@@ -41,7 +47,7 @@ module AlolaPrimaryHauProbe
     AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
       event=$game_map.events[2]
       HA.need(HA.position==HA::SITE && event && event.name==HA::ACTOR_NAME &&
-              [event.x,event.y]==[10,10] && $game_map.events.keys.sort==[1,2,3],
+              [event.x,event.y]==[10,10] && $game_map.events.keys.sort==AlolaPrimaryHauProbe.route_event_ids,
               "persisted Hau/house/starter ownership mismatch")
       HA.clear
       $game_player.turn_generic(6)
@@ -83,9 +89,11 @@ module AlolaPrimaryHauProbe
     mon.hp=1
     self.accept=false
     action(:declined,saves)
+    check_iki(:closed,saves)
     HA.need(HA.receipt.nil? && mon.hp==1 && commands==0,"decline had side effects")
     self.accept=true
     action(:retry,saves)
+    check_iki(:closed,saves)
     HA.need(HA.receipt.nil? && commands.positive? && scene_inputs==1 && $player.party==[mon],
       "defeat minted a receipt or changed the partner")
     after_loss=commands
@@ -99,9 +107,10 @@ module AlolaPrimaryHauProbe
     HA.need(proof["outcome"]=="win" && proof["starter"]==species && commands>after_loss &&
       scene_inputs==2 && $player.party==[mon],"rematch did not record one native win")
     action(:already_completed,saves)
+    check_iki(:open,saves)
     HA.need(HA.receipt.equal?(proof) && scene_inputs==2 && Dir.empty?(saves),"duplicate duel or save")
     HA.need(Game.save("File A",safe:true) && File.file?(slot),"could not save scratch result")
-    File.binwrite("Data/alola-home6027-hau_#{species.downcase}.txt",[nonce,MARK,species].join(","))
+    File.binwrite("Data/alola-home6027-hau_#{species.downcase}.txt",[nonce,win_marker,species].join(","))
   end
 
   def self.cold(saves,slot,nonce,species)
@@ -118,8 +127,9 @@ module AlolaPrimaryHauProbe
     Dir.mkdir(fence)
     HA.define_singleton_method(:ask) { raise "completed Hau prompted again" }
     action(:already_completed,fence)
+    check_iki(:open,fence)
     HA.need(Dir.empty?(fence) && File.binread(slot)==bytes,"cold File A was rewritten")
-    File.binwrite("Data/alola-home6027-haucold_#{species.downcase}.txt",[nonce,COLD,species].join(","))
+    File.binwrite("Data/alola-home6027-haucold_#{species.downcase}.txt",[nonce,cold_marker,species].join(","))
   end
 end
 
@@ -133,7 +143,7 @@ module AlolaHomeNative
   def self.mount
     starter=$game_map.events[3]
     hau=$game_map.events[2]
-    need(position==PRIMARY_SITE && $game_map.events.keys.sort==[1,2,3] &&
+    need(position==PRIMARY_SITE && $game_map.events.keys.sort==AlolaPrimaryHauProbe.route_event_ids &&
       starter && starter.name==EVENT::ACTOR && [starter.x,starter.y]==EVENT::PRIMARY_OFFER &&
       starter.trigger==0 && hau && hau.name==BlueAlolaFirstHauPrimary::ACTOR_NAME &&
       [hau.x,hau.y]==[10,10] && hau.trigger==0,"combined map lost persisted starter or Hau")

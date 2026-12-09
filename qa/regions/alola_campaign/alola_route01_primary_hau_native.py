@@ -40,7 +40,7 @@ def route_bytes(game):
                         (slot, school.map_bytes))
 
 
-def main():
+def main(*, iki=False):
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
             os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -55,7 +55,8 @@ def main():
     game=runner/"blue-alola-primary-hau-runtime"
     profile=runner/"blue-alola-primary-hau-profile"
     original=legacy/".blue-work/kanto-mapid-reindexed-178"
-    receipt=runner/"blue-alola-primary-hau-native.json"
+    marker = "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE
+    receipt=runner/("blue-alola-primary-iki-native.json" if iki else "blue-alola-primary-hau-native.json")
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
     original_hash=snap(original_data)
@@ -70,7 +71,12 @@ def main():
         if src.is_file():
             shutil.copy2(src,game/renderer)
     require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
-    shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
+    if iki:
+        for name in ("alola_route01_primary_hau_native.rb","alola_route01_primary_iki_event.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        shutil.copy2(Path(__file__).with_name("alola_route01_primary_iki_native.rb"),data/"alola_home_native.rb")
+    else:
+        shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
     for name in ("alola_starter_delivery.rb","alola_starter_transaction.rb","alola_starter_event.rb",
                  "alola_route01_primary_starter_native.rb","alola_first_hau_gate.rb",
@@ -109,7 +115,7 @@ def main():
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(set(stock)==set(original_hash) and len(old)==385 and not ({6010,6027}&set(old)),
+    require(set(stock)==set(original_hash) and len(old)==385 and not (({6000,6010,6027} if iki else {6010,6027}) & set(old)),
             "an existing owner would be replaced")
     room_doc=read_json(PATH)
     require(room_doc["anchor"]["front_door_approach"]==[11,14] and
@@ -129,6 +135,32 @@ def main():
     require(len(hau)>4,"Hau itinerary is missing")
     (data/"alola-primary-hau-walk.csv").write_text(
         "".join(",".join(map(str,row))+"\n" for row in hau), encoding="ascii")
+    iki_steps = 0
+    if iki:
+        from alola_iki_stage import audit_slots, cells
+        from alola_route01_primary_iki import ROUTE_GATE, ROUTE_PAD, IKI_GATE, IKI_PAD, route_to_iki, wire_iki
+        doc = read_json(ROOT/"alola-layout-reference/qa/mapid_lab/alola_iki_layout.json")
+        require(doc["id"]==6000 and doc["south"]==list(IKI_GATE),"Iki reference south anchor changed")
+        layers,blocked = cells(doc)
+        floor = {(x,y) for x in range(29) for y in range(27)} - blocked
+        slot = loads(route).attrs["@tileset_id"]
+        name = sheet.attrs["@tileset_name"].decode("ascii")
+        audit_slots(sheet,(game/"Graphics/Tilesets"/(name+".png")).read_bytes(),layers,blocked,doc)
+        town = school.map_bytes(doc,layers,slot)
+        payloads.update(wire_iki(payloads[6010],town,sheet,floor,read_json(LAB/"extended_registry.json")))
+        forward = route_to_iki(sheet)
+        require(forward[-1][1:]==ROUTE_PAD and forward[0][1:]!=(10,10),"Iki itinerary crosses wrong landmark")
+        delta={2:(0,1),4:(-1,0),6:(1,0),8:(0,-1)}
+        reverse_dir={2:8,4:6,6:4,8:2}
+        backward=[(reverse_dir[dir],x-delta[dir][0],y-delta[dir][1]) for dir,x,y in reversed(forward)]
+        into_iki=[(8,6000,*IKI_PAD)]
+        round_trip=[(2,6010,*ROUTE_PAD),*((d,6010,x,y) for d,x,y in backward)]
+        to_port=[(d,6010,x,y) for d,x,y in forward]
+        denied=[(8,6010,*ROUTE_GATE),(2,6010,*ROUTE_PAD),*((d,6010,x,y) for d,x,y in backward)]
+        for leg, rows in (("to",to_port),("open",into_iki),("return",round_trip),("denied",denied)):
+            (data/f"alola-primary-iki-{leg}.csv").write_text(
+                "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
+        iki_steps=len(forward)
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -151,12 +183,14 @@ def main():
                    BLUE_ALOLA_STARTER=species)
         run="hau_"+species.lower()
         reopen="haucold_"+species.lower()
-        boot(game,case,run,f"{nonce},ALOLA_PRIMARY_HAU_WIN_RETRY_OK,{species}",local,1,timeout=340)
+        win_marker = "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK"
+        cold_marker = "ALOLA_PRIMARY_IKI_GATE_COLD_OK" if iki else "ALOLA_PRIMARY_HAU_COLD_OK"
+        boot(game,case,run,f"{nonce},{win_marker},{species}",local,1,timeout=340)
         savefiles=list((case/"saves").iterdir())
         require(len(savefiles)==1 and savefiles[0].is_file() and not savefiles[0].is_symlink(),
                 "expected exactly one disposable File A")
         original_save=sha(savefiles[0])
-        boot(game,case,reopen,f"{nonce},ALOLA_PRIMARY_HAU_COLD_OK,{species}",local,1)
+        boot(game,case,reopen,f"{nonce},{cold_marker},{species}",local,1)
         require(list((case/"saves").iterdir())==savefiles and sha(savefiles[0])==original_save,
                 "cold reopening rewrote the disposable save")
         checked[species]={"decline":True,"loss_retry":True,"win":True,"repeat_blocked":True,
@@ -166,13 +200,14 @@ def main():
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
-    receipt.write_text(json.dumps({"marker":CASE,"species":checked,"native_cases":len(checked),
+    receipt.write_text(json.dumps({"marker":marker,"species":checked,"native_cases":len(checked),
         "stable_slots":len(checked),"old_maps":len(stock),"preserved":True,"personal_saves":0,
         "event_persisted":True,"physical_walk_from_home":True,"walk_steps":len(first)+len(next_leg)+1,"installed":False,"published":False,
-        "hau_walk_steps":len(hau),"native_battles":2*len(checked),"iki_open":False,
+        "hau_walk_steps":len(hau),"native_battles":2*len(checked),"iki_open":iki,"iki_walk_steps":iki_steps,"denied_before_or_after_loss":6 if iki else 0,
+        "native_iki_transfers":12 if iki else 0,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
-    print(CASE)
+    print(marker)
 
 
 if __name__=="__main__":
