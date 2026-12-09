@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+require_relative "alola_route01_primary_iki_native"
+
+module AlolaPrimaryMahaloProbe
+  HA=BlueAlolaFirstHauPrimary
+  MARK="ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK"
+  COLD="ALOLA_PRIMARY_MAHALO_GATE_COLD_OK"
+
+  def self.bridge_cap(saves)
+    old=$scene
+    scene=Scene_Map.new
+    $scene=scene
+    scene.send(:createSpritesets)
+    Graphics.transition(0)
+    AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+      HA.need(HA.position==[6028,13,1] && $game_map.events.keys==[1] &&
+        !$game_player.through && !$game_player.passable?(13,1,8),"unsealed Mahalo bridge approach")
+      $game_player.move_generic(8,true)
+      8.times do
+        Graphics.update
+        Input.update
+        scene.update
+      end
+      HA.need(HA.position==[6028,13,1] && !$game_temp.player_transferring &&
+        !$game_player.moving? && !pbMapInterpreter.running?,"bridge cap permitted transfer or movement")
+    end
+  ensure
+    scene.send(:disposeSpritesets) if scene
+    $scene=old
+  end
+
+  module IkiExtension
+    def town_ids; [1,2]; end
+    def locked_maps; [6029,6012]; end
+    def trace_on_return; [[6010,true],[6000,true],[6028,true],[6000,true]]; end
+
+    def check_mahalo(saves)
+      AlolaHomeNative.physical_leg("alola-primary-mahalo-out.csv",saves)
+      HA.need(trace==[[6010,true],[6000,true]] && $game_map.events.keys==[1],
+        "north Iki seam did not use the authenticated victory gate")
+      AlolaPrimaryMahaloProbe.bridge_cap(saves)
+      AlolaHomeNative.physical_leg("alola-primary-mahalo-back.csv",saves)
+      HA.need(HA.position==[6000,14,24] && $game_map.events.keys.sort==town_ids &&
+        trace==[[6010,true],[6000,true],[6028,true]] && Dir.empty?(saves),
+        "Mahalo round trip lost a port or bounced")
+    end
+  end
+
+  module Markers
+    def win_marker; AlolaPrimaryMahaloProbe::MARK; end
+    def cold_marker; AlolaPrimaryMahaloProbe::COLD; end
+  end
+end
+
+AlolaPrimaryIkiProbe.singleton_class.prepend(AlolaPrimaryMahaloProbe::IkiExtension)
+AlolaPrimaryHauProbe.singleton_class.prepend(AlolaPrimaryMahaloProbe::Markers)

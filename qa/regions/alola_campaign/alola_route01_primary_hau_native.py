@@ -40,7 +40,8 @@ def route_bytes(game):
                         (slot, school.map_bytes))
 
 
-def main(*, iki=False):
+def main(*, iki=False, mahalo=False):
+    require(not mahalo or iki, "Mahalo proof requires the owned Iki route")
     require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
             os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -55,8 +56,10 @@ def main(*, iki=False):
     game=runner/"blue-alola-primary-hau-runtime"
     profile=runner/"blue-alola-primary-hau-profile"
     original=legacy/".blue-work/kanto-mapid-reindexed-178"
-    marker = "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE
-    receipt=runner/("blue-alola-primary-iki-native.json" if iki else "blue-alola-primary-hau-native.json")
+    marker = ("ALOLA_PRIMARY_MAHALO_NATIVE_ROUNDTRIP_OK" if mahalo else
+              "ALOLA_PRIMARY_IKI_NATIVE_ROUNDTRIP_OK" if iki else CASE)
+    slug = "mahalo" if mahalo else "iki" if iki else "hau"
+    receipt=runner/f"blue-alola-primary-{slug}-native.json"
     require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
     original_data=original/"Data"
     original_hash=snap(original_data)
@@ -74,7 +77,12 @@ def main(*, iki=False):
     if iki:
         for name in ("alola_route01_primary_hau_native.rb","alola_route01_primary_iki_event.rb"):
             shutil.copy2(Path(__file__).with_name(name),data/name)
-        shutil.copy2(Path(__file__).with_name("alola_route01_primary_iki_native.rb"),data/"alola_home_native.rb")
+        if mahalo:
+            shutil.copy2(Path(__file__).with_name("alola_route01_primary_iki_native.rb"),data/"alola_route01_primary_iki_native.rb")
+            entry = "alola_route01_primary_mahalo_native.rb"
+        else:
+            entry = "alola_route01_primary_iki_native.rb"
+        shutil.copy2(Path(__file__).with_name(entry),data/"alola_home_native.rb")
     else:
         shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
     shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
@@ -115,7 +123,8 @@ def main(*, iki=False):
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
-    require(set(stock)==set(original_hash) and len(old)==385 and not (({6000,6010,6027} if iki else {6010,6027}) & set(old)),
+    new_ids = ({6000,6010,6027,6028} if mahalo else {6000,6010,6027} if iki else {6010,6027})
+    require(set(stock)==set(original_hash) and len(old)==385 and not (new_ids & set(old)),
             "an existing owner would be replaced")
     room_doc=read_json(PATH)
     require(room_doc["anchor"]["front_door_approach"]==[11,14] and
@@ -161,6 +170,30 @@ def main(*, iki=False):
             (data/f"alola-primary-iki-{leg}.csv").write_text(
                 "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
         iki_steps=len(forward)
+    if mahalo:
+        from alola_mahalo_stage import draw, verify, export_overlay
+        from alola_route01_primary_mahalo import wire_mahalo, IKI_PORT, IKI_PAD, TRAIL_PORT, TRAIL_PAD
+        trail_doc = read_json(ROOT/"alola-hau-fixture/qa/mapid_lab/alola_mahalo_layout.json")
+        require(trail_doc["id"]==6028 and trail_doc["anchors"]["iki_approach"]==list(TRAIL_PORT),
+                "Mahalo registration or southern anchor changed")
+        trail_layers, trail_blocked, tread = draw(trail_doc)
+        require(verify(trail_doc,trail_layers,trail_blocked,tread)>30,"Mahalo tread is incomplete")
+        overlay=runner/"alola-primary-mahalo-terrain-overlay"
+        export_overlay(game,overlay,trail_doc,276,trail_layers,trail_blocked)
+        trail=(overlay/"Data/Map6028.rxdata").read_bytes()
+        trail_floor={(x,y) for x in range(26) for y in range(31)}-trail_blocked
+        payloads.update(wire_mahalo(payloads[6000],trail,floor,trail_floor,
+                                    read_json(LAB/"extended_registry.json")))
+        cap=tuple(trail_doc["anchors"]["plank_bridge_approach"])
+        upper=[(d,6028,x,y) for d,x,y in path(TRAIL_PAD,cap,tread-{TRAIL_PORT})]
+        lower=[(d,6028,x,y) for d,x,y in path(cap,TRAIL_PAD,tread-{TRAIL_PORT})]
+        require(len(upper)>30 and len(lower)>30,"native Mahalo itinerary skips landmark chain")
+        north=[(d,6000,x,y) for d,x,y in path((14,24),IKI_PAD,floor-{IKI_PORT,IKI_GATE})]
+        south=[(d,6000,x,y) for d,x,y in path(IKI_PAD,(14,24),floor-{IKI_PORT,IKI_GATE})]
+        for leg,rows in (("out",north+[(8,6028,*TRAIL_PAD)]+upper),
+                         ("back",lower+[(2,6000,*IKI_PAD)]+south)):
+            (data/f"alola-primary-mahalo-{leg}.csv").write_text(
+                "".join(",".join(map(str,row))+"\n" for row in rows), encoding="ascii")
     index=dict(old)
     issued={}
     for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
@@ -183,8 +216,10 @@ def main(*, iki=False):
                    BLUE_ALOLA_STARTER=species)
         run="hau_"+species.lower()
         reopen="haucold_"+species.lower()
-        win_marker = "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK"
-        cold_marker = "ALOLA_PRIMARY_IKI_GATE_COLD_OK" if iki else "ALOLA_PRIMARY_HAU_COLD_OK"
+        win_marker = ("ALOLA_PRIMARY_MAHALO_GATE_LIVE_OK" if mahalo else
+                      "ALOLA_PRIMARY_IKI_GATE_LIVE_OK" if iki else "ALOLA_PRIMARY_HAU_WIN_RETRY_OK")
+        cold_marker = ("ALOLA_PRIMARY_MAHALO_GATE_COLD_OK" if mahalo else
+                       "ALOLA_PRIMARY_IKI_GATE_COLD_OK" if iki else "ALOLA_PRIMARY_HAU_COLD_OK")
         boot(game,case,run,f"{nonce},{win_marker},{species}",local,1,timeout=340)
         savefiles=list((case/"saves").iterdir())
         require(len(savefiles)==1 and savefiles[0].is_file() and not savefiles[0].is_symlink(),
@@ -204,7 +239,8 @@ def main(*, iki=False):
         "stable_slots":len(checked),"old_maps":len(stock),"preserved":True,"personal_saves":0,
         "event_persisted":True,"physical_walk_from_home":True,"walk_steps":len(first)+len(next_leg)+1,"installed":False,"published":False,
         "hau_walk_steps":len(hau),"native_battles":2*len(checked),"iki_open":iki,"iki_walk_steps":iki_steps,"denied_before_or_after_loss":6 if iki else 0,
-        "native_iki_transfers":12 if iki else 0,
+        "native_iki_transfers":12 if iki else 0,"native_mahalo_transfers":12 if mahalo else 0,
+        "bridge_caps_checked":6 if mahalo else 0,"plank_bridge_open":False,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)
