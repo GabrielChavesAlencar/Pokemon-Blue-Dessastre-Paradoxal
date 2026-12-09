@@ -65,7 +65,15 @@ def source(path):
                  [r["trigger"],r["standing"]]==peer,"native profile coordinates differ")
     copa=rows[5039]["symbol"]
     need(copa not in fly[TOWN]["links"] and copa in fly[GYM]["links"],"duplicate canopy door")
-    need("gym_open?" in Path(g.__file__).read_text() and "route_open?" in Path(f.__file__).read_text(),"source gates drift")
+    need(g.GATES.get((TOWN,GYM))==("gym","actual Coumarine rival victory") and f.GATE==(TOWN,R13),"source gate ownership drift")
+    gym_page=b.event_page(warp=(5056,14,22),touch=True)
+    r13_page=b.event_page(warp=(5121,13,1),touch=True)
+    g.gate(gym_page,"gym")
+    f.gate(r13_page)
+    for page,guard in ((gym_page,b"BlueKalosCoumarineGym.gym_open?"),(r13_page,b"BlueKalosRoute13Fly.route_open?")):
+        commands=page.attrs["@list"]
+        need(commands[0].attrs["@code"]==111 and commands[0].attrs["@parameters"]==[12,guard] and
+             commands[1].attrs["@code"]==201 and commands[1].attrs["@indent"]==1,"generated gate or transfer drift")
 
 if __name__=="__main__":
     data=Path(__file__).with_name("coumarine-alta-v1-geometry.json").read_bytes()
