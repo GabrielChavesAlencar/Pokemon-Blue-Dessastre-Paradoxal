@@ -1,0 +1,464 @@
+{
+  "map": 5158,
+  "extent": [
+    19,
+    15
+  ],
+  "inside_floor_bbox": [
+    11,
+    14
+  ],
+  "ports": {
+    "E": {
+      "name": "Rota 13 Sul",
+      "eid": 1,
+      "coords": [
+        [
+          9,
+          14
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "peer": 5122,
+      "peer_eid": 2,
+      "peer_coords": [
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          11
+        ]
+      ]
+    },
+    "A": {
+      "name": "Ala de Acesso",
+      "eid": 2,
+      "coords": [
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      "peer": 5157,
+      "peer_eid": 1,
+      "peer_coords": [
+        [
+          6,
+          18
+        ],
+        [
+          6,
+          17
+        ]
+      ]
+    }
+  },
+  "actor": {
+    "event": 2601,
+    "coords": [
+      9,
+      5
+    ],
+    "cb": "battle(:entrance)",
+    "name": "KALOS_POWER_LOBBY_FLARE"
+  },
+  "proof": {
+    "floor": 90,
+    "reachable_without_actors_and_warp_cells": 87,
+    "steps_each_direction": 13,
+    "native_equals_proposal_cell_for_cell": true,
+    "steps_to_Recruta_from_E_A": [
+      7,
+      2
+    ]
+  },
+  "same_source_floor": [
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      7,
+      14
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      8,
+      5
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      8,
+      7
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      8,
+      12
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      8,
+      14
+    ],
+    [
+      9,
+      1
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      9,
+      3
+    ],
+    [
+      9,
+      4
+    ],
+    [
+      9,
+      5
+    ],
+    [
+      9,
+      6
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      9,
+      8
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      9,
+      12
+    ],
+    [
+      9,
+      13
+    ],
+    [
+      9,
+      14
+    ],
+    [
+      10,
+      1
+    ],
+    [
+      10,
+      2
+    ],
+    [
+      10,
+      3
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      10,
+      5
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      10,
+      13
+    ],
+    [
+      10,
+      14
+    ],
+    [
+      11,
+      6
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      11,
+      8
+    ],
+    [
+      11,
+      9
+    ],
+    [
+      11,
+      10
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      11,
+      14
+    ],
+    [
+      12,
+      5
+    ],
+    [
+      12,
+      6
+    ],
+    [
+      12,
+      7
+    ],
+    [
+      12,
+      8
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      13,
+      5
+    ],
+    [
+      13,
+      6
+    ],
+    [
+      13,
+      7
+    ],
+    [
+      13,
+      8
+    ],
+    [
+      13,
+      9
+    ],
+    [
+      14,
+      5
+    ],
+    [
+      14,
+      6
+    ],
+    [
+      14,
+      7
+    ],
+    [
+      14,
+      8
+    ],
+    [
+      14,
+      9
+    ]
+  ],
+  "no_event_changes": true,
+  "no_mounted_gameplay": true,
+  "source": {
+    "rev": "20205a1ef79766b783b72add9989741ad46c3888",
+    "cat_ref": "94ff7c47d597887890e56e664c4f96e9672cfa2b",
+    "row": {
+      "symbol": "USINA_ENTRADA",
+      "width": 19,
+      "height": 15,
+      "palette_role": "7",
+      "geometry_sha256": "cc213ad6c89501d575d13042fff91a99cff32c9894001221255de3f4562ba583",
+      "key": "kalos:xy:usina_entrada",
+      "id": 5158,
+      "opening": false
+    },
+    "section": "LABELS = {\"R13_SUL\": \"Rota 13 - Terras Aridas Sul\",\n          \"USINA_ENTRADA\": \"Usina Eletrica de Kalos - Portaria\",\n          \"USINA_CORREDOR\": \"Usina Eletrica de Kalos - Ala de Acesso\"}\nMETA_LABELS = {\"R13_SUL\": (\"Rota 13 · Terras Áridas Sul\", True),\n               \"USINA_ENTRADA\": (\"Usina Elétrica de Kalos · Portaria\", False),\n               \"USINA_CORREDOR\": (\"Usina Elétrica de Kalos · Ala de Acesso\", False)}\nEDGES = ((\"R13_NORTE\", \"R13_SUL\"), (\"R13_SUL\", \"USINA_ENTRADA\"), (\"USINA_ENTRADA\", \"USINA_CORREDOR\"))\nGATES = {EDGES[1]: (\"access\", \"native bridge Flare win plus recovered local Power Plant Pass\"),\n         EDGES[2]: (\"hall\", \"native entrance Flare win\")}\nTYPES = {\"BLUE_KALOS_POWER_FLARE_M\": (\"Recruta da Equipe Flare\", \"Male\", 40),\n         \"BLUE_KALOS_POWER_FLARE_F\": (\"Recruta da Equipe Flare\", \"Female\", 40)}\nTRAINERS = (\n    (\"BLUE_KALOS_POWER_FLARE_M\", \"Recruta\", 0, ((\"HOUNDOOM\", 31, \"male\"), (\"GOLBAT\", 33, \"male\"))),\n    (\"BLUE_KALOS_POWER_FLARE_M\", \"Recruta\", 1, ((\"SCRAGGY\", 32, \"male\"), (\"CROAGUNK\", 32, \"male\"))),\n    (\"BLUE_KALOS_POWER_FLARE_F\", \"Recruta\", 2, ((\"CROAGUNK\", 31, \"female\"), (\"GOLBAT\", 33, \"female\"))),\n)\nACTIONS = {\n    \"R13_SUL\": ((2601, (13, 12), \"KALOS_POWER_BRIDGE_FLARE\", \"battle(:bridge)\"),\n                (2602, (18, 9), \"KALOS_POWER_PASS_ROCK\", \"recover_pass\"),\n                (2603, (23, 11), \"KALOS_POWER_BLACKOUT_GATE\", \"lumiose_sign\")),\n    \"USINA_ENTRADA\": ((2601, (9, 5), \"KALOS_POWER_LOBBY_FLARE\", \"battle(:entrance)\"),),\n    \"USINA_CORREDOR\": ((2601, (16, 9), \"KALOS_POWER_CORRIDOR_FLARE\", \"battle(:corridor)\"),\n                     (2602, (20, 5), \"KALOS_POWER_STATUS_PANEL\", \"crisis_panel\")),\n}\n\n\ndef layouts(previous):\n    north = previous[\"R13_NORTE\"]\n    for y in range(18, 23):\n        north[\"local_tile_slots\"][y][21] = OUTDOOR[\"path\"]\n    for link in north[\"links\"].values():\n        link[\"event\"] = 1  # one old return, direct to Coumarine or via Mountain Dex\n    north[\"links\"][\"R13_SUL\"] = {\"trigger\": [21, 22], \"standing\": [21, 21], \"event\": 2}\n    north[\"landmarks\"].pop(\"fronteira_usina_selada\", None)\n    north[\"landmarks\"][\"trilha_usina\"] = (21, 22)\n\n    south = Terrain(31, 23)\n    south.fill(1, 1, 29, 21, \"wall\")\n    for rect in ((12, 0, 16, 10), (7, 7, 17, 12), (11, 9, 20, 14),\n                 (17, 6, 23, 11), (20, 9, 27, 14), (20, 11, 24, 19),\n                 (8, 12, 13, 18), (5, 11, 10, 14), (22, 16, 28, 18),\n                 (6, 6, 13, 8)):\n        south.path(*rect)\n    south.facade(5, 7, door=True)\n    # Entrance façade is above the dry through-route. Its doorway is a true\n    # native RMXP transfer, not a shortcut into Lumiose.\n    south.port(\"R13_NORTE\", 14, 0, 14, 1)\n    south.port(\"USINA_ENTRADA\", 6, 10, 6, 11, facade=True)\n    south.landmarks.update(ponte_flare=(13, 12), rocha_do_passe=(18, 9),\n                           acesso_lumiose_selado=(27, 17))\n\n    lobby = Terrain(19, 15, indoor=True)\n    lobby.fill(1, 1, 17, 13, \"wall\")\n    for rect in ((7, 8, 11, 14), (4, 6, 14, 9), (8, 1, 10, 7), (12, 5, 14, 7), (4, 5, 6, 7)):\n        lobby.fill(*rect, INDOOR[\"floor\"])\n    lobby.port(\"R13_SUL\", 9, 14, 9, 13)\n    lobby.port(\"USINA_CORREDOR\", 9, 1, 9, 2)\n\n    wing = Terrain(25, 19, indoor=True)\n    wing.fill(1, 1, 23, 17, \"wall\")\n    for rect in ((4, 12, 8, 18), (6, 10, 16, 14), (12, 8, 18, 11),\n                 (17, 4, 21, 10), (19, 3, 22, 7), (8, 8, 12, 10)):\n        wing.fill(*rect, INDOOR[\"floor\"])\n    wing.port(\"USINA_ENTRADA\", 6, 18, 6, 17)\n    wing.landmarks.update(painel=(20, 5), gerador_selado=(21, 3))\n    return {\"R13_SUL\": south.layout(), \"USINA_ENTRADA\": lobby.layout(), \"USINA_CORREDOR\": wing.layout()}\n\n\n",
+    "ruby": "# KA17 initial crisis only. No state here can re-enable Lumiose or the generator.\nmodule BlueKalosPowerPlant\n  READY_FILE = \"Data/blue-kalos-power-plant-ready.txt\".freeze\n  READY_VALUE = \"BLUE_KALOS_POWER_PLANT_V1_READY\".freeze\n  PASS = \"r13_power_plant_pass\".freeze\n  TRAINERS = {\n    bridge: [:BLUE_KALOS_POWER_FLARE_M, 0, \"r13_power_flare_won\"],\n    entrance: [:BLUE_KALOS_POWER_FLARE_M, 1, \"power_plant_entrance_won\"],\n    corridor: [:BLUE_KALOS_POWER_FLARE_F, 2, \"power_plant_corridor_won\"]\n  }.freeze\n\n  def self.flags\n    return nil unless defined?(BlueKalosCoumarineGym) && BlueKalosCoumarineGym.plant_open?\n    BlueKalosCoumarineGym.flags\n  end\n\n  def self.ready?\n    File.file?(READY_FILE) && !File.symlink?(READY_FILE) &&\n      File.read(READY_FILE).strip == READY_VALUE\n  rescue IOError, SystemCallError\n    false\n  end\n\n  def self.access_open?\n    local = flags\n    !!(local && ready? && local[TRAINERS[:bridge][2]] == true && local[PASS] == true)\n  end\n\n  def self.access_blocked\n    return unless flags\n    pbMessage(_INTL(\"A porta da usina exige o Passe da Usina. Procure com a Equipe Flare nas Terras Áridas.\"))\n  end\n\n  def self.hall_open?\n    local = flags\n    !!(local && access_open? && local[TRAINERS[:entrance][2]] == true)\n  end\n\n  def self.hall_blocked\n    return unless flags\n    pbMessage(_INTL(\"O recruta na portaria está bloqueando o acesso à próxima ala.\"))\n  end\n\n  def self.north_sign\n    return unless flags\n    pbMessage(_INTL(\"A usina fica no trecho sul das Terras Áridas. Para voltar a Coumarine, siga ao norte.\"))\n  end\n\n  def self.lumiose_sign\n    return unless flags\n    pbMessage(_INTL(\"Via de Lumiose interditada. A energia ainda não foi restabelecida.\"))\n  end\n\n  def self.recover_pass\n    local = flags\n    return false unless local && ready? && local[TRAINERS[:bridge][2]] == true\n    return false if local[PASS] == true\n    # Regional story permission; no fabricated item in the shared bag/PBS.\n    pbMessage(_INTL(\"Você achou o Passe da Usina atrás da rocha.\"))\n    local[PASS] = true\n    true\n  end\n\n  def self.crisis_phase\n    local = flags\n    return :unavailable unless local\n    return :entry_corridor_secured if local[TRAINERS[:corridor][2]] == true && hall_open?\n    return :entry_corridor_contested if hall_open?\n    return :lobby_contested if access_open?\n    :power_cut\n  end\n\n"
+  }
+}
