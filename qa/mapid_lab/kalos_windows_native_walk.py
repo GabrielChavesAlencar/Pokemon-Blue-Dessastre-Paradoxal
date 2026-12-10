@@ -157,6 +157,7 @@ def run(scratch,game,recipe,mesa,head,config):
 
 def report_kalos_startup_fault(job,pid,game,proof):
     """Read only a scoped Application Error record for our disposable game."""
+    import base64
     import re
     import subprocess
     import json
@@ -182,16 +183,23 @@ def report_kalos_startup_fault(job,pid,game,proof):
     env.update(BLUE_MAPID_QA_FAULT_EXE=str(plain(game/"Game.exe")),
                BLUE_MAPID_QA_FAULT_PID=str(pid))
     print("MAPID_KALOS_NATIVE_APP_EVENT_QUERY exit=0xc0000094",proof.name,flush=True)
+    encoded=base64.b64encode(("& {\n"+EVENT_QUERY+"\n}\nexit 0\n").encode("utf-16le")).decode("ascii")
     for attempt in range(3):
         try:
             # Installer child intentionally receives a minimal PATH.
             win=Path(os.environ.get("SystemRoot","C:/Windows"))
             powershell=win/"System32"/"WindowsPowerShell"/"v1.0"/"powershell.exe"
-            p=subprocess.run([str(powershell),"-NoProfile","-NonInteractive","-Command",EVENT_QUERY],
+            p=subprocess.run([str(powershell),"-NoProfile","-NonInteractive","-EncodedCommand",encoded],
                              env=env,stdin=subprocess.DEVNULL,capture_output=True,
-                             encoding="utf-8",errors="strict",timeout=8,check=True)
+                             encoding="utf-8",errors="replace",timeout=10,check=False)
         except (subprocess.SubprocessError,OSError,UnicodeError) as exc:
             print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(exc).__name__,flush=True)
+            return
+        if p.returncode:
+            stderr=p.stderr.lower()
+            known=("accessdenied","unauthorizedaccess","parsererror","unexpectedtoken","securityexception")
+            result=next((mark for mark in known if mark in stderr),"other")
+            print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE powershell_exit",p.returncode,result,flush=True)
             return
         if p.stdout.strip():
             try:
