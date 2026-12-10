@@ -45,7 +45,7 @@ def kalos_windows_preimages(scratch, seven, archive, git):
     from server.ruby_marshal import loads
     from scripts.mapid_windows.deployment import plain
     from qa.mapid_lab.physical_prologue_baseline import compose_verified_baseline, join_proposals
-    ref="refs/heads/qa/mapid-windows-kalos-extension-preimages"
+    ref="refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join"
     head=subprocess.check_output([str(git),"rev-parse","HEAD"],cwd=ROOT,text=True,timeout=10).strip()
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==ref and
          os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -87,6 +87,9 @@ def kalos_windows_preimages(scratch, seven, archive, git):
                    "event_ids":sorted(world.attrs["@events"]),"legacy_overlay":bool(owned)}
     need(maps[5008]["legacy_overlay"] and not maps[5109]["legacy_overlay"],"unexpected opening boundary")
     need(not deployment.exists(),"source-only preimage must not install")
+    from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import stage as stage_kalos_extension
+    stage_kalos_extension(scratch,game,ROOT,overrides,head)
+    need(not deployment.exists(),"the joined candidate must not install the game")
     print("MAPID_WINDOWS_KALOS_EXTENSION_PREIMAGES_OK "+json.dumps({
         "head":head,"maps":maps,"index_count":len(ids),"index_sha256":sh(index),
         "palette_sha256":sh(palettes),"palette_slots":len(pal),"legacy_doors":20,
@@ -120,7 +123,7 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         preflight_johto_audio(scratch)
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
-    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-extension-preimages":
+    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join":
         kalos_windows_preimages(scratch,seven,archive,git)
     if phase2:
         from migration_phase2_build import build
