@@ -3,9 +3,9 @@ module BlueKalosR05WalkWitness
   PARTNERS=[:BULBASAUR,:CHARMANDER,:SQUIRTLE].freeze
 
   def top_potion_menu?(cmds)
-    buy=["Buy","Comprar",_INTL("Buy"),_INTL("Comprar")].map { |s| s.strip.downcase }
-    cmds.is_a?(Array) && cmds.length.between?(2,3) && cmds.first.is_a?(String) &&
-      buy.include?(cmds.first.strip.downcase)
+    # Exact interactive menu from native Windows 48610126560, Section088;
+    # reopening native app with a different store layout needs new evidence.
+    cmds==["I'm here to buy","I'm here to sell","No, thanks"]
   end
 
   def shop_ui_trace(t,r,m,b,call)

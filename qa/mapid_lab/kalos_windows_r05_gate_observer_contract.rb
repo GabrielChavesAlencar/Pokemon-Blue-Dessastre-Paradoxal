@@ -23,3 +23,10 @@ raise "This observer must witness both original callback boundaries" unless Blue
   ["r05_before_partner_closed","5099"],["r05_closed_dialog_complete","5099"]
 ]
 puts "MAPID_WINDOWS_KALOS_R05_GATE_OBSERVER_CONTRACT_OK entry=1 return=1 native=false"
+known=["I'm here to buy","I'm here to sell","No, thanks"]
+raise "Physical shop selector should match only the witnessed menu order" unless
+  BlueKalosNativeWalk.top_potion_menu?(known) &&
+  !BlueKalosNativeWalk.top_potion_menu?(known.reverse) &&
+  !BlueKalosNativeWalk.top_potion_menu?(["I'm here to buy","Leave"]) &&
+  !BlueKalosNativeWalk.top_potion_menu?(["Buy","Sell","Quit"])
+puts "MAPID_WINDOWS_KALOS_R05_POTION_MENU_CONTRACT_OK exact_native_labels=true wrong_order_rejected=true native=false"
