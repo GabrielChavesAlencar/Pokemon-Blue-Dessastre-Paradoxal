@@ -1,0 +1,107 @@
+name: MapID Kalos R04 a R06 - provar atlas RGBA aprovados
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r04-r06-candidate-join]
+    paths: ['.github/workflows/mapid-kalos-r04-r06-approved-atlas-digests.yml']
+permissions:
+  contents: read
+jobs:
+  exact-approved-atlas-evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f012dfec28635940f6155b59116b02f333131139'
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '61275b5493dffd305b02825c6b6c3fa52900221d'
+          path: approved-r04
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r04_approved.py
+            qa/mapid_lab/kalos_r04_v2_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'cd9ff6c85581f98c261b4cab7a61324537145145'
+          path: approved-r05
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r05_approved.py
+            qa/mapid_lab/kalos_r05_approved_art.py
+            qa/mapid_lab/kalos_r05_v3_cells.json
+          sparse-checkout-cone-mode: false
+      - name: Gerar arquivos de entrada em pasta descartável
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f012dfec28635940f6155b59116b02f333131139
+          test "$(git -C kalos-provenance rev-parse HEAD)" = 20205a1ef79766b783b72add9989741ad46c3888
+          test ! -e .blue-work && test ! -e game
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libarchive-tools
+          tmp="$(mktemp -d "$RUNNER_TEMP/mapid-kalos-r04-r06-joint-XXXXXX")"
+          mkdir "$tmp/bin" "$tmp/stock"
+          ln -s "$(command -v bsdtar)" "$tmp/bin/tar"
+          export PATH="$tmp/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+          python3 scripts/regions/ensure_source.py
+          unset GH_TOKEN
+          stock="$tmp/stock"
+          pin=ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git -C "$stock" init -q
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" config remote.origin.promisor true
+          git -C "$stock" config remote.origin.partialclonefilter blob:none
+          git -C "$stock" sparse-checkout set --no-cone /Data/MapInfos.rxdata /Data/Tilesets.rxdata "/Graphics/Characters/Object ball.png"
+          git -C "$stock" -c http.version=HTTP/1.1 fetch --quiet --depth=1 --filter=blob:none --no-tags origin "$pin"
+          git -C "$stock" checkout --quiet --detach "$pin"
+          test "$(git -C "$stock" rev-parse HEAD)" = "$pin"
+          python3 -m venv "$tmp/route-venv"
+          "$tmp/route-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          test "$(git -C approved-r04 rev-parse HEAD)" = "61275b5493dffd305b02825c6b6c3fa52900221d"
+          test "$(git -C approved-r05 rev-parse HEAD)" = "cd9ff6c85581f98c261b4cab7a61324537145145"
+          for f in approved-r04/qa/mapid_lab/kalos_r04* approved-r05/qa/mapid_lab/kalos_r05*; do
+            test ! -e "qa/mapid_lab/${f##*/}"
+            cp -- "$f" "qa/mapid_lab/${f##*/}"
+          done
+          PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE" \
+            "$tmp/route-venv/bin/python" -u -m qa.mapid_lab.kalos_windows_r04_r06_staging "$tmp"
+          "$tmp/route-venv/bin/python" - "$tmp/windows-kalos-r04-r06-staged/Graphics/Tilesets" <<'PY'
+          import json
+          from hashlib import sha256
+          from io import BytesIO
+          from pathlib import Path
+          import sys
+          from PIL import Image
+          expected = {
+              "QA_Kalos_Win_R04_Approved_V2": "c8f7112c10f4efb96ac7bd5566aaa5b99ec12ac302c461cf23a5d48da9694ce0",
+              "QA_Kalos_Win_R05_Approved_V3": "3d639c0c41cb49771152e48e3f8bf636b9923bc71e7132d1426df65d113f369a",
+              "QA_Kalos_Win_R06_Approved_V1": "a339a5bdc244130929056472037d0d8b042eec02cc531dc55aa18a2fd00cb17b",
+          }
+          facts = {}
+          for atlas, original in expected.items():
+              raw = (Path(sys.argv[1])/(atlas+".png")).read_bytes()
+              if sha256(raw).hexdigest()!=original:
+                  raise ValueError("The original approved PNG stream changed: "+atlas)
+              with Image.open(BytesIO(raw), formats=("PNG",)) as im:
+                  if im.n_frames!=1 or im.width!=256 or im.height%32:
+                      raise ValueError("Unexpected atlas format")
+                  picture=im.convert("RGBA")
+              digest=sha256(picture.tobytes()).hexdigest()
+              r,g,b,a=picture.getpixel((0,0))
+              picture.putpixel((0,0),(r^1,g,b,a))
+              if sha256(picture.tobytes()).hexdigest()==digest:
+                  raise ValueError("One-pixel mutation went undetected")
+              facts[atlas]={"wh":list(picture.size),"rgba_sha256":digest,"approved_png_sha256":original,"one_pixel_rejected":True}
+          print("MAPID_KALOS_R04_R06_EXACT_APPROVED_RGBA_OK "+json.dumps(facts,sort_keys=True))
+          PY
