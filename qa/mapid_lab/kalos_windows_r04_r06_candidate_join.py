@@ -15,7 +15,7 @@ from server.ruby_marshal import loads
 from scripts.regions.stage import serialize
 from scripts.mapid_windows.deployment import all_parents, need, plain, safe_rel
 
-BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join"
+BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-viola-source"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 INDEX = "abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b"
 PALETTES = "f4b662f3dbc153209cc0d9efd903ffb003c10e85e934ad99ed7a4b963218197f"
@@ -93,17 +93,11 @@ def stage(root, pins):
 
 print(json.dumps(stage(Path(sys.argv[1]), json.loads(sys.argv[2])), sort_keys=True))
 '''
-ROUTES = {5109: (31,56,"QA_Kalos_Win_R04_Approved_V2"),
-          5110: (65,40,"QA_Kalos_Win_R05_Approved_V3"),
-          5111: (68,68,"QA_Kalos_Win_R06_Approved_V1")}
-# Only these six directed receiver events may be copied into an existing map.
-RECEIVERS = [(5008,5109,4), (5099,5109,2), (5099,5110,3),
-             (5022,5110,None), (5106,5111,None), (5112,5111,None)]
-GATES = {
-    (5008,5109): b"BlueKalosPostViola.r04_open?",
-    (5099,5110): b"BlueKalosCamphrier.r05_open?",
-    (5112,5111): b"BlueKalosCamphrier.r06_open?",
-}
+# This sequel activates only the structural R04 candidate; no R05/R06 door or palette is installed.
+ROUTES = {5109: (31,56,"QA_Kalos_Win_R04_Approved_V2")}
+RECEIVERS = [(5008,5109,4), (5099,5109,2)]
+GATES = {(5008,5109): b"BlueKalosPostViola.r04_open?"}
+APPROVED_RGBA = {rel:value for rel,value in APPROVED_RGBA.items() if "R04_" in rel}
 
 def sha(raw):
     return sha256(raw).hexdigest()
@@ -213,8 +207,8 @@ def stage(scratch, game, recipe, physical_overrides, head):
         art[rel]=plain(payload/rel).read_bytes()
         need(sha(art[rel])==atlas_bytes[rel],"Atlas changed after full RGBA proof")
     preexisting=loads(pal)
-    need(palettes[:218]==preexisting and len(palettes)==221 and
-         [selected[i].attrs["@tileset_id"] for i in ROUTES]==[218,219,220],
+    need(palettes[:218]==preexisting and len(palettes)==219 and
+         [selected[i].attrs["@tileset_id"] for i in ROUTES]==[218],
          "Existing region palettes must be unchanged")
     # MapFile marshaling with the exact compiler model, never Ruby-load untrusted sources.
     import sys
@@ -254,7 +248,7 @@ def stage(scratch, game, recipe, physical_overrides, head):
                 del audit.attrs["@events"][row["event"]]
         need(audit==before,"Receiver terrain or saved event identity changed")
     need(set(repairs[5008].attrs["@events"])=={1,2,3,4} and
-         len(added)==6,"Legacy Santalune event ownership changed")
+         len(added)==2,"Legacy Santalune event ownership changed")
 
     # Validate all bytes before writing anything, and only touch the authenticated scratch game.
     from physical_prologue_native_stage import ELM_META
@@ -275,6 +269,10 @@ def stage(scratch, game, recipe, physical_overrides, head):
              sha(old)==entry["original_sha256"] and sha(repl)==entry["projected_sha256"],
              "Cannot mirror legacy mount outside exact registered map preimages")
         legacy[rel]=repl
+    from qa.mapid_lab.kalos_windows_r04_viola_source import stage_prerequisites
+    story, story_proof = stage_prerequisites(scratch, game, pinned, legacy, palettes[:218])
+    need(set(story)=={"Data/Map5001.rxdata","Data/Map5004.rxdata","Data/Map5010.rxdata"},
+         "Unexpected opening actor owner")
     changes={map_path(mid):serialize(obj,bundle.EVENT_CLASSES)
              for mid,obj in {**selected,**repairs}.items()}
     need(all(loads(blob)=={**selected,**repairs}[int(Path(rel).stem[3:])] for rel,blob in changes.items()),
@@ -282,7 +280,7 @@ def stage(scratch, game, recipe, physical_overrides, head):
     pal_next=serialize(palettes)
     need(loads(pal_next)==palettes,"Palette failed native data round-trip")
     for label,entries in (("physical",physical),("legacy",legacy),
-                          ("extension",{**changes,"Data/Tilesets.rxdata":pal_next,**art})):
+                          ("extension",{**story,**changes,"Data/Tilesets.rxdata":pal_next,**art})):
         for rel,data in entries.items():
             f=plain(game/rel)
             mode="wb" if f.is_file() else "xb"
@@ -291,13 +289,18 @@ def stage(scratch, game, recipe, physical_overrides, head):
             need(plain(game/rel).read_bytes()==data,f"{label} readback mismatch: {rel}")
     need(sha(plain(game/"Data/MapInfos.rxdata").read_bytes())==INDEX and
          len(loads(plain(game/"Data/MapInfos.rxdata").read_bytes()))==991 and
-         all(plain(game/rel).read_bytes()==val for rel,val in legacy.items() if rel not in changes) and
+         all(plain(game/rel).read_bytes()==val for rel,val in legacy.items() if rel not in changes and rel not in story) and
          all(plain(game/rel).read_bytes()==val for rel,val in physical.items() if rel!="Data/Tilesets.rxdata") and
          {int(p.stem[3:]) for p in (game/"Data").glob("Map*.rxdata") if p.stem[3:].isdecimal()}==set(loads(idx)),
          "Map index or unrelated legacy source changed by extension")
-    print("MAPID_WINDOWS_KALOS_R04_R06_CANDIDATE_JOIN_OK "+json.dumps({
-        "head":head,"map_ids":991,"routes":list(ROUTES),"append_only_palette_slots":[218,219,220],
-        "legacy_unchanged_doors":20,"new_receiver_events":added,
+    need(all(sha(plain(game/map_path(mid)).read_bytes())==RAW[str(mid)] for mid in (5022,5106,5110,5111,5112)),
+         "Later route or companion changed")
+    need(sha(plain(overlay/"config.dat").read_bytes())==receipt["config_sha256"],
+         "Original opening mount changed")
+    print("MAPID_WINDOWS_KALOS_R04_AUTHENTIC_OPENING_SOURCE_OK "+json.dumps({
+        "head":head,"map_ids":991,"routes":list(ROUTES),"append_only_palette_slots":[218],
+        "legacy_unchanged_doors":20,"new_receiver_events":added,"story_prerequisites":story_proof,
+        "compiled_readiness":False,"later_routes_enabled":False,
         "changed_map_hashes":{rel:sha(data) for rel,data in sorted(changes.items())},
         "candidate_palette_sha256":sha(pal_next),"source_transfers_verified":True,
         "exact_approved_atlases":len(atlas_bytes),"approved_atlas_alpha_negative":True,
