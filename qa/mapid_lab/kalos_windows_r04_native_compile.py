@@ -1,0 +1,100 @@
+"""Hosted Windows compile-only staging for a disposable R04 recipe.
+
+No installation, game play, save mount, artifact upload, or acceptance of an existing profile.
+"""
+import json
+import os
+from hashlib import sha256
+from pathlib import Path
+
+from server.ruby_marshal import loads
+from scripts.mapid_windows.deployment import all_parents, plain, need
+
+BRANCH="refs/heads/qa/mapid-windows-kalos-r04-native-compile"
+STAGE="Data/blue-mapid-kalos-r04-native-stage"
+NATIVE="Data/blue-mapid-kalos-r04-native-proof.txt"
+PLUGIN="Plugins/ZZZZ Blue MapID Kalos R04"
+INDEX="abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b"
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def write(path,data,*,replace=False):
+    target=all_parents(path)
+    with target.open("wb" if replace and target.is_file() else "xb") as stream:
+        stream.write(data)
+    need(target.read_bytes()==data,"Native source staging read-back differs: "+path.name)
+
+
+def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_palette,story_proof):
+    from scripts.mapid_windows.assemble_sources import hosted_renderer
+    from scripts.mapid_windows.runtime_prepare import finish_prepared
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+         os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and os.getenv("GITHUB_REF")==BRANCH and
+         os.getenv("GITHUB_SHA")==head and os.getenv("GITHUB_REPOSITORY")==
+         "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         scratch==recipe.parent/"scratch" and recipe.parent.name.startswith("recipe-") and
+         game.resolve()==recipe/".blue-work/kanto-mapid-reindexed-182" and
+         not (Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment").exists(),
+         "Native Kalos build required a fresh hosted compile-only scope")
+    mesa=hosted_renderer(scratch,seven)
+    need(mesa and (mesa/"x64/opengl32.dll").is_file(),"Missing verified Windows renderer")
+    need(set(modified)=={f"Data/Map{i}.rxdata" for i in (5001,5004,5008,5010,5099,5109)} and
+         len(art)==1 and digest(physical["Data/MapInfos.rxdata"])==INDEX and
+         digest(expected_palette)=="add6387e4ff8284f66bf8a09633bb4f31d3b67dd91a55588efab003c0583a14c",
+         "R04 native bundle differs from the proven source projection")
+    for rel,data in physical.items():
+        write(game/rel,data,replace=True)
+    staging=all_parents(game/STAGE)
+    staging.mkdir()
+    for rel,data in modified.items():
+        write(staging/Path(rel).name,data)
+    write(staging/"Tilesets.rxdata",expected_palette)
+    for rel,data in art.items():
+        write(game/rel,data)
+    for label in ("KalosWindowsR04Admission.rb","KalosWindowsNativeCompileOnly.rb"):
+        write(staging/label,plain(recipe/"qa/mapid_lab"/label).read_bytes())
+    sidecar=all_parents(scratch/"kalos-r04-viola-source")
+    plugin=all_parents(game/PLUGIN)
+    plugin.mkdir()
+    write(plugin/"meta.txt",b"Name = Blue MapID Kalos R04\nVersion = 1.0\nEssentials = 21.1\n")
+    for rel,pin in story_proof["pbs"].items():
+        raw=all_parents(sidecar/rel).read_bytes()
+        need(digest(raw)==pin,"Pinned provider or PBS content changed")
+        label=Path(rel).name
+        dest=plugin if label.endswith(".rb") else staging
+        write(dest/label,raw)
+    before={rel:digest(plain(game/rel).read_bytes()) for rel in (
+        "Data/Map5022.rxdata","Data/Map5106.rxdata","Data/Map5110.rxdata",
+        "Data/Map5111.rxdata","Data/Map5112.rxdata")}
+    control=game/"Data/blue-kalos-opening-battle-ready.txt"
+    ids=tuple(sorted(loads(physical["Data/MapInfos.rxdata"])))
+    rt=finish_prepared(game,scratch,mesa=mesa,physical_ids=ids,kalos_compile=True)
+    need(rt==game and all(digest(plain(game/rel).read_bytes())==val for rel,val in before.items()) and
+         digest(plain(game/"Data/MapInfos.rxdata").read_bytes())==INDEX and
+         all(plain(game/rel).read_bytes()==raw for rel,raw in modified.items()) and
+         plain(game/"Data/Tilesets.rxdata").read_bytes()==expected_palette and
+         all(plain(game/rel).read_bytes()==raw for rel,raw in legacy.items() if rel not in modified),
+         "Native compile mutated an unrelated map or did not apply the exact R04 output")
+    proof=plain(game/NATIVE)
+    rows=proof.read_text(encoding="ascii").strip().split(",")
+    need(len(rows)==8 and rows[1:4]==["991","20","218"] and rows[-2:]==["2","12"] and
+         all(x.isdecimal() and int(x)>0 for x in rows[4:6]),
+         "The genuine engine did not emit the exact Viola compile proof")
+    need(plain(control).read_bytes()==b"BLUE_KALOS_OPENING_BATTLE_V1_READY\n" and
+         not (game/"Data/blue-kalos-post-viola-ready.txt").exists(),"Viola and later ready flags differ")
+    proof.unlink()
+    control.unlink()
+    profile=all_parents(scratch/"blue-mapid-setup-build-profile")
+    need(not any(p.is_file() and p.suffix.lower() in (".rxdata",".sav",".save")
+                 for p in profile.rglob("*")),"Compile-only boot unexpectedly created a save")
+    print("MAPID_WINDOWS_KALOS_R04_VIOLA_NATIVE_COMPILED_OK "+json.dumps({
+       "head":head,"map_ids":991,"original_doors":20,"r04_palette":218,
+       "before_native_types":int(rows[4]),"before_native_trainers":int(rows[5]),
+       "types_added":2,"trainers_added":12,"viola":[["SURSKIT",10],["VIVILLON",12]],
+       "compiled_hashes":{rel:digest(plain(game/rel).read_bytes()) for rel in (
+          "Data/trainers.dat","Data/trainer_types.dat","Data/PluginScripts.rxdata")},
+       "r05_r06_open":False,"native_compile":True,"title_enabled":False,
+       "battle_played":False,"installed":False,"published":False}, sort_keys=True),flush=True)
