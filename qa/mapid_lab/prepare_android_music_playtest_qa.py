@@ -17,8 +17,9 @@ import sys
 import zlib
 
 
-CORE_REVISION = "b92bf17afc4b988a3c7aa5486a11dd6f89f700e0"
+CORE_REVISION = "ae59ea2cc336110049185386883434a81ea9acef"
 CORE_LAUNCHER_BLOB = "89aa1c196f1adfc6b2b35b189626abb77c4daa60"
+CORE_WORKSHOP_BLOB = "8a818813a82fccd80081e3359b3de5cf3afd53b8"
 BOOTSTRAP_BLOB = "f4a54bbbdc7620ba09cebab8811f71a3746fb90e"
 BOOTSTRAP_SHA256 = "f46a3767a26cfed860621c74365b7304c1c9c5c57886e34bcfce8c0dd9f43f4c"
 BOOTSTRAP_SIZE = 11013
@@ -239,11 +240,13 @@ core.main(pin, bootstrap_protocol=1, project_cache=Path(checkout))
 
 
 def validate_core(project):
-    file = project.joinpath(*CORE_ENTRY.split(".")).with_suffix(".py")
-    info = file.lstat()
-    demand(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 524288 and
-           file.resolve(strict=True) == file and git_blob(file.read_bytes()) == CORE_LAUNCHER_BLOB,
-           "a revisão não contém o core QA exato")
+    files = {project.joinpath(*CORE_ENTRY.split(".")).with_suffix(".py"): CORE_LAUNCHER_BLOB,
+             project / "qa/mapid_lab/android_integrated_workshop.py": CORE_WORKSHOP_BLOB}
+    for file, blob in files.items():
+        info = file.lstat()
+        demand(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 524288 and
+               file.resolve(strict=True) == file and git_blob(file.read_bytes()) == blob,
+               "a revisão não contém o core QA exato")
 
 
 def command(project, snapshot):
