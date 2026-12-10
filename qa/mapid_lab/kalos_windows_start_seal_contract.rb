@@ -3,7 +3,10 @@ require "digest"
 require "fileutils"
 require "json"
 raise "not CI fixture" unless File.realpath(Dir.pwd).start_with?(File.realpath(ENV.fetch("RUNNER_TEMP"))+"/")
-FakePokemon=Struct.new(:species,:level)
+FakePokemon=Struct.new(:species,:level) do
+  def egg? = false
+  def fainted? = false
+end
 FakePlayer=Struct.new(:party,:name) do
   def party_full? = false
 end
