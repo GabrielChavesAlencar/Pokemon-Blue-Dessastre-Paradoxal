@@ -1,0 +1,34 @@
+name: MapID Windows - conferir base real para extensão de Kalos
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-extension-preimages]
+    paths: ['.github/workflows/mapid-windows-kalos-extension-preimages.yml']
+permissions:
+  contents: read
+jobs:
+  source-preimages:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-extension-preimages'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Usar a montagem de fontes do instalador sem instalar o jogo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'Runner não descartável.' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Kalos-Preimage-QA.exe'
+          $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-kalos-windows-pin.txt'
+          [IO.File]::WriteAllText($pin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o iniciador temporário.' }
+          $log = Join-Path $env:RUNNER_TEMP 'kalos-windows-preimages.log'
+          & $exe --verify-source-assembly | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Montagem Windows recusada.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_EXTENSION_PREIMAGES_OK ').Count -ne 1) { throw 'Recibo de pré-imagem ausente ou duplicado.' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'A prova não podia instalar o jogo.' }
