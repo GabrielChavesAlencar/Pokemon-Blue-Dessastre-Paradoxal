@@ -72,12 +72,22 @@ module BlueKalosNativeWalk
            r.instance_variable_get(:@blue_kanto_commands).first==_INTL("New Game"),
            "Fresh native title did not offer New Game first")
       @title=true
+      @native_load_scene=r
       mark("title","New Game")
+    elsif @title && !@in_regions && !@picked && r.equal?(@native_load_scene) && m==:pbUpdate && !call
+      mark("title_ready","native_load_scene_updating")
+    elsif @title && r.equal?(@native_load_scene) && m==:pbChoose && !call &&
+          t.defined_class!=BlueKantoTitle::Scene
+      n=t.return_value
+      need(n.is_a?(Integer),"Native title did not return a menu index")
+      mark("native_title_choice",n)
     elsif r.equal?(BlueKantoTitle) && m==:choose_start_region
       if call
         need(@title,"Kalos region picker did not follow title")
         @in_regions=true
+        mark("region_flow_enter","choose_start_region")
       else
+        mark("region_flow_return",t.return_value)
         need(t.return_value==:integrated && @picked,"Kalos chooser didn't accept native selection")
         @in_regions=false
         @picked=:accepted
@@ -102,8 +112,9 @@ module BlueKalosNativeWalk
     elsif !call && m==:pbTrainerName && @marks["character"]
       need($player.name.is_a?(String) && !$player.name.strip.empty?,"No character/name selected")
       mark("identity","native")
-    elsif !call && r.equal?(Game) && m==:start_new
-      @started=true
+    elsif r.equal?(Game) && m==:start_new
+      need(@picked==:accepted,"Refusing a real Game.start_new before authenticated Kalos choice")
+      @started=true unless call
     end
   end
 
