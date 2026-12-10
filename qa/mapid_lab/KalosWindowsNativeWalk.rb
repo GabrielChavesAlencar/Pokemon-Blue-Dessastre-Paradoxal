@@ -1,0 +1,209 @@
+# Windows native R04 trace; never mutates party, achievements, map, or battle verdict.
+module BlueKalosNativeWalk
+  ROOT = File.realpath(ENV.fetch("BLUE_KALOS_WALK_PROOF"))
+  NONCE = ENV.fetch("BLUE_KALOS_WALK_NONCE")
+  SAVE = File.realpath(ENV.fetch("BLUE_KALOS_WALK_SAVE"))
+  STEPS = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
+  @marks = {}
+  @serial = 1
+
+  def self.need(ok, what)
+    raise what unless ok
+  end
+  def self.mark(key, value)
+    return if @marks[key]
+    @marks[key]=true
+    to=File.join(ROOT,key+".txt")
+    File.open(to+".tmp","wbx") { |f| f.write(NONCE+","+value.to_s) }
+    File.rename(to+".tmp",to)
+  end
+  def self.pos
+    [$game_map.map_id,$game_player.x,$game_player.y]
+  end
+  def self.route(target,action)
+    from=pos.drop(1)
+    events=$game_map.events.values.to_h { |event| [[event.x,event.y],true] }
+    seek=[target.x,target.y]
+    queue,visited=[[from,[]]], {from=>true}
+    until queue.empty?
+      point,path=queue.shift
+      STEPS.each do |dir,(dx,dy)|
+        newpoint=[point[0]+dx,point[1]+dy]
+        if newpoint==seek
+          return [path,dir] if action=="use" || $game_player.passable?(*point,dir)
+          next
+        end
+        next if visited[newpoint] || events[newpoint] || !$game_map.valid?(*newpoint)
+        next unless $game_player.passable?(*point,dir)
+        visited[newpoint]=true
+        queue << [newpoint,path+[dir]]
+      end
+    end
+    nil
+  end
+  def self.response
+    return if $game_player.moving? || pbMapInterpreterRunning? || $game_temp.message_window_showing
+    mark("field_ready",pos.join(","))
+    path=File.join(ROOT,"request-#{@serial}.txt")
+    return unless File.file?(path)
+    nonce,mid,event,action=File.binread(path).strip.split("|",4)
+    need(nonce==NONCE && %w[touch use].include?(action),"Invalid native route request")
+    mid,eid=Integer(mid),Integer(event)
+    need((5000..5010).cover?(mid) || [5099,5109].include?(mid),"Route outside R04 QA")
+    target=nil
+    steps=face=nil
+    if pos.first==mid
+      target=$game_map.events.fetch(eid)
+      need(target.trigger==(action=="touch" ? 1 : 0),"Native actor or door trigger changed")
+      steps,face=route(target,action)
+    end
+    info=target && [target.id,target.name,target.x,target.y,target.trigger]
+    dst=File.join(ROOT,"response-#{@serial}.txt")
+    File.open(dst+".tmp","wbx") do |f|
+      f.write([NONCE,*pos,$game_player.direction,Array(info).join(","),Array(steps).join(","),face].join("|"))
+    end
+    File.rename(dst+".tmp",dst)
+    @serial+=1
+  end
+
+  def self.menu(t,r,m,b,call)
+    if !@title && call && m==:pbChoose && r.is_a?(PokemonLoad_Scene)
+      need(r.method(:pbChoose).owner==BlueKantoTitle::Scene &&
+           r.instance_variable_get(:@blue_kanto_commands).first==_INTL("New Game"),
+           "Fresh native title did not offer New Game first")
+      @title=true
+      mark("title","New Game")
+    elsif r.equal?(BlueKantoTitle) && m==:choose_start_region
+      if call
+        need(@title,"Kalos region picker did not follow title")
+        @in_regions=true
+      else
+        need(t.return_value==:integrated && @picked,"Kalos chooser didn't accept native selection")
+        @in_regions=false
+        @picked=:accepted
+      end
+    elsif @in_regions && m==:pbShowCommands && b.local_variable_defined?(:commands)
+      commands=b.local_variable_get(:commands)
+      if call
+        need(commands.is_a?(Array) && commands.count(_INTL("Kalos"))==1 &&
+             commands.first==_INTL("Decades") && commands.none? { |x| x.match?(/Chespin|Fennekin|Froakie/i) },
+             "Kalos region label or menu-only starter changed")
+        @regions=commands
+        mark("region_menu",commands.index(_INTL("Kalos")))
+      elsif @regions.equal?(commands)
+        @picked=commands[t.return_value]==_INTL("Kalos")
+      end
+    elsif call && defined?(CharacterSelectionScene) && r.is_a?(CharacterSelectionScene) && m==:pbMidScene
+      mark("character","native")
+    elsif call && defined?(PokemonEntryScene2) && r.is_a?(PokemonEntryScene2) && m==:pbEntry
+      mark("name_cursor",b.local_variable_defined?(:cursorpos) ? b.local_variable_get(:cursorpos) : r.instance_variable_get(:@cursorpos))
+    elsif call && defined?(PokemonEntryScene) && r.is_a?(PokemonEntryScene) && m==:pbEntry
+      mark("name_keyboard","native")
+    elsif !call && m==:pbTrainerName && @marks["character"]
+      need($player.name.is_a?(String) && !$player.name.strip.empty?,"No character/name selected")
+      mark("identity","native")
+    elsif !call && r.equal?(Game) && m==:start_new
+      @started=true
+    end
+  end
+
+  def self.observe(t)
+    r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
+    unless @field
+      if call && m==:main && r.is_a?(Scene_Map)
+        need(@picked==:accepted && @started && @marks["identity"] && pos==[5000,2,1] && $game_player.direction==2 &&
+             $player.party.empty? && BlueMapIDLabRegionalStart.prologue_pending?("KALOS") &&
+             !BlueKalosPostViola.r04_open?, "Invalid actual Kalos New Game spawn/party/badge")
+        mark("initial","5000,2,1,2,empty")
+        @field=true
+      else
+        menu(t,r,m,b,call)
+      end
+      return
+    end
+    response if !call && m==:update && r.equal?($scene) && r.is_a?(Scene_Map)
+    if r.equal?(BlueKalosOpening) && m==:choose_starter
+      if call
+        need(pos.first==5004 && $player.party.empty?,"Starter called outside physical Aquacorde")
+        mark("physical_starter_menu","5004")
+      elsif t.return_value==true
+        mon=$player.party.first
+        need($player.party.size==1 && mon.species==:CHESPIN && mon.level==5 &&
+             !BlueMapIDLabRegionalStart.prologue_pending?("KALOS") && !BlueKalosOpening.route2_open?,
+             "Starter receipt differs or skipped mother")
+        mark("starter","CHESPIN,5,5004")
+      end
+    elsif r.equal?(BlueKalosOpening) && m==:aquacorde_plaza && !call && t.return_value==true
+      need(pos.first==5004 && BlueKalosOpening.flags["letter_received"]==true &&
+           BlueKalosOpening.flags["letter_delivered"]!=true,"Letter not received in Aquacorde")
+      mark("letter_received","5004")
+    elsif r.equal?(BlueKalosOpening) && m==:mother && !call && t.return_value==true
+      need(pos.first==5001 && BlueKalosOpening.flags["letter_delivered"]==true &&
+           BlueKalosOpening.route2_open? && !BlueMapIDLabRegionalStart.prologue_in_progress?("KALOS"),
+           "Mother did not receive the original letter or complete the local prologue")
+      mark("mother_letter","5001")
+    elsif r.equal?(BlueKalosOpeningBattle) && m==:viola
+      if call
+        need(pos.first==5010 && !BlueKalosPostViola.r04_open? &&
+             BlueKalosOpening.flags["letter_delivered"]==true,
+             "Viola attempt did not start from an authentic pre-badge save")
+        @in_viola=true
+        mark("viola_npc","5010,211")
+      else
+        if t.return_value==true
+          need(BlueKalosPostViola.r04_open? && @marks["viola_win"],"R04 was not earned by a native battle")
+          mark("viola_receipt","BUG")
+        end
+        @in_viola=false
+      end
+    elsif @in_viola && r.is_a?(Battle::Scene) && m==:pbCommandMenuEx
+      @command=call
+      if call
+        actor=$player.party.first
+        foe=r.instance_variable_get(:@battle).battlers[1]
+        need([[:SURSKIT,10],[:VIVILLON,12]].include?([foe.species,foe.level]),"Wrong authentic Viola opponent")
+        @turn=(@turn||0)+1
+        mark("viola_opponent", "#{foe.species},#{foe.level}")
+        mark("battle_turn_#{@turn}",[actor.hp,actor.totalhp,0,r.instance_variable_get(:@lastCmd).first].join(","))
+      else
+        mark("battle_selected_#{@turn}",t.return_value)
+      end
+    elsif @in_viola && r.is_a?(Battle::Scene) && m==:pbFightMenu
+      @fight=call
+      if call
+        moves=r.instance_variable_get(:@battle).battlers.first.moves
+        index=moves.index { |move| move.id==:TACKLE && move.pp>0 } ||
+              moves.index { |move| move.id && move.pp>0 }
+        need(index,"No real usable move")
+        mark("battle_attack_#{@turn}",index)
+      end
+    elsif @in_viola && r.is_a?(Battle::Scene) && m==:pbUpdate && !call
+      sprites=r.instance_variable_get(:@sprites)
+      if @command && (w=sprites["commandWindow"]) && w.visible
+        mark("battle_cursor_#{@turn}_#{w.index}","visible")
+      elsif @fight && (w=sprites["fightWindow"]) && w.visible
+        mark("battle_move_#{@turn}_#{w.index}","visible")
+      end
+    elsif @in_viola && r.is_a?(Battle) && m==:pbEndOfBattle && !call
+      need(@marks["viola_opponent"] && [1,2].include?(r.decision),"Viola battle did not resolve ordinarily")
+      mark(r.decision==1 ? "viola_win" : "viola_loss","native")
+      need(!BlueKalosPostViola.r04_open?,"Battle grant happened before the exact callback returned") if r.decision==2
+      mark("rival_return",r.decision==1 ? "victory" : "defeat")
+    end
+  rescue StandardError => e
+    File.binwrite(File.join(ROOT,"error.txt"),e.full_message)
+    exit! 1
+  end
+
+  def self.install
+    need($DEBUG==false && Dir.empty?(SAVE) && NONCE.match?(/\A[0-9a-f]{32}\z/) &&
+         ENV.fetch("RUNNER_ENVIRONMENT")=="github-hosted","Invalid native walk harness scope")
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,SAVE.freeze)
+    need(BlueMapIDKalosStartSeal.bind!(ENV.fetch("BLUE_KALOS_BOOT_SHA256")) &&
+         BlueMapIDLabRegionalStart.available?("KALOS"),"Actual compiler receipt or authentic Kalos start refused")
+    mark("native_seal","5000,2,1,2")
+    @trace = TracePoint.new(:call,:return) { |t| observe(t) }
+    @trace.enable
+  end
+end
