@@ -326,6 +326,8 @@ def walk_process(game,proof,seal,config):
                 report_kalos_startup_fault(job,pid,game,proof)
             except (OSError,ValueError) as failure:
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
+            for tap in sorted(proof.glob("viola_species_trace_*.txt")):
+                print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
             for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",

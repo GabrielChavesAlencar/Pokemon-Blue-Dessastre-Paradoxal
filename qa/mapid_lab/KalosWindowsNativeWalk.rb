@@ -163,8 +163,70 @@ module BlueKalosNativeWalk
     end
   end
 
+  def self.trace_team(t,r,m,b,call)
+    return unless @in_viola
+    value=nil
+    case m
+    when :to_trainer
+      if defined?(GameData::Trainer) && r.is_a?(GameData::Trainer)
+        if call
+          id=r.id rescue nil
+          value=[:source,id]
+        else
+          trainer=t.return_value
+          value=[:materialized,trainer.trainer_type,trainer.name,roster(trainer)] if trainer.is_a?(NPCTrainer)
+        end
+      end
+    when :pbLoadTrainer
+      if !call && t.return_value.is_a?(NPCTrainer)
+        trainer=t.return_value
+        value=[:loaded,trainer.trainer_type,trainer.name,roster(trainer)]
+      end
+    when :initialize
+      if call && r.is_a?(Battle)
+        args=b.local_variable_get(:args) if b.local_variable_defined?(:args)
+        if args.is_a?(Array) && args[4].is_a?(Array)
+          value=[:battle_input,args[4].select { |tr| tr.is_a?(NPCTrainer) }.map { |tr| [tr.trainer_type,tr.name,roster(tr)] }]
+        end
+      end
+    when :boss?
+      if r.equal?(BlueCampaign) && b.local_variable_defined?(:trainer)
+        trainer=b.local_variable_get(:trainer)
+        if trainer.is_a?(NPCTrainer)
+          value=[:boss,trainer.trainer_type,trainer.name,roster(trainer),call ? :call : t.return_value]
+        end
+      end
+    when :upgrade_trainer!
+      if defined?(BlueEvolutionScaling) && r.equal?(BlueEvolutionScaling)
+        mon=b.local_variables.map { |key| b.local_variable_get(key) }.find { |part| part.is_a?(Pokemon) }
+        value=[:upgrade,mon.species,mon.level,call ? :call : :return] if mon
+      end
+    when :species=
+      if call && r.is_a?(Pokemon)
+        before=r.species rescue nil
+        target=b.local_variables.map { |key| b.local_variable_get(key) }.find { |part| [:VIVILLON,:SPEWPA].include?(part) }
+        if [:VIVILLON,:SPEWPA].include?(before) || target
+          value=[:species_set,before,target]
+        end
+      end
+    end
+    return unless value
+    @species_trace=(@species_trace||0)+1
+    return if @species_trace>35
+    frames=caller_locations(2,8).map { |loc| [File.basename(loc.path),loc.lineno,loc.base_label] }
+    mark("viola_species_trace_%02d" % @species_trace,
+         [m,call ? :call : :return,t.defined_class.to_s,File.basename(t.path),t.lineno,value,frames].inspect)
+  rescue StandardError => err
+    mark("viola_species_trace_error",err.class)
+  end
+
+  def self.roster(trainer)
+    Array(trainer.party).first(6).map { |mon| [mon.species,mon.level] }
+  end
+
   def self.observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
+    trace_team(t,r,m,b,call) if @in_viola && [:to_trainer,:pbLoadTrainer,:initialize,:boss?,:upgrade_trainer!,:species=].include?(m)
     unless @field
       if call && m==:main && r.is_a?(Scene_Map)
         need(@picked==:accepted && @started && @marks["identity"] && pos==[5000,2,1] && $game_player.direction==2 &&
