@@ -24,7 +24,12 @@ def render(title, runtime):
     token="[:johto, :hoenn, :sinnoh].include?(region)"
     if title.count(token)!=3:
         raise ValueError("Expected exactly three ordinary MapID launch controls")
-    title=title.replace(token,"[:johto, :hoenn, :sinnoh, :kalos].include?(region)")
+    regions="[:johto, :hoenn, :sinnoh, :kalos].include?(region)"
+    title=once(title,"return false unless mapid_lab_title? && "+token,"return false unless mapid_lab_title? && "+regions)
+    if title.count("if mapid_lab_title? && "+token)!=2:
+        raise ValueError("Unexpected label or choose handler")
+    title=title.replace("if mapid_lab_title? && "+token,
+                        "if (region == :kalos || mapid_lab_title?) && "+regions)
     title=once(title,'sinnoh: "Sinnoh"}.fetch(region)','sinnoh: "Sinnoh", kalos: "Kalos"}.fetch(region)')
     runtime=once(runtime,'"SINNOH" => (3000...4000)}',
                  '"SINNOH" => (3000...4000), "KALOS" => (5000...6000)}')
