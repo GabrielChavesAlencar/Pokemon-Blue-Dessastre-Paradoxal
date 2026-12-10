@@ -1,0 +1,6 @@
+# Iki Town — MapID 6000 — v01
+Referência: esquema USUM https://pente.koro-pokemon.com/usum/map-iki-town.shtml, com imagem à parte para comparação; nenhum pixel da referência entra na matriz. A Rota 1A chega pelo sudeste, passa pela rua baixa e pelas duas escadas, alcança a praça e o tablado, e sai para Mahalo ao norte. Casa de Hala no quadrante noroeste. Três fachadas na parte baixa, sem interiores.
+A matriz visual usa 40×38 e três camadas; a base de QA `85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4` usa um protótipo de 29×27 com eixo central. As dimensões e as coordenadas do protótipo não foram alteradas. Não usar a matriz como troca direta da geometria nativa: roteiro, transfers, colisões e pontos do festival precisam ser migrados e provados separadamente, após aceite.
+Verificação local: 1.520 células do mapa; 375 células no modelo de circulação; os seis pontos são alcançáveis; remover qualquer um dos dois conjuntos de escadas desconecta Rota 1A de Mahalo no modelo. Nenhum teste desta prévia no Game.exe.
+PNG limpo reproduzido byte a byte com Outside e Sea. SHA-256 f117a568e8092d7adc9b829dbb59c4ba688afbab38d4b17fa88edd19748c3d11.
+Aprovada visualmente por Gabriel em 10/12/2026. Arquivo estático, sem promoção para a campanha.
