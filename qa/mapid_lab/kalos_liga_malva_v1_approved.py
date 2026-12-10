@@ -1,0 +1,78 @@
+"""Check approved Malva chamber V1 geometry against the pinned source, without mounting."""
+from collections import deque
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+PIN="20205a1ef79766b783b72add9989741ad46c3888"
+FIX="7ad77f80deb92c783ede7fe7d500c382300f22caeee39c36aeae16991991c0d4"
+SHOW="bbd2ee8f127b625b0e9dce6d8e2cb98248b133a700d33167ccde81ea3fbc50d6"
+KEY="LIGA_KALOS_MALVA"
+HUB="LIGA_KALOS_VESTIBULO"
+def adj(pair):
+    x,y=pair
+    return {(x-1,y),(x+1,y),(x,y-1),(x,y+1)}
+def walk(f,p):
+    assert p in f
+    d,q={p:0},deque([p])
+    while q:
+        a=q.popleft()
+        for b in (adj(a)&f)-d.keys():
+            d[b]=d[a]+1
+            q.append(b)
+    return d
+
+raw=Path(__file__).with_name("liga-malva-v1-geometry.json").read_bytes()
+assert sha256(raw).hexdigest()==FIX
+g=json.loads(raw)
+assert g["source_pin"]==PIN and g["comparison_sha256"]==SHOW
+assert g["identity"]["id"]==5083 and g["native_size"]==[21,17] and g["proposed_size"]==[48,47]
+assert g["new_warps"]==0 and not g["new_field_hazard"] and g["original_anteroom_reference_only"]
+p,a=g["port"],g["actor"]
+assert (p["e"],p["peer"],p["peer_e"],p["in_gate"],p["out_gate"])==(1,5086,2,"BlueKalosLeagueEntry.room_open?",None)
+assert p["native"]==[[10,16],[10,15]] and p["draft"]==[[24,44],[24,43]]
+assert p["peer_native"]==[[4,7],[5,7]] and p["peer_approved_visual"]==[[7,28],[8,28]]
+for mode,field,(w,h),count,steps in (("native","native_walkable",(21,17),104,9),
+                                    ("draft","proposed_walkable",(48,47),549,28)):
+    trigger,stand=map(tuple,p[mode])
+    actor=tuple(a[mode])
+    f=set(map(tuple,g[field]))
+    assert len(f)==len(g[field])==count+2 and all(0<=x<w and 0<=y<h for x,y in f)
+    occupied={trigger,actor}
+    assert len(occupied)==2 and occupied<=f and stand in adj(trigger)
+    dry=f-occupied
+    d=walk(dry,stand)
+    st=g["stats"][mode]; contact=tuple(st["standing"])
+    assert len(d)==count==st["connected"]
+    assert contact in adj(actor) and d[contact]==st["steps_to_malva"]==steps
+    assert min(d[t] for t in adj(actor)&dry)==walk(dry,contact)[stand]==st["steps_back"]==steps
+
+src=Path(sys.argv[1]).resolve(strict=True)
+assert subprocess.check_output(["git","-C",str(src),"rev-parse","HEAD"],text=True).strip()==PIN
+sys.path.insert(0,str(src/"scripts/regions"))
+import kalos_opening_bundle as bundle
+import kalos_opening_terrain as terrain
+import kalos_league_entry as entry
+reg=json.loads(Path(__file__).with_name("kalos_lab_candidate.json").read_bytes())
+rows={m["id"]:m for m in reg["maps"]}
+assert reg["source"]==PIN and rows[5083]==g["identity"] and rows[5086]["symbol"]==HUB
+assert KEY not in bundle.opening_layouts(victory_road_mode=True)
+v=bundle.opening_layouts(league_entry_mode=True)
+assert set(v[KEY]["links"])=={HUB}
+for here,there,key,number in ((KEY,HUB,"native",1),(HUB,KEY,"peer_native",2)):
+    links=v[here]["links"]
+    nums={k:b.get("event",i) for i,(k,b) in enumerate(sorted(links.items()),1)}
+    assert nums[there]==number and [links[there]["trigger"],links[there]["standing"]]==p[key]
+z=v[KEY]["local_tile_slots"]
+assert len(z)==17 and all(len(row)==21 for row in z)
+tiles={(x,y) for y,row in enumerate(z) for x,t in enumerate(row) if t==terrain.INDOOR["floor"]}
+assert tiles|{tuple(p["native"][0])}==set(map(tuple,g["native_walkable"]))
+assert entry.ACTIONS[KEY]==((a["e"],tuple(a["native"]),a["name"],a["callback"]),)==((5101,(10,5),"LEAGUE_MALVA","battle(:malva)"),)
+assert (KEY,HUB) not in entry.GATES and entry.GATES[(HUB,KEY)][0]=="room"
+rb=(Path(entry.__file__).parent/entry.RUNTIME).read_text(encoding="utf-8")
+assert all(k in rb for k in ('record["status"] == "active"','attempt(local).equal?(record) && room_open?','record["wins"][receipt] = true','replace_attempt(local, "failed")'))
+print("KALOS_LIGA_MALVA_APPROVED_V1_GEOMETRY_QA_OK "+json.dumps(dict(
+    map=5083,geometry_sha256=FIX,preview_sha256=SHOW,dry=[104,549],steps=[9,28],
+    sole_peer=5086,attempt_guard_unchanged=True,outgoing_free=True,new_warps=0,native=False,integrated=False)))
