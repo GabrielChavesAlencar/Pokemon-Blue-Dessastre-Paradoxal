@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Test owned 6814 patch contract without media, snapshots, games or saves."""
-import io
+import hashlib
 import json
 import os
 from pathlib import Path
-import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import patch_kanto_music_6814 as p
 from qa.mapid_lab.android_kanto_overworld_music import active_relative_paths
@@ -101,6 +101,82 @@ class PatchTests(unittest.TestCase):
                 self.assertFalse((root/p.MANIFEST_NAME).exists())
             finally:
                 os.close(fd)
+
+    def test_exact_identity_gate_and_end_to_end_fixture(self):
+        with tempfile.TemporaryDirectory() as h, tempfile.TemporaryDirectory() as d:
+            home, download = Path(h), Path(d)
+            session, nonce = "session-"+"a"*32,"b"*32
+            area = home/p.CACHE/p.REV
+            session_dir = area/session
+            stage = session_dir/"scratch"/(p.COMPILE+nonce)
+            candidate = download/(p.PREFIX+nonce)
+            compiled = download/(p.COMPILE+nonce)
+            journal = session_dir/"candidate-private"/("workshop-export-candidate-"+nonce)
+            def set_file(path, raw):
+                path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                path.write_bytes(raw); path.chmod(0o600)
+            def write(path, obj):
+                raw = p.stable_json(obj)
+                set_file(path,raw)
+                return raw
+            active = {"schema":1,"revision":p.REV,"session":session}
+            write(area/"active.json",active)
+            write(session_dir/".blue-mapid-termux-workshop.json",{**active,"channel":p.CHANNEL})
+            raw_remap=write(candidate/p.REMAP,{"maps":p.MAPPING,"lab_only":True,
+                                               "content_stage":"K06_CELADON_SERVICES_CI"})
+            exe=b"fake fixture exe"; set_file(candidate/"Game.exe",exe)
+            source_files={path:{"size":len(raw),"sha256":p.digest(raw)}
+                          for path,raw in ((p.REMAP,raw_remap),("Game.exe",exe))}
+            src_raw=write(stage/p.SOURCE,{"schema":2,"revision":p.REV,"channel":p.CHANNEL,
+                                          "files":source_files})
+            scope=p.digest(src_raw)
+            before={"fake":None}
+            authority={"schema":2,"scope_digest":scope,"nonce":nonce}
+            write(stage/p.OWNER,{**authority,"channel":p.CHANNEL,"before_outputs":before})
+            out=write(compiled/p.OUTPUT,{**authority,"counts":[42,2,2,1,20],
+                       "before_outputs_sha256":p.digest(p.stable_json(before))})
+            write(candidate/p.READY,{**authority,"schema":1})
+            hashes={}
+            for f in p.FIXED:
+                if f == "mkxp.json":
+                    raw=write(candidate/f,{"dataPathApp":"Android Verificacao "+nonce,
+                                           "windowTitle":"Blue MapID - teste Android"})
+                else:
+                    raw=f.encode()
+                    set_file(candidate/f,raw)
+                hashes[f]=p.digest(raw)
+            write(candidate/p.STAMP,{**authority,"schema":1,"channel":p.VERIFY_CHANNEL,
+                                      "output_digest":p.digest(out),"files":hashes,"manual_play_verified":False})
+            ledger={"schema":1,"source":p.identity(compiled.stat()),"download":p.identity(download.stat()),
+                    "workshop":p.identity(candidate.stat()),"next":29041,"current":None,"inventory":"9"*64}
+            write(journal/"state.json",ledger)
+            for f in home.rglob("*"):
+                if f.is_dir(): f.chmod(0o700)
+            music=b"test track"
+            path = candidate/"Audio/BGM/Kanto/test.mp3"
+            set_file(path,music)
+            track_sha=hashlib.sha1(f"blob {len(music)}\0".encode()+music).hexdigest()
+            hfd=os.open(home,p.DIR); dfd=os.open(download,p.DIR)
+            try:
+                with patch.multiple(p, SESSION_FINGERPRINT=p.digest(session.encode()),
+                                    NONCE_FINGERPRINT=p.digest(nonce.encode()),
+                                    TRACKS={"test.mp3":[len(music),track_sha]}):
+                    self.assertIn("pronta",p.execute(hfd,dfd,"verificar"))
+                    self.assertFalse((candidate/"Data"/p.MANIFEST_NAME).exists())
+                    write(journal/"state.json",{**ledger,"next":29040})
+                    with self.assertRaisesRegex(ValueError,"exportação"):
+                        p.execute(hfd,dfd,"aplicar")
+                    write(journal/"state.json",ledger)
+                    set_file(path,b"bad")
+                    with self.assertRaisesRegex(ValueError,"tamanho alterado"):
+                        p.execute(hfd,dfd,"aplicar")
+                    set_file(path,music)
+                    self.assertIn("93 locais",p.execute(hfd,dfd,"aplicar"))
+                    self.assertEqual((candidate/"Data"/p.MANIFEST_NAME).read_bytes(),p.MANIFEST)
+                    self.assertIn("Removido",p.execute(hfd,dfd,"desfazer"))
+                    self.assertEqual((candidate/"Game.exe").read_bytes(),exe)
+            finally:
+                os.close(dfd); os.close(hfd)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
