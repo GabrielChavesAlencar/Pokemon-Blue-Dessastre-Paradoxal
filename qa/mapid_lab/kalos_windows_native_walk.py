@@ -204,6 +204,8 @@ def walk_process(game,proof,seal,config):
                      "No observed cursor movement to the exact native target")
             # Use Confirm only after the actual native cursor visibly reached Kalos.
             opening.press()
+            need(opening.checkpoint("authenticated_region_request",seconds=25)=="KALOS,true,index=6",
+                 "Live menu did not send the exact Kalos request")
             opening.checkpoint("character",seconds=80)
             opening.name()
             opening.checkpoint("identity",seconds=40)
@@ -270,7 +272,7 @@ def walk_process(game,proof,seal,config):
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
                         "region_prompt_pausing.txt","region_menu_controller.txt","region_menu.txt","native_region_choice.txt",
-                        "region_flow_return.txt","error.txt","native.log"):
+                        "region_flow_return.txt","authenticated_region_request.txt","error.txt","native.log"):
                 found=plain(proof/cue)
                 if found.is_file():
                     result=found.read_text(encoding="utf-8",errors="replace")[-3500:]
