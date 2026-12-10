@@ -374,6 +374,8 @@ def walk_process(game,proof,seal,config):
                 print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
             for shop_tap in sorted(proof.glob("r05_shop_trace_*.txt")):
                 print("MAPID_WINDOWS_KALOS_R05_POTION_NATIVE_UI_TRACE",plain(shop_tap).read_text(encoding="utf-8",errors="replace")[:720],flush=True)
+            for shop_receipt in sorted(proof.glob("r05_potion_*_v*.txt")):
+                print("MAPID_WINDOWS_KALOS_R05_NATIVE_SHOP_RECEIPT",shop_receipt.stem,plain(shop_receipt).read_text(encoding="utf-8",errors="replace")[:420],flush=True)
             for cue in ("r05_potion_top_waiting.txt","r05_potion_shop.txt","r05_potion_top_buy.txt","r05_potion_stock_visible.txt",
                         "r05_potion_stock_chosen.txt","r05_potion_quantity.txt","r05_potion_confirm.txt","r05_potion_paid.txt",
                         "r05_potion_stock_exit.txt","r05_potion_top_exit.txt","r05_potion_shop_closed.txt",
