@@ -50,13 +50,30 @@ jobs:
           if ((git -C approved-r04 rev-parse HEAD) -ne '61275b5493dffd305b02825c6b6c3fa52900221d') { throw 'R04 divergente.' }
           if ((git -C approved-r05 rev-parse HEAD) -ne 'cd9ff6c85581f98c261b4cab7a61324537145145') { throw 'R05 divergente.' }
           $dst = 'approved-intake/qa/mapid_lab'
-          foreach ($pattern in @('approved-r04/qa/mapid_lab/kalos_r04*','approved-r05/qa/mapid_lab/kalos_r05*')) {
-            foreach ($f in Get-ChildItem -Path $pattern -File) {
-              $dest = Join-Path $dst $f.Name
-              if (Test-Path -LiteralPath $dest) { throw 'Entrada duplicada.' }
-              Copy-Item -LiteralPath $f.FullName -Destination $dest
-            }
-          }
+          @'
+          from hashlib import sha256
+          from pathlib import Path
+          import subprocess
+          items = [
+              ("approved-r04", "kalos_r04_approved.py", "f47b179ab49d00fe734092bb002ac826039734b2", None),
+              ("approved-r04", "kalos_r04_v2_cells.json", "6a23350faebbe730af7ed081e3f2b5a8ec234cda", "104affe1c6bbfdcbd6b0f3d5bf7568d46a3ed75dcedf8491d59a950d530ee97d"),
+              ("approved-r05", "kalos_r05_approved.py", "da5656742971acb4ab2f01fadb3783bfdb966cfd", None),
+              ("approved-r05", "kalos_r05_v3_cells.json", "e98e49b6f67fef0d549cbf3f173b78f7440668a1", "14b2d4759913a866882cf737b263061eea8c9bfb3b94b23fe39f77c65546356e"),
+              ("approved-r05", "kalos_r05_approved_art.py", "d436cc35770f8c6697ec312dd1fc72748751f338", None),
+          ]
+          for directory,name,blob,digest in items:
+              rel="qa/mapid_lab/"+name
+              version=subprocess.check_output(["git","-C",directory,"rev-parse","HEAD:"+rel]).strip().decode("ascii")
+              if version!=blob:
+                  raise ValueError("Approved Git input changed: "+name)
+              raw=subprocess.check_output(["git","-C",directory,"cat-file","blob",blob])
+              if digest is not None and sha256(raw).hexdigest()!=digest:
+                  raise ValueError("Approved recipe bytes changed: "+name)
+              with (Path("approved-intake/qa/mapid_lab")/name).open("xb") as out:
+                  out.write(raw)
+          print("KALOS_WINDOWS_EXACT_APPROVAL_BLOBS_OK count=5")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Os bytes do Git não correspondem à aprovação.' }
           Copy-Item -LiteralPath 'qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py' -Destination $dst
           $venv = Join-Path $env:RUNNER_TEMP 'kalos-route-python'
           python -m venv --copies $venv
