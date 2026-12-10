@@ -213,4 +213,12 @@ def run(scratch,game,recipe,mesa,head,config):
     finally:
         prior.write_bytes(scripts)
         for path in changes:
-            plain(path).unlink(missing_ok=True)
+            deadline=time.monotonic()+8
+            while True:
+                try:
+                    plain(path).unlink(missing_ok=True)
+                    break
+                except PermissionError:
+                    if time.monotonic()>=deadline:
+                        raise
+                    time.sleep(.15)
