@@ -359,16 +359,24 @@ def walk_process(game,proof,seal,config):
                               installed=False, published=False)
                 print("MAPID_WINDOWS_KALOS_FROAKIE_NATIVE_AQUACORDE_PROBE_OK "+
                       json.dumps(evidence,ensure_ascii=True,sort_keys=True),flush=True)
-                return
+                if os.environ.get("BLUE_KALOS_FROAKIE_DUEL")!="1":
+                    return
+                actual=[(row["move"],row["total_pp"]) for row in live]
+                need(actual==[("GROWL",40),("POUND",35),("WATERGUN",25)],"Exact previous starter data changed")
             opening.checkpoint("letter_received",seconds=50,advance=True)
             chain([5004,5003,5002,5001])
             opening.walk_to(5001,101,"use")
             opening.checkpoint("mother_letter",seconds=50,advance=True)
-            print("MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK spawn=5000,2,1,2 starter=FENNEKIN,5,5004 letter=5001",flush=True)
+            print(f"MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK spawn=5000,2,1,2 starter={chosen},5,5004 letter=5001",flush=True)
             chain([5001,5002,5003,5004,5005,5006,5007,5008,5010])
             opening.walk_to(5010,211,"use")
             opening.checkpoint("viola_npc",seconds=40,advance=True)
-            result=opening.play_rival()
+            if probe:
+                from qa.mapid_lab.kalos_windows_r05_native_walk import SycamoreCommands
+                need(opening.checkpoint("froakie_viola_zero")=="0","Viola Potion scope changed")
+                result=SycamoreCommands(opening,phase="viola").play()
+            else:
+                result=opening.play_rival()
             need(result in ("defeat","victory"),"Unrecognized native battle outcome")
             opening.checkpoint("viola_observed")
             for receipt in ("viola_expected_at_start","viola_native_level_up"):

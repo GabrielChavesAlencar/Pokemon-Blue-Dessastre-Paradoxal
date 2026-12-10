@@ -4,6 +4,7 @@ module BlueKalosNativeWalk
   NONCE = ENV.fetch("BLUE_KALOS_WALK_NONCE")
   SAVE = File.realpath(ENV.fetch("BLUE_KALOS_WALK_SAVE"))
   FROAKIE_PROBE = ENV["BLUE_KALOS_AQUACORDE_FROAKIE"] == "1"
+  FROAKIE_DUEL = FROAKIE_PROBE && ENV["BLUE_KALOS_FROAKIE_DUEL"] == "1"
   EXPECTED_STARTER_INDEX = FROAKIE_PROBE ? 2 : 1
   EXPECTED_STARTER = FROAKIE_PROBE ? :FROAKIE : :FENNEKIN
   STEPS = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
@@ -278,7 +279,7 @@ module BlueKalosNativeWalk
       end
       return
     end
-    if FROAKIE_PROBE && call &&
+    if FROAKIE_PROBE && !FROAKIE_DUEL && call &&
        ((defined?(TrainerBattle) && r.equal?(TrainerBattle) && m==:start) ||
         (defined?(Battle::Scene) && r.is_a?(Battle::Scene) && m==:pbStartBattle) ||
         (r.equal?(BlueKalosOpening) && m==:supply_shop))
@@ -365,6 +366,13 @@ module BlueKalosNativeWalk
         need(pos.first==5010 && !BlueKalosPostViola.r04_open? &&
              BlueKalosOpening.flags["letter_delivered"]==true,
              "Viola attempt did not start from an authentic pre-badge save")
+        if FROAKIE_DUEL
+          mon=$player.party.first
+          need($bag.quantity(:POTION)==0 && mon.species==:FROAKIE && mon.level==5 &&
+               mon.moves.map { |v| [v.id,v.pp] }==[[:GROWL,40],[:POUND,35],[:WATERGUN,25]],
+               "Duel requires the native exact fresh Froakie and zero pre-Viola Potions")
+          mark("froakie_viola_zero",0)
+        end
         @in_viola=true
         # Native campaign binds trainer levels when the battle is built.
         # Level-ups earned by the player's party during battle don't rebuild opponents.
@@ -419,9 +427,21 @@ module BlueKalosNativeWalk
     elsif @in_viola && r.is_a?(Battle::Scene) && m==:pbFightMenu
       @fight=call
       if call
-        moves=r.instance_variable_get(:@battle).battlers.first.moves
-        index=moves.index { |move| move.id==:EMBER && move.pp>0 } ||
-              moves.index { |move| [:SCRATCH,:TACKLE].include?(move.id) && move.pp>0 }
+
+        battle=r.instance_variable_get(:@battle)
+        moves=battle.battlers.first.moves
+        if FROAKIE_DUEL
+          foe=battle.battlers[1]
+          desired={SURSKIT: :POUND, VIVILLON: :WATERGUN}.fetch(foe.species)
+          index=moves.index { |move| move.id==desired && move.pp>0 }
+          slots=moves.each_index.select { |i| moves[i] && moves[i].id }
+          need(index && slots.include?(index),"No observed Froakie move against Viola")
+          mark("viola_fight_occupied_#{@turn}",slots.join("|"))
+          @viola_fight_cursor_last=nil
+        else
+          index=moves.index { |move| move.id==:EMBER && move.pp>0 } ||
+                moves.index { |move| [:SCRATCH,:TACKLE].include?(move.id) && move.pp>0 }
+        end
         need(index,"No real usable move")
         mark("battle_attack_#{@turn}",index)
         mark("viola_selected_move_#{@turn}",moves[index].id)
@@ -432,6 +452,15 @@ module BlueKalosNativeWalk
         mark("battle_cursor_#{@turn}_#{w.index}","visible")
       elsif @fight && (w=sprites["fightWindow"]) && w.visible
         mark("battle_move_#{@turn}_#{w.index}","visible")
+        if FROAKIE_DUEL
+          now=Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          old=@viola_fight_cursor_last
+          if !old || old[0]!=w.index || now-old[1]>=0.36
+            @viola_fight_cursor_seq=(@viola_fight_cursor_seq||0)+1
+            mark("viola_fight_cursor_%02d_%04d" % [@turn,@viola_fight_cursor_seq],w.index)
+            @viola_fight_cursor_last=[w.index,now]
+          end
+        end
       end
     elsif @in_viola && r.is_a?(Battle) && m==:pbEndOfBattle && !call
       need(@marks["viola_opponent"] && [1,2].include?(r.decision),"Viola battle did not resolve ordinarily")

@@ -1,4 +1,4 @@
-name: MapID Windows - recibo nativo do Froakie em Aquacorde
+name: MapID Windows - tentativa nativa limitada de Froakie
 on:
   push:
     branches: [qa/mapid-windows-kalos-r05-source]
@@ -26,11 +26,11 @@ jobs:
           ruby qa/mapid_lab/kalos_windows_r05_gate_observer_contract.rb qa/mapid_lab/KalosWindowsR05WalkWitness.rb
           ruby -c qa/mapid_lab/KalosWindowsStartSealExactReadback.rb
           ruby qa/mapid_lab/kalos_windows_viola_authored_team_contract.rb "$GITHUB_WORKSPACE/qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb" "$GITHUB_WORKSPACE/scripts/battle_polish/Campaign.rb" "$GITHUB_WORKSPACE/scripts/battle_polish/Story.rb"
-  aquacorde-starter-only:
+  froakie-native-trial:
     needs: viola-roster-contract
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r05-source'
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -121,7 +121,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
           python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py qa/mapid_lab/kalos_windows_r05_native_compile.py qa/mapid_lab/kalos_windows_r05_native_walk.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Escolher Froakie no menu original e parar antes de lutar ou comprar
+      - name: Jogar Viola e Sycamore com Froakie, sem atalhos e com no máximo três Poções
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -132,6 +132,7 @@ jobs:
           $env:BLUE_MAPID_SETUP_HOSTED_MESA = $mesa
           $env:BLUE_KALOS_WALK_READ_WER = '1'
           $env:BLUE_KALOS_AQUACORDE_FROAKIE = '1'
+          $env:BLUE_KALOS_FROAKIE_DUEL = '1'
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
           $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
           $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
@@ -160,4 +161,6 @@ jobs:
           if ($raw.Count -ne 1) { throw 'Recibo inicial de Froakie ausente.' }
           $proof = $raw[0].Line.Substring('MAPID_WINDOWS_KALOS_FROAKIE_NATIVE_AQUACORDE_PROBE_OK '.Length) | ConvertFrom-Json -AsHashtable
           if ($proof.species -ne 'FROAKIE' -or $proof.level -ne 5 -or $proof.map -ne 5004 -or $proof.cursor -ne 2 -or $proof.menu_options -ne 4 -or $proof.stage -ne 'physical_aquacorde_gift' -or $proof.moves.Count -lt 1 -or $proof.experience_levels_5_to_8.Count -ne 4 -or $proof.save_files -ne 0 -or $proof.battle -ne $false -or $proof.purchase -ne $false -or $proof.r04 -ne $false -or $proof.r05 -ne $false -or $proof.r06 -ne $false -or $proof.installed -ne $false -or $proof.published -ne $false) { throw 'Recibo fora do escopo do teste de Aquacorde.' }
-          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK |^MAPID_WINDOWS_KALOS_R05_NATIVE_PLAY_OK |^MAPID_WINDOWS_KALOS_R05_THREE_POTIONS_PAID ').Count -ne 0) { throw 'O ensaio devia parar antes de qualquer batalha ou compra.' }
+          $whole = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_NATIVE_PLAY_OK victory=1 partner=BULBASAUR lab_reciprocal=1 route_reciprocal=1 gate_before=closed r06=closed installed=0 published=0$')
+          if ($whole.Count -ne 1) { throw 'Não houve vitória e travessia R05 legítimas; veja o resultado no log.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_THREE_POTIONS_PAID count=3 spent=900$').Count -ne 1) { throw 'A compra legítima exigida não foi confirmada.' }

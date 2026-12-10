@@ -205,6 +205,37 @@ module BlueKalosR05WalkWitness
     default
   end
 
+  def choose_froakie_move(battle,moves)
+    user,foe=battle.battlers.first(2)
+    need(user.species==:FROAKIE && user.pbTypes(true)==[:WATER] &&
+         [:NONE,:None,nil].include?(user.status) &&
+         [nil,:None,:NONE].include?(battle.field.weather),"Unexpected effective Froakie matchup")
+    expected={BULBASAUR: [:GRASS,:POISON],CHARMANDER: [:FIRE],SQUIRTLE: [:WATER]}
+    need(foe.pbTypes(true).sort==expected.fetch(foe.species).sort,"Unexpected live foe typing")
+    order=[:POUND,:WATERGUN,:GROWL]
+    indexes=order.map { |id| moves.index { |m| m && m.id==id && m.pp>0 } }
+    scores=indexes.first(2).each_with_index.map do |i,k|
+      next -1 unless i
+      m=moves[i]
+      base=m.respond_to?(:baseDamage) ? m.baseDamage : GameData::Move.get(m.id).power
+      need([40,k==0 ? :NORMAL : :WATER]==[base,m.type] &&
+           (k==0 ? m.physicalMove? : m.specialMove?),"Observed Froakie move power/category changed")
+      attack=k==0 ? staged_move_stat(user.attack,user.stages[:ATTACK]) : staged_move_stat(user.spatk,user.stages[:SPECIAL_ATTACK])
+      defense=k==0 ? staged_move_stat(foe.defense,foe.stages[:DEFENSE]) : staged_move_stat(foe.spdef,foe.stages[:SPECIAL_DEFENSE])
+      modifier=k==0 ? 1 : (foe.species==:CHARMANDER ? 3 : Rational(3,4))
+      modifier*=Rational(3,2) if k==1 && user.hp*3<=user.totalhp && user.hasActiveAbility?(:TORRENT)
+      ((2*user.level/5+2)*base*attack/defense/50+2)*modifier
+    end
+    best=scores[0]>=scores[1] ? indexes[0] : indexes[1]
+    need(best,"No eligible native Froakie damaging move")
+    seed=user.effects[PBEffects::LeechSeed]
+    need(seed.is_a?(Integer),"Unavailable native Leech Seed state")
+    chosen=(foe.species==:BULBASAUR && @sycamore_turn==1 && indexes[2]) ? indexes[2] : best
+    mark("froakie_sycamore_tactic_%02d" % @sycamore_turn,
+         [foe.species,foe.hp,user.hp,seed,scores.map(&:to_s).join("|"),moves[chosen].id].join(","))
+    chosen
+  end
+
   def observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
     shop_ui_trace(t,r,m,b,call) if @potion_shop
@@ -219,8 +250,14 @@ module BlueKalosR05WalkWitness
     elsif r.equal?(BlueKalosOpening) && m==:aquacorde_heal && !call && t.return_value==true
       p=$player.party
       need(pos.first==5004 && BlueKalosPostViola.r04_open? && p.size==1 &&
-           p.first.species==:FENNEKIN && p.first.hp==p.first.totalhp,"Authentic healing was not witnessed")
+           p.first.species==BlueKalosNativeWalk::EXPECTED_STARTER && p.first.hp==p.first.totalhp,"Authentic healing was not witnessed")
       mark("after_viola_field_heal","5004,102")
+      if BlueKalosNativeWalk::FROAKIE_DUEL
+        mon=p.first
+        need($bag.quantity(:POTION)==0 && (6..7).cover?(mon.level) && mon.moves.any? { |v| v.id==:WATERGUN },
+             "Froakie reached an unmodeled level or unexpected stock; stop before purchase")
+        mark("froakie_post_viola_level",[mon.level,mon.exp,mon.hp,$player.money].join(","))
+      end
     elsif r.equal?(BlueKalosPostViola) && m==:sycamore
       if call
         flags=BlueKalosOpening.flags
@@ -235,6 +272,11 @@ module BlueKalosR05WalkWitness
           [[highest*(BlueCampaign.master? ? 90 : 70)/100,1].max,GameData::GrowthRate.max_level].min
         else
           10
+        end
+        if BlueKalosNativeWalk::FROAKIE_DUEL
+          need($player.party.first.species==:FROAKIE && (6..7).cover?(highest) &&
+               @sycamore_level==4 && BlueCampaign.active? && !BlueCampaign.master?,
+               "Unmodeled native opponent floor; stop before battle")
         end
         mark("sycamore_npc","5071,302")
       else
@@ -268,7 +310,18 @@ module BlueKalosR05WalkWitness
         mark("sycamore_actual_roster",expected.inspect)
         @sycamore_turn=(@sycamore_turn||0)+1
         mark("sycamore_foe_hp_#{@sycamore_turn}",[foe.species,foe.hp,foe.totalhp].join(","))
+
         mon=$player.party.first
+        if BlueKalosNativeWalk::FROAKIE_DUEL
+          actor=battle.battlers.first
+          seed=actor.effects[PBEffects::LeechSeed]
+          need(seed.is_a?(Integer),"No trustworthy native Seed state")
+          if seed>=0
+            need(!BlueKalosCamphrier.r05_open? && !BlueKalosCamphrier.r06_open?,
+                 "Stop before any unearned gate opens")
+            mark("sycamore_froakie_stop_seed",[foe.species,foe.hp,mon.hp,$bag.quantity(:POTION)].join(","))
+          end
+        end
         mark("sycamore_battle_turn_#{@sycamore_turn}",
              [mon.hp,mon.totalhp,$bag.quantity(:POTION),r.instance_variable_get(:@lastCmd).first].join(","))
       else
@@ -281,8 +334,12 @@ module BlueKalosR05WalkWitness
         moves=battle.battlers.first.moves
         priority=@sycamore_foe==:BULBASAUR ? [:EMBER,:SCRATCH,:TACKLE] : [:SCRATCH,:TACKLE,:EMBER]
         choice=priority.filter_map { |id| moves.index { |move| move.id==id && move.pp>0 } }.first
-        need(choice,"No ordinary usable attacking move")
-        choice=select_vs_squirtle(battle,moves,choice) if @sycamore_foe==:SQUIRTLE
+        if BlueKalosNativeWalk::FROAKIE_DUEL
+          choice=choose_froakie_move(battle,moves)
+        else
+          need(choice,"No ordinary usable attacking move")
+          choice=select_vs_squirtle(battle,moves,choice) if @sycamore_foe==:SQUIRTLE
+        end
         mark("sycamore_battle_attack_#{@sycamore_turn}",choice)
         slots=moves.each_index.select { |idx| moves[idx] && moves[idx].id }
         need(slots.include?(choice) && (slots-[0,1,2,3]).empty?,"Active native move slot list invalid")

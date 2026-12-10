@@ -1,5 +1,6 @@
 """Play the authenticated next Kalos segment with the existing keyboard driver."""
 from pathlib import Path
+import os
 import time
 
 from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import portal
@@ -12,24 +13,34 @@ from server.ruby_marshal import loads
 
 class SycamoreCommands:
     """Map only battle proof names to an independent phase; reuse physical keys."""
-    def __init__(self,opening):
+    def __init__(self,opening,phase="sycamore"):
         self.opening=opening
+        self.phase=phase
 
     def __getattr__(self,key):
         return getattr(self.opening,key)
 
     def checkpoint(self,key,**kw):
-        return self.opening.checkpoint("sycamore_"+key,**kw)
+        return self.opening.checkpoint(("sycamore_" if self.phase=="sycamore" else "")+key,**kw)
 
     def cue(self,key):
-        return self.opening.cue("sycamore_"+key)
+        if self.phase=="sycamore" and self.opening.cue("sycamore_froakie_stop_seed"):
+            state=self.opening.checkpoint("sycamore_froakie_stop_seed")
+            for tap in sorted(self.opening.proof.glob("froakie_sycamore_tactic_*.txt")):
+                receipt=self.opening.cue(tap.stem)
+                if receipt:
+                    print("MAPID_WINDOWS_KALOS_FROAKIE_SYCAMORE_TACTIC",tap.stem,receipt,flush=True)
+            print("MAPID_WINDOWS_KALOS_FROAKIE_NATIVE_SEED_STOP",state,"r05=closed r06=closed",flush=True)
+            raise RuntimeError("Observed Leech Seed puts trial outside its authorized viable plan")
+        return self.opening.cue(("sycamore_" if self.phase=="sycamore" else "")+key)
 
     def use_tackle(self,turn):
         target=int(self.checkpoint(f"battle_attack_{turn}"))
-        marked=self.checkpoint(f"fight_occupied_{turn}")
+        marked=(self.checkpoint(f"fight_occupied_{turn}") if self.phase=="sycamore" else
+                self.opening.checkpoint(f"viola_fight_occupied_{turn}"))
         slots=tuple(map(int,marked.split("|")))
         root=self.opening.proof
-        prefix=f"sycamore_fight_cursor_{turn:02d}_"
+        prefix=f"{self.phase}_fight_cursor_{turn:02d}_"
 
         def observe_after(last):
             deadline=time.monotonic()+9
@@ -106,6 +117,12 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     opening.walk_to(5004,102,"use")
     need(opening.checkpoint("after_viola_field_heal",seconds=35,advance=True)=="5004,102",
          "Fennekin was not healed by the original Aquacorde event")
+    if os.environ.get("BLUE_KALOS_FROAKIE_DUEL")=="1":
+        level=opening.checkpoint("froakie_post_viola_level",seconds=10)
+        fields=level.split(",")
+        need(len(fields)==4 and int(fields[0]) in (6,7) and int(fields[3])>=900,
+             "No admissible native Froakie level or budget after Viola")
+        print("MAPID_WINDOWS_KALOS_FROAKIE_POST_VIOLA",level,flush=True)
     spent=sum(buy_one_potion(opening,job,pid,game,visit) for visit in (1,2,3))
     need(spent==900,"Three separate normal purchase receipts required")
     print("MAPID_WINDOWS_KALOS_R05_THREE_POTIONS_PAID count=3 spent=900",flush=True)
@@ -139,6 +156,10 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
         raw=plain(tap).read_text(encoding="utf-8").strip().split(",",1)
         need(raw[0]==nonce and len(raw)==2,"Unexpected Squirtle comparison nonce")
         print("MAPID_WINDOWS_KALOS_R05_SQUIRTLE_TACTICS",tap.stem,raw[1],flush=True)
+    for tap in sorted(proof.glob("froakie_sycamore_tactic_*.txt")):
+        row=plain(tap).read_text(encoding="utf-8").strip().split(",",1)
+        need(len(row)==2 and row[0]==nonce,"Unexpected Froakie tactic nonce")
+        print("MAPID_WINDOWS_KALOS_FROAKIE_SYCAMORE_TACTIC",tap.stem,row[1],flush=True)
     for tap in sorted(proof.glob("sycamore_legal_move_*.txt")):
         row=plain(tap).read_text(encoding="utf-8").strip().split(",")
         need(row[0]==nonce and len(row)==3,"Unexpected native move-sequence cue")
