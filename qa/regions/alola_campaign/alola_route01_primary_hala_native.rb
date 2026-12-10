@@ -465,6 +465,50 @@ module AlolaPrimaryHalaProbe
       player.autosave_steps=steps if player && steps.is_a?(Integer)
     end
 
+    def school_side_case(saves)
+      yard=BlueAlolaPrimarySchoolyard
+      HA.need(HA.position==[6030,17,11],"incorrect approach before side entrance")
+      AlolaHomeNative.physical_leg("alola-primary-school-side-to.csv",saves)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        HA.need(HA.position==yard::SIDE_PLACE && !yard.side_allowed?,
+          "lateral entrance was callable outside native Event Action")
+        lab_transfer_action($game_map.events[2],6,yard::INSIDE)
+      end
+      $scene.send(:disposeSpritesets)
+      $scene=old
+      AlolaHomeNative.physical_leg("alola-primary-school-mia-to.csv",saves)
+      HA.need(HA.position==[6030,11,38] && !$game_map.events.values.any? { |actor| actor.x==11 && actor.y==37 },
+        "Mia approach failed or an unapproved battle was installed")
+      AlolaHomeNative.physical_leg("alola-primary-school-stair-to.csv",saves)
+      HA.need(HA.position==[6030,26,45] && !$game_player.passable?(26,45,8),
+        "upstairs opened before the school announcement")
+      AlolaHomeNative.physical_leg("alola-primary-school-first-front-to.csv",saves)
+      HA.need(HA.position==[6030,19,51] && !$game_player.passable?(19,51,2),
+        "the front exit opened before the school announcement")
+      AlolaHomeNative.physical_leg("alola-primary-school-first-back.csv",saves)
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        lab_transfer_action($game_map.events[3],4,yard::SIDE_PLACE)
+      end
+      $scene.send(:disposeSpritesets)
+      $scene=old
+      AlolaHomeNative.physical_leg("alola-primary-school-side-back.csv",saves)
+      HA.need(HA.position==[6030,17,11],"side exit did not return to the same yard")
+      profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
+      File.binwrite(File.join(profile,"native-school-side.txt"),"side_roundtrip,mia_approach,front_closed,stairs_closed\n")
+    ensure
+      if old && !$scene.equal?(old)
+        $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+        $scene=old
+      end
+    end
+
     def schoolyard_case(saves,ready)
       yard=BlueAlolaPrimarySchoolyard
       player=$player
@@ -499,11 +543,12 @@ module AlolaPrimaryHalaProbe
         File.binwrite("Data/alola-primary-yard-inside-back.csv",back)
         AlolaHomeNative.physical_leg("alola-primary-yard-inside-go.csv",saves)
         HA.need(HA.position==[6030,17,11] && !$game_player.passable?(17,11,8) &&
-          $game_map.events.keys==[1] && [$game_map.width,$game_map.height]==[36,77] &&
+          $game_map.events.keys.sort==[1,2,3] && [$game_map.width,$game_map.height]==[36,77] &&
           $game_map.tileset_name=="Alola_QA_6030_Outside_Interior",
           "school building opened, yard path was lost, or private texture not loaded")
         $game_player.turn_generic(8)
         HA.need(!$game_player.check_event_trigger_there([0]),"unowned building Action was allowed")
+        school_side_case(saves)
         AlolaHomeNative.physical_leg("alola-primary-yard-inside-back.csv",saves)
         $scene=Scene_Map.new
         $scene.send(:createSpritesets)

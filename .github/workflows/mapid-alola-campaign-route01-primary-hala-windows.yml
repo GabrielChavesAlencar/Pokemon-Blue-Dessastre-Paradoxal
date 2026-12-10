@@ -145,6 +145,10 @@ jobs:
                 (Get-Content -LiteralPath $open -Raw).Trim() -cne 'roundtrip,building_closed') {
               throw "Sem confirmação do pátio e do prédio fechado para $starter."
             }
+            $side = Join-Path $profile "$starter/native-school-side.txt"
+            if ((Get-Content -LiteralPath $side -Raw).Trim() -cne 'side_roundtrip,mia_approach,front_closed,stairs_closed') {
+              throw "Sem confirmação da porta lateral e do caminho até a sala de Mia para $starter."
+            }
             foreach ($phase in 'warm','cold') {
               $file = Join-Path $profile "$starter/native-dex-$phase.csv"
               $rows = @(Get-Content -LiteralPath $file | ConvertFrom-Csv -Header 'point','pokedex','menu')
@@ -168,7 +172,7 @@ jobs:
           if (!(Test-Path (Join-Path $env:RUNNER_TEMP 'blue-alola-school-campus-preview.png'))) {
             throw 'Prévia auditada da Escola não encontrada.'
           }
-          Write-Output 'ALOLA_PRIMARY_SCHOOL_CAMPUS_SEALED_NATIVE_OK roundtrips=3 building_open=false new_map_ids=0'
+          Write-Output 'ALOLA_PRIMARY_SCHOOL_SIDE_NATIVE_OK roundtrips=3 mia_approaches=3 front_open=false stairs_open=false new_map_ids=0'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-route01-primary-hala-native-receipt
