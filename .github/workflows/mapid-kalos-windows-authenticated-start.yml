@@ -24,7 +24,7 @@ jobs:
             scripts/regions/KalosOpeningBattle.rb
             scripts/regions/KalosPostViola.rb
           sparse-checkout-cone-mode: false
-      - name: Ensaiar seleção fresca, partida preservada e escolha física em Ruby
+      - name: Ensaiar seleção fresca, partida preservada e parceiro saudável na praça
         shell: bash
         run: |
           set -euo pipefail
