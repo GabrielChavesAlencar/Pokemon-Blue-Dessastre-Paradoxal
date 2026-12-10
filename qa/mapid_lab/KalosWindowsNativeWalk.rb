@@ -205,7 +205,7 @@ module BlueKalosNativeWalk
     SaveData.const_set(:SAVE_DIR,SAVE.freeze)
     need(BlueMapIDKalosStartSeal.bind!(ENV.fetch("BLUE_KALOS_BOOT_SHA256")) &&
          BlueMapIDLabRegionalStart.available?("KALOS"),"Actual compiler receipt or authentic Kalos start refused")
-    mark("native_seal","5000,2,1,2")
+    mark("bootstrap","native_seal:5000,2,1,2")
     @trace = TracePoint.new(:call,:return) { |t| observe(t) }
     @trace.enable
   end
