@@ -54,12 +54,14 @@ need(w["revision"]==PIN and w["run"]==47972245987 and w["north_closed"] and not 
      ov["revision"]==OVERLAY and ov["run"]==47977050882 and not ov["tested_native"],"wrong evidence scope")
 ref=verify_checkout(sys.argv[1],PIN); aux=verify_checkout(sys.argv[2],OVERLAY)
 native=checked(ref/"qa/mapid_lab/unova_windows_route2_native.py","498ecf0c1cfadd5ce802de82f57bcb25da3157ae").decode()
-checked(ref/"qa/mapid_lab/unova_windows_route2_proposal.py",w["route_proposal_blob"])
+proposal=checked(ref/"qa/mapid_lab/unova_windows_route2_proposal.py",w["route_proposal_blob"]).decode()
 overlay=checked(aux/"qa/mapid_lab/unova_route2_bw1_source.py",ov["overlay_blob"]).decode()
 need(all(s in native for s in (
     '"source":4005,"event":3,"threshold":[15,0],"destination":4047,"arrival":[18,32]',
     '"source":4047,"event":1,"threshold":[18,33],"destination":4005,"arrival":[15,1]',
-    'BlueUnovaRoute2Passage.unlocked?')),"native pair or guard absent")
+    'module BlueUnovaRoute2Passage', 'def self.unlocked?',
+    'state[BlueUnovaFirstN::PREVIOUS]==true && state[BlueUnovaFirstN::DONE]==true')) and
+    'GATE=b"BlueUnovaRoute2Passage.unlocked?"' in proposal,"native pair or guard absent")
 need('not walk.native_walkable(after,tiles,(12,0))' in overlay and
      'not {4018,4040,4066,4067}&ids' in overlay,"excluded northern approach absent")
 print("UNOVA_R02_APPROVED_V2_GEOMETRY_QA_OK "+json.dumps(dict(map=4047,geometry_sha256=GEOM,
