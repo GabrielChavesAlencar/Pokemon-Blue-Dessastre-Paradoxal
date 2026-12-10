@@ -1,0 +1,6 @@
+# Big Wave Beach — MapID 6035 — v01
+Exterior USUM da costa oeste de Melemele, 46×43 tiles. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4; 6035 é a referência do catálogo Alola, sem alocação nova. A enseada ampla fica ao norte com o maciço rochoso e dois quiosques; a areia afunila ao sul. O acesso da Rota 2 (6011) corre em um patamar a leste, distinto do contato baixo em direção a Sandy Cave. Não atribui novo ID à caverna.
+Referências: https://pente.koro-pokemon.com/usum/map-big-wave-beach.shtml (acessos) e https://www.pokekalos.fr/jeux/3ds/ultrasoleilultralune/articles-plage-big-wave-537.html (forma, elevação e alinhamento dos quiosques). Big Wave Beach usa USUM, não a planta de SM. Nenhum pixel dos guias foi importado.
+O alinhamento Big Wave/Sandy Cave do workflow histórico 47742036846 é selado e não foi alterado. Pontos desta prancha são posições visuais: sem event, traslado, loja BP, treino de surf, embarque, pesca, água navegável ou item. Nenhuma mudança em mapas vizinhos.
+Validação estática: 1.978 células totais; 556 células de superfície no modelo, com todos os marcos alcançáveis sem água; prova nativa não executada. PNG reproduzido byte a byte dos tiles Kanto, SHA-256 52577e5181cf93cb246dea6fecadf48e2280a20e43de9d58ee6eda2b1a820063.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
