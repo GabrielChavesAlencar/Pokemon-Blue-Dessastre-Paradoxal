@@ -346,7 +346,7 @@ def walk_process(game,proof,seal,config):
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for tap in sorted(proof.glob("viola_species_trace_*.txt")):
                 print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
-            for cue in ("starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
+            for cue in ("legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
                         "starter_confirm_fennekin.txt","starter.txt","bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",

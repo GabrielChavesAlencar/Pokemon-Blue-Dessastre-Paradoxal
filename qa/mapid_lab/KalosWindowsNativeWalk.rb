@@ -24,6 +24,24 @@ module BlueKalosNativeWalk
     from=pos.drop(1)
     events=$game_map.events.values.to_h { |event| [[event.x,event.y],true] }
     seek=[target.x,target.y]
+    # Occasionally a timed key lands exactly on this old touch event before
+    # its interpreter starts. Never synthesize the event or the destination.
+    # Allow one honest step out, so a fresh step back can trigger it normally.
+    if action=="touch" && from==seek && $game_map.map_id==5003 && target.id==1
+      unless @legacy_r01_retouch
+        dir=STEPS.keys.find do |heading|
+          dx,dy=STEPS.fetch(heading)
+          cell=[from[0]+dx,from[1]+dy]
+          $game_map.valid?(*cell) && !events[cell] && $game_player.passable?(*from,heading)
+        end
+        if dir
+          @legacy_r01_retouch=true
+          mark("legacy_r01_retouch",[5003,1,*from,dir].join(","))
+          return [[dir],dir]
+        end
+      end
+      return nil
+    end
     queue,visited=[[from,[]]], {from=>true}
     until queue.empty?
       point,path=queue.shift
