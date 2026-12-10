@@ -36,7 +36,7 @@ def need(ok, why):
 
 NUVEMA_METADATA = True
 
-def inject(raw, nonce, hoenn_qa=False, *, physical_ids=None):
+def inject(raw, nonce, hoenn_qa=False, *, physical_ids=None, kalos_compile=False):
     if physical_ids is None:
         index_proof = 'load_data("Data/MapInfos.rxdata").size == 990'
         physical_compile = ""
@@ -59,6 +59,12 @@ def inject(raw, nonce, hoenn_qa=False, *, physical_ids=None):
         text=text.replace(anchor_text,f'File.binwrite("{STAGE}", "{label}")\n    '+anchor_text,1)
     verification = ('      load "Data/blue-mapid-hoenn-start-qa.rb"\n'
                     '      BlueMapIDHoennStartQA.prove("Data/blue-mapid-hoenn-start-metadata.txt")\n') if hoenn_qa else ""
+    session = ""
+    if kalos_compile:
+        need(physical_ids is not None and not hoenn_qa, "Kalos compile QA must have the 991 prologue baseline")
+        lab = "Data/blue-mapid-kalos-r04-native-stage"
+        session = f'      load "{lab}/KalosWindowsNativeCompileOnly.rb"\n' + \
+                  f'      BlueMapIDKalosNativeCompileOnly.apply!(counts,"{nonce}")\n'
     body=f'''    begin
       File.binwrite("{STAGE}", "geography")
       raise "wrong build context" unless ENV["BLUE_MAPID_SETUP_NONCE"] == "{nonce}"
@@ -75,7 +81,7 @@ def inject(raw, nonce, hoenn_qa=False, *, physical_ids=None):
       raise "unexpected compiled regions" unless counts == [42,2,2,1,20]
       {'BlueMapIDCompileGeography.compile_nuvema' if NUVEMA_METADATA else ''}
       {physical_compile}
-{verification}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
+{verification}{session}      File.binwrite("{RECEIPT}", "{nonce}," + counts.join(","))
     rescue Exception => e
       File.binwrite("{ERROR}",e.full_message)
       exit! 1
@@ -97,7 +103,14 @@ def isolate_mkxp(game):
     path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
 
 
-def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_trial_option=None):
+def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_trial_option=None,kalos_compile=False):
+    if kalos_compile:
+        need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+             os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+             os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-native-compile" and
+             physical_ids is not None and unova_trial_ids is None and mesa is not None,
+             "Native Kalos compile is restricted to its own disposable workflow")
     need(unova_trial_option is None or unova_trial_ids is not None,"native Unova test switch without scope")
     if unova_trial_ids is not None:
         need(os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -141,7 +154,7 @@ def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_tria
                 out.write((source / "integrated_gate_b_hoenn.rb").read_bytes())
                 out.write(b"\n")
                 out.write((source / "hoenn_start_native.rb").read_bytes())
-        built=inject(prior,nonce,hoenn_qa,physical_ids=physical_ids)
+        built=inject(prior,nonce,hoenn_qa,physical_ids=physical_ids,kalos_compile=kalos_compile)
         if unova_trial_ids is not None:
             from qa.mapid_lab.unova_windows_trial_compile import expand_compiler_archive
             from qa.mapid_lab.unova_windows_trial_scope import OPTION
@@ -172,6 +185,10 @@ def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_tria
         need(receipt.is_file() and receipt.read_text(encoding="ascii")==nonce+",42,2,2,1,20" and
              (data/"PluginScripts.rxdata").is_file() and not (data/"blue-compile-request.txt").exists(),
              "native compile receipt was not completed")
+        if kalos_compile:
+            payload=plain(game/"Data/blue-mapid-kalos-r04-native-proof.txt").read_text(encoding="ascii").strip().split(",")
+            need(payload[:4]==[nonce,"991","20","218"] and payload[-2:]==["2","12"],
+                 "Native same-process Kalos compiler proof lacks the current nonce")
         if hoenn_qa:
             print("MAPID_HOENN_START_FIELDS_OK ids=2000,2004 prior_records=unchanged "
                   "negative_controls=3 dive=2002,2003,2002 xy=10,3",flush=True)
@@ -199,7 +216,7 @@ def prepare(tmp, *, mesa=None):
     return finish_prepared(game,tmp,mesa=mesa)
 
 
-def finish_prepared(game,tmp,*,mesa=None,physical_ids=None):
+def finish_prepared(game,tmp,*,mesa=None,physical_ids=None,kalos_compile=False):
     isolate_mkxp(game)
     # Structural K06 QA creates one literal, non-save sentinel. Never publish it,
     # and never remove any other file from a saves directory.
@@ -232,7 +249,7 @@ def finish_prepared(game,tmp,*,mesa=None,physical_ids=None):
     try:
         for rel in ("Game.exe","Game.ini","mkxp.json","Data/Scripts.rxdata"):
             need(plain(native_path/rel).is_file(),"native input missing: "+rel)
-        run_native(native_path,tmp,mesa,physical_ids=physical_ids)
+        run_native(native_path,tmp,mesa,physical_ids=physical_ids,kalos_compile=kalos_compile)
         verify_compiled_decades(native_path / "Data", nuvema_metadata=NUVEMA_METADATA,physical_ids=physical_ids)
     finally:
         if native_path!=game:
