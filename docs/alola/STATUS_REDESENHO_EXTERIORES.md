@@ -9,5 +9,6 @@
 | Escola de Treinadores (pátio) | 6030 | [v01 USUM aprovada](trainers-school-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Entrada de Verdant Cavern | 6011 → 6032 | [v01 USUM aprovada](verdant-entrance-v01/README.md) | Proposta localizada, não aplicada à Rota 2 nem ao motor |
 | Cemitério de Hau’oli | 6033 | [v01 USUM aprovada](hauoli-cemetery-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Campos de Frutas | 6034 | [v01 USUM aprovada](berry-fields-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
