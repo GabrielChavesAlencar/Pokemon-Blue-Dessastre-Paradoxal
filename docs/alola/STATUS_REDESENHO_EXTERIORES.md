@@ -29,5 +29,6 @@
 | Memorial Hill | 6051 | [v01 USUM aprovada](memorial-hill-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Akala Outskirts | 6052 | [v01 USUM aprovada](akala-outskirts-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Ruínas da Vida (exterior) | 6053 | [v01 USUM aprovada](ruins-of-life-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Hano Grand Resort (exterior) | 6054 | [v01 USUM aprovada](hano-grand-resort-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
