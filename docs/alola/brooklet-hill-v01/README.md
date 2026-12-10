@@ -1,0 +1,6 @@
+# Brooklet Hill — MapID 6045 — v01
+Prancha exterior Akala, 58×48 tiles Kanto FRLG Outside e Sea, desenhada a partir de USUM. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Candidato 6045 e chegada da Rota 5 (6014), sem alocação de novo ID nem edição de vizinhos.
+Referências: https://pente.koro-pokemon.com/usum/map-seseragi-no-oka.shtml e https://www.pokebip.com/pokedex/ultra-soleil-ultra-lune/localisations/alola/colline-clapotis. Ponte de travessia no lago alto, píer curto no lago intermediário, terceiro lago junto à curva inferior e lago do Totem separado a sudoeste. Nenhum pixel da referência foi importado. O limiar para a prova foi sinalizado, não conectado.
+Prova anterior de terraços secos 47755882400 não valida esta matriz. Coordenadas da prancha são visuais; nenhum Lapras, Surf, pesca, Wishiwashi, prova da Lana, Totem, evento ou transfer instalado.
+Verificação local: 2.784 células, 219 no grafo das trilhas e decks; cinco pontos do eixo ligados, lago da prova sem conexão seca artificial. PNG reproduzido byte a byte dos tiles Kanto, SHA-256 e70495be84bd0883dd27b04d643c407759633d19145f4060ecc4b53767ff89e9. Sem execução no Game.exe nem campanha.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
