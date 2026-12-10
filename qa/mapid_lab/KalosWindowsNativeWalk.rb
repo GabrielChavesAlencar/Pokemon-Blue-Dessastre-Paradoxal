@@ -92,16 +92,52 @@ module BlueKalosNativeWalk
         @in_regions=false
         @picked=:accepted
       end
-    elsif @in_regions && m==:pbShowCommands && b.local_variable_defined?(:commands)
-      commands=b.local_variable_get(:commands)
+    elsif @in_regions && r.equal?(BlueKantoTitle) && m==:start_region_names
       if call
-        need(commands.is_a?(Array) && commands.count(_INTL("Kalos"))==1 &&
-             commands.first==_INTL("Decades") && commands.none? { |x| x.match?(/Chespin|Fennekin|Froakie/i) },
-             "Kalos region label or menu-only starter changed")
-        @regions=commands
-        mark("region_menu",commands.index(_INTL("Kalos")))
-      elsif @regions.equal?(commands)
-        @picked=commands[t.return_value]==_INTL("Kalos")
+        mark("region_titles_enter","building_voice")
+      else
+        labels=t.return_value
+        need(labels.is_a?(Array) && labels.count(_INTL("Kalos"))==1,"Native names did not expose authorized Kalos")
+        @regions=labels
+        mark("region_titles_complete","#{labels.length},kalos=#{labels.index(_INTL("Kalos"))}")
+      end
+    elsif @in_regions && r.equal?(BlueMapIDKalosStartSeal) && m==:verified_manifest?
+      mark(call ? "region_reseal_enter" : "region_reseal_return",call ? "full_manifest" : t.return_value)
+    elsif @in_regions && [:pbMessage,:pbShowCommands].include?(m)
+      args=b.local_variables
+      labels=args.map { |var| b.local_variable_get(var) }.find { |val| val.equal?(@regions) && @regions }
+      if labels
+        if call
+          mark(m==:pbMessage ? "region_dialog_entry" : "region_menu_controller",
+               "#{m},#{labels.length},kalos=#{labels.index(_INTL("Kalos"))}")
+          @region_commands_started=true if m==:pbShowCommands
+        elsif t.return_value.is_a?(Integer)
+          @picked=labels[t.return_value]==_INTL("Kalos")
+          mark("native_region_choice",t.return_value)
+        end
+      end
+    elsif @in_regions && m==:pbMessageDisplay && call
+      args=b.local_variables
+      wnd=args.map { |var| b.local_variable_get(var) }.find { |val|
+        defined?(Window_AdvancedTextPokemon) && val.is_a?(Window_AdvancedTextPokemon)
+      }
+      if wnd
+        @question_window=wnd
+        mark("region_prompt_draw","pbMessageDisplay")
+      end
+    elsif @in_regions && m==:update && !call
+      if r.equal?(@question_window) && !@region_commands_started &&
+           r.respond_to?(:pausing?) && r.pausing? && r.visible
+        mark("region_prompt_pausing","text_waiting")
+      elsif defined?(Window_CommandPokemon) && r.is_a?(Window_CommandPokemon) && r.visible
+        # Trace the live widget as well as method calls: parameter names can
+        # vary, but no keys go to the chooser until its exact labels are visible.
+        labels=r.instance_variable_get(:@commands)
+        if @regions && labels.is_a?(Array) && labels==@regions
+          @region_commands_started=true
+          mark("region_menu",labels.index(_INTL("Kalos")))
+          mark("region_menu_cursor_#{r.index}",r.index)
+        end
       end
     elsif call && defined?(CharacterSelectionScene) && r.is_a?(CharacterSelectionScene) && m==:pbMidScene
       mark("character","native")
