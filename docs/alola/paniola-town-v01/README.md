@@ -1,0 +1,6 @@
+# Paniola Town — MapID 6003 — v01
+Prancha exterior de Akala com 44×42 tiles Kanto FRLG. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Referências de catálogo: Vila 6003, Rota 4 6013 ao sul, Rota 6 6015 a leste, Paniola Ranch 6043 ao norte. Não junta a vila ao rancho nem cria um ID.
+Referências USUM: https://pente.koro-pokemon.com/usum/map-ohana-town.shtml e https://www.media.pokekalos.fr/img/jeux/usul/guide/ohana.jpg (vista aérea). Rua larga de terra, lagoa a oeste, fachada maior da casa do Kiawe e Centro Pokémon no norte; quadras de fachadas de madeira nas duas laterais do eixo sul. A travessa a leste é separada da saída do rancho. Nenhum pixel da referência foi importado na matriz.
+O candidato anterior 47752339205 não prova a execução desta revisão. Posições desta prancha são visuais; sem pesca, recompensas, fachada funcional, eventos de história ou transfer.
+Verificação estática: 1.848 células totais, 612 no modelo de superfície, os seis marcos se alcançam sem cruzar água ou edifícios. PNG reproduzido byte a byte com tiles Kanto, SHA-256 7fc06f5c8de2fe9f3230335a3d06ac9d3fe35a88b7d47abe565fa99778a6f54d. Sem Game.exe ou campanha.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
