@@ -499,7 +499,9 @@ module AlolaPrimaryHalaProbe
         File.binwrite("Data/alola-primary-yard-inside-back.csv",back)
         AlolaHomeNative.physical_leg("alola-primary-yard-inside-go.csv",saves)
         HA.need(HA.position==[6030,17,11] && !$game_player.passable?(17,11,8) &&
-          $game_map.events.keys==[1],"school building opened, or yard path was lost")
+          $game_map.events.keys==[1] && [$game_map.width,$game_map.height]==[36,77] &&
+          $game_map.tileset_name=="Alola_QA_6030_Outside_Interior",
+          "school building opened, yard path was lost, or private texture not loaded")
         $game_player.turn_generic(8)
         HA.need(!$game_player.check_event_trigger_there([0]),"unowned building Action was allowed")
         AlolaHomeNative.physical_leg("alola-primary-yard-inside-back.csv",saves)

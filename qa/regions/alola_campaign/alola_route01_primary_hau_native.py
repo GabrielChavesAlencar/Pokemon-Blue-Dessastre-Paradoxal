@@ -173,6 +173,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     infos=data/"MapInfos.rxdata"
     old=loads(infos.read_bytes())
     original_palette=sha(data/"Tilesets.rxdata")
+    expected_palette=original_palette
+    campus_hashes=None
     new_ids = ({6000,6010,6027,6028} if mahalo else {6000,6010,6027} if iki else {6010,6027})
     if hala:
         new_ids.update({6030,6031})
@@ -280,9 +282,28 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         payloads[6010], lab_to, lab_back = wire_lab_door(payloads[6010], sheet,
                                                        read_json(LAB/"extended_registry.json"))
         from alola_route01_primary_schoolyard import wire_yard
+        from alola_school_private_atlas import NAME as CAMPUS_TEXTURE, build as campus_build, render as campus_render
+        registry=read_json(LAB/"extended_registry.json")
+        reference=ROOT/"alola-layout-reference/qa/mapid_lab"
+        campus,campus_tables,campus_png,campus_layers,campus_report=campus_build(
+            source,registry,reference,game=game,game_slot=loads(payloads[6010]).attrs["@tileset_id"])
         payloads[6010], payloads[6030], yard_to, yard_back = wire_yard(
-            game,payloads[6010],sheet,read_json(LAB/"extended_registry.json"),
-            ROOT/"alola-layout-reference/qa/mapid_lab")
+            game,payloads[6010],sheet,registry,reference,campus)
+        campus_art=game/"Graphics/Tilesets"/(CAMPUS_TEXTURE.decode("ascii")+".png")
+        campus_preview=runner/"blue-alola-school-campus-preview.png"
+        require(not campus_art.exists() and not campus_preview.exists() and
+                sha(data/"Tilesets.rxdata")==original_palette,
+                "private atlas or preview would overwrite an existing asset")
+        with campus_art.open("xb") as fp:
+            fp.write(campus_png)
+        data.joinpath("Tilesets.rxdata").write_bytes(campus_tables)
+        expected_palette=sha(data/"Tilesets.rxdata")
+        with campus_preview.open("xb") as fp:
+            fp.write(campus_render(campus_layers,campus_png))
+        campus_hashes={str(campus_art):sha(campus_art),str(campus_preview):sha(campus_preview)}
+        print("ALOLA_PRIMARY_SCHOOL_CAMPUS_RENDER_OK",json.dumps({
+            **campus_report,"preview_sha256":campus_hashes[str(campus_preview)],
+            "private_texture_qa_only":True,"interior_transfers":0},sort_keys=True))
         for leg,rows in (("to",yard_to),("back",yard_back)):
             (data/f"alola-primary-yard-{leg}.csv").write_text(
                 "".join(f"{direction},6010,{x},{y}\n" for direction,x,y in rows),encoding="ascii")
@@ -337,7 +358,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         checked[species]={"decline":True,"loss_retry":True,"win":True,"repeat_blocked":True,
                           "cold_reopen":True,"save_unchanged":True}
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
-            and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
+            and sha(data/"Tilesets.rxdata")==expected_palette and not any((profile/"saves").iterdir())
+            and (not campus_hashes or all(sha(Path(p))==v for p,v in campus_hashes.items())),
             "maps, palette or baseline saves changed unexpectedly")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")

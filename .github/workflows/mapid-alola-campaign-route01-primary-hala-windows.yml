@@ -110,6 +110,13 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Preparar verificador de pixels e prévia da Escola
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Join-Path $env:RUNNER_TEMP 'blue-school-atlas-lock.txt'
+          'Pillow==13.0.0 --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b' | Set-Content -LiteralPath $lock -Encoding ascii
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r $lock
+          if ($LASTEXITCODE -ne 0) { throw 'Verificador de pixels indisponível.' }
       - name: Testar conversa de Hala após resgate e reabertura
         run: |
           $env:PYTHONPATH = "$pwd/alola-layout-reference/qa/mapid_lab;$pwd/alola-hau-fixture/qa/mapid_lab;$pwd/qa/regions/alola_campaign;$pwd;$pwd/scripts/regions"
@@ -158,11 +165,16 @@ jobs:
           Write-Output 'ALOLA_PRIMARY_IKI_DEX_GRANT_NATIVE_OK grants=3 cold_reloads=3 samples=15 menu_measured=true'
           Write-Output 'ALOLA_PRIMARY_ROTOM_DEX_SCENE_NATIVE_OK upgrades=3 reloads=3 building_open=false'
           Write-Output 'ALOLA_PRIMARY_SCHOOLYARD_NATIVE_OK denials=3 roundtrips=3 building_open=false'
+          if (!(Test-Path (Join-Path $env:RUNNER_TEMP 'blue-alola-school-campus-preview.png'))) {
+            throw 'Prévia auditada da Escola não encontrada.'
+          }
+          Write-Output 'ALOLA_PRIMARY_SCHOOL_CAMPUS_SEALED_NATIVE_OK roundtrips=3 building_open=false new_map_ids=0'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-route01-primary-hala-native-receipt
           path: |
             ${{ runner.temp }}/blue-alola-primary-hala-native.json
             ${{ runner.temp }}/blue-alola-primary-native-dex.json
+            ${{ runner.temp }}/blue-alola-school-campus-preview.png
           if-no-files-found: error
           retention-days: 5

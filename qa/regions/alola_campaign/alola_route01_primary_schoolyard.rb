@@ -28,7 +28,7 @@ module BlueAlolaPrimarySchoolyard
 
     def anchored?
       yard=load_data("Data/Map6030.rxdata")
-      return false unless [yard.width,yard.height]==[36,29] && yard.events.keys==[1]
+      return false unless [yard.width,yard.height]==[36,77] && yard.events.keys==[1]
       door=yard.events[1]
       page=door.pages.first
       page && [door.id,door.name,door.x,door.y,page.trigger]==[1,EXIT,17,28,0] &&

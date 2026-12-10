@@ -46,21 +46,28 @@ def extend_table(outside, inside, key, remap):
     return RubyData("Table",raw)
 
 
-def prove(frlg,registry,reference):
-    source_table=yard.read(frlg,"Data/Tilesets.rxdata")
+def build(frlg,registry,reference,game=None,game_slot=None):
+    origin_table=yard.read(frlg,"Data/Tilesets.rxdata")
+    origin=loads(origin_table)
+    inside=origin[FRLG_SLOT].attrs
+    need(text(inside["@tileset_name"])==SHEET,"unexpected Kanto interior source slot")
+    if game is None:
+        game=frlg
+        role=loads(yard.read(frlg,"Data/Map005.rxdata"))
+        outside_id=role.attrs["@tileset_id"]
+    else:
+        outside_id=game_slot
+    source_table=yard.read(game,"Data/Tilesets.rxdata")
     slots=loads(source_table)
-    role=loads(yard.read(frlg,"Data/Map005.rxdata"))
-    outside_id=role.attrs["@tileset_id"]
+    need(type(outside_id) is int and 0<outside_id<len(slots),"outside slot invalid")
     outside=slots[outside_id].attrs
-    inside=slots[FRLG_SLOT].attrs
-    need(outside_id!=FRLG_SLOT and text(inside["@tileset_name"])==SHEET,"unexpected source slots")
     out_name=text(outside["@tileset_name"])
-    old_pixels=yard.read(frlg,f"Graphics/Tilesets/{out_name}.png")
+    old_pixels=yard.read(game,f"Graphics/Tilesets/{out_name}.png")
     room_pixels=yard.read(frlg,f"Graphics/Tilesets/{SHEET}.png")
     need(sha256(room_pixels).hexdigest()==SHA,"wrong Interior general image")
     ext=json.loads((reference/"alola_trainers_school_layout.json").read_text(encoding="utf8"))
     ext_layers,ext_walls=yard.geometry(ext)
-    yard.audit_palette(frlg,slots,outside_id,ext,ext_layers,ext_walls)
+    yard.audit_palette(game,slots,outside_id,ext,ext_layers,ext_walls)
     original,rooms=rgba(old_pixels),rgba(room_pixels)
     layers,manifest=compose(registry,reference,original.height)
     remap=manifest["atlas_suffix"]
@@ -86,7 +93,8 @@ def prove(frlg,registry,reference):
     for key in FIELDS:
         entry[key]=extend_table(outside,inside,key,remap)
     appended=RubyObject(slots[outside_id].name,entry)
-    checked=loads(serialize(list(slots)+[appended]))
+    table_blob=serialize(list(slots)+[appended])
+    checked=loads(table_blob)
     need(checked[:-1]==slots and checked[-1]==appended,"stock slots changed in private atlas serialization")
     for field in FIELDS:
         old=attr_table(outside,field)
@@ -98,16 +106,42 @@ def prove(frlg,registry,reference):
             expected=(0 if role=="." else 15) if field=="@passages" else 0
             actual=dst[remap[tile]] & 15 if field=="@passages" else dst[remap[tile]]
             need(actual==expected,f"wrong physical role for {role} / {field}")
-    campus=loads(yard.map_bytes({"size":list(SIZE)},layers,new_id))
+    campus_blob=yard.map_bytes({"size":list(SIZE)},layers,new_id)
+    campus=loads(campus_blob)
     need(campus.attrs["@tileset_id"]==new_id and campus.attrs["@events"]=={} and
-        source_table==yard.read(frlg,"Data/Tilesets.rxdata"),
+        source_table==yard.read(game,"Data/Tilesets.rxdata") and
+        origin_table==yard.read(frlg,"Data/Tilesets.rxdata"),
         "the original palette was modified or a school port opened")
-    return {"marker":"ALOLA_PRIMARY_SCHOOL_PRIVATE_ATLAS_OK","width":decoded.width,
+    report={"marker":"ALOLA_PRIMARY_SCHOOL_PRIVATE_ATLAS_OK","width":decoded.width,
         "outside_px_height":original.height,"private_px_height":decoded.height,
         "interior_pixels_checked":len(remap)*TILE_SIZE*TILE_SIZE,
         "stock_slots_preserved":len(slots),"private_slot":new_id,
         "map_owner":6030,"new_map_ids":0,"runtime_ports":0,
         "native":False,"installed":False,"private_png_sha256":sha256(serialized_png.getvalue()).hexdigest()}
+    return campus_blob, table_blob, serialized_png.getvalue(), layers, report
+
+
+def render(layers, png):
+    """Render the full sealed study from the exact atlas and verified matrix."""
+    sheet=rgba(png)
+    w,h=SIZE
+    output=Image.new("RGBA",(w*TILE_SIZE,h*TILE_SIZE))
+    pixels={}
+    for layer in layers:
+        for i,tile in enumerate(layer):
+            if not tile:
+                continue
+            need(tile>=TILE_ORIGIN and box(tile)[3]<=sheet.height,"invalid render cell")
+            if tile not in pixels:
+                pixels[tile]=sheet.crop(box(tile))
+            output.alpha_composite(pixels[tile],((i%w)*TILE_SIZE,(i//w)*TILE_SIZE))
+    data=BytesIO()
+    output.save(data,format="PNG")
+    return data.getvalue()
+
+
+def prove(frlg,registry,reference):
+    return build(frlg,registry,reference)[-1]
 
 
 if __name__=="__main__":

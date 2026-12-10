@@ -19,7 +19,7 @@ EXIT = b"Alola: saida do patio da Escola"
 CALL = b"BlueAlolaPrimarySchoolyard.allowed?"
 
 
-def wire_yard(game, route_data, palette, registry, reference):
+def wire_yard(game, route_data, palette, registry, reference, campus):
     report=audit(registry,reference)
     require(report["yard_walk_steps"]==16 and report["native_transfers"]==0,
             "school source seam not sealed or corridor changed")
@@ -46,7 +46,9 @@ def wire_yard(game, route_data, palette, registry, reference):
     layers,blocked=school.geometry(doc)
     slot=attrs["@tileset_id"]
     school.audit_palette(game,loads((game/"Data/Tilesets.rxdata").read_bytes()),slot,doc,layers,blocked)
-    yard=loads(school.map_bytes(doc,layers,slot))
+    yard=loads(campus)
+    require((yard.attrs["@width"],yard.attrs["@height"])==(36,77) and not yard.attrs["@events"],
+            "only the sealed campus candidate may receive the established yard return")
     exit=transfer_event(YARD_PORT,(ROUTE[1],*ROUTE_LANDING),2)
     exit.attrs["@name"]=EXIT
     exit.attrs["@pages"][0].attrs["@trigger"]=0
