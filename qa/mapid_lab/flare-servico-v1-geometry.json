@@ -1,0 +1,570 @@
+{
+  "identity": {
+    "symbol": "HQ_FLARE_SAIDA_SERVICO",
+    "width": 21,
+    "height": 15,
+    "palette_role": "7",
+    "geometry_sha256": "0dbcc984a3f675301922935ca79945fff0fe07a6605344232bc230814ad457c8",
+    "key": "kalos:xy:hq_flare_saida_servico",
+    "id": 5063,
+    "opening": false
+  },
+  "same_native_and_visual_size": [
+    21,
+    15
+  ],
+  "source_floor_rectangles": [
+    [
+      4,
+      11,
+      8,
+      13
+    ],
+    [
+      4,
+      7,
+      8,
+      12
+    ],
+    [
+      6,
+      7,
+      16,
+      10
+    ],
+    [
+      13,
+      5,
+      17,
+      8
+    ],
+    [
+      13,
+      2,
+      17,
+      5
+    ],
+    [
+      12,
+      4,
+      14,
+      6
+    ]
+  ],
+  "native_and_visual_floor": [
+    [
+      4,
+      7
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      4,
+      11
+    ],
+    [
+      4,
+      12
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      5,
+      12
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      6,
+      12
+    ],
+    [
+      6,
+      13
+    ],
+    [
+      6,
+      14
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      7
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      8,
+      12
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      9,
+      8
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      11,
+      8
+    ],
+    [
+      11,
+      9
+    ],
+    [
+      11,
+      10
+    ],
+    [
+      12,
+      4
+    ],
+    [
+      12,
+      5
+    ],
+    [
+      12,
+      6
+    ],
+    [
+      12,
+      7
+    ],
+    [
+      12,
+      8
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      12,
+      10
+    ],
+    [
+      13,
+      2
+    ],
+    [
+      13,
+      3
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      13,
+      5
+    ],
+    [
+      13,
+      6
+    ],
+    [
+      13,
+      7
+    ],
+    [
+      13,
+      8
+    ],
+    [
+      13,
+      9
+    ],
+    [
+      13,
+      10
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      14,
+      3
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      14,
+      5
+    ],
+    [
+      14,
+      6
+    ],
+    [
+      14,
+      7
+    ],
+    [
+      14,
+      8
+    ],
+    [
+      14,
+      9
+    ],
+    [
+      14,
+      10
+    ],
+    [
+      15,
+      1
+    ],
+    [
+      15,
+      2
+    ],
+    [
+      15,
+      3
+    ],
+    [
+      15,
+      4
+    ],
+    [
+      15,
+      5
+    ],
+    [
+      15,
+      6
+    ],
+    [
+      15,
+      7
+    ],
+    [
+      15,
+      8
+    ],
+    [
+      15,
+      9
+    ],
+    [
+      15,
+      10
+    ],
+    [
+      16,
+      2
+    ],
+    [
+      16,
+      3
+    ],
+    [
+      16,
+      4
+    ],
+    [
+      16,
+      5
+    ],
+    [
+      16,
+      6
+    ],
+    [
+      16,
+      7
+    ],
+    [
+      16,
+      8
+    ],
+    [
+      16,
+      9
+    ],
+    [
+      16,
+      10
+    ],
+    [
+      17,
+      2
+    ],
+    [
+      17,
+      3
+    ],
+    [
+      17,
+      4
+    ],
+    [
+      17,
+      5
+    ],
+    [
+      17,
+      6
+    ],
+    [
+      17,
+      7
+    ],
+    [
+      17,
+      8
+    ]
+  ],
+  "native_and_visual_portals": {
+    "P": {
+      "event": 1,
+      "tiles": [
+        [
+          6,
+          14
+        ],
+        [
+          6,
+          13
+        ]
+      ],
+      "peer": 5062,
+      "peer_event": 2,
+      "peer_tiles": [
+        [
+          21,
+          13
+        ],
+        [
+          20,
+          13
+        ]
+      ],
+      "out": "reentry_open?",
+      "inc": "unrestricted outbound egress"
+    },
+    "G": {
+      "event": 2,
+      "tiles": [
+        [
+          15,
+          1
+        ],
+        [
+          15,
+          2
+        ]
+      ],
+      "peer": 5055,
+      "peer_event": 5,
+      "peer_tiles": [
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "out": "unrestricted outbound egress",
+      "inc": "reentry_open?",
+      "prior_visual_seal": [
+        20,
+        15
+      ],
+      "prior_visual_approach": [
+        19,
+        17
+      ]
+    }
+  },
+  "native_and_visual_actor": {
+    "e": 4401,
+    "xy": [
+      10,
+      9
+    ],
+    "method": "service_post"
+  },
+  "reference_context_only": {
+    "ref-785.webp": "b3f1cd93d5a770d2ecd1492312928b5910e30ac56de68ad42a68e30a9f4fee3d",
+    "reference-xy.jpg": "b479de92a8cecfdf21f254a168695341085b5f2b8ac479c2b81af2a3a4cddfa4"
+  },
+  "geometry": {
+    "dry": 96,
+    "two_way_geometric_steps": 20,
+    "post_from_south": 7,
+    "post_from_north": 11,
+    "geometry_matches_native_cells": true,
+    "forward_guard_table_when_profile_mounted": [
+      {
+        "profile_ready": false,
+        "perimeter_clear": false,
+        "perimetro_to_servico": true,
+        "servico_to_geosenge": true,
+        "geosenge_to_servico": false,
+        "servico_to_perimetro": false
+      },
+      {
+        "profile_ready": false,
+        "perimeter_clear": true,
+        "perimetro_to_servico": true,
+        "servico_to_geosenge": true,
+        "geosenge_to_servico": false,
+        "servico_to_perimetro": false
+      },
+      {
+        "profile_ready": true,
+        "perimeter_clear": false,
+        "perimetro_to_servico": true,
+        "servico_to_geosenge": true,
+        "geosenge_to_servico": false,
+        "servico_to_perimetro": false
+      },
+      {
+        "profile_ready": true,
+        "perimeter_clear": true,
+        "perimetro_to_servico": true,
+        "servico_to_geosenge": true,
+        "geosenge_to_servico": true,
+        "servico_to_perimetro": true
+      }
+    ]
+  },
+  "no_source_edits": true
+}
