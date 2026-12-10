@@ -88,6 +88,8 @@ class AndroidKantoOverworldMusicTest(unittest.TestCase):
         rows = []
         for _, filename in PROBES.values():
             rel = "Audio/BGM/Kanto/" + filename
+            if rel in tracks:
+                continue
             data = ("synthetic:" + filename).encode()
             tracks[rel] = data
             blob = sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
