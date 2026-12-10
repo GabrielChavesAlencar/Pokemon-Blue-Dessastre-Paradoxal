@@ -135,6 +135,10 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     need(opening.checkpoint("sycamore_npc",seconds=35)=="5071,302","Wrong Lab actor")
     result=SycamoreCommands(opening).play()
     need(result in ("victory","defeat"),"Native Sycamore battle did not finish")
+    for tap in sorted(proof.glob("sycamore_squirtle_*.txt")):
+        raw=plain(tap).read_text(encoding="utf-8").strip().split(",",1)
+        need(raw[0]==nonce and len(raw)==2,"Unexpected Squirtle comparison nonce")
+        print("MAPID_WINDOWS_KALOS_R05_SQUIRTLE_TACTICS",tap.stem,raw[1],flush=True)
     for tap in sorted(proof.glob("sycamore_legal_move_*.txt")):
         row=plain(tap).read_text(encoding="utf-8").strip().split(",")
         need(row[0]==nonce and len(row)==3,"Unexpected native move-sequence cue")

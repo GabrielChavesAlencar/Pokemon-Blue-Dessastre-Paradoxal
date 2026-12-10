@@ -149,6 +149,62 @@ module BlueKalosR05WalkWitness
     end
   end
 
+  def staged_move_stat(raw,stage)
+    return nil unless raw.is_a?(Integer) && raw>0 && stage.is_a?(Integer) && stage.between?(-6,6)
+    ratio=stage>=0 ? Rational(raw*(2+stage),2) : Rational(raw*2,2-stage)
+    [ratio.floor,1].max
+  end
+
+  def squirtle_move_scores(scratch_power,ember_power,atk,spa,df,spd,blaze)
+    return nil unless [scratch_power,ember_power,atk,spa,df,spd].all? { |x| x.is_a?(Integer) && x>0 }
+    # Compare the pre-rounding attack term, not engine damage and never RNG.
+    # Known battle: pure Fire user and pure Water defender. Fire STAB 3/2 and resistance 1/2.
+    scores=[Rational(scratch_power*atk,df),Rational(3*ember_power*spa,4*spd)]
+    scores[1]*=Rational(3,2) if blaze
+    scores
+  end
+
+  def select_vs_squirtle(battle,moves,default)
+    user=battle.battlers.first
+    foe=battle.battlers[1]
+    return default unless user.species==:FENNEKIN && foe.species==:SQUIRTLE
+    indices=[:SCRATCH,:EMBER].map { |id| moves.index { |move| move && move.id==id } }
+    stats=[user.attack,user.spatk,foe.defense,foe.spdef]
+    stages=[user.stages[:ATTACK],user.stages[:SPECIAL_ATTACK],foe.stages[:DEFENSE],foe.stages[:SPECIAL_DEFENSE]]
+    computed=stats.zip(stages).map { |stat,stage| staged_move_stat(stat,stage) }
+    actual=indices.map { |i| i ? moves[i] : nil }
+    powers=actual.map do |move|
+      next nil unless move
+      data=GameData::Move.try_get(move.id)
+      move.respond_to?(:baseDamage) ? move.baseDamage : (data.respond_to?(:power) ? data.power : nil)
+    end
+    pp=actual.map { |move| move && move.pp }
+    types=[user.pbTypes(true),foe.pbTypes(true)]
+    weather=battle.field.weather
+    blaze=user.hp*3<=user.totalhp && user.respond_to?(:hasActiveAbility?) && user.hasActiveAbility?(:BLAZE)
+    scores=squirtle_move_scores(*powers,*computed,blaze)
+    neutral_weather=[nil,:None,:NONE].include?(weather)
+    classification=actual[0] && actual[1] &&
+                   actual[0].respond_to?(:physicalMove?) && actual[0].physicalMove? &&
+                   actual[1].respond_to?(:specialMove?) && actual[1].specialMove? &&
+                   actual[0].type==:NORMAL && actual[1].type==:FIRE
+    scope=types==[[:FIRE],[:WATER]] && neutral_weather && classification &&
+          [:NONE,:None,nil].include?(user.status)
+    # 7% margin keeps near ties and integer damage rounding on the proven move.
+    favorable=scope && scores && pp.all? { |v| v && v>0 } && scores[1]*100>scores[0]*107
+    selected=favorable ? indices[1] : default
+    proof={:user_level=>user.level,:hp=>[user.hp,user.totalhp],:foe_hp=>[foe.hp,foe.totalhp],
+           :stats=>stats,:stages=>stages,:effective=>computed,:available_pp=>pp,:base_powers=>powers,
+           :types=>types,:weather=>weather,:status=>user.status,:verified_blaze=>!!blaze,
+           :comparison_scope=>!!scope,:scores=>scores && scores.map { |v| [v.numerator,v.denominator] },
+           :chosen=>moves[selected].id}
+    mark("sycamore_squirtle_tactics_%02d" % @sycamore_turn,proof.inspect)
+    selected
+  rescue StandardError => e
+    mark("sycamore_squirtle_stats_unavailable_%02d" % @sycamore_turn,e.class)
+    default
+  end
+
   def observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
     shop_ui_trace(t,r,m,b,call) if @potion_shop
@@ -221,10 +277,12 @@ module BlueKalosR05WalkWitness
     elsif @sycamore && r.is_a?(Battle::Scene) && m==:pbFightMenu
       @sycamore_fight=call
       if call
-        moves=r.instance_variable_get(:@battle).battlers.first.moves
+        battle=r.instance_variable_get(:@battle)
+        moves=battle.battlers.first.moves
         priority=@sycamore_foe==:BULBASAUR ? [:EMBER,:SCRATCH,:TACKLE] : [:SCRATCH,:TACKLE,:EMBER]
         choice=priority.filter_map { |id| moves.index { |move| move.id==id && move.pp>0 } }.first
         need(choice,"No ordinary usable attacking move")
+        choice=select_vs_squirtle(battle,moves,choice) if @sycamore_foe==:SQUIRTLE
         mark("sycamore_battle_attack_#{@sycamore_turn}",choice)
         slots=moves.each_index.select { |idx| moves[idx] && moves[idx].id }
         need(slots.include?(choice) && (slots-[0,1,2,3]).empty?,"Active native move slot list invalid")

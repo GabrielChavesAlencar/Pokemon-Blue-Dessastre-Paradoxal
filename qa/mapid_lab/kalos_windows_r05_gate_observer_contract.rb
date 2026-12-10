@@ -30,3 +30,13 @@ raise "Physical shop selector should match only the witnessed menu order" unless
   !BlueKalosNativeWalk.top_potion_menu?(["I'm here to buy","Leave"]) &&
   !BlueKalosNativeWalk.top_potion_menu?(["Buy","Sell","Quit"])
 puts "MAPID_WINDOWS_KALOS_R05_POTION_MENU_CONTRACT_OK exact_native_labels=true wrong_order_rejected=true native=false"
+obs=BlueKalosNativeWalk
+plain=obs.squirtle_move_scores(40,40,10,10,10,10,false)
+boosted=obs.squirtle_move_scores(40,40,10,10,10,10,true)
+raised_defense=obs.squirtle_move_scores(40,40,10,10,obs.staged_move_stat(10,2),10,false)
+lowered_attack=obs.squirtle_move_scores(40,40,obs.staged_move_stat(10,-2),10,10,10,false)
+raise "Wrong stage scaling or native Fire comparison heuristic" unless
+  plain==[40,30] && boosted==[40,45] && raised_defense==[20,30] && lowered_attack==[20,30] &&
+  obs.staged_move_stat(9,1)==13 && obs.staged_move_stat(9,-1)==6 &&
+  obs.staged_move_stat(9,7).nil?
+puts "MAPID_WINDOWS_KALOS_R05_SQUIRTLE_TACTICS_CONTRACT_OK fire_stab_and_resistance=true blast_threshold_scoped=true stage_scaling=true native=false"
