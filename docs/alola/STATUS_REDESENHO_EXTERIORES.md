@@ -17,5 +17,6 @@
 | Ten Carat Hill (clareira) | 6040 | [v01 USUM aprovada](ten-carat-hill-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Heahea Beach | 6041 | [v01 USUM aprovada](heahea-beach-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Heahea City | 6002 | [v01 USUM aprovada](heahea-city-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Pikachu Valley | 6042 | [v01 USUM aprovada](pikachu-valley-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
