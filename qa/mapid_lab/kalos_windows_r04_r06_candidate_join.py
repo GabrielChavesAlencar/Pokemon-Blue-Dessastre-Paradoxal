@@ -15,7 +15,7 @@ from server.ruby_marshal import loads
 from scripts.regions.stage import serialize
 from scripts.mapid_windows.deployment import all_parents, need, plain, safe_rel
 
-BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-viola-source"
+BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-native-compile"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 INDEX = "abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b"
 PALETTES = "f4b662f3dbc153209cc0d9efd903ffb003c10e85e934ad99ed7a4b963218197f"
@@ -128,7 +128,7 @@ def passable(obj, table, point):
     masks=table[obj.attrs["@tileset_id"]].attrs["@passages"].data
     return any(tiles) and all(t==0 or struct.unpack_from("<H",masks,20+2*t)[0]&15==0 for t in tiles)
 
-def stage(scratch, game, recipe, physical_overrides, head):
+def stage(scratch, game, recipe, physical_overrides, head, *, seven):
     temp=all_parents(Path(os.environ["RUNNER_TEMP"])).resolve(strict=True)
     workspace=all_parents(Path(os.environ["GITHUB_WORKSPACE"])).resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==BRANCH and
@@ -279,29 +279,5 @@ def stage(scratch, game, recipe, physical_overrides, head):
          "Map layers, events, or routes failed native data round-trip")
     pal_next=serialize(palettes)
     need(loads(pal_next)==palettes,"Palette failed native data round-trip")
-    for label,entries in (("physical",physical),("legacy",legacy),
-                          ("extension",{**story,**changes,"Data/Tilesets.rxdata":pal_next,**art})):
-        for rel,data in entries.items():
-            f=plain(game/rel)
-            mode="wb" if f.is_file() else "xb"
-            with f.open(mode) as out:
-                out.write(data)
-            need(plain(game/rel).read_bytes()==data,f"{label} readback mismatch: {rel}")
-    need(sha(plain(game/"Data/MapInfos.rxdata").read_bytes())==INDEX and
-         len(loads(plain(game/"Data/MapInfos.rxdata").read_bytes()))==991 and
-         all(plain(game/rel).read_bytes()==val for rel,val in legacy.items() if rel not in changes and rel not in story) and
-         all(plain(game/rel).read_bytes()==val for rel,val in physical.items() if rel!="Data/Tilesets.rxdata") and
-         {int(p.stem[3:]) for p in (game/"Data").glob("Map*.rxdata") if p.stem[3:].isdecimal()}==set(loads(idx)),
-         "Map index or unrelated legacy source changed by extension")
-    need(all(sha(plain(game/map_path(mid)).read_bytes())==RAW[str(mid)] for mid in (5022,5106,5110,5111,5112)),
-         "Later route or companion changed")
-    need(sha(plain(overlay/"config.dat").read_bytes())==receipt["config_sha256"],
-         "Original opening mount changed")
-    print("MAPID_WINDOWS_KALOS_R04_AUTHENTIC_OPENING_SOURCE_OK "+json.dumps({
-        "head":head,"map_ids":991,"routes":list(ROUTES),"append_only_palette_slots":[218],
-        "legacy_unchanged_doors":20,"new_receiver_events":added,"story_prerequisites":story_proof,
-        "compiled_readiness":False,"later_routes_enabled":False,
-        "changed_map_hashes":{rel:sha(data) for rel,data in sorted(changes.items())},
-        "candidate_palette_sha256":sha(pal_next),"source_transfers_verified":True,
-        "exact_approved_atlases":len(atlas_bytes),"approved_atlas_alpha_negative":True,
-        "compiled":False,"native":False,"installed":False,"published":False},sort_keys=True),flush=True)
+    from qa.mapid_lab.kalos_windows_r04_native_compile import native
+    native(scratch,game,recipe,seven,head,physical,legacy,{**story,**changes},art,pal_next,story_proof)
