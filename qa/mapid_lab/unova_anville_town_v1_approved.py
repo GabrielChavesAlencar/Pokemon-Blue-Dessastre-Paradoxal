@@ -15,7 +15,10 @@ assert dimensions(g["arrival_platform"])==[93,120]
 tracks=g["five_track_fan"]
 assert len(tracks)==5 and all(a[1]<b[1] for a,b in tracks)
 assert [a[0] for a,_ in tracks]==sorted({a[0] for a,_ in tracks})
-assert len(g["east_house_roofs"])==3 and g["whole_tree_anchors"]==134 and g["no_half_cut_trees_in_native_art"]
+assert len(g["east_house_roofs"])==3 and len(g["whole_tree_anchors"])==134 and g["no_half_cut_trees_in_native_art"]
+assert len({(sx,sy) for sx,sy,*_ in g["whole_tree_anchors"]})==134
+for _,_,x,y,ww,hh in g["whole_tree_anchors"]:
+    assert 0<=x<x+ww<=1984 and 0<=y<y+hh<=1984
 assert r["mapid"]==4008 and r["brown_line"]=="Gear Station, Nimbasa City Map4038, only official access"
 assert r["numbered_route"] is None and r["new_events"]==r["new_warps"]==0 and not r["installed"] and not r["runtime_verified_receiver"]
 b=(Path(sys.argv[1])/"qa/mapid_lab/extended_registry.json").read_bytes()
