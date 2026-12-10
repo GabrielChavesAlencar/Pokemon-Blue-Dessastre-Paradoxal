@@ -1,0 +1,6 @@
+# Lush Jungle — MapID 6048 — v01
+Prancha exterior USUM de 72×52 tiles em Kanto FRLG. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. O catálogo identifica Lush Jungle 6048, Rota 5 6014 e Rota 8 6017. A entrada exterior é pela Rota 5 no sul. A Rota 8 só aparece na referência por meio da caverna do leste; seu interior não integra esta prancha. Nenhum ID ou atalho novo.
+Referências: https://pente.koro-pokemon.com/usum/map-shade-jungle.shtml e https://www.pokebip.com/pokedex/ultra-soleil-ultra-lune/localisations/alola/jungle-sombrefeuille. Quatro setores externos — central, oeste, norte e leste. Letreiros A/B/C/D/E/F marcam os limiares, sem inserir terreno entre os setores. Usa apenas tiles nativos de Kanto, sem imagem do guia no jogo.
+A prova histórica 47766020063 se refere ao protótipo antigo. Coordenadas da composição não substituem o mapa jogável e não alteram prova da Mallow, ingredientes, Totem, encontros, atores ou transfer.
+Validação local: 3.744 células, 400 na rede visual; cada setor permanece separado da rede dos demais e os caminhos internos relevantes foram checados. PNG reproduzido byte a byte, SHA-256 9484c615e0091c137cd2d0ab34a161c501455dfddaf38cd302ff57f7411dbd3c. Sem Game.exe e sem alterações na campanha.
+Estado: v01 aprovada visualmente em 10/12/2026.

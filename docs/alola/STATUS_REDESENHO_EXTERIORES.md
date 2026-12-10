@@ -23,5 +23,6 @@
 | Brooklet Hill | 6045 | [v01 USUM aprovada](brooklet-hill-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Royal Avenue (inclui fachada do Domo) | 6004 | [v01 USUM aprovada](royal-avenue-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Wela Volcano Park | 6046 | [v01 USUM aprovada](wela-volcano-park-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Lush Jungle | 6048 | [v01 USUM aprovada](lush-jungle-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
