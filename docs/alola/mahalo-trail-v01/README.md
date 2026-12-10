@@ -1,0 +1,6 @@
+# Mahalo Trail — MapID 6028 — v01
+Base QA: 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Composição visual USUM de 55×39 tiles, dois setores em uma prancha com vão visual. A: trilha em zigue-zague a partir de Iki Town (6000), com três patamares de escada conforme o esquema de referência. B: desembarque sul da ponte, ravina, ponte de madeira e aproximação norte das Ruins of Conflict (6029). Não equivale a um Map6028 nativo com as duas áreas lado a lado.
+Referência: https://pente.koro-pokemon.com/usum/map-mahalo-trail.shtml e https://www2.koro-pokemon.com/imgusum/map/map-mahalo-trail.png. Nenhum pixel do guia usado na matriz.
+O protótipo de QA tem duas escadas verificadas na prova 47328520721; esta prancha representa três no desenho e não altera a versão testada. A prancha também não altera eventos, bloqueios, portas, transfers nem coordenadas nativas. Não ativa a ponte, as ruínas ou captura.
+Verificações estáticas: 2.145 células; 505 células nos dois modelos de trilha/ponte. A trilha liga seus pontos; a aproximação da ponte não tem atalho sem o tabuleiro; os setores não se cruzam no plano. Renderização limpa reproduzida byte a byte do JSON e tiles de Kanto. Nenhum teste no Game.exe desta revisão.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Apenas documentação; sem mudanças no Game.exe ou campanha.
