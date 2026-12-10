@@ -45,7 +45,7 @@ def kalos_windows_preimages(scratch, seven, archive, git):
     from server.ruby_marshal import loads
     from scripts.mapid_windows.deployment import plain
     from qa.mapid_lab.physical_prologue_baseline import compose_verified_baseline, join_proposals
-    ref="refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join"
+    ref="refs/heads/qa/mapid-windows-kalos-r04-viola-source"
     head=subprocess.check_output([str(git),"rev-parse","HEAD"],cwd=ROOT,text=True,timeout=10).strip()
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==ref and
          os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -123,7 +123,7 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         preflight_johto_audio(scratch)
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
-    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join":
+    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-viola-source":
         kalos_windows_preimages(scratch,seven,archive,git)
     if phase2:
         from migration_phase2_build import build
