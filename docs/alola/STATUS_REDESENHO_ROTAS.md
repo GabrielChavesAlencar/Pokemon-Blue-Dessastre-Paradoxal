@@ -2,14 +2,14 @@
 
 10/12/2026 · [Rotas numeradas de Alola em USUM](https://bulbapedia.bulbagarden.net/wiki/List_of_routes#Alola).
 
-**9/17** rotas com algum desenho mostrado: **3/17** com aceite no método atual, **5/17** aceitas apenas como prévias antigas, **1/17** só prévia sem aceite e **8/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
+**9/17** rotas com algum desenho mostrado: **4/17** com aceite no método atual, **4/17** aceitas apenas como prévias antigas, **1/17** só prévia sem aceite e **8/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
 
 | Ilha | Rota | Aceite visual | GitHub / motor / próximo passo |
 |---|---|---|---|
 | Melemele | Rota 1A + 1B (Map6010) | Aprovada no método atual | Terreno e eventos em QA; [trechos testados no motor](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48549630215). |
 | Melemele | Rota 2 (Map6011) | Aprovada no método atual, v01 (10/12) | [Matriz no GitHub](./rota-02-v01/README.md); render exato conferido; não montada no motor. |
 | Melemele | Rota 3 (Map6012) | Aprovada no método atual, v02 (10/12) | [Matriz no GitHub](./rota-03-v02/README.md); render exato conferido; não montada no motor. |
-| Akala | Rota 4 | Aceite visual provisório (Hoenn, 09/12) | Prévia antiga; falta revisão pelo método atual e validação do novo mapa. |
+| Akala | Rota 4 (Map6013) | Aprovada no método atual, v01 (10/12) | [Matriz no GitHub](./rota-04-v01/README.md); render exato conferido; não montada no motor. |
 | Akala | Rota 5 | Aceite visual provisório (Hoenn, 09/12) | Prévia antiga; falta revisão pelo método atual e validação do novo mapa. |
 | Akala | Rota 6 | Aceite visual provisório (Hoenn, 09/12) | Prévia antiga; falta revisão pelo método atual e validação do novo mapa. |
 | Akala | Rota 7 | Aceite visual provisório (Hoenn, 09/12) | Prévia antiga; falta revisão pelo método atual e validação do novo mapa. |
