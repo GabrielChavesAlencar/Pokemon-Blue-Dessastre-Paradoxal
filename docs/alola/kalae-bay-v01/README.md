@@ -1,0 +1,6 @@
+# Kala’e Bay — MapID 6038 — v01
+Prancha exterior USUM de 50×51 tiles com Kanto FRLG Outside e Sea. Base de QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Candidato 6038; Seaward Cave é 6037 e Melemele Sea é 6039. Nenhum novo MapID ou transferência costeira.
+Referência: https://pente.koro-pokemon.com/usum/map-kalae-bay.shtml. A pequena praia da saída de Seaward fica a noroeste, isolada da praia comprida ao sudoeste. A ilha central tem areia no norte e em duas clareiras menores; dois bancos de areia e o arco de recifes ficam separados. Raso azul-claro é só sinal visual de margem. Nenhum pixel da referência usado no mapa.
+O recorte provisório selado (commit be7e545986cada1388065b7a89b467735832e432) usa 34×27, testa a aproximação seca de Seaward e não ativa a água. Esta prancha é maior e não muda as coordenadas, o estado das bordas ou o interior de Seaward. Não adiciona Surf, pesca, itens, saídas ou conexões novas, nem substitui o recorte de QA.
+Validação estática: 2.550 células totais, 435 células de superfície modelada; nenhuma ligação seca entre chegada, ilha, banco ao norte e praia sudoeste. PNG reproduzido byte a byte. SHA-256 3600453866c97d4cf2df154747b8a651ad0c512bf2cb1aa71c2d57a15850f554.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
