@@ -39,7 +39,7 @@ def wire_hala(blob, floor):
 
 
 def wire_festival_hau(blob, floor):
-    """Mount only the existing NPC visual on Iki's ceremonial platform."""
+    """Mount Hau and a QA-only Kukui actor on distinct Iki tiles."""
     m=loads(blob)
     events=m.attrs["@events"]
     require(set(events)=={1,2,3,4} and { (14,9), (15,9) } <= floor,
@@ -48,6 +48,9 @@ def wire_festival_hau(blob, floor):
                    b"BlueAlolaPrimaryFestivalBattle.interact")
     actor.attrs["@pages"][0].attrs["@graphic"].attrs["@character_name"]=b"NPC_USUM_Hau"
     events[5]=actor
+    require({(14,2),(14,3),(15,3),(16,3)} <= floor, "Iki Kukui approach is not walkable")
+    events[6]=listener(6,(16,3),b"Alola: Kukui em Iki",4,
+                       b"BlueAlolaPrimaryIkiPokedex.interact")
     out=serialize(m,extra_classes=CLASSES)
     require(loads(out)==m,"festival actor serialization changed")
     return out

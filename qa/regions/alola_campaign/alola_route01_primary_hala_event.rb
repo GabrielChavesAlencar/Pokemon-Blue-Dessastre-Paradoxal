@@ -148,3 +148,61 @@ module BlueAlolaPrimaryHalaHandoff
     end
   end
 end
+
+# Stock Pokédex possession; the Rotom upgrade is a separate lab interaction.
+module BlueAlolaPrimaryIkiPokedex
+  HA=BlueAlolaFirstHauPrimary
+  REWARD=BlueAlolaPrimaryNebbyReward
+  PLACE=[6000,15,3].freeze
+  FIELD=:@blue_alola_primary_iki_pokedex
+  NAME="Alola: Kukui em Iki"
+  CALL="BlueAlolaPrimaryIkiPokedex.interact"
+  TEXT="Kukui: Aqui está o seu Pokédex. Use para registrar os Pokémon que encontrar."
+
+  class << self
+    attr_reader :last_result
+    def clear; @last_result=nil; end
+
+    def owns_actor?
+      map=$game_map
+      return false unless HA.position==PLACE && $game_player.direction==6 &&
+        [map.width,map.height]==[29,27] && pbMapInterpreter.running?
+      actor=map.events[6]
+      return false unless actor && pbMapInterpreter.get_self.equal?(actor) && !actor.through &&
+        [actor.id,actor.name,actor.x,actor.y,actor.trigger]==[6,NAME,16,3,0] &&
+        actor.character_name==BlueAlolaPrimaryNebbyEntry::CHARACTER
+      list=actor.list
+      list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[]
+    end
+
+    def eligible_record
+      player=$player
+      journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+      return nil unless player && journey.is_a?(Hash) && journey["trainer"]==player.id &&
+        REWARD.state==:reported
+      report=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
+      return nil unless report && %w[owner edition].all? { |key| journey[key]==report[key] }
+      report.slice("owner","edition","starter").merge(
+        "key"=>"alola:usum:iki:pokedex","trainer"=>player.id,"stage"=>"received").freeze
+    end
+
+    def interact
+      @last_result=deliver
+    end
+
+    def deliver
+      return :unavailable unless owns_actor?
+      expected=eligible_record
+      return :unavailable unless expected && $player.pokedex.is_a?(Player::Pokedex)
+      prior=$PokemonGlobal.instance_variable_get(FIELD)
+      return (prior==expected && $player.has_pokedex==true ? :already_received : :invalid_prior) unless prior.nil?
+      return :already_owned_without_receipt unless $player.has_pokedex==false
+      $player.has_pokedex=true
+      $PokemonGlobal.instance_variable_set(FIELD,expected)
+      announce(TEXT)
+      :received
+    end
+
+    def announce(line); pbMessage(line); end
+  end
+end

@@ -97,7 +97,7 @@ module AlolaPrimaryHalaProbe
         actor=$game_map.events[3]
         record=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
         contents=Marshal.dump($bag)
-        HA.need(actor && $game_map.events.keys.sort==[1,2,3,4,5] && HA.position==HALA::PLACE,"Iki handoff pose lost")
+        HA.need(actor && $game_map.events.keys.sort==[1,2,3,4,5,6] && HA.position==HALA::PLACE,"Iki handoff pose lost")
         before_state={unavailable: :new,reported: :received,festival_already_invited: :reported}.fetch(desired)
         earlier=$PokemonGlobal.instance_variable_get(HALA::FESTIVAL_FIELD)
         HA.need(REWARD.state==before_state,"unexpected state before report")
@@ -272,6 +272,54 @@ module AlolaPrimaryHalaProbe
       HA.need(HA.position==target,"native lab door landed at #{HA.position.inspect}, expected #{target.inspect}")
     end
 
+    def kukui_case(saves,expected)
+      dex_event=BlueAlolaPrimaryIkiPokedex
+      HA.need(HA.position==HALA::PLACE,"Kukui walk did not start at Iki landing")
+      File.binwrite("Data/alola-primary-iki-kukui-go.csv","2,6000,14,3\n6,6000,15,3\n")
+      File.binwrite("Data/alola-primary-iki-kukui-back.csv","4,6000,14,3\n8,6000,14,2\n")
+      AlolaHomeNative.physical_leg("alola-primary-iki-kukui-go.csv",saves)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      actor=$game_map.events[6]
+      dex=$player.pokedex
+      before=[Marshal.dump(dex),Marshal.dump($bag),Marshal.dump($player.party)]
+      grant=$PokemonGlobal.instance_variable_get(dex_event::FIELD)
+      calls=[]
+      dex_event.define_singleton_method(:announce) { |line| calls << line }
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        dex_event.clear
+        lab_transfer_action(actor,6,dex_event::PLACE)
+        HA.need(dex_event.last_result==expected,"unexpected Kukui result: #{dex_event.last_result.inspect}")
+        current=$PokemonGlobal.instance_variable_get(dex_event::FIELD)
+        if expected==:received
+          HA.need(grant.nil? && current==dex_event.eligible_record && $player.has_pokedex==true,
+            "native Pokédex handoff missing")
+          dex_event.clear
+          lab_transfer_action(actor,6,dex_event::PLACE)
+          HA.need(dex_event.last_result==:already_received &&
+            current.equal?($PokemonGlobal.instance_variable_get(dex_event::FIELD)),
+            "duplicate action rewrote the Pokédex handoff")
+        else
+          HA.need(current.equal?(grant) && $player.has_pokedex==(expected==:already_received),
+            "early or repeated action changed the Pokédex flag or receipt")
+        end
+        HA.need(calls==(expected==:received ? [dex_event::TEXT] : []) &&
+          dex.equal?($player.pokedex) && before==[Marshal.dump(dex),Marshal.dump($bag),Marshal.dump($player.party)],
+          "Kukui duplicated dialogue or changed the Pokédex history, bag, or party")
+      end
+      $scene.send(:disposeSpritesets)
+      $scene=old
+      AlolaHomeNative.physical_leg("alola-primary-iki-kukui-back.csv",saves)
+      HA.need(HA.position==HALA::PLACE,"Kukui walk did not return to Iki landing")
+    ensure
+      if old && !$scene.equal?(old)
+        $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+        $scene=old
+      end
+    end
+
     def observe_native_dex(point)
       player=$player
       journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
@@ -284,7 +332,9 @@ module AlolaPrimaryHalaProbe
         "unexpected native Pokédex representation")
       profile=File.expand_path(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
       name="native-dex-#{cold? ? 'cold' : 'warm'}.csv"
-      File.open(File.join(profile,name),"ab") { |io| io.puts("#{point},#{owned}") }
+      menu=false
+      MenuHandlers.each_available(:pause_menu) { |option,_hash,_name| menu=true if option==:pokedex }
+      File.open(File.join(profile,name),"ab") { |io| io.puts("#{point},#{owned},#{menu}") }
     end
 
     def in_lab_walk(saves)
@@ -353,15 +403,17 @@ module AlolaPrimaryHalaProbe
   end
 
   module Iki
-    def town_ids; [1,2,3,4,5]; end
+    def town_ids; [1,2,3,4,5,6]; end
     def before_mahalo_walk(saves)
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_north.csv",saves)
+      AlolaPrimaryHalaProbe.kukui_case(saves,AlolaPrimaryHalaProbe.cold? ? :already_received : :unavailable)
       AlolaPrimaryHalaProbe.observe_native_dex(:before_mahalo)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :unavailable)
     end
     def after_mahalo_walk(saves)
       AlolaPrimaryHalaProbe.talk(saves,AlolaPrimaryHalaProbe.cold? ? :festival_already_invited : :reported,
         try_loan: AlolaPrimaryHalaProbe.cold?)
+      AlolaPrimaryHalaProbe.kukui_case(saves,:received) unless AlolaPrimaryHalaProbe.cold?
       AlolaPrimaryHalaProbe.observe_native_dex(:after_rescue_report)
       AlolaPrimaryHalaProbe.festival_case(saves) if AlolaPrimaryHalaProbe.cold?
       AlolaHomeNative.physical_leg("alola-primary-mahalo-hala_south.csv",saves)

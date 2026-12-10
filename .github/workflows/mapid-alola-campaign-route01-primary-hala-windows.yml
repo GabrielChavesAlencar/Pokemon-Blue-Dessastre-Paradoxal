@@ -118,11 +118,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Auditoria da Rota 1B inválida.' }
           ruby -c qa/regions/alola_campaign/alola_route01_primary_nebby_reward.rb
           if ($LASTEXITCODE -ne 0) { throw 'Evento Ruby inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_route01_primary_hala_event.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Entrega de Iki inválida.' }
           ruby -c qa/regions/alola_campaign/alola_route01_primary_hala_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
           python -B -c "from alola_route01_primary_hau_native import main; main(iki=True, mahalo=True, nebby=True, spearow=True, rescue=True, stone=True, hala=True)"
           if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do relato a Hala e reabertura.' }
-      - name: Conferir Pokédex real nas etapas de Melemele
+      - name: Conferir entrega e acesso ao Pokédex de Iki
         run: |
           $ErrorActionPreference = 'Stop'
           $profile = Join-Path $env:RUNNER_TEMP 'blue-alola-primary-hau-profile'
@@ -130,11 +132,13 @@ jobs:
           foreach ($starter in 'rowlet','litten','popplio') {
             foreach ($phase in 'warm','cold') {
               $file = Join-Path $profile "$starter/native-dex-$phase.csv"
-              $rows = @(Get-Content -LiteralPath $file | ConvertFrom-Csv -Header 'point','pokedex')
+              $rows = @(Get-Content -LiteralPath $file | ConvertFrom-Csv -Header 'point','pokedex','menu')
               $expected = 'before_mahalo,after_rescue_report'
-              if ($phase -eq 'cold') { $expected += ',kukui_approach' }
+              $possession = 'false,true'
+              if ($phase -eq 'cold') { $expected += ',kukui_approach'; $possession = 'true,true,true' }
               if (($rows.point -join ',') -cne $expected -or
-                @($rows | Where-Object { $_.pokedex -cnotin @('true','false') }).Count -ne 0) {
+                ($rows.pokedex -join ',') -cne $possession -or
+                @($rows | Where-Object { $_.menu -cnotin @('true','false') }).Count -ne 0) {
                 throw "Faltam medidas do Pokédex real em $starter / $phase."
               }
               $report += @{starter=$starter;phase=$phase;states=$rows}
@@ -143,7 +147,7 @@ jobs:
           $file = Join-Path $env:RUNNER_TEMP 'blue-alola-primary-native-dex.json'
           ConvertTo-Json -InputObject $report -Depth 5 | Set-Content -LiteralPath $file -Encoding utf8
           Get-Content -LiteralPath $file
-          Write-Output 'ALOLA_PRIMARY_NATIVE_DEX_OBSERVED_OK samples=15 approaches=3 grant_injected=false'
+          Write-Output 'ALOLA_PRIMARY_IKI_DEX_GRANT_NATIVE_OK grants=3 cold_reloads=3 samples=15 menu_measured=true'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-route01-primary-hala-native-receipt
