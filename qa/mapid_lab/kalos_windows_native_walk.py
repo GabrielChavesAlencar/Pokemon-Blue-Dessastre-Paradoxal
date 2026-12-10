@@ -193,10 +193,15 @@ def run(scratch,game,recipe,mesa,head,config):
                 result=opening.play_rival()
                 need(result in ("defeat","victory"),"Unrecognized native battle outcome")
                 win=result=="victory"
+                if not win:
+                    opening.checkpoint("viola_rejected",seconds=50,advance=True)
                 if win:
                     opening.checkpoint("viola_receipt",seconds=50,advance=True)
                     cross(5010,5008)
-                    for src,event,dst,landing in [(5008,4,5109,[15,54]),(5109,1,5008,[15,1])]:
+                    from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import portal
+                    ret,_,_,args=portal(loads(plain(game/"Data/Map5109.rxdata").read_bytes()),5008)
+                    need(args[2:4]==[15,1],"Approved native return destination changed")
+                    for src,event,dst,landing in [(5008,4,5109,[15,54]),(5109,ret,5008,[15,1])]:
                         opening.walk_to(src,event,"touch")
                         wait_map(dst,landing)
                 print("MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK "+str(result)
