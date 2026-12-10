@@ -163,13 +163,17 @@ def prepare(scratch,game,recipe,head):
                          env={k:v for k,v in os.environ.items() if "TOKEN" not in k.upper()})
     need(json.loads(check.stdout)=={ATLAS:sha(raw_atlas)},"R05 atlas changed since RGBA/negative test")
     old_candidates={}
-    for slot in (4,5,6):
+    for slot in (5,6):
         temp=scratch/f"mapid-kalos-r0{slot}-approved-joint"/"report"
         old_candidates[slot]=(loads(plain(temp/"Map5071.rxdata").read_bytes()),
                               loads(plain(temp/"Tilesets.rxdata").read_bytes()))
     lab=deepcopy(old_candidates[5][0])
-    need(lab==old_candidates[4][0]==old_candidates[6][0],"Lab source differs between known approved draws")
-    donor=old_candidates[5][1][lab.attrs["@tileset_id"]]
+    # The predecessor R04 renderer built a different intermediate 5071.
+    # The two independently generated later graphs agreed at intake; require
+    # the same bytes/geometry plus exact approved Sycamore assets here.
+    need(lab==old_candidates[6][0],"Lab differs across exact R05/R06 detached source graphs")
+    donor_id=lab.attrs["@tileset_id"]
+    donor=old_candidates[5][1][donor_id]
     matches=[]
     for i,entry in enumerate(pal):
         if entry is None:
@@ -178,8 +182,11 @@ def prepare(scratch,game,recipe,head):
         expected.attrs["@id"]=i
         if entry==expected:
             matches.append(i)
-    need(len(matches)==1 and matches[0]<218,"Lab has no unique exact existing Windows palette")
-    lab.attrs["@tileset_id"]=matches[0]
+    # Prefer the same exact owned slot; if renumbered by composition, a
+    # unique byte-equivalent stock palette is the only allowed substitute.
+    best=donor_id if donor_id in matches and donor_id<218 else (matches[0] if len(matches)==1 else None)
+    need(best is not None and best<218,"Lab has no authenticated existing Windows palette")
+    lab.attrs["@tileset_id"]=best
     geometry=plain(workspace/"approved-5071"/"qa/mapid_lab/sycamore-lab-v1-geometry.json").read_bytes()
     proof=json.loads(geometry)
     need(sha(geometry)==LAB_GEOMETRY and proof["map"]==5071 and proof["sha"]==LAB_APPROVAL and
@@ -282,7 +289,7 @@ def prepare(scratch,game,recipe,head):
          not (game/"Data/blue-kalos-post-viola-ready.txt").exists(),
          "R05 preparation touched the proven R04 game")
     summary={"head":head,"tested_r04":ANCHOR,"ids":991,"legacy_doors":20,"new_slot":219,
-             "lab_existing_slot":matches[0],"lab_approval":LAB_APPROVAL,"links":links,
+             "lab_existing_slot":best,"lab_approval":LAB_APPROVAL,"links":links,
              "overlay_preimages":{str(i):sha(raw) for i,raw in base.items()},"staged":readback,
              "sycamore_native_compiled":False,"r05_mounted":False,"r06_mounted":False,
              "early_access_bypass_rejected":True,"candidate_source_only":True,"installed":False,"published":False}
