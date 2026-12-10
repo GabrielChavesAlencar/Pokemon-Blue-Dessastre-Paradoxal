@@ -19,6 +19,8 @@ module BlueBattleOptions
   def self.snapshot(_mode) = {}
 end
 module BlueEvolutionScaling
+  # The synthetic negative trainer has no authorized above-cap evolution.
+  def self.legitimate_trainer_form?(_mon) = false
   def self.upgrade_trainer!(mon)
     mon.species=:NORMALIZED_TEST_SPECIES
   end

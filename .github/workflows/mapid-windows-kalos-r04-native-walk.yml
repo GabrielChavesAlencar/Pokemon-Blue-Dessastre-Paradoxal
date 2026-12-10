@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Recusar alterações fora do evento original de Viola
+      - name: Provar as duas regras e recusar exceções fora da Viola
         shell: bash
         run: |
           set -euo pipefail
