@@ -198,8 +198,7 @@ module BlueKalosNativeWalk
            BlueKalosOpening.route2_open? && !BlueMapIDLabRegionalStart.prologue_in_progress?("KALOS"),
            "Mother did not receive the original letter or complete the local prologue")
       mark("mother_letter","5001")
-    elsif r.equal?(BlueKalosOpeningBattle) && m==:viola &&
-          t.defined_class!=BlueKalosViolaAuthoredTeam::LeaderCallback
+    elsif r.equal?(BlueKalosOpeningBattle) && m==:viola
       if call
         need(pos.first==5010 && !BlueKalosPostViola.r04_open? &&
              BlueKalosOpening.flags["letter_delivered"]==true,
@@ -227,7 +226,8 @@ module BlueKalosNativeWalk
         party=trainer && trainer.party.map { |mon| [mon.species,mon.level] }
         mark("viola_observed", [trainer ? trainer.trainer_type : "missing",
              trainer ? trainer.name : "missing",party.inspect,foe.species,foe.level].join("|"))
-        need(side.size==1 && trainer && trainer.trainer_type==:BLUE_KALOS_VIOLA && trainer.name=="Viola",
+        need(side.size==1 && trainer && trainer.trainer_type==:BLUE_KALOS_VIOLA && trainer.name=="Viola" &&
+             BlueCampaign.boss?(trainer),
              "Wrong live Viola trainer identity")
         # Checked against Campaign.rb blob fcbd2781871a2c4db8625e6c7fb52bd176b47c4b.
         # The authored PBS was separately pinned at Surskit 10/Vivillon 12;
