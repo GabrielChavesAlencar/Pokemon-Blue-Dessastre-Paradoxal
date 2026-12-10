@@ -75,6 +75,7 @@ jobs:
           reference="$PWD/alola-layout-reference/qa/mapid_lab"
           PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route_outskirts_compose.py --reference "$reference" --registry qa/mapid_lab/extended_registry.json
           PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_route01_primary_schoolyard_plan.py --reference "$reference" --registry qa/mapid_lab/extended_registry.json
+          PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_school_building_composition.py --reference "$reference" --registry qa/mapid_lab/extended_registry.json
       - name: Read pinned Route 3 south approach
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
