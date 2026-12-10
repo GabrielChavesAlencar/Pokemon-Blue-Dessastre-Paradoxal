@@ -1,0 +1,25 @@
+name: Unova MapID - validar Rota 18 V1
+on:
+  push:
+    branches: [qa/mapid-unova-r18-approved-v1]
+    paths: ['.github/workflows/mapid-unova-r18-approved-v1.yml', 'qa/mapid_lab/unova_r18_v1_approved.py', 'qa/mapid_lab/unova-r18-v1-geometry.json']
+permissions:
+  contents: read
+jobs:
+  unova-r18-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-r18-approved-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '82f0c7029596c3f5f99f3c8337d341d18478a70f'
+          path: unova-provenance
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/extended_registry.json
+          sparse-checkout-cone-mode: false
+      - run: python3 -u qa/mapid_lab/unova_r18_v1_approved.py unova-provenance
