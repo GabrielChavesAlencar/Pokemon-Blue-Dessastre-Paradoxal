@@ -98,5 +98,11 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP 'kalos-windows-preimages.log'
           & $exe --verify-source-assembly | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { throw 'Montagem Windows recusada.' }
-          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_R06_CANDIDATE_JOIN_OK ').Count -ne 1) { throw 'Recibo de pré-imagem ausente ou duplicado.' }
+          $atlas = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_EXACT_ATLAS_RGBA_OK ')
+          $candidate = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_R06_CANDIDATE_JOIN_OK ')
+          if ($atlas.Count -ne 1 -or $candidate.Count -ne 1 -or $atlas[0].LineNumber -ge $candidate[0].LineNumber) { throw 'Recibos dos pixels e da montagem ausentes, duplicados ou fora de ordem.' }
+          $pixels = $atlas[0].Line.Substring('MAPID_WINDOWS_KALOS_EXACT_ATLAS_RGBA_OK '.Length) | ConvertFrom-Json -AsHashtable
+          $receipt = $candidate[0].Line.Substring('MAPID_WINDOWS_KALOS_R04_R06_CANDIDATE_JOIN_OK '.Length) | ConvertFrom-Json -AsHashtable
+          if ($pixels.confirmed_full_atlases.Count -ne 3 -or $pixels.lossless_reencode_admitted -ne $true -or $pixels.one_pixel_alpha_rejected -ne $true) { throw 'Regressão de pixels não demonstrada.' }
+          if ($receipt.head -ne $env:GITHUB_SHA -or $receipt.exact_approved_atlases -ne 3 -or $receipt.compiled -ne $false -or $receipt.native -ne $false -or $receipt.installed -ne $false -or $receipt.published -ne $false) { throw 'Recibo fora do escopo.' }
           if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'A prova não podia instalar o jogo.' }
