@@ -1,4 +1,4 @@
-name: Alola sealed school interior Kanto floor plans
+name: Alola sealed school campus Kanto atlas
 on:
   push:
     branches: [qa/mapid-alola-campaign-unified]
@@ -22,6 +22,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38771bdf2d8862325fc13e6547b19eb695706ec1
+          path: alola-layout-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            qa/mapid_lab/alola_trainers_school.py
+            qa/mapid_lab/alola_trainers_school_layout.json
+            qa/mapid_lab/alola_iki_stage.py
+            qa/mapid_lab/alola_route01_stage.py
+            qa/mapid_lab/registry.py
       - name: Preparar fonte autenticada de Kanto em workspace descartável
         run: |
           set -euo pipefail
@@ -34,3 +46,11 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/qa/mapid_lab:$PWD:$PWD/scripts/regions" python3 -B qa/regions/alola_campaign/alola_school_interior_plan.py --frlg '.blue-work/frlg-source/Essentials FRLG'
+      - name: Conferir pixels e metadados da folha privada da Escola
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/school-atlas-venv"
+          printf '%s\n' 'Pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca' > "$RUNNER_TEMP/school-atlas-lock.txt"
+          "$RUNNER_TEMP/school-atlas-venv/bin/python" -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/school-atlas-lock.txt"
+          reference="$PWD/alola-layout-reference/qa/mapid_lab"
+          PYTHONPATH="$reference:$PWD:$PWD/scripts/regions" "$RUNNER_TEMP/school-atlas-venv/bin/python" -B qa/regions/alola_campaign/alola_school_private_atlas.py --frlg '.blue-work/frlg-source/Essentials FRLG' --reference "$reference" --registry qa/mapid_lab/extended_registry.json
