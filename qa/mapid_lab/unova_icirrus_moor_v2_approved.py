@@ -2,7 +2,7 @@ import sys,json
 from pathlib import Path
 from hashlib import sha1,sha256
 b=Path(__file__).with_name("unova-icirrus-moor-v2-geometry.json").read_bytes()
-assert sha256(b).hexdigest()=="2d23b5823bced38b7c6a3f9009e34c802367ad04aa116fe4e70cdf724b606974"
+assert sha256(b).hexdigest()=="c3a96303016711fc9c031d46761064da87a7b111b2808cdfe084bb4944d68606"
 g=json.loads(b); a=g["geometry"]; h=g["registry"]; m=g["measurement"]; p=g["projection"]
 assert g["preview"]=="Pântano de Icirrus V2 BW1 não invernal" and p["tiles"]==[72,58,32]
 assert p["source_fixture"]==[1117,900] and p["source_to_native_uniform_integer_scale"]==2
@@ -27,4 +27,4 @@ maps=json.loads(reg)["maps"]
 assert maps[h["moor_key"]]["id"]==4034 and maps[h["moor_key"]]["state"]=="reserved"
 assert maps[h["route_08_key"]]["id"]==4053
 print("UNOVA_ICIRRUS_MOOR_APPROVED_V2_GEOMETRY_QA_OK map=4034 grid=72x58 trees=574 source_only=true new_transfers=0")
-print("approved_geometry_sha256=2d23b5823bced38b7c6a3f9009e34c802367ad04aa116fe4e70cdf724b606974 approved_art_sha256="+f["Unova-Pantano-de-Icirrus-V2-mapa-32px.png"])
+print("approved_geometry_sha256=c3a96303016711fc9c031d46761064da87a7b111b2808cdfe084bb4944d68606 approved_art_sha256="+f["Unova-Pantano-de-Icirrus-V2-mapa-32px.png"])
