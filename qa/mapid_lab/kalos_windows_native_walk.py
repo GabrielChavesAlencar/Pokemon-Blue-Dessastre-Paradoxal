@@ -155,6 +155,60 @@ def run(scratch,game,recipe,mesa,head,config):
                         raise
                     time.sleep(.15)
 
+def report_kalos_startup_fault(job,pid,game,proof):
+    """Read only a scoped Application Error record for our disposable game."""
+    import re
+    import subprocess
+    import json
+    from qa.mapid_lab.native_startup_fault import EVENT_QUERY, is_native_startup_fault
+    status=job.poll(0)
+    if (not is_native_startup_fault(status) or os.name!="nt" or
+        os.getenv("GITHUB_ACTIONS")!="true" or os.getenv("RUNNER_OS")!="Windows" or
+        os.getenv("RUNNER_ENVIRONMENT")!="github-hosted" or os.getenv("GITHUB_REF")!=REF or
+        os.getenv("GITHUB_REPOSITORY")!="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" or
+        os.getenv("BLUE_KALOS_WALK_READ_WER")!="1" or not isinstance(pid,int) or pid<=0):
+        return
+    cache=Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)/"BlueMapIDLabSetupCache"
+    game=game.resolve(strict=True)
+    proof=proof.resolve(strict=True)
+    base=game.parent
+    if (base.parent!=cache or re.fullmatch(r"recipe-[0-9a-f]{32}",base.name) is None or
+        game!=base/"run" or proof.parent!=base/"scratch"/"kalos-r04-native-walk" or
+        proof.name not in ("attempt-1","attempt-2") or
+        any((proof/name).exists() for name in ("title.txt","title.txt.tmp","error.txt"))):
+        return
+    env={k:v for k,v in os.environ.items()
+         if not any(term in k.upper() for term in ("TOKEN","PASSWORD","SECRET"))}
+    env.update(BLUE_MAPID_QA_FAULT_EXE=str(plain(game/"Game.exe")),
+               BLUE_MAPID_QA_FAULT_PID=str(pid))
+    print("MAPID_KALOS_NATIVE_APP_EVENT_QUERY exit=0xc0000094",proof.name,flush=True)
+    for attempt in range(3):
+        try:
+            p=subprocess.run(["pwsh","-NoProfile","-NonInteractive","-Command",EVENT_QUERY],
+                             env=env,stdin=subprocess.DEVNULL,capture_output=True,
+                             encoding="utf-8",errors="strict",timeout=8,check=True)
+        except (subprocess.SubprocessError,OSError,UnicodeError) as exc:
+            print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(exc).__name__,flush=True)
+            return
+        if p.stdout.strip():
+            try:
+                event=json.loads(p.stdout)
+                module=event["module"]
+                offset=event["fault_offset"]
+                if (event["event_id"]==1000 and event["pid"]==pid and event["code"]=="0xc0000094" and
+                    re.fullmatch(r"[A-Za-z0-9._ -]{1,96}",module) and
+                    re.fullmatch(r"(?:0x)?[a-fA-F0-9]{1,16}",offset)):
+                    print("MAPID_KALOS_NATIVE_APP_EVENT_1000",module,offset,flush=True)
+                    return
+            except (KeyError,TypeError,ValueError):
+                pass
+            print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE invalid_record",flush=True)
+            return
+        if attempt<2:
+            time.sleep(2)
+    print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE no_matching_event",flush=True)
+
+
 def walk_process(game,proof,seal,config):
     from qa.mapid_lab.windows_owned_job import OwnedWindowsJob, windows_for
     from qa.mapid_lab.hoenn_physical_native import HoennOpening, wait
@@ -268,9 +322,8 @@ def walk_process(game,proof,seal,config):
                   +" fake_badge=0 installed=0 published=0",flush=True)
         except Exception:
             print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
-            from qa.mapid_lab.native_startup_fault import report_startup_fault
             try:
-                report_startup_fault(job,pid,game,proof)
+                report_kalos_startup_fault(job,pid,game,proof)
             except (OSError,ValueError) as failure:
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
