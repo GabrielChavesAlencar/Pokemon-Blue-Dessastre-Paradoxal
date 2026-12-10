@@ -1,0 +1,6 @@
+# Ula’ula Beach — MapID 6063 — v01
+Prévia exterior em 68×55 tiles, com três camadas usando os atlas Outside e Sea de Kanto FRLG. Catálogo da base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4: Ula’ula Beach 6063, Rota 12 6021 e Rota 13 6022. Apenas a Rota 12 tem limiar direto para a praia. A Rota 13 continua alcançável pela própria Rota 12, sem atalho no mapa.
+Referências de Ultra Sun/Ultra Moon: [planta japonesa da praia](https://pente.koro-pokemon.com/usum/map-uraura-urakaigan.shtml) e [captura e percurso do jogo-base](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/ulaula-island/optional-ulaula-beach). Esta é a Ula’ula Beach com Mantine Surf de USUM, não a Secluded Shore de Sun/Moon. Mantidos a descida entre paredões, dois quiosques no oeste, placar, ponto de surf ao sul e a enseada oriental com árvore de frutas. Imagens originais só entram na comparação.
+Validação local: 3.740 células por camada, 823 conectadas entre os cinco marcos secos, e 206 células de rasos fora da malha de caminhada. O PNG limpo é reproduzido byte a byte, SHA-256 741271f72d9d3d1e7a4b8ea7d04ab14fc2fff50af60d1058e06d2cc1c8efbd05.
+Sem Mantine Surf ativo, serviços de PB, itens, Slowpoke interativo, viagem entre ilhas, alterações de campanha ou teste no Game.exe.
+Estado: v01 aprovada visualmente em 10/12/2026.
