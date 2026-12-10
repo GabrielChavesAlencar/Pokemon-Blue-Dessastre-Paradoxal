@@ -2,7 +2,7 @@
 
 10/12/2026 · [Rotas numeradas de Alola em USUM](https://bulbapedia.bulbagarden.net/wiki/List_of_routes#Alola).
 
-**16/17** rotas com algum desenho mostrado: **16/17** com aceite no método atual, nenhuma prévia aguardando aceite nesta revisão e **1/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
+**17/17** rotas com algum desenho mostrado: **17/17** com aceite no método atual, nenhuma prévia aguardando aceite nesta revisão e **0/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
 
 | Ilha | Rota | Aceite visual | GitHub / motor / próximo passo |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | Ula’ula | Rota 14 (6023) | [v01 USUM aprovada](rota-14-v01/README.md) | Arquivada; motor e campanha pendentes. |
 | Ula’ula | Rota 15 (6024) | [v01 USUM aprovada](rota-15-v01/README.md) | Arquivada; motor e campanha pendentes. |
 | Ula’ula | Rota 16 (6025) | [v01 USUM aprovada](rota-16-v01/README.md) | Arquivada; motor e campanha pendentes. |
-| Ula’ula | Rota 17 | Sem redesenho confirmado | Sem aceite visual. |
+| Ula’ula | Rota 17 (6026) | [v01 USUM aprovada](rota-17-v01/README.md) | Arquivada; motor e campanha pendentes. |
 
 Poni não tem rotas numeradas. Seus caminhos incluem Poni Wilds, Ancient Poni Path, Poni Plains, Poni Coast e Poni Gauntlet; não fazem parte do denominador 17.
 
