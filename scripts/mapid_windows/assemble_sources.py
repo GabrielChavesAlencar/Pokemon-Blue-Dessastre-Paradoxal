@@ -20,7 +20,7 @@ def hosted_renderer(scratch, seven):
     if not value:
         return None
     need(os.getenv("GITHUB_ACTIONS")=="true" and
-         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos", "refs/heads/qa/mapid-five-starts-install", "refs/heads/qa/mapid-physical-installer-parity", "refs/heads/qa/mapid-iniciais-hoenn-fixes", "refs/heads/qa/mapid-regional-opening-audio", "refs/heads/qa/mapid-windows-kalos-r04-native-compile"),
+         os.getenv("GITHUB_REF") in ("refs/heads/feature/mapid-windows-integrado", "refs/heads/qa/mapid-win183-native", "refs/heads/qa/mapid-hoenn-start-metadata", "refs/heads/qa/mapid-kanto-native-start", "refs/heads/qa/mapid-decades-9000", "refs/heads/qa/mapid-windows-phase2", "refs/heads/qa/mapid-windows-phase3", "refs/heads/qa/mapid-regional-travel-johto", "refs/heads/qa/mapid-regional-travel-hoenn", "refs/heads/qa/mapid-regional-travel-sinnoh", "refs/heads/qa/mapid-regional-travel-unova", "refs/heads/qa/mapid-regional-travel-kalos", "refs/heads/qa/mapid-five-starts-install", "refs/heads/qa/mapid-physical-installer-parity", "refs/heads/qa/mapid-iniciais-hoenn-fixes", "refs/heads/qa/mapid-regional-opening-audio", "refs/heads/qa/mapid-windows-kalos-r04-native-walk"),
          "Software renderer override is only for this hosted Lab workflow.")
     src=all_parents(Path(value)).resolve(strict=True)
     need(src==Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)/"blue-mapid-verified-mesa.7z" and
@@ -45,7 +45,7 @@ def kalos_windows_preimages(scratch, seven, archive, git):
     from server.ruby_marshal import loads
     from scripts.mapid_windows.deployment import plain
     from qa.mapid_lab.physical_prologue_baseline import compose_verified_baseline, join_proposals
-    ref="refs/heads/qa/mapid-windows-kalos-r04-native-compile"
+    ref="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
     head=subprocess.check_output([str(git),"rev-parse","HEAD"],cwd=ROOT,text=True,timeout=10).strip()
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==ref and
          os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
@@ -53,7 +53,7 @@ def kalos_windows_preimages(scratch, seven, archive, git):
     deployment=Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment"
     need(not deployment.exists(),"preimage workflow refuses an existing install")
     game, baseline=compose_verified_baseline(scratch)
-    overrides, _, _, _, _=join_proposals(game,archive,scratch,seven,baseline,portable=True)
+    overrides, story_regions, _, _, _=join_proposals(game,archive,scratch,seven,baseline,portable=True)
     def raw(rel):
         if rel in overrides:
             return overrides[rel]
@@ -92,7 +92,7 @@ def kalos_windows_preimages(scratch, seven, archive, git):
         "palette_sha256":sh(palettes),"palette_slots":len(pal),"legacy_doors":20,
         "compiled":False,"installed":False,"published":False},sort_keys=True),flush=True)
     from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import stage as stage_kalos_extension
-    stage_kalos_extension(scratch,game,ROOT,overrides,head,seven=seven)
+    stage_kalos_extension(scratch,game,ROOT,overrides,head,seven=seven,story_regions=story_regions)
     need(not deployment.exists(),"the joined candidate must not install the game")
 
 
@@ -123,7 +123,7 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         preflight_johto_audio(scratch)
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
-    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-native-compile":
+    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-native-walk":
         kalos_windows_preimages(scratch,seven,archive,git)
     if phase2:
         from migration_phase2_build import build
