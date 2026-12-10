@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: '3.12'
           architecture: x64
-      - name: Preparar a geração de entradas já aprovadas
+      - name: Preparar entradas aprovadas e validar rotina do marcador descartável
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
