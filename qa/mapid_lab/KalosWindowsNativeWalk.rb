@@ -219,8 +219,30 @@ module BlueKalosNativeWalk
       @command=call
       if call
         actor=$player.party.first
-        foe=r.instance_variable_get(:@battle).battlers[1]
-        need([[:SURSKIT,10],[:VIVILLON,12]].include?([foe.species,foe.level]),"Wrong authentic Viola opponent")
+        battle=r.instance_variable_get(:@battle)
+        foe=battle.battlers[1]
+        side=Array(battle.instance_variable_get(:@opponent))
+        trainer=side.first
+        party=trainer && trainer.party.map { |mon| [mon.species,mon.level] }
+        mark("viola_observed", [trainer ? trainer.trainer_type : "missing",
+             trainer ? trainer.name : "missing",party.inspect,foe.species,foe.level].join("|"))
+        need(side.size==1 && trainer && trainer.trainer_type==:BLUE_KALOS_VIOLA && trainer.name=="Viola",
+             "Wrong live Viola trainer identity")
+        # Checked against Campaign.rb blob fcbd2781871a2c4db8625e6c7fb52bd176b47c4b.
+        # The authored PBS was separately pinned at Surskit 10/Vivillon 12;
+        # the active normal campaign deliberately calculates their live levels.
+        authored=[[:SURSKIT,10],[:VIVILLON,12]]
+        scaling=BlueCampaign.active?
+        if scaling
+          highest=$player.party.reject(&:egg?).map(&:level).max || 1
+          percent=BlueCampaign.master? ? 90 : 70
+          effective=[[highest*percent/100,1].max,GameData::GrowthRate.max_level].min
+          expected=authored.map { |mon| [mon.first,effective] }
+        else
+          expected=authored
+        end
+        need(party==expected && expected.include?([foe.species,foe.level]),
+             "Wrong live Viola roster. Expected #{expected.inspect}; got #{party.inspect}; active=#{scaling}")
         @turn=(@turn||0)+1
         mark("viola_opponent", "#{foe.species},#{foe.level}")
         mark("battle_turn_#{@turn}",[actor.hp,actor.totalhp,0,r.instance_variable_get(:@lastCmd).first].join(","))
