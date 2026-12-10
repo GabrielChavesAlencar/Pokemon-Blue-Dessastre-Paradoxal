@@ -49,6 +49,18 @@ def blob(raw):
     return sha1(("blob "+str(len(raw))+"\0").encode("ascii")+raw).hexdigest()
 
 
+def approved_git_blob(checkout,rev,relative,sha_object,sha_bytes):
+    working=checkout.resolve(strict=True)
+    def git(*args):
+        return subprocess.check_output(["git","-C",str(working),*args],timeout=20)
+    need(git("rev-parse","HEAD").strip().decode("ascii")==rev and
+         git("rev-parse","HEAD:"+relative).strip().decode("ascii")==sha_object,
+         "Unexpected Git source for "+relative)
+    raw=git("cat-file","blob",sha_object)
+    need(sha(raw)==sha_bytes and blob(raw)==sha_object,"Changed exact Git bytes for "+relative)
+    return raw
+
+
 def grid(obj,pal):
     return {(x,y) for x in range(obj.attrs["@width"]) for y in range(obj.attrs["@height"])
             if passable(obj,pal,(x,y))}
@@ -187,12 +199,19 @@ def prepare(scratch,game,recipe,head):
     best=donor_id if donor_id in matches and donor_id<218 else (matches[0] if len(matches)==1 else None)
     need(best is not None and best<218,"Lab has no authenticated existing Windows palette")
     lab.attrs["@tileset_id"]=best
-    geometry=plain(workspace/"approved-5071"/"qa/mapid_lab/sycamore-lab-v1-geometry.json").read_bytes()
+    geometry=approved_git_blob(workspace/"approved-5071","58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5",
+                              "qa/mapid_lab/sycamore-lab-v1-geometry.json","f40aaa406800451da9c47d5dc854830c2cb036d5",
+                              LAB_GEOMETRY)
     proof=json.loads(geometry)
-    need(sha(geometry)==LAB_GEOMETRY and proof["map"]==5071 and proof["sha"]==LAB_APPROVAL and
-         [lab.attrs["@width"],lab.attrs["@height"]]==proof["dims"]==[21,17] and
-         grid(lab,complete)=={tuple(x) for x in proof["walk"]},
-         "Lab does not match the approved floor pixel-to-tile facts")
+    need(proof["map"]==5071 and proof["sha"]==LAB_APPROVAL and proof["dims"]==[21,17],
+         "Wrong approved Sycamore render identity")
+    dims=[lab.attrs["@width"],lab.attrs["@height"]]
+    need(dims==proof["dims"],f"Detached Lab dimensions changed: {dims}")
+    floor_now=grid(lab,complete)
+    floor_pin={tuple(x) for x in proof["walk"]}
+    need(floor_now==floor_pin,
+         f"Detached Lab floor mismatch: palette={best} actual={len(floor_now)} expected={len(floor_pin)} "
+         f"added={sorted(floor_now-floor_pin)[:12]} missing={sorted(floor_pin-floor_now)[:12]}")
     actors=lab.attrs["@events"]
     need(set(actors)=={1,301,302},"Unexpected registered lab events")
     for name,info in proof["actors"].items():
@@ -229,9 +248,9 @@ def prepare(scratch,game,recipe,head):
     floor=grid(route,complete)
     from_city=tuple(portal(maps[5099],5110)[3][2:4])
     from_town=tuple(portal(maps[5022],5110)[3][2:4])
-    r05_cells=plain(workspace/"approved-r05"/"qa/mapid_lab/kalos_r05_v3_cells.json").read_bytes()
-    need(sha(r05_cells)=="14b2d4759913a866882cf737b263061eea8c9bfb3b94b23fe39f77c65546356e",
-         "Wrong R05 V3 semantic cells")
+    r05_cells=approved_git_blob(workspace/"approved-r05","cd9ff6c85581f98c261b4cab7a61324537145145",
+                               "qa/mapid_lab/kalos_r05_v3_cells.json","e98e49b6f67fef0d549cbf3f173b78f7440668a1",
+                               "14b2d4759913a866882cf737b263061eea8c9bfb3b94b23fe39f77c65546356e")
     rows=json.loads(r05_cells)["semantic_rows"]
     roles={"sand","paved","steps"}
     dry_roles=roles|{"grass","tall","deep_tall","flower","park"}
