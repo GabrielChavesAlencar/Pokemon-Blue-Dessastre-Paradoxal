@@ -60,7 +60,12 @@ def stage_prerequisites(scratch, game, pinned, legacy, palettes):
     need(e==1 and (door.attrs["@x"],door.attrs["@y"])==(11,19) and landing[2:4]==[25,6] and
          (exterior.attrs["@x"],exterior.attrs["@y"])==(25,5) and reverse[2:4]==[11,18],
          "The approved gym's reciprocal legacy entrance has another owner")
-    marker=bundle.story_sprite(game,None)
+    # The already-approved R04 QA receipt used this exact installed
+    # Decades event marker. It is a placeholder, not the released NPC sprite.
+    marker=bundle.story_sprite(game,"Object ball")
+    marker_bytes=plain(game/f"Graphics/Characters/{marker}.png").read_bytes()
+    need(sha256(marker_bytes).hexdigest()=="749ce201df023237c76a5a1621ff21aa474ae04f6f6cb50aa051e43afe10fc7d",
+         "Pinned approved R04 QA marker not present in the same recipe")
     fragments=battles.trainer_pbs_fragments(game)
     need(set(fragments)=={"PBS/trainers_kalos_opening.txt","PBS/trainer_types_kalos_opening.txt",
                          "KalosOpeningBattle.rb"},"Unexpected authored opening PBS files")
@@ -139,6 +144,7 @@ def stage_prerequisites(scratch, game, pinned, legacy, palettes):
     return projected, {"gym_approved_visual_sha256":GYM_APPROVED_VISUAL,
                        "pbs":{path:sha256(fr).hexdigest() for path,fr in fragments.items()},
                        "actor_slots":{str(mid):sorted(ev) for mid,ev in EXPECTED.items()},
+                       "qa_marker":"Object ball", "player_facing_sprites_ready":False,
                        "opened_routes_after_mount":[], "battle_ready":False}
 
 
