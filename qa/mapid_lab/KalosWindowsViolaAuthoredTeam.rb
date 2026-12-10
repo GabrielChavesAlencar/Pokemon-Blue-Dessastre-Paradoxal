@@ -36,8 +36,8 @@ module BlueKalosViolaAuthoredTeam
   end
 
   module LeaderCallback
-    def viola(*args)
-      BlueKalosViolaAuthoredTeam.during_owned_event { super(*args) }
+    def viola(*args,&block)
+      BlueKalosViolaAuthoredTeam.during_owned_event { super(*args,&block) }
     end
   end
 
