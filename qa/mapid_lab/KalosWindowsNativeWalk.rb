@@ -122,7 +122,7 @@ module BlueKalosNativeWalk
       return
     end
     response if !call && m==:update && r.equal?($scene) && r.is_a?(Scene_Map)
-    if r.equal?(BlueKalosOpening) && m==:choose_starter
+    if r.equal?(BlueKalosOpening) && m==:choose_starter && t.defined_class==BlueMapIDKalosStartSeal::PhysicalEvents
       if call
         need(pos.first==5004 && $player.party.empty?,"Starter called outside physical Aquacorde")
         mark("physical_starter_menu","5004")
@@ -137,7 +137,7 @@ module BlueKalosNativeWalk
       need(pos.first==5004 && BlueKalosOpening.flags["letter_received"]==true &&
            BlueKalosOpening.flags["letter_delivered"]!=true,"Letter not received in Aquacorde")
       mark("letter_received","5004")
-    elsif r.equal?(BlueKalosOpening) && m==:mother && !call && t.return_value==true
+    elsif r.equal?(BlueKalosOpening) && m==:mother && t.defined_class==BlueMapIDKalosStartSeal::PhysicalEvents && !call && t.return_value==true
       need(pos.first==5001 && BlueKalosOpening.flags["letter_delivered"]==true &&
            BlueKalosOpening.route2_open? && !BlueMapIDLabRegionalStart.prologue_in_progress?("KALOS"),
            "Mother did not receive the original letter or complete the local prologue")
