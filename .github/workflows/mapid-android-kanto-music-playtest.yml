@@ -35,7 +35,7 @@ jobs:
           spec = importlib.util.spec_from_file_location('wrapper', path)
           m = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(m)
-          assert m.CORE_REVISION == "ae59ea2cc336110049185386883434a81ea9acef"
+          assert m.CORE_REVISION == "3eff23e175cf2c3c3ce0223391536e33f116776e"
           subprocess.run(["git", "merge-base", "--is-ancestor", m.CORE_REVISION, "HEAD"], check=True)
           for name in ("android_integrated_workshop.py", "android_integrated_compile_receipt.py", "android_kanto_overworld_music.py", "test_android_kanto_overworld_music.py", "verify_transport.py"):
               rel = "qa/mapid_lab/" + name
