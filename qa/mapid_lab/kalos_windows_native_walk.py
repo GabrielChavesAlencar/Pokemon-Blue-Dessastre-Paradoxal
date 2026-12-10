@@ -16,6 +16,7 @@ REF="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
 PROVEN_START="a64072ed490ebe6da7171828b3aa065374d43dd4"
 ENTRY="Data/blue-kalos-r04-walk.rb"
 MANIFEST="Data/blue-kalos-win-r04-native-boot.txt"
+VIOLA="Data/blue-kalos-r04-owned-viola.rb"
 DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
 
 
@@ -81,6 +82,7 @@ def inject(raw):
     need(source.count(anchor)==1 and "BlueKalosNativeWalk" not in source,"Native boot moved")
     hook=f'''
     begin
+      load "{VIOLA}"
       load "{ENTRY}"
       BlueKalosNativeWalk.install
     rescue LoadError, SyntaxError, StandardError => e
@@ -111,10 +113,12 @@ def run(scratch,game,recipe,mesa,head,config):
     proof.mkdir()
     prior=plain(game/"Data/Scripts.rxdata")
     scripts=prior.read_bytes()
-    changes=[game/ENTRY,game/MANIFEST]
+    changes=[game/ENTRY,game/MANIFEST,game/VIOLA]
     try:
         with plain(game/ENTRY).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsNativeWalk.rb").read_bytes())
+        with plain(game/VIOLA).open("xb") as f:
+            f.write(plain(recipe/"qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb").read_bytes())
         prior.write_bytes(inject(scripts))
         for key in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
             src=plain(mesa/"x64"/key)
