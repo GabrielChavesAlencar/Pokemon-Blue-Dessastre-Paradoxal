@@ -21,5 +21,6 @@
 | Paniola Town | 6003 | [v01 USUM aprovada](paniola-town-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Paniola Ranch (inclui fachada da creche) | 6043 | [v01 USUM aprovada](paniola-ranch-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Brooklet Hill | 6045 | [v01 USUM aprovada](brooklet-hill-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Royal Avenue (inclui fachada do Domo) | 6004 | [v01 USUM aprovada](royal-avenue-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.

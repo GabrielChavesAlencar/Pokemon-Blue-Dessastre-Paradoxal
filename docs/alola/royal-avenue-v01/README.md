@@ -1,0 +1,6 @@
+# Royal Avenue — MapID 6004 — v01
+Exterior Akala USUM, 68×43 tiles em Kanto FRLG. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Catálogo: avenida 6004, Rota 6 6015, Rota 7 6016, Battle Royal Dome interior 6056. Nenhum MapID novo.
+Referências: https://pente.koro-pokemon.com/usum/map-royal-avenue.shtml e https://www.wikidex.net/wiki/Avenida_Royale (vista USUL no comparativo). A avenida vira para nordeste rumo à Rota 7; Rota 6 a oeste. Praça do Domo ao norte, espelhos-d'água laterais, estacionamento e Thrifty Megamart a leste, e jardim circular, Centro, loja de malasadas e fã-clube no setor sul. O mercado é o de Royal Avenue, não o estabelecimento abandonado de Ula’ula. Nenhum pixel da referência entrou no desenho.
+O workflow histórico 47758493520 vale apenas para a base anterior. Não altera acesso ao Domo, batalhas, portas, loja, serviços, NPCs ou transfers. O interior fica fora do escopo; nenhuma mudança nas Rotas 6 e 7 aprovadas.
+Verificação local: 2.924 células totais, 968 na superfície modelada, marcos ligados sem atravessar água, carros ou construções. PNG reproduzido byte a byte; SHA-256 83d6c8267a6b9ffd1bfeb45370760841124d2251957ef47bf2e98e0034e527d9. Sem Game.exe e campanha.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
