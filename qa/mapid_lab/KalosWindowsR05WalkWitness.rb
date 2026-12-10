@@ -226,6 +226,10 @@ module BlueKalosR05WalkWitness
         choice=priority.filter_map { |id| moves.index { |move| move.id==id && move.pp>0 } }.first
         need(choice,"No ordinary usable attacking move")
         mark("sycamore_battle_attack_#{@sycamore_turn}",choice)
+        slots=moves.each_index.select { |idx| moves[idx] && moves[idx].id }
+        need(slots.include?(choice) && (slots-[0,1,2,3]).empty?,"Active native move slot list invalid")
+        mark("sycamore_fight_occupied_#{@sycamore_turn}",slots.join("|"))
+        @sycamore_fight_cursor_last=nil
         mark("sycamore_legal_move_#{@sycamore_turn}",[moves[choice].id,@sycamore_foe].join(","))
       end
     elsif @sycamore && r.is_a?(Battle::Scene) && m==:pbUpdate && !call
@@ -234,6 +238,13 @@ module BlueKalosR05WalkWitness
         mark("sycamore_battle_cursor_#{@sycamore_turn}_#{w.index}","visible")
       elsif @sycamore_fight && (w=sprites["fightWindow"]) && w.visible
         mark("sycamore_battle_move_#{@sycamore_turn}_#{w.index}","visible")
+        now=Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        old=@sycamore_fight_cursor_last
+        if !old || old[0]!=w.index || now-old[1]>=0.36
+          @sycamore_fight_cursor_seq=(@sycamore_fight_cursor_seq||0)+1
+          mark("sycamore_fight_cursor_%02d_%04d" % [@sycamore_turn,@sycamore_fight_cursor_seq],w.index)
+          @sycamore_fight_cursor_last=[w.index,now]
+        end
       end
     elsif @sycamore && r.is_a?(Battle) && m==:pbEndOfBattle && !call
       need(@marks["sycamore_actual_roster"] && [1,2].include?(r.decision) &&

@@ -5,6 +5,7 @@ import time
 from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import portal
 from qa.mapid_lab.kanto_reindexed_continue import physical_key
 from qa.mapid_lab.kanto_native_opening import Opening
+from qa.mapid_lab.kalos_windows_fight_cursor import next_step
 from scripts.mapid_windows.deployment import need,plain
 from server.ruby_marshal import loads
 
@@ -24,7 +25,40 @@ class SycamoreCommands:
         return self.opening.cue("sycamore_"+key)
 
     def use_tackle(self,turn):
-        return Opening.use_tackle(self,turn)
+        target=int(self.checkpoint(f"battle_attack_{turn}"))
+        marked=self.checkpoint(f"fight_occupied_{turn}")
+        slots=tuple(map(int,marked.split("|")))
+        root=self.opening.proof
+        prefix=f"sycamore_fight_cursor_{turn:02d}_"
+
+        def observe_after(last):
+            deadline=time.monotonic()+9
+            while time.monotonic()<deadline:
+                self.opening.check_process()
+                witnessed=[]
+                for file in root.glob(prefix+"*.txt"):
+                    ordinal=file.stem[len(prefix):]
+                    if not ordinal.isdecimal() or int(ordinal)<=last:
+                        continue
+                    seen=self.opening.cue(file.stem)
+                    if seen is not None and seen.isdecimal():
+                        witnessed.append((int(ordinal),int(seen)))
+                if witnessed:
+                    return max(witnessed)
+                time.sleep(.055)
+            raise RuntimeError(f"No new authenticated Fight cursor at turn {turn}; target={target}, slots={slots}")
+
+        seq=-1
+        for _ in range(7):
+            seq,cursor=observe_after(seq)
+            key=next_step(cursor,target,slots)
+            print("MAPID_WINDOWS_KALOS_R05_NATIVE_MOVE_CURSOR",turn,seq,cursor,target,slots,flush=True)
+            if key is None:
+                # A fresh actual widget observation, not a previously seen index.
+                self.opening.press()
+                return
+            self.opening.press(key,duration=.13)
+        raise RuntimeError(f"Physical Fight cursor did not reach its occupied slot: turn {turn}, target={target}, slots={slots}")
 
     def play(self):
         return Opening.play_rival(self)

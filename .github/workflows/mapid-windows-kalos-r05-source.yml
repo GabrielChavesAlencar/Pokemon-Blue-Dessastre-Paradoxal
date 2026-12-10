@@ -19,6 +19,7 @@ jobs:
           set -euo pipefail
           ruby -c qa/mapid_lab/KalosWindowsR05CompileQA.rb
           ruby -c qa/mapid_lab/KalosWindowsR05WalkWitness.rb
+          python3 qa/mapid_lab/kalos_windows_fight_cursor.py
           ruby qa/mapid_lab/kalos_windows_owned_request_contract.rb qa/mapid_lab/KalosWindowsNativeWalk.rb
           ruby qa/mapid_lab/kalos_windows_r05_gate_observer_contract.rb qa/mapid_lab/KalosWindowsR05WalkWitness.rb
           ruby -c qa/mapid_lab/KalosWindowsStartSealExactReadback.rb
@@ -118,7 +119,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
           python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py qa/mapid_lab/kalos_windows_r05_native_compile.py qa/mapid_lab/kalos_windows_r05_native_walk.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Comprar três Poções com saldo real e testar Sycamore e o acesso a R05
+      - name: Confirmar o cursor de Lutar a cada tecla, com as mesmas três Poções
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
