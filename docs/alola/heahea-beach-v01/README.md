@@ -1,0 +1,6 @@
+# Heahea Beach — MapID 6041 — v01
+Exterior de Akala 42×35 tiles, Kanto FRLG Outside e Sea. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Heahea Beach 6041 e Heahea City 6002 são referências separadas do catálogo; não há MapID novo.
+Referências USUM: https://pente.koro-pokemon.com/usum/map-kantai-beach.shtml (contorno curvo e dois contatos de Heahea City) e https://www.pokebip.com/pokedex/ultra-soleil-ultra-lune/localisations/alola/plage-d-ho-ohale (vista original dos quiosques e da margem; só recorte de praia). O braço norte, a faixa de areia oeste e os contatos leste e sul são visuais. A escada do sul representa o desnível em 2D. Nenhum pixel da referência foi usado na matriz.
+A prova histórica 47770194418 cobre o candidato selado anterior, não este redesenho. Não abre a passagem para Heahea, não mexe no hotel ou outros setores, sem transporte, pontos de batalha, NPC, item, embarque, Mantine Surf ou transferência de água.
+Verificação local: 1.470 células, 485 no modelo de circulação de superfície, os cinco marcos ligados sem atravessar a água. A comparação de PNG reproduzido foi idêntica, SHA-256 97da60b0f0d720f788b5b1738676952e88bd76fff7bfa9448c170a91decde0c6. Sem Game.exe ou alteração na campanha.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Arquivada sem alterar QA nativa e campanha.
