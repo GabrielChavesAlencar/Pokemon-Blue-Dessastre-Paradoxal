@@ -194,12 +194,15 @@ def walk_process(game,proof,seal,config):
                     opening.check_process()
                     time.sleep(.08)
             opening.checkpoint("region_flow_enter",seconds=15)
-            index=int(opening.checkpoint("region_menu",seconds=75))
+            index=int(opening.checkpoint("region_menu",seconds=170))
             need(index==6,"Ordinary Kalos slot is not the original sixth offset")
-            time.sleep(.55)
-            for _ in range(index):
+            opening.checkpoint("region_menu_cursor_0")
+            time.sleep(.25)
+            for target in range(1,index+1):
                 opening.press(2,duration=.12)
-                time.sleep(.20)
+                need(opening.checkpoint(f"region_menu_cursor_{target}",seconds=10)==str(target),
+                     "No observed cursor movement to the exact native target")
+            # Use Confirm only after the actual native cursor visibly reached Kalos.
             opening.press()
             opening.checkpoint("character",seconds=80)
             opening.name()
@@ -259,7 +262,10 @@ def walk_process(game,proof,seal,config):
         except Exception:
             print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
             for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
-                        "region_flow_enter.txt","region_menu.txt","region_flow_return.txt","error.txt","native.log"):
+                        "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
+                        "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
+                        "region_prompt_pausing.txt","region_menu_controller.txt","region_menu.txt","native_region_choice.txt",
+                        "region_flow_return.txt","error.txt","native.log"):
                 found=plain(proof/cue)
                 if found.is_file():
                     result=found.read_text(encoding="utf-8",errors="replace")[-3500:]
