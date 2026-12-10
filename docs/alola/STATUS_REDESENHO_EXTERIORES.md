@@ -34,5 +34,6 @@
 | Malie City (exterior) | 6006 | [v01 USUM aprovada](malie-city-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Jardim de Malie | 6057 | [v01 USUM aprovada](malie-garden-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Outer Cape | 6058 | [v01 USUM aprovada](outer-cape-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Monte Hokulani (exterior) | 6059 | [v01 USUM aprovada](mount-hokulani-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
