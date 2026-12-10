@@ -38,6 +38,61 @@ def hosted_renderer(scratch, seven):
     return out
 
 
+
+def kalos_windows_preimages(scratch, seven, archive, git):
+    # Collect only file identity and topology in the hosted source-only entry point.
+    import json
+    from server.ruby_marshal import loads
+    from scripts.mapid_windows.deployment import plain
+    from qa.mapid_lab.physical_prologue_baseline import compose_verified_baseline, join_proposals
+    ref="refs/heads/qa/mapid-windows-kalos-extension-preimages"
+    head=subprocess.check_output([str(git),"rev-parse","HEAD"],cwd=ROOT,text=True,timeout=10).strip()
+    need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==ref and
+         os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+         os.getenv("GITHUB_SHA")==head,"unapproved Windows source preimage run")
+    deployment=Path(os.environ["LOCALAPPDATA"])/"BlueMapIDLabDeployment"
+    need(not deployment.exists(),"preimage workflow refuses an existing install")
+    game, baseline=compose_verified_baseline(scratch)
+    overrides, _, _, _, _=join_proposals(game,archive,scratch,seven,baseline,portable=True)
+    def raw(rel):
+        if rel in overrides:
+            return overrides[rel]
+        return plain(game/rel).read_bytes()
+    def sh(data):
+        return sha256(data).hexdigest()
+    index=raw("Data/MapInfos.rxdata")
+    palettes=raw("Data/Tilesets.rxdata")
+    ids,pal=loads(index),loads(palettes)
+    need(len(ids)==991 and 1074 in ids,"regional join did not assemble the pinned 991 baseline")
+    preflight=json.loads((scratch/"blue-mapid-ib04k-preflight.json").read_text(encoding="utf-8"))
+    stage=game/"Data/blue-mapid-ib04k-overlay"
+    cfg=plain(stage/"config.dat").read_bytes()
+    need(sh(cfg)==preflight["config_sha256"] and preflight["doors"]==20,"legacy opening config changed")
+    maps={}
+    for mid in (5007,5008,5022,5099,5106,5109,5110,5111,5112):
+        rel=f"Data/Map{mid}.rxdata"
+        seed=raw(rel)
+        owned=preflight["maps"].get(rel)
+        if owned:
+            need(sh(seed)==owned["original_sha256"],"legacy base preimage changed")
+            effective=plain(stage/f"Map{mid}.rxdata").read_bytes()
+            need(sh(effective)==owned["projected_sha256"],"legacy opening projection changed")
+        else:
+            effective=seed
+        world=loads(effective)
+        slot=world.attrs["@tileset_id"]
+        need(mid in ids and 0<slot<len(pal) and pal[slot].attrs["@id"]==slot,
+             "incorrect Windows map or palette owner")
+        maps[mid]={"base":sh(seed),"after_legacy_mount":sh(effective),"slot":slot,
+                   "event_ids":sorted(world.attrs["@events"]),"legacy_overlay":bool(owned)}
+    need(maps[5008]["legacy_overlay"] and not maps[5109]["legacy_overlay"],"unexpected opening boundary")
+    need(not deployment.exists(),"source-only preimage must not install")
+    print("MAPID_WINDOWS_KALOS_EXTENSION_PREIMAGES_OK "+json.dumps({
+        "head":head,"maps":maps,"index_count":len(ids),"index_sha256":sh(index),
+        "palette_sha256":sh(palettes),"palette_slots":len(pal),"legacy_doors":20,
+        "compiled":False,"installed":False,"published":False},sort_keys=True),flush=True)
+
+
 def main(scratch, seven, git, revision=None, *, phase2=False):
     area=all_parents(ROOT.parent).resolve(strict=True)
     need(ROOT==area/"project" and area.name.startswith("recipe-"),"Área do executável inesperada.")
@@ -65,6 +120,8 @@ def main(scratch, seven, git, revision=None, *, phase2=False):
         preflight_johto_audio(scratch)
     archive = acquire_inputs(scratch, seven, git, archive_cache=cache)
     stage_recipe(scratch, seven, portable=True, johto_archive=archive)
+    if revision is None and not phase2 and os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-extension-preimages":
+        kalos_windows_preimages(scratch,seven,archive,git)
     if phase2:
         from migration_phase2_build import build
         build(scratch, hosted_renderer(scratch, seven))
