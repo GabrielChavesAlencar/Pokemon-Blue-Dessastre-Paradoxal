@@ -104,6 +104,14 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
         from qa.mapid_lab.kalos_windows_r05_source import prepare
         prepare(scratch,game,recipe,head)
         from qa.mapid_lab.kalos_windows_r05_native_compile import compile_only
-        compile_only(scratch,game,recipe,mesa,head)
+        compile_only(scratch,game,recipe,mesa,head,keep_ready=True)
+        short=all_parents(recipe.parent/"run")
+        need(not os.path.lexists(short),"Old short native walk root exists")
+        os.rename(game,short)
+        try:
+            run(scratch,short,recipe,mesa,head,topology)
+        finally:
+            os.rename(short,game)
     finally:
         control.unlink()
+        (game/"Data/blue-kalos-post-viola-ready.txt").unlink(missing_ok=True)

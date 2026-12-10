@@ -67,7 +67,7 @@ module BlueKalosNativeWalk
     nonce,mid,event,action=File.binread(path).strip.split("|",4)
     need(nonce==NONCE && %w[touch use].include?(action),"Invalid native route request")
     mid,eid=Integer(mid),Integer(event)
-    need((5000..5010).cover?(mid) || [5099,5109].include?(mid),"Route outside R04 QA")
+    need((5000..5010).cover?(mid) || [5022,5071,5099,5109,5110].include?(mid),"Route outside R04 QA")
     target=nil
     steps=face=nil
     if pos.first==mid && eid!=0

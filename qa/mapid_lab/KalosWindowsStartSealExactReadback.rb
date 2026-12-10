@@ -3,22 +3,31 @@
 # furnish the independently authenticated receipt digest and compiled files.
 module BlueMapIDKalosStartSeal
   MANIFEST = "Data/blue-kalos-win-r04-native-boot.txt".freeze
-  TAG = "BLUE_KALOS_WIN_R04_NATIVE_BOOT_V1".freeze
+  TAG = "BLUE_KALOS_WIN_R05_NATIVE_BOOT_V1".freeze
   SPAWN = [5000,2,1,2].freeze
   CHAIN = (5000..5010).to_a.freeze
   INDEX = "abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b".freeze
   EXPECTED = {
     "Data/MapInfos.rxdata"=>INDEX,
     "Data/Map5008.rxdata"=>"43b9b733cd0c53010e2ef0bdebe1c6ba36327bb452a15c8951c2495f50c9df96",
-    "Data/Map5099.rxdata"=>"89419968ce9334c69eaae28f340dee9a95f824bcee87f09993c9f24d52bbf5b5",
+    "Data/Map5099.rxdata"=>"60d50391aa96e697d3b8c6c60473a8861550143ccfff674dc765bb127f60bcd0",
     "Data/Map5109.rxdata"=>"f6b031340f3635cccfde90207943846547c5e3774081e4b94516fa7f8e94f9f3",
-    "Data/Tilesets.rxdata"=>"add6387e4ff8284f66bf8a09633bb4f31d3b67dd91a55588efab003c0583a14c"
+    "Data/Tilesets.rxdata"=>"c307746a66ba7dd2bc8b40f3d007028c940aec08daa806ea3f4a3717c7ec1903",
+    "Data/Map5022.rxdata"=>"388dff5bfc9051edab1268d35e0169d7e2344b7ee67d396aaa25407b0c433163",
+    "Data/Map5071.rxdata"=>"9be5053344ce84b87639a609e5bb28c468109ccba0ad60769144c6d31c60c33b",
+    "Data/Map5110.rxdata"=>"c24f30598ee9a2cfd401f8f164ddb843eb66d7aa9003bdbbc2ce9673ac112b2d",
+    "Data/trainers.dat"=>"be0698519ec672aeedd5166a2f546c6aee87758cb11b322eee40a11f2d15defc",
+    "Data/trainer_types.dat"=>"c1bdfc1e46b991d2304d889ff28d2ffd04aa3297777eca3cff667a4592d239af",
+    "Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"=>"4f40d80445471f8a4818483f7f27426e0894a21cc9510fd7d8c6e45ac4ee263b"
   }.freeze
   REQUIRED = (CHAIN.map { |id| "Data/Map#{id}.rxdata" } + [
     "Data/MapInfos.rxdata","Data/Map5099.rxdata","Data/Map5109.rxdata",
     "Data/Tilesets.rxdata","Data/trainers.dat","Data/trainer_types.dat",
     "Data/PluginScripts.rxdata","Data/blue-kalos-opening-battle-ready.txt",
-    "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png"
+    "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png",
+    "Graphics/Tilesets/QA_Kalos_Win_R05_Approved_V3.png",
+    "Data/Map5022.rxdata","Data/Map5071.rxdata","Data/Map5110.rxdata","Data/blue-kalos-post-viola-ready.txt",
+    "Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
   ]).sort.freeze
 
   def self.safe_file?(path)
@@ -45,6 +54,8 @@ module BlueMapIDKalosStartSeal
     type = GameData::TrainerType.try_get(:BLUE_KALOS_VIOLA)
     record = GameData::Trainer.try_get(:BLUE_KALOS_VIOLA,"Viola",0)
     return false unless type && record
+    professor=GameData::Trainer.try_get(:BLUE_KALOS_SYCAMORE,"Sycamore",0)
+    return false unless professor && professor.pokemon.map { |row| row.values_at(:species,:level) }==[[:BULBASAUR,10],[:CHARMANDER,10],[:SQUIRTLE,10]]
     record.pokemon.map { |row| row.values_at(:species,:level,:moves) }==[
       [:SURSKIT,10,[:QUICKATTACK,:BUBBLE,:WATERSPORT]],
       [:VIVILLON,12,[:HARDEN,:INFESTATION,:TACKLE]]
@@ -79,7 +90,7 @@ module BlueMapIDKalosStartSeal
 
   def self.ready_files?
     !File.exist?("Data/blue-compile-request.txt") &&
-      !File.exist?("Data/blue-kalos-post-viola-ready.txt")
+      safe_file?("Data/blue-kalos-post-viola-ready.txt") && BlueKalosPostViola.ready?
   end
 
   # The first native bind hashes every byte. Every later query rereads the
@@ -98,10 +109,11 @@ module BlueMapIDKalosStartSeal
   def self.actor_path?
     index=load_data("Data/MapInfos.rxdata")
     return false unless index.is_a?(Hash) && index.size==991 &&
-                        (CHAIN+[5099,5109]).all? { |id| index.key?(id) }
+                        (CHAIN+[5022,5071,5099,5109,5110]).all? { |id| index.key?(id) }
     story = {5001=>[101,"KALOS_MOTHER",5,3,"BlueKalosOpening.mother"],
              5004=>[101,"KALOS_PLAZA_STARTER",10,9,"BlueKalosOpening.aquacorde_plaza"],
-             5010=>[211,"KALOS_VIOLA",11,2,"BlueKalosOpeningBattle.viola"]}
+             5010=>[211,"KALOS_VIOLA",11,2,"BlueKalosOpeningBattle.viola"],
+             5071=>[302,"KALOS_PROF_SYCAMORE",10,3,"BlueKalosPostViola.sycamore"]}
     return false unless story.all? { |mid,(id,name,x,y,call)|
       event=load_data("Data/Map#{mid}.rxdata").events[id]
       event && [event.id,event.name,event.x,event.y]==[id,name,x,y] &&

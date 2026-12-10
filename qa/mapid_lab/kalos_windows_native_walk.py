@@ -12,11 +12,13 @@ from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
 from server.ruby_marshal import loads
 from hashlib import sha256, sha1
 
-REF="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
+REF="refs/heads/qa/mapid-windows-kalos-r05-source"
 PROVEN_START="a64072ed490ebe6da7171828b3aa065374d43dd4"
 ENTRY="Data/blue-kalos-r04-walk.rb"
 MANIFEST="Data/blue-kalos-win-r04-native-boot.txt"
 VIOLA="Data/blue-kalos-r04-owned-viola.rb"
+R05_WITNESS="Data/blue-kalos-r05-owned-walk.rb"
+R05_PROVIDER="Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
 DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
 
 
@@ -57,13 +59,15 @@ def write_attested_manifest(game):
       "Data/MapInfos.rxdata","Data/Map5099.rxdata","Data/Map5109.rxdata",
       "Data/Tilesets.rxdata","Data/trainers.dat","Data/trainer_types.dat",
       "Data/PluginScripts.rxdata","Data/blue-kalos-opening-battle-ready.txt",
-      "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png"])
-    known={"Data/trainer_types.dat":"05c5339e1fe456396a470d1209727a2f028c9318e28ff1cdd7bee5d8b32d56dc",
-           "Data/trainers.dat":"b53fe7bcef24e119336ded3afa8770395a39b90746ce45df16a91d29a7768c02"}
+      "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png",
+      "Graphics/Tilesets/QA_Kalos_Win_R05_Approved_V3.png",R05_PROVIDER,
+      "Data/Map5022.rxdata","Data/Map5071.rxdata","Data/Map5110.rxdata","Data/blue-kalos-post-viola-ready.txt"])
+    known={"Data/trainer_types.dat":"c1bdfc1e46b991d2304d889ff28d2ffd04aa3297777eca3cff667a4592d239af",
+           "Data/trainers.dat":"be0698519ec672aeedd5166a2f546c6aee87758cb11b322eee40a11f2d15defc"}
     proven={rel:sha256(all_parents(game/rel).read_bytes()).hexdigest() for rel in required}
     need(all(proven[rel]==s for rel,s in known.items()),
          "Native trainer table differs from compile-only proof; refuse game boot")
-    text="\n".join(["BLUE_KALOS_WIN_R04_NATIVE_BOOT_V1","legacy_doors=20","map_count=991",
+    text="\n".join(["BLUE_KALOS_WIN_R05_NATIVE_BOOT_V1","legacy_doors=20","map_count=991",
                      *(f"{rel}={d}" for rel,d in proven.items())])+"\n"
     data=text.encode("ascii")
     with plain(game/MANIFEST).open("xb") as out:
@@ -84,6 +88,8 @@ def inject(raw):
     begin
       load "{VIOLA}"
       load "{ENTRY}"
+      load "{R05_PROVIDER}"
+      load "{R05_WITNESS}"
       BlueKalosNativeWalk.install
     rescue LoadError, SyntaxError, StandardError => e
       File.binwrite(File.join(ENV.fetch("BLUE_KALOS_WALK_PROOF"),"error.txt"),e.full_message)
@@ -113,12 +119,14 @@ def run(scratch,game,recipe,mesa,head,config):
     proof.mkdir()
     prior=plain(game/"Data/Scripts.rxdata")
     scripts=prior.read_bytes()
-    changes=[game/ENTRY,game/MANIFEST,game/VIOLA]
+    changes=[game/ENTRY,game/MANIFEST,game/VIOLA,game/R05_WITNESS]
     try:
         with plain(game/ENTRY).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsNativeWalk.rb").read_bytes())
         with plain(game/VIOLA).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb").read_bytes())
+        with plain(game/R05_WITNESS).open("xb") as f:
+            f.write(plain(recipe/"qa/mapid_lab/KalosWindowsR05WalkWitness.rb").read_bytes())
         prior.write_bytes(inject(scripts))
         for key in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
             src=plain(mesa/"x64"/key)
@@ -353,6 +361,9 @@ def walk_process(game,proof,seal,config):
             print("MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK "+str(result)
                   +" r04_reciprocal="+str(int(win))+" existing_doors=20 maps=991"
                   +" fake_badge=0 installed=0 published=0",flush=True)
+            if win:
+                from qa.mapid_lab.kalos_windows_r05_native_walk import after_viola
+                after_viola(opening,job,pid,game,proof,nonce,cross,wait_map)
         except Exception:
             print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
             try:
@@ -361,7 +372,9 @@ def walk_process(game,proof,seal,config):
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for tap in sorted(proof.glob("viola_species_trace_*.txt")):
                 print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
-            for cue in ("legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
+            for cue in ("r05_before_partner_closed.txt","sycamore_actual_roster.txt","sycamore_real_win.txt",
+                        "sycamore_partner_cursor0.txt","sycamore_new_party_member.txt","sycamore_route5_open.txt",
+                        "legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
                         "starter_confirm_fennekin.txt","starter.txt","bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",

@@ -1,0 +1,100 @@
+"""Play the authenticated next Kalos segment with the existing keyboard driver."""
+from pathlib import Path
+import time
+
+from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import portal
+from qa.mapid_lab.kanto_reindexed_continue import physical_key
+from qa.mapid_lab.kanto_native_opening import Opening
+from scripts.mapid_windows.deployment import need,plain
+from server.ruby_marshal import loads
+
+
+class SycamoreCommands:
+    """Map only battle proof names to an independent phase; reuse physical keys."""
+    def __init__(self,opening):
+        self.opening=opening
+
+    def __getattr__(self,key):
+        return getattr(self.opening,key)
+
+    def checkpoint(self,key,**kw):
+        return self.opening.checkpoint("sycamore_"+key,**kw)
+
+    def cue(self,key):
+        return self.opening.cue("sycamore_"+key)
+
+    def use_tackle(self,turn):
+        return Opening.use_tackle(self,turn)
+
+    def play(self):
+        return Opening.play_rival(self)
+
+
+def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
+    # Existing field healer, not a synthetic heal or injected inventory.
+    for left,right in [(5008,5007),(5007,5006),(5006,5005),(5005,5004)]:
+        cross(left,right)
+    opening.walk_to(5004,102,"use")
+    need(opening.checkpoint("after_viola_field_heal",seconds=35,advance=True)=="5004,102",
+         "Fennekin was not healed by the original Aquacorde event")
+    for left,right in [(5004,5005),(5005,5006),(5006,5007),(5007,5008)]:
+        cross(left,right)
+
+    def arrive(src,dst,event,xy):
+        obj=loads(plain(game/f"Data/Map{src}.rxdata").read_bytes())
+        exact,_,_,parameters=portal(obj,dst)
+        need(exact==event and list(parameters[2:4])==xy,"Physical route landing changed")
+        opening.walk_to(src,event,"touch")
+        wait_map(dst,xy)
+        print("MAPID_WINDOWS_KALOS_R05_WALK_LANDING",src,event,dst,*xy,flush=True)
+
+    arrive(5008,5109,4,[15,54])
+    arrive(5109,5099,1,[21,29])
+    opening.walk_to(5099,3,"touch")
+    need(opening.checkpoint("r05_before_partner_closed",seconds=15)=="5099",
+         "R05 early lock is not the original event")
+    opening.checkpoint("r05_closed_dialog_complete",seconds=25,advance=True)
+    need(opening.request(5099,0,"touch")["position"][0]==5099,"R05 opened before collecting a partner")
+    arrive(5099,5071,1,[10,15])
+    opening.walk_to(5071,301,"use")
+    need(opening.checkpoint("sycamore_reception",seconds=35,advance=True)=="5071,301",
+         "Original Lab reception unavailable")
+    opening.walk_to(5071,302,"use")
+    need(opening.checkpoint("sycamore_npc",seconds=35)=="5071,302","Wrong Lab actor")
+    result=SycamoreCommands(opening).play()
+    need(result in ("victory","defeat"),"Native Sycamore battle did not finish")
+    for tap in sorted(proof.glob("sycamore_legal_move_*.txt")):
+        row=plain(tap).read_text(encoding="utf-8").strip().split(",")
+        need(row[0]==nonce and len(row)==3,"Unexpected native move-sequence cue")
+        print("MAPID_WINDOWS_KALOS_SYCAMORE_LEGAL_MOVE",row[1],row[2],flush=True)
+    if result=="defeat":
+        need(opening.checkpoint("sycamore_route5_still_closed",seconds=50,advance=True)=="true",
+             "No trustworthy observation of lost battle and closed R05 gate")
+        print("MAPID_WINDOWS_KALOS_R05_NATIVE_LOSS_OK partner=0 r05=closed r06=closed",flush=True)
+        raise ValueError("Sycamore was reached and contested normally; victory not yet observed")
+    need(opening.checkpoint("sycamore_real_win")=="native","No actual battle win")
+    opening.checkpoint("sycamore_partner_menu_pending",seconds=30)
+    deadline=time.monotonic()+32
+    nudged=False
+    while opening.cue("sycamore_partner_cursor0") is None and time.monotonic()<deadline:
+        opening.check_process()
+        if opening.cue("sycamore_partner_prompt_pausing") and not nudged:
+            physical_key(job,pid,game,opening.slot,vk=0x20,scancode=0x39,duration=.18,
+                         accepted=lambda:opening.cue("sycamore_partner_cursor0") is not None)
+            nudged=True
+        time.sleep(.08)
+    need(opening.checkpoint("sycamore_partner_cursor0",seconds=8)=="0","Partner cursor is absent")
+    opening.press()
+    need(opening.checkpoint("sycamore_partner_choice",seconds=10)=="0","No real Bulbasaur selection")
+    opening.checkpoint("sycamore_partner_confirm",seconds=10)
+    need(opening.checkpoint("sycamore_new_party_member",seconds=30,advance=True)=="BULBASAUR,10,5071",
+         "No real new party member receipt")
+    need(opening.checkpoint("sycamore_route5_open",seconds=20)=="5071","Genuine pick did not unlock R05")
+    arrive(5071,5099,1,[28,17])
+    arrive(5099,5110,3,[63,13])
+    arrive(5110,5022,1,[31,14])
+    need(opening.checkpoint("r06_not_unlocked_in_camphrier",seconds=8)=="5022","No real closed R06 witness")
+    arrive(5022,5110,1,[1,37])
+    arrive(5110,5099,2,[1,18])
+    print("MAPID_WINDOWS_KALOS_R05_NATIVE_PLAY_OK victory=1 partner=BULBASAUR lab_reciprocal=1 "
+          "route_reciprocal=1 gate_before=closed r06=closed installed=0 published=0",flush=True)

@@ -91,7 +91,7 @@ def remove(path):
     raise PermissionError("Owned compiler file remained open: "+path.name)
 
 
-def compile_only(scratch,game,recipe,mesa,head):
+def compile_only(scratch,game,recipe,mesa,head,*,keep_ready=False):
     home=Path(os.environ["LOCALAPPDATA"]).resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
@@ -131,6 +131,7 @@ def compile_only(scratch,game,recipe,mesa,head):
     env.update(BLUE_MAPID_KALOS_R05_NATIVE_NONCE=nonce,GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
     short=all_parents(recipe.parent/"run")
     need(not os.path.lexists(short),"Short native root already occupied")
+    completed=False
     render=[]
     os.rename(game,short)
     try:
@@ -175,8 +176,10 @@ def compile_only(scratch,game,recipe,mesa,head):
                 "r05_source_mounted":True,"r05_story_open":False,"r06_mounted":False,
                 "battle_played":False,"partner_collected":False,"installer":False,"published":False}
         print("MAPID_WINDOWS_KALOS_R05_SYCAMORE_NATIVE_COMPILED_OK "+json.dumps(result,sort_keys=True),flush=True)
+        completed=True
     finally:
         plain(short/"Data/Scripts.rxdata").write_bytes(before["Data/Scripts.rxdata"])
-        for target in (*render,short/WITNESS,short/READY,short/ERROR):
+        for target in (*render,short/WITNESS,short/ERROR,
+                       *(() if (keep_ready and completed) else (short/READY,))):
             remove(target)
         os.rename(short,game)
