@@ -117,7 +117,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
           python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py qa/mapid_lab/kalos_windows_r05_native_compile.py qa/mapid_lab/kalos_windows_r05_native_walk.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Testar entrada e retorno do bloqueio, Sycamore, parceiro e as travessias
+      - name: Comprar e usar Poção pela interface original antes de concluir R05
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

@@ -372,7 +372,10 @@ def walk_process(game,proof,seal,config):
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for tap in sorted(proof.glob("viola_species_trace_*.txt")):
                 print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
-            for cue in ("r05_before_partner_closed.txt","sycamore_actual_roster.txt","sycamore_real_win.txt",
+            for cue in ("r05_potion_shop.txt","r05_potion_top_buy.txt","r05_potion_stock_visible.txt",
+                        "r05_potion_stock_chosen.txt","r05_potion_quantity.txt","r05_potion_confirm.txt","r05_potion_paid.txt",
+                        "r05_potion_stock_exit.txt","r05_potion_top_exit.txt","r05_potion_shop_closed.txt",
+                        "r05_potion_battle_chosen.txt","r05_potion_native_heal.txt","r05_before_partner_closed.txt","sycamore_actual_roster.txt","sycamore_real_win.txt",
                         "sycamore_partner_cursor0.txt","sycamore_new_party_member.txt","sycamore_route5_open.txt",
                         "legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
                         "starter_confirm_fennekin.txt","starter.txt","bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",

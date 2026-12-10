@@ -2,8 +2,106 @@
 module BlueKalosR05WalkWitness
   PARTNERS=[:BULBASAUR,:CHARMANDER,:SQUIRTLE].freeze
 
+  def potion_receipts(t,r,m,b,call)
+    if r.equal?(BlueKalosOpening) && m==:supply_shop
+      item=b.local_variable_defined?(:item) && b.local_variable_get(:item)
+      if item==:POTION
+        if call
+          need(pos.first==5004 && $game_map.events.key?(104) &&
+               BlueKalosPostViola.r04_open? && !BlueKalosCamphrier.r05_open?,
+               "Potion purchase not from the original Aquacorde seller")
+          @potion_shop=true
+          @potion_count_before=$bag.quantity(:POTION)
+          @potion_money_before=$player.money
+          mark("r05_potion_shop","5004,104")
+        else
+          need(@marks["r05_potion_paid"] && $bag.quantity(:POTION)==@potion_count_before+1 &&
+               $player.money<@potion_money_before,"The native seller did not sell exactly one Potion")
+          @potion_shop=false
+          mark("r05_potion_shop_closed","5004")
+        end
+      end
+    elsif @potion_shop && m==:pbChooseBuyItem
+      if call
+        @potion_shop_scene=r
+        @potion_waiting_item=true
+      else
+        @potion_waiting_item=false
+        if !@marks["r05_potion_paid"] && t.return_value
+          need(t.return_value==:POTION,"Market selected something other than Potion")
+          @potion_item_selected=true
+          mark("r05_potion_stock_chosen","POTION")
+        end
+      end
+    elsif @potion_shop && m==:pbChooseNumber && !call && @potion_item_selected &&
+          !@marks["r05_potion_paid"]
+      need(t.return_value==1,"Unexpected purchase quantity")
+      mark("r05_potion_quantity","1")
+    elsif @potion_shop && [:pbConfirm,:pbConfirmMessage].include?(m) && @potion_item_selected &&
+          !@marks["r05_potion_paid"]
+      if call
+        mark("r05_potion_confirm","POTION")
+      elsif t.return_value==true
+        mark("r05_potion_confirmed","1")
+      end
+    elsif @potion_shop && m==:pbMessageDisplay && call && !@marks["r05_potion_top_buy"]
+      wnd=b.local_variables.map { |v| b.local_variable_get(v) }.find { |val|
+        defined?(Window_AdvancedTextPokemon) && val.is_a?(Window_AdvancedTextPokemon)
+      }
+      @potion_top_prompt=wnd if wnd
+    elsif @potion_shop && [:pbUpdate,:update].include?(m) && !call
+      if r.equal?(@potion_top_prompt) && !@marks["r05_potion_top_buy"] &&
+         r.respond_to?(:pausing?) && r.pausing? && r.visible
+        mark("r05_potion_top_waiting","text")
+      elsif defined?(Window_CommandPokemon) && r.is_a?(Window_CommandPokemon) && r.visible
+        cmds=r.instance_variable_get(:@commands)
+        if cmds.is_a?(Array) && cmds.first==_INTL("Buy") && cmds.length.between?(2,3)
+          mark("r05_potion_top_buy",r.index) if !@marks["r05_potion_paid"] && r.index==0
+          mark("r05_potion_top_exit",r.index) if @marks["r05_potion_paid"] && !@potion_waiting_item
+        end
+      end
+      if @potion_waiting_item && r.equal?(@potion_shop_scene)
+        sprites=r.instance_variable_get(:@sprites)
+        list=sprites && (sprites["itemwindow"] || sprites["itemlist"])
+        if list && list.visible && list.active
+          stock=r.instance_variable_get(:@stock)
+          item=list.respond_to?(:item) ? list.item : (stock.is_a?(Array) ? stock[list.index] : nil)
+          if item==:POTION
+            mark(@marks["r05_potion_paid"] ? "r05_potion_stock_exit" : "r05_potion_stock_visible","POTION")
+          end
+        end
+      end
+    end
+    if @potion_shop && !@marks["r05_potion_paid"] && @marks["r05_potion_confirmed"] &&
+       $bag.quantity(:POTION)==@potion_count_before+1 && $player.money<@potion_money_before
+      mark("r05_potion_paid",[1,@potion_money_before-$player.money].join(","))
+    end
+    if @sycamore && defined?(PokemonBag_Scene) && r.is_a?(PokemonBag_Scene) && m==:pbChooseItem
+      if call
+        w=r.instance_variable_get(:@sprites)["itemlist"]
+        need(w && w.item==:POTION && $bag.quantity(:POTION)>0,"Wrong native battle bag item")
+        mark("sycamore_battle_item_#{@sycamore_turn}","POTION")
+      elsif t.return_value==:POTION
+        @r05_using_potion=true
+        @r05_pre_potion_hp=$player.party.first.hp
+        mark("r05_potion_battle_chosen",@r05_pre_potion_hp)
+      end
+    end
+    return unless @sycamore && @r05_using_potion && !call
+    if r.is_a?(Pokemon) && r.equal?($player.party.first) && m==:hp=
+      hp=r.hp
+      if hp>@r05_pre_potion_hp
+        increase=hp-@r05_pre_potion_hp
+        need(increase<=20,"Potion restored more than 20 native HP")
+        mark("r05_potion_native_heal",[@r05_pre_potion_hp,hp,increase].join(","))
+        @r05_using_potion=false
+      end
+    end
+  end
+
   def observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
+    potion_receipts(t,r,m,b,call) if @potion_shop || @sycamore || m==:supply_shop
     if r.equal?(BlueKalosCamphrier) && m==:r05_blocked
       need(pos.first==5099 && !BlueKalosCamphrier.r05_open? &&
            BlueKalosPostViola.r04_open? && !BlueKalosCamphrier.r06_open?, "Unexpected earlier R05 gate")
@@ -64,7 +162,7 @@ module BlueKalosR05WalkWitness
         @sycamore_turn=(@sycamore_turn||0)+1
         mon=$player.party.first
         mark("sycamore_battle_turn_#{@sycamore_turn}",
-             [mon.hp,mon.totalhp,0,r.instance_variable_get(:@lastCmd).first].join(","))
+             [mon.hp,mon.totalhp,$bag.quantity(:POTION),r.instance_variable_get(:@lastCmd).first].join(","))
       else
         mark("sycamore_battle_selected_#{@sycamore_turn}",t.return_value)
       end

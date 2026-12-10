@@ -30,6 +30,38 @@ class SycamoreCommands:
         return Opening.play_rival(self)
 
 
+def buy_one_potion(opening,job,pid,game,proof):
+    opening.walk_to(5004,104,"use")
+    cursor="r05_potion_top_buy"
+    need(opening.checkpoint("r05_potion_shop",seconds=18)=="5004,104","Wrong seller or wrong location")
+    start=time.monotonic()+27
+    nudged=False
+    while time.monotonic()<start and opening.cue(cursor) is None:
+        opening.check_process()
+        if opening.cue("r05_potion_top_waiting") and not nudged:
+            physical_key(job,pid,game,opening.slot,vk=0x20,scancode=0x39,duration=.18,
+                         accepted=lambda:opening.cue(cursor) is not None)
+            nudged=True
+        time.sleep(.08)
+    need(opening.checkpoint(cursor,seconds=8)=="0","Exact native Buy selection did not appear")
+    opening.press()
+    need(opening.checkpoint("r05_potion_stock_visible",seconds=25)=="POTION","The native store did not show Potion")
+    opening.press()
+    need(opening.checkpoint("r05_potion_stock_chosen",seconds=15)=="POTION","The native store did not choose Potion")
+    opening.checkpoint("r05_potion_confirm",seconds=24,advance=True)
+    paid=opening.checkpoint("r05_potion_paid",seconds=25,advance=True).split(",")
+    need(len(paid)==2 and paid[0]=="1" and int(paid[1])>0,"No actual Potion purchase")
+    opening.checkpoint("r05_potion_confirmed",seconds=10)
+    need(opening.checkpoint("r05_potion_stock_exit",seconds=24,advance=True)=="POTION","Cannot verify exit from item list")
+    physical_key(job,pid,game,opening.slot,vk=0x1B,scancode=0x01,duration=.15,
+                 accepted=lambda:opening.cue("r05_potion_top_exit") is not None)
+    opening.checkpoint("r05_potion_top_exit",seconds=15)
+    physical_key(job,pid,game,opening.slot,vk=0x1B,scancode=0x01,duration=.15,
+                 accepted=lambda:opening.cue("r05_potion_shop_closed") is not None)
+    opening.checkpoint("r05_potion_shop_closed",seconds=15,advance=True)
+    print("MAPID_WINDOWS_KALOS_R05_NATIVE_POTION_PURCHASED count=1 spent="+paid[1],flush=True)
+
+
 def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     # Existing field healer, not a synthetic heal or injected inventory.
     for left,right in [(5008,5007),(5007,5006),(5006,5005),(5005,5004)]:
@@ -37,6 +69,7 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     opening.walk_to(5004,102,"use")
     need(opening.checkpoint("after_viola_field_heal",seconds=35,advance=True)=="5004,102",
          "Fennekin was not healed by the original Aquacorde event")
+    buy_one_potion(opening,job,pid,game,proof)
     for left,right in [(5004,5005),(5005,5006),(5006,5007),(5007,5008)]:
         cross(left,right)
 
@@ -73,6 +106,10 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
         print("MAPID_WINDOWS_KALOS_R05_NATIVE_LOSS_OK partner=0 r05=closed r06=closed",flush=True)
         raise ValueError("Sycamore was reached and contested normally; victory not yet observed")
     need(opening.checkpoint("sycamore_real_win")=="native","No actual battle win")
+    for cue in ("r05_potion_battle_chosen","r05_potion_native_heal"):
+        info=opening.cue(cue)
+        if info is not None:
+            print("MAPID_WINDOWS_KALOS_R05_NATIVE_POTION_USED",cue,info,flush=True)
     opening.checkpoint("sycamore_partner_menu_pending",seconds=30)
     deadline=time.monotonic()+32
     nudged=False
