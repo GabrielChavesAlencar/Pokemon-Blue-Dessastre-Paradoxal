@@ -1,0 +1,6 @@
+# Paniola Ranch — MapID 6043 — v01
+Prancha exterior USUM de 56×38 tiles em Kanto FRLG. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Referências do catálogo: Rancho 6043, vila 6003, Rota 5 6014, Rota 6 6015, Creche 6044 (destino interior). A fachada da creche pertence a esta prancha, não é outro exterior ou um MapID novo.
+Referências: https://pente.koro-pokemon.com/usum/map-ohana-bokujou.shtml e https://www.pokebip.com/page/jeuxvideo/pokemon_ultra_soleil_ultra_lune/guide_des_lieux/ranch_ohana. O pasto das Miltank com lagoa e cercas fica a oeste; a creche muda a silhueta do setor leste. A vila chega pelo sudoeste, e o caminho leste tem Rota 5 ao norte e Rota 6 ao sul. Desenho feito com tiles nativos, não cópia de pixels USUM.
+A prova anterior 47753911085 não valida esta matriz. A porta da creche, Stoutland, NPCs, encontros, eventos, regiões vizinhas e transferências não foram alterados. As três saídas são posições visuais, não aberturas no jogo.
+Verificação local: 2.128 células totais, 1.078 no modelo de superfície, seis marcos conectados sem água, cercas ou edifício. PNG reproduzido byte a byte; SHA-256 0d8c646125bd0a8a8e0767b2f32f076d0ad4a7d6766690b8cbef7bd8b63c7a1f. Sem Game.exe ou mudança de campanha.
+Estado: aprovado visualmente por Gabriel em 10/12/2026. Arquivado sem alterar QA nativa e campanha.
