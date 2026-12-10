@@ -348,6 +348,9 @@ module AlolaPrimaryHalaProbe
       story.define_singleton_method(:announce) { |line| lines << line }
       core=[$player.pokedex,$bag,$player.party]
       before=Marshal.dump(core)
+      HA.need($bag.quantity(REWARD::STONE)==0 && REWARD.state==:invalid &&
+        BlueAlolaPrimaryIkiPokedex.eligible_record.nil? && story.state[:native_dex]==true,
+        "proved Iki Pokédex must survive the spent Sparkling Stone")
       HA.need(!story.upgraded? && story.interact==:unavailable &&
         !$PokemonGlobal.instance_variable_get(story::FIELD) && lines.empty?,
         "Rotom upgrade was preloaded or ran without an actual Event Action")
@@ -357,7 +360,7 @@ module AlolaPrimaryHalaProbe
         record=$PokemonGlobal.instance_variable_get(story::FIELD)
         HA.need(story.last_result==:upgraded && story.upgraded? &&
           record["stage"]=="upgraded" && lines==story::LINES,
-          "Kukui did not update the owned Pokédex exactly once")
+          "Kukui did not update the owned Pokédex exactly once (#{story.last_result.inspect}, lines=#{lines.size})")
         story.clear
         lab_transfer_action(actor,8,story::APPROACH)
         HA.need(story.last_result==:already_upgraded && lines==story::LINES &&

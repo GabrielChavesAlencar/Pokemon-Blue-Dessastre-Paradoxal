@@ -105,7 +105,7 @@ module BlueAlolaPrimaryLabStory
     def state
       player=$player
       return nil unless player
-      preliminary=DEX.eligible_record
+      preliminary=DEX.expected_record
       native_dex=!!(preliminary && player.has_pokedex==true && player.pokedex.is_a?(Player::Pokedex) &&
         $PokemonGlobal.instance_variable_get(DEX::FIELD)==preliminary)
       {journey:$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY),

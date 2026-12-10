@@ -175,15 +175,24 @@ module BlueAlolaPrimaryIkiPokedex
       list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[]
     end
 
-    def eligible_record
+    # Validate persistent ownership separately from the live handoff.
+    # After the festival the stone is no longer in the bag.
+    def expected_record
       player=$player
       journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
-      return nil unless player && journey.is_a?(Hash) && journey["trainer"]==player.id &&
-        REWARD.state==:reported
       report=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
-      return nil unless report && %w[owner edition].all? { |key| journey[key]==report[key] }
+      win=HA.receipt
+      return nil unless player && journey.is_a?(Hash) && journey["trainer"]==player.id &&
+        report.is_a?(Hash) && report.size==5 && report["key"]==REWARD::KEY && report["stage"]=="reported" &&
+        win.is_a?(Hash) && win["outcome"]=="win" &&
+        %w[owner edition starter].all? { |key| win[key].is_a?(String) && win[key]==report[key] } &&
+        %w[owner edition].all? { |key| journey[key]==report[key] }
       report.slice("owner","edition","starter").merge(
         "key"=>"alola:usum:iki:pokedex","trainer"=>player.id,"stage"=>"received").freeze
+    end
+
+    def eligible_record
+      expected_record if REWARD.state==:reported
     end
 
     def interact
