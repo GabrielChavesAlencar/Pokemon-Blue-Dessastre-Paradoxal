@@ -15,7 +15,7 @@ from server.ruby_marshal import loads
 from scripts.regions.stage import serialize
 from scripts.mapid_windows.deployment import all_parents, need, plain, safe_rel
 
-BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-native-walk"
+BRANCH = "refs/heads/qa/mapid-windows-kalos-r05-source"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 INDEX = "abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b"
 PALETTES = "f4b662f3dbc153209cc0d9efd903ffb003c10e85e934ad99ed7a4b963218197f"

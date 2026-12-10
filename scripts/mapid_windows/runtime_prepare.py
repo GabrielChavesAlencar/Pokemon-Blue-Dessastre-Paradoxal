@@ -108,7 +108,7 @@ def run_native(game,tmp,mesa,*,physical_ids=None,unova_trial_ids=None,unova_tria
         need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
              os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
              os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
-             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r04-native-walk" and
+             os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r05-source" and
              physical_ids is not None and unova_trial_ids is None and mesa is not None,
              "Native Kalos compile is restricted to its own disposable workflow")
     need(unova_trial_option is None or unova_trial_ids is not None,"native Unova test switch without scope")

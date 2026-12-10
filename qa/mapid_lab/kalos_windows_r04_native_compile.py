@@ -10,7 +10,7 @@ from pathlib import Path
 from server.ruby_marshal import loads
 from scripts.mapid_windows.deployment import all_parents, plain, need
 
-BRANCH="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
+BRANCH="refs/heads/qa/mapid-windows-kalos-r05-source"
 STAGE="Data/blue-mapid-kalos-r04-native-stage"
 NATIVE="Data/blue-mapid-kalos-r04-native-proof.txt"
 PLUGIN="Plugins/ZZZZ Blue MapID Kalos R04"
@@ -100,13 +100,8 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
           "Data/trainers.dat","Data/trainer_types.dat","Data/PluginScripts.rxdata")},
        "r05_r06_open":False,"native_compile":True,"title_enabled":False,
        "battle_played":False,"installed":False,"published":False}, sort_keys=True),flush=True)
-    # Use the same short, owned recipe directory as the genuine compiler.
-    # mkxp checks Scripts.rxdata before Ruby runs on Windows.
-    short=all_parents(recipe.parent/"run")
-    need(not os.path.lexists(short),"Old short gameplay directory is present")
-    os.rename(game,short)
     try:
-        run(scratch,short,recipe,mesa,head,topology)
+        from qa.mapid_lab.kalos_windows_r05_source import prepare
+        prepare(scratch,game,recipe,head)
     finally:
-        os.rename(short,game)
         control.unlink()
