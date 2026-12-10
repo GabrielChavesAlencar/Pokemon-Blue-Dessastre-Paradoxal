@@ -1,0 +1,28 @@
+name: Unova MapID - validar Rota 3 V1
+on:
+  push:
+    branches: [qa/mapid-unova-r03-approved-v1]
+    paths: ['.github/workflows/mapid-unova-r03-approved-v1.yml', 'qa/mapid_lab/unova_r03_v1_approved.py', 'qa/mapid_lab/unova-r03-v1-geometry.json']
+permissions:
+  contents: read
+jobs:
+  unova-r03-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-r03-approved-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '528560ae6563cd06c0db141a6d0a7225364b2d5d'
+          path: unova-provenance
+          persist-credentials: false
+          sparse-checkout: |
+            qa/unova_campaign/un04_route3_kanto_source.py
+            qa/unova_campaign/un04_wellspring_kanto_layout.py
+            qa/unova_campaign/un04_nacrene_kanto_outside.py
+            qa/unova_campaign/un04_composed_arc_a_native.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -u qa/mapid_lab/unova_r03_v1_approved.py unova-provenance
