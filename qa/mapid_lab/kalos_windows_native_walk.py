@@ -184,7 +184,10 @@ def report_kalos_startup_fault(job,pid,game,proof):
     print("MAPID_KALOS_NATIVE_APP_EVENT_QUERY exit=0xc0000094",proof.name,flush=True)
     for attempt in range(3):
         try:
-            p=subprocess.run(["pwsh","-NoProfile","-NonInteractive","-Command",EVENT_QUERY],
+            # Installer child intentionally receives a minimal PATH.
+            win=Path(os.environ.get("SystemRoot","C:/Windows"))
+            powershell=win/"System32"/"WindowsPowerShell"/"v1.0"/"powershell.exe"
+            p=subprocess.run([str(powershell),"-NoProfile","-NonInteractive","-Command",EVENT_QUERY],
                              env=env,stdin=subprocess.DEVNULL,capture_output=True,
                              encoding="utf-8",errors="strict",timeout=8,check=True)
         except (subprocess.SubprocessError,OSError,UnicodeError) as exc:
@@ -321,6 +324,10 @@ def walk_process(game,proof,seal,config):
             result=opening.play_rival()
             need(result in ("defeat","victory"),"Unrecognized native battle outcome")
             opening.checkpoint("viola_observed")
+            for receipt in ("viola_expected_at_start","viola_native_level_up"):
+                observed=opening.cue(receipt)
+                if observed is not None:
+                    print("MAPID_WINDOWS_KALOS_VIOLA_NATIVE_ATTESTED",receipt,observed,flush=True)
             for move_receipt in sorted(proof.glob("viola_selected_move_*.txt")):
                 print("MAPID_WINDOWS_KALOS_VIOLA_LEGAL_MOVE",plain(move_receipt).read_text(encoding="utf-8",errors="replace").split(",")[-1],flush=True)
             win=result=="victory"
@@ -351,7 +358,8 @@ def walk_process(game,proof,seal,config):
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
                         "region_prompt_pausing.txt","region_menu_controller.txt","region_menu.txt","native_region_choice.txt",
-                        "region_flow_return.txt","authenticated_region_request.txt","viola_observed.txt","error.txt","native.log"):
+                        "region_flow_return.txt","authenticated_region_request.txt","viola_expected_at_start.txt",
+                        "viola_native_level_up.txt","viola_observed.txt","error.txt","native.log"):
                 found=plain(proof/cue)
                 if found.is_file():
                     result=found.read_text(encoding="utf-8",errors="replace")[-3500:]
