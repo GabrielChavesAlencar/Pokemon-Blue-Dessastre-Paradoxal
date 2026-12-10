@@ -3,6 +3,9 @@ module BlueKalosNativeWalk
   ROOT = File.realpath(ENV.fetch("BLUE_KALOS_WALK_PROOF"))
   NONCE = ENV.fetch("BLUE_KALOS_WALK_NONCE")
   SAVE = File.realpath(ENV.fetch("BLUE_KALOS_WALK_SAVE"))
+  FROAKIE_PROBE = ENV["BLUE_KALOS_AQUACORDE_FROAKIE"] == "1"
+  EXPECTED_STARTER_INDEX = FROAKIE_PROBE ? 2 : 1
+  EXPECTED_STARTER = FROAKIE_PROBE ? :FROAKIE : :FENNEKIN
   STEPS = {2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   @marks = {}
   @serial = 1
@@ -275,6 +278,13 @@ module BlueKalosNativeWalk
       end
       return
     end
+    if FROAKIE_PROBE && call &&
+       ((defined?(TrainerBattle) && r.equal?(TrainerBattle) && m==:start) ||
+        (defined?(Battle::Scene) && r.is_a?(Battle::Scene) && m==:pbStartBattle) ||
+        (r.equal?(BlueKalosOpening) && m==:supply_shop))
+      mark("probe_forbidden",m)
+      raise "Battle or shop reached during starter-only probe"
+    end
     response if !call && m==:update && r.equal?($scene) && r.is_a?(Scene_Map)
     if r.equal?(BlueKalosOpening) && m==:choose_starter && t.defined_class==BlueMapIDKalosStartSeal::PhysicalEvents
       if call
@@ -286,17 +296,43 @@ module BlueKalosNativeWalk
       elsif t.return_value==true
         @starter_chooser=false
         mon=$player.party.first
-        need(@chosen_starter==1 && $player.party.size==1 && mon.species==:FENNEKIN && mon.level==5 &&
+        need(@chosen_starter==EXPECTED_STARTER_INDEX && $player.party.size==1 && mon.species==EXPECTED_STARTER && mon.level==5 &&
              !BlueMapIDLabRegionalStart.prologue_pending?("KALOS") && !BlueKalosOpening.route2_open?,
              "Starter receipt differs or skipped mother")
-        mark("starter","FENNEKIN,5,5004")
+        if FROAKIE_PROBE
+          need(!BlueKalosPostViola.r04_open? && !BlueKalosCamphrier.r05_open? &&
+               !BlueKalosCamphrier.r06_open? && !@marks["probe_forbidden"],
+               "Probe must end before battle or regional progression")
+          growth=mon.growth_rate
+          stats=[mon.hp,mon.totalhp,mon.attack,mon.defense,mon.spatk,mon.spdef,mon.speed]
+          moves=mon.moves.map do |move|
+            data=GameData::Move.get(move.id)
+            power=data.respond_to?(:power) ? data.power : data.base_damage
+            [move.id,move.pp,move.total_pp,data.type,data.category,power,data.accuracy]
+          end
+          learnset=mon.species_data.moves.select { |level,id| level<=10 }
+          exp=mon.exp
+          limits=[5,6,7,8].map { |l| growth.minimum_exp_for_level(l) }
+          need(stats.all? { |v| v.is_a?(Integer) && v>0 } && stats[0]==stats[1] &&
+               exp==limits[0] && limits.each_cons(2).all? { |a,b| a<b } &&
+               moves.size.between?(1,4) && moves.all? { |row| row[1].is_a?(Integer) && row[1]>0 && row[1]==row[2] },
+               "Froakie must be the untouched live gift")
+          metadata=[mon.species,mon.level,pos.first,mon.ability_id,mon.species_data.growth_rate,
+                    exp,limits.join(","),stats.join(","),
+                    moves.map { |row| row.join(",") }.join(";"),
+                    learnset.map { |row| row.join(",") }.join(";")].join("|")
+          need(metadata.ascii_only? && metadata.match?(/\A[A-Za-z0-9_,;|]+\z/),
+               "Unexpected starter metadata format")
+          mark("froakie_metadata",metadata)
+        end
+        mark("starter",[EXPECTED_STARTER,5,5004].join(","))
       end
     elsif @starter_chooser && [:pbMessage,:pbShowCommands].include?(m)
       labels=b.local_variables.map { |v| b.local_variable_get(v) }.find { |val| val.is_a?(Array) && val==@starter_choices }
       if labels && !call && t.return_value.is_a?(Integer)
-        need(t.return_value==1 && @last_starter_cursor==1, "Authentic field choice was not Fennekin")
+        need(t.return_value==EXPECTED_STARTER_INDEX && @last_starter_cursor==EXPECTED_STARTER_INDEX, "Unexpected authentic field choice")
         @chosen_starter=t.return_value
-        mark("starter_choice","1")
+        mark("starter_choice",EXPECTED_STARTER_INDEX)
       end
     elsif @starter_chooser && m==:pbMessageDisplay && call
       wnd=b.local_variables.map { |v| b.local_variable_get(v) }.find { |val|
@@ -313,8 +349,8 @@ module BlueKalosNativeWalk
         mark("starter_choices_visible","4")
         mark("starter_cursor_#{r.index}",r.index)
       end
-    elsif @starter_chooser && m==:pbConfirmMessage && call && @chosen_starter==1
-      mark("starter_confirm_fennekin","1")
+    elsif @starter_chooser && m==:pbConfirmMessage && call && @chosen_starter==EXPECTED_STARTER_INDEX
+      mark(FROAKIE_PROBE ? "starter_confirm_froakie" : "starter_confirm_fennekin",EXPECTED_STARTER_INDEX)
     elsif r.equal?(BlueKalosOpening) && m==:aquacorde_plaza && !call && t.return_value==true
       need(pos.first==5004 && BlueKalosOpening.flags["letter_received"]==true &&
            BlueKalosOpening.flags["letter_delivered"]!=true,"Letter not received in Aquacorde")

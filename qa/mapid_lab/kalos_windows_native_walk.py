@@ -1,5 +1,6 @@
 """Run a real native Kalos title/field proof against this job's compiled copy."""
 import os
+import json
 from pathlib import Path
 import secrets
 import shutil
@@ -322,13 +323,43 @@ def walk_process(game,proof,seal,config):
                     nudged=True
                 time.sleep(.08)
             need(opening.checkpoint("starter_choices_visible",seconds=5)=="4","Original four Aquacorde options not visible")
-            opening.checkpoint("starter_cursor_0")
-            opening.press(2,duration=.12)
-            need(opening.checkpoint("starter_cursor_1",seconds=10)=="1","No physical movement to Fennekin")
+
+            probe=os.environ.get("BLUE_KALOS_AQUACORDE_FROAKIE")=="1"
+            need(opening.checkpoint("starter_cursor_0")=="0","Wrong physical Aquacorde starting cursor")
+            for expected in range(1,3 if probe else 2):
+                opening.press(2,duration=.12)
+                need(opening.checkpoint(f"starter_cursor_{expected}",seconds=10)==str(expected),
+                     "No verified physical cursor movement")
             opening.press()
-            opening.checkpoint("starter_choice",seconds=10)
-            opening.checkpoint("starter_confirm_fennekin",seconds=10)
-            need(opening.checkpoint("starter",seconds=35,advance=True)=="FENNEKIN,5,5004","Unexpected physical starter")
+            need(opening.checkpoint("starter_choice",seconds=10)==("2" if probe else "1"),"Wrong menu selection")
+            opening.checkpoint("starter_confirm_froakie" if probe else "starter_confirm_fennekin",seconds=10)
+            chosen="FROAKIE" if probe else "FENNEKIN"
+            need(opening.checkpoint("starter",seconds=35,advance=True)==f"{chosen},5,5004","Unexpected physical starter")
+            if probe:
+                fields=opening.checkpoint("froakie_metadata",seconds=7).split("|")
+                need(len(fields)==10 and fields[:3]==["FROAKIE","5","5004"] and
+                     not any(saves.iterdir()) and not opening.cue("probe_forbidden"),
+                     "Unexpected metadata/saves/combat in Froakie-only probe")
+                species,lvl,mid,ability,growth,exp,limits,stats,moves,learnset=fields
+                stats=list(map(int,stats.split(",")))
+                limits=list(map(int,limits.split(",")))
+                live=[]
+                for row in moves.split(";"):
+                    move,pp,total,kind,category,power,accuracy=row.split(",")
+                    live.append({"move":move,"pp":int(pp),"total_pp":int(total),"type":kind,
+                                 "category":int(category),"power":int(power),"accuracy":int(accuracy)})
+                need(len(stats)==7 and stats[0]==stats[1] and len(limits)==4 and
+                     int(exp)==limits[0] and len({v["move"] for v in live})==len(live) and
+                     all(v["pp"]==v["total_pp"]>0 for v in live),"Invalid native metadata")
+                learnset=[[int(l),m] for l,m in (row.split(",") for row in learnset.split(";") if row)]
+                evidence=dict(species=species, level=int(lvl), map=int(mid), ability=ability, growth=growth,
+                              experience=int(exp), experience_levels_5_to_8=limits, stats=stats, moves=live,
+                              early_learnset=learnset, cursor=2, menu_options=4, stage="physical_aquacorde_gift",
+                              save_files=0, battle=False, purchase=False, r04=False, r05=False, r06=False,
+                              installed=False, published=False)
+                print("MAPID_WINDOWS_KALOS_FROAKIE_NATIVE_AQUACORDE_PROBE_OK "+
+                      json.dumps(evidence,ensure_ascii=True,sort_keys=True),flush=True)
+                return
             opening.checkpoint("letter_received",seconds=50,advance=True)
             chain([5004,5003,5002,5001])
             opening.walk_to(5001,101,"use")
@@ -381,7 +412,8 @@ def walk_process(game,proof,seal,config):
                         "r05_potion_stock_exit.txt","r05_potion_top_exit.txt","r05_potion_shop_closed.txt",
                         "r05_potion_battle_chosen.txt","r05_potion_native_heal.txt","r05_before_partner_closed.txt","sycamore_actual_roster.txt","sycamore_real_win.txt",
                         "sycamore_partner_cursor0.txt","sycamore_new_party_member.txt","sycamore_route5_open.txt",
-                        "legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
+                        "legacy_r01_retouch.txt","starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_cursor_2.txt","starter_choice.txt",
+                        "starter_confirm_froakie.txt","froakie_metadata.txt","probe_forbidden.txt",
                         "starter_confirm_fennekin.txt","starter.txt","bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
