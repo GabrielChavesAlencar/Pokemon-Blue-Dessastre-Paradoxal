@@ -155,6 +155,7 @@ def walk_process(game,proof,seal,config):
     from qa.mapid_lab.windows_owned_job import OwnedWindowsJob, windows_for
     from qa.mapid_lab.hoenn_physical_native import HoennOpening, wait
     from qa.mapid_lab.native_title_retry import safe_pre_title
+    from qa.mapid_lab.kanto_reindexed_continue import physical_key
     home=all_parents(proof.with_name(proof.name+"-profile"))
     home.mkdir()
     env={key:val for key,val in os.environ.items() if not any(t in key.upper() for t in ("TOKEN","SECRET","PASSWORD"))}
@@ -173,8 +174,26 @@ def walk_process(game,proof,seal,config):
         opening=HoennOpening(job,pid,game,saves,proof,nonce)
         try:
             safe_pre_title(wait,job,pid,game,opening.slot,proof,nonce,"New Game")
-            time.sleep(.55)
-            opening.press()
+            need(opening.checkpoint("title_ready",seconds=25)=="native_load_scene_updating",
+                 "Native load scene did not finish drawing")
+            time.sleep(.45)
+
+            def began_region_flow():
+                return any(opening.cue(mark) is not None for mark in (
+                    "region_flow_enter","region_menu","native_title_choice","region_flow_return"))
+
+            for pulse in range(2):
+                if began_region_flow():
+                    break
+                need(opening.cue("title_ready")=="native_load_scene_updating",
+                     "Do not send a key when the original tile selector isn't confirmed")
+                physical_key(job,pid,game,opening.slot,vk=0x20,scancode=0x39,
+                             duration=.31 if pulse==0 else .43,accepted=began_region_flow)
+                deadline=time.monotonic()+2
+                while time.monotonic()<deadline and not began_region_flow():
+                    opening.check_process()
+                    time.sleep(.08)
+            opening.checkpoint("region_flow_enter",seconds=15)
             index=int(opening.checkpoint("region_menu",seconds=75))
             need(index==6,"Ordinary Kalos slot is not the original sixth offset")
             time.sleep(.55)
@@ -239,7 +258,8 @@ def walk_process(game,proof,seal,config):
                   +" fake_badge=0 installed=0 published=0",flush=True)
         except Exception:
             print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
-            for cue in ("bootstrap.txt","error.txt","native.log"):
+            for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
+                        "region_flow_enter.txt","region_menu.txt","region_flow_return.txt","error.txt","native.log"):
                 found=plain(proof/cue)
                 if found.is_file():
                     result=found.read_text(encoding="utf-8",errors="replace")[-3500:]
