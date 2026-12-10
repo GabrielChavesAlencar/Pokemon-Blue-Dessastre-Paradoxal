@@ -11,5 +11,6 @@
 | Cemitério de Hau’oli | 6033 | [v01 USUM aprovada](hauoli-cemetery-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Campos de Frutas | 6034 | [v01 USUM aprovada](berry-fields-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Big Wave Beach | 6035 | [v01 USUM aprovada](big-wave-beach-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Melemele Meadow | 6036 | [v01 USUM aprovada](melemele-meadow-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
