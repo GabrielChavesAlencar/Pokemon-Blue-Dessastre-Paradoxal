@@ -100,7 +100,13 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
           "Data/trainers.dat","Data/trainer_types.dat","Data/PluginScripts.rxdata")},
        "r05_r06_open":False,"native_compile":True,"title_enabled":False,
        "battle_played":False,"installed":False,"published":False}, sort_keys=True),flush=True)
+    # Use the same short, owned recipe directory as the genuine compiler.
+    # mkxp checks Scripts.rxdata before Ruby runs on Windows.
+    short=all_parents(recipe.parent/"run")
+    need(not os.path.lexists(short),"Old short gameplay directory is present")
+    os.rename(game,short)
     try:
-        run(scratch,game,recipe,mesa,head,topology)
+        run(scratch,short,recipe,mesa,head,topology)
     finally:
+        os.rename(short,game)
         control.unlink()
