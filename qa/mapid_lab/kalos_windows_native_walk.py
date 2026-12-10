@@ -1,0 +1,211 @@
+"""Run a real native Kalos title/field proof against this job's compiled copy."""
+import os
+from pathlib import Path
+import secrets
+import shutil
+import sys
+import time
+import zlib
+
+from scripts.mapid_windows.deployment import all_parents, plain, need
+from scripts.official_rules.prepare_restore import Marshal, RubyString, dump
+from server.ruby_marshal import loads
+from hashlib import sha256, sha1
+
+REF="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
+PROVEN_START="a64072ed490ebe6da7171828b3aa065374d43dd4"
+ENTRY="Data/blue-kalos-r04-walk.rb"
+MANIFEST="Data/blue-kalos-win-r04-native-boot.txt"
+DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
+
+
+def stage_title(game,recipe,report,ids):
+    # The adapter/guard is exactly the already piloted source-only contract.
+    from scripts.mapid_windows.regional_start_stage import PLUGIN, SIGNATURE
+    from qa.mapid_lab.physical_prologue_native_stage import append_verified_provider
+    root=all_parents(Path(os.environ["GITHUB_WORKSPACE"])/"approved-kalos-start")
+    import subprocess
+    need(subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()==PROVEN_START,
+         "Unapproved native title source")
+    src=all_parents(root/"qa/mapid_lab")
+    sys.path.insert(0,str(src))
+    from kalos_windows_authenticated_start import render
+    title_path=plain(game/PLUGIN/"TitleKanto.rb")
+    runtime=plain(recipe/"scripts/mapid_windows/RegionalStartRuntime.rb")
+    start_path=plain(game/PLUGIN/"RegionStart.rb")
+    old_start=start_path.read_text(encoding="utf-8-sig")
+    need("BlueMapIDLabWindows-v1" in old_start and "BlueMapIDLabRegionalStart" not in old_start,
+         "Unexpected native base regional start")
+    title,new_start=render(title_path.read_bytes(),runtime.read_bytes())
+    title_path.write_bytes(title.encode("utf-8"))
+    start_path.write_bytes((old_start.rstrip()+"\n"+new_start.rstrip()+"\n"+SIGNATURE+"\n").encode())
+    append_verified_provider(game,report,ids,installed=True)
+    plugin=all_parents(game/"Plugins/ZZZZ Blue MapID Kalos R04")
+    guard=plain(src/"KalosWindowsStartSeal.rb").read_bytes().replace(b"\r\n",b"\n")
+    digest=plain(recipe/"qa/mapid_lab/hoenn_physical_native_digest.rb").read_bytes().replace(b"\r\n",b"\n")
+    need(sha1(f"blob {len(digest)}\0".encode()+digest).hexdigest()==DGL,
+         "Native embedded digest source is not the reviewed implementation")
+    for name,data in (("KalosWindowsStartSeal.rb",guard),
+                      ("KalosWindowsDigest.rb",digest.replace(b"BlueMapIDHoennCandidateDigests",b"BlueMapIDHoennReleaseDigests"))):
+        with plain(plugin/name).open("xb") as out:
+            out.write(data)
+
+
+def write_attested_manifest(game):
+    required=sorted([f"Data/Map{mid}.rxdata" for mid in range(5000,5011)]+[
+      "Data/MapInfos.rxdata","Data/Map5099.rxdata","Data/Map5109.rxdata",
+      "Data/Tilesets.rxdata","Data/trainers.dat","Data/trainer_types.dat",
+      "Data/PluginScripts.rxdata","Data/blue-kalos-opening-battle-ready.txt",
+      "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png"])
+    known={"Data/trainer_types.dat":"05c5339e1fe456396a470d1209727a2f028c9318e28ff1cdd7bee5d8b32d56dc",
+           "Data/trainers.dat":"b53fe7bcef24e119336ded3afa8770395a39b90746ce45df16a91d29a7768c02"}
+    proven={rel:sha256(all_parents(game/rel).read_bytes()).hexdigest() for rel in required}
+    need(all(proven[rel]==s for rel,s in known.items()),
+         "Native trainer table differs from compile-only proof; refuse game boot")
+    text="\n".join(["BLUE_KALOS_WIN_R04_NATIVE_BOOT_V1","legacy_doors=20","map_count=991",
+                     *(f"{rel}={d}" for rel,d in proven.items())])+"\n"
+    data=text.encode("ascii")
+    with plain(game/MANIFEST).open("xb") as out:
+        out.write(data)
+    return sha256(data).hexdigest()
+
+
+def inject(raw):
+    mar=Marshal(raw)
+    rows=mar.read()
+    mains=[row for row in rows if row[1]==b"Main"]
+    need(mar.i==len(raw) and len(mains)==1,"Unexpected native archive in title probe")
+    row=mains[0]
+    source=zlib.decompress(row[2]).decode("utf-8")
+    anchor="    Game.set_up_system"
+    need(source.count(anchor)==1 and "BlueKalosNativeWalk" not in source,"Native boot moved")
+    hook=f'''
+    begin
+      load "{ENTRY}"
+      BlueKalosNativeWalk.install
+    rescue LoadError, SyntaxError, StandardError => e
+      File.binwrite(File.join(ENV.fetch("BLUE_KALOS_WALK_PROOF"),"error.txt"),e.full_message)
+      exit! 1
+    end
+'''
+    row[2]=RubyString(zlib.compress(source.replace(anchor,anchor+hook).encode()))
+    return b"\x04\x08"+dump(rows)
+
+
+def route_config(raw):
+    config=loads(raw)
+    lookup={(d[b"source"],d[b"destination"]):d for d in config[b"doors"]}
+    need(len(lookup)==20 and config[b"ids"]==list(range(5000,5011)) and config[b"spawn"]==[5000,2,1],
+         "Legacy route config differs before real input")
+    return lookup
+
+
+def run(scratch,game,recipe,mesa,head,config):
+    from qa.mapid_lab.windows_owned_job import OwnedWindowsJob, windows_for
+    from qa.mapid_lab.hoenn_physical_native import HoennOpening, wait
+    need(os.name=="nt" and os.environ["GITHUB_REF"]==REF and
+         os.environ["RUNNER_ENVIRONMENT"]=="github-hosted" and os.environ["GITHUB_SHA"]==head,
+         "Walk only in current hosted Windows QA")
+    config=route_config(config)
+    seal=write_attested_manifest(game)
+    proof=all_parents(scratch/"kalos-r04-native-walk")
+    proof.mkdir()
+    home=all_parents(proof/"profile")
+    home.mkdir()
+    env={key:val for key,val in os.environ.items() if not any(t in key.upper() for t in ("TOKEN","SECRET","PASSWORD"))}
+    for key in ("APPDATA","LOCALAPPDATA","USERPROFILE"):
+        path=home/key.lower()
+        path.mkdir()
+        env[key]=str(path)
+    saves=all_parents(home/"saves")
+    saves.mkdir()
+    nonce=secrets.token_hex(16)
+    env.update(BLUE_KALOS_BOOT_SHA256=seal,BLUE_KALOS_WALK_NONCE=nonce,
+               BLUE_KALOS_WALK_PROOF=str(proof),BLUE_KALOS_WALK_SAVE=str(saves),
+               GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    prior=plain(game/"Data/Scripts.rxdata")
+    scripts=prior.read_bytes()
+    changes=[game/ENTRY,game/MANIFEST]
+    try:
+        with plain(game/ENTRY).open("xb") as f:
+            f.write(plain(recipe/"qa/mapid_lab/KalosWindowsNativeWalk.rb").read_bytes())
+        prior.write_bytes(inject(scripts))
+        for key in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+            src=plain(mesa/"x64"/key)
+            if src.is_file():
+                dest=plain(game/key)
+                with dest.open("xb") as stream:
+                    changes.append(dest)
+                    stream.write(src.read_bytes())
+        need(any(p.name=="opengl32.dll" for p in changes),"Missing verified gameplay renderer")
+        with (proof/"game.log").open("xb") as log, OwnedWindowsJob() as job:
+            pid=job.start(game/"Game.exe",game,env,log,())
+            opening=HoennOpening(job,pid,game,saves,proof,nonce)
+            try:
+                wait(job,pid,game,opening.slot,proof,nonce,"title",expected="New Game",timeout=90,advance_title=True)
+                time.sleep(.55)
+                opening.press()
+                index=int(opening.checkpoint("region_menu",seconds=75))
+                need(index==6,"Ordinary Kalos slot is not the original sixth offset")
+                time.sleep(.55)
+                for _ in range(index):
+                    opening.press(2,duration=.12)
+                    time.sleep(.20)
+                opening.press()
+                opening.checkpoint("character",seconds=80)
+                opening.name()
+                opening.checkpoint("identity",seconds=40)
+                need(opening.checkpoint("initial",seconds=80)=="5000,2,1,2,empty","Wrong authentic bedroom")
+                opening.checkpoint("field_ready")
+
+                def cross(src,dst):
+                    door=config[(src,dst)]
+                    opening.walk_to(src,door[b"event"],"touch")
+                    wait_map(dst,door[b"arrival"])
+
+                def wait_map(mid,xy):
+                    deadline=time.monotonic()+12
+                    previous=None
+                    # Read-only requests provide current map without starting any map event.
+                    while time.monotonic()<deadline:
+                        data=opening.request(mid,0,"touch")
+                        previous=data["position"]
+                        if previous==[mid,*xy]:
+                            return
+                    raise RuntimeError(f"Unexpected native arrival {previous} instead of {mid},{xy}")
+
+                def chain(ids):
+                    for left,right in zip(ids,ids[1:]):
+                        cross(left,right)
+
+                chain([5000,5001,5002,5003,5004])
+                opening.walk_to(5004,101,"use")
+                opening.checkpoint("physical_starter_menu",seconds=50)
+                opening.checkpoint("starter",seconds=50,advance=True)
+                opening.checkpoint("letter_received",seconds=50,advance=True)
+                chain([5004,5003,5002,5001])
+                opening.walk_to(5001,101,"use")
+                opening.checkpoint("mother_letter",seconds=50,advance=True)
+                print("MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK spawn=5000,2,1,2 starter=CHESPIN,5,5004 letter=5001",flush=True)
+                chain([5001,5002,5003,5004,5005,5006,5007,5008,5010])
+                opening.walk_to(5010,211,"use")
+                opening.checkpoint("viola_npc",seconds=40,advance=True)
+                result=opening.play_rival()
+                need(result in ("defeat","victory"),"Unrecognized native battle outcome")
+                win=result=="victory"
+                if win:
+                    opening.checkpoint("viola_receipt",seconds=50,advance=True)
+                    cross(5010,5008)
+                    for src,event,dst,landing in [(5008,4,5109,[15,54]),(5109,1,5008,[15,1])]:
+                        opening.walk_to(src,event,"touch")
+                        wait_map(dst,landing)
+                print("MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK "+str(result)
+                      +" r04_reciprocal="+str(int(win))+" existing_doors=20 maps=991"
+                      +" fake_badge=0 installed=0 published=0",flush=True)
+            except Exception:
+                print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
+                raise
+    finally:
+        prior.write_bytes(scripts)
+        for path in changes:
+            plain(path).unlink(missing_ok=True)
