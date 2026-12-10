@@ -37,11 +37,62 @@ APPROVED = {
     "Data/Map5109.rxdata": "d6eef4acc04bed9046f1730be70b0fd8edc764f041924ec3429b1261414a124f",
     "Data/Map5110.rxdata": "4434bd12335083cfa47e30dcd14430b790f4fc5684baefbfe9e36eee9433a611",
     "Data/Map5111.rxdata": "270817aa6dc66ea3d36162fbd7c4e88bc885c22f5dd6fa0eb7f0950311fbe6c5",
+    "Data/Map5106.rxdata": "1281c9e31ff62e29a7cc3d2ded15263431771306f73785b93a297a8a0b829929",
+    "Data/Map5112.rxdata": "1ffe7daf3fbabf535c7375e2f3ae72cd97f1c345df89edb64e7349f27bea7b0e",
     "Data/Tilesets.rxdata": "83f977d41e472afe268cd83f8313d97fd7b786204ce8a4f5ea70ffd87f220e12",
-    "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png": "c8f7112c10f4efb96ac7bd5566aaa5b99ec12ac302c461cf23a5d48da9694ce0",
-    "Graphics/Tilesets/QA_Kalos_Win_R05_Approved_V3.png": "3d639c0c41cb49771152e48e3f8bf636b9923bc71e7132d1426df65d113f369a",
-    "Graphics/Tilesets/QA_Kalos_Win_R06_Approved_V1.png": "a339a5bdc244130929056472037d0d8b042eec02cc531dc55aa18a2fd00cb17b"
 }
+# Source: exact compressed approved PNGs, Ubuntu 48534849639/job 149111376205.
+# Expanded bytes are row-major RGBA (all pixels, including alpha and unused tiles).
+APPROVED_RGBA = {
+    "Graphics/Tilesets/QA_Kalos_Win_R04_Approved_V2.png": ([256,16096], "5b5a674bd32c54060823de87f4ef2b40d2f68f272c7323834c680598c1627a86"),
+    "Graphics/Tilesets/QA_Kalos_Win_R05_Approved_V3.png": ([256,16640], "f736d75d466a67be9cf4930de41839ffca49d3f3e24f4af18622e9e9e0710c25"),
+    "Graphics/Tilesets/QA_Kalos_Win_R06_Approved_V1.png": ([256,16096], "d80c915ad4094505ea8855eb936bdaa85fa3269f548da49e0c7b48557c1f37ec"),
+}
+ATLAS_VERIFY = r'''from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+from PIL import Image
+
+
+def accepted(raw, size, digest):
+    with Image.open(BytesIO(raw), formats=("PNG",)) as img:
+        if img.size != tuple(size) or img.n_frames != 1:
+            raise ValueError("Approved atlas dimensions or frame count changed")
+        img.verify()
+    with Image.open(BytesIO(raw), formats=("PNG",)) as img:
+        rendered = img.convert("RGBA")
+    if sha256(rendered.tobytes()).hexdigest() != digest:
+        raise ValueError("Approved atlas RGBA digest changed")
+    return rendered
+
+
+def stage(root, pins):
+    verified = {}
+    for rel, (size, digest) in sorted(pins.items()):
+        raw = (root / rel).read_bytes()
+        rendered = accepted(raw, size, digest)
+        lossless = BytesIO()
+        rendered.save(lossless, format="PNG", compress_level=0)
+        accepted(lossless.getvalue(), size, digest)
+        r, g, b, a = rendered.getpixel((0, 0))
+        rendered.putpixel((0, 0), (r, g, b, a ^ 1))
+        corrupted = BytesIO()
+        rendered.save(corrupted, format="PNG", compress_level=0)
+        try:
+            accepted(corrupted.getvalue(), size, digest)
+        except ValueError as err:
+            if str(err) != "Approved atlas RGBA digest changed":
+                raise
+        else:
+            raise ValueError("The verifier admitted a one-pixel alpha mutation")
+        verified[rel] = sha256(raw).hexdigest()
+    return verified
+
+
+print(json.dumps(stage(Path(sys.argv[1]), json.loads(sys.argv[2])), sort_keys=True))
+'''
 ROUTES = {5109: (31,56,"QA_Kalos_Win_R04_Approved_V2"),
           5110: (65,40,"QA_Kalos_Win_R05_Approved_V3"),
           5111: (68,68,"QA_Kalos_Win_R06_Approved_V1")}
@@ -106,7 +157,18 @@ def stage(scratch, game, recipe, physical_overrides, head):
     payload=scratch/"windows-kalos-r04-r06-staged"
     for rel,digest in APPROVED.items():
         need(sha(plain(payload/rel).read_bytes())==digest,
-             "An approved detached map, palette, or atlas changed: "+rel)
+             "An approved detached map or palette changed: "+rel)
+    atlas_proof = subprocess.run(
+        [str(tool), "-E", "-B", "-u", "-c", ATLAS_VERIFY, str(payload),
+         json.dumps(APPROVED_RGBA, sort_keys=True)],
+        cwd=str(kit), env=env, stdout=subprocess.PIPE, check=True, timeout=90
+    )
+    atlas_bytes = json.loads(atlas_proof.stdout)
+    need(set(atlas_bytes)==set(APPROVED_RGBA),"Missing approved RGBA proof")
+    print("MAPID_WINDOWS_KALOS_EXACT_ATLAS_RGBA_OK "+json.dumps({
+        "confirmed_full_atlases": APPROVED_RGBA, "png_sha256": atlas_bytes,
+        "lossless_reencode_admitted": True, "one_pixel_alpha_rejected": True,
+    }, sort_keys=True), flush=True)
     table=loads(plain(payload/"Data/Tilesets.rxdata").read_bytes())
     receipt=json.loads(plain(scratch/"blue-mapid-ib04k-preflight.json").read_bytes())
     overlay=game/"Data/blue-mapid-ib04k-overlay"
@@ -149,6 +211,7 @@ def stage(scratch, game, recipe, physical_overrides, head):
         rel="Graphics/Tilesets/"+name+".png"
         need(not (game/rel).exists(),"Approved atlas directory is already owned")
         art[rel]=plain(payload/rel).read_bytes()
+        need(sha(art[rel])==atlas_bytes[rel],"Atlas changed after full RGBA proof")
     preexisting=loads(pal)
     need(palettes[:218]==preexisting and len(palettes)==221 and
          [selected[i].attrs["@tileset_id"] for i in ROUTES]==[218,219,220],
@@ -237,4 +300,5 @@ def stage(scratch, game, recipe, physical_overrides, head):
         "legacy_unchanged_doors":20,"new_receiver_events":added,
         "changed_map_hashes":{rel:sha(data) for rel,data in sorted(changes.items())},
         "candidate_palette_sha256":sha(pal_next),"source_transfers_verified":True,
+        "exact_approved_atlases":len(atlas_bytes),"approved_atlas_alpha_negative":True,
         "compiled":False,"native":False,"installed":False,"published":False},sort_keys=True),flush=True)
