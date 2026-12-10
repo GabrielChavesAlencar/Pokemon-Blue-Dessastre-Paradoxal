@@ -32,5 +32,6 @@
 | Hano Grand Resort (exterior) | 6054 | [v01 USUM aprovada](hano-grand-resort-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Hano Beach | 6055 | [v01 USUM aprovada](hano-beach-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Malie City (exterior) | 6006 | [v01 USUM aprovada](malie-city-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Jardim de Malie | 6057 | [v01 USUM aprovada](malie-garden-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
