@@ -19,6 +19,7 @@ ENTRY="Data/blue-kalos-r04-walk.rb"
 MANIFEST="Data/blue-kalos-win-r04-native-boot.txt"
 VIOLA="Data/blue-kalos-r04-owned-viola.rb"
 R05_WITNESS="Data/blue-kalos-r05-owned-walk.rb"
+PASSIVE_HIT="Data/blue-kalos-r05-passive-hit.rb"
 R05_PROVIDER="Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
 DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
 
@@ -90,6 +91,7 @@ def inject(raw):
       load "{VIOLA}"
       load "{ENTRY}"
       load "{R05_PROVIDER}"
+      load "{PASSIVE_HIT}" if ENV["BLUE_KALOS_FROAKIE_SECOND_POTION"] == "1"
       load "{R05_WITNESS}"
       BlueKalosNativeWalk.install
     rescue LoadError, SyntaxError, StandardError => e
@@ -121,6 +123,9 @@ def run(scratch,game,recipe,mesa,head,config):
     prior=plain(game/"Data/Scripts.rxdata")
     scripts=prior.read_bytes()
     changes=[game/ENTRY,game/MANIFEST,game/VIOLA,game/R05_WITNESS]
+    passive=os.environ.get("BLUE_KALOS_FROAKIE_SECOND_POTION")=="1"
+    if passive:
+        changes.append(game/PASSIVE_HIT)
     try:
         with plain(game/ENTRY).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsNativeWalk.rb").read_bytes())
@@ -128,6 +133,12 @@ def run(scratch,game,recipe,mesa,head,config):
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb").read_bytes())
         with plain(game/R05_WITNESS).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsR05WalkWitness.rb").read_bytes())
+        if passive:
+            raw=plain(recipe/"qa/mapid_lab/KalosPassiveNativeHit.rb").read_bytes().replace(b"\r\n",b"\n")
+            need(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()=="ad4abbdccf393aa0493fa278cb70badc3823f8dc",
+                 "Passive hit source differs from verified Ubuntu contract")
+            with plain(game/PASSIVE_HIT).open("xb") as out:
+                out.write(raw)
         prior.write_bytes(inject(scripts))
         for key in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
             src=plain(mesa/"x64"/key)

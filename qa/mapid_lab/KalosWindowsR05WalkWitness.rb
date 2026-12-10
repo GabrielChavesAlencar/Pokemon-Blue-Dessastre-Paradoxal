@@ -144,6 +144,12 @@ module BlueKalosR05WalkWitness
         increase=hp-@r05_pre_potion_hp
         need(increase<=20,"Potion restored more than 20 native HP")
         mark("r05_potion_native_heal_#{@sycamore_turn}",[@r05_pre_potion_hp,hp,increase].join(","))
+        @froakie_heals=(@froakie_heals||0)+1 if froakie_safety?
+        if froakie_safety? && @sycamore_turn==@froakie_second_turn
+          need(@froakie_heals==2 && @r05_pre_potion_hp.between?(14,16) && hp==24,
+               "Second Potion outcome left authorized scope")
+          mark("froakie_second_native_heal",[@sycamore_turn,@r05_pre_potion_hp,hp,increase].join(","))
+        end
         @r05_using_potion=false
       end
     end
@@ -236,7 +242,33 @@ module BlueKalosR05WalkWitness
     chosen
   end
 
+  def froakie_safety?
+    BlueKalosNativeWalk::FROAKIE_DUEL && ENV["BLUE_KALOS_FROAKIE_SECOND_POTION"]=="1"
+  end
+
+  def bind_passive_hit(battle)
+    return if @froakie_hits
+    need(defined?(KalosPassiveNativeHit::Witness) &&
+         battle.battlers.first(2).all? { |v| v.respond_to?(:pbProcessMoveHit,true) } &&
+         [:pbCalcDamage,:pbInflictHPDamage].all? { |m| Battle::Move.instance_methods.include?(m) ||
+                                                       Battle::Move.private_instance_methods.include?(m) },
+         "Passive native hit API unavailable")
+    @froakie_hits=KalosPassiveNativeHit::Witness.new(battle,lambda do |kind,payload|
+      if kind==:hit
+        @froakie_last_received=payload if payload[:target]==0
+        fields=[:move,:source,:target,:source_species,:target_species,:source_hp,:target_hp_before,
+                :target_hp_after,:calc_damage,:hp_loss,:critical,:type,:ability,:overgrow_ready]
+        mark("froakie_passive_hit_%03d" % payload.fetch(:index),
+             ([@sycamore_turn]+payload.values_at(*fields)+[payload.fetch(:stages).join("|")]).join(","))
+      else
+        mark("froakie_passive_unavailable",payload)
+      end
+    end)
+    mark("froakie_passive_bound","5071,302")
+  end
+
   def observe(t)
+    @froakie_hits&.observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
     shop_ui_trace(t,r,m,b,call) if @potion_shop
     potion_receipts(t,r,m,b,call) if @potion_shop || @sycamore || m==:supply_shop
@@ -316,6 +348,19 @@ module BlueKalosR05WalkWitness
           actor=battle.battlers.first
           seed=actor.effects[PBEffects::LeechSeed]
           need(seed.is_a?(Integer),"No trustworthy native Seed state")
+          if froakie_safety?
+            bind_passive_hit(battle)
+            if !@froakie_second_turn && (@froakie_heals||0)==1 && $bag.quantity(:POTION)==2 &&
+               mon.species==:FROAKIE && mon.totalhp==24 && mon.hp.between?(14,16) &&
+               foe.species==:BULBASAUR && foe.totalhp==17 && foe.hp.between?(9,11) && seed==-1 &&
+               foe.stages[:ATTACK]==-1 && [:NONE,:None,nil].include?(actor.status)
+              need(@froakie_hits.count>0 && @froakie_hits.rejected==0,
+                   "No trustworthy applied hits before the scoped Potion choice")
+              @froakie_second_turn=@sycamore_turn
+              mark("froakie_second_window_#{@sycamore_turn}",
+                   [mon.hp,mon.totalhp,foe.hp,foe.totalhp,seed,$bag.quantity(:POTION)].join(","))
+            end
+          end
           if seed>=0
             need(!BlueKalosCamphrier.r05_open? && !BlueKalosCamphrier.r06_open?,
                  "Stop before any unearned gate opens")
@@ -369,6 +414,13 @@ module BlueKalosR05WalkWitness
         mark("sycamore_real_win","native")
       else
         mark("sycamore_defeat","native")
+      end
+      if froakie_safety?
+        terminal=@froakie_last_received
+        complete=@froakie_hits && @froakie_hits.count>0 && @froakie_hits.rejected==0 &&
+                 (r.decision==1 || (terminal && terminal[:target_species]==:FROAKIE &&
+                                                terminal[:target_hp_after]==0))
+        mark("froakie_passive_terminal",complete ? [r.decision,@froakie_hits.count,@froakie_second_turn||0].join(",") : "unattributed")
       end
       mark("sycamore_rival_return",r.decision==1 ? "victory" : "defeat")
     elsif @sycamore && r.equal?(BlueKalosPostViola) && m==:choose_partner

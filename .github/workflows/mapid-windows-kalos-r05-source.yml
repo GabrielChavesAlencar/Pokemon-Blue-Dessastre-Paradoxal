@@ -1,4 +1,4 @@
-name: MapID Windows - tentativa nativa limitada de Froakie
+name: MapID Windows - observador e segunda Poção de Froakie
 on:
   push:
     branches: [qa/mapid-windows-kalos-r05-source]
@@ -20,6 +20,8 @@ jobs:
           ruby -c qa/mapid_lab/KalosWindowsR05CompileQA.rb
           ruby -c qa/mapid_lab/KalosWindowsR05WalkWitness.rb
           ruby -c qa/mapid_lab/KalosWindowsNativeWalk.rb
+          ruby qa/mapid_lab/kalos_passive_native_hit_contract.rb
+          python3 -m py_compile qa/mapid_lab/kalos_windows_r05_native_walk.py
           python3 -m py_compile qa/mapid_lab/kalos_windows_native_walk.py
           python3 qa/mapid_lab/kalos_windows_fight_cursor.py
           ruby qa/mapid_lab/kalos_windows_owned_request_contract.rb qa/mapid_lab/KalosWindowsNativeWalk.rb
@@ -133,6 +135,7 @@ jobs:
           $env:BLUE_KALOS_WALK_READ_WER = '1'
           $env:BLUE_KALOS_AQUACORDE_FROAKIE = '1'
           $env:BLUE_KALOS_FROAKIE_DUEL = '1'
+          $env:BLUE_KALOS_FROAKIE_SECOND_POTION = '1'
           $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
           $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
           $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path

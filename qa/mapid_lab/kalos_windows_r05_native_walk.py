@@ -72,7 +72,59 @@ class SycamoreCommands:
         raise RuntimeError(f"Physical Fight cursor did not reach its occupied slot: turn {turn}, target={target}, slots={slots}")
 
     def play(self):
-        return Opening.play_rival(self)
+        if self.phase!="sycamore" or os.getenv("BLUE_KALOS_FROAKIE_SECOND_POTION")!="1":
+            return Opening.play_rival(self)
+        self.opening.checkpoint("froakie_passive_bound",seconds=30,advance=True)
+        deadline=time.monotonic()+185
+        turn=1
+        variation=None
+        while time.monotonic()<deadline:
+            bad=self.opening.cue("froakie_passive_unavailable")
+            if bad:
+                print("MAPID_WINDOWS_KALOS_FROAKIE_PASSIVE_UNATTRIBUTED",bad,flush=True)
+                raise RuntimeError("Native damage observer refused attribution")
+            verdict=self.cue("rival_return")
+            if verdict is not None:
+                need(variation is None or self.opening.cue("froakie_second_native_heal"),
+                     "The owned second Potion did not apply")
+                return self.checkpoint("rival_return")
+            self.check_process()
+            value=self.cue(f"battle_turn_{turn}")
+            if value is None:
+                self.press()
+            else:
+                hp,total,potions,menu=map(int,value.split(","))
+                need(variation is None or self.opening.cue("froakie_second_native_heal"),
+                     "Second-Potion application not attested before next visible turn")
+                state=self.opening.cue(f"froakie_second_window_{turn}")
+                if state:
+                    reported,maximum,foe,foe_max,seed,owned=map(int,state.split(","))
+                    need((reported,maximum,owned)==(hp,total,potions) and total==24 and
+                         14<=hp<=16 and 9<=foe<=11 and foe_max==17 and seed==-1 and owned==2 and
+                         variation is None,"The one Potion exception did not match the live junction")
+                    variation=turn
+                    print("MAPID_WINDOWS_KALOS_FROAKIE_SECOND_POTION_WINDOW",turn,state,flush=True)
+                use_potion=(hp*2<=total and potions>0) or bool(state)
+                print(f"MAPID_QA_KANTO_RIVAL_TURN {turn} hp={hp}/{total} potions={potions} use_potion={int(use_potion)}",flush=True)
+                target=int(use_potion)
+                self.checkpoint(f"battle_cursor_{turn}_{menu}",seconds=10)
+                if menu!=target:
+                    for _ in range(3):
+                        self.press(6 if use_potion else 4,duration=.23)
+                        if self.cue(f"battle_cursor_{turn}_{target}") is not None:
+                            break
+                    self.checkpoint(f"battle_cursor_{turn}_{target}",seconds=6)
+                self.press()
+                need(self.checkpoint(f"battle_selected_{turn}")==str(target),"Wrong visible native command")
+                if use_potion:
+                    need(self.checkpoint(f"battle_item_{turn}",seconds=12)=="POTION","Wrong visible native item")
+                    time.sleep(.5)
+                    self.press()
+                else:
+                    self.use_tackle(turn)
+                turn+=1
+            time.sleep(.36)
+        raise RuntimeError("Native rival battle exceeded its input budget")
 
 
 def buy_one_potion(opening,job,pid,game,visit):
@@ -150,8 +202,22 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
          "Original Lab reception unavailable")
     opening.walk_to(5071,302,"use")
     need(opening.checkpoint("sycamore_npc",seconds=35)=="5071,302","Wrong Lab actor")
-    result=SycamoreCommands(opening).play()
+    try:
+        result=SycamoreCommands(opening).play()
+    finally:
+        if os.getenv("BLUE_KALOS_FROAKIE_SECOND_POTION")=="1":
+            for tap in sorted(proof.glob("froakie_passive_hit_*.txt")):
+                row=opening.cue(tap.stem)
+                if row:
+                    print("MAPID_WINDOWS_KALOS_FROAKIE_PASSIVE_HIT",tap.stem,row,flush=True)
+            heal=opening.cue("froakie_second_native_heal")
+            if heal:
+                print("MAPID_WINDOWS_KALOS_FROAKIE_SECOND_NATIVE_HEAL",heal,flush=True)
     need(result in ("victory","defeat"),"Native Sycamore battle did not finish")
+    if os.getenv("BLUE_KALOS_FROAKIE_SECOND_POTION")=="1":
+        terminal=opening.checkpoint("froakie_passive_terminal")
+        need(terminal!="unattributed","Native terminal damage could not be attributed")
+        print("MAPID_WINDOWS_KALOS_FROAKIE_PASSIVE_TERMINAL",terminal,flush=True)
     for tap in sorted(proof.glob("sycamore_squirtle_*.txt")):
         raw=plain(tap).read_text(encoding="utf-8").strip().split(",",1)
         need(raw[0]==nonce and len(raw)==2,"Unexpected Squirtle comparison nonce")
