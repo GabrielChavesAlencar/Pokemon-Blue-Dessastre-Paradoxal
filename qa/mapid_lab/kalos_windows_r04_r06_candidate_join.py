@@ -15,7 +15,7 @@ from server.ruby_marshal import loads
 from scripts.regions.stage import serialize
 from scripts.mapid_windows.deployment import all_parents, need, plain, safe_rel
 
-BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-native-compile"
+BRANCH = "refs/heads/qa/mapid-windows-kalos-r04-native-walk"
 REPO = "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 INDEX = "abed2b5d5968b21443308daf9e3d00575b5841e294bd9dea0baae5b4479ea15b"
 PALETTES = "f4b662f3dbc153209cc0d9efd903ffb003c10e85e934ad99ed7a4b963218197f"
@@ -128,7 +128,7 @@ def passable(obj, table, point):
     masks=table[obj.attrs["@tileset_id"]].attrs["@passages"].data
     return any(tiles) and all(t==0 or struct.unpack_from("<H",masks,20+2*t)[0]&15==0 for t in tiles)
 
-def stage(scratch, game, recipe, physical_overrides, head, *, seven):
+def stage(scratch, game, recipe, physical_overrides, head, *, seven, story_regions):
     temp=all_parents(Path(os.environ["RUNNER_TEMP"])).resolve(strict=True)
     workspace=all_parents(Path(os.environ["GITHUB_WORKSPACE"])).resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("GITHUB_REF")==BRANCH and
@@ -280,4 +280,4 @@ def stage(scratch, game, recipe, physical_overrides, head, *, seven):
     pal_next=serialize(palettes)
     need(loads(pal_next)==palettes,"Palette failed native data round-trip")
     from qa.mapid_lab.kalos_windows_r04_native_compile import native
-    native(scratch,game,recipe,seven,head,physical,legacy,{**story,**changes},art,pal_next,story_proof)
+    native(scratch,game,recipe,seven,head,physical,legacy,{**story,**changes},art,pal_next,story_proof,story_regions=story_regions)
