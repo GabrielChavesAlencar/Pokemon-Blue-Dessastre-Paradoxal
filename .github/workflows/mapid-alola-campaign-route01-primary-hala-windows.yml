@@ -129,8 +129,14 @@ jobs:
           $report = @()
           foreach ($starter in 'rowlet','litten','popplio') {
             $rotom = Join-Path $profile "$starter/native-rotom.txt"
-            if ((Get-Content -LiteralPath $rotom -Raw).Trim() -cne 'upgraded_once,reloaded,school_closed') {
+            if ((Get-Content -LiteralPath $rotom -Raw).Trim() -cne 'upgraded_once,reloaded,building_closed') {
               throw "Sem confirmação de Rotom no laboratório para $starter."
+            }
+            $closed = Join-Path $profile "$starter/native-yard-locked.txt"
+            $open = Join-Path $profile "$starter/native-yard-open.txt"
+            if ((Get-Content -LiteralPath $closed -Raw).Trim() -cne 'denied_without_rotom' -or
+                (Get-Content -LiteralPath $open -Raw).Trim() -cne 'roundtrip,building_closed') {
+              throw "Sem confirmação do pátio e do prédio fechado para $starter."
             }
             foreach ($phase in 'warm','cold') {
               $file = Join-Path $profile "$starter/native-dex-$phase.csv"
@@ -150,7 +156,8 @@ jobs:
           ConvertTo-Json -InputObject $report -Depth 5 | Set-Content -LiteralPath $file -Encoding utf8
           Get-Content -LiteralPath $file
           Write-Output 'ALOLA_PRIMARY_IKI_DEX_GRANT_NATIVE_OK grants=3 cold_reloads=3 samples=15 menu_measured=true'
-          Write-Output 'ALOLA_PRIMARY_ROTOM_DEX_SCENE_NATIVE_OK upgrades=3 reloads=3 school_open=false'
+          Write-Output 'ALOLA_PRIMARY_ROTOM_DEX_SCENE_NATIVE_OK upgrades=3 reloads=3 building_open=false'
+          Write-Output 'ALOLA_PRIMARY_SCHOOLYARD_NATIVE_OK denials=3 roundtrips=3 building_open=false'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-route01-primary-hala-native-receipt

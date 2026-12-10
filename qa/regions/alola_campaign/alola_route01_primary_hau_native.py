@@ -113,7 +113,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                                              "alola_route01_primary_festival_battle.rb",
                                              "alola_route01_primary_lab_admission.rb",
                                              "alola_route01_primary_lab_door.rb",
-                                             "alola_route01_primary_rotom_dex.rb"):
+                                             "alola_route01_primary_rotom_dex.rb",
+                                             "alola_route01_primary_schoolyard.rb"):
                                     shutil.copy2(Path(__file__).with_name(name),data/name)
                                 entry="alola_route01_primary_hala_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
@@ -174,7 +175,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
     original_palette=sha(data/"Tilesets.rxdata")
     new_ids = ({6000,6010,6027,6028} if mahalo else {6000,6010,6027} if iki else {6010,6027})
     if hala:
-        new_ids.add(6031)
+        new_ids.update({6030,6031})
     require(set(stock)==set(original_hash) and len(old)==385 and not (new_ids & set(old)),
             "an existing owner would be replaced")
     room_doc=read_json(PATH)
@@ -278,6 +279,13 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         payloads[6000] = wire_festival_hau(payloads[6000], floor)
         payloads[6010], lab_to, lab_back = wire_lab_door(payloads[6010], sheet,
                                                        read_json(LAB/"extended_registry.json"))
+        from alola_route01_primary_schoolyard import wire_yard
+        payloads[6010], payloads[6030], yard_to, yard_back = wire_yard(
+            game,payloads[6010],sheet,read_json(LAB/"extended_registry.json"),
+            ROOT/"alola-layout-reference/qa/mapid_lab")
+        for leg,rows in (("to",yard_to),("back",yard_back)):
+            (data/f"alola-primary-yard-{leg}.csv").write_text(
+                "".join(f"{direction},6010,{x},{y}\n" for direction,x,y in rows),encoding="ascii")
         for leg, rows in (("to", lab_to), ("back", lab_back)):
             (data/f"alola-primary-lab-{leg}.csv").write_text(
                 "".join(f"{direction},6010,{x},{y}\n" for direction,x,y in rows), encoding="ascii")

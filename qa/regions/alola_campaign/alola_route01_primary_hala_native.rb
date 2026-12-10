@@ -3,6 +3,7 @@ require_relative "alola_route01_primary_stone_native"
 require_relative "alola_route01_primary_hala_event"
 require_relative "alola_route01_primary_festival_battle"
 require_relative "alola_route01_primary_lab_door"
+require_relative "alola_route01_primary_schoolyard"
 
 module AlolaPrimaryHalaProbe
   HA=BlueAlolaFirstHauPrimary
@@ -394,11 +395,11 @@ module AlolaPrimaryHalaProbe
       Game.load(save)
       HA.need(story.upgraded? && $PokemonGlobal.instance_variable_get(story::FIELD)==record &&
         $player.has_pokedex==true && Marshal.dump($bag)==bag && HA.position==place &&
-        File.binread(slot)==original && !File.exist?("Data/Map6030.rxdata"),
+        File.binread(slot)==original && BlueAlolaPrimarySchoolyard.anchored?,
         "Rotom upgrade did not reload, or another map, bag or original save changed")
       File.delete(output)
       profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
-      File.binwrite(File.join(profile,"native-rotom.txt"),"upgraded_once,reloaded,school_closed\n")
+      File.binwrite(File.join(profile,"native-rotom.txt"),"upgraded_once,reloaded,building_closed\n")
     end
 
     def in_lab_walk(saves)
@@ -422,7 +423,7 @@ module AlolaPrimaryHalaProbe
       steps=player.autosave_steps
       player.autosave_steps=0
       HA.need(HA.position==HA::SITE && File.file?("Data/Map6031.rxdata") &&
-        !File.exist?("Data/Map6030.rxdata"),"only the owned lab destination may be mounted")
+        BlueAlolaPrimarySchoolyard.anchored?,"only the owned lab and sealed yard may be mounted")
       AlolaHomeNative.physical_leg("alola-primary-lab-to.csv",saves)
       old=$scene
       $scene=Scene_Map.new
@@ -464,6 +465,69 @@ module AlolaPrimaryHalaProbe
       player.autosave_steps=steps if player && steps.is_a?(Integer)
     end
 
+    def schoolyard_case(saves,ready)
+      yard=BlueAlolaPrimarySchoolyard
+      player=$player
+      steps=player.autosave_steps
+      player.autosave_steps=0
+      HA.need(HA.position==HA::SITE && yard.anchored? &&
+        BlueAlolaPrimaryLabStory.upgraded? == ready,"invalid saved state before yard probe")
+      AlolaHomeNative.physical_leg("alola-primary-yard-to.csv",saves)
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      before=Marshal.dump($bag)
+      receipt=$PokemonGlobal.instance_variable_get(BlueAlolaPrimaryLabStory::FIELD)
+      calls=[]
+      yard.define_singleton_method(:announce) { |line| calls << line }
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        yard.clear
+        HA.need(!$game_player.passable?(14,45,8),"the school facade bypasses Action")
+        $game_player.move_generic(8,true)
+        HA.need(HA.position==yard::APPROACH,"walking opened the school before Action")
+        lab_transfer_action($game_map.events[6],8,ready ? yard::LANDING : yard::APPROACH)
+        HA.need(yard.last_result==(ready ? :entering : :locked_for_rotom) &&
+          calls.size==(ready ? 0 : 1),"school did not honor the Rotom receipt")
+      end
+      $scene.send(:disposeSpritesets)
+      $scene=old
+      if ready
+        to=26.downto(11).map { |y| "8,6030,17,#{y}\n" }.join
+        back=(12..27).map { |y| "2,6030,17,#{y}\n" }.join
+        File.binwrite("Data/alola-primary-yard-inside-go.csv",to)
+        File.binwrite("Data/alola-primary-yard-inside-back.csv",back)
+        AlolaHomeNative.physical_leg("alola-primary-yard-inside-go.csv",saves)
+        HA.need(HA.position==[6030,17,11] && !$game_player.passable?(17,11,8) &&
+          $game_map.events.keys==[1],"school building opened, or yard path was lost")
+        $game_player.turn_generic(8)
+        HA.need(!$game_player.check_event_trigger_there([0]),"unowned building Action was allowed")
+        AlolaHomeNative.physical_leg("alola-primary-yard-inside-back.csv",saves)
+        $scene=Scene_Map.new
+        $scene.send(:createSpritesets)
+        Graphics.transition(0)
+        AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+          lab_transfer_action($game_map.events[1],2,yard::APPROACH)
+        end
+        $scene.send(:disposeSpritesets)
+        $scene=old
+      end
+      HA.need(Marshal.dump($bag)==before &&
+        $PokemonGlobal.instance_variable_get(BlueAlolaPrimaryLabStory::FIELD).equal?(receipt),
+        "schoolyard travel changed the bag or Rotom progress")
+      AlolaHomeNative.physical_leg("alola-primary-yard-back.csv",saves)
+      HA.need(HA.position==HA::SITE && Dir.empty?(saves),"yard proof did not return or wrote a save")
+      profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
+      File.binwrite(File.join(profile,ready ? "native-yard-open.txt" : "native-yard-locked.txt"),
+        ready ? "roundtrip,building_closed\n" : "denied_without_rotom\n")
+    ensure
+      if old && !$scene.equal?(old)
+        $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+        $scene=old
+      end
+      player.autosave_steps=steps if player && steps.is_a?(Integer)
+    end
+
     def cold?; ENV.fetch("BLUE_ALOLA_HOME6027_PHASE").start_with?("haucold_"); end
   end
 
@@ -490,7 +554,7 @@ module AlolaPrimaryHalaProbe
   end
 
   module Marks
-    def route_event_ids; [1,2,3,4,5]; end
+    def route_event_ids; [1,2,3,4,5,6]; end
     def win_marker; AlolaPrimaryHalaProbe::MARK; end
     def cold_marker; AlolaPrimaryHalaProbe::COLD; end
     def play(saves,slot,*args)
@@ -505,9 +569,11 @@ module AlolaPrimaryHalaProbe
       AlolaPrimaryHalaProbe.verify_ring_save(saves,slot)
       fence=File.join(File.dirname(saves),"lab_fence_cold")
       Dir.mkdir(fence)
+      AlolaPrimaryHalaProbe.schoolyard_case(fence,false)
       AlolaPrimaryHalaProbe.lab_case(fence,:entering)
       HA.need(Dir.empty?(fence),"post-festival lab check saved unexpectedly")
       AlolaPrimaryHalaProbe.verify_rotom_save(saves,slot)
+      AlolaPrimaryHalaProbe.schoolyard_case(fence,true)
     end
   end
 end
