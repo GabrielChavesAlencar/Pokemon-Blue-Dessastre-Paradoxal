@@ -1,4 +1,4 @@
-name: MapID Windows - preparar candidato da Rota 5 e do laboratório de Sycamore
+name: MapID Windows - compilar Sycamore e montar a Rota 5 em cópia descartável
 on:
   push:
     branches: [qa/mapid-windows-kalos-r05-source]
@@ -17,8 +17,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ruby -c qa/mapid_lab/KalosWindowsR05CompileQA.rb
           ruby qa/mapid_lab/kalos_windows_viola_authored_team_contract.rb "$GITHUB_WORKSPACE/qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb" "$GITHUB_WORKSPACE/scripts/battle_polish/Campaign.rb" "$GITHUB_WORKSPACE/scripts/battle_polish/Story.rb"
-  r05-source-candidate:
+  r05-native-compile:
     needs: viola-roster-contract
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r05-source'
     runs-on: windows-2022
@@ -111,9 +112,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar o Python descartável.' }
           & (Join-Path $venv 'Scripts/python.exe') -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
-          python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py
+          python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py qa/mapid_lab/kalos_windows_r05_native_compile.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Auditar usando os bytes exatos do Git e confrontar a máscara do laboratório
+      - name: Compilar Sycamore e confrontar as tabelas nativas sem iniciar uma partida
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -143,3 +144,7 @@ jobs:
           if ($r05.Count -ne 1) { throw 'Recibo de fonte R05 ausente.' }
           $r = $r05[0].Line.Substring('MAPID_WINDOWS_KALOS_R05_SYCAMORE_CANDIDATE_SOURCE_OK '.Length) | ConvertFrom-Json -AsHashtable
           if ($r.ids -ne 991 -or $r.legacy_doors -ne 20 -or $r.new_slot -ne 219 -or $r.links.Count -ne 3 -or $r.early_access_bypass_rejected -ne $true -or $r.candidate_source_only -ne $true -or $r.r05_mounted -ne $false -or $r.r06_mounted -ne $false -or $r.sycamore_native_compiled -ne $false -or $r.installed -ne $false -or $r.published -ne $false) { throw 'Recibo R05 mudou o escopo.' }
+          $r05native = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_SYCAMORE_NATIVE_COMPILED_OK ')
+          if ($r05native.Count -ne 1) { throw 'Recibo do compilador R05 ausente.' }
+          $record05 = $r05native[0].Line.Substring('MAPID_WINDOWS_KALOS_R05_SYCAMORE_NATIVE_COMPILED_OK '.Length) | ConvertFrom-Json -AsHashtable
+          if ($record05.source_run -ne 48593252656 -or $record05.lab -ne 5071 -or $record05.actor -ne 302 -or $record05.extra_trainers -ne 1 -or $record05.extra_trainer_types -ne 1 -or $record05.r05_source_mounted -ne $true -or $record05.r05_story_open -ne $false -or $record05.r06_mounted -ne $false -or $record05.battle_played -ne $false -or $record05.partner_collected -ne $false -or $record05.installer -ne $false -or $record05.published -ne $false) { throw 'Recibo nativo de Sycamore está fora do escopo.' }

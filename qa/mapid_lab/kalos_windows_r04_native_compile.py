@@ -103,5 +103,7 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
     try:
         from qa.mapid_lab.kalos_windows_r05_source import prepare
         prepare(scratch,game,recipe,head)
+        from qa.mapid_lab.kalos_windows_r05_native_compile import compile_only
+        compile_only(scratch,game,recipe,mesa,head)
     finally:
         control.unlink()
