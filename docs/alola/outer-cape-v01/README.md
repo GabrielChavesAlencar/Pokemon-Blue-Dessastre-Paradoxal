@@ -1,0 +1,6 @@
+# Outer Cape — MapID 6058 — v01
+Prévia exterior de Ula’ula em 54×54 tiles, três camadas, usando os atlas nativos Outside e Sea de Kanto FRLG. Catálogo da base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4: Outer Cape 6058 e Malie City 6006. Único acesso no sul, ligado apenas visualmente à saída noroeste de Malie City.
+Referências de Ultra Sun/Ultra Moon: [planta do cabo](https://pente.koro-pokemon.com/usum/map-marie-city-hazure-no-misaki.shtml), [descrição do percurso](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/ulaula-island/optional-outer-cape/) e captura da fachada no [guia de Ula’ula](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/totem-stickers/locations/ulaula-island/). Mantidos a estrada curva, a fachada industrial com vidro e portão verde, o pátio, três áreas de grama e o braço sudeste entre falésias. Nenhum pixel das referências entra na matriz.
+Validação local: 2.916 células por camada; 1.155 no componente seco de caminhada visual; os cinco marcos são acessíveis pela estrada e pelos gramados, sem cruzar mar ou interiores. PNG reproduzido byte a byte, SHA-256 d894ca6a96271c1cab703e1654da043be475daa259c10b744aa88a63c5b109fa.
+A usina permanece fechada. Sem adesivos, NPCs, encontros, batalha, transfer, integração à campanha ou teste em Game.exe.
+Estado: v01 aprovada visualmente em 10/12/2026.
