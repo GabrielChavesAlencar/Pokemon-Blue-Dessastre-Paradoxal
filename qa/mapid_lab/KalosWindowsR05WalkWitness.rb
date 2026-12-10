@@ -2,6 +2,36 @@
 module BlueKalosR05WalkWitness
   PARTNERS=[:BULBASAUR,:CHARMANDER,:SQUIRTLE].freeze
 
+  def top_potion_menu?(cmds)
+    buy=["Buy","Comprar",_INTL("Buy"),_INTL("Comprar")].map { |s| s.strip.downcase }
+    cmds.is_a?(Array) && cmds.length.between?(2,3) && cmds.first.is_a?(String) &&
+      buy.include?(cmds.first.strip.downcase)
+  end
+
+  def shop_ui_trace(t,r,m,b,call)
+    return unless @potion_shop
+    if [:pbPokemonMart,:pbShowCommands,:pbMessageDisplay,:pbBuyScreen,:pbStartBuyScene,
+        :pbChooseBuyItem,:pbChooseNumber,:pbConfirm,:pbConfirmMessage].include?(m)
+      args=b.local_variables
+      menus=args.map { |k| b.local_variable_get(k) }.find { |v|
+        v.is_a?(Array) && v.length.between?(2,4) &&
+          v.all? { |x| x.is_a?(String) && x.length<30 }
+      }
+      v=[m.to_s,call ? "call" : "return",r.class.name,File.basename(t.path),t.lineno,menus]
+      if menus && top_potion_menu?(menus) && call
+        @potion_commands=menus
+      end
+      @shop_ui_events||={}
+      key=v[0,4]
+      if @shop_ui_events.length<24 && !@shop_ui_events[key]
+        @shop_ui_events[key]=true
+        mark("r05_shop_trace_%02d" % @shop_ui_events.size,v.inspect)
+      end
+    end
+  rescue StandardError => e
+    mark("r05_shop_trace_error",e.class)
+  end
+
   def potion_receipts(t,r,m,b,call)
     if r.equal?(BlueKalosOpening) && m==:supply_shop
       item=b.local_variable_defined?(:item) && b.local_variable_get(:item)
@@ -53,9 +83,10 @@ module BlueKalosR05WalkWitness
       if r.equal?(@potion_top_prompt) && !@marks["r05_potion_top_buy"] &&
          r.respond_to?(:pausing?) && r.pausing? && r.visible
         mark("r05_potion_top_waiting","text")
-      elsif defined?(Window_CommandPokemon) && r.is_a?(Window_CommandPokemon) && r.visible
+      elsif r.respond_to?(:visible) && r.visible && r.respond_to?(:index)
         cmds=r.instance_variable_get(:@commands)
-        if cmds.is_a?(Array) && cmds.first==_INTL("Buy") && cmds.length.between?(2,3)
+        cmds=r.commands if !cmds.is_a?(Array) && r.respond_to?(:commands)
+        if (cmds && cmds==@potion_commands) || top_potion_menu?(cmds)
           mark("r05_potion_top_buy",r.index) if !@marks["r05_potion_paid"] && r.index==0
           mark("r05_potion_top_exit",r.index) if @marks["r05_potion_paid"] && !@potion_waiting_item
         end
@@ -101,6 +132,7 @@ module BlueKalosR05WalkWitness
 
   def observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
+    shop_ui_trace(t,r,m,b,call) if @potion_shop
     potion_receipts(t,r,m,b,call) if @potion_shop || @sycamore || m==:supply_shop
     if r.equal?(BlueKalosCamphrier) && m==:r05_blocked
       need(pos.first==5099 && !BlueKalosCamphrier.r05_open? &&

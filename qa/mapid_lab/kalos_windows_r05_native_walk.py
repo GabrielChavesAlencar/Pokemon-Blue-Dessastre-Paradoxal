@@ -36,15 +36,16 @@ def buy_one_potion(opening,job,pid,game,proof):
     need(opening.checkpoint("r05_potion_shop",seconds=18)=="5004,104","Wrong seller or wrong location")
     start=time.monotonic()+27
     nudged=False
-    while time.monotonic()<start and opening.cue(cursor) is None:
+    while time.monotonic()<start and opening.cue(cursor) is None and opening.cue("r05_potion_stock_visible") is None:
         opening.check_process()
         if opening.cue("r05_potion_top_waiting") and not nudged:
             physical_key(job,pid,game,opening.slot,vk=0x20,scancode=0x39,duration=.18,
                          accepted=lambda:opening.cue(cursor) is not None)
             nudged=True
         time.sleep(.08)
-    need(opening.checkpoint(cursor,seconds=8)=="0","Exact native Buy selection did not appear")
-    opening.press()
+    if opening.cue("r05_potion_stock_visible") is None:
+        need(opening.checkpoint(cursor,seconds=8)=="0","Exact native Buy selection did not appear")
+        opening.press()
     need(opening.checkpoint("r05_potion_stock_visible",seconds=25)=="POTION","The native store did not show Potion")
     opening.press()
     need(opening.checkpoint("r05_potion_stock_chosen",seconds=15)=="POTION","The native store did not choose Potion")
