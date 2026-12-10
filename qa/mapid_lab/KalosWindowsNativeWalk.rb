@@ -88,9 +88,17 @@ module BlueKalosNativeWalk
         mark("region_flow_enter","choose_start_region")
       else
         mark("region_flow_return",t.return_value)
-        need(t.return_value==:integrated && @picked,"Kalos chooser didn't accept native selection")
+        need(t.return_value==:integrated && @picked==:requested,"Kalos chooser didn't accept native request")
         @in_regions=false
         @picked=:accepted
+      end
+    elsif @in_regions && r.equal?(BlueMapIDLabRegionalStart) && m==:request_initial
+      region=b.local_variable_get(:region)
+      need(region=="KALOS" && @last_cursor==6,"Refusing a non-Kalos selection in the isolated title")
+      if !call
+        need(t.return_value==true,"Real Kalos request was not accepted by the authentication gate")
+        @picked=:requested
+        mark("authenticated_region_request","KALOS,true,index=6")
       end
     elsif @in_regions && r.equal?(BlueKantoTitle) && m==:start_region_names
       if call
@@ -112,7 +120,7 @@ module BlueKalosNativeWalk
                "#{m},#{labels.length},kalos=#{labels.index(_INTL("Kalos"))}")
           @region_commands_started=true if m==:pbShowCommands
         elsif t.return_value.is_a?(Integer)
-          @picked=labels[t.return_value]==_INTL("Kalos")
+          need(labels[t.return_value]==_INTL("Kalos"),"Wrong region in native command list input")
           mark("native_region_choice",t.return_value)
         end
       end
@@ -136,6 +144,7 @@ module BlueKalosNativeWalk
         if @regions && labels.is_a?(Array) && labels==@regions
           @region_commands_started=true
           mark("region_menu",labels.index(_INTL("Kalos")))
+          @last_cursor=r.index
           mark("region_menu_cursor_#{r.index}",r.index)
         end
       end
