@@ -1,15 +1,14 @@
-name: MapID Android - receita de teste com musica Kanto
+name: MapID Android - regressao do escopo de musica Kanto
 on:
   push:
-    branches: [qa/mapid-android-kanto-music-playtest-dec10]
+    branches: [qa/mapid-android-music-frozen-scope-dec10]
     paths:
-      - '.github/workflows/mapid-android-kanto-music-playtest.yml'
       - 'qa/mapid_lab/prepare_android_music_playtest_qa.py'
 permissions:
   contents: read
 jobs:
   exact-recipe:
-    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-kanto-music-playtest-dec10'
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-music-frozen-scope-dec10'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -36,7 +35,7 @@ jobs:
           spec = importlib.util.spec_from_file_location('wrapper', path)
           m = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(m)
-          assert m.CORE_REVISION == "b92bf17afc4b988a3c7aa5486a11dd6f89f700e0"
+          assert m.CORE_REVISION == "ae59ea2cc336110049185386883434a81ea9acef"
           subprocess.run(["git", "merge-base", "--is-ancestor", m.CORE_REVISION, "HEAD"], check=True)
           for name in ("android_integrated_workshop.py", "android_integrated_compile_receipt.py", "android_kanto_overworld_music.py", "test_android_kanto_overworld_music.py", "verify_transport.py"):
               rel = "qa/mapid_lab/" + name
