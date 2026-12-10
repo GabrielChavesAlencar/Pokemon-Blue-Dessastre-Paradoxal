@@ -25,6 +25,9 @@ def objects(x):
     if isinstance(x,list):
         for y in x: yield from objects(y)
 matches=[x for x in objects(json.loads(p)) if str(x.get('id',x.get('map_id')))=='4006']
-assert len(matches)==1 and v['registry']['key'] in matches[0].values() and 'reserved' in matches[0].values(), matches
+registry = v['registry']
+entry = json.loads(p)['maps'][registry['key']]
+assert matches == [entry] and entry['owner']=='unova' and entry['id']==4006
+assert entry['state']==registry['state']=='reserved' and entry['evidence']==registry['evidence']
 assert v['raw_sha256']=='62e5f419207febb3701389665eab8c1fceafb44f82bbf0fbd0c4f4b86730f63d'
 print(f"UNOVA_ACCUMULA_CENTER_APPROVED_V1_GEOMETRY_QA_OK map=4006 grid=20x24 stairs=2 booths=3 south_exit=1 source_only=true new_transfers=0 geometry={digest} art_ref={v['raw_sha256']}")
