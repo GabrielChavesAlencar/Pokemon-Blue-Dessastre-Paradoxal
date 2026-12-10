@@ -1,0 +1,27 @@
+name: Unova MapID - validar Rota 9 V1
+on:
+  push:
+    branches: [qa/mapid-unova-r09-approved-v1]
+    paths: ['.github/workflows/mapid-unova-r09-approved-v1.yml', 'qa/mapid_lab/unova_r09_v1_approved.py', 'qa/mapid_lab/unova-r09-v1-geometry.json']
+permissions:
+  contents: read
+jobs:
+  unova-r09-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-r09-approved-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '752e0e944f9a84137f6fd14bf1ac64a3d0deb928'
+          path: unova-provenance
+          persist-credentials: false
+          sparse-checkout: |
+            qa/unova_campaign/un07_composed_tubeline_opelucid_native.py
+            qa/unova_campaign/un07_composed_tubeline_opelucid_native.rb
+            qa/unova_campaign/un07_tubeline_route9_neutral_layout.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -u qa/mapid_lab/unova_r09_v1_approved.py unova-provenance
