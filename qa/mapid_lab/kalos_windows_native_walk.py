@@ -41,7 +41,7 @@ def stage_title(game,recipe,report,ids):
     start_path.write_bytes((old_start.rstrip()+"\n"+new_start.rstrip()+"\n"+SIGNATURE+"\n").encode())
     append_verified_provider(game,report,ids,installed=True)
     plugin=all_parents(game/"Plugins/ZZZZ Blue MapID Kalos R04")
-    guard=plain(src/"KalosWindowsStartSeal.rb").read_bytes().replace(b"\r\n",b"\n")
+    guard=plain(recipe/"qa/mapid_lab/KalosWindowsStartSealExactReadback.rb").read_bytes().replace(b"\r\n",b"\n")
     digest=plain(recipe/"qa/mapid_lab/hoenn_physical_native_digest.rb").read_bytes().replace(b"\r\n",b"\n")
     need(sha1(f"blob {len(digest)}\0".encode()+digest).hexdigest()==DGL,
          "Native embedded digest source is not the reviewed implementation")
@@ -261,6 +261,11 @@ def walk_process(game,proof,seal,config):
                   +" fake_badge=0 installed=0 published=0",flush=True)
         except Exception:
             print("MAPID_KALOS_NATIVE_WALK_STOP",windows_for({pid}),flush=True)
+            from qa.mapid_lab.native_startup_fault import report_startup_fault
+            try:
+                report_startup_fault(job,pid,game,proof)
+            except (OSError,ValueError) as failure:
+                print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
