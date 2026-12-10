@@ -1,0 +1,85 @@
+name: MapID Windows - montar recorte Kalos R04 a R06 descartável
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r04-r06-candidate-join]
+    paths: ['.github/workflows/mapid-windows-kalos-r04-r06-candidate-join.yml']
+permissions:
+  contents: read
+jobs:
+  source-candidate-join:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r04-r06-candidate-join'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f012dfec28635940f6155b59116b02f333131139'
+          path: approved-intake
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '61275b5493dffd305b02825c6b6c3fa52900221d'
+          path: approved-r04
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r04_approved.py
+            qa/mapid_lab/kalos_r04_v2_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'cd9ff6c85581f98c261b4cab7a61324537145145'
+          path: approved-r05
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r05_approved.py
+            qa/mapid_lab/kalos_r05_approved_art.py
+            qa/mapid_lab/kalos_r05_v3_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Preparar a geração de entradas já aprovadas
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C approved-intake rev-parse HEAD) -ne 'f012dfec28635940f6155b59116b02f333131139') { throw 'Base de arte divergente.' }
+          if ((git -C approved-r04 rev-parse HEAD) -ne '61275b5493dffd305b02825c6b6c3fa52900221d') { throw 'R04 divergente.' }
+          if ((git -C approved-r05 rev-parse HEAD) -ne 'cd9ff6c85581f98c261b4cab7a61324537145145') { throw 'R05 divergente.' }
+          $dst = 'approved-intake/qa/mapid_lab'
+          foreach ($pattern in @('approved-r04/qa/mapid_lab/kalos_r04*','approved-r05/qa/mapid_lab/kalos_r05*')) {
+            foreach ($f in Get-ChildItem -Path $pattern -File) {
+              $dest = Join-Path $dst $f.Name
+              if (Test-Path -LiteralPath $dest) { throw 'Entrada duplicada.' }
+              Copy-Item -LiteralPath $f.FullName -Destination $dest
+            }
+          }
+          Copy-Item -LiteralPath 'qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py' -Destination $dst
+          $venv = Join-Path $env:RUNNER_TEMP 'kalos-route-python'
+          python -m venv --copies $venv
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar o Python descartável.' }
+          & (Join-Path $venv 'Scripts/python.exe') -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
+          python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py
+          if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
+      - name: Montar o lote na receita Windows descartável sem instalar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'Runner não descartável.' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Kalos-Preimage-QA.exe'
+          $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-kalos-windows-pin.txt'
+          [IO.File]::WriteAllText($pin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o iniciador temporário.' }
+          $log = Join-Path $env:RUNNER_TEMP 'kalos-windows-preimages.log'
+          & $exe --verify-source-assembly | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Montagem Windows recusada.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_R06_CANDIDATE_JOIN_OK ').Count -ne 1) { throw 'Recibo de pré-imagem ausente ou duplicado.' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'A prova não podia instalar o jogo.' }
