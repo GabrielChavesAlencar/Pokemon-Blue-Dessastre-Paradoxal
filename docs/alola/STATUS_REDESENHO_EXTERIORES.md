@@ -14,5 +14,6 @@
 | Melemele Meadow | 6036 | [v01 USUM aprovada](melemele-meadow-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Kala’e Bay | 6038 | [v01 USUM aprovada](kalae-bay-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Melemele Sea | 6039 | [v01 USUM aprovada](melemele-sea-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Ten Carat Hill (clareira) | 6040 | [v01 USUM aprovada](ten-carat-hill-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
