@@ -1,0 +1,424 @@
+{
+  "name": "Ponte Tubeline V1 BW1",
+  "regional_record": {
+    "id": 4068,
+    "owner": "unova",
+    "key": "unova:bw:tubeline_bridge",
+    "state": "reserved",
+    "rev": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+  },
+  "sources": {
+    "guide": {
+      "url": "https://www.pokebip.com/pages/jeux-video/pokemon-noir-blanc/guide-des-lieux/maps/pont-ferroviaire.png",
+      "sha256": "cc90b6325c68970a13e603cc4c67ff254d9fe3c5c1bf3ddb199916539c09946b",
+      "crop": [
+        29,
+        35,
+        352,
+        539
+      ]
+    },
+    "game_model": {
+      "url": "https://pokemonism.com/maps/locations/tubeline-bridge-bw.webp",
+      "archive_model": "https://archives.bulbagarden.net/media/upload/7/78/Tubeline_Bridge_Top_Down_BWB2W2.png",
+      "sha256": "82fffd7c1236b24f85b23489294dc65f2fc5ddd69ae4b4205bde188a6f2b1240",
+      "use": "structural detail only; dual-level camera projection not used as the plan"
+    },
+    "ghetsis_ds": {
+      "url": "https://www.pokebip.com/pages/jeux-video/pokemon-noir-blanc/soluce/images/125.png",
+      "sha256": "785a6470d28118959d1056c4d190d2b73e36cbb84731fa62fc19c68cb02e6d5f"
+    },
+    "reference_walkthroughs": [
+      "https://www.pokebip.com/page/jeux-video/pokemon-noir-blanc/soluce/partie8",
+      "https://guidestrats.com/pokemon-bw-tm43-flame-charge/"
+    ],
+    "palette": {
+      "url": "https://i.imgur.com/Cmm6Jjn.png",
+      "sha256": "f9a0eb66981b7a0dde395acd4430276f213739af4701468bf6c75266ddfa8429",
+      "rows_used": [
+        13,
+        14,
+        15,
+        28,
+        41,
+        185
+      ],
+      "native_full_trees_region": [
+        64,
+        9490,
+        192,
+        9608
+      ],
+      "credit": "UltimoSpriter Gen 5 exteriors"
+    }
+  },
+  "geometry": {
+    "grid_xy": [
+      41,
+      63
+    ],
+    "tile_px_xy": [
+      32,
+      32
+    ],
+    "native_px_xy": [
+      1312,
+      2016
+    ],
+    "used_px_xy": [
+      1292,
+      2016
+    ],
+    "uniform_projection_xy": [
+      4,
+      4
+    ],
+    "reference_world_direction": "Rota 8 west; Rota 9 east",
+    "local_game_and_guide_direction": "Rota 8 bottom/south; Rota 9 top/north",
+    "coast_north_guide_px": [
+      [
+        29,
+        109
+      ],
+      [
+        58,
+        113
+      ],
+      [
+        83,
+        114
+      ],
+      [
+        92,
+        109
+      ],
+      [
+        90,
+        94
+      ],
+      [
+        101,
+        91
+      ],
+      [
+        116,
+        90
+      ],
+      [
+        116,
+        77
+      ],
+      [
+        123,
+        73
+      ],
+      [
+        147,
+        71
+      ],
+      [
+        232,
+        71
+      ],
+      [
+        244,
+        73
+      ],
+      [
+        244,
+        88
+      ],
+      [
+        276,
+        96
+      ],
+      [
+        310,
+        101
+      ],
+      [
+        331,
+        100
+      ],
+      [
+        352,
+        95
+      ]
+    ],
+    "coast_south_guide_px": [
+      [
+        29,
+        423
+      ],
+      [
+        51,
+        420
+      ],
+      [
+        83,
+        416
+      ],
+      [
+        119,
+        415
+      ],
+      [
+        130,
+        416
+      ],
+      [
+        133,
+        421
+      ],
+      [
+        133,
+        509
+      ],
+      [
+        136,
+        515
+      ],
+      [
+        148,
+        517
+      ],
+      [
+        232,
+        518
+      ],
+      [
+        244,
+        516
+      ],
+      [
+        248,
+        510
+      ],
+      [
+        248,
+        423
+      ],
+      [
+        252,
+        417
+      ],
+      [
+        280,
+        414
+      ],
+      [
+        331,
+        414
+      ],
+      [
+        352,
+        415
+      ]
+    ],
+    "upper_deck_guide_px": [
+      171,
+      155,
+      210,
+      420
+    ],
+    "deck_width_and_length_guide_px": [
+      39,
+      265
+    ],
+    "portal_roofs_guide_px": {
+      "east": [
+        148,
+        71,
+        232,
+        157
+      ],
+      "west": [
+        148,
+        419,
+        232,
+        519
+      ]
+    },
+    "portal_width_guide_px": 84,
+    "cross_frames_guide_y": [
+      215,
+      245,
+      274,
+      303,
+      332,
+      361
+    ],
+    "support_centers_guide": [
+      [
+        162,
+        215
+      ],
+      [
+        219,
+        215
+      ],
+      [
+        162,
+        245
+      ],
+      [
+        219,
+        245
+      ],
+      [
+        162,
+        274
+      ],
+      [
+        219,
+        274
+      ],
+      [
+        162,
+        303
+      ],
+      [
+        219,
+        303
+      ],
+      [
+        162,
+        332
+      ],
+      [
+        219,
+        332
+      ],
+      [
+        162,
+        361
+      ],
+      [
+        219,
+        361
+      ]
+    ],
+    "trees_whole": [
+      [
+        48,
+        65,
+        128
+      ],
+      [
+        65,
+        74,
+        128
+      ],
+      [
+        83,
+        68,
+        64
+      ],
+      [
+        291,
+        64,
+        128
+      ],
+      [
+        309,
+        73,
+        64
+      ],
+      [
+        330,
+        70,
+        64
+      ],
+      [
+        47,
+        517,
+        128
+      ],
+      [
+        65,
+        524,
+        64
+      ],
+      [
+        83,
+        509,
+        64
+      ],
+      [
+        101,
+        525,
+        64
+      ],
+      [
+        118,
+        511,
+        64
+      ],
+      [
+        271,
+        507,
+        128
+      ],
+      [
+        291,
+        522,
+        64
+      ],
+      [
+        310,
+        506,
+        64
+      ],
+      [
+        330,
+        523,
+        128
+      ]
+    ],
+    "lower_level_rail_axes_guide_px": [
+      [
+        183,
+        141,
+        398
+      ],
+      [
+        196,
+        141,
+        398
+      ]
+    ],
+    "lower_rail_graphics_precedence": "covered by upper deck; shown as lower level only in illustrative inset; no traversal or entrance"
+  },
+  "references_only": [
+    {
+      "portal": "Rota 8",
+      "neighbor_id": 4053,
+      "world": "west",
+      "screen": "bottom"
+    },
+    {
+      "portal": "Rota 9",
+      "neighbor_id": 4054,
+      "world": "east",
+      "screen": "top"
+    },
+    {
+      "story": "Ghetsis and Shadow Triad near the eastern landing before Route 9; Black/White original",
+      "screen": "top of deck",
+      "event_position_proven_in_native_mapid": false
+    }
+  ],
+  "integration": {
+    "mounted": false,
+    "runtime_native_proof": false,
+    "transfers": false,
+    "passability": false,
+    "events": false,
+    "ghetsis": false,
+    "animation": false,
+    "music": false,
+    "trains_operational": false
+  }
+}
