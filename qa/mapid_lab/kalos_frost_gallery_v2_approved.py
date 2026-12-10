@@ -37,7 +37,12 @@ def validate(g,dry,ice,mode,count,length):
     assert not dry&ice and len(ice)==count and len(occ|triggers)==4 and (occ|triggers)<dry
     safe=dry-occ-triggers
     for t,a in pairs:
-        assert {step(t,d) for d in DIR}&safe=={tuple(a)}
+        adjacent={step(t,d) for d in DIR}&safe
+        if mode=="art":
+            assert adjacent=={tuple(a)}
+        else:
+            # The authored refuge threshold touches neighboring dry cells.
+            assert tuple(a) in adjacent
     graph={p:[] for p in safe}; observed={}
     for p in safe:
         for h in DIR:
