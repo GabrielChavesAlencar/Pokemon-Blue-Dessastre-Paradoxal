@@ -1,0 +1,21 @@
+name: MapID Android - contrato do Continue sintético da Rota 9
+on:
+  push:
+    branches: [qa/mapid-android-legacy-route9-witness-contract]
+    paths: ['qa/mapid_lab/android_legacy_route9_evidence_qa.py', 'qa/mapid_lab/test_android_legacy_route9_evidence_qa.py', '.github/workflows/mapid-android-legacy-route9-witness-qa.yml']
+permissions:
+  contents: read
+jobs:
+  route9-evidence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-android-legacy-route9-witness-contract'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar o contrato com dados RPG Maker inteiramente sintéticos
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work
+          python3 -u -m qa.mapid_lab.test_android_legacy_route9_evidence_qa
