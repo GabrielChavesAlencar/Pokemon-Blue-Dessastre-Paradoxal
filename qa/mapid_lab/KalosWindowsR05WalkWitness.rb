@@ -4,7 +4,7 @@ module BlueKalosR05WalkWitness
 
   def observe(t)
     r,m,b,call=t.self,t.method_id,t.binding,t.event==:call
-    if r.equal?(BlueKalosCamphrier) && m==:r05_blocked && call
+    if r.equal?(BlueKalosCamphrier) && m==:r05_blocked
       need(pos.first==5099 && !BlueKalosCamphrier.r05_open? &&
            BlueKalosPostViola.r04_open? && !BlueKalosCamphrier.r06_open?, "Unexpected earlier R05 gate")
       mark(call ? "r05_before_partner_closed" : "r05_closed_dialog_complete","5099")
