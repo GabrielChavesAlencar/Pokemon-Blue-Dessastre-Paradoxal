@@ -8,7 +8,10 @@ Map = Struct.new(:events)
 Player = Struct.new(:party,:full) do
   def party_full? = full
 end
-Partner = Struct.new(:egg?,:fainted?)
+Partner = Struct.new(:is_egg,:is_fainted) do
+  def egg? = is_egg
+  def fainted? = is_fainted
+end
 Species = Struct.new(:name)
 Trainer = Struct.new(:pokemon)
 
