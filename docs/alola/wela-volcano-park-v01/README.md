@@ -1,0 +1,6 @@
+# Wela Volcano Park — MapID 6046 — v01
+Prancha exterior USUM, 62×62 tiles Kanto FRLG. Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. O catálogo registra Wela (6046) como ramal da Rota 7 (6016), sem novo MapID. A montagem mostra três setores: encosta inferior e trilha alta do lado leste, patamar curvo e arena no topo. Limiares A/B/C anotados sem chão falso entre eles.
+Referências: https://pente.koro-pokemon.com/usum/map-vera-kazan-kouen.shtml e https://www.pokebip.com/pages/jeux-video/pokemon-ultra-soleil-ultra-lune/guide-des-lieux/maps/parc-volcanique.jpg. Encostas em rocha, degraus e gramados mantêm os elementos visuais sem incorporar pixels dos guias. Corte original das superfícies projetadas interpretado em 2D.
+A prova 47760869799 cobre apenas o recorte inferior antigo. A prévia não modifica saídas, montarias, prova de Kiawe, dança, Totem ou Charizard. As coordenadas são só de desenho, não transfers validáveis em produção.
+Verificação local: 3.844 células na prancha, 415 na rede modelada; trilhas internas conectadas, sem passagem em terra entre os três setores. PNG reproduzido byte a byte em Kanto, SHA-256 cf6550959cbac416cc49b6aba3fec2bdc1ff7b2b4005296da2757baf262341f2.
+Estado: aprovado visualmente por Gabriel em 10/12/2026. Arquivado sem alterar QA nativa e campanha.
