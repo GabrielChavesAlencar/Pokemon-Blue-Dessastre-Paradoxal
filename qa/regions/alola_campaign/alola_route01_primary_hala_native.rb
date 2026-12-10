@@ -465,10 +465,20 @@ module AlolaPrimaryHalaProbe
       player.autosave_steps=steps if player && steps.is_a?(Integer)
     end
 
+    # The stock Auto Multi Save step handler is active throughout these walks.
+    # Start each bounded QA leg at zero; keep the write fence and restore the
+    # saved counter in schoolyard_case. No native step handlers are removed.
+    def school_physical_leg(file,saves)
+      length=File.foreach("Data/#{file}").count
+      HA.need(length.between?(1,200),"invalid length for fenced school leg #{file}: #{length}")
+      $player.autosave_steps=0
+      AlolaHomeNative.physical_leg(file,saves)
+    end
+
     def school_side_case(saves)
       yard=BlueAlolaPrimarySchoolyard
       HA.need(HA.position==[6030,17,11],"incorrect approach before side entrance")
-      AlolaHomeNative.physical_leg("alola-primary-school-side-to.csv",saves)
+      school_physical_leg("alola-primary-school-side-to.csv",saves)
       old=$scene
       $scene=Scene_Map.new
       $scene.send(:createSpritesets)
@@ -480,16 +490,16 @@ module AlolaPrimaryHalaProbe
       end
       $scene.send(:disposeSpritesets)
       $scene=old
-      AlolaHomeNative.physical_leg("alola-primary-school-mia-to.csv",saves)
+      school_physical_leg("alola-primary-school-mia-to.csv",saves)
       HA.need(HA.position==[6030,11,38] && !$game_map.events.values.any? { |actor| actor.x==11 && actor.y==37 },
         "Mia approach failed or an unapproved battle was installed")
-      AlolaHomeNative.physical_leg("alola-primary-school-stair-to.csv",saves)
+      school_physical_leg("alola-primary-school-stair-to.csv",saves)
       HA.need(HA.position==[6030,26,45] && !$game_player.passable?(26,45,8),
         "upstairs opened before the school announcement")
-      AlolaHomeNative.physical_leg("alola-primary-school-first-front-to.csv",saves)
+      school_physical_leg("alola-primary-school-first-front-to.csv",saves)
       HA.need(HA.position==[6030,19,51] && !$game_player.passable?(19,51,2),
         "the front exit opened before the school announcement")
-      AlolaHomeNative.physical_leg("alola-primary-school-first-back.csv",saves)
+      school_physical_leg("alola-primary-school-first-back.csv",saves)
       $scene=Scene_Map.new
       $scene.send(:createSpritesets)
       Graphics.transition(0)
@@ -498,7 +508,7 @@ module AlolaPrimaryHalaProbe
       end
       $scene.send(:disposeSpritesets)
       $scene=old
-      AlolaHomeNative.physical_leg("alola-primary-school-side-back.csv",saves)
+      school_physical_leg("alola-primary-school-side-back.csv",saves)
       HA.need(HA.position==[6030,17,11],"side exit did not return to the same yard")
       profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
       File.binwrite(File.join(profile,"native-school-side.txt"),"side_roundtrip,mia_approach,front_closed,stairs_closed\n")
@@ -516,7 +526,7 @@ module AlolaPrimaryHalaProbe
       player.autosave_steps=0
       HA.need(HA.position==HA::SITE && yard.anchored? &&
         BlueAlolaPrimaryLabStory.upgraded? == ready,"invalid saved state before yard probe")
-      AlolaHomeNative.physical_leg("alola-primary-yard-to.csv",saves)
+      school_physical_leg("alola-primary-yard-to.csv",saves)
       old=$scene
       $scene=Scene_Map.new
       $scene.send(:createSpritesets)
@@ -541,7 +551,7 @@ module AlolaPrimaryHalaProbe
         back=(12..27).map { |y| "2,6030,17,#{y}\n" }.join
         File.binwrite("Data/alola-primary-yard-inside-go.csv",to)
         File.binwrite("Data/alola-primary-yard-inside-back.csv",back)
-        AlolaHomeNative.physical_leg("alola-primary-yard-inside-go.csv",saves)
+        school_physical_leg("alola-primary-yard-inside-go.csv",saves)
         HA.need(HA.position==[6030,17,11] && !$game_player.passable?(17,11,8) &&
           $game_map.events.keys.sort==[1,2,3] && [$game_map.width,$game_map.height]==[36,77] &&
           $game_map.tileset_name=="Alola_QA_6030_Outside_Interior",
@@ -549,7 +559,7 @@ module AlolaPrimaryHalaProbe
         $game_player.turn_generic(8)
         HA.need(!$game_player.check_event_trigger_there([0]),"unowned building Action was allowed")
         school_side_case(saves)
-        AlolaHomeNative.physical_leg("alola-primary-yard-inside-back.csv",saves)
+        school_physical_leg("alola-primary-yard-inside-back.csv",saves)
         $scene=Scene_Map.new
         $scene.send(:createSpritesets)
         Graphics.transition(0)
@@ -562,7 +572,7 @@ module AlolaPrimaryHalaProbe
       HA.need(Marshal.dump($bag)==before &&
         $PokemonGlobal.instance_variable_get(BlueAlolaPrimaryLabStory::FIELD).equal?(receipt),
         "schoolyard travel changed the bag or Rotom progress")
-      AlolaHomeNative.physical_leg("alola-primary-yard-back.csv",saves)
+      school_physical_leg("alola-primary-yard-back.csv",saves)
       HA.need(HA.position==HA::SITE && Dir.empty?(saves),"yard proof did not return or wrote a save")
       profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
       File.binwrite(File.join(profile,ready ? "native-yard-open.txt" : "native-yard-locked.txt"),
