@@ -1,0 +1,94 @@
+name: MapID Kalos Windows - contrato R04 após as 20 portas
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r04-postlegacy-contract]
+    paths: ['.github/workflows/mapid-kalos-windows-r04-postlegacy-contract.yml']
+permissions:
+  contents: read
+jobs:
+  postlegacy-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r04-postlegacy-contract'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5'
+          path: approved-5071
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_sycamore_lab_v1_approved.py
+            qa/mapid_lab/sycamore-lab-v1-geometry.json
+            qa/mapid_lab/kalos_lab_candidate.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a1237576012ceb140e85c3b93a24478dcd109fe5'
+          path: approved-5139
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_shabboneau_v1_approved.py
+            qa/mapid_lab/shabboneau-v1-geometry.json
+            qa/mapid_lab/kalos_lab_candidate.json
+          sparse-checkout-cone-mode: false
+      - name: Auditar ordem de compilação e callbacks originais em fixture descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          test "$(git -C kalos-provenance rev-parse HEAD)" = 20205a1ef79766b783b72add9989741ad46c3888
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosOpeningStory.rb)" = c068b45564836a16d4d8245a804c90b5de80c44f
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosOpeningBattle.rb)" = f77c7d0df392dd8f4fc04064eebb50ce28519ffc
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosPostViola.rb)" = fe7eb9c263ed0870ee0e06e5c4ab940483c1644b
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosCamphrier.rb)" = 85f1dedce1adfc6a88ee8a5b76690b84cd0c6907
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/kalos_opening_battle_data.py)" = 3e3a2120177099514575a19fc05cc8a25c0076d9
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/kalos_post_viola.py)" = 3358ed59b3b4f3acc905540b22e242b3b123b976
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/kalos_camphrier.py)" = 87adca8507d56970987ce2d3a103b09e18d0c286
+          test "$(git -C approved-5071 rev-parse HEAD)" = 58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5
+          test "$(git -C approved-5139 rev-parse HEAD)" = a1237576012ceb140e85c3b93a24478dcd109fe5
+          export PYTHONPATH="$GITHUB_WORKSPACE/qa/mapid_lab:$GITHUB_WORKSPACE/scripts/regions:$GITHUB_WORKSPACE"
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 -u approved-5071/qa/mapid_lab/kalos_sycamore_lab_v1_approved.py kalos-provenance
+          python3 -u approved-5139/qa/mapid_lab/kalos_shabboneau_v1_approved.py kalos-provenance
+          python3 - <<'PY'
+          import zlib
+          from pathlib import Path
+          from scripts.mapid_windows.runtime_prepare import inject
+          from scripts.official_rules.prepare_restore import RubyString,dump
+          from qa.mapid_lab.kalos_windows_r04_postlegacy import bind_post_legacy_r04,read_archive,POST
+
+          def archive(text):
+              return b"\x04\x08"+dump([[1,RubyString(b"Untouched"),RubyString(zlib.compress(b"nil"))],
+                                       [2,RubyString(b"Main"),RubyString(zlib.compress(text.encode()))]])
+          def src(raw):
+              return zlib.decompress(read_archive(raw)[1][2]).decode()
+          base=archive("def main\n    PluginManager.runPlugins\n    Compiler.main\n    Game.set_up_system\nend\n")
+          nonce="3210"*8
+          ids=tuple(range(1,991))+(1074,)
+          native=inject(base,nonce,physical_ids=ids)
+          joined=bind_post_legacy_r04(native,nonce=nonce)
+          old,new=src(native),src(joined)
+          assert read_archive(native)[0]==read_archive(joined)[0]
+          assert new.replace(POST,"",1)==old and new.count(POST)==1
+          assert new.index("mount_kalos") < new.index("counts == [42,2,2,1,20]") < new.index("compile_elm_start(") < new.index(POST) < new.index('File.binwrite("Data/blue-mapid-setup-compiled.txt"')
+          for bad in (inject(base,nonce),joined,archive(old.replace("[42,2,2,1,20]","[42,2,2,1,19]")),archive(old.replace("compile_elm_start","missing_method")),archive(old.replace(nonce,"0"*32))):
+              try:
+                  bind_post_legacy_r04(bad,nonce=nonce)
+              except ValueError:
+                  pass
+              else:
+                  raise ValueError("Unexpected altered compiler accepted")
+          geo=Path("scripts/mapid_windows/CompileGeography.rb").read_text()
+          assert 'need(edges.size == 20' in geo and 'load_data(target).events.empty?' in geo
+          print("MAPID_KALOS_WINDOWS_R04_POSTLEGACY_ARCHIVE_CONTRACT_OK legacy_doors=20 reorder_or_mutation_rejected=5 native=false")
+          PY
+          scratch="$(mktemp -d "$RUNNER_TEMP/kalos-postlegacy-contract-XXXXXX")"
+          (cd "$scratch" && ruby --disable-gems "$GITHUB_WORKSPACE/qa/mapid_lab/kalos_windows_r04_provider_contract.rb" "$GITHUB_WORKSPACE/kalos-provenance/scripts/regions" "$GITHUB_WORKSPACE/qa/mapid_lab/KalosWindowsR04Admission.rb")
