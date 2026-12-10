@@ -10,7 +10,7 @@ from pathlib import Path
 from server.ruby_marshal import loads
 from scripts.mapid_windows.deployment import all_parents, plain, need
 
-BRANCH="refs/heads/qa/mapid-windows-kalos-r04-native-compile"
+BRANCH="refs/heads/qa/mapid-windows-kalos-r04-native-walk"
 STAGE="Data/blue-mapid-kalos-r04-native-stage"
 NATIVE="Data/blue-mapid-kalos-r04-native-proof.txt"
 PLUGIN="Plugins/ZZZZ Blue MapID Kalos R04"
@@ -28,7 +28,7 @@ def write(path,data,*,replace=False):
     need(target.read_bytes()==data,"Native source staging read-back differs: "+path.name)
 
 
-def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_palette,story_proof):
+def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_palette,story_proof,*,story_regions):
     from scripts.mapid_windows.assemble_sources import hosted_renderer
     from scripts.mapid_windows.runtime_prepare import finish_prepared
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
@@ -71,6 +71,9 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
         "Data/Map5111.rxdata","Data/Map5112.rxdata")}
     control=game/"Data/blue-kalos-opening-battle-ready.txt"
     ids=tuple(sorted(loads(physical["Data/MapInfos.rxdata"])))
+    from qa.mapid_lab.kalos_windows_native_walk import stage_title,run
+    topology=plain(game/"Data/blue-mapid-ib04k-overlay/config.dat").read_bytes()
+    stage_title(game,recipe,story_regions,ids)
     rt=finish_prepared(game,scratch,mesa=mesa,physical_ids=ids,kalos_compile=True)
     need(rt==game and all(digest(plain(game/rel).read_bytes())==val for rel,val in before.items()) and
          digest(plain(game/"Data/MapInfos.rxdata").read_bytes())==INDEX and
@@ -86,7 +89,6 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
     need(plain(control).read_bytes()==b"BLUE_KALOS_OPENING_BATTLE_V1_READY\n" and
          not (game/"Data/blue-kalos-post-viola-ready.txt").exists(),"Viola and later ready flags differ")
     proof.unlink()
-    control.unlink()
     profile=all_parents(scratch/"blue-mapid-setup-build-profile")
     need(not any(p.is_file() and p.suffix.lower() in (".rxdata",".sav",".save")
                  for p in profile.rglob("*")),"Compile-only boot unexpectedly created a save")
@@ -98,3 +100,7 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
           "Data/trainers.dat","Data/trainer_types.dat","Data/PluginScripts.rxdata")},
        "r05_r06_open":False,"native_compile":True,"title_enabled":False,
        "battle_played":False,"installed":False,"published":False}, sort_keys=True),flush=True)
+    try:
+        run(scratch,game,recipe,mesa,head,topology)
+    finally:
+        control.unlink()
