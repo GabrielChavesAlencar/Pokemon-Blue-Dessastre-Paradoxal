@@ -1,0 +1,68 @@
+name: MapID Kalos - prova de releitura exata sem recalcular todos os hashes
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r04-native-walk]
+    paths: ['.github/workflows/mapid-windows-kalos-r04-exact-readback-contract.yml']
+permissions:
+  contents: read
+jobs:
+  new-game-seal-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r04-native-walk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/regions/KalosOpeningStory.rb
+            scripts/regions/KalosOpeningBattle.rb
+            scripts/regions/KalosPostViola.rb
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a64072ed490ebe6da7171828b3aa065374d43dd4'
+          path: approved-kalos-start
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_windows_authenticated_start.py
+          sparse-checkout-cone-mode: false
+      - name: Verificar negativa de arquivo alterado e não recalcular hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .blue-work && test ! -e game
+          test "$(git -C kalos-provenance rev-parse HEAD)" = 20205a1ef79766b783b72add9989741ad46c3888
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosOpeningStory.rb)" = c068b45564836a16d4d8245a804c90b5de80c44f
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosOpeningBattle.rb)" = f77c7d0df392dd8f4fc04064eebb50ce28519ffc
+          test "$(git -C kalos-provenance rev-parse HEAD:scripts/regions/KalosPostViola.rb)" = fe7eb9c263ed0870ee0e06e5c4ab940483c1644b
+          export KALOS_QA_FIXTURE="$(mktemp -d "$RUNNER_TEMP/kalos-authenticated-fixture-XXXXXX")"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,str(Path("approved-kalos-start/qa/mapid_lab").resolve(strict=True)))
+          from kalos_windows_authenticated_start import render
+          d=Path(os.environ["KALOS_QA_FIXTURE"])
+          title=(Path("scripts/battle_polish")/"TitleKanto.rb").read_bytes()
+          main=(Path("scripts/mapid_windows")/"RegionalStartRuntime.rb").read_bytes()
+          new_title, new_main=render(title,main)
+          for name, code in (("Title.rb",new_title),("Regional.rb",new_main)):
+              with (d/name).open("x",encoding="utf-8") as out:
+                  out.write(code)
+          for raw_t, raw_m in ((title+b"\n",main),(title,main+b"\n")):
+              try:
+                  render(raw_t,raw_m)
+              except ValueError:
+                  pass
+              else:
+                  raise ValueError("Unpinned stock sources accepted")
+          PY
+          ruby -c qa/mapid_lab/KalosWindowsStartSealExactReadback.rb
+          cd "$KALOS_QA_FIXTURE"
+          ruby "$GITHUB_WORKSPACE/qa/mapid_lab/kalos_windows_start_exact_readback_contract.rb" "$KALOS_QA_FIXTURE/Title.rb" "$KALOS_QA_FIXTURE/Regional.rb" "$GITHUB_WORKSPACE/qa/mapid_lab/KalosWindowsStartSealExactReadback.rb" "$GITHUB_WORKSPACE/kalos-provenance/scripts/regions"
