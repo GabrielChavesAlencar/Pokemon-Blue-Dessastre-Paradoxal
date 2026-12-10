@@ -89,16 +89,29 @@ def main():
     ns=args.parse_args()
     registry=json.loads(ns.registry.read_text(encoding="utf8"))
     manifests=[]
-    # Two source witnesses of relocation. Real PNG height comes from the
-    # authenticated Outside atlas in the later Windows run, never from this CLI.
-    for height in (4096,4128):
+    # Derive the minimum complete row from the actual authored exterior IDs.
+    # It is only a symbolic lower bound, not the size of the real Outside PNG.
+    doc=json.loads((ns.reference/"alola_trainers_school_layout.json").read_text(encoding="utf8"))
+    exterior,_=yard.geometry(doc)
+    top_tile=max(tile for layer in exterior for tile in layer)
+    minimum_rows=(top_tile-TILE_ORIGIN)//ATLAS_COLS+1
+    minimum_height=minimum_rows*TILE_SIZE
+    try:
+        compose(registry,ns.reference,minimum_height-TILE_SIZE)
+    except ValueError as error:
+        need(str(error)=="Outside tile already lies in the proposed private suffix",
+             "undersized symbolic atlas failed for an unrelated reason")
+    else:
+        raise ValueError("undersized symbolic atlas did not reject the occupied suffix")
+    # Real PNG height comes from the authenticated atlas in the Windows run.
+    for height in (minimum_height,minimum_height+TILE_SIZE):
         _,info=compose(registry,ns.reference,height)
         manifests.append(info)
     need(tuple(manifests[1]["atlas_suffix"].values())==
          tuple(t+ATLAS_COLS for t in manifests[0]["atlas_suffix"].values()),
          "private atlas IDs do not move with an extra Outside row")
     print(json.dumps({"marker":"ALOLA_PRIMARY_SCHOOL_CAMPUS_SOURCE_OK",
-         "symbolic_atlases":len(manifests),"plan":manifests[0]},sort_keys=True))
+         "symbolic_atlases":len(manifests),"undersized_rejected":True,"max_outside_tile":top_tile,"plan":manifests[0]},sort_keys=True))
 
 
 if __name__=="__main__":
