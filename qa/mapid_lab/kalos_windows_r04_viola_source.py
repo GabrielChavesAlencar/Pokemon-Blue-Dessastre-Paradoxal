@@ -4,9 +4,8 @@ This is not the installer and never writes the compiler readiness flags. Output 
 only of source map bytes and the exact authorized source PBS and Ruby prerequistes.
 """
 from copy import deepcopy
-from hashlib import sha256
-import json
-import struct
+from hashlib import sha1, sha256
+from pathlib import Path
 
 from server.ruby_marshal import loads
 from scripts.regions.stage import serialize
@@ -36,7 +35,7 @@ EXPECTED = {5001: {101: "BlueKalosOpening.mother"},
 
 
 def blob_id(data):
-    return __import__("hashlib").sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()
+    return sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()
 
 
 def stage_prerequisites(scratch, game, pinned, legacy, palettes):
@@ -44,7 +43,7 @@ def stage_prerequisites(scratch, game, pinned, legacy, palettes):
     import kalos_opening_story_events as story
     import kalos_opening_battle_data as battles
     for mod in (bundle,story,battles):
-        need(all_parents(__import__("pathlib").Path(mod.__file__)).resolve().is_relative_to(pinned),
+        need(all_parents(Path(mod.__file__)).resolve().is_relative_to(pinned),
              "Opening callback provenance module escaped")
     for rel, exact in PINNED.items():
         raw=plain(pinned/rel).read_bytes()
@@ -95,6 +94,7 @@ def stage_prerequisites(scratch, game, pinned, legacy, palettes):
             destination=transfers(v)
             need(len(destination)==1,"Legacy opening has a non-owned or mixed door event")
             n=destination[0]
+            need(n in source,"Opening door no longer belongs to the 11-map graph")
             _,_,_,reciprocal=portal(source[n],mid)
             trigger=[v.attrs["@x"],v.attrs["@y"]]
             standing=reciprocal[2:4]
