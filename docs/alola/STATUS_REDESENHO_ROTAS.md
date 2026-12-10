@@ -2,7 +2,7 @@
 
 10/12/2026 · [Rotas numeradas de Alola em USUM](https://bulbapedia.bulbagarden.net/wiki/List_of_routes#Alola).
 
-**13/17** rotas com algum desenho mostrado: **13/17** com aceite no método atual, nenhuma prévia aguardando aceite nesta revisão e **4/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
+**14/17** rotas com algum desenho mostrado: **14/17** com aceite no método atual, nenhuma prévia aguardando aceite nesta revisão e **3/17** sem redesenho confirmado. Os setores 1A e 1B dividem o mesmo MapID 6010 e contam como uma rota. Aceite visual não significa teste no motor nem integração. Nenhum desses redesenhos tem publicação na campanha confirmada neste levantamento.
 
 | Ilha | Rota | Aceite visual | GitHub / motor / próximo passo |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | Ula’ula | Rota 11 (6020) | [v01 USUM aprovada](rota-11-v01/README.md) | Arquivada; motor e campanha pendentes. |
 | Ula’ula | Rota 12 (6021) | [v01 USUM aprovada](rota-12-v01/README.md) | Arquivada; motor e campanha pendentes. |
 | Ula’ula | Rota 13 (6022) | [v01 USUM aprovada](rota-13-v01/README.md) | Arquivada; motor e campanha pendentes. |
-| Ula’ula | Rota 14 | Sem redesenho confirmado | Sem aceite visual. |
+| Ula’ula | Rota 14 (6023) | [v01 USUM aprovada](rota-14-v01/README.md) | Arquivada; motor e campanha pendentes. |
 | Ula’ula | Rota 15 | Sem redesenho confirmado | Sem aceite visual. |
 | Ula’ula | Rota 16 | Sem redesenho confirmado | Sem aceite visual. |
 | Ula’ula | Rota 17 | Sem redesenho confirmado | Sem aceite visual. |
