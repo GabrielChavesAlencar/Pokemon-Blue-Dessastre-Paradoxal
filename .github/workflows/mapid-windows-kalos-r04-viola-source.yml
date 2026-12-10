@@ -1,0 +1,104 @@
+name: MapID Windows - montar fontes autênticas de Viola e R04
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r04-viola-source]
+    paths: ['.github/workflows/mapid-windows-kalos-r04-viola-source.yml']
+permissions:
+  contents: read
+jobs:
+  source-candidate-join:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-windows-kalos-r04-viola-source'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f012dfec28635940f6155b59116b02f333131139'
+          path: approved-intake
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '61275b5493dffd305b02825c6b6c3fa52900221d'
+          path: approved-r04
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r04_approved.py
+            qa/mapid_lab/kalos_r04_v2_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'cd9ff6c85581f98c261b4cab7a61324537145145'
+          path: approved-r05
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab/kalos_r05_approved.py
+            qa/mapid_lab/kalos_r05_approved_art.py
+            qa/mapid_lab/kalos_r05_v3_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Preparar a geração de entradas já aprovadas
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C approved-intake rev-parse HEAD) -ne 'f012dfec28635940f6155b59116b02f333131139') { throw 'Base de arte divergente.' }
+          if ((git -C approved-r04 rev-parse HEAD) -ne '61275b5493dffd305b02825c6b6c3fa52900221d') { throw 'R04 divergente.' }
+          if ((git -C approved-r05 rev-parse HEAD) -ne 'cd9ff6c85581f98c261b4cab7a61324537145145') { throw 'R05 divergente.' }
+          $dst = 'approved-intake/qa/mapid_lab'
+          @'
+          from hashlib import sha256
+          from pathlib import Path
+          import subprocess
+          items = [
+              ("approved-r04", "kalos_r04_approved.py", "f47b179ab49d00fe734092bb002ac826039734b2", None),
+              ("approved-r04", "kalos_r04_v2_cells.json", "6a23350faebbe730af7ed081e3f2b5a8ec234cda", "104affe1c6bbfdcbd6b0f3d5bf7568d46a3ed75dcedf8491d59a950d530ee97d"),
+              ("approved-r05", "kalos_r05_approved.py", "da5656742971acb4ab2f01fadb3783bfdb966cfd", None),
+              ("approved-r05", "kalos_r05_v3_cells.json", "e98e49b6f67fef0d549cbf3f173b78f7440668a1", "14b2d4759913a866882cf737b263061eea8c9bfb3b94b23fe39f77c65546356e"),
+              ("approved-r05", "kalos_r05_approved_art.py", "d436cc35770f8c6697ec312dd1fc72748751f338", None),
+          ]
+          for directory,name,blob,digest in items:
+              rel="qa/mapid_lab/"+name
+              version=subprocess.check_output(["git","-C",directory,"rev-parse","HEAD:"+rel]).strip().decode("ascii")
+              if version!=blob:
+                  raise ValueError("Approved Git input changed: "+name)
+              raw=subprocess.check_output(["git","-C",directory,"cat-file","blob",blob])
+              if digest is not None and sha256(raw).hexdigest()!=digest:
+                  raise ValueError("Approved recipe bytes changed: "+name)
+              with (Path("approved-intake/qa/mapid_lab")/name).open("xb") as out:
+                  out.write(raw)
+          print("KALOS_WINDOWS_EXACT_APPROVAL_BLOBS_OK count=5")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Os bytes do Git não correspondem à aprovação.' }
+          Copy-Item -LiteralPath 'qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py' -Destination $dst
+          $venv = Join-Path $env:RUNNER_TEMP 'kalos-route-python'
+          python -m venv --copies $venv
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar o Python descartável.' }
+          & (Join-Path $venv 'Scripts/python.exe') -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
+          python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py qa/mapid_lab/kalos_windows_r04_viola_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
+      - name: Montar o lote na receita Windows descartável sem instalar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'Runner não descartável.' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $manifest = (Resolve-Path scripts/windows/dependencies.json).Path
+          $source = (Resolve-Path scripts/mapid_windows/BlueMapIDLabSetup.cs).Path
+          $exe = Join-Path $env:RUNNER_TEMP 'Blue-MapID-Kalos-Preimage-QA.exe'
+          $pin = Join-Path $env:RUNNER_TEMP 'blue-mapid-kalos-windows-pin.txt'
+          [IO.File]::WriteAllText($pin, $env:GITHUB_SHA, [Text.Encoding]::ASCII)
+          & $csc /nologo /target:exe /platform:x64 /r:System.Web.Extensions.dll /r:System.IO.Compression.dll "/out:$exe" "/resource:$manifest,blue-mapid-tools.json" "/resource:$pin,blue-mapid-recipe.txt" "$source"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o iniciador temporário.' }
+          $log = Join-Path $env:RUNNER_TEMP 'kalos-windows-preimages.log'
+          & $exe --verify-source-assembly | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Montagem Windows recusada.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_AUTHENTIC_OPENING_SOURCE_OK ').Count -ne 1) { throw 'Recibo das fontes da Rota 4 e Viola ausente ou duplicado.' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'A prova não podia instalar o jogo.' }
+          $record = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_AUTHENTIC_OPENING_SOURCE_OK ')[0].Line.Substring('MAPID_WINDOWS_KALOS_R04_AUTHENTIC_OPENING_SOURCE_OK '.Length) | ConvertFrom-Json -AsHashtable
+          if ($record.routes.Count -ne 1 -or $record.routes[0] -ne 5109 -or $record.new_receiver_events.Count -ne 2 -or $record.legacy_unchanged_doors -ne 20 -or $record.compiled_readiness -ne $false -or $record.later_routes_enabled -ne $false -or $record.native -ne $false -or $record.installed -ne $false -or $record.published -ne $false) { throw 'Recibo fora do escopo.' }
