@@ -3,6 +3,27 @@ from pathlib import Path
 import sys
 
 
+def stage_kanto_audio_scope(root, mounted, scope, checked_read):
+    """Attest the unchanged Kanto manifest and tracks without mutating owned paths."""
+    import json
+    from qa.mapid_lab.android_integrated_compile_receipt import require
+    from qa.mapid_lab.android_kanto_overworld_music import (
+        K06_NO_RULE, LIMIT, MANIFEST, active_relative_paths, verify_existing_tracks,
+    )
+    from scripts.music.compile_kanto_music import compile_bytes
+    full_kanto = json.loads(checked_read('Data/blue-kanto-install.json'))['maps']
+    old_kanto = {sid: mid for sid, mid in full_kanto.items() if sid not in K06_NO_RULE}
+    generated, report = compile_bytes(root, mounted, old_kanto)
+    require(0 < len(generated) <= LIMIT and not report['missing_audio'] and
+            checked_read(MANIFEST, exact_size=len(generated)) == generated,
+            'generated Kanto music differs from the mounted source and existing tracks')
+    tracks = active_relative_paths(generated, full_kanto)
+    catalog = json.loads((root/'data/kanto-music.json').read_bytes())
+    kanto_audio_records = verify_existing_tracks(tracks, catalog, checked_read)
+    print('MAPID_ANDROID_KANTO_OVERWORLD_BGM_STAGED tracks='+str(len(tracks)), flush=True)
+    return scope | {MANIFEST}, kanto_audio_records
+
+
 def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     if not __debug__:
         raise RuntimeError('execute a oficina sem otimização do Python')
@@ -405,21 +426,8 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
     # tracks from the private source. Do not add or redistribute soundtrack data.
     kanto_audio_records = {}
     if with_audio:
-        from qa.mapid_lab.android_kanto_overworld_music import (
-            K06_NO_RULE, LIMIT, MANIFEST, active_relative_paths, verify_existing_tracks,
-        )
-        from scripts.music.compile_kanto_music import compile_bytes
-        full_kanto = json.loads(checked_read('Data/blue-kanto-install.json'))['maps']
-        old_kanto = {sid: mid for sid, mid in full_kanto.items() if sid not in K06_NO_RULE}
-        generated, report = compile_bytes(root, mounted, old_kanto)
-        require(0 < len(generated) <= LIMIT and not report['missing_audio'] and
-                checked_read(MANIFEST, exact_size=len(generated)) == generated,
-                'generated Kanto music differs from the mounted source and existing tracks')
-        tracks = active_relative_paths(generated, full_kanto)
-        catalog = json.loads((root/'data/kanto-music.json').read_bytes())
-        kanto_audio_records = verify_existing_tracks(tracks, catalog, checked_read)
-        scope.add(MANIFEST)
-        print('MAPID_ANDROID_KANTO_OVERWORLD_BGM_STAGED tracks='+str(len(tracks)), flush=True)
+        from qa.mapid_lab.android_kanto_overworld_music import MANIFEST
+        scope, kanto_audio_records = stage_kanto_audio_scope(root, mounted, scope, checked_read)
     merged = None
     if observed_merge is not None:
         from qa.mapid_lab.android_fresh_regional_runtime import FRESH_RUNTIME_PATHS, derive_merged_pbs
