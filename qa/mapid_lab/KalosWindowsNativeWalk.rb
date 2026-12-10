@@ -59,12 +59,30 @@ module BlueKalosNativeWalk
     end
     nil
   end
+  def self.read_owned_request(path)
+    data=File.binread(path)
+    @request_open_deadline=nil
+    data
+  rescue Errno::EACCES, Errno::EBUSY
+    # The native Windows reader may briefly lose access during the host's
+    # atomic request rename. Never advance a request or act on unverified bytes.
+    now=Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    serial,deadline=@request_open_deadline
+    deadline=now+1.0 if serial!=@serial
+    @request_open_deadline=[@serial,deadline]
+    raise if now>=deadline
+    mark("owned_request_sharing_retry",@serial)
+    nil
+  end
+
   def self.response
     return if $game_player.moving? || pbMapInterpreterRunning? || $game_temp.message_window_showing
     mark("field_ready",pos.join(","))
     path=File.join(ROOT,"request-#{@serial}.txt")
     return unless File.file?(path)
-    nonce,mid,event,action=File.binread(path).strip.split("|",4)
+    raw=read_owned_request(path)
+    return unless raw
+    nonce,mid,event,action=raw.strip.split("|",4)
     need(nonce==NONCE && %w[touch use].include?(action),"Invalid native route request")
     mid,eid=Integer(mid),Integer(event)
     need((5000..5010).cover?(mid) || [5022,5071,5099,5109,5110].include?(mid),"Route outside R04 QA")
