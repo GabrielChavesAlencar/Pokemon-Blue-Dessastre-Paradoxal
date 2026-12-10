@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 12
+          fetch-depth: 64
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: 'f012dfec28635940f6155b59116b02f333131139'
