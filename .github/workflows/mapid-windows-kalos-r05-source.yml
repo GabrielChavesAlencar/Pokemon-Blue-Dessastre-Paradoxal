@@ -118,7 +118,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
           python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py qa/mapid_lab/kalos_windows_r05_source.py qa/mapid_lab/kalos_windows_r05_native_compile.py qa/mapid_lab/kalos_windows_r05_native_walk.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Comprar duas Poções com saldo real e testar o próximo avanço de Kalos
+      - name: Comprar três Poções com saldo real e testar Sycamore e o acesso a R05
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -154,4 +154,4 @@ jobs:
           if ($record05.source_run -ne 48593252656 -or $record05.lab -ne 5071 -or $record05.actor -ne 302 -or $record05.extra_trainers -ne 1 -or $record05.extra_trainer_types -ne 1 -or $record05.r05_source_mounted -ne $true -or $record05.r05_story_open -ne $false -or $record05.r06_mounted -ne $false -or $record05.battle_played -ne $false -or $record05.partner_collected -ne $false -or $record05.installer -ne $false -or $record05.published -ne $false) { throw 'Recibo nativo de Sycamore está fora do escopo.' }
           $whole = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_NATIVE_PLAY_OK victory=1 partner=BULBASAUR lab_reciprocal=1 route_reciprocal=1 gate_before=closed r06=closed installed=0 published=0$')
           if ($whole.Count -ne 1) { throw 'A prova de jogabilidade R05 e parceiro nativo ainda está incompleta.' }
-          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_TWO_POTIONS_PAID count=2 spent=600$').Count -ne 1) { throw 'Não houve duas vendas legítimas com débito conferido.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R05_THREE_POTIONS_PAID count=3 spent=900$').Count -ne 1) { throw 'Não houve três vendas legítimas com débito conferido.' }

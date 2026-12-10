@@ -72,9 +72,9 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     opening.walk_to(5004,102,"use")
     need(opening.checkpoint("after_viola_field_heal",seconds=35,advance=True)=="5004,102",
          "Fennekin was not healed by the original Aquacorde event")
-    spent=sum(buy_one_potion(opening,job,pid,game,visit) for visit in (1,2))
-    need(spent==600,"Two separate normal purchase receipts required")
-    print("MAPID_WINDOWS_KALOS_R05_TWO_POTIONS_PAID count=2 spent=600",flush=True)
+    spent=sum(buy_one_potion(opening,job,pid,game,visit) for visit in (1,2,3))
+    need(spent==900,"Three separate normal purchase receipts required")
+    print("MAPID_WINDOWS_KALOS_R05_THREE_POTIONS_PAID count=3 spent=900",flush=True)
     for left,right in [(5004,5005),(5005,5006),(5006,5007),(5007,5008)]:
         cross(left,right)
 

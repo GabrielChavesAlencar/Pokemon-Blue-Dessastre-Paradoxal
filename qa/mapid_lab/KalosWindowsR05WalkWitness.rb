@@ -53,9 +53,9 @@ module BlueKalosR05WalkWitness
                BlueKalosPostViola.r04_open? && !BlueKalosCamphrier.r05_open?,
                "Potion purchase not from the original Aquacorde seller")
           @potion_visits=(@potion_visits||0)+1
-          need([1,2].include?(@potion_visits) &&
+          need([1,2,3].include?(@potion_visits) &&
                $bag.quantity(:POTION)==@potion_visits-1 &&
-               $player.money>=300*(3-@potion_visits),"Not enough earned in-game funds or unexpected prior Potion count")
+               $player.money>=300*(4-@potion_visits),"Not enough earned in-game funds or unexpected prior Potion count")
           @potion_shop=true
           @potion_count_before=$bag.quantity(:POTION)
           @potion_money_before=$player.money
@@ -168,7 +168,7 @@ module BlueKalosR05WalkWitness
     elsif r.equal?(BlueKalosPostViola) && m==:sycamore
       if call
         flags=BlueKalosOpening.flags
-        need(pos.first==5071 && $player.party.size==1 && $bag.quantity(:POTION)==2 && BlueKalosPostViola.ready? &&
+        need(pos.first==5071 && $player.party.size==1 && $bag.quantity(:POTION)==3 && BlueKalosPostViola.ready? &&
              BlueKalosPostViola.r04_open? && !flags.key?("sycamore_won") &&
              !flags.key?("sycamore_partner") && !BlueKalosCamphrier.r05_open? &&
              !BlueKalosCamphrier.r06_open?, "Sycamore did not start at the honest pre-battle state")
