@@ -1,0 +1,27 @@
+name: Unova MapID - validar Rota 8 V2
+on:
+  push:
+    branches: [qa/mapid-unova-r08-approved-v2]
+    paths: ['.github/workflows/mapid-unova-r08-approved-v2.yml', 'qa/mapid_lab/unova_r08_v2_approved.py', 'qa/mapid_lab/unova-r08-v2-geometry.json', 'qa/mapid_lab/unova-r08-v1-provenance.json']
+permissions:
+  contents: read
+jobs:
+  unova-r08-geometry:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-r08-approved-v2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'ea3cdc57b1aa55081a11d417a893f0fcf7d18787'
+          path: unova-provenance
+          persist-credentials: false
+          sparse-checkout: |
+            qa/unova_campaign/un07_route8_neutral_layout.py
+            qa/unova_campaign/un07_route8_neutral_entry_native.rb
+            qa/unova_campaign/un07_tubeline_route9_native_doors.rb
+          sparse-checkout-cone-mode: false
+      - run: python3 -u qa/mapid_lab/unova_r08_v2_approved.py unova-provenance
