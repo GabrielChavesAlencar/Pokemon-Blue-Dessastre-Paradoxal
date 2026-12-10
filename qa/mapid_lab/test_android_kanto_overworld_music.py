@@ -1,9 +1,14 @@
 """Synthetic tests only; never consume or distribute a donor audio file."""
 from hashlib import sha1, sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from qa.mapid_lab.android_integrated_workshop import stage_kanto_audio_scope
 from qa.mapid_lab.android_kanto_overworld_music import (
-    K06_NO_RULE, PROBES, active_relative_paths, verify_existing_tracks,
+    K06_NO_RULE, MANIFEST, PROBES, active_relative_paths, verify_existing_tracks,
 )
 
 
@@ -76,6 +81,58 @@ class AndroidKantoOverworldMusicTest(unittest.TestCase):
             raise FileNotFoundError(rel)
         with self.assertRaises(FileNotFoundError):
             verify_existing_tracks({path}, catalog, missing)
+
+    def test_workshop_attests_music_into_frozen_scope_before_regional_scope_union(self):
+        mounted, raw = self.fixture()
+        tracks = {}
+        rows = []
+        for _, filename in PROBES.values():
+            rel = "Audio/BGM/Kanto/" + filename
+            data = ("synthetic:" + filename).encode()
+            tracks[rel] = data
+            blob = sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
+            rows.append({"filename": filename, "game_path": rel, "kind": "BGM",
+                         "bytes": len(data), "git_blob_sha": blob})
+        install = json.dumps({"maps": mounted}).encode()
+        reads = {"Data/blue-kanto-install.json": install, MANIFEST: raw, **tracks}
+        def checked_read(rel, *, exact_size=None):
+            data = reads[rel]
+            if exact_size is not None:
+                self.assertEqual(len(data), exact_size)
+            return data
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            game = root / "game"
+            (root / "data").mkdir()
+            (root / "data/kanto-music.json").write_text(
+                json.dumps({"schema": 1, "region": "KANTO", "license": "fixture", "files": rows}),
+                encoding="utf-8")
+            base = {"Data/Map276.rxdata", "mkxp.json"}
+            expected_music = {rel: {"size": len(data), "sha256": sha256(data).hexdigest()}
+                              for rel, data in tracks.items()}
+            for shape in (frozenset, set):
+                with self.subTest(scope=shape), patch(
+                        "scripts.music.compile_kanto_music.compile_bytes",
+                        return_value=(raw, {"missing_audio": []})) as compile_music:
+                    original = shape(base)
+                    extended, music = stage_kanto_audio_scope(root, game, original, checked_read)
+                    self.assertIs(type(extended), shape)
+                    self.assertEqual(original, base)
+                    self.assertEqual(extended, base | {MANIFEST})
+                    self.assertEqual(music, expected_music)
+                    compile_music.assert_called_once_with(
+                        root, game, {sid: mid for sid, mid in mounted.items() if sid not in K06_NO_RULE})
+                    extended |= frozenset({"PBS/pokemon.txt"})
+                    self.assertEqual(extended, base | {MANIFEST, "PBS/pokemon.txt"})
+
+            original = frozenset(base)
+            reads[MANIFEST] = b"X" + raw[1:]
+            with patch("scripts.music.compile_kanto_music.compile_bytes",
+                       return_value=(raw, {"missing_audio": []})), self.assertRaisesRegex(
+                           ValueError, "generated Kanto music differs"):
+                stage_kanto_audio_scope(root, game, original, checked_read)
+            self.assertEqual(original, base)
 
     @staticmethod
     def blob():
