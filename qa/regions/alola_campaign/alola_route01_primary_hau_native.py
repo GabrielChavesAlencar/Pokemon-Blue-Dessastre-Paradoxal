@@ -112,7 +112,8 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
                                              "alola_route01_primary_festival_admission.rb", "alola_iki_festival.rb",
                                              "alola_route01_primary_festival_battle.rb",
                                              "alola_route01_primary_lab_admission.rb",
-                                             "alola_route01_primary_lab_door.rb"):
+                                             "alola_route01_primary_lab_door.rb",
+                                             "alola_route01_primary_rotom_dex.rb"):
                                     shutil.copy2(Path(__file__).with_name(name),data/name)
                                 entry="alola_route01_primary_hala_native.rb"
                 from alola_first_hau_native import blank_probe_sprite
@@ -347,7 +348,7 @@ def main(*, iki=False, mahalo=False, nebby=False, spearow=False, rescue=False, s
         "native_festival_invitations":3 if hala else 0,"cold_festival_checks":3 if hala else 0,
         "festival_battle_active":hala,"native_festival_victories":3 if hala else 0,
         "festivals_saved":False,"native_lab_roundtrips":3 if hala else 0,
-        "lab_interior_story_active":False,
+        "lab_interior_story_active":hala,
         "scripted_menu_choices":True},sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(marker)

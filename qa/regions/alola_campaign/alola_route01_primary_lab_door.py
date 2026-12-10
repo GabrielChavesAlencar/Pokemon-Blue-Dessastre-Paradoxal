@@ -12,6 +12,8 @@ DOOR, APPROACH = (53, 54), (53, 55)
 NAME = "Alola: porta do laboratório de Kukui".encode("utf8")
 CALL = b"BlueAlolaPrimaryLabDoor.allowed?"
 RETURN = b"Alola: saida do laboratorio"
+KUKUI, KUKUI_NAME = (10,7), b"Alola: Kukui no laboratorio"
+KUKUI_CALL = b"BlueAlolaPrimaryLabStory.interact"
 
 
 def wire_lab_door(blob, sheet, registry):
@@ -55,7 +57,8 @@ def wire_lab_exit(blob):
     event=transfer_event((10,14),(6010,*APPROACH),2)
     event.attrs["@name"]=RETURN
     event.attrs["@pages"][0].attrs["@trigger"]=0
-    attrs["@events"]={1:event}
+    actor=listener(2,KUKUI,KUKUI_NAME,2,KUKUI_CALL)
+    attrs["@events"]={1:event,2:actor}
     out=serialize(lab,extra_classes=CLASSES)
     require(loads(out)==lab,"return door serialization changed")
     return out

@@ -337,6 +337,67 @@ module AlolaPrimaryHalaProbe
       File.open(File.join(profile,name),"ab") { |io| io.puts("#{point},#{owned},#{menu}") }
     end
 
+    def rotom_case(saves)
+      story=BlueAlolaPrimaryLabStory
+      old=$scene
+      $scene=Scene_Map.new
+      $scene.send(:createSpritesets)
+      Graphics.transition(0)
+      actor=$game_map.events[2]
+      lines=[]
+      story.define_singleton_method(:announce) { |line| lines << line }
+      core=[$player.pokedex,$bag,$player.party]
+      before=Marshal.dump(core)
+      HA.need(!story.upgraded? && story.interact==:unavailable &&
+        !$PokemonGlobal.instance_variable_get(story::FIELD) && lines.empty?,
+        "Rotom upgrade was preloaded or ran without an actual Event Action")
+      AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(saves)) do
+        story.clear
+        lab_transfer_action(actor,8,story::APPROACH)
+        record=$PokemonGlobal.instance_variable_get(story::FIELD)
+        HA.need(story.last_result==:upgraded && story.upgraded? &&
+          record["stage"]=="upgraded" && lines==story::LINES,
+          "Kukui did not update the owned Pokédex exactly once")
+        story.clear
+        lab_transfer_action(actor,8,story::APPROACH)
+        HA.need(story.last_result==:already_upgraded && lines==story::LINES &&
+          record.equal?($PokemonGlobal.instance_variable_get(story::FIELD)),
+          "repeated Kukui Action rewrote the upgrade")
+      end
+      HA.need($player.pokedex.equal?(core[0]) && $bag.equal?(core[1]) &&
+        before==Marshal.dump([$player.pokedex,$bag,$player.party]),
+        "Rotom scene changed Pokédex history, bag, or party")
+    ensure
+      if old && !$scene.equal?(old)
+        $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+        $scene=old
+      end
+    end
+
+    def verify_rotom_save(saves,slot)
+      story=BlueAlolaPrimaryLabStory
+      output=File.expand_path(SaveData.get_full_path("File B"))
+      HA.need(File.dirname(output)==saves && output!=slot && !File.exist?(output),
+        "Rotom test can write only to its new disposable slot")
+      record=$PokemonGlobal.instance_variable_get(story::FIELD)
+      bag=Marshal.dump($bag)
+      original=File.binread(slot)
+      place=HA.position
+      HA.need(story.upgraded? && Game.save("File B",safe:true) && File.file?(output),
+        "Rotom upgrade did not save")
+      save=SaveData.read_from_file(output)
+      HA.need(SaveData.valid?(save),"Rotom test save invalid")
+      SaveData.mark_values_as_unloaded
+      Game.load(save)
+      HA.need(story.upgraded? && $PokemonGlobal.instance_variable_get(story::FIELD)==record &&
+        $player.has_pokedex==true && Marshal.dump($bag)==bag && HA.position==place &&
+        File.binread(slot)==original && !File.exist?("Data/Map6030.rxdata"),
+        "Rotom upgrade did not reload, or another map, bag or original save changed")
+      File.delete(output)
+      profile=ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE")
+      File.binwrite(File.join(profile,"native-rotom.txt"),"upgraded_once,reloaded,school_closed\n")
+    end
+
     def in_lab_walk(saves)
       # Movement is exercised on the real staged interior, not a teleport
       # to a fabricated NPC or another floor.
@@ -345,9 +406,10 @@ module AlolaPrimaryHalaProbe
       File.binwrite("Data/alola-primary-lab-inside-go.csv",go)
       File.binwrite("Data/alola-primary-lab-inside-back.csv",back)
       AlolaHomeNative.physical_leg("alola-primary-lab-inside-go.csv",saves)
-      HA.need(HA.position==[6031,10,8] && $game_map.events.keys==[1],
+      HA.need(HA.position==[6031,10,8] && $game_map.events.keys.sort==[1,2],
         "lab meeting approach or interior doors changed")
       observe_native_dex(:kukui_approach)
+      rotom_case(saves)
       AlolaHomeNative.physical_leg("alola-primary-lab-inside-back.csv",saves)
     end
 
@@ -442,6 +504,7 @@ module AlolaPrimaryHalaProbe
       Dir.mkdir(fence)
       AlolaPrimaryHalaProbe.lab_case(fence,:entering)
       HA.need(Dir.empty?(fence),"post-festival lab check saved unexpectedly")
+      AlolaPrimaryHalaProbe.verify_rotom_save(saves,slot)
     end
   end
 end
