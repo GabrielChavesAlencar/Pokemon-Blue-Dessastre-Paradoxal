@@ -104,7 +104,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Não foi possível obter o renderizador fixado.' }
           python -m py_compile qa/mapid_lab/kalos_windows_r04_r06_candidate_join.py qa/mapid_lab/kalos_windows_r04_r06_candidate_intake.py scripts/mapid_windows/assemble_sources.py scripts/mapid_windows/runtime_prepare.py qa/mapid_lab/kalos_windows_r04_viola_source.py qa/mapid_lab/kalos_windows_r04_native_compile.py qa/mapid_lab/kalos_windows_native_walk.py
           if ($LASTEXITCODE -ne 0) { throw 'A prova não compilou.' }
-      - name: Comprovar a regra de primeiro chefe nos dois normalizadores nativos
+      - name: Tentar uma vitória legítima com Fennekin e cruzar a Rota 4 nos dois sentidos
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -130,4 +130,6 @@ jobs:
           $record = $matches[0].Line.Substring('MAPID_WINDOWS_KALOS_R04_VIOLA_NATIVE_COMPILED_OK '.Length) | ConvertFrom-Json -AsHashtable
           if ($record.head -ne $env:GITHUB_SHA -or $record.map_ids -ne 991 -or $record.original_doors -ne 20 -or $record.r04_palette -ne 218 -or $record.types_added -ne 2 -or $record.trainers_added -ne 12 -or $record.r05_r06_open -ne $false -or $record.native_compile -ne $true -or $record.battle_played -ne $false -or $record.installed -ne $false -or $record.published -ne $false) { throw 'Recibo do compilador fora do escopo.' }
           if (Test-Path (Join-Path $env:LOCALAPPDATA 'BlueMapIDLabDeployment')) { throw 'Esse ensaio não podia instalar o jogo.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK victory r04_reciprocal=1 existing_doors=20 maps=991 fake_badge=0 installed=0 published=0.Count -ne 1 -or @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK ').Count -ne 1) { throw 'O percurso físico ou a batalha nativa não emitiram recibos.' }
+).Count -ne 1) { throw 'Vitória nativa ou travessia recíproca ainda não comprovada.' }
           if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK ').Count -ne 1 -or @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R04_NATIVE_WALK_BATTLE_OK ').Count -ne 1) { throw 'O percurso físico ou a batalha nativa não emitiram recibos.' }

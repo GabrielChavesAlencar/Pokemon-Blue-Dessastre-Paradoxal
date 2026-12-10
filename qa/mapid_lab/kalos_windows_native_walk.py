@@ -293,18 +293,36 @@ def walk_process(game,proof,seal,config):
             chain([5000,5001,5002,5003,5004])
             opening.walk_to(5004,101,"use")
             opening.checkpoint("physical_starter_menu",seconds=50)
-            opening.checkpoint("starter",seconds=50,advance=True)
+            deadline=time.monotonic()+30
+            nudged=False
+            while opening.cue("starter_choices_visible") is None and time.monotonic()<deadline:
+                opening.check_process()
+                if opening.cue("starter_prompt_pausing") and not nudged:
+                    physical_key(job,pid,game,opening.slot,vk=0x20,scancode=0x39,
+                                 duration=.18,accepted=lambda: opening.cue("starter_choices_visible") is not None)
+                    nudged=True
+                time.sleep(.08)
+            need(opening.checkpoint("starter_choices_visible",seconds=5)=="4","Original four Aquacorde options not visible")
+            opening.checkpoint("starter_cursor_0")
+            opening.press(2,duration=.12)
+            need(opening.checkpoint("starter_cursor_1",seconds=10)=="1","No physical movement to Fennekin")
+            opening.press()
+            opening.checkpoint("starter_choice",seconds=10)
+            opening.checkpoint("starter_confirm_fennekin",seconds=10)
+            need(opening.checkpoint("starter",seconds=35,advance=True)=="FENNEKIN,5,5004","Unexpected physical starter")
             opening.checkpoint("letter_received",seconds=50,advance=True)
             chain([5004,5003,5002,5001])
             opening.walk_to(5001,101,"use")
             opening.checkpoint("mother_letter",seconds=50,advance=True)
-            print("MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK spawn=5000,2,1,2 starter=CHESPIN,5,5004 letter=5001",flush=True)
+            print("MAPID_WINDOWS_KALOS_R04_NATIVE_OPENING_WALK_OK spawn=5000,2,1,2 starter=FENNEKIN,5,5004 letter=5001",flush=True)
             chain([5001,5002,5003,5004,5005,5006,5007,5008,5010])
             opening.walk_to(5010,211,"use")
             opening.checkpoint("viola_npc",seconds=40,advance=True)
             result=opening.play_rival()
             need(result in ("defeat","victory"),"Unrecognized native battle outcome")
             opening.checkpoint("viola_observed")
+            for move_receipt in sorted(proof.glob("viola_selected_move_*.txt")):
+                print("MAPID_WINDOWS_KALOS_VIOLA_LEGAL_MOVE",plain(move_receipt).read_text(encoding="utf-8",errors="replace").split(",")[-1],flush=True)
             win=result=="victory"
             if not win:
                 opening.checkpoint("viola_rejected",seconds=50,advance=True)
@@ -328,7 +346,8 @@ def walk_process(game,proof,seal,config):
                 print("MAPID_KALOS_NATIVE_APP_EVENT_UNAVAILABLE",type(failure).__name__,flush=True)
             for tap in sorted(proof.glob("viola_species_trace_*.txt")):
                 print("MAPID_KALOS_VIOLA_NATIVE_SPECIES_TRACE",plain(tap).read_text(encoding="utf-8",errors="replace")[-2300:],flush=True)
-            for cue in ("bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
+            for cue in ("starter_choices_visible.txt","starter_cursor_0.txt","starter_cursor_1.txt","starter_choice.txt",
+                        "starter_confirm_fennekin.txt","starter.txt","bootstrap.txt","title.txt","title_ready.txt","native_title_choice.txt",
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
                         "region_prompt_pausing.txt","region_menu_controller.txt","region_menu.txt","native_region_choice.txt",

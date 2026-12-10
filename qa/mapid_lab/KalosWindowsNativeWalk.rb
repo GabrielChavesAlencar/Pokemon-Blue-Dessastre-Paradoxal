@@ -244,13 +244,41 @@ module BlueKalosNativeWalk
       if call
         need(pos.first==5004 && $player.party.empty?,"Starter called outside physical Aquacorde")
         mark("physical_starter_menu","5004")
+        @starter_chooser=true
+        @starter_choices=BlueKalosOpening::STARTERS.map { |id| GameData::Species.get(id).name } << _INTL("Agora não")
+        need(BlueKalosOpening::STARTERS==[:CHESPIN,:FENNEKIN,:FROAKIE], "Original starter options changed")
       elsif t.return_value==true
+        @starter_chooser=false
         mon=$player.party.first
-        need($player.party.size==1 && mon.species==:CHESPIN && mon.level==5 &&
+        need(@chosen_starter==1 && $player.party.size==1 && mon.species==:FENNEKIN && mon.level==5 &&
              !BlueMapIDLabRegionalStart.prologue_pending?("KALOS") && !BlueKalosOpening.route2_open?,
              "Starter receipt differs or skipped mother")
-        mark("starter","CHESPIN,5,5004")
+        mark("starter","FENNEKIN,5,5004")
       end
+    elsif @starter_chooser && [:pbMessage,:pbShowCommands].include?(m)
+      labels=b.local_variables.map { |v| b.local_variable_get(v) }.find { |val| val.is_a?(Array) && val==@starter_choices }
+      if labels && !call && t.return_value.is_a?(Integer)
+        need(t.return_value==1 && @last_starter_cursor==1, "Authentic field choice was not Fennekin")
+        @chosen_starter=t.return_value
+        mark("starter_choice","1")
+      end
+    elsif @starter_chooser && m==:pbMessageDisplay && call
+      wnd=b.local_variables.map { |v| b.local_variable_get(v) }.find { |val|
+        defined?(Window_AdvancedTextPokemon) && val.is_a?(Window_AdvancedTextPokemon)
+      }
+      @starter_prompt=wnd if wnd
+    elsif @starter_chooser && m==:update && !call
+      if r.equal?(@starter_prompt) && !@marks["starter_choices_visible"] &&
+         r.respond_to?(:pausing?) && r.pausing? && r.visible
+        mark("starter_prompt_pausing","text_waiting")
+      elsif defined?(Window_CommandPokemon) && r.is_a?(Window_CommandPokemon) && r.visible &&
+         r.instance_variable_get(:@commands)==@starter_choices
+        @last_starter_cursor=r.index
+        mark("starter_choices_visible","4")
+        mark("starter_cursor_#{r.index}",r.index)
+      end
+    elsif @starter_chooser && m==:pbConfirmMessage && call && @chosen_starter==1
+      mark("starter_confirm_fennekin","1")
     elsif r.equal?(BlueKalosOpening) && m==:aquacorde_plaza && !call && t.return_value==true
       need(pos.first==5004 && BlueKalosOpening.flags["letter_received"]==true &&
            BlueKalosOpening.flags["letter_delivered"]!=true,"Letter not received in Aquacorde")
@@ -316,10 +344,11 @@ module BlueKalosNativeWalk
       @fight=call
       if call
         moves=r.instance_variable_get(:@battle).battlers.first.moves
-        index=moves.index { |move| move.id==:TACKLE && move.pp>0 } ||
-              moves.index { |move| move.id && move.pp>0 }
+        index=moves.index { |move| move.id==:EMBER && move.pp>0 } ||
+              moves.index { |move| [:SCRATCH,:TACKLE].include?(move.id) && move.pp>0 }
         need(index,"No real usable move")
         mark("battle_attack_#{@turn}",index)
+        mark("viola_selected_move_#{@turn}",moves[index].id)
       end
     elsif @in_viola && r.is_a?(Battle::Scene) && m==:pbUpdate && !call
       sprites=r.instance_variable_get(:@sprites)
