@@ -1,0 +1,1042 @@
+{
+  "name": "Liga Pokémon de Unova / pátio externo V1",
+  "variant": "Original Pokémon White / shared Black & White layout, pre-Elite static exterior.",
+  "registry": {
+    "id": 4045,
+    "key": "unova:bw:pokemon_league",
+    "owner": "unova",
+    "state": "reserved",
+    "revision": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202"
+  },
+  "references": {
+    "photos": {
+      "front.png": "https://www.pokebip.com/pages/jeux-video/pokemon-noir-blanc/guide-des-lieux/images/ligue-pokemon.png",
+      "main-area.png": "https://www.serebii.net/pokearth/maps/unova/48.png",
+      "league-area.png": "https://www.serebii.net/pokearth/maps/unova/48-league.png",
+      "ds144.png": "https://www.pokebip.com/pages/jeux-video/pokemon-noir-blanc/soluce/images/144.png",
+      "statue.png": "https://www.pokebip.com/pages/jeux-video/pokemon-noir-blanc/guide-des-lieux/images/ligue-pokemon2.png"
+    },
+    "photo_sha256": {
+      "front.png": "30d2723cf2472322cf0c905ab8140536cec0f74d5bccfce90a6983dbe3f488c7",
+      "main-area.png": "c7bc26d16c9e43c68e165dc6b9aefd1e969807da85e8a511a1785e6278a7e509",
+      "league-area.png": "17545baa4dcd3cf871879f7c30af9b90b701393dca79c30b00486530b5bbd92a",
+      "ds144.png": "98a0371b3f7b9fb5c1164efdc9590018d969cab8f9fd030f0cc3cae2c95ab5da",
+      "statue.png": "5816ca0b50efe79ec312f6ad657f3a1fd5564c2868f6c1a6cf5afb6ab34c76b6"
+    },
+    "model_statement": "One connected outdoor forecourt from original perspective frames. No verified complete orthographic BW1 image; exact proposal dimensions, not inferred original tile counts. No BW2 scene or eastern entrance applied.",
+    "narrative_and_orientation": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_League_(Unova)",
+    "exact_scope_guide": "https://www.pokebip.com/page/jeux-video/pokemon-noir-blanc/guide-des-lieux/ligue-pokemon",
+    "atlas": {
+      "author": "UltimoSpriter",
+      "url": "https://i.imgur.com/Cmm6Jjn.png",
+      "sha256": "f9a0eb66981b7a0dde395acd4430276f213739af4701468bf6c75266ddfa8429",
+      "tiles_px_xy": [
+        32,
+        32
+      ],
+      "scaling": "Native. Cropped source witness images are display-only."
+    }
+  },
+  "geometry": {
+    "grid": [
+      48,
+      44
+    ],
+    "native_px": [
+      1536,
+      1408
+    ],
+    "drawing_x_y_scale_identical": [
+      4,
+      4
+    ],
+    "outline_units": [
+      [
+        20,
+        39
+      ],
+      [
+        65,
+        24
+      ],
+      [
+        116,
+        19
+      ],
+      [
+        159,
+        15
+      ],
+      [
+        224,
+        15
+      ],
+      [
+        276,
+        19
+      ],
+      [
+        329,
+        25
+      ],
+      [
+        363,
+        43
+      ],
+      [
+        368,
+        85
+      ],
+      [
+        376,
+        131
+      ],
+      [
+        370,
+        198
+      ],
+      [
+        374,
+        220
+      ],
+      [
+        362,
+        255
+      ],
+      [
+        358,
+        295
+      ],
+      [
+        327,
+        308
+      ],
+      [
+        270,
+        316
+      ],
+      [
+        249,
+        315
+      ],
+      [
+        233,
+        333
+      ],
+      [
+        230,
+        351
+      ],
+      [
+        154,
+        351
+      ],
+      [
+        151,
+        332
+      ],
+      [
+        133,
+        315
+      ],
+      [
+        111,
+        315
+      ],
+      [
+        51,
+        311
+      ],
+      [
+        25,
+        300
+      ],
+      [
+        20,
+        271
+      ],
+      [
+        12,
+        240
+      ],
+      [
+        9,
+        192
+      ],
+      [
+        10,
+        146
+      ],
+      [
+        12,
+        91
+      ]
+    ],
+    "rocks_west": [
+      [
+        12,
+        74
+      ],
+      [
+        37,
+        59
+      ],
+      [
+        49,
+        78
+      ],
+      [
+        58,
+        111
+      ],
+      [
+        75,
+        137
+      ],
+      [
+        75,
+        151
+      ],
+      [
+        53,
+        180
+      ],
+      [
+        47,
+        202
+      ],
+      [
+        48,
+        220
+      ],
+      [
+        31,
+        244
+      ],
+      [
+        31,
+        264
+      ],
+      [
+        25,
+        295
+      ],
+      [
+        16,
+        286
+      ],
+      [
+        9,
+        253
+      ],
+      [
+        9,
+        192
+      ],
+      [
+        10,
+        146
+      ],
+      [
+        12,
+        91
+      ]
+    ],
+    "rocks_east": [
+      [
+        358,
+        62
+      ],
+      [
+        368,
+        69
+      ],
+      [
+        373,
+        103
+      ],
+      [
+        376,
+        135
+      ],
+      [
+        370,
+        198
+      ],
+      [
+        374,
+        220
+      ],
+      [
+        362,
+        255
+      ],
+      [
+        358,
+        277
+      ],
+      [
+        347,
+        281
+      ],
+      [
+        333,
+        243
+      ],
+      [
+        337,
+        215
+      ],
+      [
+        327,
+        190
+      ],
+      [
+        339,
+        167
+      ],
+      [
+        337,
+        135
+      ],
+      [
+        350,
+        104
+      ]
+    ],
+    "outer_apron": [
+      [
+        34,
+        203
+      ],
+      [
+        69,
+        218
+      ],
+      [
+        99,
+        223
+      ],
+      [
+        138,
+        233
+      ],
+      [
+        172,
+        237
+      ],
+      [
+        211,
+        237
+      ],
+      [
+        245,
+        231
+      ],
+      [
+        279,
+        225
+      ],
+      [
+        314,
+        215
+      ],
+      [
+        342,
+        208
+      ],
+      [
+        356,
+        239
+      ],
+      [
+        349,
+        278
+      ],
+      [
+        344,
+        302
+      ],
+      [
+        299,
+        308
+      ],
+      [
+        249,
+        312
+      ],
+      [
+        232,
+        328
+      ],
+      [
+        230,
+        351
+      ],
+      [
+        154,
+        351
+      ],
+      [
+        151,
+        330
+      ],
+      [
+        132,
+        312
+      ],
+      [
+        74,
+        311
+      ],
+      [
+        29,
+        300
+      ],
+      [
+        24,
+        268
+      ],
+      [
+        26,
+        230
+      ]
+    ],
+    "pedestal_shape": [
+      [
+        55,
+        117
+      ],
+      [
+        73,
+        93
+      ],
+      [
+        104,
+        75
+      ],
+      [
+        143,
+        65
+      ],
+      [
+        166,
+        61
+      ],
+      [
+        218,
+        61
+      ],
+      [
+        243,
+        65
+      ],
+      [
+        280,
+        76
+      ],
+      [
+        310,
+        93
+      ],
+      [
+        330,
+        117
+      ],
+      [
+        337,
+        142
+      ],
+      [
+        337,
+        176
+      ],
+      [
+        329,
+        203
+      ],
+      [
+        311,
+        222
+      ],
+      [
+        283,
+        238
+      ],
+      [
+        248,
+        248
+      ],
+      [
+        222,
+        253
+      ],
+      [
+        163,
+        253
+      ],
+      [
+        135,
+        248
+      ],
+      [
+        99,
+        236
+      ],
+      [
+        72,
+        220
+      ],
+      [
+        56,
+        201
+      ],
+      [
+        48,
+        175
+      ],
+      [
+        48,
+        145
+      ]
+    ],
+    "pedestal_center": [
+      192,
+      150
+    ],
+    "four_display_portals_only": {
+      "Shauntal": {
+        "sector": "southwest",
+        "door": [
+          88,
+          176
+        ],
+        "base": [
+          63,
+          91,
+          107,
+          180
+        ],
+        "rise": "southern edge to northwest"
+      },
+      "Grimsley": {
+        "sector": "northwest",
+        "door": [
+          118,
+          111
+        ],
+        "base": [
+          97,
+          30,
+          142,
+          115
+        ],
+        "rise": "inner southern edge north"
+      },
+      "Caitlin": {
+        "sector": "northeast",
+        "door": [
+          267,
+          111
+        ],
+        "base": [
+          245,
+          30,
+          289,
+          115
+        ],
+        "rise": "inner southern edge north"
+      },
+      "Marshal": {
+        "sector": "southeast",
+        "door": [
+          296,
+          176
+        ],
+        "base": [
+          275,
+          91,
+          320,
+          180
+        ],
+        "rise": "southern edge to northeast"
+      }
+    },
+    "lateral_walk_polygons": {
+      "Shauntal": [
+        [
+          99,
+          213
+        ],
+        [
+          90,
+          209
+        ],
+        [
+          76,
+          198
+        ],
+        [
+          72,
+          183
+        ],
+        [
+          76,
+          170
+        ],
+        [
+          98,
+          170
+        ],
+        [
+          94,
+          184
+        ],
+        [
+          103,
+          192
+        ],
+        [
+          114,
+          199
+        ]
+      ],
+      "Grimsley": [
+        [
+          106,
+          135
+        ],
+        [
+          96,
+          130
+        ],
+        [
+          99,
+          118
+        ],
+        [
+          105,
+          105
+        ],
+        [
+          127,
+          105
+        ],
+        [
+          121,
+          119
+        ],
+        [
+          126,
+          126
+        ]
+      ],
+      "Caitlin": [
+        [
+          278,
+          135
+        ],
+        [
+          288,
+          130
+        ],
+        [
+          285,
+          117
+        ],
+        [
+          278,
+          105
+        ],
+        [
+          257,
+          105
+        ],
+        [
+          263,
+          119
+        ],
+        [
+          258,
+          126
+        ]
+      ],
+      "Marshal": [
+        [
+          285,
+          214
+        ],
+        [
+          295,
+          209
+        ],
+        [
+          309,
+          197
+        ],
+        [
+          313,
+          183
+        ],
+        [
+          309,
+          169
+        ],
+        [
+          286,
+          169
+        ],
+        [
+          290,
+          184
+        ],
+        [
+          281,
+          192
+        ],
+        [
+          271,
+          199
+        ]
+      ]
+    },
+    "lateral_stair_axes": {
+      "Shauntal": [
+        [
+          77,
+          170
+        ],
+        [
+          77,
+          183
+        ],
+        [
+          87,
+          194
+        ],
+        [
+          99,
+          202
+        ]
+      ],
+      "Grimsley": [
+        [
+          115,
+          107
+        ],
+        [
+          109,
+          119
+        ],
+        [
+          116,
+          127
+        ]
+      ],
+      "Caitlin": [
+        [
+          269,
+          107
+        ],
+        [
+          275,
+          119
+        ],
+        [
+          268,
+          127
+        ]
+      ],
+      "Marshal": [
+        [
+          307,
+          170
+        ],
+        [
+          307,
+          183
+        ],
+        [
+          299,
+          194
+        ],
+        [
+          285,
+          203
+        ]
+      ]
+    },
+    "lateral_rails": [
+      [
+        [
+          73,
+          175
+        ],
+        [
+          73,
+          190
+        ],
+        [
+          82,
+          201
+        ],
+        [
+          92,
+          209
+        ]
+      ],
+      [
+        [
+          96,
+          171
+        ],
+        [
+          94,
+          184
+        ],
+        [
+          103,
+          193
+        ],
+        [
+          113,
+          200
+        ]
+      ],
+      [
+        [
+          103,
+          108
+        ],
+        [
+          97,
+          120
+        ],
+        [
+          99,
+          128
+        ]
+      ],
+      [
+        [
+          126,
+          109
+        ],
+        [
+          121,
+          120
+        ],
+        [
+          126,
+          126
+        ]
+      ],
+      [
+        [
+          258,
+          109
+        ],
+        [
+          263,
+          120
+        ],
+        [
+          258,
+          126
+        ]
+      ],
+      [
+        [
+          281,
+          108
+        ],
+        [
+          287,
+          120
+        ],
+        [
+          285,
+          128
+        ]
+      ],
+      [
+        [
+          310,
+          175
+        ],
+        [
+          311,
+          190
+        ],
+        [
+          302,
+          201
+        ],
+        [
+          292,
+          209
+        ]
+      ],
+      [
+        [
+          288,
+          171
+        ],
+        [
+          290,
+          184
+        ],
+        [
+          281,
+          193
+        ],
+        [
+          272,
+          200
+        ]
+      ]
+    ],
+    "entrance_stair": {
+      "rect": [
+        164,
+        226,
+        220,
+        273
+      ],
+      "top_y": 226,
+      "bottom_y": 273,
+      "axis": "north-south",
+      "rise": "north"
+    },
+    "service_door_and_tower": {
+      "door": [
+        43,
+        225
+      ],
+      "tower_visual": [
+        9,
+        101,
+        82,
+        232
+      ],
+      "roof": "olive green conical, limestone; not the standard red Gen 5 center"
+    },
+    "outer_obelisks": [
+      [
+        92,
+        302
+      ],
+      [
+        292,
+        302
+      ]
+    ],
+    "main_columns": [
+      [
+        113,
+        219
+      ],
+      [
+        271,
+        219
+      ]
+    ],
+    "back_columns": [
+      [
+        95,
+        137
+      ],
+      [
+        289,
+        137
+      ]
+    ],
+    "engraved_ring_statue": {
+      "center": [
+        192,
+        172
+      ],
+      "radii_xy": [
+        38,
+        30
+      ],
+      "plaque": [
+        192,
+        177
+      ],
+      "front_marker": [
+        192,
+        214
+      ],
+      "elevator_activated": false
+    },
+    "medallion_centers": [
+      [
+        123,
+        154
+      ],
+      [
+        261,
+        154
+      ],
+      [
+        119,
+        201
+      ],
+      [
+        265,
+        201
+      ]
+    ],
+    "scene_measurements_disclosed_as_approximate": {
+      "camera_main_area_source_px": {
+        "center_x": 128,
+        "front_columns_x": [
+          73,
+          181
+        ],
+        "base_obelisks_x": [
+          62,
+          199
+        ],
+        "stairs_x": [
+          109,
+          148
+        ],
+        "outer_front_podium_bounds_x": [
+          30,
+          226
+        ]
+      },
+      "proposal_units": {
+        "main_axis_x": 192,
+        "main_stair_width": 56,
+        "front_columns_gap": 158,
+        "obelisk_gap": 200,
+        "ratios_used": "Projected stair width / visible podium ≈ 0.20. Obelisk / front columns ≈ 1.25. Depth adapted from framing, not claimed exact scale."
+      }
+    }
+  },
+  "history_only_not_events": {
+    "south_reference_from": {
+      "name": "The Original Victory Road summit",
+      "reserved_mapid": 4074,
+      "segment": "approach rises from rocky cleft at south"
+    },
+    "statue_after_four": "Only the original unlocks the statue after all four victories; absent from art and not bound.",
+    "center_poke_mart": "Combined interior not built; external stone entry matching the same perspective. No red sprite.",
+    "elite_four": "Original radial positions fixed; no battles, portal activation or stage changes."
+  },
+  "activated": {
+    "native": false,
+    "editor_map": false,
+    "mounted": false,
+    "transfer": false,
+    "has_rooms": false,
+    "event": false,
+    "passability": false,
+    "music": false
+  }
+}
