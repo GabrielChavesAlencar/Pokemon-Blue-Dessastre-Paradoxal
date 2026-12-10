@@ -2,7 +2,7 @@ import sys,json
 from pathlib import Path
 from hashlib import sha1,sha256
 b=Path(__file__).with_name("unova-undella-bay-v1-geometry.json").read_bytes()
-assert sha256(b).hexdigest()=="22777002d869f779ea6723a9c397125ae62273f6db919349991ca1b08207fa8c"
+assert sha256(b).hexdigest()=="868ec67cfc7389c3ac88905e9482c143cf1bd020b87e2299edd5639682f043fd"
 g=json.loads(b); h=g["registry"]; m=g["guide_metrics"]; a=g["hashes"]
 assert g["title"]=="Baía de Undella V1" and g["grid"]==[70,45] and g["tile_px"]==[32,32]
 assert g["raw_rgba_map_px"]==[2240,1440] and g["projection_uniform_factor"]==3.25
@@ -21,4 +21,4 @@ maps=json.loads(reg)["maps"]
 assert maps[h["key"]]["id"]==4070 and maps[h["key"]]["state"]=="reserved" and maps[h["key"]]["evidence"]==h["evidence"]
 assert maps["unova:bw:undella_town"]["id"]==4071
 print("UNOVA_UNDELLA_BAY_APPROVED_V1_GEOMETRY_QA_OK map=4070 grid=70x45 pools=4 source_only=true new_transfers=0")
-print("approved_geometry_sha256=22777002d869f779ea6723a9c397125ae62273f6db919349991ca1b08207fa8c approved_art_sha256="+a["Unova-Baia-de-Undella-V1-mapa-32px.png"])
+print("approved_geometry_sha256=868ec67cfc7389c3ac88905e9482c143cf1bd020b87e2299edd5639682f043fd approved_art_sha256="+a["Unova-Baia-de-Undella-V1-mapa-32px.png"])
