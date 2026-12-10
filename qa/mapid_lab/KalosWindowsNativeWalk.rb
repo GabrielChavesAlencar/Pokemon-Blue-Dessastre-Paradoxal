@@ -52,7 +52,7 @@ module BlueKalosNativeWalk
     need((5000..5010).cover?(mid) || [5099,5109].include?(mid),"Route outside R04 QA")
     target=nil
     steps=face=nil
-    if pos.first==mid
+    if pos.first==mid && eid!=0
       target=$game_map.events.fetch(eid)
       need(target.trigger==(action=="touch" ? 1 : 0),"Native actor or door trigger changed")
       steps,face=route(target,action)
@@ -153,6 +153,9 @@ module BlueKalosNativeWalk
         if t.return_value==true
           need(BlueKalosPostViola.r04_open? && @marks["viola_win"],"R04 was not earned by a native battle")
           mark("viola_receipt","BUG")
+        elsif @marks["viola_loss"]
+          need(!BlueKalosPostViola.r04_open?,"Viola loss granted BUG")
+          mark("viola_rejected","closed")
         end
         @in_viola=false
       end
