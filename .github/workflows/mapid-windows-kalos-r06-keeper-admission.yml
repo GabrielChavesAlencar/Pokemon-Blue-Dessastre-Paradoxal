@@ -1,0 +1,56 @@
+name: MapID Windows Kalos R06 Keeper Source Contract
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-r06-keeper-admission]
+    paths:
+      - .github/workflows/mapid-windows-kalos-r06-keeper-admission.yml
+      - qa/mapid_lab/kalos_windows_r06_keeper_admission_contract.rb
+permissions:
+  contents: read
+concurrency:
+  group: kalos-r06-keeper-admission
+  cancel-in-progress: false
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: approved-source
+          sparse-checkout: |
+            scripts/regions/KalosCamphrier.rb
+            scripts/regions/kalos_camphrier.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a1237576012ceb140e85c3b93a24478dcd109fe5'
+          path: approved-castle
+          sparse-checkout: |
+            qa/mapid_lab/kalos_shabboneau_v1_approved.py
+            qa/mapid_lab/shabboneau-v1-geometry.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Cross-attest approved ownership and test action admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C approved-source rev-parse HEAD:scripts/regions/kalos_camphrier.py)" = '87adca8507d56970987ce2d3a103b09e18d0c286'
+          test "$(git -C approved-castle rev-parse HEAD)" = 'a1237576012ceb140e85c3b93a24478dcd109fe5'
+          python3 - <<'PY'
+          import json
+          from hashlib import sha256
+          from pathlib import Path
+          raw=Path("approved-castle/qa/mapid_lab/shabboneau-v1-geometry.json").read_bytes()
+          assert sha256(raw).hexdigest()=="2ab68e5064173ac2ef390aa331972ac1fad99cb4dd94d074d4ace4bf93ee5af6"
+          g=json.loads(raw)
+          assert g["map"]==5139 and g["dims"]==[19,13] and [9,4] in g["walk"]
+          s=Path("approved-source/scripts/regions/kalos_camphrier.py").read_text()
+          assert s.count('"SHABBONEAU": ((401, (9, 4), "KALOS_SHABBONEAU_KEEPER", "keeper"),),')==1
+          PY
+          ruby --disable-gems qa/mapid_lab/kalos_windows_r06_keeper_admission_contract.rb approved-source/scripts/regions/KalosCamphrier.rb
