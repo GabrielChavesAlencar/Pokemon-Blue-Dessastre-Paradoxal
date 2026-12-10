@@ -198,7 +198,8 @@ module BlueKalosNativeWalk
            BlueKalosOpening.route2_open? && !BlueMapIDLabRegionalStart.prologue_in_progress?("KALOS"),
            "Mother did not receive the original letter or complete the local prologue")
       mark("mother_letter","5001")
-    elsif r.equal?(BlueKalosOpeningBattle) && m==:viola
+    elsif r.equal?(BlueKalosOpeningBattle) && m==:viola &&
+          t.defined_class!=BlueKalosViolaAuthoredTeam::LeaderCallback
       if call
         need(pos.first==5010 && !BlueKalosPostViola.r04_open? &&
              BlueKalosOpening.flags["letter_delivered"]==true,
@@ -284,6 +285,7 @@ module BlueKalosNativeWalk
     need(BlueMapIDKalosStartSeal.bind!(ENV.fetch("BLUE_KALOS_BOOT_SHA256")) &&
          BlueMapIDLabRegionalStart.available?("KALOS"),"Actual compiler receipt or authentic Kalos start refused")
     mark("bootstrap","native_seal:5000,2,1,2")
+    need(BlueKalosViolaAuthoredTeam.install!,"Scoped authentic Viola team bridge refused")
     @trace = TracePoint.new(:call,:return) { |t| observe(t) }
     @trace.enable
   end
