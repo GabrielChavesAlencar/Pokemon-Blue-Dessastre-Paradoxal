@@ -1,0 +1,6 @@
+# Exterior das Ruínas do Conflito — MapID 6029 — v01
+Base QA 85ae3016c4f80797b4cc1ab4b0c9b02a0e3ee9a4. Candidato do catálogo, sem nova alocação nem atualização do registro. Redesenho autoral em tiles de Kanto, 26×42, somente o exterior. A chegada de Mahalo (6028) fica ao sul, com trilha sinuosa entre duas bordas e dois pares de marcos de pedra. A clareira larga termina no arco do santuário a norte.
+Referências USUM: https://www.pokekalos.fr/jeux/3ds/ultrasoleilultralune/articles-ruines-du-conflit-546.html (apenas o primeiro setor, à esquerda, no comparativo) e https://pente.koro-pokemon.com/usum/map-ikusa-no-iseki.shtml (separa exterior, corredor e altar). Nenhum pixel dos guias foi incorporado no desenho.
+O original USUM pode liberar a chegada às ruínas após Ultra Necrozma, distinto da cena do fim de SM; o PNG não altera essa regra nem implementa a aproximação, passagem para o corredor, altar, captura ou evento pós-Liga. Não cria novas conexões, não instala a matriz, não toca no mapa em QA.
+Verificação estática: 1.092 células; 235 de circulação visual; aproximação alcança os marcos e a frente do arco, sem passagem além dele. Conferência byte a byte do PNG gerado da matriz e atlas confirmada. Nada disparado no Game.exe.
+Estado: aprovada visualmente por Gabriel em 10/12/2026. Apenas documentação; sem mudanças no Game.exe ou campanha.
