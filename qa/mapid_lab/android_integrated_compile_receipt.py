@@ -14,6 +14,9 @@ import stat
 import unicodedata
 import zlib
 
+from qa.mapid_lab.android_kanto_overworld_music import (
+    LIMIT as KANTO_MUSIC_LIMIT, MANIFEST as KANTO_MUSIC, active_relative_paths,
+)
 from qa.mapid_lab.android_integrated_compile_boundary import (
     ERROR, PREFIX, RECEIPT, REQUEST, STAGE,
 )
@@ -142,6 +145,10 @@ def validate_source(source):
     require(type(files) is dict and len(files) <= 65_536, "invalid source asset inventory")
     if source["schema"] == RUNTIME_SOURCE_SCHEMA:
         require(KANTO_RUNTIME <= files.keys(), "source inventory lacks Kanto runtime proofs")
+    if KANTO_MUSIC in files:
+        require(source["schema"] == RUNTIME_SOURCE_SCHEMA,
+                "Kanto audio needs the owned runtime manifest")
+        valid_record(files[KANTO_MUSIC], maximum=KANTO_MUSIC_LIMIT)
     folds = set()
     from qa.mapid_lab.android_compiler_output_types import STATIC_AUDITED
     reserved = {path.casefold() for path in RESERVED | STATIC_AUDITED}
@@ -214,6 +221,9 @@ def verify_kanto_runtime(source, sources):
     require(start and ready and int(start[1]) == int(ready[1]) == maps["7"] and
             (int(start[2]), int(start[3])) == (25, 7),
             "Kanto runtime start or ready marker does not match the canonical spawn")
+    if KANTO_MUSIC in source["files"]:
+        audio = active_relative_paths(sources[KANTO_MUSIC], maps)
+        require(audio <= source["files"].keys(), "missing attested Kanto overworld tracks")
 
 
 def output_paths(owner):
@@ -448,6 +458,8 @@ def verify_compile_receipt(root, expected_source, expected_owner, expected_outpu
             retained.update((flash.PBS, flash.POLICY, flash.PILOT))
         if expected_source["schema"] == RUNTIME_SOURCE_SCHEMA:
             retained.update(KANTO_MARKERS)
+            if KANTO_MUSIC in files:
+                retained.add(KANTO_MUSIC)
         mutable = {"Data/" + map_file(mid): OVERLAY + map_file(mid) for mid in KALOS_OPENING}
         sources = {}
         for path, meta in files.items():

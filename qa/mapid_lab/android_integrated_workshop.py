@@ -394,11 +394,32 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
         'title': {'plugin':'Blue Battle Presentation and Story','source':str(PLUGIN/'TitleKanto.rb')},
     }
     scope=PRIMARY|KANTO_RUNTIME|flash_paths|{'Data/'+map_file(i) for i in ids}|{OVERLAY+map_file(i) for i in KALOS_OPENING}|{row['source'] for row in bindings.values()}
-    def checked_read(rel):
+    def checked_read(rel, *, exact_size=None):
         p=mounted/rel
         require(p.is_file() and not p.is_symlink() and p.resolve(strict=True)==p,
                 'missing or linked private runtime input: '+rel)
+        require(exact_size is None or p.stat().st_size == exact_size,
+                'unexpected private runtime input size: '+rel)
         return p.read_bytes()
+    # Production-like Termux staging already supplies previously catalogued
+    # tracks from the private source. Do not add or redistribute soundtrack data.
+    kanto_audio_records = {}
+    if with_audio:
+        from qa.mapid_lab.android_kanto_overworld_music import (
+            K06_NO_RULE, LIMIT, MANIFEST, active_relative_paths, verify_existing_tracks,
+        )
+        from scripts.music.compile_kanto_music import compile_bytes
+        full_kanto = json.loads(checked_read('Data/blue-kanto-install.json'))['maps']
+        old_kanto = {sid: mid for sid, mid in full_kanto.items() if sid not in K06_NO_RULE}
+        generated, report = compile_bytes(root, mounted, old_kanto)
+        require(0 < len(generated) <= LIMIT and not report['missing_audio'] and
+                checked_read(MANIFEST, exact_size=len(generated)) == generated,
+                'generated Kanto music differs from the mounted source and existing tracks')
+        tracks = active_relative_paths(generated, full_kanto)
+        catalog = json.loads((root/'data/kanto-music.json').read_bytes())
+        kanto_audio_records = verify_existing_tracks(tracks, catalog, checked_read)
+        scope.add(MANIFEST)
+        print('MAPID_ANDROID_KANTO_OVERWORLD_BGM_STAGED tracks='+str(len(tracks)), flush=True)
     merged = None
     if observed_merge is not None:
         from qa.mapid_lab.android_fresh_regional_runtime import FRESH_RUNTIME_PATHS, derive_merged_pbs
@@ -419,10 +440,12 @@ def prepare(tmp, *, termux=False, with_audio=False, regional_merged_pbs=None):
         print('MAPID_ANDROID_FRESH_DERIVED_PBS_OK files=6 sos_repairs='+str(repaired), flush=True)
     normal=checked_read(ARCHIVE)
     source={'schema':RUNTIME_SOURCE_SCHEMA,'channel':CHANNEL,'revision':revision,'baseline_ids':sorted(projected),
-            'files':{rel:record(checked_read(rel)) for rel in sorted(scope)},'plugin_bindings':bindings}
+            'files':{**{rel:record(checked_read(rel)) for rel in sorted(scope)}, **kanto_audio_records},
+            'plugin_bindings':bindings}
     require(validate_source(source)==set(ids),'unexpected owned Android source IDs')
     verify_kanto_runtime(source,{rel:checked_read(rel) for rel in
-                                 KANTO_MARKERS|{bindings['region_start']['source']}})
+                                 KANTO_MARKERS|{bindings['region_start']['source']}|
+                                 ({MANIFEST} if with_audio else set())})
     scope_digest=sha256(canonical_json(source)).hexdigest()
     nonce=token_hex(16)
     from qa.mapid_lab.android_compiler_output_receipt import collect_private_before
