@@ -246,6 +246,7 @@ def walk_process(game,proof,seal,config):
             opening.checkpoint("viola_npc",seconds=40,advance=True)
             result=opening.play_rival()
             need(result in ("defeat","victory"),"Unrecognized native battle outcome")
+            opening.checkpoint("viola_observed")
             win=result=="victory"
             if not win:
                 opening.checkpoint("viola_rejected",seconds=50,advance=True)
@@ -272,7 +273,7 @@ def walk_process(game,proof,seal,config):
                         "region_flow_enter.txt","region_titles_enter.txt","region_reseal_enter.txt","region_reseal_return.txt",
                         "region_titles_complete.txt","region_dialog_entry.txt","region_prompt_draw.txt",
                         "region_prompt_pausing.txt","region_menu_controller.txt","region_menu.txt","native_region_choice.txt",
-                        "region_flow_return.txt","authenticated_region_request.txt","error.txt","native.log"):
+                        "region_flow_return.txt","authenticated_region_request.txt","viola_observed.txt","error.txt","native.log"):
                 found=plain(proof/cue)
                 if found.is_file():
                     result=found.read_text(encoding="utf-8",errors="replace")[-3500:]
