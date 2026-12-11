@@ -80,32 +80,42 @@ module AlolaPrimaryV01KukuiProbe
         !record(H::LOAN_FIELD) && !record(T::DEMO) && !record(T::GIFT),"bad invitation at tutor start")
       self.real_bag=$bag
       PokemonBag.prepend(BagFixture)
-      state=$player.party.map { |p| Marshal.dump(p) }
-      money=$player.money
-      dex=$player.owned?(:GRUBBIN)
-      before=REWARD.inventory
       PROBE.scene(fence) do
         $player.autosave_steps=0
         $game_system.encounter_disabled=true
         walk("from-iki")
+        # Overworld walking can update the real party independently of the demo.
+        party_state=$player.party.map { |p| [p.object_id,Marshal.dump(p)] }
+        money=$player.money
+        dex=$player.owned?(:GRUBBIN)
+        before=REWARD.inventory
+        preserved=proc do |label|
+          HA.need($player.party.map { |p| [p.object_id,Marshal.dump(p)] }==party_state,"#{label}: real party changed")
+          HA.need($player.money==money,"#{label}: real money changed")
+          HA.need($player.owned?(:GRUBBIN)==dex,"#{label}: Pokédex ownership changed")
+          HA.need($bag.equal?(real_bag),"#{label}: real Bag not restored")
+        end
         invoice=record(H::FESTIVAL_FIELD)
         $PokemonGlobal.instance_variable_set(H::FESTIVAL_FIELD,nil)
         action(:unavailable)
+        preserved.call("pre-invitation")
         HA.need(demo_count==0 && lines.empty? && REWARD.inventory==before,"demo before invitation")
         $PokemonGlobal.instance_variable_set(H::FESTIVAL_FIELD,invoice)
         self.force_potion_full=true
         action(:bag_full)
+        preserved.call("demo and full Bag")
         HA.need(demo_count==1 && REWARD.inventory==before && record(T::DEMO) && !record(T::GIFT),
           "full Bag left a partial grant or no demo")
         self.force_potion_full=false
         action(:granted)
+        preserved.call("gift")
         action(:already_granted)
+        preserved.call("repeat")
         expected=before.merge(POKEBALL:before.fetch(:POKEBALL,0)+10,POTION:before.fetch(:POTION,0)+5)
-        HA.need(demo_count==1 && lines.size==2 && REWARD.inventory==expected &&
-          record(T::DEMO)==record(T::GIFT) && $player.owned?(:GRUBBIN)==dex &&
-          $player.party.map { |p| Marshal.dump(p) }==state && $player.money==money &&
-          $bag.equal?(real_bag) && !File.exist?("Data/Map6029.rxdata"),
-          "tutorial altered the player or granted more than once")
+        HA.need(demo_count==1 && lines.size==2,"tutorial repeated its dialogue or demonstration (#{demo_count}/#{lines.size})")
+        HA.need(REWARD.inventory==expected,"tutorial awarded a wrong item or quantity")
+        HA.need(record(T::DEMO)==record(T::GIFT),"tutorial reward has no matching demo receipt")
+        HA.need(!File.exist?("Data/Map6029.rxdata"),"tutorial opened Ruins early")
       end
       HA.need(File.binread(slot)==bytes && Dir.empty?(fence) && Game.save("File A",safe:true),
         "unexpected tutor save write")
