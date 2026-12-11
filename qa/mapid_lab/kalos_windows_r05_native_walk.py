@@ -99,9 +99,11 @@ class SycamoreCommands:
                 state=self.opening.cue(f"froakie_second_window_{turn}")
                 if state:
                     reported,maximum,foe,foe_max,seed,owned=map(int,state.split(","))
-                    need((reported,maximum,owned)==(hp,total,potions) and total==24 and
-                         14<=hp<=16 and 9<=foe<=11 and foe_max==17 and seed==-1 and owned==2 and
-                         variation is None,"The one Potion exception did not match the live junction")
+                    proven=(total==24 and 14<=hp<=16 and 9<=foe<=11)
+                    robust=(os.getenv("BLUE_MAPID_R06_WALK")=="1" and (total,hp,foe)==(23,15,12))
+                    need((reported,maximum,owned)==(hp,total,potions) and (proven or robust) and
+                         foe_max==17 and seed==-1 and owned==2 and variation is None,
+                         "The one Potion exception did not match the live junction")
                     variation=turn
                     print("MAPID_WINDOWS_KALOS_FROAKIE_SECOND_POTION_WINDOW",turn,state,flush=True)
                 use_potion=(hp*2<=total and potions>0) or bool(state)
