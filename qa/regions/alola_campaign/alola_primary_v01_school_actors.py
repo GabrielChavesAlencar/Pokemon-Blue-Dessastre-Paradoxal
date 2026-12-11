@@ -11,7 +11,6 @@ YARD={
     5:("Hiromi",(30,17),(29,17),F,"battle"),
     6:("Joey",(3,22),(3,23),K,"battle"),
     7:("Joseph",(15,21),(15,22),K,"battle"),
-    8:("Aviso da diretoria",(20,19),(20,20),F,"announce"),
 }
 INSIDE={
     5:("Mia",(18,6),(18,7),F,"battle"),

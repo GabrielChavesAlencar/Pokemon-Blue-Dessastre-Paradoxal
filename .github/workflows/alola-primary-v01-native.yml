@@ -142,6 +142,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_school_story_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha das lutas da Escola inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_entry_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_entry_native.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_schoolyard_native.rb

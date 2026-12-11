@@ -17,7 +17,6 @@ module BlueAlolaV01School
   HANDLER=:blue_alola_v01_school_owned_battle
   CALL="BlueAlolaV01School.battle"
   INTRO_CALL="BlueAlolaV01School.welcome"
-  ANNOUNCE_CALL="BlueAlolaV01School.announce"
   K="AlolaV01KukuiKanto"
   F="AlolaV01LillieKanto"
   # name, map, event, actor position, approach, face, sprite, trainer type, gender
@@ -30,10 +29,9 @@ module BlueAlolaV01School
   }.transform_values { |v| v.map(&:freeze).freeze }.freeze
   TOKENS=TRAINERS.to_h { |role,_| [role,Object.new.freeze] }.freeze
   HOST=["Kukui e Emily",YARD,4,[27,24],[26,24],6,K].freeze
-  PA=["Aviso da diretoria",YARD,8,[20,19],[20,20],8,F].freeze
 
   class << self
-    attr_reader :outcome
+    attr_reader :outcome, :gift_outcome
 
     def context
       return nil unless C.visited? && $player && $PokemonGlobal
@@ -90,25 +88,36 @@ module BlueAlolaV01School
       r=seal("alola:usum:school:welcome")
       return @outcome=:unavailable unless r
       old=$PokemonGlobal.instance_variable_get(INTRO)
-      return @outcome=(old==r ? :already_welcomed : :unavailable) if old
+      if old
+        @gift_outcome=BlueAlolaV01SchoolGifts.grant(:intro) if old==r
+        return @outcome=(old==r ? :already_welcomed : :unavailable)
+      end
       say("Emily: Quero que você enfrente quatro alunos da escola. Procure no pátio e no térreo.")
       $PokemonGlobal.instance_variable_set(INTRO,r)
+      @gift_outcome=BlueAlolaV01SchoolGifts.grant(:intro)
       @outcome=:welcomed
     end
 
-    def announce
-      return @outcome=:unavailable unless welcomed? && at_owned_event?(PA,ANNOUNCE_CALL)
-      return @outcome=:already_announced if announced?
+    def announce_after_joseph
+      return false unless welcomed? && at_owned_event?(TRAINERS.fetch(:joseph),CALL) &&
+        BlueAlolaV01SchoolGifts.received?(:joseph)
+      return true if announced?
       p=progress($PokemonGlobal.instance_variable_get(WINS))
-      return @outcome=:wait_for_students unless p &&
-        p.checkpoint.fetch("wins").sort==P::STUDENTS.keys.map(&:to_s).sort
+      return false unless p && p.checkpoint.fetch("wins").sort==P::STUDENTS.keys.map(&:to_s).sort
       say("Alto-falante: A professora Emily espera você no andar de cima.")
       $PokemonGlobal.instance_variable_set(ANNOUNCEMENT,seal("alola:usum:school:announcement"))
-      @outcome=:announced
+      true
     end
 
     def battle
+      role=TRAINERS.find { |_,r| at_owned_event?(r,CALL) }&.first
+      @gift_outcome=nil
       @outcome=play_battle
+      if [:won,:already_won].include?(@outcome) && [:mia,:joseph,:emily].include?(role)
+        @gift_outcome=BlueAlolaV01SchoolGifts.grant(role)
+        announce_after_joseph if role==:joseph
+      end
+      @outcome
     end
 
     def play_battle

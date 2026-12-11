@@ -19,6 +19,14 @@ module BlueAlolaV01SchoolGifts
       machines.first if machines.size==1
     end
 
+    def received?(role)
+      return false unless QUANTITIES.key?(role) && S.welcomed? && (item=candidate(role))
+      owner=S.seal("alola:usum:school:gifts")
+      ledger=$PokemonGlobal.instance_variable_get(FIELD)
+      owner && ledger.is_a?(Hash) && ledger[role]==owner.merge(
+        "role"=>role.to_s,"item"=>item.to_s,"quantity"=>QUANTITIES.fetch(role))
+    end
+
     def grant(role)
       return :unavailable unless QUANTITIES.key?(role) && $bag && S.welcomed?
       row=role==:intro ? S::HOST : S::TRAINERS.fetch(role)

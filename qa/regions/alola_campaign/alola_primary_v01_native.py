@@ -25,6 +25,7 @@ from alola_primary_v01_eclipse import wire_eclipse_lab
 from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
+from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_school_actors import add_student_content
 from alola_primary_v01_outskirts_center import center_palette_for_candidate
 from alola_primary_v01_outskirts_center import MAP as CENTER_MAP, temporary_reservation, wire_center
@@ -664,6 +665,30 @@ def main():
         boot(game,entry,"school_entry_v01_cold",f"{nonce},{entry_cold},{SCHOOL_MAP},1",entry_env,1)
         require(sha(entry_file)==entry_hash and sha(school_file)==school_hash and sha(center_file)==center_hash,
                 "School entry proof rewrote an older save")
+        story_legs=proven_story_legs(school_path.read_bytes(),building_path.read_bytes(),
+                                      tiles[route_slot],tiles[home_slot])
+        for tag,(mid,leg) in story_legs.items():
+            (data/f"alola-primary-v01-school-story-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,mid,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        src="alola_primary_v01_school_story_native.rb"
+        shutil.copy2(Path(__file__).with_name(src),data/src)
+        story=runner/"blue-alola-primary-school-story-profile"
+        for d in ("appdata","local","home","saves"):
+            (story/d).mkdir(parents=True)
+        story_file=story/"saves"/entry_file.name
+        shutil.copyfile(entry_file,story_file)
+        require(sha(story_file)==entry_hash,"School story did not start from its proved lower corridor")
+        story_env=dict(env,APPDATA=str(story/"appdata"),LOCALAPPDATA=str(story/"local"),
+                       USERPROFILE=str(story/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(story))
+        story_mark="ALOLA_PRIMARY_V01_SCHOOL_STORY_BATTLES_NATIVE_OK"
+        story_cold="ALOLA_PRIMARY_V01_SCHOOL_STORY_REOPEN_OK"
+        boot(game,story,"school_story_v01",f"{nonce},{story_mark},{SCHOOL_BUILDING},1",story_env,1,timeout=410)
+        story_hash=sha(story_file)
+        require(story_hash!=entry_hash and list((story/"saves").iterdir())==[story_file],
+                "School battle proof did not save exactly its own test slot")
+        boot(game,story,"school_story_v01_cold",f"{nonce},{story_cold},{SCHOOL_MAP},1",story_env,1)
+        require(sha(story_file)==story_hash and sha(entry_file)==entry_hash and sha(school_file)==school_hash and
+                sha(center_file)==center_hash,"School story proof rewrote a past save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -675,6 +700,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "school_student_native_wins":5,"school_reward_transactions":True,"school_upper_unlock_after_students":True,"school_story_reopen":True,
         "school_building_entry_owned":True,"school_building_entry_cold_reopen":True,"school_native_wild_cells":len(school_grass),"school_upper_locked":True,
         "schoolyard_map_6030_approved":True,"schoolyard_native_roundtrip":True,"school_city_gate_preserved":True,"schoolyard_cold_reopen":True,
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
@@ -709,6 +735,8 @@ def main():
     print(school_cold)
     print(entry_mark)
     print(entry_cold)
+    print(story_mark)
+    print(story_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
