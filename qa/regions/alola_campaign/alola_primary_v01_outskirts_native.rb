@@ -38,9 +38,11 @@ module AlolaPrimaryV01OutskirtsProbe
       team=battle.pbParty(1).compact
       species,gender,type=p.next_roster
       trainer=Array(battle.opponent).first
+      actual=team.map { |mon| [mon.species,mon.gender,mon.item_id,mon.level] }
+      A.need(trainer && trainer.trainer_type==type,"wrong native trainer type #{trainer&.trainer_type.inspect}; expected #{type}")
       A.need(team.size==1 && team.first.species==species && team.first.gender==gender &&
-        !team.first.item_id && trainer && trainer.trainer_type==type && team.first.level.is_a?(Integer),
-        "wrong native trainer team or type")
+        !team.first.item_id && team.first.level.is_a?(Integer),
+        "wrong native trainer team #{actual.inspect}; expected #{species}/#{gender}/no held item")
       p.observed << [species,gender,type,team.first.level]
       super
     end
@@ -140,7 +142,9 @@ module AlolaPrimaryV01OutskirtsProbe
         trainer(8,:retry)
         A.need(!owned_records && observed.length==1,"loss marked a trainer defeated")
         S.move=:THUNDERBOLT
-        mon.level=50
+        # A level-50 fixture evolves ordinary trainers through native Blue balance.
+        # An early-game player level proves the authored species without bypassing it.
+        mon.level=18
         mon.calc_stats
         mon.moves=[Pokemon::Move.new(S.move)]
         mon.heal
