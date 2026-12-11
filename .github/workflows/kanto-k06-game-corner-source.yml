@@ -1,0 +1,132 @@
+name: 'Kanto K06: conferir candidatos do Game Corner'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kanto-k06-game-corner-source.yml
+      - docs/kanto/K06_GAME_CORNER_SOURCE.md
+permissions:
+  contents: read
+concurrency:
+  group: kanto-k06-game-corner-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game-corner-current-readonly:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-source.yml' 'docs/kanto/K06_GAME_CORNER_SOURCE.md')"
+      - name: Preservar os contratos verificados fora da pasta do checkout
+        working-directory: scope
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'corner-reviewed-contracts'
+          New-Item -ItemType Directory -Path (Join-Path $dest 'data/regions') | Out-Null
+          foreach ($file in @('sinnoh-shared-mapids.json','unova-a05-mapid-candidates.json','sinnoh-map-id-reservations.json')) {
+            Copy-Item -LiteralPath (Join-Path 'data/regions' $file) -Destination (Join-Path $dest 'data/regions')
+          }
+          "BLUE_QA_SCOPE=$dest" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar revisão funcional e contratos locais
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Conferir candidatos no índice, disco, PBS e contratos
+        run: |
+          @'
+          import hashlib, json, os, re, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()/"scripts/regions"))
+          from audit_unova_a04_mapids import _bounded_file, scan_dir
+          from audit_unova_a06_references import parse_map
+          from scripts.android.world_source_update import protected_pairs, source_inventory
+
+          destination=Path(os.environ["BLUE_QA_ROOT"])
+          assert not destination.exists()
+          root=(destination.parent/(destination.name+"-Compilar-Fontes")/"game").resolve(strict=True)
+          scope=Path(os.environ["BLUE_QA_SCOPE"]).resolve(strict=True)
+          current=source_inventory(root)
+          pairs=protected_pairs(root)
+          assert len(set(pairs["kanto"].values()))==182
+          assert len(set(pairs["hoenn"].values()))==203
+          assert "Data/blue-kanto-k06-services.json" in current
+          probe={280,281}
+          snapshot=scan_dir(root,"KANTO_K06_CORNER_PRECHECK",base=True)
+          maps=snapshot["maps"]
+          occupied=set(snapshot["map_ids_occupied_or_declared"])
+          assert len(maps)==len(occupied)==592 and snapshot["mapinfos_present"]
+          assert not snapshot["missing_map_file_ids"] and not snapshot["orphan_map_file_ids"]
+          assert set(range(276,280))<=occupied and set(range(609,622))<=occupied
+          assert all(f"Data/Map{i:03d}.rxdata" in current for i in (276,277,278,279))
+          static=set()
+          unresolved=0
+          for row in maps:
+              mid=row["id"]
+              name=row["source_filename"]
+              assert Path(name).name==name and name.casefold()==f"map{mid:03d}.rxdata"
+              raw=_bounded_file(root/"Data"/name)
+              assert hashlib.sha256(raw).hexdigest()==row["sha256"]
+              result=parse_map(raw,mid)
+              static.update(result["static_destinations"])
+              unresolved+=result["dynamic_transfer_commands"]
+          pbs=set()
+          for row in _bounded_file(root/"PBS/map_connections.txt").decode("utf-8-sig").splitlines():
+              row=row.partition("#")[0].strip()
+              if row:
+                  fields=[f.strip() for f in row.split(",")]
+                  assert len(fields)==6 and all(re.fullmatch(r"[1-9][0-9]{0,4}",fields[i]) for i in (0,3))
+                  pbs.update((int(fields[0]),int(fields[3])))
+          def read(name):
+              return json.loads((scope/"data/regions"/name).read_text("utf-8"))
+          sinnoh=set(read("sinnoh-shared-mapids.json").values())
+          assert len(sinnoh)==144
+          unova=read("unova-a05-mapid-candidates.json")
+          bands=[unova["sinnoh_administrative_hold"],unova["unova_preferred_candidate"]]
+          claims=read("sinnoh-map-id-reservations.json")["documented_shared_reservations"]
+          assert {"JOHTO","HOENN"}<={band["owner"] for band in claims}
+          protected=sinnoh|{i for band in bands+claims for i in range(band["start"],band["end"]+1)}
+          intersections={"indice_ou_disco":sorted(probe&occupied),"transferencias_tipadas":sorted(probe&static),
+                         "conexoes_pbs":sorted(probe&pbs),"contratos":sorted(probe&protected)}
+          intersections["inventario_atualizador"]=[i for i in sorted(probe) if f"Data/Map{i:03d}.rxdata" in current]
+          if any(intersections.values()):
+              raise SystemExit("KANTO_K06_CORNER_CANDIDATES_BLOCKED:"+json.dumps(intersections))
+          print("KANTO_K06_CORNER_STAGED_PRECHECK_OK:592 mapas, candidatos sem choque nestas verificacoes")
+          print(f"KANTO_K06_CORNER_UNRESOLVED_TYPED_TRANSFERS:{unresolved}")
+          print("KANTO_K06_CORNER_PENDING_NATIVE_ANDROID_PREDECESSOR_DYNAMIC_REVIEW_AND_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Verificação de candidatos incompleta ou bloqueada; não alocar.' }
