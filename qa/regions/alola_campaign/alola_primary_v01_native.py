@@ -221,20 +221,18 @@ def main():
         raw=(game/rel).read_bytes()
         require(len(raw)==n and sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()==want,
                 "native Hau art differs: "+rel)
-    modified={}
-    for role,name in (("campaign","Campaign.rb"),("story","Story.rb")):
-        rel=Path("Plugins/ZZZZ Blue Story and Presentation")/name
-        local=game/rel
-        before=local.read_bytes()
-        baseline=(original/rel).read_bytes()
-        require(before==baseline,"unexpected scaler modification before Hau QA: "+name)
-        call=f"STDOUT.binmode; STDOUT.write AlolaHauScalerSourceProbe.preview(:{role},STDIN.binmode.read)"
-        patch=subprocess.run(["ruby","-r",str(probe),"-e",call],
-                             input=baseline.replace(b"\r\n",b"\n"),capture_output=True)
-        require(patch.returncode==0 and len(patch.stdout)>len(baseline.replace(b"\r\n",b"\n")),
-                "pinned Hau scaler patch did not apply: "+patch.stderr.decode("utf8","replace")[-2000:])
-        modified[local]=before
-        local.write_bytes(patch.stdout)
+    plugin_cache=data/"PluginScripts.rxdata"
+    stock_cache=plugin_cache.read_bytes()
+    stock_plugin_sources=original/"Plugins/ZZZZ Blue Story and Presentation"
+    patch=subprocess.run(["ruby","-r",str(probe),
+                          str(Path(__file__).with_name("alola_primary_v01_hau_plugin_cache.rb")),
+                          str(stock_plugin_sources)],input=stock_cache,capture_output=True)
+    trace=patch.stderr.decode("utf8",errors="replace")[-3200:]
+    require(patch.returncode==0 and patch.stdout[:2]==b"\x04\x08" and
+            all(f"ALOLA_PRIMARY_V01_HAU_PACKED_ROSTER_LAYER {role}" in trace
+                for role in ("campaign","story")),
+            "pinned Hau packed adapter did not apply: "+trace)
+    print(trace,flush=True)
     shutil.copy2(Path(__file__).with_name("alola_primary_v01_hau_native.rb"),data/"alola_primary_v01_hau_native.rb")
     route_hau=path((9,10),(8,4),route_floor(tiles[route_slot])-{(10,10),(14,10),(14,8),(9,5),(8,3),(42,36)})
     (data/"alola-primary-v01-hau-to-iki.csv").write_text(
@@ -247,6 +245,7 @@ def main():
     hau_marker="ALOLA_PRIMARY_V01_HAU_NATIVE_RETRY_AND_WIN_OK"
     cold_hau="ALOLA_PRIMARY_V01_HAU_NATIVE_REOPEN_OK"
     try:
+        plugin_cache.write_bytes(patch.stdout)
         boot(game,hau,"hau_v01",f"{nonce},{hau_marker},ROWLET",hau_env,1,timeout=210)
         hau_slot=list((hau/"saves").iterdir())
         require(len(hau_slot)==1 and hau_slot[0].is_file(),"expected one isolated Hau slot")
@@ -255,8 +254,8 @@ def main():
         require(list((hau/"saves").iterdir())==hau_slot and sha(hau_slot[0])==hau_hash,
                 "Hau save was rewritten on reopen")
     finally:
-        for f,raw in modified.items():
-            f.write_bytes(raw)
+        plugin_cache.write_bytes(stock_cache)
+    require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette
             and {p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,

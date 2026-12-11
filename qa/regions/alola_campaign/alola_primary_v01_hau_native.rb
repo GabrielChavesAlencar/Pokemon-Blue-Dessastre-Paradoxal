@@ -12,6 +12,16 @@ module AlolaPrimaryV01HauProbe
     attr_accessor :move,:commands,:accept,:battles
   end
 
+  module StartDiagnostics
+    def start(battle)
+      super
+    rescue StandardError => error
+      ctx=Thread.current[AlolaFirstHauRoster::STATE_KEY]
+      foe=battle.pbParty(1).compact.map { |mon| [mon.species,mon.level,mon.moves.map(&:id)] }
+      raise "#{error.message}; scope=#{!ctx.nil?}, layers=#{ctx&.layers.inspect}, foe=#{foe.inspect}"
+    end
+  end
+
   module SceneInput
     def pbCommandMenu(*); 0; end
     def pbDisplayConfirmMessage(*); false; end
@@ -123,6 +133,7 @@ module AlolaPrimaryV01HauProbe
       mon=$player.party.first
       self.commands=self.battles=0
       HA.define_singleton_method(:ask) { AlolaPrimaryV01HauProbe.accept }
+      HA.singleton_class.prepend(StartDiagnostics)
       BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
       scene(fence) do
         mon.level=1

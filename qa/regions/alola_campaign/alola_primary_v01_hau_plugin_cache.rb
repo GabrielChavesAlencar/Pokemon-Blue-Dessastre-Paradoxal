@@ -1,0 +1,27 @@
+# frozen_string_literal: true
+require "zlib"
+
+# Invoked by the guarded GitHub QA runner; stdin/stdout only.
+# Game.exe without $DEBUG reads the packed bundle and never recompiles files.
+STDIN.binmode
+STDOUT.binmode
+bundle=Marshal.load(STDIN.read)
+plugin="Blue Battle Presentation and Story"
+matches=bundle.select { |entry| entry.is_a?(Array) && entry.length==3 && entry[0]==plugin }
+raise "expected exactly one packed #{plugin}" unless matches.one?
+entries=matches.first.fetch(2)
+baseline=File.expand_path(ARGV.fetch(0))
+{campaign:"Campaign.rb",story:"Story.rb"}.each do |role,name|
+  hits=entries.select { |entry| File.basename(entry.fetch(0).tr("\\","/"))==name }
+  raise "expected exactly one packed #{name}" unless hits.one?
+  entry=hits.first
+  bytes=Zlib::Inflate.inflate(entry.fetch(1)).gsub("\r\n","\n")
+  source=File.binread(File.join(baseline,name)).gsub("\r\n","\n")
+  raise "packed #{name} does not match the pinned baseline source" unless bytes==source
+  patched=AlolaHauScalerSourceProbe.preview(role,bytes)
+  raise "guarded #{name} patch was not inserted" unless patched!=bytes &&
+    patched.scan("AlolaFirstHauRoster.keep_fixed?").one?
+  entry[1]=Zlib::Deflate.deflate(patched)
+  warn "ALOLA_PRIMARY_V01_HAU_PACKED_ROSTER_LAYER #{role}"
+end
+STDOUT.write(Marshal.dump(bundle))
