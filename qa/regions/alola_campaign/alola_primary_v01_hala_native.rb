@@ -11,7 +11,7 @@ module AlolaPrimaryV01HalaProbe
 
   def self.action(expected)
     scene=$game_map.events[3]
-    HA.need(HA.position==[6000,17,2] && $game_map.events.keys.sort==[1,2,3,4] && scene,
+    HA.need(HA.position==[6000,17,2] && [[1,2,3,4],[1,2,3,4,5]].include?($game_map.events.keys.sort) && scene,
       "wrong Hala scene or position")
     HALA.clear
     $game_player.turn_generic(6)

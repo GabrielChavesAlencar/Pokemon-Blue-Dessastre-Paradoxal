@@ -29,3 +29,28 @@ def wire_hala(blob,sheet):
     need(parsed==m and layout(parsed)==initial and all(parsed.attrs["@events"][i]==p for i,p in ports.items()),
          "Hala mount altered art or proven ports")
     return out
+
+FESTIVAL_APPROACH=(17,14)
+FESTIVAL_HAU=(18,14)
+
+def wire_festival(blob,sheet):
+    m=loads(blob)
+    initial=layout(m)
+    before=dict(m.attrs["@events"])
+    need(initial[:2]==(40,38) and sorted(before)==[1,2,3,4],
+         "unexpected Iki phase before festival")
+    floor=dry(m,sheet)
+    actor=ev(5,"Alola: Hau no festival",FESTIVAL_HAU,
+             [command(355,b"BlueAlolaPrimaryFestivalBattle.interact"),command(0)],"NPC_USUM_Hau")
+    actor.attrs["@pages"][0].attrs["@graphic"].attrs["@direction"]=4
+    add_new(m,{5:actor})
+    walk=path(APPROACH,FESTIVAL_APPROACH,floor-{HALA,LILLIE,FESTIVAL_HAU})
+    reverse={2:8,4:6,6:4,8:2}
+    points=[APPROACH]+[(x,y) for _,x,y in walk]
+    back=[(reverse[d],*points[i]) for i,(d,_,_) in reversed(list(enumerate(walk)))]
+    need(len(walk)==len(back)==12,"festival no longer reachable by the approved path")
+    out=serialize(m,extra_classes=CLASSES)
+    parsed=loads(out)
+    need(parsed==m and layout(parsed)==initial and all(parsed.attrs["@events"][i]==a for i,a in before.items()),
+         "festival altered artwork or previous actors")
+    return out,walk,back

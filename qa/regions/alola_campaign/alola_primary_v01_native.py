@@ -18,7 +18,7 @@ from alola_primary_v01_zones import game_table, native_cells, grass_cells
 from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
 from alola_primary_v01_lillie import wire_lillie
 from alola_primary_v01_rescue import wire_rescue
-from alola_primary_v01_hala import wire_hala
+from alola_primary_v01_hala import wire_hala, wire_festival
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -346,6 +346,33 @@ def main():
         boot(game,hala,"hala_v01_cold",f"{nonce},{hala_reopen},6000,1",hala_env,1)
         require(sha(hala_file)==hala_hash and sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "Hala replay rewrote a verified save")
+        fest_map,go,back=wire_festival(town.read_bytes(),tiles[route_slot])
+        require(sha(town)==issued[town.name.casefold()],"Hala map bytes changed")
+        town.write_bytes(fest_map)
+        issued[town.name.casefold()]=sha(town)
+        for tag,leg in (("go",go),("back",back)):
+            (data/f"alola-primary-v01-festival-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_festival_native.rb","alola_route01_primary_festival_battle.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        festival=runner/"blue-alola-primary-festival-profile"
+        for d in ("appdata","local","home","saves"):
+            (festival/d).mkdir(parents=True)
+        fest_file=festival/"saves"/hala_file.name
+        shutil.copyfile(hala_file,fest_file)
+        require(sha(fest_file)==hala_hash,"bad invitation copy for festival")
+        fest_env=dict(env,APPDATA=str(festival/"appdata"),LOCALAPPDATA=str(festival/"local"),
+                      USERPROFILE=str(festival/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(festival))
+        fest_mark="ALOLA_PRIMARY_V01_FESTIVAL_RING_NATIVE_OK"
+        fest_cold="ALOLA_PRIMARY_V01_FESTIVAL_RING_REOPEN_OK"
+        boot(game,festival,"festival_v01",f"{nonce},{fest_mark},6000,1",fest_env,1,timeout=215)
+        fest_hash=sha(fest_file)
+        require(fest_hash!=hala_hash and list((festival/"saves").iterdir())==[fest_file],
+                "festival did not save to the isolated copy")
+        boot(game,festival,"festival_v01_cold",f"{nonce},{fest_cold},6000,1",fest_env,1)
+        require(sha(fest_file)==fest_hash and sha(hala_file)==hala_hash and
+                sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "festival replay changed a verified scratch save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -359,7 +386,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"festival_invitation":True,"hala_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"festival_invitation":True,"hala_cold_reopen":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -374,6 +401,8 @@ def main():
     print(stone_reopen)
     print(hala_marker)
     print(hala_reopen)
+    print(fest_mark)
+    print(fest_cold)
 
 
 if __name__=="__main__":

@@ -21,11 +21,16 @@ module BlueAlolaPrimaryFestivalBattle
 
     def owned?
       map=$game_map
-      return false unless HA.position==PLACE && $game_player.direction==6 &&
-        [map.width,map.height]==[29,27] && pbMapInterpreter.running?
+      return false unless map&.map_id==6000 && $game_player.direction==6 && pbMapInterpreter.running?
+      place,actor_x,actor_y=case [map.width,map.height]
+      when [29,27] then [PLACE,15,9]
+      when [40,38] then [[6000,17,14],18,14]
+      else return false
+      end
+      return false unless HA.position==place
       actor=map.events[5]
       return false unless actor && pbMapInterpreter.get_self.equal?(actor) &&
-        [actor.id,actor.name,actor.character_name,actor.x,actor.y,actor.trigger]==[5,NAME,HA::CHARACTER,15,9,0]
+        [actor.id,actor.name,actor.character_name,actor.x,actor.y,actor.trigger]==[5,NAME,HA::CHARACTER,actor_x,actor_y,0]
       list=actor.list
       list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[]
     end
@@ -75,8 +80,9 @@ module BlueAlolaPrimaryFestivalBattle
       $player.party.each(&:heal)
       setBattleRule("single","canlose","cannotrun","noexp","nomoney","outcomevar",-1)
       EventHandlers.add(:on_end_battle,HANDLER,proc { |decision,can_lose| callback(decision,can_lose) })
+      before_position=HA.position
       raw=TrainerBattle.start_core(@foe)
-      HA.need(raw==@decision && REWARD.inventory==inventory && HA.position==PLACE &&
+      HA.need(raw==@decision && REWARD.inventory==inventory && HA.position==before_position &&
         !$game_temp.player_transferring,"festival battle return changed the owned scene")
       return :retry if @rule.stage==:loss_observed
       HA.need(@rule.stage==:won,"festival battle did not emit a native victory")

@@ -51,3 +51,8 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 
 - [Windows #48820692042](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48820692042) confirmou no Game.exe os seis sinais do resgate, uma Sparkling Stone de teste e persistência após reabrir a cópia do save, sem abrir as Ruínas.
 - A nova rodada volta a pé de Mahalo até Iki, conversa com Hala no mapa aprovado, verifica negativa sem recibo do resgate, relato, convite e reabertura a frio sem duplicar as falas ou o item. Não disputa a batalha do festival, não entrega Anel Z e não libera a campanha distribuída.
+
+### Festival de Iki
+
+- O retorno a Hala e o convite passaram no [Game.exe #48827566516](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48827566516).
+- Esta rodada coloca Hau do festival no mapa aprovado de Iki, 12 passos a partir de Hala. Testa bloqueio antes do empréstimo, recusa, consumo único da Pedra Cintilante, batalha contra Pichu e o inicial de Hau, derrota sem recompensa, revanche, Anel Z único e reabertura num Game.exe de perfil descartável. Não abre Ruins nem muda instalador, saves pessoais ou a campanha distribuída. A prova de motor depende do workflow desta revisão.
