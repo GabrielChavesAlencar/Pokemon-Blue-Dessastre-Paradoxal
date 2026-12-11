@@ -7,7 +7,7 @@
 A evolução é consultada **no catálogo GameData::Species#get_evolutions(true)** do Pokémon Essentials v21.1 já instalado. Não existe tabela manual de Pokémon alterada, nem reescrita de PBS, encontros, times autorais, saves, Pokédex ou arquivos de mapa.
 
 O balanceamento nativo do projeto utiliza os níveis da equipe do jogador:
-- Treinadores comuns: `BlueCampaign.trainer_level` = 70% do maior nível da equipe, ou 90% no estágio Master.
+- Treinadores e chefes: `BlueCampaign.trainer_level` = 70% do maior nível da equipe, ou 90% no estágio Master.
 - O indicador **progresso para liberar formas selvagens** é o nível do Pokémon **não-ovo mais forte do jogador**, limitado ao nível máximo de GameData::GrowthRate. Atualmente não foi encontrado um número único de "level cap regional" na estrutura persistida de Blue Regions. Se houver futuramente um cap oficial separado, o leitor de progressão deverá consultá-lo.
 - BST: `BlueStory.cap` continua 350 / 450 / 540 / ilimitado conforme as conquistas. **Somente evolução regular comprovada pelo nível final** pode ultrapassar o teto de BST; nenhuma espécie forte arbitrária ganha exceção.
 
@@ -20,7 +20,9 @@ O balanceamento nativo do projeto utiliza os níveis da equipe do jogador:
 | Troca simples/com item | nível 40 |
 | Felicidade (com gênero ou horário quando exigido) | nível 45 |
 
-As alterações ocorrem em uma cópia temporária dos Pokémon inimigos **depois** de aplicar 70%/90% do nível; recalcula golpes naturais, habilidade e atributos. Mantém a equipe original do PBS e o Pokémon do jogador intactos. Preserva os shinies do Pokémon copiado e não modifica captura ou save. Times autorais de **líderes, Elite Four, campeões e chefes/rivais** não são evoluídos automaticamente.
+As alterações ocorrem em uma cópia temporária dos Pokémon inimigos **depois** de aplicar 70%/90% do nível; recalcula golpes naturais, habilidade e atributos. Mantém a equipe original do PBS e o Pokémon do jogador intactos. Preserva os shinies do Pokémon copiado e não modifica captura ou save. Somente **líderes de ginásio, Elite 4 e campeões** preservam o time autoral na regra de evolução (incluindo Danny, cujo combate final de Decades registra a vitória no Hall da Fama). Os 18 Mestres de Tipo de Decades, chefes de facção, administradores, rivais e recrutas evoluem pelas mesmas regras dos demais treinadores. O predicado de evolução não muda a classificação de chefe usada para outros fins.
+
+Por exemplo, no catálogo canônico com **Linking Cord**, Machop vira Machoke a partir do nível 33 e já pode virar Machamp nesse nível pela segunda etapa (o item tem limiar 30; a alternativa por troca tem limiar 40). Drowzee vira Hypno a partir do nível 31. O time-base do recruta de Cerulean continua sendo Machop e Drowzee; no perfil de equipe do jogador com nível máximo 50, o time efetivo chega a Machamp e Hypno nos níveis 35/45.
 
 O adaptador BST de `Story.rb` reconhece uma evolução válida para permitir Ivysaur (BST 405) ou Raticate (BST 413) mesmo no estágio inicial BST 350. **Isso não remove os limites de outros Pokémon que já eram fortes demais.**
 
@@ -73,9 +75,8 @@ Um encontro estático/evento especial, lendário fixo, inicial ou Pokémon prese
 - `scripts/battle_polish/Habitat.rb`: índice de encontros dinâmicos no Habitat Dex.
 - `scripts/battle_polish/install.py` e `meta.txt`: entregam o módulo pelo mesmo `Blue-Story.exe`, sem executável novo.
 - `tests/evolution_scaling_runtime.rb`: evolução/variedade/habitat/cap e exclusões.
-- `tests/evolution_battle_runtime.rb`: cadeia real de módulos `Battle.initialize`, BST, 70/90%, chefes e equipe original.
+- `tests/evolution_battle_runtime.rb`: cadeia real de módulos `Battle.initialize`, BST, 70/90%, chefes evolutivos, equipes autorais protegidas e time-base intacto.
 - `tests/test_evolution_install_contract.py`: integridade do instalador e plugins.
 - CI: [Evolução dinâmica — GitHub Actions](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/workflows/evolution-scaling.yml).
 
-**Teste real pendente:** executar `Blue-Story.exe`, continuar o save, confirmar um treinador comum escalado para nível >=21 usando Ivysaur, o mesmo treinador em nível anterior usando Bulbasaur, um encontro que contenha Rattata com progresso >=30 podendo também gerar Raticate, chefes intactos, shinies, captura e troca de região sem alterar os itens-chave/HMs. Testar também no Android.
-
+**Teste real pendente:** executar `Blue-Story.exe`, continuar o save, confirmar um treinador comum escalado para nível >=21 usando Ivysaur, o mesmo treinador em nível anterior usando Bulbasaur, um encontro que contenha Rattata com progresso >=30 podendo também gerar Raticate, líderes/Elite 4/campeões preservados, chefes comuns evoluindo, shinies, captura e troca de região sem alterar os itens-chave/HMs. Testar também no Android.

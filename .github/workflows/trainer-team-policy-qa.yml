@@ -1,0 +1,30 @@
+name: Evolução do time de chefes comuns
+'on':
+  push:
+    branches: [feature/trainer-team-evolution-qa]
+    paths:
+      - '.github/workflows/trainer-team-policy-qa.yml'
+      - 'scripts/battle_polish/EvolutionScaling.rb'
+      - 'scripts/battle_polish/Campaign.rb'
+      - 'scripts/battle_polish/Story.rb'
+      - 'tests/evolution_battle_runtime.rb'
+permissions:
+  contents: read
+jobs:
+  trainer-policy:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/feature/trainer-team-evolution-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verificar a cadeia de evolução e exceções de treinador
+        run: |
+          ruby -c scripts/battle_polish/EvolutionScaling.rb
+          ruby -c scripts/battle_polish/Campaign.rb
+          ruby -c scripts/battle_polish/Story.rb
+          ruby tests/evolution_battle_runtime.rb scripts/battle_polish/EvolutionScaling.rb scripts/battle_polish/Story.rb scripts/battle_polish/Campaign.rb
+          ruby tests/regional_boss_balance_runtime.rb scripts/battle_polish/Story.rb scripts/battle_polish/Balance.rb
+          ruby tests/evolution_scaling_runtime.rb scripts/battle_polish/EvolutionScaling.rb scripts/battle_polish/Habitat.rb

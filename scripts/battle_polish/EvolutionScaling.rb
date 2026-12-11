@@ -16,6 +16,31 @@ module BlueEvolutionScaling
                      DessastreParadoxal Regional RegionalForm
                      Convergent Mega Gigantamax].freeze
 
+  # Evolution eligibility is not BlueCampaign.boss?: rivals, faction
+  # bosses and Decades' separate Type Masters evolve like ordinary
+  # trainers. Only actual Gym/League rosters stay authored.
+  AUTHORED_TRAINER_ROLE = /\A(?:BLUE_[A-Z0-9]+_)?(?:GYM_?LEADER|LEADER|ELITE(?:_?(?:FOUR|4))?|CHAMPION)(?:_|\z)/.freeze
+  AUTHORED_GYM_TYPES = %w[
+    BLUE_JOHTO_FALKNER BLUE_JOHTO_BUGSY BLUE_JOHTO_WHITNEY BLUE_JOHTO_MORTY
+    BLUE_JOHTO_CHUCK BLUE_JOHTO_JASMINE BLUE_JOHTO_PRYCE BLUE_JOHTO_CLAIR
+    BLUE_HOENN_ROXANNE BLUE_HOENN_BRAWLY BLUE_HOENN_WATTSON BLUE_HOENN_FLANNERY
+    BLUE_HOENN_NORMAN BLUE_HOENN_WINONA BLUE_HOENN_TATE_LIZA BLUE_HOENN_JUAN
+    BLUE_KALOS_VIOLA BLUE_KALOS_GRANT BLUE_KALOS_SHALOUR_LEADER
+    BLUE_KALOS_RAMOS_LEADER BLUE_KALOS_PRISM_LEADER BLUE_KALOS_VALERIE_LEADER
+    BLUE_KALOS_OLYMPIA_LEADER BLUE_KALOS_WULFRIC_LEADER
+    LEADERROARK LEADERGARDENIA LEADERFANTINA LEADERMAYLENE
+    LEADERCRASHERWAKE LEADERBYRON LEADERCANDICE LEADERVOLKNER
+  ].freeze
+  def self.authored_trainer_team?(trainer)
+    return false unless trainer && trainer.respond_to?(:trainer_type)
+    type = trainer.trainer_type.to_s.upcase
+    return true if AUTHORED_TRAINER_ROLE.match?(type) || AUTHORED_GYM_TYPES.include?(type)
+    # Decades' Zenith victory adds a Hall of Fame entry. Recognize only
+    # the exact native League-final trainer, never every Collector.
+    type == "HOENNIAN_ORAS_COLLECTOR" && trainer.respond_to?(:name) &&
+      trainer.name.to_s.split(' (', 2).first == "Danny"
+  end
+
   def self.active?
     defined?(BlueCampaign) && BlueCampaign.active? &&
       defined?(BlueStory) && BlueStory.enabled? &&
