@@ -27,9 +27,18 @@ module AlolaPrimaryFieldWitness
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
     def pbItemMenu(index, first, &choice)
-      AlolaPrimaryFieldWitness.need(index==0 && first &&
-        choice.call(AlolaPrimaryFieldWitness::BALL,4,1,nil,self), "native Ball command was rejected")
-      AlolaPrimaryFieldWitness.ball_used
+      witness = AlolaPrimaryFieldWitness
+      ball = witness::BALL
+      item = GameData::Item.get(ball)
+      target = @battle.battlers.fetch(index).pbDirectOpposing(true)
+      witness.need(index == 0 && first && target && target.index == 1 && item.battle_use == 4,
+                   "invalid native Ball menu target")
+      witness.trace("native item selection #{item.id}/#{item.battle_use}/#{target.index}")
+      # Use the same callback arguments as the pinned single-target Bag screen.
+      result = choice.call(item.id, item.battle_use, target.index, -1, self)
+      witness.trace("native item callback result #{result.inspect}")
+      witness.need(result, "native Ball command was rejected")
+      witness.ball_used
     end
 
     def pbEndBattle(result)
@@ -163,10 +172,19 @@ module AlolaPrimaryFieldWitness
     trace("starting scratch capture steps")
     probes = [:pbBattleAnimation,:pbSceneStandby,:pbStartBattle,:pbDisplayMessage,
       :pbDisplayPausedMessage,:pbDisplayConfirmMessage,:pbConfirmMessage,:pbMessageDisplay,
-      :pbCommandMenu,:pbItemMenu,:pbCaptureCalc,:pbThrowPokeBall,:pbStorePokemon,:pbEndBattle,
+      :pbCommandMenu,:pbItemMenu,:triggerCanUseInBattle,:pbRegisterItem,:pbConsumeItemInBag,
+      :pbCommandPhaseLoop,:pbBeginAttackPhase,:pbAttackPhase,:pbAttackPhaseItems,:pbCaptureCalc,:pbThrowPokeBall,:pbStorePokemon,:pbEndBattle,
       :pbRecordAndStoreCaughtPokemon,:pbNameEntry,:pbShowPokedex,:pbPokedex]
     records = 0
-    tracer = TracePoint.new(:call,:return) do |event|
+    tracer = TracePoint.new(:call,:return,:raise) do |event|
+      if event.event == :raise
+        ex = event.raised_exception
+        if records < 400
+          records += 1
+          AlolaPrimaryFieldWitness.trace("raise #{ex.class}: #{ex.message} at #{event.path}:#{event.lineno}")
+        end
+        next
+      end
       next unless probes.include?(event.method_id) && records < 400
       records += 1
       AlolaPrimaryFieldWitness.trace("#{event.event} #{event.defined_class} #{event.method_id}")
@@ -189,6 +207,11 @@ module AlolaPrimaryFieldWitness
     File.binwrite("Data/alola-home6027-field_capture.txt",[nonce,MARKER,6010,4].join(","))
     puts "ALOLA_PRIMARY_V01_CAPTURE_NATIVE_EVENT #{caught.species}/#{caught.form}/#{caught.level} ball=#{caught.poke_ball}"
     puts MARKER
+  rescue StandardError => error
+    trace("field witness exception #{error.class}: #{error.message}")
+    error.backtrace.first(15).each { |line| trace(line) }
+    # Avoid the engine's interactive error dialog in this disposable CI process.
+    exit! 1
   ensure
     @active=false
     $game_temp&.clear_battle_rules
