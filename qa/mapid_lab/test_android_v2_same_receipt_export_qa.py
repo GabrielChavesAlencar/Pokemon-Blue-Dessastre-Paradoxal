@@ -29,7 +29,7 @@ class OwnedV2Transition(unittest.TestCase):
         self.assertNotEqual(nonce, FOREIGN)
         before = {rel: cr.record(typed.sample(rel)) for rel in v2.STATIC_AUDITED}
         compiler, request, resolved = render(
-            p.ordinary, cr.validate_source(base.source), scope, nonce, before_outputs=before
+            p.ordinary, sorted(cr.validate_source(base.source)), scope, nonce, before_outputs=before
         )
         self.assertEqual(self.root.name, resolved)
         base.owner.update(schema=2, scope_digest=scope, compiler=cr.record(compiler),
