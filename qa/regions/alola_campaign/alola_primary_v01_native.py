@@ -23,6 +23,7 @@ from alola_primary_v01_kukui import wire_kukui
 from alola_primary_v01_lab import wire_lab
 from alola_primary_v01_eclipse import wire_eclipse_lab
 from alola_primary_v01_outskirts import wire_outskirts
+from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_outskirts_center import center_palette_for_candidate
 from alola_primary_v01_outskirts_center import MAP as CENTER_MAP, temporary_reservation, wire_center
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
@@ -561,6 +562,46 @@ def main():
                 sha(tutor_file)==tutor_hash and sha(hala_file)==hala_hash and
                 sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "Centre proof edited older saves")
+        require(SCHOOL_MAP not in index and sha(route_map)==issued[route_map.name.casefold()],
+                "Schoolyard already exists or Route 1B changed")
+        school_route,school_room,school_legs=compile_yard(route_map.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("schoolyard_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],atlas(route_slot))
+        route_map.write_bytes(school_route)
+        issued[route_map.name.casefold()]=sha(route_map)
+        school_path=data/f"Map{SCHOOL_MAP}.rxdata"
+        with school_path.open("xb") as f:
+            f.write(school_room)
+        issued[school_path.name.casefold()]=sha(school_path)
+        index[SCHOOL_MAP]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Patio da Escola de Treinadores","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in school_legs.items():
+            require(0<len(leg)<=100,"unchecked Schoolyard walk")
+            destination=6010 if tag=="approach" else SCHOOL_MAP
+            (data/f"alola-primary-v01-schoolyard-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,destination,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        src="alola_primary_v01_schoolyard_native.rb"
+        shutil.copy2(Path(__file__).with_name(src),data/src)
+        school=runner/"blue-alola-primary-schoolyard-profile"
+        for d in ("appdata","local","home","saves"):
+            (school/d).mkdir(parents=True)
+        school_file=school/"saves"/center_file.name
+        shutil.copyfile(center_file,school_file)
+        require(sha(school_file)==center_hash,"School did not use the authentic Centre save")
+        school_env=dict(env,APPDATA=str(school/"appdata"),LOCALAPPDATA=str(school/"local"),
+                        USERPROFILE=str(school/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(school))
+        school_mark="ALOLA_PRIMARY_V01_APPROVED_SCHOOLYARD_NATIVE_OK"
+        school_cold="ALOLA_PRIMARY_V01_APPROVED_SCHOOLYARD_REOPEN_OK"
+        boot(game,school,"schoolyard_v01",f"{nonce},{school_mark},{SCHOOL_MAP},1",school_env,1,timeout=225)
+        school_hash=sha(school_file)
+        require(school_hash!=center_hash and list((school/"saves").iterdir())==[school_file],
+                "Schoolyard proof did not save exactly its test slot")
+        boot(game,school,"schoolyard_v01_cold",f"{nonce},{school_cold},6010,1",school_env,1)
+        require(sha(school_file)==school_hash and sha(center_file)==center_hash,
+                "Schoolyard proof rewrote a save after reopening")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -572,6 +613,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "schoolyard_map_6030_approved":True,"schoolyard_native_roundtrip":True,"school_city_gate_preserved":True,"schoolyard_cold_reopen":True,
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
         "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"eclipse_after_rotom_native":True,"eclipse_cold_reopen":True,"outskirts_trainer_wins":3,"outskirts_awakening_once":True,"outskirts_cold_reopen":True,"outskirts_center_qa_only_id":CENTER_MAP,"outskirts_center_palette_isolated_alias":center_palette_added,"outskirts_center_native_recovery":True,"outskirts_center_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
@@ -600,6 +642,8 @@ def main():
     print(outskirts_cold)
     print(center_mark)
     print(center_cold)
+    print(school_mark)
+    print(school_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
