@@ -2,7 +2,7 @@ name: MapID Android V2 - recibo e exportacao isolada
 on:
   push:
     branches: [qa/mapid-android-v2-same-receipt-transition]
-    paths: ['.github/workflows/mapid-android-v2-same-receipt-export-qa.yml']
+    paths: ['.github/workflows/mapid-android-v2-same-receipt-export-qa.yml', 'qa/mapid_lab/test_android_v2_same_receipt_export_qa.py']
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 12
       - name: Pin exact core and verify owned synthetic transition
         run: |
           set -euo pipefail
