@@ -22,6 +22,7 @@ from alola_primary_v01_hala import wire_hala, wire_festival
 from alola_primary_v01_kukui import wire_kukui
 from alola_primary_v01_lab import wire_lab
 from alola_primary_v01_eclipse import wire_eclipse_lab
+from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -482,6 +483,35 @@ def main():
                 sha(tutor_file)==tutor_hash and sha(hala_file)==hala_hash and
                 sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "eclipse replay rewrote a protected save")
+        require(sha(route_map)==issued[route_map.name.casefold()],"pre-outskirts route drift")
+        outskirts_blob,outskirts_legs=wire_outskirts(route_map.read_bytes(),tiles[route_slot])
+        route_map.write_bytes(outskirts_blob)
+        issued[route_map.name.casefold()]=sha(route_map)
+        for tag,leg in outskirts_legs.items():
+            require(0<len(leg)<=55,"unreviewed training walk")
+            (data/f"alola-primary-v01-outskirts-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_outskirts.rb","alola_primary_v01_outskirts_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        outskirts=runner/"blue-alola-primary-outskirts-profile"
+        for d in ("appdata","local","home","saves"):
+            (outskirts/d).mkdir(parents=True)
+        outskirts_file=outskirts/"saves"/eclipse_file.name
+        shutil.copyfile(eclipse_file,outskirts_file)
+        require(sha(outskirts_file)==eclipse_hash,"training must start from the real post-eclipse save")
+        outskirts_env=dict(env,APPDATA=str(outskirts/"appdata"),LOCALAPPDATA=str(outskirts/"local"),
+                           USERPROFILE=str(outskirts/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(outskirts))
+        outskirts_mark="ALOLA_PRIMARY_V01_OUTSKIRTS_TRAINERS_ITEM_NATIVE_OK"
+        outskirts_cold="ALOLA_PRIMARY_V01_OUTSKIRTS_REOPEN_OK"
+        boot(game,outskirts,"outskirts_v01",f"{nonce},{outskirts_mark},6010,1",outskirts_env,1,timeout=250)
+        outskirts_hash=sha(outskirts_file)
+        require(outskirts_hash!=eclipse_hash and list((outskirts/"saves").iterdir())==[outskirts_file],
+                "training proof did not persist in the isolated slot")
+        boot(game,outskirts,"outskirts_v01_cold",f"{nonce},{outskirts_cold},6010,1,outskirts_env,1)
+        require(sha(outskirts_file)==outskirts_hash and sha(eclipse_file)==eclipse_hash and
+                sha(lab_file)==lab_hash and sha(fest_file)==fest_hash and sha(tutor_file)==tutor_hash and
+                sha(hala_file)==hala_hash and sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "route trainers modified previous proof saves")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -495,7 +525,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"eclipse_after_rotom_native":True,"eclipse_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"eclipse_after_rotom_native":True,"eclipse_cold_reopen":True,"outskirts_trainer_wins":3,"outskirts_awakening_once":True,"outskirts_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -517,6 +547,8 @@ def main():
     print(lab_cold)
     print(eclipse_mark)
     print(eclipse_cold)
+    print(outskirts_mark)
+    print(outskirts_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
