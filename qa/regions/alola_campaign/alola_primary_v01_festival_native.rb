@@ -24,7 +24,7 @@ module AlolaPrimaryV01FestivalProbe
 
   def self.action(expected)
     ev=$game_map.events[5]
-    HA.need(HA.position==[6000,17,14] && ev && $game_map.events.keys.sort==[1,2,3,4,5],
+    HA.need(HA.position==[6000,17,14] && ev && $game_map.events.keys.sort==[1,2,3,4,5,6],
       "wrong festival scene")
     F.clear
     $game_player.turn_generic(6)
@@ -124,7 +124,7 @@ module AlolaPrimaryV01FestivalProbe
         "unexpected festival save write")
       marker=MARK
     else
-      HA.need(phase=="festival_v01_cold" && F.tutorial_complete?(owner) && record(F::FIELD)==owner.merge("stage"=>"won") &&
+      HA.need(phase=="festival_v01_cold" && BlueAlolaPrimaryIkiPokedex.owned_record? && F.tutorial_complete?(owner) && record(F::FIELD)==owner.merge("stage"=>"won") &&
         record(HALA::LOAN_FIELD)==owner.merge("stage"=>"lent") &&
         record(HALA::RING_FIELD)==owner.merge("stage"=>"ring_delivered") &&
         $bag.quantity(HALA::RING)==1 && $bag.quantity(:SPARKLINGSTONE)==0,"cold save lost the loan or ring")

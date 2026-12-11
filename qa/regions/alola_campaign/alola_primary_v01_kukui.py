@@ -12,7 +12,7 @@ def wire_kukui(blob, town_blob, sheet):
     before=dict(m.attrs["@events"])
     original=layout(m)
     need(original[:2]==(68,65) and sorted(before)==[1,2,3,4,101,102] and
-         layout(town)[:2]==(40,38) and sorted(town.attrs["@events"])==[1,2,3,4,5],
+         layout(town)[:2]==(40,38) and sorted(town.attrs["@events"])==[1,2,3,4,5,6],
          "wrong Route 1 or Iki revision")
     occupied=lambda o:{(e.attrs["@x"],e.attrs["@y"]) for e in o.attrs["@events"].values()}
     approach,actor,grass=(47,8),(48,8),(49,8)

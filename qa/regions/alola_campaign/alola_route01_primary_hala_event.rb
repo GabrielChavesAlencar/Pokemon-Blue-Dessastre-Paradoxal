@@ -10,6 +10,7 @@ module BlueAlolaPrimaryHalaHandoff
   CHARACTER=BlueAlolaPrimaryNebbyEntry::CHARACTER
   TEXT="Hala: Obrigado por ajudar Lillie e Nebby."
   FESTIVAL_TEXT="Hala: Venha ao festival de Iki. Hau está esperando por você."
+  POKEDEX_TEXT="Hala: O Professor Kukui tem algo para você."
   FESTIVAL_FIELD=:@blue_alola_primary_festival_invitation
   LOAN_FIELD=:@blue_alola_primary_festival_loan
   VICTORY_FIELD=:@blue_alola_primary_festival_victory
@@ -63,6 +64,10 @@ module BlueAlolaPrimaryHalaHandoff
 
     def invite_to_festival
       return :unavailable unless owns? && REWARD.state==:reported
+      if [$game_map.width,$game_map.height]==[40,38] && !BlueAlolaPrimaryIkiPokedex.owned_record?
+        announce(POKEDEX_TEXT)
+        return :pokedex_pending
+      end
       journey=$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
       return :unavailable unless journey.is_a?(Hash) && $player && journey["trainer"]==$player.id
       current=$PokemonGlobal.instance_variable_get(REWARD::FIELD)
@@ -160,6 +165,8 @@ module BlueAlolaPrimaryIkiPokedex
   HA=BlueAlolaFirstHauPrimary
   REWARD=BlueAlolaPrimaryNebbyReward
   PLACE=[6000,15,3].freeze
+  V01_PLACE=[6000,17,3].freeze
+  V01_SPRITE="AlolaV01IkiKukuiKanto"
   FIELD=:@blue_alola_primary_iki_pokedex
   NAME="Alola: Kukui em Iki"
   CALL="BlueAlolaPrimaryIkiPokedex.interact"
@@ -171,12 +178,17 @@ module BlueAlolaPrimaryIkiPokedex
 
     def owns_actor?
       map=$game_map
-      return false unless HA.position==PLACE && $game_player.direction==6 &&
-        [map.width,map.height]==[29,27] && pbMapInterpreter.running?
+      return false unless map&.map_id==6000 && $game_player.direction==6 && pbMapInterpreter.running?
+      place,sprite=case [map.width,map.height]
+      when [29,27] then [PLACE,BlueAlolaPrimaryNebbyEntry::CHARACTER]
+      when [40,38] then [V01_PLACE,V01_SPRITE]
+      else return false
+      end
+      return false unless HA.position==place
       actor=map.events[6]
       return false unless actor && pbMapInterpreter.get_self.equal?(actor) && !actor.through &&
-        [actor.id,actor.name,actor.x,actor.y,actor.trigger]==[6,NAME,16,3,0] &&
-        actor.character_name==BlueAlolaPrimaryNebbyEntry::CHARACTER
+        [actor.id,actor.name,actor.x,actor.y,actor.trigger]==[6,NAME,place[1]+1,place[2],0] &&
+        actor.character_name==sprite
       list=actor.list
       list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[]
     end
@@ -195,6 +207,12 @@ module BlueAlolaPrimaryIkiPokedex
         %w[owner edition].all? { |key| journey[key]==report[key] }
       report.slice("owner","edition","starter").merge(
         "key"=>"alola:usum:iki:pokedex","trainer"=>player.id,"stage"=>"received").freeze
+    end
+
+    def owned_record?
+      expected=expected_record
+      expected && $player.has_pokedex.equal?(true) && $player.pokedex.is_a?(Player::Pokedex) &&
+        $PokemonGlobal.instance_variable_get(FIELD)==expected
     end
 
     def eligible_record

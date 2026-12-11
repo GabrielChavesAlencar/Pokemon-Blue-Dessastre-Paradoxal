@@ -317,8 +317,9 @@ def main():
         require(sha(town)==issued[town.name.casefold()],"prior Iki bytes differ")
         town.write_bytes(wire_hala(town.read_bytes(),tiles[route_slot]))
         issued[town.name.casefold()]=sha(town)
-        with (game/"Graphics/Characters/AlolaV01HalaKanto.png").open("xb") as stream:
-            stream.write(sprites["NPC 28"])
+        for actor in ("AlolaV01HalaKanto","AlolaV01IkiKukuiKanto"):
+            with (game/"Graphics/Characters"/(actor+".png")).open("xb") as stream:
+                stream.write(sprites["NPC 28"])
         for name in ("alola_primary_v01_hala_native.rb","alola_route01_primary_hala_event.rb",
                      "alola_route01_primary_festival_admission.rb","alola_iki_festival.rb"):
             shutil.copy2(Path(__file__).with_name(name),data/name)
@@ -418,7 +419,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"festival_invitation":True,"hala_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -433,6 +434,7 @@ def main():
     print(stone_reopen)
     print(hala_marker)
     print(hala_reopen)
+    print("ALOLA_PRIMARY_V01_IKI_NATIVE_POKEDEX_REOPEN_OK")
     print(fest_mark)
     print(fest_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
