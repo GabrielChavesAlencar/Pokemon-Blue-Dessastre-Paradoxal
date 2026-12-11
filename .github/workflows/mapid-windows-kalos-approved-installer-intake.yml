@@ -107,4 +107,6 @@ jobs:
           python3 -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
           scratch="$(mktemp -d "$RUNNER_TEMP/kalos-r06-atlas-XXXXXX")"
           python3 -B -u qa/mapid_lab/kalos_windows_r06_atlas_projection.py "$scratch"
+          packets="$(mktemp -d "$RUNNER_TEMP/kalos-r06-rxdata-XXXXXX")"
+          python3 -B -u qa/mapid_lab/kalos_windows_r06_rxdata_probe.py "$scratch" "$packets"
           test ! -e game
