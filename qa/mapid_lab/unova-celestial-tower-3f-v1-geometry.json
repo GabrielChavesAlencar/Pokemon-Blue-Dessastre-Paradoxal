@@ -1,0 +1,756 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Celestial Tower 3F",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "tower_complex_only",
+    "map_id": 4012,
+    "registry_key": "unova:bw:celestial_tower",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "No standalone floor ID was assigned."
+  },
+  "grid": [
+    22,
+    25
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    704,
+    800
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Celestial_Tower_3F_BW.png",
+    "sha256": "8531ad9c229b86a9e80c7008bc39a9c603ec50b7f17998e3e5ae8d3404cb5c3c",
+    "dimensions": [
+      343,
+      389
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      9,
+      11
+    ],
+    "scope": "BW1 3F capture, no actors or other sprites copied.",
+    "white_gameplay": "https://www.youtube.com/watch?v=TS0o94UzP_M",
+    "story_reference": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_7#Celestial_Tower"
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "tower_shell": [
+      [
+        7,
+        0
+      ],
+      [
+        330,
+        0
+      ],
+      [
+        336,
+        35
+      ],
+      [
+        336,
+        280
+      ],
+      [
+        329,
+        308
+      ],
+      [
+        308,
+        335
+      ],
+      [
+        277,
+        352
+      ],
+      [
+        238,
+        367
+      ],
+      [
+        201,
+        377
+      ],
+      [
+        168,
+        381
+      ],
+      [
+        132,
+        378
+      ],
+      [
+        96,
+        372
+      ],
+      [
+        64,
+        358
+      ],
+      [
+        38,
+        341
+      ],
+      [
+        18,
+        321
+      ],
+      [
+        8,
+        298
+      ]
+    ],
+    "floor": [
+      [
+        7,
+        256
+      ],
+      [
+        29,
+        220
+      ],
+      [
+        62,
+        194
+      ],
+      [
+        88,
+        181
+      ],
+      [
+        114,
+        173
+      ],
+      [
+        146,
+        169
+      ],
+      [
+        174,
+        169
+      ],
+      [
+        207,
+        170
+      ],
+      [
+        242,
+        175
+      ],
+      [
+        272,
+        189
+      ],
+      [
+        298,
+        209
+      ],
+      [
+        319,
+        237
+      ],
+      [
+        333,
+        264
+      ],
+      [
+        336,
+        286
+      ],
+      [
+        326,
+        316
+      ],
+      [
+        304,
+        337
+      ],
+      [
+        281,
+        352
+      ],
+      [
+        247,
+        366
+      ],
+      [
+        207,
+        377
+      ],
+      [
+        168,
+        381
+      ],
+      [
+        132,
+        378
+      ],
+      [
+        96,
+        369
+      ],
+      [
+        63,
+        356
+      ],
+      [
+        36,
+        339
+      ],
+      [
+        17,
+        317
+      ],
+      [
+        8,
+        292
+      ]
+    ],
+    "down_stair_opening": [
+      111,
+      189,
+      170,
+      231
+    ],
+    "up_stair_west_outer": [
+      [
+        145,
+        366
+      ],
+      [
+        115,
+        359
+      ],
+      [
+        85,
+        344
+      ],
+      [
+        61,
+        325
+      ],
+      [
+        38,
+        300
+      ],
+      [
+        23,
+        272
+      ],
+      [
+        15,
+        237
+      ],
+      [
+        11,
+        201
+      ],
+      [
+        12,
+        167
+      ],
+      [
+        19,
+        130
+      ],
+      [
+        32,
+        100
+      ],
+      [
+        54,
+        72
+      ],
+      [
+        81,
+        51
+      ],
+      [
+        111,
+        31
+      ],
+      [
+        142,
+        15
+      ],
+      [
+        170,
+        3
+      ],
+      [
+        191,
+        -2
+      ]
+    ],
+    "up_stair_west_inner": [
+      [
+        155,
+        334
+      ],
+      [
+        140,
+        317
+      ],
+      [
+        125,
+        302
+      ],
+      [
+        112,
+        283
+      ],
+      [
+        100,
+        262
+      ],
+      [
+        92,
+        242
+      ],
+      [
+        86,
+        220
+      ],
+      [
+        83,
+        197
+      ],
+      [
+        84,
+        173
+      ],
+      [
+        91,
+        148
+      ],
+      [
+        105,
+        126
+      ],
+      [
+        123,
+        104
+      ],
+      [
+        143,
+        86
+      ],
+      [
+        165,
+        71
+      ],
+      [
+        191,
+        53
+      ],
+      [
+        220,
+        39
+      ],
+      [
+        258,
+        33
+      ],
+      [
+        291,
+        22
+      ],
+      [
+        324,
+        18
+      ]
+    ],
+    "stair_top_opening": [
+      [
+        182,
+        0
+      ],
+      [
+        320,
+        0
+      ],
+      [
+        324,
+        5
+      ],
+      [
+        325,
+        19
+      ],
+      [
+        269,
+        32
+      ],
+      [
+        243,
+        35
+      ],
+      [
+        243,
+        48
+      ],
+      [
+        213,
+        51
+      ],
+      [
+        184,
+        58
+      ],
+      [
+        155,
+        76
+      ],
+      [
+        145,
+        79
+      ],
+      [
+        158,
+        60
+      ],
+      [
+        176,
+        47
+      ]
+    ],
+    "wall_arc_levels": [
+      [
+        [
+          7,
+          128
+        ],
+        [
+          27,
+          76
+        ],
+        [
+          52,
+          48
+        ],
+        [
+          83,
+          30
+        ],
+        [
+          111,
+          17
+        ],
+        [
+          143,
+          14
+        ],
+        [
+          171,
+          11
+        ],
+        [
+          211,
+          12
+        ],
+        [
+          239,
+          21
+        ],
+        [
+          268,
+          39
+        ],
+        [
+          289,
+          58
+        ],
+        [
+          315,
+          92
+        ],
+        [
+          335,
+          151
+        ]
+      ],
+      [
+        [
+          7,
+          208
+        ],
+        [
+          31,
+          152
+        ],
+        [
+          55,
+          124
+        ],
+        [
+          88,
+          109
+        ],
+        [
+          116,
+          101
+        ],
+        [
+          145,
+          97
+        ],
+        [
+          174,
+          98
+        ],
+        [
+          202,
+          100
+        ],
+        [
+          233,
+          108
+        ],
+        [
+          261,
+          120
+        ],
+        [
+          289,
+          140
+        ],
+        [
+          314,
+          172
+        ],
+        [
+          335,
+          218
+        ]
+      ],
+      [
+        [
+          7,
+          253
+        ],
+        [
+          25,
+          225
+        ],
+        [
+          49,
+          200
+        ],
+        [
+          76,
+          181
+        ],
+        [
+          111,
+          171
+        ],
+        [
+          145,
+          169
+        ],
+        [
+          174,
+          169
+        ],
+        [
+          203,
+          170
+        ],
+        [
+          234,
+          175
+        ],
+        [
+          265,
+          186
+        ],
+        [
+          291,
+          205
+        ],
+        [
+          315,
+          235
+        ],
+        [
+          336,
+          273
+        ]
+      ]
+    ],
+    "memorial_top_left_xy": [
+      [
+        102,
+        197
+      ],
+      [
+        138,
+        197
+      ],
+      [
+        175,
+        197
+      ],
+      [
+        212,
+        197
+      ],
+      [
+        267,
+        197
+      ],
+      [
+        120,
+        232
+      ],
+      [
+        195,
+        232
+      ],
+      [
+        231,
+        232
+      ],
+      [
+        267,
+        232
+      ],
+      [
+        120,
+        276
+      ],
+      [
+        156,
+        276
+      ],
+      [
+        194,
+        277
+      ],
+      [
+        249,
+        277
+      ],
+      [
+        286,
+        277
+      ],
+      [
+        231,
+        312
+      ]
+    ],
+    "memorial_count": 15,
+    "free_stair_posts": [
+      [
+        164,
+        334
+      ],
+      [
+        185,
+        335
+      ],
+      [
+        161,
+        359
+      ],
+      [
+        184,
+        360
+      ]
+    ],
+    "north_to_south_memorial_bands": [
+      5,
+      4,
+      5,
+      1
+    ]
+  },
+  "visual_anchors": {
+    "return_to_2f_behind_memorials": {
+      "original_xy": [
+        157,
+        203
+      ],
+      "preview_xy": [
+        323,
+        417
+      ]
+    },
+    "ascending_west_flight_foot": {
+      "original_xy": [
+        136,
+        348
+      ],
+      "preview_xy": [
+        281,
+        707
+      ]
+    },
+    "higher_stairwest_angular_cut": {
+      "original_xy": [
+        174,
+        36
+      ],
+      "preview_xy": [
+        357,
+        83
+      ]
+    },
+    "right_gallery_lane": {
+      "original_xy": [
+        318,
+        273
+      ],
+      "preview_xy": [
+        645,
+        557
+      ]
+    }
+  },
+  "story_sequence_reference_only": [
+    "Arrive from 2F through stair opening behind front arc of 3F floor",
+    "Go around memorials to the lower-left stair foot",
+    "Climb western curved stair to 4F before rooftop"
+  ],
+  "remaining_floors_not_drawn": [
+    "4F",
+    "roof with bell"
+  ],
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "collision_data": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "activated_staircases": 0,
+    "other_floors_drawn": 0,
+    "b2w2_specific_content": false,
+    "integration": false
+  },
+  "art_sha256": "11cf8afd8c234e49a4b242bccce2a06611da6281f4523c47cb99b95ed9a5389e"
+}
