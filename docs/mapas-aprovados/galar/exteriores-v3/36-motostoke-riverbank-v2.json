@@ -1,0 +1,489 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "motostoke-riverbank",
+  "local": "Motostoke Riverbank",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1184,
+    864
+  ],
+  "dimensoes_grade": [
+    37,
+    27
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "1b6cf2c9d739db89c026f624bcca2394fc7f915e7b720db3676c0c0ad83dc78b",
+  "geometria": {
+    "landmarks": [
+      "Ponte pedonal sul de três células visuais",
+      "Rio separando os dois lados",
+      "Muralha e terraço a oeste",
+      "Viaduto elevado sem acesso pelo chão"
+    ],
+    "walk_intent": [
+      [
+        "S",
+        "East Lake Axewell",
+        47,
+        100,
+        "ponte a pé"
+      ],
+      [
+        "N",
+        "Bridge Field",
+        47,
+        0,
+        "terra firme"
+      ]
+    ],
+    "terrain": {
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          93,
+          0
+        ],
+        [
+          94,
+          16
+        ],
+        [
+          97,
+          27
+        ],
+        [
+          93,
+          43
+        ],
+        [
+          99,
+          57
+        ],
+        [
+          96,
+          100
+        ],
+        [
+          1,
+          100
+        ],
+        [
+          0,
+          67
+        ],
+        [
+          6,
+          51
+        ],
+        [
+          7,
+          32
+        ],
+        [
+          0,
+          24
+        ]
+      ],
+      "shelves": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            25,
+            12
+          ],
+          [
+            20,
+            24
+          ],
+          [
+            16,
+            45
+          ],
+          [
+            14,
+            68
+          ],
+          [
+            2,
+            74
+          ],
+          [
+            0,
+            72
+          ]
+        ],
+        [
+          [
+            80,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            100,
+            76
+          ],
+          [
+            91,
+            75
+          ],
+          [
+            85,
+            60
+          ],
+          [
+            84,
+            41
+          ],
+          [
+            78,
+            22
+          ]
+        ]
+      ],
+      "ponds": [
+        [
+          [
+            0,
+            76
+          ],
+          [
+            9,
+            71
+          ],
+          [
+            24,
+            75
+          ],
+          [
+            39,
+            78
+          ],
+          [
+            53,
+            77
+          ],
+          [
+            70,
+            75
+          ],
+          [
+            85,
+            76
+          ],
+          [
+            100,
+            74
+          ],
+          [
+            100,
+            100
+          ],
+          [
+            0,
+            100
+          ]
+        ]
+      ],
+      "paths": [
+        [
+          [
+            47,
+            92
+          ],
+          [
+            47,
+            73
+          ],
+          [
+            49,
+            63
+          ],
+          [
+            52,
+            52
+          ],
+          [
+            53,
+            39
+          ],
+          [
+            46,
+            24
+          ],
+          [
+            47,
+            0
+          ]
+        ],
+        [
+          [
+            49,
+            62
+          ],
+          [
+            37,
+            54
+          ],
+          [
+            27,
+            53
+          ],
+          [
+            20,
+            45
+          ]
+        ],
+        [
+          [
+            51,
+            46
+          ],
+          [
+            64,
+            38
+          ],
+          [
+            74,
+            43
+          ]
+        ]
+      ],
+      "grass": [
+        [
+          27,
+          67,
+          16,
+          8
+        ],
+        [
+          66,
+          62,
+          21,
+          9
+        ],
+        [
+          24,
+          35,
+          19,
+          10
+        ],
+        [
+          79,
+          24,
+          12,
+          12
+        ],
+        [
+          67,
+          15,
+          16,
+          8
+        ],
+        [
+          30,
+          9,
+          15,
+          9
+        ]
+      ],
+      "trees": [
+        [
+          15,
+          59
+        ],
+        [
+          23,
+          59
+        ],
+        [
+          28,
+          39
+        ],
+        [
+          69,
+          61
+        ],
+        [
+          75,
+          61
+        ],
+        [
+          75,
+          28
+        ],
+        [
+          31,
+          27
+        ],
+        [
+          20,
+          66
+        ],
+        [
+          78,
+          68
+        ],
+        [
+          73,
+          47
+        ],
+        [
+          87,
+          34
+        ]
+      ],
+      "rocks": [
+        [
+          85,
+          57,
+          0.9
+        ],
+        [
+          83,
+          60,
+          0.56
+        ],
+        [
+          32,
+          37,
+          0.62
+        ],
+        [
+          17,
+          32,
+          0.92
+        ],
+        [
+          65,
+          15,
+          0.8
+        ]
+      ],
+      "bridges": [
+        [
+          "narrow",
+          47,
+          76,
+          100
+        ]
+      ],
+      "viaducts": [
+        [
+          0,
+          22,
+          100,
+          "brick"
+        ],
+        [
+          0,
+          47,
+          100,
+          "stone"
+        ]
+      ]
+    },
+    "rendered_props": [
+      [
+        "toca decorativa",
+        66,
+        68
+      ],
+      [
+        "toca decorativa",
+        27,
+        42
+      ],
+      [
+        "toca decorativa",
+        72,
+        27
+      ],
+      [
+        "ponte de madeira",
+        47,
+        88.0
+      ],
+      [
+        "viaduto elevado, não atravessável neste plano",
+        50.0,
+        22
+      ],
+      [
+        "viaduto elevado, não atravessável neste plano",
+        50.0,
+        47
+      ],
+      [
+        "árvore inteira",
+        31,
+        27
+      ],
+      [
+        "árvore inteira",
+        75,
+        28
+      ],
+      [
+        "árvore inteira",
+        87,
+        34
+      ],
+      [
+        "árvore inteira",
+        28,
+        39
+      ],
+      [
+        "árvore inteira",
+        73,
+        47
+      ],
+      [
+        "árvore inteira",
+        15,
+        59
+      ],
+      [
+        "árvore inteira",
+        23,
+        59
+      ],
+      [
+        "árvore inteira",
+        69,
+        61
+      ],
+      [
+        "árvore inteira",
+        75,
+        61
+      ],
+      [
+        "árvore inteira",
+        20,
+        66
+      ],
+      [
+        "árvore inteira",
+        78,
+        68
+      ]
+    ],
+    "architectural_changes": []
+  }
+}

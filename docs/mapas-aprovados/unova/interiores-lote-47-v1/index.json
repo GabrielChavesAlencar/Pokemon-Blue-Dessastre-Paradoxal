@@ -1,0 +1,1049 @@
+{
+  "edition_reference": "Black/White (BW1)",
+  "gameplay_validation_performed": false,
+  "geometry_count": 46,
+  "map_id_assigned_count": 0,
+  "map_id_status_counts": {
+    "not_documented": 13,
+    "unassigned": 34
+  },
+  "maps": [
+    {
+      "geometry": {
+        "file": "maps/01-unova-castelia-north-gate/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "ca4dc25503eaf7a5456102f07dcd4b6fc649a4962e3aa4d23109cb6fff62c3b4"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 24016,
+        "file": "maps/01-unova-castelia-north-gate/map-v1.png",
+        "height_px": 416,
+        "sha256": "df98bdd56f7449d6749555604cb1e89abe380e35d7fe8fff123a266d4156a9fa",
+        "width_px": 544
+      },
+      "review_number": 1,
+      "revision": "V1",
+      "slug": "unova-castelia-north-gate",
+      "title": "Portaria Norte de Castelia",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/02-unova-celestial-tower-4f/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "d22acaf4752103499686a2a88ba2526cc4727c3bd0426b56aaffa0b0960f4251"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 76824,
+        "file": "maps/02-unova-celestial-tower-4f/map-v1.png",
+        "height_px": 768,
+        "sha256": "368f04049299e7b9c39bb5951d6224d387f8c925a00be3ed8907f476b6befb26",
+        "width_px": 640
+      },
+      "review_number": 2,
+      "revision": "V1",
+      "slug": "unova-celestial-tower-4f",
+      "title": "Torre Celestial 4F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/03-unova-celestial-tower-roof/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "dc58287551383a978b4950421c185ec50f602090b910d5a0403be4707fa5be52"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 115218,
+        "file": "maps/03-unova-celestial-tower-roof/map-v1.png",
+        "height_px": 576,
+        "sha256": "0d1a6436629b3ef0965a63acdb94dd06e64ac9bd885345d246ecfeb7a6c00fdb",
+        "width_px": 608
+      },
+      "review_number": 3,
+      "revision": "V1",
+      "slug": "unova-celestial-tower-roof",
+      "title": "Terraço do Sino",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/04-unova-mistralton-gym-skyla/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "1aad62df5b510cf60ef45efdd695e577b2d911879f6ed1479708aa6176b19c0a"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 55278,
+        "file": "maps/04-unova-mistralton-gym-skyla/map-v1.png",
+        "height_px": 832,
+        "sha256": "e8eb7d1abb60282dac7d9f20a290a0b59d74d26b9f38f074b4852d8d3fcac4af",
+        "width_px": 576
+      },
+      "review_number": 4,
+      "revision": "V1",
+      "slug": "unova-mistralton-gym-skyla",
+      "title": "Ginásio da Skyla",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/05-unova-twist-mountain-3f/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "bfced8830ae2928fa56f9edace4f1948c5642741400cbade702112520113d2a1"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 132636,
+        "file": "maps/05-unova-twist-mountain-3f/map-v1.png",
+        "height_px": 928,
+        "sha256": "f60845b14fe645973d2b2d4229832e04fb3cc777a9fbdeba9a24271ee9b3e3a5",
+        "width_px": 1152
+      },
+      "review_number": 5,
+      "revision": "V1",
+      "slug": "unova-twist-mountain-3f",
+      "title": "Twist Mountain 3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/06-unova-twist-mountain-2f/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "a4e3161edce674b372df01e6b0a4696ab9e1ffeaffd40d3f9adfc37b476e0e20"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 168188,
+        "file": "maps/06-unova-twist-mountain-2f/map-v1.png",
+        "height_px": 896,
+        "sha256": "abd292bbec04adafa7efd4036e6e07a4299cbf8ef2491bd217c590611bd071a2",
+        "width_px": 1152
+      },
+      "review_number": 6,
+      "revision": "V1",
+      "slug": "unova-twist-mountain-2f",
+      "title": "Twist Mountain 2F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/07-unova-twist-mountain-1f/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "99474b12b23b2d570df8ec2875f39ed6a77cfea8638585432d1cdd9168b920fc"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 137684,
+        "file": "maps/07-unova-twist-mountain-1f/map-v1.png",
+        "height_px": 960,
+        "sha256": "e205f3f98b77df61849ddcde88b15de4e3353a8fc9b206c257657a15552350f0",
+        "width_px": 1152
+      },
+      "review_number": 7,
+      "revision": "V1",
+      "slug": "unova-twist-mountain-1f",
+      "title": "Twist Mountain 1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/08-unova-icirrus-gym-brycen/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "e6d20cd29048ae881a3453f8644104d53593b5ee7eb35b4ab004576e0c934d65"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 90073,
+        "file": "maps/08-unova-icirrus-gym-brycen/map-v1.png",
+        "height_px": 1056,
+        "sha256": "451ef5a498243963141f1ccc64c8ceec597be467115f354f05fed39895af0b19",
+        "width_px": 1440
+      },
+      "review_number": 8,
+      "revision": "V1",
+      "slug": "unova-icirrus-gym-brycen",
+      "title": "Ginásio do Brycen",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/09-unova-torre-dragonspiral-1f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "5fd1f0fd264b55636f95cd62e647bd88d2e98469482709b77c5676daecfc0847"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 24034,
+        "file": "maps/09-unova-torre-dragonspiral-1f/map-v1.png",
+        "height_px": 493,
+        "sha256": "76b8073c76d2adbe88badcda00a99c64fc7957d056d0d3e76443b16229ffef7c",
+        "width_px": 352
+      },
+      "review_number": 9,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-1f",
+      "title": "Torre Dragonspiral 1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/10-unova-torre-dragonspiral-2f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "8268089a0372c767b61e3f38d4876c95c175245ae7914e0133a7c90177a05f0f"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 33745,
+        "file": "maps/10-unova-torre-dragonspiral-2f/map-v1.png",
+        "height_px": 486,
+        "sha256": "79a6cdbedbacd57035db6a448f79c9ee20c61aec490bd68b5417ac1628897c27",
+        "width_px": 464
+      },
+      "review_number": 10,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-2f",
+      "title": "Torre Dragonspiral 2F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/11-unova-torre-dragonspiral-3f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "62c9ba898eff5f67bded7dc953c36941883218271573646d06b5d962e3197028"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 69650,
+        "file": "maps/11-unova-torre-dragonspiral-3f/map-v1.png",
+        "height_px": 1129,
+        "sha256": "62a99e4e3ed2df056910d1dd42da3f50a2e66d9975bb325d5afba1386426116a",
+        "width_px": 761
+      },
+      "review_number": 11,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-3f",
+      "title": "Torre Dragonspiral 3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/12-unova-torre-dragonspiral-4f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "55938055d2a94944a47c7f3d61104248bc1d9b96766b26a42b84abe02ef70817"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 35139,
+        "file": "maps/12-unova-torre-dragonspiral-4f/map-v1.png",
+        "height_px": 725,
+        "sha256": "12484d66a3e84ebd3f5f02f8d27f46a8eb55b6197639ef21cf66983f0f023e57",
+        "width_px": 508
+      },
+      "review_number": 12,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-4f",
+      "title": "Torre Dragonspiral 4F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/13-unova-torre-dragonspiral-5f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "a1bd6a336a3515e028cf271d0f01ab32c6755e5a76e1708d8993bdf6af8320e5"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 73898,
+        "file": "maps/13-unova-torre-dragonspiral-5f/map-v1.png",
+        "height_px": 483,
+        "sha256": "491d70eff7c1bab0e885ee71dff7904eac57b55009c450042a1c112b1b15f151",
+        "width_px": 483
+      },
+      "review_number": 13,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-5f",
+      "title": "Torre Dragonspiral 5F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/14-unova-torre-dragonspiral-6f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "226d2a15707a6cf42c52fd0edc634c0ede74c2f0ccd8ae650ef8f1c059077d0b"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 79280,
+        "file": "maps/14-unova-torre-dragonspiral-6f/map-v1.png",
+        "height_px": 933,
+        "sha256": "713e459bffa9d1fe8ad1db75e4eba537d48b954432ada95746296a96624df532",
+        "width_px": 845
+      },
+      "review_number": 14,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-6f",
+      "title": "Torre Dragonspiral 6F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/15-unova-torre-dragonspiral-7f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "589f504790375a2549ab518a3bc5def265c36982826d522e4be3652818850b87"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 58312,
+        "file": "maps/15-unova-torre-dragonspiral-7f/map-v1.png",
+        "height_px": 760,
+        "sha256": "4c0f5fb59229536fdc7ca88291172029481f8ef03acbbe537d82dc05da4c9e50",
+        "width_px": 618
+      },
+      "review_number": 15,
+      "revision": "V1",
+      "slug": "unova-torre-dragonspiral-7f",
+      "title": "Torre Dragonspiral 7F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/16-unova-castelo-relic-1f/visual-geometry-v1.json",
+        "kind": "two_separately_depicted_wings_with_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "e76c76c40c1c6a8121821930297e305af36ccef20da955b80bbc0559eb7b74f3"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 65662,
+        "file": "maps/16-unova-castelo-relic-1f/map-v1.png",
+        "height_px": 922,
+        "sha256": "1a3fa617b57455c5abed7b6c7b3088dcfd5e51e14551c843372dd0332edcf3ba",
+        "width_px": 540
+      },
+      "review_number": 16,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-1f",
+      "title": "Castelo Relic 1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/17-unova-castelo-relic-b1f/visual-geometry-v1.json",
+        "kind": "two_separately_depicted_wings_with_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "f08ae8cb66f1099092f4b04953361ebed442648069172b1be222f2dcbb13fb21"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 64270,
+        "file": "maps/17-unova-castelo-relic-b1f/map-v1.png",
+        "height_px": 880,
+        "sha256": "7604113fbec7697063f8e0e2280bbaca7da5806c6f3e2686d2a98535c6be5628",
+        "width_px": 520
+      },
+      "review_number": 17,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-b1f",
+      "title": "Castelo Relic B1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/18-unova-castelo-relic-b2f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "bcb63114579ddaf0ffb3e4ae5cd764652dcc6fe46854ef6cd05c3a9840950698"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 42502,
+        "file": "maps/18-unova-castelo-relic-b2f/map-v1.png",
+        "height_px": 452,
+        "sha256": "2c11b930069b9981e300e633576df9e7f9b70af972b906e6870e549e034acd0c",
+        "width_px": 482
+      },
+      "review_number": 18,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-b2f",
+      "title": "Castelo Relic B2F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/19-unova-castelo-relic-b3f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "77d068b717270d81c8f4af6b72a4d52ea15020072019c68fc86e20f3322dfd50"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 53655,
+        "file": "maps/19-unova-castelo-relic-b3f/map-v1.png",
+        "height_px": 542,
+        "sha256": "fb3929134c58f5c380f57ecbb8ba2e855f5560f0fa254f6ed7e6eaab85640a05",
+        "width_px": 646
+      },
+      "review_number": 19,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-b3f",
+      "title": "Castelo Relic B3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/20-unova-castelo-relic-b4f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "6cde7d51c3c2b498d40fa37f0bba8a4326eb00f7b260967340371d886e4771df"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 41239,
+        "file": "maps/20-unova-castelo-relic-b4f/map-v1.png",
+        "height_px": 528,
+        "sha256": "f08d520e4a5208467109a189a0b4ce44a3a8a7656366e8995fbeec68710480d0",
+        "width_px": 592
+      },
+      "review_number": 20,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-b4f",
+      "title": "Castelo Relic B4F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/21-unova-castelo-relic-b5f/visual-geometry-v1.json",
+        "kind": "authoring_coordinate_geometric_primitives_and_layout_notes",
+        "scope": "authored_visual_fields_only",
+        "sha256": "661a4b0ffab9e72fefe9d672e2e56056e1184abb78f248bc88d32eb784f416d4"
+      },
+      "mapid": null,
+      "mapid_status": "not_documented",
+      "png": {
+        "bytes": 43980,
+        "file": "maps/21-unova-castelo-relic-b5f/map-v1.png",
+        "height_px": 568,
+        "sha256": "172a11c6ffaf9a8bcc3ceea3d74a8fbb090fd05b6197fc89e6e0e7d888878a33",
+        "width_px": 534
+      },
+      "review_number": 21,
+      "revision": "V1",
+      "slug": "unova-castelo-relic-b5f",
+      "title": "Castelo Relic B5F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/22-unova-opelucid-gym-iris/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "e3d859b4319775ffff0a7592b8ef9275895efe5e42e9b0be7bd5c44af125f873"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 101112,
+        "file": "maps/22-unova-opelucid-gym-iris/map-v1.png",
+        "height_px": 704,
+        "sha256": "ba08d7bcd213371539228074c4b7dd1937d80303df2b1d1c8586e23b2243c207",
+        "width_px": 832
+      },
+      "review_number": 22,
+      "revision": "V1",
+      "slug": "unova-opelucid-gym-iris",
+      "title": "Ginásio da Iris (White)",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/23-unova-drayden-story-room/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "f0ae80f77809d06d5c3bf5ef4efa7370c96a9767b15cd4460f71d842c6ca8bc8"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 24508,
+        "file": "maps/23-unova-drayden-story-room/map-v1.png",
+        "height_px": 448,
+        "sha256": "303b109d51324a09f1860e3f0040e1fb3458f8cfdc69f984d6b943a0d44a66c5",
+        "width_px": 544
+      },
+      "review_number": 23,
+      "revision": "V1",
+      "slug": "unova-drayden-story-room",
+      "title": "Sala de Drayden",
+      "visual_caveat": "A posição do limiar sul é aproximada. A cena de White e as referências corroboram as escadas a nordeste e os elementos centrais; o limiar completo não é visível.",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/24-unova-badge-check-gates/visual-geometry-v1.json",
+        "kind": "visual_outline_and_anchors",
+        "scope": "authored_visual_fields_only",
+        "sha256": "30817f1a1e93b2d9338d6797d42d3eaacedebe0ff4fa015e23baf857d6c9040b"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 323559,
+        "file": "maps/24-unova-badge-check-gates/map-v1.png",
+        "height_px": 1520,
+        "sha256": "f73a7a40735d8f38dc99b2171494235a403d7e6300bccae315c2b68db7eb5067",
+        "width_px": 1696
+      },
+      "review_number": 24,
+      "revision": "V1",
+      "slug": "unova-badge-check-gates",
+      "title": "Portões das Insígnias",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/25-unova-victory-road-1f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "3f795174a919a74804bc052321c8c73110f213d8f3f37bb45041ff24a9c5ed24"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 66945,
+        "file": "maps/25-unova-victory-road-1f/map-v1.png",
+        "height_px": 1687,
+        "sha256": "c81a83c0899052ee5d5531a317b88337459f3cd0e3a540f48ac3a6d0ae873be6",
+        "width_px": 640
+      },
+      "review_number": 25,
+      "revision": "V1",
+      "slug": "unova-victory-road-1f",
+      "title": "Victory Road 1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/26-unova-victory-road-2f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "5bc6973385f21919ddde85df440ad627c8fad4212dd8336098b38da8c0049951"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 23644,
+        "file": "maps/26-unova-victory-road-2f/map-v1.png",
+        "height_px": 688,
+        "sha256": "28f0a9e0e41bb20ad250fa33a3082f5f45f5f9e6d0e527ebcb36e15da8d69d69",
+        "width_px": 472
+      },
+      "review_number": 26,
+      "revision": "V1",
+      "slug": "unova-victory-road-2f",
+      "title": "Victory Road 2F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/27-unova-victory-road-3f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "b85114004b43f6eb70ed3cb5d195d31b78cae9e69e30e121edaf394d7ed1c88d"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 33336,
+        "file": "maps/27-unova-victory-road-3f/map-v1.png",
+        "height_px": 971,
+        "sha256": "87937e885b1cc1c4522fe3e92270d3f065625e80fbc2e0f6fa7bab3dafa7636a",
+        "width_px": 398
+      },
+      "review_number": 27,
+      "revision": "V1",
+      "slug": "unova-victory-road-3f",
+      "title": "Victory Road 3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/28-unova-victory-road-4f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "63a8f9d69af304b79db1a8969b987ec3ef9040022d9e0915516c38e7eface3ae"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 48919,
+        "file": "maps/28-unova-victory-road-4f/map-v1.png",
+        "height_px": 1333,
+        "sha256": "4a8c38e552a083a4541fd5e9b23f0a9e8f6349dae9985300146af993a9f8a90f",
+        "width_px": 546
+      },
+      "review_number": 28,
+      "revision": "V1",
+      "slug": "unova-victory-road-4f",
+      "title": "Victory Road 4F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/29-unova-victory-road-5f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "32f4e05dc2c5ffc5cab040747f46d60d59763f7ea8f8a8e728327fa11b302a41"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 8876,
+        "file": "maps/29-unova-victory-road-5f/map-v1.png",
+        "height_px": 363,
+        "sha256": "6ecf1407dd1ca2b6f57557476d1858d421bd20c257da8f4c7c87c31fdd457dd8",
+        "width_px": 288
+      },
+      "review_number": 29,
+      "revision": "V1",
+      "slug": "unova-victory-road-5f",
+      "title": "Victory Road 5F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/30-unova-victory-road-6f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "94d9f1fa3cd2bfc69b34d8f91d0c577594303e43122830a55a806c6f76b3a480"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 17481,
+        "file": "maps/30-unova-victory-road-6f/map-v1.png",
+        "height_px": 409,
+        "sha256": "50e64c97050f797f9f5dfdea268d5eefbbe2950340e10cb8a4c760a22235da3d",
+        "width_px": 584
+      },
+      "review_number": 30,
+      "revision": "V1",
+      "slug": "unova-victory-road-6f",
+      "title": "Victory Road 6F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/31-unova-victory-road-7f/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "73b1279eb736f5cde750689b57b192f12c02391d3d49a8388095bec6cbcb660f"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 7900,
+        "file": "maps/31-unova-victory-road-7f/map-v1.png",
+        "height_px": 243,
+        "sha256": "c0cb7399868164f53fe03663557ca8aaa820a4b5874cc5b5125f074ec886d74b",
+        "width_px": 398
+      },
+      "review_number": 31,
+      "revision": "V1",
+      "slug": "unova-victory-road-7f",
+      "title": "Victory Road 7F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/32-unova-liga-recepcao/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "b083b4ac392c66eec35993cba3669846a56fb01beac68e89886b8d37a6c09340"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 3682,
+        "file": "maps/32-unova-liga-recepcao/map-v1.png",
+        "height_px": 328,
+        "sha256": "f50a8dad104d901aebccd1af0b4eaf93f9c79f5f7dc68d922e47d9b488bb3169",
+        "width_px": 482
+      },
+      "review_number": 32,
+      "revision": "V1",
+      "slug": "unova-liga-recepcao",
+      "title": "Recepção da Liga",
+      "visual_caveat": "Limites do salão e posição da saída não confirmados; balcão central, PC à esquerda, loja à direita e corredor dourado orientam o desenho.",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/33-unova-elite-shauntal/visual-geometry-v1.json",
+        "kind": "visual_contours_anchors_and_dimension_checks",
+        "scope": "authored_visual_fields_only",
+        "sha256": "4c889ea1cdd0fbd86b419ed659005742194e6d1e5775603c14f7d998dd9c630d"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 90091,
+        "file": "maps/33-unova-elite-shauntal/map-v1.png",
+        "height_px": 928,
+        "sha256": "2c914317030b095f673b4caf9a1bd4bfe6356e220ec10b21ca98e049bacc02a6",
+        "width_px": 736
+      },
+      "review_number": 33,
+      "revision": "V1",
+      "slug": "unova-elite-shauntal",
+      "title": "Câmara de Shauntal",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/34-unova-elite-grimsley/visual-geometry-v1.json",
+        "kind": "visual_contours_anchors_and_dimension_checks",
+        "scope": "authored_visual_fields_only",
+        "sha256": "b4134e048fde1b1a16e648b4b5e29b98136abdcfe03d9a742fd6812cfbe77e7b"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 135124,
+        "file": "maps/34-unova-elite-grimsley/map-v1.png",
+        "height_px": 1024,
+        "sha256": "744f72de8af2ea9508e40b28695eea33bed531943220791025380cd3f09721b5",
+        "width_px": 832
+      },
+      "review_number": 34,
+      "revision": "V1",
+      "slug": "unova-elite-grimsley",
+      "title": "Câmara de Grimsley",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/35-unova-elite-caitlin/visual-geometry-v1.json",
+        "kind": "visual_contours_anchors_and_dimension_checks",
+        "scope": "authored_visual_fields_only",
+        "sha256": "ca0b0b5032b00baab2b35443c17f64f6ec18fdc8bcc26b234ecadeeed7ba4e4c"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 104863,
+        "file": "maps/35-unova-elite-caitlin/map-v1.png",
+        "height_px": 1632,
+        "sha256": "2d413144d718a7340f91f6900202c10a82f6c1d45d77ecce4a5389a2ac8fc64c",
+        "width_px": 704
+      },
+      "review_number": 35,
+      "revision": "V1",
+      "slug": "unova-elite-caitlin",
+      "title": "Câmara de Caitlin",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/36-unova-elite-marshal/visual-geometry-v1.json",
+        "kind": "visual_contours_anchors_and_dimension_checks",
+        "scope": "authored_visual_fields_only",
+        "sha256": "4bb8debd9a05a716fd934888c57d366d7c806445b78724072d59a8bad8a58a69"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 101062,
+        "file": "maps/36-unova-elite-marshal/map-v1.png",
+        "height_px": 1024,
+        "sha256": "c349161edab9242a88a3a2853f3ff61a9776b738e1692d2786d74319acf10ab7",
+        "width_px": 960
+      },
+      "review_number": 36,
+      "revision": "V1",
+      "slug": "unova-elite-marshal",
+      "title": "Câmara de Marshal",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/37-unova-liga-camara-sob-praca/visual-geometry-v1.json",
+        "kind": "rendering_shapes_by_sector_not_collision",
+        "scope": "authored_visual_fields_only",
+        "sha256": "bc315a5c833d4e39a7e71486df883617a240262363ff194b17bc5df3205c6d33"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 8569,
+        "file": "maps/37-unova-liga-camara-sob-praca/map-v1.png",
+        "height_px": 340,
+        "sha256": "0f54fd20f2e17f317de6c1f82d2f99bfb41e56dd6554fd400b1a09e0c581aa91",
+        "width_px": 596
+      },
+      "review_number": 37,
+      "revision": "V1",
+      "slug": "unova-liga-camara-sob-praca",
+      "title": "Câmara sob a praça",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": null,
+      "geometry_status": "absent_in_authored_record",
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 44686,
+        "file": "maps/38-unova-liga-templo-alder/map-v1.png",
+        "height_px": 1087,
+        "sha256": "bf71f3201e61db2f039118c4e51a6ece84c95b95bf18bf7e6056b68eb210d8e1",
+        "width_px": 854
+      },
+      "review_number": 38,
+      "revision": "V1",
+      "slug": "unova-liga-templo-alder",
+      "title": "Templo do Campeão",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/39-unova-castelo-de-n-1f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "3a2174d636f2e55788c9d4a12d773c5ed32904646d5f616257c6f4b405adaf24"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 21227,
+        "file": "maps/39-unova-castelo-de-n-1f/map-v1.png",
+        "height_px": 468,
+        "sha256": "68d30fa57e273d1d478472562dba708f774cb0dde4d0fd76fe3f0332cb2e7334",
+        "width_px": 1089
+      },
+      "review_number": 39,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-1f",
+      "title": "Castelo de N 1F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/40-unova-castelo-de-n-2f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "c52a1257c25b89eb954e68d6bb1e01bf7d355c56feb69183a455906719ecaea5"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 23723,
+        "file": "maps/40-unova-castelo-de-n-2f/map-v1.png",
+        "height_px": 405,
+        "sha256": "8191cf6b09878b11a27068e125056da2aa947d9da3e6f024dd56cc4e3e8a3766",
+        "width_px": 1260
+      },
+      "review_number": 40,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-2f",
+      "title": "Castelo de N 2F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/41-unova-castelo-de-n-3f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "a44d907aecbc52e379a5f8cf2f0dd7a2c674788404db06758670ded0bba1747d"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 25821,
+        "file": "maps/41-unova-castelo-de-n-3f/map-v1.png",
+        "height_px": 408,
+        "sha256": "cc3330293bd5862123c6dd4614249c41779f2f55e585a9cada0bfdb015acdcda",
+        "width_px": 1281
+      },
+      "review_number": 41,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-3f",
+      "title": "Castelo de N 3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/42-unova-castelo-de-n-4f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "ac830fed78a73bb188a056602a357af51d56955681c42ac17aced4aab4404843"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 24698,
+        "file": "maps/42-unova-castelo-de-n-4f/map-v1.png",
+        "height_px": 420,
+        "sha256": "02a324c08c2ff8c6f2e31ddc5fd94f059b597731e8140c899b356a6bde22751a",
+        "width_px": 1263
+      },
+      "review_number": 42,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-4f",
+      "title": "Castelo de N 4F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/43-unova-castelo-de-n-5f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "3adc720e9efe4e619c31f18736dbe1fcdec5946a1a307436b9dcfe1a62f514de"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 13185,
+        "file": "maps/43-unova-castelo-de-n-5f/map-v1.png",
+        "height_px": 345,
+        "sha256": "8d9dd3c3cf365311f09eecc8dd0d95fe2462d9c170df6040d13729ba5efe67f3",
+        "width_px": 1263
+      },
+      "review_number": 43,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-5f",
+      "title": "Castelo de N 5F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/44-unova-castelo-de-n-anthea-e-concordia/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "f55389766d7ca473ee573f64c282702f8b1712740bbab7ce79b3c1e20bc03d28"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 20852,
+        "file": "maps/44-unova-castelo-de-n-anthea-e-concordia/map-v1.png",
+        "height_px": 327,
+        "sha256": "269d2147103274108fe101b1b1db0376ec14b628e4f068caf46dbff460a70f2a",
+        "width_px": 351
+      },
+      "review_number": 44,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-anthea-e-concordia",
+      "title": "Castelo de N: Anthea e Concordia",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/45-unova-castelo-de-n-laboratorio-3f/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "cd475a0e43a7b65b6f8a272a518fe34d5afbae9d4f5032dbabb8cacd7d499fe9"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 15022,
+        "file": "maps/45-unova-castelo-de-n-laboratorio-3f/map-v1.png",
+        "height_px": 372,
+        "sha256": "01555f1802e43b45044998206e54483889f81aaa3f35744a8044a3a859525201",
+        "width_px": 282
+      },
+      "review_number": 45,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-laboratorio-3f",
+      "title": "Castelo de N: Laboratório 3F",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/46-unova-castelo-de-n-quarto-de-n/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "9b5adceea9c869a09cacd09523a62c46f4d52c79b76b8ae685b2e21e7cdbaffb"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 20306,
+        "file": "maps/46-unova-castelo-de-n-quarto-de-n/map-v1.png",
+        "height_px": 396,
+        "sha256": "6adfc923d0d8133b89af0b9eedbee28343d02eb2bb296d9ec3c77e0b624bd7c1",
+        "width_px": 384
+      },
+      "review_number": 46,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-quarto-de-n",
+      "title": "Castelo de N: Quarto de N",
+      "visual_status": "approved"
+    },
+    {
+      "geometry": {
+        "file": "maps/47-unova-castelo-de-n-sala-do-trono/visual-geometry-v1.json",
+        "kind": "reference_crop_and_visual_anchor_points",
+        "scope": "authored_visual_fields_only",
+        "sha256": "a59eb5a9007f6c7ff48df60103c01ca4236fb7ffa06e97c2faf5aae365257348"
+      },
+      "mapid": null,
+      "mapid_status": "unassigned",
+      "png": {
+        "bytes": 78682,
+        "file": "maps/47-unova-castelo-de-n-sala-do-trono/map-v1.png",
+        "height_px": 1083,
+        "sha256": "b25bcfb25c42b3f0f83fefabfabc6a05012af7582c442a09d01e0bd77e778690",
+        "width_px": 510
+      },
+      "review_number": 47,
+      "revision": "V1",
+      "slug": "unova-castelo-de-n-sala-do-trono",
+      "title": "Castelo de N: Sala do Trono",
+      "visual_status": "approved"
+    }
+  ],
+  "maps_count": 47,
+  "region": "Unova",
+  "revision": "V1",
+  "schema": "unova-bw1-47-approved-visual-archive-v1",
+  "scope": "visual_art_archive_only"
+}

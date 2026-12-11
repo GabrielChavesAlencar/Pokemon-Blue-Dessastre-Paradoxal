@@ -1,0 +1,178 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "north-lake-miloch",
+  "local": "North Lake Miloch",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1824,
+    928
+  ],
+  "dimensoes_grade": [
+    57,
+    29
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "962619549aa52beeb4e862d1c32115c3bbfa7ada9a118c5e942cabf808d4eacb",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      300,
+      509,
+      525,
+      622
+    ],
+    "visual_focus_nodes": [
+      [
+        340,
+        520
+      ],
+      [
+        453,
+        509
+      ],
+      [
+        479,
+        522
+      ],
+      [
+        497,
+        557
+      ],
+      [
+        518,
+        582
+      ],
+      [
+        487,
+        598
+      ],
+      [
+        439,
+        580
+      ],
+      [
+        397,
+        594
+      ],
+      [
+        366,
+        613
+      ],
+      [
+        337,
+        616
+      ],
+      [
+        311,
+        600
+      ],
+      [
+        307,
+        582
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "east-lake-axewell",
+        "anchor_global": [
+          339,
+          547
+        ],
+        "anchor_local_grid": [
+          9.75,
+          9.5
+        ],
+        "direction": "W",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "south-lake-miloch",
+        "anchor_global": [
+          409,
+          603
+        ],
+        "anchor_local_grid": [
+          27.25,
+          23.5
+        ],
+        "direction": "S",
+        "kind": "shore",
+        "active": false
+      },
+      {
+        "neighbor": "giants-seat",
+        "anchor_global": [
+          470,
+          588
+        ],
+        "anchor_local_grid": [
+          42.5,
+          19.75
+        ],
+        "direction": "E",
+        "kind": "land",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 11,
+    "tree_positions_grid": [
+      [
+        6.5,
+        6.0
+      ],
+      [
+        11.0,
+        6.75
+      ],
+      [
+        23.5,
+        6.75
+      ],
+      [
+        35.75,
+        8.25
+      ],
+      [
+        2.25,
+        8.5
+      ],
+      [
+        28.75,
+        9.25
+      ],
+      [
+        41.25,
+        10.0
+      ],
+      [
+        46.25,
+        13.0
+      ],
+      [
+        50.25,
+        20.5
+      ],
+      [
+        8.0,
+        25.75
+      ],
+      [
+        53.0,
+        28.25
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 72028,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "952f99dce9b3deff6e5a7a9d6f13401767d60074c1e29bcc38ae5823c99085f5"
+    }
+  }
+}

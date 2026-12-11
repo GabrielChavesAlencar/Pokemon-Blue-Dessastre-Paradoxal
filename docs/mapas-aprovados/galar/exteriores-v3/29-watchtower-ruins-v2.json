@@ -1,0 +1,132 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "watchtower-ruins",
+  "local": "Watchtower Ruins",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    960,
+    992
+  ],
+  "dimensoes_grade": [
+    30,
+    31
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "15701d6b876ce3a88b53c2b663c3ba7aff1f586b5b2ed6ff0dcbec065408e8cf",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      46,
+      554,
+      166,
+      678
+    ],
+    "visual_focus_nodes": [
+      [
+        48,
+        641
+      ],
+      [
+        81,
+        608
+      ],
+      [
+        111,
+        579
+      ],
+      [
+        133,
+        571
+      ],
+      [
+        159,
+        565
+      ],
+      [
+        155,
+        632
+      ],
+      [
+        110,
+        650
+      ],
+      [
+        96,
+        667
+      ],
+      [
+        76,
+        657
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "dappled-grove",
+        "anchor_global": [
+          80,
+          649
+        ],
+        "anchor_local_grid": [
+          8.5,
+          23.75
+        ],
+        "direction": "S",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "west-lake-axewell",
+        "anchor_global": [
+          147,
+          627
+        ],
+        "anchor_local_grid": [
+          25.25,
+          18.25
+        ],
+        "direction": "E",
+        "kind": "land",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 6,
+    "tree_positions_grid": [
+      [
+        28.0,
+        8.0
+      ],
+      [
+        22.25,
+        18.0
+      ],
+      [
+        18.25,
+        20.25
+      ],
+      [
+        15.5,
+        22.75
+      ],
+      [
+        2.5,
+        28.5
+      ],
+      [
+        11.25,
+        29.5
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 21080,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "40c936a5ca6cc5d4ba05afd2a58bee6ad71b73343245df45c504503d0e151391"
+    }
+  }
+}

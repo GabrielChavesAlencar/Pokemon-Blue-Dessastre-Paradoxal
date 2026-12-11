@@ -1,0 +1,493 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "wyndon",
+  "local": "Wyndon",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    2432,
+    1920
+  ],
+  "dimensoes_grade": [
+    76,
+    60
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "334c16ca5a81397ef0a8a77cc8ed08664ada1ed28e896931a1831567635a9f3f",
+  "geometria": {
+    "encounter_grass_patches": 0,
+    "grass_rgss_id": null,
+    "visual_anchors": [
+      "Rota 10: chegada no sul",
+      "Hotel Rose of the Rondelands: acesso pela ponte oeste",
+      "Bairro residencial e parque ao leste, fachada do estádio na praça norte",
+      "A Rose Tower não é uma nova área/saída neste desenho"
+    ],
+    "placements": [
+      {
+        "model": "0-kanto-stock-compact-red",
+        "region": "Kanto",
+        "roof": "red",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2032,
+            2033,
+            2035
+          ],
+          [
+            2040,
+            2041,
+            2043
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "4080de2fd13ab76d37cc4b8366f934d1e97a958afa7891819357d191e0d77002",
+        "door_anchor": [
+          1374,
+          995
+        ],
+        "position": [
+          1326,
+          899
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1306,
+          864,
+          1444,
+          1005
+        ]
+      },
+      {
+        "model": "1-kanto-stock-compact-green",
+        "region": "Kanto",
+        "roof": "green",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2036,
+            2037,
+            2039
+          ],
+          [
+            2044,
+            2045,
+            2047
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "39d0b5c07fdcd5d13b7c9cab4335f5c816bac763618805435a42ddcba810d1c1",
+        "door_anchor": [
+          1470,
+          1219
+        ],
+        "position": [
+          1422,
+          1123
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1402,
+          1088,
+          1540,
+          1229
+        ]
+      },
+      {
+        "model": "2-kanto-stock-compact-blue",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2048,
+            2049,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "1bc3de47e2828ac512dbba4dabb6c5fc632aebb18d57019015294ce56a9e8c16",
+        "door_anchor": [
+          1822,
+          1091
+        ],
+        "position": [
+          1774,
+          995
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1754,
+          960,
+          1892,
+          1101
+        ]
+      },
+      {
+        "model": "3-kanto-stock-compact-gold",
+        "region": "Kanto",
+        "roof": "gold",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2052,
+            2053,
+            2055
+          ],
+          [
+            2060,
+            2061,
+            2063
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "869fb881c45719a6558b072eec6371b1125d52269241effead1a6f1a53730ca6",
+        "door_anchor": [
+          1790,
+          1315
+        ],
+        "position": [
+          1742,
+          1219
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1722,
+          1184,
+          1860,
+          1325
+        ]
+      },
+      {
+        "model": "0-kanto-stock-compact-red",
+        "region": "Kanto",
+        "roof": "red",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2032,
+            2033,
+            2035
+          ],
+          [
+            2040,
+            2041,
+            2043
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "4080de2fd13ab76d37cc4b8366f934d1e97a958afa7891819357d191e0d77002",
+        "door_anchor": [
+          1886,
+          1827
+        ],
+        "position": [
+          1838,
+          1731
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1818,
+          1696,
+          1956,
+          1837
+        ]
+      },
+      {
+        "model": "1-kanto-stock-compact-green",
+        "region": "Kanto",
+        "roof": "green",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2036,
+            2037,
+            2039
+          ],
+          [
+            2044,
+            2045,
+            2047
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "39d0b5c07fdcd5d13b7c9cab4335f5c816bac763618805435a42ddcba810d1c1",
+        "door_anchor": [
+          2110,
+          1795
+        ],
+        "position": [
+          2062,
+          1699
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          2042,
+          1664,
+          2180,
+          1805
+        ]
+      },
+      {
+        "model": "2-kanto-stock-compact-blue",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2048,
+            2049,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "1bc3de47e2828ac512dbba4dabb6c5fc632aebb18d57019015294ce56a9e8c16",
+        "door_anchor": [
+          2270,
+          1827
+        ],
+        "position": [
+          2222,
+          1731
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          2202,
+          1696,
+          2340,
+          1837
+        ]
+      },
+      {
+        "model": "3-kanto-stock-compact-gold",
+        "region": "Kanto",
+        "roof": "gold",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2052,
+            2053,
+            2055
+          ],
+          [
+            2060,
+            2061,
+            2063
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "869fb881c45719a6558b072eec6371b1125d52269241effead1a6f1a53730ca6",
+        "door_anchor": [
+          1054,
+          995
+        ],
+        "position": [
+          1006,
+          899
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          986,
+          864,
+          1124,
+          1005
+        ]
+      },
+      {
+        "model": "0-kanto-stock-compact-red",
+        "region": "Kanto",
+        "roof": "red",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2032,
+            2033,
+            2035
+          ],
+          [
+            2040,
+            2041,
+            2043
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "4080de2fd13ab76d37cc4b8366f934d1e97a958afa7891819357d191e0d77002",
+        "door_anchor": [
+          1118,
+          1187
+        ],
+        "position": [
+          1070,
+          1091
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1050,
+          1056,
+          1188,
+          1197
+        ]
+      },
+      {
+        "model": "1-kanto-stock-compact-green",
+        "region": "Kanto",
+        "roof": "green",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2036,
+            2037,
+            2039
+          ],
+          [
+            2044,
+            2045,
+            2047
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "39d0b5c07fdcd5d13b7c9cab4335f5c816bac763618805435a42ddcba810d1c1",
+        "door_anchor": [
+          1214,
+          1379
+        ],
+        "position": [
+          1166,
+          1283
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1146,
+          1248,
+          1284,
+          1389
+        ]
+      },
+      {
+        "model": "2-kanto-stock-compact-blue",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2048,
+            2049,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "1bc3de47e2828ac512dbba4dabb6c5fc632aebb18d57019015294ce56a9e8c16",
+        "door_anchor": [
+          350,
+          1539
+        ],
+        "position": [
+          302,
+          1443
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          282,
+          1408,
+          420,
+          1549
+        ]
+      }
+    ],
+    "doors_and_masks_unchanged": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "glimwood-tangle",
+  "local": "Glimwood Tangle",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1728,
+    1920
+  ],
+  "dimensoes_grade": [
+    54,
+    60
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "a630d703ca38ed3f60e94e82cde4f819e0ca48adc5b097ac9a3714e7fa485713",
+  "geometria": {
+    "encounter_grass_patches": 7,
+    "grass_rgss_id": 391,
+    "visual_anchors": [
+      "Stow-on-Side ao sul",
+      "Ballonlea na saída alta ao nordeste",
+      "Ramos e reentrâncias sem saída; degraus e desníveis ilustrativos"
+    ]
+  }
+}

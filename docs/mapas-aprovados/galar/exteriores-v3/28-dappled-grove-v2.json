@@ -1,0 +1,182 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "dappled-grove",
+  "local": "Dappled Grove",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    928,
+    1312
+  ],
+  "dimensoes_grade": [
+    29,
+    41
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "6d3ec7d3f38b2907cbdeed6c03940921e222531620c85c7f1d07fbc37098a5f0",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      35,
+      628,
+      149,
+      792
+    ],
+    "visual_focus_nodes": [
+      [
+        45,
+        642
+      ],
+      [
+        77,
+        644
+      ],
+      [
+        101,
+        666
+      ],
+      [
+        96,
+        700
+      ],
+      [
+        119,
+        729
+      ],
+      [
+        138,
+        740
+      ],
+      [
+        112,
+        784
+      ],
+      [
+        72,
+        760
+      ],
+      [
+        43,
+        732
+      ],
+      [
+        37,
+        677
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "rolling-fields",
+        "anchor_global": [
+          113,
+          760
+        ],
+        "anchor_local_grid": [
+          19.5,
+          33.0
+        ],
+        "direction": "SE",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "watchtower-ruins",
+        "anchor_global": [
+          80,
+          649
+        ],
+        "anchor_local_grid": [
+          11.25,
+          5.25
+        ],
+        "direction": "N",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "west-lake-axewell",
+        "anchor_global": [
+          104,
+          720
+        ],
+        "anchor_local_grid": [
+          17.25,
+          23.0
+        ],
+        "direction": "E",
+        "kind": "shore",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 14,
+    "tree_positions_grid": [
+      [
+        18.25,
+        4.25
+      ],
+      [
+        5.25,
+        10.0
+      ],
+      [
+        14.0,
+        11.0
+      ],
+      [
+        11.25,
+        13.25
+      ],
+      [
+        3.5,
+        14.5
+      ],
+      [
+        14.0,
+        18.0
+      ],
+      [
+        10.5,
+        19.5
+      ],
+      [
+        3.75,
+        19.75
+      ],
+      [
+        4.75,
+        25.0
+      ],
+      [
+        7.75,
+        27.5
+      ],
+      [
+        10.25,
+        29.75
+      ],
+      [
+        20.0,
+        31.0
+      ],
+      [
+        24.25,
+        34.5
+      ],
+      [
+        27.25,
+        39.25
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 54512,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "8309135b88110afd5dd2eb46e16f96d3d8d1317096d554cfec589eccb3d6b722"
+    }
+  }
+}

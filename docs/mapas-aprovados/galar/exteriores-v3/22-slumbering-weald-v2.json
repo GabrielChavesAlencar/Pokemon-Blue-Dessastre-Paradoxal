@@ -1,0 +1,27 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "slumbering-weald",
+  "local": "Slumbering Weald",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1600,
+    2304
+  ],
+  "dimensoes_grade": [
+    50,
+    72
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "c306066e4f1e05e15bcf43c79003c2f683aa1c4e1653dc45c3146aa93338d7cd",
+  "geometria": {
+    "encounter_grass_patches": 8,
+    "grass_rgss_id": 391,
+    "visual_anchors": [
+      "Postwick: única boca exterior no setor sudeste da adaptação",
+      "Pontes de pedra no rio e tronco caído no interior",
+      "Santuário no fim da trilha, com lago atrás; sem interação"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "art_sha256": "cc3330293bd5862123c6dd4614249c41779f2f55e585a9cada0bfdb015acdcda",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 41,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-3f",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "hall_middle('3f')",
+    "pontos_geometricos_referencia_local": {
+      "escada_2f": [
+        339,
+        75
+      ],
+      "escada_4f": [
+        91,
+        48
+      ],
+      "laboratorio": [
+        301,
+        33
+      ],
+      "porta_central": [
+        221,
+        33
+      ],
+      "porta_oeste": [
+        141,
+        33
+      ]
+    },
+    "tamanho_previa_px": [
+      1281,
+      408
+    ]
+  }
+}

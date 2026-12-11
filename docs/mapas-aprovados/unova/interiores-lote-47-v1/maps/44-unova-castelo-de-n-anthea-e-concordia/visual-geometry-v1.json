@@ -1,0 +1,24 @@
+{
+  "art_sha256": "269d2147103274108fe101b1b1db0376ec14b628e4f068caf46dbff460a70f2a",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 44,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-anthea-e-concordia",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "anthea",
+    "pontos_geometricos_referencia_local": {
+      "limiar_2f": [
+        58,
+        103
+      ]
+    },
+    "tamanho_previa_px": [
+      351,
+      327
+    ]
+  }
+}

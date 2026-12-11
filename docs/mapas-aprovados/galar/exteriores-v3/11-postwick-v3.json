@@ -1,0 +1,102 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "postwick",
+  "local": "Postwick",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    1632,
+    1056
+  ],
+  "dimensoes_grade": [
+    51,
+    33
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "a54a6d89f041306fee74028ce673cb916eb1a5202c0bbbdb6745ddae95149f20",
+  "geometria": {
+    "roads": [
+      [
+        [
+          0,
+          30
+        ],
+        [
+          8,
+          28
+        ],
+        [
+          15,
+          27
+        ],
+        [
+          23,
+          26
+        ],
+        [
+          32,
+          19
+        ],
+        [
+          32,
+          0
+        ]
+      ],
+      [
+        [
+          32,
+          19
+        ],
+        [
+          48,
+          19
+        ]
+      ],
+      [
+        [
+          42,
+          19
+        ],
+        [
+          42,
+          14
+        ]
+      ],
+      [
+        [
+          15,
+          27
+        ],
+        [
+          11,
+          22
+        ],
+        [
+          10,
+          19
+        ]
+      ]
+    ],
+    "scene_role_positions": "Rota 1:32,0;Slumbering Weald:0,30",
+    "site_footprints": [
+      [
+        "Protagonista",
+        5,
+        12,
+        9,
+        6,
+        "c"
+      ],
+      [
+        "Hop e Leon",
+        40,
+        9,
+        9,
+        6,
+        "c"
+      ]
+    ],
+    "whole_trees": 40
+  }
+}

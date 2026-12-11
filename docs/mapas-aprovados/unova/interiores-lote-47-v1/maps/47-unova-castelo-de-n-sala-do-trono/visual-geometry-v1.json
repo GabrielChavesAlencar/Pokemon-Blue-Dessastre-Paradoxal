@@ -1,0 +1,28 @@
+{
+  "art_sha256": "b25bcfb25c42b3f0f83fefabfabc6a05012af7582c442a09d01e0bd77e778690",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 47,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-sala-do-trono",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "throne",
+    "pontos_geometricos_referencia_local": {
+      "limiar_5f": [
+        85,
+        342
+      ],
+      "trono_intacto": [
+        85,
+        62
+      ]
+    },
+    "tamanho_previa_px": [
+      510,
+      1083
+    ]
+  }
+}

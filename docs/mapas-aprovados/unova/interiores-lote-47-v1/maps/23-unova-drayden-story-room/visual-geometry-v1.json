@@ -1,0 +1,139 @@
+{
+  "art_sha256": "303b109d51324a09f1860e3f0040e1fb3458f8cfdc69f984d6b943a0d44a66c5",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "visual_outline_and_anchors",
+  "map_id": null,
+  "review_number": 23,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-drayden-story-room",
+  "visual_geometry": {
+    "certainty": {
+      "confirmed": "White first-floor legend scene, paired central ornaments flanking the aisle and visible tips of a second pair at southern frame edge, staircase NE with wide lowest run, upper-right setback and pale tile floor",
+      "inferred": "South threshold is off-camera; drawn as an approximate edge in the central aisle. North wall top behind the dialogue is an authored finish. No room shape from BW2."
+    },
+    "dimensions": [
+      544,
+      448
+    ],
+    "geometry": {
+      "central_statue_centers": [
+        [
+          61.5,
+          140
+        ],
+        [
+          193,
+          140
+        ]
+      ],
+      "frame_coordinates_divided_by_4": true,
+      "ground_outline": [
+        [
+          52,
+          44
+        ],
+        [
+          134,
+          44
+        ],
+        [
+          133,
+          69
+        ],
+        [
+          179,
+          69
+        ],
+        [
+          181,
+          97
+        ],
+        [
+          237,
+          97
+        ],
+        [
+          253,
+          205
+        ],
+        [
+          158,
+          205
+        ],
+        [
+          157,
+          214
+        ],
+        [
+          99,
+          214
+        ],
+        [
+          99,
+          205
+        ],
+        [
+          31,
+          205
+        ],
+        [
+          17,
+          195
+        ]
+      ],
+      "lower_statue_centers_approx": [
+        [
+          48,
+          189
+        ],
+        [
+          208,
+          189
+        ]
+      ],
+      "staged_threshold_south": [
+        128,
+        211
+      ],
+      "stair_low_run": [
+        [
+          102,
+          75
+        ],
+        [
+          172,
+          87
+        ]
+      ],
+      "stairs_ne": [
+        [
+          135,
+          72
+        ],
+        [
+          138,
+          52
+        ],
+        [
+          161,
+          40
+        ],
+        [
+          177,
+          42
+        ],
+        [
+          172,
+          62
+        ]
+      ],
+      "story_scene_lane_x": 128
+    },
+    "grid": [
+      17,
+      14
+    ],
+    "tile_px": 32
+  }
+}

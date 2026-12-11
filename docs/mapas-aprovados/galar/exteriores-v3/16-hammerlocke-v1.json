@@ -1,0 +1,196 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "hammerlocke",
+  "local": "Hammerlocke",
+  "versao_visual": "V1",
+  "resolucao_px": [
+    2816,
+    1312
+  ],
+  "dimensoes_grade": [
+    88,
+    41
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "7ba8607450c4ee4ab8b1ff1cd3289877d2fc429bbd52ebe63f5cf02f09692b31",
+  "geometria": {
+    "roads": [
+      [
+        [
+          0,
+          22
+        ],
+        [
+          19,
+          22
+        ],
+        [
+          30,
+          22
+        ],
+        [
+          40,
+          29
+        ],
+        [
+          46,
+          29
+        ],
+        [
+          59,
+          29
+        ],
+        [
+          70,
+          20
+        ],
+        [
+          88,
+          20
+        ]
+      ],
+      [
+        [
+          47,
+          41
+        ],
+        [
+          47,
+          30
+        ],
+        [
+          47,
+          24
+        ],
+        [
+          48,
+          17
+        ],
+        [
+          48,
+          13
+        ]
+      ],
+      [
+        [
+          19,
+          22
+        ],
+        [
+          19,
+          15
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          9,
+          12
+        ]
+      ],
+      [
+        [
+          33,
+          24
+        ],
+        [
+          33,
+          15
+        ],
+        [
+          31,
+          10
+        ]
+      ],
+      [
+        [
+          67,
+          23
+        ],
+        [
+          67,
+          16
+        ],
+        [
+          70,
+          11
+        ],
+        [
+          70,
+          6
+        ]
+      ]
+    ],
+    "scene_role_positions": "Rota 6:0,22;Rota 7:87,20;Hammerlocke Hills:47,40",
+    "site_footprints": [
+      [
+        "Cofre",
+        6,
+        6,
+        16,
+        8,
+        "k"
+      ],
+      [
+        "Centro Pokémon oeste",
+        18,
+        15,
+        9,
+        6,
+        "p"
+      ],
+      [
+        "Butique",
+        25,
+        14,
+        6,
+        5,
+        "b"
+      ],
+      [
+        "Battle Café",
+        34,
+        15,
+        8,
+        6,
+        "b"
+      ],
+      [
+        "Estádio",
+        41,
+        6,
+        19,
+        12,
+        "k"
+      ],
+      [
+        "Centro Pokémon central",
+        50,
+        21,
+        9,
+        7,
+        "p"
+      ],
+      [
+        "Estação",
+        64,
+        4,
+        12,
+        8,
+        "e"
+      ],
+      [
+        "Centro Pokémon leste",
+        75,
+        13,
+        8,
+        7,
+        "p"
+      ]
+    ],
+    "whole_trees": 36
+  }
+}

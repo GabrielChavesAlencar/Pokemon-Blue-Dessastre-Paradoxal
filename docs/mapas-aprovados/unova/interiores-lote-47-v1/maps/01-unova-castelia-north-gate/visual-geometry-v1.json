@@ -1,0 +1,90 @@
+{
+  "art_sha256": "df98bdd56f7449d6749555604cb1e89abe380e35d7fe8fff123a266d4156a9fa",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "visual_outline_and_anchors",
+  "map_id": null,
+  "review_number": 1,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelia-north-gate",
+  "visual_geometry": {
+    "dimensions": [
+      544,
+      416
+    ],
+    "features": {
+      "east_counter_bbox": [
+        178,
+        96,
+        232,
+        148
+      ],
+      "east_upper_fixture_bbox": [
+        177,
+        12,
+        196,
+        41
+      ],
+      "north_to_route4": [
+        127,
+        6
+      ],
+      "south_to_castelia": [
+        129,
+        184
+      ],
+      "walkable_footprint_original_pixels": [
+        [
+          66,
+          9
+        ],
+        [
+          190,
+          9
+        ],
+        [
+          239,
+          174
+        ],
+        [
+          160,
+          174
+        ],
+        [
+          160,
+          187
+        ],
+        [
+          99,
+          187
+        ],
+        [
+          99,
+          174
+        ],
+        [
+          34,
+          174
+        ]
+      ],
+      "west_noticeboard_bbox": [
+        5,
+        0,
+        64,
+        105
+      ],
+      "west_pink_marker_bbox": [
+        65,
+        70,
+        92,
+        99
+      ]
+    },
+    "geometry_basis": "screen-coordinate pixel geometry at 2×, no nonuniform scaling; bottom threshold extrapolated from visible central blue band, exact off-camera footprint not asserted",
+    "grid": [
+      17,
+      13
+    ],
+    "tile_px": 32
+  }
+}

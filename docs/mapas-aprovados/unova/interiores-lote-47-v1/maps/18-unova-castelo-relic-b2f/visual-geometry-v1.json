@@ -1,0 +1,423 @@
+{
+  "art_sha256": "2c11b930069b9981e300e633576df9e7f9b70af972b906e6870e549e034acd0c",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "authoring_coordinate_geometric_primitives_and_layout_notes",
+  "map_id": null,
+  "review_number": 18,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-relic-b2f",
+  "visual_geometry": {
+    "aspect_ratio": 1.0663716814159292,
+    "authoring_coordinates": [
+      459,
+      430
+    ],
+    "geometric_primitives": [
+      {
+        "points": [
+          [
+            54,
+            43
+          ],
+          [
+            240,
+            43
+          ],
+          [
+            240,
+            110
+          ],
+          [
+            402,
+            110
+          ],
+          [
+            402,
+            308
+          ],
+          [
+            306,
+            308
+          ],
+          [
+            306,
+            218
+          ],
+          [
+            153,
+            218
+          ],
+          [
+            153,
+            236
+          ],
+          [
+            261,
+            236
+          ],
+          [
+            261,
+            335
+          ],
+          [
+            54,
+            335
+          ]
+        ],
+        "primitive": "#100d09"
+      },
+      {
+        "points": [
+          [
+            54,
+            39
+          ],
+          [
+            240,
+            39
+          ],
+          [
+            240,
+            106
+          ],
+          [
+            402,
+            106
+          ],
+          [
+            402,
+            304
+          ],
+          [
+            306,
+            304
+          ],
+          [
+            306,
+            214
+          ],
+          [
+            153,
+            214
+          ],
+          [
+            153,
+            232
+          ],
+          [
+            261,
+            232
+          ],
+          [
+            261,
+            331
+          ],
+          [
+            54,
+            331
+          ]
+        ],
+        "primitive": "sand"
+      },
+      {
+        "points": [
+          [
+            54,
+            39
+          ],
+          [
+            240,
+            39
+          ],
+          [
+            240,
+            70
+          ],
+          [
+            54,
+            70
+          ]
+        ],
+        "primitive": "brown"
+      },
+      {
+        "points": [
+          [
+            57,
+            44
+          ],
+          [
+            65,
+            44
+          ],
+          [
+            65,
+            68
+          ],
+          [
+            57,
+            68
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            229,
+            44
+          ],
+          [
+            237,
+            44
+          ],
+          [
+            237,
+            68
+          ],
+          [
+            229,
+            68
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            240,
+            106
+          ],
+          [
+            402,
+            106
+          ],
+          [
+            402,
+            141
+          ],
+          [
+            240,
+            141
+          ]
+        ],
+        "primitive": "brown"
+      },
+      {
+        "points": [
+          [
+            243,
+            111
+          ],
+          [
+            251,
+            111
+          ],
+          [
+            251,
+            139
+          ],
+          [
+            243,
+            139
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            391,
+            111
+          ],
+          [
+            399,
+            111
+          ],
+          [
+            399,
+            139
+          ],
+          [
+            391,
+            139
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            154,
+            231
+          ],
+          [
+            261,
+            231
+          ],
+          [
+            261,
+            269
+          ],
+          [
+            154,
+            269
+          ]
+        ],
+        "primitive": "brown"
+      },
+      {
+        "points": [
+          [
+            157,
+            236
+          ],
+          [
+            165,
+            236
+          ],
+          [
+            165,
+            267
+          ],
+          [
+            157,
+            267
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            250,
+            236
+          ],
+          [
+            258,
+            236
+          ],
+          [
+            258,
+            267
+          ],
+          [
+            250,
+            267
+          ]
+        ],
+        "primitive": "#846240"
+      },
+      {
+        "points": [
+          [
+            61,
+            73
+          ],
+          [
+            144,
+            73
+          ],
+          [
+            144,
+            140
+          ],
+          [
+            61,
+            140
+          ]
+        ],
+        "primitive": "sand"
+      },
+      {
+        "points": [
+          [
+            65,
+            79
+          ],
+          [
+            117,
+            79
+          ],
+          [
+            117,
+            122
+          ],
+          [
+            65,
+            122
+          ]
+        ],
+        "primitive": "brown"
+      },
+      {
+        "points": [
+          [
+            72,
+            90
+          ],
+          [
+            112,
+            90
+          ],
+          [
+            112,
+            115
+          ],
+          [
+            72,
+            115
+          ]
+        ],
+        "primitive": "#251c12"
+      },
+      {
+        "a": [
+          193,
+          112
+        ],
+        "b": [
+          236,
+          65
+        ],
+        "primitive": "stairs",
+        "style": "brown",
+        "width": 22
+      },
+      {
+        "clip": 212,
+        "primitive": "quicksand",
+        "radii": [
+          36,
+          34
+        ],
+        "x": 246,
+        "y": 198
+      },
+      {
+        "clip": 330,
+        "primitive": "quicksand",
+        "radii": [
+          38,
+          38
+        ],
+        "x": 161,
+        "y": 328
+      },
+      {
+        "clip": null,
+        "primitive": "sand_mark",
+        "radii": [
+          25,
+          22
+        ],
+        "x": 355,
+        "y": 240
+      }
+    ],
+    "layout_notes": "Ala direita BW1: sala quebrada em L, escada no nicho norte, poço forte central e poço sul, com marca rasa a leste.",
+    "native_material_grid": 32,
+    "scale": "equal 1:1 display, no resizing; authored coordinate transform uses uniform scale"
+  }
+}

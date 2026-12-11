@@ -1,0 +1,102 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "axews-eye",
+  "local": "Axew’s Eye",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1248,
+    896
+  ],
+  "dimensoes_grade": [
+    39,
+    28
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "d51e7c54fb678efcb75940bb234ca5217557877379656406e0aefab62325fbe8",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      209,
+      620,
+      363,
+      732
+    ],
+    "visual_focus_nodes": [
+      [
+        217,
+        630
+      ],
+      [
+        248,
+        626
+      ],
+      [
+        323,
+        642
+      ],
+      [
+        347,
+        662
+      ],
+      [
+        353,
+        695
+      ],
+      [
+        333,
+        721
+      ],
+      [
+        283,
+        725
+      ],
+      [
+        234,
+        703
+      ],
+      [
+        212,
+        673
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "east-lake-axewell",
+        "anchor_global": [
+          289,
+          680
+        ],
+        "anchor_local_grid": [
+          20.0,
+          15.0
+        ],
+        "direction": "shore",
+        "kind": "water only",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 2,
+    "tree_positions_grid": [
+      [
+        24.0,
+        16.0
+      ],
+      [
+        20.0,
+        17.75
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 17120,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "d417b2fddb824769ee15a9caed38003d68900223f63902f83f8a704ea32bd4ad"
+    }
+  }
+}

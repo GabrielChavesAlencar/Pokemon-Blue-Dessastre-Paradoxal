@@ -1,0 +1,1173 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "rota-08",
+  "local": "Rota 8",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1536,
+    2336
+  ],
+  "dimensoes_grade": [
+    48,
+    73
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "fd38932237f959fc80d241e703e7c93081c2e20ff0ee1dd02f6f4a98285e4c1b",
+  "geometria": {
+    "connectors": [
+      {
+        "name": "Circhester",
+        "x": 64,
+        "y": 0,
+        "scope": "visual-only"
+      },
+      {
+        "name": "Rota 7",
+        "x": 62,
+        "y": 100,
+        "scope": "visual-only"
+      }
+    ],
+    "draft_normalized": {
+      "title": "Rota 8",
+      "subtitle": "Ruínas · Steamdrift Way · Circhester",
+      "size": [
+        48,
+        73
+      ],
+      "theme": "ruins",
+      "caveat": "O portal separa dois setores contínuos nesta prancha. Ajuste 2D de escadas e saliências, sem interações ou passagem ativadas.",
+      "connectors": [
+        {
+          "name": "Circhester",
+          "x": 64,
+          "y": 0,
+          "scope": "visual-only"
+        },
+        {
+          "name": "Rota 7",
+          "x": 62,
+          "y": 100,
+          "scope": "visual-only"
+        }
+      ],
+      "lands": [
+        {
+          "p": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              0.0
+            ],
+            [
+              100.0,
+              25.0
+            ],
+            [
+              82.0,
+              27.0
+            ],
+            [
+              63.0,
+              24.0
+            ],
+            [
+              39.0,
+              25.0
+            ],
+            [
+              17.0,
+              23.0
+            ],
+            [
+              0.0,
+              25.0
+            ]
+          ],
+          "kind": "snow"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              17.0
+            ],
+            [
+              22.0,
+              16.0
+            ],
+            [
+              37.0,
+              17.0
+            ],
+            [
+              52.0,
+              14.0
+            ],
+            [
+              71.0,
+              15.0
+            ],
+            [
+              84.0,
+              20.0
+            ],
+            [
+              100.0,
+              17.0
+            ],
+            [
+              100.0,
+              21.0
+            ],
+            [
+              84.0,
+              25.0
+            ],
+            [
+              69.0,
+              21.0
+            ],
+            [
+              53.0,
+              21.0
+            ],
+            [
+              39.0,
+              23.0
+            ],
+            [
+              20.0,
+              22.0
+            ],
+            [
+              0.0,
+              23.0
+            ]
+          ],
+          "kind": "water"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              25.0
+            ],
+            [
+              22.0,
+              25.0
+            ],
+            [
+              22.0,
+              31.0
+            ],
+            [
+              33.0,
+              34.0
+            ],
+            [
+              26.0,
+              38.0
+            ],
+            [
+              20.0,
+              52.0
+            ],
+            [
+              15.0,
+              65.0
+            ],
+            [
+              23.0,
+              71.0
+            ],
+            [
+              36.0,
+              81.0
+            ],
+            [
+              33.0,
+              89.0
+            ],
+            [
+              41.0,
+              100.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              76.0,
+              25.0
+            ],
+            [
+              100.0,
+              24.0
+            ],
+            [
+              100.0,
+              100.0
+            ],
+            [
+              75.0,
+              100.0
+            ],
+            [
+              75.0,
+              91.0
+            ],
+            [
+              82.0,
+              91.0
+            ],
+            [
+              83.0,
+              81.0
+            ],
+            [
+              72.0,
+              74.0
+            ],
+            [
+              77.0,
+              65.0
+            ],
+            [
+              78.0,
+              56.0
+            ],
+            [
+              89.0,
+              49.0
+            ],
+            [
+              83.0,
+              43.0
+            ],
+            [
+              87.0,
+              34.0
+            ],
+            [
+              79.0,
+              31.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              27.0,
+              41.0
+            ],
+            [
+              33.0,
+              37.0
+            ],
+            [
+              54.0,
+              37.0
+            ],
+            [
+              54.0,
+              40.0
+            ],
+            [
+              59.0,
+              40.0
+            ],
+            [
+              59.0,
+              52.0
+            ],
+            [
+              49.0,
+              54.0
+            ],
+            [
+              34.0,
+              54.0
+            ],
+            [
+              34.0,
+              48.0
+            ],
+            [
+              27.0,
+              48.0
+            ]
+          ],
+          "kind": "platform"
+        },
+        {
+          "p": [
+            [
+              40.0,
+              62.0
+            ],
+            [
+              57.0,
+              60.0
+            ],
+            [
+              60.0,
+              66.0
+            ],
+            [
+              58.0,
+              75.0
+            ],
+            [
+              45.0,
+              77.0
+            ],
+            [
+              43.0,
+              70.0
+            ],
+            [
+              39.0,
+              69.0
+            ]
+          ],
+          "kind": "platform"
+        },
+        {
+          "p": [
+            [
+              57.0,
+              42.0
+            ],
+            [
+              72.0,
+              42.0
+            ],
+            [
+              72.0,
+              49.0
+            ],
+            [
+              65.0,
+              54.0
+            ],
+            [
+              64.0,
+              59.0
+            ],
+            [
+              56.0,
+              58.0
+            ]
+          ],
+          "kind": "platform"
+        },
+        {
+          "p": [
+            [
+              41.0,
+              82.0
+            ],
+            [
+              55.0,
+              80.0
+            ],
+            [
+              68.0,
+              82.0
+            ],
+            [
+              72.0,
+              86.0
+            ],
+            [
+              66.0,
+              91.0
+            ],
+            [
+              44.0,
+              90.0
+            ]
+          ],
+          "kind": "platform"
+        }
+      ],
+      "routes": [
+        {
+          "w": 3.3,
+          "p": [
+            [
+              62.0,
+              100.0
+            ],
+            [
+              62.0,
+              88.0
+            ],
+            [
+              68.0,
+              87.0
+            ],
+            [
+              68.0,
+              80.0
+            ],
+            [
+              55.0,
+              78.0
+            ],
+            [
+              42.0,
+              78.0
+            ],
+            [
+              41.0,
+              70.0
+            ],
+            [
+              51.0,
+              69.0
+            ],
+            [
+              54.0,
+              63.0
+            ],
+            [
+              48.0,
+              59.0
+            ],
+            [
+              36.0,
+              60.0
+            ],
+            [
+              30.0,
+              56.0
+            ],
+            [
+              29.0,
+              49.0
+            ],
+            [
+              31.0,
+              43.0
+            ],
+            [
+              26.0,
+              40.0
+            ],
+            [
+              26.0,
+              35.0
+            ],
+            [
+              43.0,
+              33.0
+            ],
+            [
+              56.0,
+              34.0
+            ],
+            [
+              61.0,
+              29.0
+            ],
+            [
+              63.0,
+              25.0
+            ],
+            [
+              64.0,
+              13.0
+            ],
+            [
+              64.0,
+              0.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.15,
+          "p": [
+            [
+              36.0,
+              60.0
+            ],
+            [
+              25.0,
+              61.0
+            ],
+            [
+              23.0,
+              56.0
+            ],
+            [
+              25.0,
+              52.0
+            ],
+            [
+              29.0,
+              49.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.1,
+          "p": [
+            [
+              48.0,
+              59.0
+            ],
+            [
+              63.0,
+              57.0
+            ],
+            [
+              72.0,
+              58.0
+            ],
+            [
+              74.0,
+              52.0
+            ],
+            [
+              74.0,
+              45.0
+            ],
+            [
+              66.0,
+              41.0
+            ],
+            [
+              62.0,
+              47.0
+            ],
+            [
+              59.0,
+              50.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.1,
+          "p": [
+            [
+              51.0,
+              69.0
+            ],
+            [
+              61.0,
+              69.0
+            ],
+            [
+              64.0,
+              72.0
+            ],
+            [
+              62.0,
+              77.0
+            ],
+            [
+              55.0,
+              78.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2,
+          "p": [
+            [
+              43.0,
+              33.0
+            ],
+            [
+              46.0,
+              38.0
+            ],
+            [
+              47.0,
+              44.0
+            ],
+            [
+              42.0,
+              47.0
+            ],
+            [
+              36.0,
+              47.0
+            ],
+            [
+              31.0,
+              43.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.1,
+          "p": [
+            [
+              64.0,
+              10.0
+            ],
+            [
+              75.0,
+              10.0
+            ],
+            [
+              82.0,
+              6.0
+            ],
+            [
+              88.0,
+              6.0
+            ],
+            [
+              91.0,
+              10.0
+            ]
+          ],
+          "kind": "snowpath"
+        }
+      ],
+      "bridges": [
+        {
+          "w": 3.25,
+          "p": [
+            [
+              63.5,
+              22.0
+            ],
+            [
+              64.0,
+              15.0
+            ]
+          ],
+          "kind": "stone"
+        }
+      ],
+      "grass": [
+        {
+          "p": [
+            [
+              69.0,
+              5.0
+            ],
+            [
+              75.0,
+              4.0
+            ],
+            [
+              80.0,
+              5.0
+            ],
+            [
+              79.0,
+              8.0
+            ],
+            [
+              74.0,
+              9.0
+            ],
+            [
+              68.0,
+              8.0
+            ]
+          ],
+          "kind": "frost"
+        },
+        {
+          "p": [
+            [
+              82.0,
+              10.0
+            ],
+            [
+              89.0,
+              8.0
+            ],
+            [
+              93.0,
+              10.0
+            ],
+            [
+              92.0,
+              13.0
+            ],
+            [
+              87.0,
+              15.0
+            ],
+            [
+              82.0,
+              13.0
+            ]
+          ],
+          "kind": "frost"
+        },
+        {
+          "p": [
+            [
+              33.0,
+              49.0
+            ],
+            [
+              37.0,
+              48.0
+            ],
+            [
+              41.0,
+              49.0
+            ],
+            [
+              40.0,
+              53.0
+            ],
+            [
+              34.0,
+              55.0
+            ]
+          ],
+          "kind": "scrub"
+        },
+        {
+          "p": [
+            [
+              62.0,
+              52.0
+            ],
+            [
+              66.0,
+              49.0
+            ],
+            [
+              71.0,
+              48.0
+            ],
+            [
+              73.0,
+              49.0
+            ],
+            [
+              70.0,
+              53.0
+            ],
+            [
+              64.0,
+              55.0
+            ]
+          ],
+          "kind": "scrub"
+        },
+        {
+          "p": [
+            [
+              34.0,
+              67.0
+            ],
+            [
+              39.0,
+              63.0
+            ],
+            [
+              45.0,
+              63.0
+            ],
+            [
+              46.0,
+              66.0
+            ],
+            [
+              41.0,
+              69.0
+            ],
+            [
+              34.0,
+              71.0
+            ]
+          ],
+          "kind": "scrub"
+        },
+        {
+          "p": [
+            [
+              66.0,
+              78.0
+            ],
+            [
+              71.0,
+              77.0
+            ],
+            [
+              76.0,
+              79.0
+            ],
+            [
+              74.0,
+              84.0
+            ],
+            [
+              69.0,
+              85.0
+            ],
+            [
+              66.0,
+              82.0
+            ]
+          ],
+          "kind": "scrub"
+        }
+      ],
+      "features": [
+        {
+          "kind": "arch",
+          "x": 63,
+          "y": 25,
+          "w": 6,
+          "h": 3
+        },
+        {
+          "kind": "camp",
+          "x": 27,
+          "y": 35,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "ladder",
+          "x": 40,
+          "y": 48,
+          "w": 1,
+          "h": 4
+        },
+        {
+          "kind": "ladder",
+          "x": 72,
+          "y": 54,
+          "w": 1,
+          "h": 4
+        },
+        {
+          "kind": "ladder",
+          "x": 57,
+          "y": 70,
+          "w": 1,
+          "h": 3
+        },
+        {
+          "kind": "steps",
+          "x": 47,
+          "y": 61,
+          "w": 3,
+          "h": 3
+        },
+        {
+          "kind": "steps",
+          "x": 68,
+          "y": 86,
+          "w": 3,
+          "h": 3
+        },
+        {
+          "kind": "hole",
+          "x": 58,
+          "y": 51,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "hole",
+          "x": 38,
+          "y": 59,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "hole",
+          "x": 63,
+          "y": 73,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "ruin",
+          "x": 31,
+          "y": 37,
+          "w": 4,
+          "h": 2
+        },
+        {
+          "kind": "ruin",
+          "x": 35,
+          "y": 48,
+          "w": 3,
+          "h": 1.8
+        },
+        {
+          "kind": "ruin",
+          "x": 68,
+          "y": 43,
+          "w": 4,
+          "h": 2
+        },
+        {
+          "kind": "ruin",
+          "x": 49,
+          "y": 43,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "kind": "ruin",
+          "x": 47,
+          "y": 89,
+          "w": 8,
+          "h": 2
+        },
+        {
+          "kind": "sign",
+          "x": 58,
+          "y": 94,
+          "w": 1,
+          "h": 1
+        }
+      ],
+      "tree_zones": [
+        [
+          5,
+          4,
+          51,
+          15,
+          11,
+          "snow"
+        ],
+        [
+          70,
+          5,
+          96,
+          14,
+          8,
+          "snow"
+        ],
+        [
+          4,
+          25,
+          15,
+          56,
+          10,
+          "tree"
+        ],
+        [
+          4,
+          75,
+          19,
+          94,
+          8,
+          "tree"
+        ]
+      ],
+      "strata": [
+        {
+          "p": [
+            [
+              2.0,
+              37.0
+            ],
+            [
+              9.0,
+              45.0
+            ],
+            [
+              12.0,
+              50.0
+            ],
+            [
+              12.0,
+              57.0
+            ],
+            [
+              8.0,
+              64.0
+            ]
+          ],
+          "shade": 11
+        },
+        {
+          "p": [
+            [
+              3.0,
+              67.0
+            ],
+            [
+              15.0,
+              73.0
+            ],
+            [
+              25.0,
+              84.0
+            ],
+            [
+              22.0,
+              90.0
+            ],
+            [
+              29.0,
+              99.0
+            ]
+          ],
+          "shade": 8
+        },
+        {
+          "p": [
+            [
+              88.0,
+              30.0
+            ],
+            [
+              95.0,
+              32.0
+            ],
+            [
+              99.0,
+              34.0
+            ]
+          ],
+          "shade": 4
+        },
+        {
+          "p": [
+            [
+              97.0,
+              52.0
+            ],
+            [
+              89.0,
+              56.0
+            ],
+            [
+              87.0,
+              64.0
+            ],
+            [
+              87.0,
+              68.0
+            ],
+            [
+              92.0,
+              76.0
+            ],
+            [
+              91.0,
+              86.0
+            ],
+            [
+              97.0,
+              95.0
+            ]
+          ],
+          "shade": 8
+        }
+      ]
+    },
+    "visual_mask_rows": [
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "B............................PPP...............B",
+      "B............................PPP...............B",
+      "B............................PPP..GGGG.PPPP....B",
+      "B............................PPP.GGGGGPPPPP....B",
+      "B............................PPP.GGGGGPP..PP...B",
+      "B............................PPPPPPGPPP..GGG...B",
+      "B............................PPPPPPPP..GGGGGG..B",
+      "B............................PPP.......GGGGG...B",
+      "B............................PPP.......GGGGG...B",
+      "B.......................WWWW.PPP.........GG....B",
+      "B....................WWWWWWWWPPPWWW............B",
+      "BWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWW..........B",
+      "BWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWW......WWWB",
+      "BWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWW.WWWWWWB",
+      "BWWWWWWWWWWWWWWWWWWWWWWWW....PPP..WWWWWWWWWWWWWB",
+      "BWWW...........WWWWW.........PPP....WWWWWWWWW..B",
+      "B............................PPP......WWWW.....B",
+      "BRRRRRRRRRR.................PPPP.....RRRRRRRRRRB",
+      "BRRRRRRRRRR.................PPPP.....RRRRRRRRRRB",
+      "BRRRRRRRRRR.................PPP......RRRRRRRRRRB",
+      "BRRRRRRRRRR................PPPP.......RRRRRRRRRB",
+      "BRRRRRRRRRR.........P.....PPPP........RRRRRRRRRB",
+      "BRRRRRRRRRRRR..PPPPPPPPPPPPPPP.........RRRRRRRRB",
+      "BRRRRRRRRRRPPPPPPPPPPPPPPPPPP............RRRRRRB",
+      "BRRRRRRRRRRPPPPPPPPPPPPPPPPP..............RRRRRB",
+      "BRRRRRRRRRRPPPPPP....PP..................RRRRRRB",
+      "BRRRRRRRRRRPPP.......PP..................RRRRRRB",
+      "BRRRRRRRRRRPPP.......PP..................RRRRRRB",
+      "BRRRRRRRRRRPPPP......PP........PP.......RRRRRRRB",
+      "BRRRRRRRRRRPPPPP.....PP.......PPPP......RRRRRRRB",
+      "BRRRRRRRRRR..PPPP.....PP......PPPPP.....RRRRRRRB",
+      "BRRRRRRRRRR..PPPP....PPP.....PPP.PPPP....RRRRRRB",
+      "BRRRRRRRRRR..PPPPPPPPPP......PP...PPP....RRRRRRB",
+      "BRRRRRRRRRR..PPPPPPPP.......PPP...PPP.....RRRRRB",
+      "BRRRRRRRRR..PPPPGGG.........PP...GGPP......RRRRB",
+      "BRRRRRRRRR..PPPPGGGG.......PPP.GGGGPP.....RRRRRB",
+      "BRRRRRRRRR.PPPPPGGG.........P.GGGGPPP....RRRRRRB",
+      "BRRRRRRRRR.PPPPPGGG...........GGGGPP....RRRRRRRB",
+      "BRRRRRRRR.PPPPPPGG............GG..PP...RRRRRRRRB",
+      "BRRRRRRRR.PP.PPP..................PP..RRRRRRRRRB",
+      "BRRRRRRRR.PP.PPPP.....PP..PPPPPPPPPP.RRRRRRRRRRB",
+      "BRRRRRRR..PPP.PPPPPPPPPPPPPPPPPPPPPP.RRRRRRRRRRB",
+      "BRRRRRRR...PPPPPPPPPPPPPPP...........RRRRRRRRRRB",
+      "BRRRRRRR...PPPPPPPPPPPPPPPP..........RRRRRRRRRRB",
+      "BRRRRRRR...............PPPPP.........RRRRRRRRRRB",
+      "BRRRRRR...........GGGG..PPPP.........RRRRRRRRRRB",
+      "BRRRRRR..........GGGGG..PPP..........RRRRRRRRRRB",
+      "BRRRRRRR.........GGGGG.PPPP..........RRRRRRRRRRB",
+      "BRRRRRRRR.......GGGGGPPPPPPPPP......RRRRRRRRRRRB",
+      "BRRRRRRRRR......GGGPPPPPPPPPPPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRR.....G.PPPPPPPP...PP....RRRRRRRRRRRRB",
+      "BRRRRRRRRRRR......PPPP.......PPP...RRRRRRRRRRRRB",
+      "BRRRRRRRRRRRR.....PPPP.......PPP...RRRRRRRRRRRRB",
+      "BRRRRRRRRRRRR.....PPPP.......PP....RRRRRRRRRRRRB",
+      "BRRRRRRRRRRRRR....PPPPPPPPP.PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRR...PPPPPPPPPPPPPP.GG..RRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRR...PPPPPPPPPPPPPGGGG..RRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRR...PPPPPPPPPPPPGGGG...RRRRRRRRB",
+      "BRRRRRRRRRRRRRRRR.............PPGGGG....RRRRRRRB",
+      "BRRRRRRRRRRRRRRRR..............PGGGG....RRRRRRRB",
+      "BRRRRRRRRRRRRRRRR..............PPGG.....RRRRRRRB",
+      "BRRRRRRRRRRRRRRR..............PPPP......RRRRRRRB",
+      "BRRRRRRRRRRRRRRR............PPPPPP......RRRRRRRB",
+      "BRRRRRRRRRRRRRRR............PPPPPP.....RRRRRRRRB",
+      "BRRRRRRRRRRRRRRR............PPP........RRRRRRRRB",
+      "BRRRRRRRRRRRRRRRR...........PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRR...........PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRR..........PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRR..........PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRRR.........PPP.....RRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRRR.........PPP.....RRRRRRRRRRRB",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    ],
+    "visual_counts": {
+      "B": 238,
+      ".": 1377,
+      "P": 518,
+      "G": 110,
+      "W": 185,
+      "R": 1076
+    },
+    "grid_semantics": "preview-only masks; B=sealed edge, P=road or bridge surface, G=tall grass, W=water, R=relief. Not RPG Maker collision. No live coordinates, events, routes, or game changes.",
+    "whole_trees": 37
+  }
+}

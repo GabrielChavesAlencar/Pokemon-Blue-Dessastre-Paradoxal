@@ -1,0 +1,25 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "tower-summit",
+  "local": "Tower Summit",
+  "versao_visual": "V1",
+  "resolucao_px": [
+    1408,
+    1088
+  ],
+  "dimensoes_grade": [
+    44,
+    34
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "2da1908460c3e14c768651270df3a883d655706691e70a42d2d8794de65286aa",
+  "geometria": {
+    "visual_anchors": [
+      "Chegada pela grande escadaria no primeiro plano",
+      "Plataforma circular descoberta",
+      "Acesso da Energy Plant é uma ligação de história, não interior desenhado"
+    ]
+  }
+}

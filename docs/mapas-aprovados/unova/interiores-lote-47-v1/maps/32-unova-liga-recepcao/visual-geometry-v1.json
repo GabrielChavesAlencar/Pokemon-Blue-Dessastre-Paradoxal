@@ -1,0 +1,52 @@
+{
+  "art_sha256": "f50a8dad104d901aebccd1af0b4eaf93f9c79f5f7dc68d922e47d9b488bb3169",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "rendering_shapes_by_sector_not_collision",
+  "map_id": null,
+  "review_number": 32,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-liga-recepcao",
+  "visual_geometry": {
+    "aisle": [
+      91,
+      67,
+      149,
+      150
+    ],
+    "awaiting": [],
+    "blue_mart": [
+      166,
+      87,
+      225,
+      114
+    ],
+    "exit": [
+      120,
+      156
+    ],
+    "logical_size": [
+      241,
+      164
+    ],
+    "notes": "Rascunho com detalhe oficial Prima p.176 e quadro do Poké Mart em BW1. Bancada curva central, PC imediatamente à esquerda, corredor dourado, ala azul à direita. Limites fora de quadro e saída seguem estimados; sem inventar mobília não vista.",
+    "patient_pc": [
+      61,
+      50,
+      79,
+      69
+    ],
+    "red_counter": [
+      78,
+      44,
+      153,
+      68
+    ],
+    "wall": [
+      7,
+      11,
+      234,
+      53
+    ]
+  }
+}

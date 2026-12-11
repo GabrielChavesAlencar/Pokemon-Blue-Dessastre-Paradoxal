@@ -1,0 +1,24 @@
+{
+  "art_sha256": "01555f1802e43b45044998206e54483889f81aaa3f35744a8044a3a859525201",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 45,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-laboratorio-3f",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "lab",
+    "pontos_geometricos_referencia_local": {
+      "limiar_3f": [
+        48,
+        98
+      ]
+    },
+    "tamanho_previa_px": [
+      282,
+      372
+    ]
+  }
+}

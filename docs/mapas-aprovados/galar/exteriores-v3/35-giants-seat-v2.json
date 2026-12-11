@@ -1,0 +1,144 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "giants-seat",
+  "local": "Giant’s Seat",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    832,
+    1536
+  ],
+  "dimensoes_grade": [
+    26,
+    48
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "b184a31a60fbce5f058d7e74f34a11df6d78ba44f5b4820ab80e424829521992",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      425,
+      557,
+      529,
+      749
+    ],
+    "visual_focus_nodes": [
+      [
+        434,
+        575
+      ],
+      [
+        471,
+        566
+      ],
+      [
+        499,
+        575
+      ],
+      [
+        519,
+        608
+      ],
+      [
+        523,
+        658
+      ],
+      [
+        516,
+        708
+      ],
+      [
+        493,
+        744
+      ],
+      [
+        474,
+        720
+      ],
+      [
+        470,
+        679
+      ],
+      [
+        443,
+        663
+      ],
+      [
+        433,
+        646
+      ],
+      [
+        443,
+        610
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "north-lake-miloch",
+        "anchor_global": [
+          470,
+          588
+        ],
+        "anchor_local_grid": [
+          11.25,
+          7.75
+        ],
+        "direction": "N",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "south-lake-miloch",
+        "anchor_global": [
+          439,
+          650
+        ],
+        "anchor_local_grid": [
+          3.5,
+          23.25
+        ],
+        "direction": "W",
+        "kind": "lateral bridge",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 6,
+    "tree_positions_grid": [
+      [
+        19.0,
+        8.5
+      ],
+      [
+        21.75,
+        16.25
+      ],
+      [
+        22.5,
+        23.75
+      ],
+      [
+        19.5,
+        25.25
+      ],
+      [
+        21.0,
+        33.75
+      ],
+      [
+        9.25,
+        47.25
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 55548,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "5bad19ead8b96891a5f2ef4d013fcb7c7221b63b12053a8205df611c605e6478"
+    }
+  }
+}

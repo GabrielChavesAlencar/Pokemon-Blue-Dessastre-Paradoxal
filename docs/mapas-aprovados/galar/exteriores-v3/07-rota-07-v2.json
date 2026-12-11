@@ -1,0 +1,761 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "rota-07",
+  "local": "Rota 7",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    2112,
+    1088
+  ],
+  "dimensoes_grade": [
+    66,
+    34
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "0c1a5dd243d4156fdcc624f63535cce7312b2b72bff2b5084eb1800896a26fd4",
+  "geometria": {
+    "connectors": [
+      {
+        "name": "Hammerlocke",
+        "x": 0,
+        "y": 70,
+        "scope": "visual-only"
+      },
+      {
+        "name": "Rota 8",
+        "x": 33,
+        "y": 0,
+        "scope": "visual-only"
+      },
+      {
+        "name": "Túnel da Rota 9",
+        "x": 100,
+        "y": 74,
+        "scope": "visual-only"
+      }
+    ],
+    "draft_normalized": {
+      "title": "Rota 7",
+      "subtitle": "Hammerlocke · Duas pontes · Rotas 8 e 9",
+      "size": [
+        66,
+        34
+      ],
+      "theme": "ridge",
+      "caveat": "Ponte da Rota 8 e boca do túnel só visuais. O bloqueio da equipe Yell original não está programado.",
+      "connectors": [
+        {
+          "name": "Hammerlocke",
+          "x": 0,
+          "y": 70,
+          "scope": "visual-only"
+        },
+        {
+          "name": "Rota 8",
+          "x": 33,
+          "y": 0,
+          "scope": "visual-only"
+        },
+        {
+          "name": "Túnel da Rota 9",
+          "x": 100,
+          "y": 74,
+          "scope": "visual-only"
+        }
+      ],
+      "lands": [
+        {
+          "p": [
+            [
+              49.0,
+              0.0
+            ],
+            [
+              87.0,
+              0.0
+            ],
+            [
+              89.0,
+              15.0
+            ],
+            [
+              85.0,
+              30.0
+            ],
+            [
+              85.0,
+              55.0
+            ],
+            [
+              90.0,
+              80.0
+            ],
+            [
+              95.0,
+              91.0
+            ],
+            [
+              100.0,
+              96.0
+            ],
+            [
+              100.0,
+              100.0
+            ],
+            [
+              54.0,
+              100.0
+            ],
+            [
+              46.0,
+              89.0
+            ],
+            [
+              48.0,
+              71.0
+            ],
+            [
+              50.0,
+              61.0
+            ],
+            [
+              44.0,
+              22.0
+            ]
+          ],
+          "kind": "ravine"
+        },
+        {
+          "p": [
+            [
+              51.0,
+              0.0
+            ],
+            [
+              85.0,
+              0.0
+            ],
+            [
+              87.0,
+              15.0
+            ],
+            [
+              82.0,
+              31.0
+            ],
+            [
+              82.0,
+              53.0
+            ],
+            [
+              79.0,
+              61.0
+            ],
+            [
+              70.0,
+              65.0
+            ],
+            [
+              61.0,
+              61.0
+            ],
+            [
+              55.0,
+              50.0
+            ],
+            [
+              53.0,
+              31.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              83.0
+            ],
+            [
+              10.0,
+              78.0
+            ],
+            [
+              18.0,
+              79.0
+            ],
+            [
+              24.0,
+              85.0
+            ],
+            [
+              34.0,
+              88.0
+            ],
+            [
+              40.0,
+              100.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              35.0,
+              0.0
+            ],
+            [
+              48.0,
+              16.0
+            ],
+            [
+              44.0,
+              29.0
+            ],
+            [
+              35.0,
+              31.0
+            ],
+            [
+              27.0,
+              29.0
+            ],
+            [
+              17.0,
+              23.0
+            ]
+          ],
+          "kind": "terrace"
+        },
+        {
+          "p": [
+            [
+              26.0,
+              83.0
+            ],
+            [
+              36.0,
+              80.0
+            ],
+            [
+              45.0,
+              83.0
+            ],
+            [
+              49.0,
+              92.0
+            ],
+            [
+              40.0,
+              99.0
+            ],
+            [
+              27.0,
+              93.0
+            ]
+          ],
+          "kind": "elevated"
+        }
+      ],
+      "routes": [
+        {
+          "w": 3.5,
+          "p": [
+            [
+              0.0,
+              70.0
+            ],
+            [
+              10.0,
+              70.0
+            ],
+            [
+              19.0,
+              65.0
+            ],
+            [
+              28.0,
+              63.0
+            ],
+            [
+              37.0,
+              68.0
+            ],
+            [
+              43.0,
+              72.0
+            ],
+            [
+              47.0,
+              73.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 3.1,
+          "p": [
+            [
+              27.0,
+              63.0
+            ],
+            [
+              24.0,
+              52.0
+            ],
+            [
+              23.0,
+              42.0
+            ],
+            [
+              27.0,
+              30.0
+            ],
+            [
+              32.0,
+              22.0
+            ],
+            [
+              33.0,
+              12.0
+            ],
+            [
+              33.0,
+              0.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 3.5,
+          "p": [
+            [
+              85.0,
+              74.0
+            ],
+            [
+              91.0,
+              73.0
+            ],
+            [
+              96.0,
+              74.0
+            ],
+            [
+              100.0,
+              74.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.0,
+          "p": [
+            [
+              41.0,
+              71.0
+            ],
+            [
+              41.0,
+              81.0
+            ],
+            [
+              39.0,
+              89.0
+            ],
+            [
+              36.0,
+              93.0
+            ]
+          ],
+          "kind": "track"
+        }
+      ],
+      "bridges": [
+        {
+          "w": 3.5,
+          "p": [
+            [
+              4.0,
+              70.0
+            ],
+            [
+              18.0,
+              66.0
+            ]
+          ],
+          "kind": "stone"
+        },
+        {
+          "w": 4.8,
+          "p": [
+            [
+              46.0,
+              74.0
+            ],
+            [
+              86.0,
+              74.0
+            ]
+          ],
+          "kind": "stone"
+        }
+      ],
+      "grass": [
+        {
+          "p": [
+            [
+              19.0,
+              28.0
+            ],
+            [
+              23.0,
+              24.0
+            ],
+            [
+              26.0,
+              27.0
+            ],
+            [
+              26.0,
+              34.0
+            ],
+            [
+              23.0,
+              37.0
+            ],
+            [
+              17.0,
+              43.0
+            ],
+            [
+              15.0,
+              39.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              31.0,
+              21.0
+            ],
+            [
+              37.0,
+              20.0
+            ],
+            [
+              41.0,
+              25.0
+            ],
+            [
+              42.0,
+              35.0
+            ],
+            [
+              38.0,
+              42.0
+            ],
+            [
+              32.0,
+              39.0
+            ],
+            [
+              30.0,
+              31.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              26.0,
+              49.0
+            ],
+            [
+              32.0,
+              46.0
+            ],
+            [
+              35.0,
+              49.0
+            ],
+            [
+              35.0,
+              55.0
+            ],
+            [
+              31.0,
+              60.0
+            ],
+            [
+              27.0,
+              57.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              88.0,
+              48.0
+            ],
+            [
+              93.0,
+              45.0
+            ],
+            [
+              97.0,
+              51.0
+            ],
+            [
+              98.0,
+              58.0
+            ],
+            [
+              94.0,
+              67.0
+            ],
+            [
+              89.0,
+              65.0
+            ],
+            [
+              88.0,
+              59.0
+            ]
+          ],
+          "kind": "tall"
+        }
+      ],
+      "walls": [
+        [
+          "90,41 98,40 99,66",
+          "fence"
+        ],
+        [
+          "87,79 86,86 91,93",
+          "fence"
+        ],
+        [
+          "12,52 15,45 21,47",
+          "fence"
+        ]
+      ],
+      "features": [
+        {
+          "kind": "arch",
+          "x": 33,
+          "y": 7,
+          "w": 5,
+          "h": 2.3
+        },
+        {
+          "kind": "camp",
+          "x": 36,
+          "y": 55,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "berry",
+          "x": 36,
+          "y": 93,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "tunnel",
+          "x": 97,
+          "y": 73,
+          "w": 3.5,
+          "h": 3
+        },
+        {
+          "kind": "sign",
+          "x": 21,
+          "y": 62,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "rock",
+          "x": 92,
+          "y": 48,
+          "w": 1,
+          "h": 1
+        }
+      ],
+      "tree_zones": [
+        [
+          3,
+          13,
+          18,
+          60,
+          16,
+          "tree"
+        ],
+        [
+          26,
+          44,
+          42,
+          60,
+          10,
+          "tree"
+        ],
+        [
+          3,
+          89,
+          26,
+          95,
+          8,
+          "tree"
+        ],
+        [
+          87,
+          10,
+          97,
+          40,
+          12,
+          "tree"
+        ]
+      ],
+      "strata": [
+        {
+          "p": [
+            [
+              51.0,
+              6.0
+            ],
+            [
+              56.0,
+              19.0
+            ],
+            [
+              57.0,
+              32.0
+            ],
+            [
+              64.0,
+              40.0
+            ],
+            [
+              76.0,
+              41.0
+            ],
+            [
+              84.0,
+              37.0
+            ]
+          ],
+          "shade": -1
+        },
+        {
+          "p": [
+            [
+              52.0,
+              30.0
+            ],
+            [
+              58.0,
+              44.0
+            ],
+            [
+              63.0,
+              54.0
+            ],
+            [
+              72.0,
+              53.0
+            ],
+            [
+              82.0,
+              49.0
+            ]
+          ],
+          "shade": 2
+        },
+        {
+          "p": [
+            [
+              49.0,
+              94.0
+            ],
+            [
+              60.0,
+              92.0
+            ],
+            [
+              72.0,
+              97.0
+            ],
+            [
+              81.0,
+              96.0
+            ]
+          ],
+          "shade": -10
+        }
+      ]
+    },
+    "visual_mask_rows": [
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "B...................PPP.........RRRRRRRRRRRRRRRRRRRRRRRRRR.......B",
+      "B...................PPP........RRRRRRRRRRRRRRRRRRRRRRRRRRR.......B",
+      "B...................PPP........RRRRRRRRRRRRRRRRRRRRRRRRRRR.......B",
+      "B...................PPP.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRR......B",
+      "B...................PPP.......RRRRRRRRRRRRRRRRRRRRRRRRRRRRR......B",
+      "B...................PPP......RRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......B",
+      "B..................PGGGGGG...RRRRRRRRRRRRRRRRRRRRRRRRRRRRR.......B",
+      "B..............G.PPPGGGGGGG..RRRRRRRRRRRRRRRRRRRRRRRRRRRR........B",
+      "B............GGGGPPPGGGGGGG...RRRRRRRRRRRRRRRRRRRRRRRRRRR........B",
+      "B...........GGGGGPPPGGGGGGGG..RRRRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "B..........GGGGGGPP.GGGGGGGG..RRRRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "B.........GGGGGPPP...GGGGGG....RRRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "B.........GGG.PPPP....GGGG.....RRRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "B..........G..PPP..............RRRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "B.............PPP..............RRRRRRRRRRRRRRRRRRRRRRRRR.....G...B",
+      "B.............PPP.GGGGG.........RRRRRRRRRRRRRRRRRRRRRRRR..GGGGG..B",
+      "B.............PPPGGGGGG.........RRRRRRRRRRRRRRRRRRRRRRRR..GGGGGG.B",
+      "B.............PPPPGGGGG.........RRRRRRRRRRRRRRRRRRRRRRRR..GGGGGG.B",
+      "B..............PPPGGGG...........RRRRRRRRRRRRRRRRRRRRRRR..GGGGGGGB",
+      "B...........PPPPPPPPP............RRRRRRRRRRRRRRRRRRRRRRRR.GGGGGG.B",
+      "B......PPPPPPPPPPPPPPPPPP........RRRRRRRRRRRRRRRRRRRRRRRR..GGGG..B",
+      "BPPPPPPPPPPPPPPPPPPPPPPPPPPP....RRRRRRRRRRRRRRRRRRRRRRRRRR...G...B",
+      "BPPPPPPPPPPPPPPP...PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB",
+      "BPPPPPPPPPP............PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB",
+      "BPPPPPP...................PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB",
+      "B.........................PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB",
+      "B..RRRRRRRRRR.............PP..PPPPPPPPPPPPPPPPPPPPPPPPPPPRRR.....B",
+      "BRRRRRRRRRRRRRR...........PP...RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....B",
+      "BRRRRRRRRRRRRRRRRRRR.....PP....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR....B",
+      "BRRRRRRRRRRRRRRRRRRRRRR.PPP....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...B",
+      "BRRRRRRRRRRRRRRRRRRRRRRPPP......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.B",
+      "BRRRRRRRRRRRRRRRRRRRRRRPR........RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRB",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    ],
+    "visual_counts": {
+      "B": 196,
+      ".": 734,
+      "P": 347,
+      "R": 840,
+      "G": 127
+    },
+    "grid_semantics": "preview-only masks; B=sealed edge, P=road or bridge surface, G=tall grass, W=water, R=relief. Not RPG Maker collision. No live coordinates, events, routes, or game changes.",
+    "whole_trees": 47
+  }
+}

@@ -1,0 +1,790 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "rota-02",
+  "local": "Rota 2",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    1664,
+    1344
+  ],
+  "dimensoes_grade": [
+    52,
+    42
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "e33426975ed3a0665591a6fdb0bc39789cbdb10739af847abd8746efd0af9cbf",
+  "geometria": {
+    "connectors": [
+      {
+        "name": "Wedgehurst",
+        "x": 16.34,
+        "y": 100,
+        "scope": "visual-only"
+      },
+      {
+        "name": "Casa de Magnolia",
+        "x": 81.73,
+        "y": 27.4,
+        "scope": "visual-only"
+      }
+    ],
+    "draft_normalized": {
+      "title": "Rota 2",
+      "subtitle": "Wedgehurst · Lago · Casa de Magnolia",
+      "size": [
+        52,
+        42
+      ],
+      "theme": "rural",
+      "style": "rural",
+      "caveat": "Ajuste 2D conserva dimensões e pontos do protótipo; encostas e jardim são interpretações visuais. Ciclovia aquática e porta estão inativas.",
+      "connectors": [
+        {
+          "name": "Wedgehurst",
+          "x": 16.34,
+          "y": 100,
+          "scope": "visual-only"
+        },
+        {
+          "name": "Casa de Magnolia",
+          "x": 81.73,
+          "y": 27.4,
+          "scope": "visual-only"
+        }
+      ],
+      "lands": [
+        {
+          "p": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              12.0,
+              0.0
+            ],
+            [
+              18.0,
+              6.0
+            ],
+            [
+              34.0,
+              2.0
+            ],
+            [
+              52.0,
+              1.0
+            ],
+            [
+              67.0,
+              2.0
+            ],
+            [
+              76.0,
+              8.0
+            ],
+            [
+              72.0,
+              27.0
+            ],
+            [
+              68.0,
+              40.0
+            ],
+            [
+              57.0,
+              49.0
+            ],
+            [
+              52.0,
+              60.0
+            ],
+            [
+              50.0,
+              80.0
+            ],
+            [
+              49.0,
+              100.0
+            ],
+            [
+              35.0,
+              100.0
+            ],
+            [
+              36.0,
+              81.0
+            ],
+            [
+              37.0,
+              65.0
+            ],
+            [
+              36.0,
+              55.0
+            ],
+            [
+              27.0,
+              48.0
+            ],
+            [
+              12.0,
+              45.0
+            ],
+            [
+              4.0,
+              41.0
+            ]
+          ],
+          "kind": "water"
+        },
+        {
+          "p": [
+            [
+              20.0,
+              15.0
+            ],
+            [
+              25.0,
+              14.0
+            ],
+            [
+              29.0,
+              18.0
+            ],
+            [
+              31.0,
+              22.0
+            ],
+            [
+              29.0,
+              27.0
+            ],
+            [
+              22.0,
+              29.0
+            ],
+            [
+              17.0,
+              25.0
+            ],
+            [
+              17.0,
+              20.0
+            ]
+          ],
+          "kind": "island"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              2.0
+            ],
+            [
+              13.0,
+              2.0
+            ],
+            [
+              17.0,
+              7.0
+            ],
+            [
+              16.0,
+              12.0
+            ],
+            [
+              10.0,
+              16.0
+            ],
+            [
+              6.0,
+              22.0
+            ],
+            [
+              0.0,
+              23.0
+            ]
+          ],
+          "kind": "island"
+        },
+        {
+          "p": [
+            [
+              72.0,
+              14.0
+            ],
+            [
+              89.0,
+              13.0
+            ],
+            [
+              94.0,
+              18.0
+            ],
+            [
+              94.0,
+              40.0
+            ],
+            [
+              90.0,
+              46.0
+            ],
+            [
+              68.0,
+              42.0
+            ],
+            [
+              71.0,
+              28.0
+            ]
+          ],
+          "kind": "court"
+        },
+        {
+          "p": [
+            [
+              5.0,
+              67.0
+            ],
+            [
+              21.0,
+              61.0
+            ],
+            [
+              30.0,
+              64.0
+            ],
+            [
+              35.0,
+              75.0
+            ],
+            [
+              32.0,
+              87.0
+            ],
+            [
+              26.0,
+              96.0
+            ],
+            [
+              10.0,
+              95.0
+            ]
+          ],
+          "kind": "terrace"
+        },
+        {
+          "p": [
+            [
+              53.0,
+              52.0
+            ],
+            [
+              64.0,
+              54.0
+            ],
+            [
+              75.0,
+              52.0
+            ],
+            [
+              86.0,
+              54.0
+            ],
+            [
+              91.0,
+              66.0
+            ],
+            [
+              84.0,
+              77.0
+            ],
+            [
+              67.0,
+              80.0
+            ],
+            [
+              55.0,
+              71.0
+            ]
+          ],
+          "kind": "terrace"
+        }
+      ],
+      "routes": [
+        {
+          "w": 4.8,
+          "p": [
+            [
+              16.34,
+              101.0
+            ],
+            [
+              16.34,
+              91.0
+            ],
+            [
+              19.0,
+              85.0
+            ],
+            [
+              24.0,
+              80.0
+            ],
+            [
+              25.0,
+              72.0
+            ],
+            [
+              30.0,
+              67.0
+            ],
+            [
+              32.0,
+              61.0
+            ],
+            [
+              39.0,
+              56.0
+            ],
+            [
+              42.0,
+              55.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 3.8,
+          "p": [
+            [
+              52.0,
+              55.0
+            ],
+            [
+              57.0,
+              55.0
+            ],
+            [
+              62.0,
+              53.0
+            ],
+            [
+              69.0,
+              51.0
+            ],
+            [
+              74.0,
+              49.0
+            ],
+            [
+              79.0,
+              48.0
+            ],
+            [
+              81.73,
+              43.0
+            ],
+            [
+              81.73,
+              34.0
+            ],
+            [
+              81.73,
+              28.0
+            ]
+          ],
+          "kind": "dirt"
+        }
+      ],
+      "bridges": [
+        {
+          "w": 3.45,
+          "p": [
+            [
+              41.0,
+              55.0
+            ],
+            [
+              53.0,
+              55.0
+            ]
+          ],
+          "kind": "stone"
+        }
+      ],
+      "grass": [
+        {
+          "p": [
+            [
+              7.0,
+              84.0
+            ],
+            [
+              12.0,
+              81.0
+            ],
+            [
+              15.0,
+              85.0
+            ],
+            [
+              13.0,
+              95.0
+            ],
+            [
+              5.0,
+              95.0
+            ],
+            [
+              5.0,
+              91.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              10.0,
+              68.0
+            ],
+            [
+              17.0,
+              65.0
+            ],
+            [
+              23.0,
+              65.0
+            ],
+            [
+              22.0,
+              70.0
+            ],
+            [
+              24.0,
+              73.0
+            ],
+            [
+              17.0,
+              80.0
+            ],
+            [
+              11.0,
+              79.0
+            ],
+            [
+              8.0,
+              75.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              28.0,
+              57.0
+            ],
+            [
+              34.0,
+              54.0
+            ],
+            [
+              38.0,
+              55.0
+            ],
+            [
+              37.0,
+              59.0
+            ],
+            [
+              35.0,
+              64.0
+            ],
+            [
+              31.0,
+              65.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              53.0,
+              63.0
+            ],
+            [
+              59.0,
+              61.0
+            ],
+            [
+              65.0,
+              66.0
+            ],
+            [
+              68.0,
+              72.0
+            ],
+            [
+              62.0,
+              75.0
+            ],
+            [
+              55.0,
+              73.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              66.0,
+              41.0
+            ],
+            [
+              71.0,
+              41.0
+            ],
+            [
+              74.0,
+              45.0
+            ],
+            [
+              72.0,
+              49.0
+            ],
+            [
+              66.0,
+              51.0
+            ],
+            [
+              61.0,
+              49.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              5.0,
+              9.0
+            ],
+            [
+              11.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0
+            ],
+            [
+              9.0,
+              18.0
+            ],
+            [
+              5.0,
+              19.0
+            ]
+          ],
+          "kind": "tall"
+        }
+      ],
+      "features": [
+        {
+          "kind": "house",
+          "x": 81.73,
+          "y": 27.4,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "kind": "field",
+          "x": 88,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "kind": "field",
+          "x": 89,
+          "y": 37,
+          "w": 3,
+          "h": 3
+        },
+        {
+          "kind": "rock",
+          "x": 36,
+          "y": 64,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "sign",
+          "x": 15,
+          "y": 90,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "fence",
+          "x": 91,
+          "y": 32,
+          "w": 1,
+          "h": 5
+        }
+      ],
+      "tree_zones": [
+        [
+          1,
+          34,
+          34,
+          66,
+          17,
+          "tree"
+        ],
+        [
+          58,
+          55,
+          96,
+          96,
+          24,
+          "tree"
+        ],
+        [
+          76,
+          3,
+          97,
+          14,
+          12,
+          "tree"
+        ],
+        [
+          4,
+          34,
+          26,
+          41,
+          8,
+          "tree"
+        ],
+        [
+          21,
+          19,
+          27,
+          25,
+          3,
+          "tree"
+        ]
+      ],
+      "existing": {
+        "blob": "68d1dd13347880db5517ac38e9c11e92ae2bd160",
+        "marks": {
+          "wedgehurst_approach": [
+            8,
+            40
+          ],
+          "stone_bridge": [
+            24,
+            23
+          ],
+          "magnolia_approach": [
+            42,
+            12
+          ]
+        },
+        "sealed": {
+          "wedgehurst": [
+            8,
+            41
+          ],
+          "magnolia_door": [
+            42,
+            11
+          ]
+        }
+      }
+    },
+    "visual_mask_rows": [
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "B......W......WWWWWWWWWWWWWWWWWWWWWW...............B",
+      "B.......WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.............B",
+      "B....G...WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW............B",
+      "B..GGG..WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW............B",
+      "B..GGG..WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW............B",
+      "B..GG.WWWW....WWWWWWWWWWWWWWWWWWWWWWW..............B",
+      "B..GGWWWW......WWWWWWWWWWWWWWWWWWWWWW..............B",
+      "B...WWWWW.......WWWWWWWWWWWWWWWWWWWWW..............B",
+      "BWWWWWWWW.......WWWWWWWWWWWWWWWWWWWWW..............B",
+      "BWWWWWWWW.......WWWWWWWWWWWWWWWWWWWWW....PPP.......B",
+      "BWWWWWWWWW....WWWWWWWWWWWWWWWWWWWWWWW....PPP.......B",
+      "BWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....PPP.......B",
+      "B.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....PPP.......B",
+      "B.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....PPP.......B",
+      "B.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....PPP.......B",
+      "B.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.....PPP.......B",
+      "B..WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGG....PPP.......B",
+      "B....WWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGG..PPPP.......B",
+      "B.........WWWWWWWWWWWWWWWWWWWWW..GGGGGPPPPPP.......B",
+      "B..............WWWWWWWWWWWWWWW..GGGGGGPPPPP........B",
+      "B...............WWWPPPPPPPPPPPPPPPPPPPPPPP.........B",
+      "B................PPPPPPPPPPPPPPPPPPPPPP............B",
+      "B...............GGGGPPPPPPPPPPPPPPP................B",
+      "B.............PGGGGPPPPPPPPPPPP....................B",
+      "B.............PGGGGPPPWWWWW........................B",
+      "B.............PPGGPPWWWWWWW.GGGG...................B",
+      "B.......GGGG.PPPPP.WWWWWWWW.GGGGG..................B",
+      "B....GGGGGGGPPPPPP.WWWWWWWW.GGGGGG.................B",
+      "B....GGGGGGGPPPPPP.WWWWWWWW.GGGGGGG................B",
+      "B...GGGGGGGGPPPPP..WWWWWWW...GGGGGG................B",
+      "B...GGGGGGGGPPP....WWWWWWW.........................B",
+      "B....GGGGGPPPPP....WWWWWWW.........................B",
+      "B.......GPPPPPP....WWWWWWW.........................B",
+      "B....GG.PPPPPPP....WWWWWWW.........................B",
+      "B...GGGGPPPPPP.....WWWWWWW.........................B",
+      "B..GGGGGPPPPP......WWWWWWW.........................B",
+      "B..GGGGPPPPP......WWWWWWWW.........................B",
+      "B..GGGGPPPP.......WWWWWWWW.........................B",
+      "B..GGGGPPPP.......WWWWWWWW.........................B",
+      "B.....PPPPP.......WWWWWWWW.........................B",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    ],
+    "visual_counts": {
+      "B": 184,
+      ".": 972,
+      "W": 701,
+      "G": 135,
+      "P": 192
+    },
+    "grid_semantics": "preview-only masks; B=sealed edge, P=road or bridge surface, G=tall grass, W=water, R=relief. Not RPG Maker collision. No live coordinates, events, routes, or game changes.",
+    "whole_trees": 56,
+    "visual_slot_audit": {
+      "house_visual_slot_logical": [
+        632,
+        104,
+        728,
+        184
+      ],
+      "new_sprite_logical": [
+        640,
+        121,
+        720,
+        185
+      ],
+      "unchanged_door_logical": [
+        680,
+        184
+      ],
+      "unchanged_south_approach_logical": [
+        680,
+        185
+      ],
+      "configured_feature_preserved": true
+    }
+  }
+}

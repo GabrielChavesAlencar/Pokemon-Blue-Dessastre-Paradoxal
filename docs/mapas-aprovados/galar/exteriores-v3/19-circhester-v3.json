@@ -1,0 +1,82 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "circhester",
+  "local": "Circhester",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    1888,
+    1376
+  ],
+  "dimensoes_grade": [
+    59,
+    43
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "94c65630e13714a536be6b106b65eedbc9901c0f7e289cda90a0d772f6c768e6",
+  "geometria": {
+    "encounter_grass_patches": 0,
+    "grass_rgss_id": null,
+    "visual_anchors": [
+      "Rota 8: chegada sudoeste por ponte",
+      "Rota 9: saída sudeste",
+      "Hotel Ionia: blocos a noroeste e nordeste da fonte",
+      "Hero’s Bath: escadas sudoeste e sudeste; estádio ao norte"
+    ],
+    "placements": [
+      {
+        "model": "4-kanto-blue-complete",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "source_crop": [
+          0,
+          6656,
+          128,
+          6752
+        ],
+        "tiles": [
+          [
+            2048,
+            2049,
+            2050,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2058,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2066,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "623ee83454cb26197336d97d6e9537f5b8b4752877ecc8c50027de9791faa7ff",
+        "door_anchor": [
+          400,
+          608
+        ],
+        "position": [
+          352,
+          512
+        ],
+        "size": [
+          128,
+          96
+        ],
+        "envelope": [
+          314,
+          512,
+          488,
+          618
+        ]
+      }
+    ],
+    "doors_and_masks_unchanged": true
+  }
+}

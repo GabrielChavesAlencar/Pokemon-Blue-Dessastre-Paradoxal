@@ -1,0 +1,3229 @@
+{
+  "region": "Kalos",
+  "progress": {
+    "rotas": 22,
+    "outros_exteriores": 37,
+    "cenas_lote_interiores": 64,
+    "total_aprovacoes_visuais": 123,
+    "PNGs_limpos_com_hash_confirmado": 21,
+    "cenas_com_PNG_limpo_confirmado": 20,
+    "PNGs_com_bytes_originais_confirmados": 13,
+    "PNGs_com_RGB_original_confirmado_e_novo_conteiner": 8,
+    "cenas_sem_PNG_limpo_verificado": 103
+  },
+  "scope": "Inventário de aprovação visual e seus comprovantes; não confirma integração, funcionamento ou publicação de instalador. Rota 7 tem dois arquivos setoriais que contam como uma aprovação. Para alguns mapas, só existe a comprovação ou geometria no GitHub.",
+  "entries": [
+    {
+      "group": "rotas",
+      "order": 1,
+      "title": "Rota 1",
+      "slug": "r01",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r01-approved-v1.yml",
+        "qa/mapid_lab/kalos_r01_approved.py",
+        "qa/mapid_lab/kalos_r01_v1_tiles.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f/.github/workflows/mapid-kalos-r01-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f/qa/mapid_lab/kalos_r01_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f/qa/mapid_lab/kalos_r01_v1_tiles.json"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r01-v1.png",
+          "pixel_sha256_rgb": "d9c3928b27d57b837ff97f9adb95c6d4090e52dd233d6f006ab693dff2b5261f",
+          "ids": [
+            5003
+          ],
+          "dimensions": [
+            352,
+            864
+          ],
+          "sha256": "08e0464ccaef79deb8f898e1737b87eb66f05b546c8b4c00f6e94d628b7a2516",
+          "file_bytes": 24679,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f/qa/mapid_lab/kalos_r01_v1_tiles.json",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1b4b9eb07f9f5eb0c3f11af72fc3e3e55831448f/qa/mapid_lab/kalos_r01_approved.py"
+          ],
+          "git_blob_sha1": "23394fd553b235a76468a2fffe754dc6decfbc12",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 2,
+      "title": "Rota 2",
+      "slug": "r02",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "4436fa1cb976b154fbfe8b9b5e5e2891b6d6d8b3",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/4436fa1cb976b154fbfe8b9b5e5e2891b6d6d8b3",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r02_authored_kanto.py",
+        ".github/workflows/mapid-kalos-r02-r03-approved-pair.yml"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4436fa1cb976b154fbfe8b9b5e5e2891b6d6d8b3/qa/mapid_lab/kalos_r02_authored_kanto.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4436fa1cb976b154fbfe8b9b5e5e2891b6d6d8b3/.github/workflows/mapid-kalos-r02-r03-approved-pair.yml"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 3,
+      "title": "Rota 3",
+      "slug": "r03",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "25b59d096b79f270e45ab4ff32b7801c22f68432",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/25b59d096b79f270e45ab4ff32b7801c22f68432",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r03_v3_tiles.json",
+        "qa/mapid_lab/kalos_r03_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/25b59d096b79f270e45ab4ff32b7801c22f68432/qa/mapid_lab/kalos_r03_v3_tiles.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/25b59d096b79f270e45ab4ff32b7801c22f68432/qa/mapid_lab/kalos_r03_approved.py"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r03-v3.png",
+          "pixel_sha256_rgb": "b296429470b2665c0a1ae6c799a79c40fe74bc7f37867440301a34796bb6ff52",
+          "ids": [
+            5007
+          ],
+          "dimensions": [
+            960,
+            1024
+          ],
+          "sha256": "996c6dd478e0ce47d510b42671846bdfc9e02091998eae6d97f30162965417b9",
+          "file_bytes": 88181,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/25b59d096b79f270e45ab4ff32b7801c22f68432/qa/mapid_lab/kalos_r03_v3_tiles.json",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/25b59d096b79f270e45ab4ff32b7801c22f68432/qa/mapid_lab/kalos_r03_approved.py"
+          ],
+          "git_blob_sha1": "fabc05358fa1a9bb79b1ca67db871055938985de",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 4,
+      "title": "Rota 4",
+      "slug": "r04",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "61275b5493dffd305b02825c6b6c3fa52900221d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/61275b5493dffd305b02825c6b6c3fa52900221d",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r04-approved-v2.yml",
+        "qa/mapid_lab/kalos_r04_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/61275b5493dffd305b02825c6b6c3fa52900221d/.github/workflows/mapid-kalos-r04-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/61275b5493dffd305b02825c6b6c3fa52900221d/qa/mapid_lab/kalos_r04_approved.py"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r04-v2.png",
+          "pixel_sha256_rgb": "d940848b56eceedd8655bc64fce4a10ca50eb20b06da14b7e3ba25925e0dda6d",
+          "ids": [
+            5109
+          ],
+          "dimensions": [
+            992,
+            1792
+          ],
+          "sha256": "4f7595345792c180996ae4dc64371550daeffd98edc5d52dc814c0a44c3cf9ec",
+          "file_bytes": 108354,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/61275b5493dffd305b02825c6b6c3fa52900221d/qa/mapid_lab/kalos_r04_v2_cells.json",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/61275b5493dffd305b02825c6b6c3fa52900221d/qa/mapid_lab/kalos_r04_approved.py"
+          ],
+          "git_blob_sha1": "8bc89014f67191ec62b76bbdecfe482f6471793d",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 5,
+      "title": "Rota 5",
+      "slug": "r05",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "cd9ff6c85581f98c261b4cab7a61324537145145",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/cd9ff6c85581f98c261b4cab7a61324537145145",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r05-approved-v3.yml",
+        "qa/mapid_lab/kalos_r05_approved.py",
+        "qa/mapid_lab/kalos_r05_approved_art.py",
+        "qa/mapid_lab/kalos_r05_v3_cells.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/.github/workflows/mapid-kalos-r05-approved-v3.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/qa/mapid_lab/kalos_r05_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/qa/mapid_lab/kalos_r05_approved_art.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/qa/mapid_lab/kalos_r05_v3_cells.json"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r05-v3.png",
+          "pixel_sha256_rgb": "73d13e98038a5f0b536d26beea997ae91b2fd78c82305d6018c5aeb99ffbb9e6",
+          "ids": [
+            5110
+          ],
+          "dimensions": [
+            2080,
+            1280
+          ],
+          "sha256": "4be07cf33bba664d5c821ca816bc37a4219cb76a59b4cef7cf305afaf4f2bc28",
+          "file_bytes": 154502,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/qa/mapid_lab/kalos_r05_v3_cells.json",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd9ff6c85581f98c261b4cab7a61324537145145/qa/mapid_lab/kalos_r05_approved.py"
+          ],
+          "git_blob_sha1": "31d24e1eca130128e62c1e6715c953188a68c40a",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 6,
+      "title": "Rota 6",
+      "slug": "r06",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r06-approved-v1.yml",
+        "qa/mapid_lab/kalos_r06_approved.py",
+        "qa/mapid_lab/kalos_r06_v1_cells.gz.b64"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2/.github/workflows/mapid-kalos-r06-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2/qa/mapid_lab/kalos_r06_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2/qa/mapid_lab/kalos_r06_v1_cells.gz.b64"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r06-v1.png",
+          "pixel_sha256_rgb": "5a320ec396873091e5e5b1594879811075e7b273774b86217516cd51e1434dcd",
+          "ids": [
+            5111
+          ],
+          "dimensions": [
+            2176,
+            2176
+          ],
+          "sha256": "403be6db8f4bfea11a9ad3f431a2f28d0fa816c5ca39b8e7943dee0178596c30",
+          "file_bytes": 215491,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2/qa/mapid_lab/kalos_r06_v1_cells.gz.b64",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2/qa/mapid_lab/kalos_r06_approved.py"
+          ],
+          "git_blob_sha1": "a6ad7f99034dcc8f696f9a5b29d3134b5faaa49f",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 7,
+      "title": "Rota 7",
+      "slug": "r07",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "84714a5dc5eb135194ac602ab7597bf1dd843c60",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/84714a5dc5eb135194ac602ab7597bf1dd843c60",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r07-approved-v3.yml",
+        "qa/mapid_lab/kalos_r07_approved.py",
+        "qa/mapid_lab/kalos_r07_v3_cells.gz.b64"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/.github/workflows/mapid-kalos-r07-approved-v3.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_v3_cells.gz.b64"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r07-v3-oeste.png",
+          "pixel_sha256_rgb": "8f57447f91403dff7dfdf369a9814a642214969e83e0ad85b7d59dcab8ff7807",
+          "ids": [
+            5113
+          ],
+          "dimensions": [
+            3552,
+            1664
+          ],
+          "sha256": "0d90a81aba7e3e66c20bb07fecdeeff1888918c52bdef38e2e5429eb4094e8e6",
+          "file_bytes": 133062,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_v3_cells.gz.b64",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_approved.py"
+          ],
+          "git_blob_sha1": "99813a5413425ab49d05ee2e7b57493ec198cf47",
+          "sector": "oeste",
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        },
+        {
+          "asset": "rgb/r07-v3-leste.png",
+          "pixel_sha256_rgb": "c4cbe3ca1058a2bf0c6c679f12d686025014be5b99d0dbef6555394d33dedd55",
+          "ids": [
+            5112
+          ],
+          "dimensions": [
+            1184,
+            1152
+          ],
+          "sha256": "4e91e51574762636d6fbcafd533504fc706e39c57aa44fb0d60f2d1dab1c5935",
+          "file_bytes": 59394,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_v3_cells.gz.b64",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84714a5dc5eb135194ac602ab7597bf1dd843c60/qa/mapid_lab/kalos_r07_approved.py"
+          ],
+          "git_blob_sha1": "d84dbb955871b6f4768045c80f3ff0f00e1a7dea",
+          "sector": "leste",
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 8,
+      "title": "Rota 8",
+      "slug": "r08",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8599c61f42d8945bae207e4a1d6d72b89a894391",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8599c61f42d8945bae207e4a1d6d72b89a894391",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r08_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo com pixels RGB iguais aos hashes aprovados; contêiner novo",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8599c61f42d8945bae207e4a1d6d72b89a894391/qa/mapid_lab/kalos_r08_approved.py"
+      ],
+      "clean_pngs": [
+        {
+          "asset": "rgb/r08-v2.png",
+          "pixel_sha256_rgb": "d391fd945903fa1e5ef8e035207175daaa3fd876fb1289c2c752fc13aaa5befd",
+          "ids": [
+            5114,
+            5115
+          ],
+          "dimensions": [
+            1920,
+            2624
+          ],
+          "sha256": "48d36347c46c82ed6252e7b908b549c571790fcbe392e694e191473290c846d5",
+          "file_bytes": 284599,
+          "evidence": [
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8599c61f42d8945bae207e4a1d6d72b89a894391/qa/mapid_lab/r08-cells-v2.json.b64",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8599c61f42d8945bae207e4a1d6d72b89a894391/qa/mapid_lab/r08-tiles-v2-kit.png.b64",
+            "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8599c61f42d8945bae207e4a1d6d72b89a894391/qa/mapid_lab/kalos_r08_approved.py"
+          ],
+          "git_blob_sha1": "5caa8c53eda972b2016792b2181109aeed61664e",
+          "sector": null,
+          "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
+        }
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 9,
+      "title": "Rota 9",
+      "slug": "r09",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "93ccdb65a87b47e52aededecfa2df68fa871fe3f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/93ccdb65a87b47e52aededecfa2df68fa871fe3f",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r09-approved-v1.yml",
+        "qa/mapid_lab/kalos_r09_approved.py",
+        "qa/mapid_lab/r09-cells.json.b64",
+        "qa/mapid_lab/r09-kit-derivado-kanto.png.part0",
+        "qa/mapid_lab/r09-kit-derivado-kanto.png.part1",
+        "qa/mapid_lab/r09-kit-derivado-kanto.png.part2"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/.github/workflows/mapid-kalos-r09-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/kalos_r09_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part2"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 10,
+      "title": "Rota 10",
+      "slug": "r10",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b4c27962d9948eb6da14caa0420449b23bbdb7fe",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b4c27962d9948eb6da14caa0420449b23bbdb7fe",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r10_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b4c27962d9948eb6da14caa0420449b23bbdb7fe/qa/mapid_lab/kalos_r10_approved.py"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 11,
+      "title": "Rota 11",
+      "slug": "r11",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "e4b11d804debe5ee6a18e04faf9fe4325ca45413",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/e4b11d804debe5ee6a18e04faf9fe4325ca45413",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r11-approved-v1.yml",
+        "qa/mapid_lab/kalos_r11_approved.py",
+        "qa/mapid_lab/r11-cells.json.b64",
+        "qa/mapid_lab/r11-kit-derivado-kanto.png.part0",
+        "qa/mapid_lab/r11-kit-derivado-kanto.png.part1"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/.github/workflows/mapid-kalos-r11-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/kalos_r11_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-kit-derivado-kanto.png.part1"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 12,
+      "title": "Rota 12",
+      "slug": "r12",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "00b553b4fcf0c95b144d368f4fea580d5fd47456",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/00b553b4fcf0c95b144d368f4fea580d5fd47456",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r12_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00b553b4fcf0c95b144d368f4fea580d5fd47456/qa/mapid_lab/kalos_r12_approved.py"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 13,
+      "title": "Rota 13",
+      "slug": "r13",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "c08316992318a0f9ab0543a6a5543bc785f4f69e",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/c08316992318a0f9ab0543a6a5543bc785f4f69e",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r13_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/kalos_r13_approved.py"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 14,
+      "title": "Rota 14",
+      "slug": "r14",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "3e5b8f84a3bc1985db60b43958a5bedf5cb43044",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/3e5b8f84a3bc1985db60b43958a5bedf5cb43044",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r14-approved-v1.yml",
+        "qa/mapid_lab/kalos_r14_approved.py",
+        "qa/mapid_lab/r14-cells.json.part0",
+        "qa/mapid_lab/r14-cells.json.part1",
+        "qa/mapid_lab/r14-kit-derivado-kanto.png.part0",
+        "qa/mapid_lab/r14-kit-derivado-kanto.png.part1",
+        "qa/mapid_lab/r14-kit-derivado-kanto.png.part2"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/.github/workflows/mapid-kalos-r14-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/kalos_r14_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part2"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 15,
+      "title": "Rota 15",
+      "slug": "r15",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f99b78b0c90515369414063b587c7007d33d93a9",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f99b78b0c90515369414063b587c7007d33d93a9",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_r15_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f99b78b0c90515369414063b587c7007d33d93a9/qa/mapid_lab/kalos_r15_approved.py"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 16,
+      "title": "Rota 16",
+      "slug": "r16",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "00ca1839e1441cd01f726dd9a997700b43b1c76b",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/00ca1839e1441cd01f726dd9a997700b43b1c76b",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r16-approved-v1.yml",
+        "qa/mapid_lab/kalos_r16_approved.py",
+        "qa/mapid_lab/r16-cells.json.part0",
+        "qa/mapid_lab/r16-kit.png.part0",
+        "qa/mapid_lab/r16-kit.png.part1",
+        "qa/mapid_lab/r16-kit.png.part2"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/.github/workflows/mapid-kalos-r16-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/kalos_r16_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part2"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 17,
+      "title": "Rota 17",
+      "slug": "r17",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b3a92154e0ff5859b86a7aac804d919a166c5bc7",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b3a92154e0ff5859b86a7aac804d919a166c5bc7",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r17-approved-v1.yml",
+        "qa/mapid_lab/kalos_r17_approved.py",
+        "qa/mapid_lab/r17-cells.json.part0",
+        "qa/mapid_lab/r17-cells.json.part1",
+        "qa/mapid_lab/r17-kit.png.part0",
+        "qa/mapid_lab/r17-kit.png.part1",
+        "qa/mapid_lab/r17-kit.png.part2",
+        "qa/mapid_lab/r17-kit.png.part3"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/.github/workflows/mapid-kalos-r17-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/kalos_r17_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part2",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part3"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 18,
+      "title": "Rota 18",
+      "slug": "r18",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "585b611aa136d3ea570532e7cc467096eafcf111",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/585b611aa136d3ea570532e7cc467096eafcf111",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r18-approved-v1.yml",
+        "qa/mapid_lab/kalos_r18_approved.py",
+        "qa/mapid_lab/r18-cells.json.part0",
+        "qa/mapid_lab/r18-cells.json.part1",
+        "qa/mapid_lab/r18-kit.png.part0",
+        "qa/mapid_lab/r18-kit.png.part1",
+        "qa/mapid_lab/r18-kit.png.part2"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/.github/workflows/mapid-kalos-r18-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/kalos_r18_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part2"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 19,
+      "title": "Rota 19",
+      "slug": "r19",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "222e00ff6982d143f274771d5949e4fa0f760d4a",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/222e00ff6982d143f274771d5949e4fa0f760d4a",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r19-approved-v1.yml",
+        "qa/mapid_lab/kalos_r19_approved.py",
+        "qa/mapid_lab/r19-cells.json.part0",
+        "qa/mapid_lab/r19-kit.png.part0",
+        "qa/mapid_lab/r19-kit.png.part1"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/.github/workflows/mapid-kalos-r19-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/kalos_r19_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-kit.png.part1"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 20,
+      "title": "Rota 20",
+      "slug": "r20",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "67bbd01a25c52fdd3de0aa10e03a1312efdd380f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/67bbd01a25c52fdd3de0aa10e03a1312efdd380f",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r20-approved-v1.yml",
+        "qa/mapid_lab/kalos_r20_approved.py",
+        "qa/mapid_lab/r20-cells.json.part0",
+        "qa/mapid_lab/r20-cells.json.part1",
+        "qa/mapid_lab/r20-kit.png.part0"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/.github/workflows/mapid-kalos-r20-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/kalos_r20_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-kit.png.part0"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 21,
+      "title": "Rota 21",
+      "slug": "r21",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "baf19bec56f55b6e0d8b28e6012a6200cab6229f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/baf19bec56f55b6e0d8b28e6012a6200cab6229f",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r21-approved-v1.yml",
+        "qa/mapid_lab/kalos_r21_approved.py",
+        "qa/mapid_lab/r21-cells.json.part0",
+        "qa/mapid_lab/r21-cells.json.part1",
+        "qa/mapid_lab/r21-kit.png.part0",
+        "qa/mapid_lab/r21-kit.png.part1"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/.github/workflows/mapid-kalos-r21-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/kalos_r21_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-kit.png.part1"
+      ]
+    },
+    {
+      "group": "rotas",
+      "order": 22,
+      "title": "Rota 22",
+      "slug": "r22",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "737e10ab284400cbe41c1f8e076174e4a59e2606",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/737e10ab284400cbe41c1f8e076174e4a59e2606",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-r22-approved-v1.yml",
+        "qa/mapid_lab/kalos_r22_approved.py",
+        "qa/mapid_lab/r22-cells.json.part0",
+        "qa/mapid_lab/r22-kit.png.part0",
+        "qa/mapid_lab/r22-kit.png.part1"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/.github/workflows/mapid-kalos-r22-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/kalos_r22_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-kit.png.part1"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 1,
+      "title": "Vaniville",
+      "slug": "vaniville",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "bfa0e482578593f8d9d3705f57ae60d2b8996a91",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/bfa0e482578593f8d9d3705f57ae60d2b8996a91",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-vaniville-approved-v1.yml",
+        "qa/mapid_lab/kalos_vaniville_approved.py",
+        "qa/mapid_lab/vaniville-cells.json.part0",
+        "qa/mapid_lab/vaniville-kit.png.part0",
+        "qa/mapid_lab/vaniville-kit.png.part1",
+        "qa/mapid_lab/vaniville-kit.png.part2",
+        "qa/mapid_lab/vaniville-kit.png.part3"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/.github/workflows/mapid-kalos-vaniville-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/kalos_vaniville_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/vaniville-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/vaniville-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/vaniville-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/vaniville-kit.png.part2",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bfa0e482578593f8d9d3705f57ae60d2b8996a91/qa/mapid_lab/vaniville-kit.png.part3"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 2,
+      "title": "Aquacorde",
+      "slug": "aquacorde",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "15e57cfe27c496ec806ff3f9baba73105e9705aa",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/15e57cfe27c496ec806ff3f9baba73105e9705aa",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-aquacorde-approved-v1.yml",
+        "qa/mapid_lab/aquacorde-cells.json.part0",
+        "qa/mapid_lab/aquacorde-cells.json.part1",
+        "qa/mapid_lab/aquacorde-cells.json.part2",
+        "qa/mapid_lab/aquacorde-kit.png.part0",
+        "qa/mapid_lab/aquacorde-kit.png.part1",
+        "qa/mapid_lab/aquacorde-kit.png.part2",
+        "qa/mapid_lab/aquacorde-kit.png.part3",
+        "qa/mapid_lab/aquacorde-kit.png.part4",
+        "qa/mapid_lab/aquacorde-kit.png.part5",
+        "qa/mapid_lab/aquacorde-kit.png.part6",
+        "qa/mapid_lab/aquacorde-kit.png.part7",
+        "qa/mapid_lab/aquacorde-kit.png.part8",
+        "qa/mapid_lab/kalos_aquacorde_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/.github/workflows/mapid-kalos-aquacorde-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-cells.json.part2",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part2",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part3",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part4",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part5",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part6",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part7",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/aquacorde-kit.png.part8",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/15e57cfe27c496ec806ff3f9baba73105e9705aa/qa/mapid_lab/kalos_aquacorde_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 3,
+      "title": "Floresta de Santalune",
+      "slug": "floresta",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "34c6ac1f3bccca0f80b79614c6df50a230119425",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/34c6ac1f3bccca0f80b79614c6df50a230119425",
+      "remote_kind": "dados de células ou insumos de arte",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-floresta-approved-v1.yml",
+        "qa/mapid_lab/floresta-cells.json.part0",
+        "qa/mapid_lab/floresta-cells.json.part1",
+        "qa/mapid_lab/floresta-kit.png.part0",
+        "qa/mapid_lab/floresta-kit.png.part1",
+        "qa/mapid_lab/kalos_floresta_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/.github/workflows/mapid-kalos-floresta-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/qa/mapid_lab/floresta-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/qa/mapid_lab/floresta-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/qa/mapid_lab/floresta-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/qa/mapid_lab/floresta-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/34c6ac1f3bccca0f80b79614c6df50a230119425/qa/mapid_lab/kalos_floresta_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 4,
+      "title": "Santalune",
+      "slug": "santalune",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "cdee1e356cdfbe53f0d887d845a743309f2abfb7",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/cdee1e356cdfbe53f0d887d845a743309f2abfb7",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-santalune-approved-v3.yml",
+        "qa/mapid_lab/kalos_santalune_v3_approved.py",
+        "qa/mapid_lab/santalune-v3-geometry.b64"
+      ],
+      "clean_png": {
+        "asset": "art/santalune-v3.png",
+        "map_id": 5008,
+        "sha256": "e7756867e364a15369f879f49dc1a1c70d2d6f3db89b461470e996ca1b5242a0"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cdee1e356cdfbe53f0d887d845a743309f2abfb7/.github/workflows/mapid-kalos-santalune-approved-v3.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cdee1e356cdfbe53f0d887d845a743309f2abfb7/qa/mapid_lab/kalos_santalune_v3_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cdee1e356cdfbe53f0d887d845a743309f2abfb7/qa/mapid_lab/santalune-v3-geometry.b64"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 5,
+      "title": "Lumiose Sul",
+      "slug": "lumiose-sul",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ae9f2c90ab0812c6a3f943814de24510f4d9b431",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ae9f2c90ab0812c6a3f943814de24510f4d9b431",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_lumiose_sul_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ae9f2c90ab0812c6a3f943814de24510f4d9b431/qa/mapid_lab/kalos_lumiose_sul_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 6,
+      "title": "Camphrier",
+      "slug": "camphrier",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-camphrier-approved-v1.yml",
+        "qa/mapid_lab/camphrier-v1-geometry.json",
+        "qa/mapid_lab/kalos_camphrier_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d/.github/workflows/mapid-kalos-camphrier-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d/qa/mapid_lab/camphrier-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d/qa/mapid_lab/kalos_camphrier_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 7,
+      "title": "Campos de Berries",
+      "slug": "berries",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-berries-approved-v1.yml",
+        "qa/mapid_lab/berries-v1-audit.b64",
+        "qa/mapid_lab/berries-v1-geometry.b64",
+        "qa/mapid_lab/kalos_berries_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45/.github/workflows/mapid-kalos-berries-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45/qa/mapid_lab/berries-v1-audit.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45/qa/mapid_lab/berries-v1-geometry.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3ff64c581b0bc9fccbcea2ec8e7f3cbd5d69e45/qa/mapid_lab/kalos_berries_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 8,
+      "title": "Jardim Parfum",
+      "slug": "parfum",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "063b6d896abc59146062bca3f81953cb8f157dd5",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/063b6d896abc59146062bca3f81953cb8f157dd5",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-parfum-approved-v1.yml",
+        "qa/mapid_lab/kalos_parfum_v1_approved.py",
+        "qa/mapid_lab/parfum-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/063b6d896abc59146062bca3f81953cb8f157dd5/.github/workflows/mapid-kalos-parfum-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/063b6d896abc59146062bca3f81953cb8f157dd5/qa/mapid_lab/kalos_parfum_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/063b6d896abc59146062bca3f81953cb8f157dd5/qa/mapid_lab/parfum-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 9,
+      "title": "Ambrette",
+      "slug": "ambrette",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "37b63d0055843700f7c9831cd9ec3c5251f0ac6f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/37b63d0055843700f7c9831cd9ec3c5251f0ac6f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-ambrette-approved-v1.yml",
+        "qa/mapid_lab/ambrette-v1-geometry.json",
+        "qa/mapid_lab/kalos_ambrette_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/37b63d0055843700f7c9831cd9ec3c5251f0ac6f/.github/workflows/mapid-kalos-ambrette-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/37b63d0055843700f7c9831cd9ec3c5251f0ac6f/qa/mapid_lab/ambrette-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/37b63d0055843700f7c9831cd9ec3c5251f0ac6f/qa/mapid_lab/kalos_ambrette_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 10,
+      "title": "Cyllage",
+      "slug": "cyllage",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "5ec238b4679c909ee51839b3bf6a0c7f9461c4f1",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/5ec238b4679c909ee51839b3bf6a0c7f9461c4f1",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-cyllage-approved-v1.yml",
+        "qa/mapid_lab/cyllage-v1-geometry.json",
+        "qa/mapid_lab/kalos_cyllage_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5ec238b4679c909ee51839b3bf6a0c7f9461c4f1/.github/workflows/mapid-kalos-cyllage-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5ec238b4679c909ee51839b3bf6a0c7f9461c4f1/qa/mapid_lab/cyllage-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5ec238b4679c909ee51839b3bf6a0c7f9461c4f1/qa/mapid_lab/kalos_cyllage_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 11,
+      "title": "Geosenge",
+      "slug": "geosenge",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "615e63c19cf5949ca6fbefe3cbab515dd3b95931",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/615e63c19cf5949ca6fbefe3cbab515dd3b95931",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-geosenge-approved-v1.yml",
+        "qa/mapid_lab/geosenge-v1-geometry.json",
+        "qa/mapid_lab/kalos_geosenge_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/615e63c19cf5949ca6fbefe3cbab515dd3b95931/.github/workflows/mapid-kalos-geosenge-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/615e63c19cf5949ca6fbefe3cbab515dd3b95931/qa/mapid_lab/geosenge-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/615e63c19cf5949ca6fbefe3cbab515dd3b95931/qa/mapid_lab/kalos_geosenge_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 12,
+      "title": "Shalour",
+      "slug": "shalour",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "3fcb45061d4fe156cc620aabefe4f8646c9fe7bb",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/3fcb45061d4fe156cc620aabefe4f8646c9fe7bb",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-shalour-approved-v1.yml",
+        "qa/mapid_lab/kalos_shalour_v1_approved.py",
+        "qa/mapid_lab/shalour-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fcb45061d4fe156cc620aabefe4f8646c9fe7bb/.github/workflows/mapid-kalos-shalour-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fcb45061d4fe156cc620aabefe4f8646c9fe7bb/qa/mapid_lab/kalos_shalour_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fcb45061d4fe156cc620aabefe4f8646c9fe7bb/qa/mapid_lab/shalour-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 13,
+      "title": "Calçada da Torre",
+      "slug": "calcada",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f9aa092c58da7647d8124cd554b28a067b0eaddc",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f9aa092c58da7647d8124cd554b28a067b0eaddc",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-calcada-approved-v1.yml",
+        "qa/mapid_lab/calcada-v1-geometry.json",
+        "qa/mapid_lab/kalos_calcada_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f9aa092c58da7647d8124cd554b28a067b0eaddc/.github/workflows/mapid-kalos-calcada-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f9aa092c58da7647d8124cd554b28a067b0eaddc/qa/mapid_lab/calcada-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f9aa092c58da7647d8124cd554b28a067b0eaddc/qa/mapid_lab/kalos_calcada_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 14,
+      "title": "Terraço da Torre",
+      "slug": "terraco",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "dfa10598fc17b68d0f5c73d67471213023b71ad9",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/dfa10598fc17b68d0f5c73d67471213023b71ad9",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-terraco-approved-v1.yml",
+        "qa/mapid_lab/kalos_terraco_v1_approved.py",
+        "qa/mapid_lab/terraco-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/dfa10598fc17b68d0f5c73d67471213023b71ad9/.github/workflows/mapid-kalos-terraco-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/dfa10598fc17b68d0f5c73d67471213023b71ad9/qa/mapid_lab/kalos_terraco_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/dfa10598fc17b68d0f5c73d67471213023b71ad9/qa/mapid_lab/terraco-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 15,
+      "title": "Rancho Baa",
+      "slug": "rancho-baa",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "504a552c0879de96d90e692cd53d1a71660317c8",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/504a552c0879de96d90e692cd53d1a71660317c8",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coast-exteriors-approved-v1.yml",
+        "qa/mapid_lab/rancho-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/504a552c0879de96d90e692cd53d1a71660317c8/.github/workflows/mapid-kalos-coast-exteriors-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/504a552c0879de96d90e692cd53d1a71660317c8/qa/mapid_lab/rancho-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 16,
+      "title": "Marina de Coumarine",
+      "slug": "marina-de-coumarine",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "504a552c0879de96d90e692cd53d1a71660317c8",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/504a552c0879de96d90e692cd53d1a71660317c8",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coast-exteriors-approved-v1.yml",
+        "qa/mapid_lab/marina-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/504a552c0879de96d90e692cd53d1a71660317c8/.github/workflows/mapid-kalos-coast-exteriors-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/504a552c0879de96d90e692cd53d1a71660317c8/qa/mapid_lab/marina-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 17,
+      "title": "Coumarine Alta",
+      "slug": "coumarine-alta",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "57a158a343495be1b4d4dea721c2b8b0b9bb754c",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/57a158a343495be1b4d4dea721c2b8b0b9bb754c",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_coumarine_alta_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/57a158a343495be1b4d4dea721c2b8b0b9bb754c/qa/mapid_lab/kalos_coumarine_alta_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 18,
+      "title": "Copa",
+      "slug": "copa",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8cab6573e128eeed3970dd57f4e62f7804cd9002",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8cab6573e128eeed3970dd57f4e62f7804cd9002",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-copa-approved-v1.yml",
+        "qa/mapid_lab/copa-v1-geometry.json",
+        "qa/mapid_lab/kalos_copa_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8cab6573e128eeed3970dd57f4e62f7804cd9002/.github/workflows/mapid-kalos-copa-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8cab6573e128eeed3970dd57f4e62f7804cd9002/qa/mapid_lab/copa-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8cab6573e128eeed3970dd57f4e62f7804cd9002/qa/mapid_lab/kalos_copa_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 19,
+      "title": "Lumiose Norte",
+      "slug": "lumiose-norte",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b7ee5c6fb3b184bd8373e380e911be9ed169db80",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b7ee5c6fb3b184bd8373e380e911be9ed169db80",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lumiose-norte-approved-v1.yml",
+        "qa/mapid_lab/kalos_lumiose_norte_v1_approved.py",
+        "qa/mapid_lab/lumiose-norte-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b7ee5c6fb3b184bd8373e380e911be9ed169db80/.github/workflows/mapid-kalos-lumiose-norte-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b7ee5c6fb3b184bd8373e380e911be9ed169db80/qa/mapid_lab/kalos_lumiose_norte_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b7ee5c6fb3b184bd8373e380e911be9ed169db80/qa/mapid_lab/lumiose-norte-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 20,
+      "title": "Praça Rouge",
+      "slug": "rouge",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "756143b776f2662f41833bc2a18bb0a20d84bf95",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/756143b776f2662f41833bc2a18bb0a20d84bf95",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_rouge_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/756143b776f2662f41833bc2a18bb0a20d84bf95/qa/mapid_lab/kalos_rouge_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 21,
+      "title": "Entrada de Laverre",
+      "slug": "laverre-entrada",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "4ab9433f91973e1ceb18ec91eb973eb911e3c24e",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/4ab9433f91973e1ceb18ec91eb973eb911e3c24e",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-laverre-entrada-approved-v2.yml",
+        "qa/mapid_lab/kalos_laverre_entrada_v2_approved.py",
+        "qa/mapid_lab/laverre-entrada-v2-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4ab9433f91973e1ceb18ec91eb973eb911e3c24e/.github/workflows/mapid-kalos-laverre-entrada-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4ab9433f91973e1ceb18ec91eb973eb911e3c24e/qa/mapid_lab/kalos_laverre_entrada_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4ab9433f91973e1ceb18ec91eb973eb911e3c24e/qa/mapid_lab/laverre-entrada-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 22,
+      "title": "Praça da Árvore",
+      "slug": "laverre-centro",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a317f6efe466340b2a7238c2eed9fb03a7862613",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a317f6efe466340b2a7238c2eed9fb03a7862613",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-laverre-centro-approved-v1.yml",
+        "qa/mapid_lab/kalos_laverre_centro_v1_approved.py",
+        "qa/mapid_lab/laverre-centro-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a317f6efe466340b2a7238c2eed9fb03a7862613/.github/workflows/mapid-kalos-laverre-centro-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a317f6efe466340b2a7238c2eed9fb03a7862613/qa/mapid_lab/kalos_laverre_centro_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a317f6efe466340b2a7238c2eed9fb03a7862613/qa/mapid_lab/laverre-centro-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 23,
+      "title": "Pátio da Fábrica",
+      "slug": "fabrica-patio",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "05aebaf22009676c02cdec98b45d1e82d083e35f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/05aebaf22009676c02cdec98b45d1e82d083e35f",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_fabrica_patio_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/05aebaf22009676c02cdec98b45d1e82d083e35f/qa/mapid_lab/kalos_fabrica_patio_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 24,
+      "title": "Dendemille",
+      "slug": "dendemille",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f0960da202ce691bd7e496a33a49ecb080293838",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f0960da202ce691bd7e496a33a49ecb080293838",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-dendemille-approved-v1.yml",
+        "qa/mapid_lab/dendemille-v1-geometry.json",
+        "qa/mapid_lab/kalos_dendemille_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0960da202ce691bd7e496a33a49ecb080293838/.github/workflows/mapid-kalos-dendemille-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0960da202ce691bd7e496a33a49ecb080293838/qa/mapid_lab/dendemille-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0960da202ce691bd7e496a33a49ecb080293838/qa/mapid_lab/kalos_dendemille_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 25,
+      "title": "Anistar",
+      "slug": "anistar",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "58f7b75b5fb1899df6a37cadd31dcec6a27b8fd0",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/58f7b75b5fb1899df6a37cadd31dcec6a27b8fd0",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-anistar-approved-v1.yml",
+        "qa/mapid_lab/anistar-v1-geometry.json",
+        "qa/mapid_lab/kalos_anistar_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58f7b75b5fb1899df6a37cadd31dcec6a27b8fd0/.github/workflows/mapid-kalos-anistar-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58f7b75b5fb1899df6a37cadd31dcec6a27b8fd0/qa/mapid_lab/anistar-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58f7b75b5fb1899df6a37cadd31dcec6a27b8fd0/qa/mapid_lab/kalos_anistar_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 26,
+      "title": "Relógio Solar",
+      "slug": "relogio-solar",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "7827ff84993c0f5c7d51b23f181d4c06f2f4bb16",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7827ff84993c0f5c7d51b23f181d4c06f2f4bb16",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-relogio-solar-approved-v1.yml",
+        "qa/mapid_lab/kalos_relogio_solar_v1_approved.py",
+        "qa/mapid_lab/relogio-solar-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7827ff84993c0f5c7d51b23f181d4c06f2f4bb16/.github/workflows/mapid-kalos-relogio-solar-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7827ff84993c0f5c7d51b23f181d4c06f2f4bb16/qa/mapid_lab/kalos_relogio_solar_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7827ff84993c0f5c7d51b23f181d4c06f2f4bb16/qa/mapid_lab/relogio-solar-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 27,
+      "title": "Couriway",
+      "slug": "couriway",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "0bdbd0155885f49248f48b9bdb972a41f55f5761",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/0bdbd0155885f49248f48b9bdb972a41f55f5761",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-couriway-approved-v2.yml",
+        "qa/mapid_lab/couriway-v2-geometry.json",
+        "qa/mapid_lab/kalos_couriway_v2_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0bdbd0155885f49248f48b9bdb972a41f55f5761/.github/workflows/mapid-kalos-couriway-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0bdbd0155885f49248f48b9bdb972a41f55f5761/qa/mapid_lab/couriway-v2-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0bdbd0155885f49248f48b9bdb972a41f55f5761/qa/mapid_lab/kalos_couriway_v2_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 28,
+      "title": "Snowbelle",
+      "slug": "snowbelle",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a94e34b7f4feb69609822f271e50608ee9d31772",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a94e34b7f4feb69609822f271e50608ee9d31772",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-snowbelle-approved-v1.yml",
+        "qa/mapid_lab/kalos_snowbelle_v1_approved.py",
+        "qa/mapid_lab/snowbelle-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a94e34b7f4feb69609822f271e50608ee9d31772/.github/workflows/mapid-kalos-snowbelle-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a94e34b7f4feb69609822f271e50608ee9d31772/qa/mapid_lab/kalos_snowbelle_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a94e34b7f4feb69609822f271e50608ee9d31772/qa/mapid_lab/snowbelle-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 29,
+      "title": "Vila Pokémon",
+      "slug": "vila-pokemon",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "487b8eabbb287ed77605e2fb7584a5d4d0f1e4fc",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/487b8eabbb287ed77605e2fb7584a5d4d0f1e4fc",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-vila-pokemon-approved-v1.yml",
+        "qa/mapid_lab/kalos_vila_pokemon_v1_approved.py",
+        "qa/mapid_lab/vila-pokemon-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/487b8eabbb287ed77605e2fb7584a5d4d0f1e4fc/.github/workflows/mapid-kalos-vila-pokemon-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/487b8eabbb287ed77605e2fb7584a5d4d0f1e4fc/qa/mapid_lab/kalos_vila_pokemon_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/487b8eabbb287ed77605e2fb7584a5d4d0f1e4fc/qa/mapid_lab/vila-pokemon-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 30,
+      "title": "Pórtico",
+      "slug": "portico",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "7b8edcc61ec2f2f84749defdbb3134db84191f9d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7b8edcc61ec2f2f84749defdbb3134db84191f9d",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-portico-approved-v1.yml",
+        "qa/mapid_lab/kalos_portico_v1_approved.py",
+        "qa/mapid_lab/portico-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7b8edcc61ec2f2f84749defdbb3134db84191f9d/.github/workflows/mapid-kalos-portico-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7b8edcc61ec2f2f84749defdbb3134db84191f9d/qa/mapid_lab/kalos_portico_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7b8edcc61ec2f2f84749defdbb3134db84191f9d/qa/mapid_lab/portico-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 31,
+      "title": "Terraço Antigo",
+      "slug": "terraco-antigo",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8c63666c826ad71ba67d0c930052e77594b69735",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8c63666c826ad71ba67d0c930052e77594b69735",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-terraco-antigo-approved-v2.yml",
+        "qa/mapid_lab/kalos_terraco_antigo_v2_approved.py",
+        "qa/mapid_lab/terraco-antigo-v2-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c63666c826ad71ba67d0c930052e77594b69735/.github/workflows/mapid-kalos-terraco-antigo-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c63666c826ad71ba67d0c930052e77594b69735/qa/mapid_lab/kalos_terraco_antigo_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c63666c826ad71ba67d0c930052e77594b69735/qa/mapid_lab/terraco-antigo-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 32,
+      "title": "Mirante",
+      "slug": "mirante",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "465136e906f65beea41b14728f655322560dbcb6",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/465136e906f65beea41b14728f655322560dbcb6",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-mirante-approved-v1.yml",
+        "qa/mapid_lab/kalos_mirante_v1_approved.py",
+        "qa/mapid_lab/mirante-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/465136e906f65beea41b14728f655322560dbcb6/.github/workflows/mapid-kalos-mirante-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/465136e906f65beea41b14728f655322560dbcb6/qa/mapid_lab/kalos_mirante_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/465136e906f65beea41b14728f655322560dbcb6/qa/mapid_lab/mirante-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 33,
+      "title": "Baía Azure",
+      "slug": "baia-azure",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b35037bd5c95d10fee2cb1e3a06573bce4de5789",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b35037bd5c95d10fee2cb1e3a06573bce4de5789",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-baia-azure-approved-v1.yml",
+        "qa/mapid_lab/baia-azure-v1-geometry.json",
+        "qa/mapid_lab/kalos_baia_azure_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b35037bd5c95d10fee2cb1e3a06573bce4de5789/.github/workflows/mapid-kalos-baia-azure-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b35037bd5c95d10fee2cb1e3a06573bce4de5789/qa/mapid_lab/baia-azure-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b35037bd5c95d10fee2cb1e3a06573bce4de5789/qa/mapid_lab/kalos_baia_azure_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 34,
+      "title": "Estreito Azure",
+      "slug": "estreito-azure",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8608e36904d8b11b7638db6312db4011a54f4d78",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8608e36904d8b11b7638db6312db4011a54f4d78",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-estreito-azure-approved-v1.yml",
+        "qa/mapid_lab/estreito-azure-v1-geometry.json",
+        "qa/mapid_lab/kalos_estreito_azure_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8608e36904d8b11b7638db6312db4011a54f4d78/.github/workflows/mapid-kalos-estreito-azure-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8608e36904d8b11b7638db6312db4011a54f4d78/qa/mapid_lab/estreito-azure-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8608e36904d8b11b7638db6312db4011a54f4d78/qa/mapid_lab/kalos_estreito_azure_v1_approved.py"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 35,
+      "title": "Praça de Kiloude",
+      "slug": "kiloude-praca",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "bc5e2a3af568187c78fa059b350788902e5ee841",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/bc5e2a3af568187c78fa059b350788902e5ee841",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-kiloude-praca-approved-v2.yml",
+        "qa/mapid_lab/kalos_kiloude_praca_v2_approved.py",
+        "qa/mapid_lab/kiloude-praca-v2-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bc5e2a3af568187c78fa059b350788902e5ee841/.github/workflows/mapid-kalos-kiloude-praca-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bc5e2a3af568187c78fa059b350788902e5ee841/qa/mapid_lab/kalos_kiloude_praca_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bc5e2a3af568187c78fa059b350788902e5ee841/qa/mapid_lab/kiloude-praca-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 36,
+      "title": "Lago Norte de Kiloude",
+      "slug": "kiloude-lago",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "88b0e989538a6658ebc833a226dd0c3f890860ac",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/88b0e989538a6658ebc833a226dd0c3f890860ac",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-kiloude-lago-approved-v1.yml",
+        "qa/mapid_lab/kalos_kiloude_lago_v1_approved.py",
+        "qa/mapid_lab/kiloude-lago-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/88b0e989538a6658ebc833a226dd0c3f890860ac/.github/workflows/mapid-kalos-kiloude-lago-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/88b0e989538a6658ebc833a226dd0c3f890860ac/qa/mapid_lab/kalos_kiloude_lago_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/88b0e989538a6658ebc833a226dd0c3f890860ac/qa/mapid_lab/kiloude-lago-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 37,
+      "title": "Observação do Safari",
+      "slug": "kiloude-safari",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "94206b283614c3a66489ef59db6f71e17cba2282",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/94206b283614c3a66489ef59db6f71e17cba2282",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-kiloude-safari-approved-v1.yml",
+        "qa/mapid_lab/kalos_kiloude_safari_v1_approved.py",
+        "qa/mapid_lab/kiloude-safari-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/94206b283614c3a66489ef59db6f71e17cba2282/.github/workflows/mapid-kalos-kiloude-safari-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/94206b283614c3a66489ef59db6f71e17cba2282/qa/mapid_lab/kalos_kiloude_safari_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/94206b283614c3a66489ef59db6f71e17cba2282/qa/mapid_lab/kiloude-safari-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 1,
+      "title": "Quarto de Vaniville",
+      "slug": "vaniville-quarto",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "9249520d614bf6a613aa1ee91a733742538d7cba",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/9249520d614bf6a613aa1ee91a733742538d7cba",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_vaniville_quarto_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9249520d614bf6a613aa1ee91a733742538d7cba/qa/mapid_lab/kalos_vaniville_quarto_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 2,
+      "title": "Térreo de Vaniville",
+      "slug": "vaniville-terreo",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "24860346b2fc1e28df3924f13eea801d1d9643d2",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/24860346b2fc1e28df3924f13eea801d1d9643d2",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-vaniville-terreo-approved-v1.yml",
+        "qa/mapid_lab/kalos_vaniville_terreo_v1_approved.py",
+        "qa/mapid_lab/vaniville-terreo-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/.github/workflows/mapid-kalos-vaniville-terreo-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/qa/mapid_lab/kalos_vaniville_terreo_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/qa/mapid_lab/vaniville-terreo-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 3,
+      "title": "Ginásio de Santalune",
+      "slug": "santalune-gym",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "96caa17a613d880ece7744c837112c4a2177c42d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/96caa17a613d880ece7744c837112c4a2177c42d",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-santalune-gym-approved-v1.yml",
+        "qa/mapid_lab/kalos_santalune_gym_v1_approved.py",
+        "qa/mapid_lab/santalune-gym-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/.github/workflows/mapid-kalos-santalune-gym-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/qa/mapid_lab/kalos_santalune_gym_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/qa/mapid_lab/santalune-gym-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 4,
+      "title": "Laboratório de Sycamore",
+      "slug": "sycamore-lab",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-sycamore-lab-approved-v1.yml",
+        "qa/mapid_lab/kalos_sycamore_lab_v1_approved.py",
+        "qa/mapid_lab/sycamore-lab-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/.github/workflows/mapid-kalos-sycamore-lab-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/qa/mapid_lab/kalos_sycamore_lab_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/qa/mapid_lab/sycamore-lab-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 5,
+      "title": "Castelo Shabboneau",
+      "slug": "shabboneau",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a1237576012ceb140e85c3b93a24478dcd109fe5",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a1237576012ceb140e85c3b93a24478dcd109fe5",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-shabboneau-approved-v1.yml",
+        "qa/mapid_lab/kalos_shabboneau_v1_approved.py",
+        "qa/mapid_lab/shabboneau-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/.github/workflows/mapid-kalos-shabboneau-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/qa/mapid_lab/kalos_shabboneau_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/qa/mapid_lab/shabboneau-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 6,
+      "title": "Caverna de Conexão",
+      "slug": "connecting-cave",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f0cbe243de97dec8ab7963daf205c6d919e7811b",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f0cbe243de97dec8ab7963daf205c6d919e7811b",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_connecting_cave_v3_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0cbe243de97dec8ab7963daf205c6d919e7811b/qa/mapid_lab/kalos_connecting_cave_v3_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 7,
+      "title": "Laboratório de Fósseis",
+      "slug": "ambrette-fossil-lab",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "d426be4d7b22c0cf911a7599b32e68fa348cc450",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/d426be4d7b22c0cf911a7599b32e68fa348cc450",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-ambrette-fossil-lab-approved-v1.yml",
+        "qa/mapid_lab/ambrette-fossil-lab-v1-geometry.json",
+        "qa/mapid_lab/kalos_ambrette_fossil_lab_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/.github/workflows/mapid-kalos-ambrette-fossil-lab-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/qa/mapid_lab/ambrette-fossil-lab-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/qa/mapid_lab/kalos_ambrette_fossil_lab_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 8,
+      "title": "Entrada da Caverna Cintilante",
+      "slug": "glittering-gallery",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a643d1920ad029a6d77f3a52e6f945220e55241f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a643d1920ad029a6d77f3a52e6f945220e55241f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-glittering-gallery-approved-v3.yml",
+        "qa/mapid_lab/glittering-gallery-v3-geometry.json",
+        "qa/mapid_lab/kalos_glittering_gallery_v3_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a643d1920ad029a6d77f3a52e6f945220e55241f/.github/workflows/mapid-kalos-glittering-gallery-approved-v3.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a643d1920ad029a6d77f3a52e6f945220e55241f/qa/mapid_lab/glittering-gallery-v3-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a643d1920ad029a6d77f3a52e6f945220e55241f/qa/mapid_lab/kalos_glittering_gallery_v3_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 9,
+      "title": "Escavação da Caverna Cintilante",
+      "slug": "glittering-depth",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ac94b85ce9bb859c9990f678e62d782cd03800d1",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ac94b85ce9bb859c9990f678e62d782cd03800d1",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-glittering-depth-approved-v1.yml",
+        "qa/mapid_lab/glittering-depth-v1-geometry.json",
+        "qa/mapid_lab/kalos_glittering_depth_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ac94b85ce9bb859c9990f678e62d782cd03800d1/.github/workflows/mapid-kalos-glittering-depth-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ac94b85ce9bb859c9990f678e62d782cd03800d1/qa/mapid_lab/glittering-depth-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ac94b85ce9bb859c9990f678e62d782cd03800d1/qa/mapid_lab/kalos_glittering_depth_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 10,
+      "title": "Aquário de Ambrette",
+      "slug": "ambrette-aquarium",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "302f380abd543eb1fe894c8f8b8d3898c9fc54a3",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/302f380abd543eb1fe894c8f8b8d3898c9fc54a3",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-ambrette-aquarium-approved-v1.yml",
+        "qa/mapid_lab/ambrette-aquarium-v1-geometry.json",
+        "qa/mapid_lab/kalos_ambrette_aquarium_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/.github/workflows/mapid-kalos-ambrette-aquarium-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/qa/mapid_lab/ambrette-aquarium-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/qa/mapid_lab/kalos_ambrette_aquarium_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 11,
+      "title": "Ginásio de Cyllage",
+      "slug": "cyllage-gym",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "d5a7f409a93590b42f67f1e7ef94802339f90b4a",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/d5a7f409a93590b42f67f1e7ef94802339f90b4a",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-cyllage-gym-approved-v2.yml",
+        "qa/mapid_lab/cyllage-gym-v2-geometry.json",
+        "qa/mapid_lab/kalos_cyllage_gym_v2_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d5a7f409a93590b42f67f1e7ef94802339f90b4a/.github/workflows/mapid-kalos-cyllage-gym-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d5a7f409a93590b42f67f1e7ef94802339f90b4a/qa/mapid_lab/cyllage-gym-v2-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d5a7f409a93590b42f67f1e7ef94802339f90b4a/qa/mapid_lab/kalos_cyllage_gym_v2_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 12,
+      "title": "Galeria do Eco",
+      "slug": "reflection-gallery",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "9e65d7007ec008f5261d8a943b3c382ff18dea13",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/9e65d7007ec008f5261d8a943b3c382ff18dea13",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-reflection-gallery-approved-v1.yml",
+        "qa/mapid_lab/kalos_reflection_gallery_v1_approved.py",
+        "qa/mapid_lab/reflection-gallery-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9e65d7007ec008f5261d8a943b3c382ff18dea13/.github/workflows/mapid-kalos-reflection-gallery-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9e65d7007ec008f5261d8a943b3c382ff18dea13/qa/mapid_lab/kalos_reflection_gallery_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9e65d7007ec008f5261d8a943b3c382ff18dea13/qa/mapid_lab/reflection-gallery-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 13,
+      "title": "Subsolo B1",
+      "slug": "reflection-b1",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8579918e75fa6c9dfbbbdf7c8a4a99cfb20b3187",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8579918e75fa6c9dfbbbdf7c8a4a99cfb20b3187",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-reflection-b1-approved-v1.yml",
+        "qa/mapid_lab/kalos_reflection_b1_v1_approved.py",
+        "qa/mapid_lab/reflection-b1-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8579918e75fa6c9dfbbbdf7c8a4a99cfb20b3187/.github/workflows/mapid-kalos-reflection-b1-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8579918e75fa6c9dfbbbdf7c8a4a99cfb20b3187/qa/mapid_lab/kalos_reflection_b1_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8579918e75fa6c9dfbbbdf7c8a4a99cfb20b3187/qa/mapid_lab/reflection-b1-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 14,
+      "title": "Galeria Leste",
+      "slug": "reflection-east",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8f66160f3f0313010d35e3a7f8a68726b5c12507",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8f66160f3f0313010d35e3a7f8a68726b5c12507",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-reflection-east-approved-v1.yml",
+        "qa/mapid_lab/kalos_reflection_east_v1_approved.py",
+        "qa/mapid_lab/reflection-east-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8f66160f3f0313010d35e3a7f8a68726b5c12507/.github/workflows/mapid-kalos-reflection-east-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8f66160f3f0313010d35e3a7f8a68726b5c12507/qa/mapid_lab/kalos_reflection_east_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8f66160f3f0313010d35e3a7f8a68726b5c12507/qa/mapid_lab/reflection-east-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 15,
+      "title": "Sala do Conselho",
+      "slug": "tower-council",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "35eb00e0fafe9a7835c2443c97fc3768f34b49ef",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/35eb00e0fafe9a7835c2443c97fc3768f34b49ef",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-tower-council-approved-v1.yml",
+        "qa/mapid_lab/kalos_tower_council_v1_approved.py",
+        "qa/mapid_lab/tower-council-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/35eb00e0fafe9a7835c2443c97fc3768f34b49ef/.github/workflows/mapid-kalos-tower-council-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/35eb00e0fafe9a7835c2443c97fc3768f34b49ef/qa/mapid_lab/kalos_tower_council_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/35eb00e0fafe9a7835c2443c97fc3768f34b49ef/qa/mapid_lab/tower-council-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 16,
+      "title": "Pista de Patinação",
+      "slug": "shalour-rink",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f6c27fe61d0df94dd927e1cf96b5ea9bba15845f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f6c27fe61d0df94dd927e1cf96b5ea9bba15845f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-shalour-rink-approved-v1.yml",
+        "qa/mapid_lab/kalos_shalour_rink_v1_approved.py",
+        "qa/mapid_lab/shalour-rink-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f6c27fe61d0df94dd927e1cf96b5ea9bba15845f/.github/workflows/mapid-kalos-shalour-rink-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f6c27fe61d0df94dd927e1cf96b5ea9bba15845f/qa/mapid_lab/kalos_shalour_rink_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f6c27fe61d0df94dd927e1cf96b5ea9bba15845f/qa/mapid_lab/shalour-rink-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 17,
+      "title": "Arena de Korrina",
+      "slug": "shalour-arena",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "95ac68c40a5b5cea02bbe6eb936348cb1303a31f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/95ac68c40a5b5cea02bbe6eb936348cb1303a31f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-shalour-arena-approved-v1.yml",
+        "qa/mapid_lab/kalos_shalour_arena_v1_approved.py",
+        "qa/mapid_lab/shalour-arena-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/95ac68c40a5b5cea02bbe6eb936348cb1303a31f/.github/workflows/mapid-kalos-shalour-arena-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/95ac68c40a5b5cea02bbe6eb936348cb1303a31f/qa/mapid_lab/kalos_shalour_arena_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/95ac68c40a5b5cea02bbe6eb936348cb1303a31f/qa/mapid_lab/shalour-arena-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 18,
+      "title": "Galeria Alta da Torre",
+      "slug": "tower-upper",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ed104b6233a82112cf71c610ec4e0303c374a5ad",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ed104b6233a82112cf71c610ec4e0303c374a5ad",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-tower-upper-approved-v1.yml",
+        "qa/mapid_lab/kalos_tower_upper_v1_approved.py",
+        "qa/mapid_lab/tower-upper-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed104b6233a82112cf71c610ec4e0303c374a5ad/.github/workflows/mapid-kalos-tower-upper-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed104b6233a82112cf71c610ec4e0303c374a5ad/qa/mapid_lab/kalos_tower_upper_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed104b6233a82112cf71c610ec4e0303c374a5ad/qa/mapid_lab/tower-upper-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 19,
+      "title": "Estação da Marina",
+      "slug": "coumarine-marina",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "6262423c0b1d8d2dd3142c99a241b7021f89a491",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/6262423c0b1d8d2dd3142c99a241b7021f89a491",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coumarine-marina-approved-v1.yml",
+        "qa/mapid_lab/coumarine-marina-v1-geometry.json",
+        "qa/mapid_lab/kalos_coumarine_marina_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6262423c0b1d8d2dd3142c99a241b7021f89a491/.github/workflows/mapid-kalos-coumarine-marina-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6262423c0b1d8d2dd3142c99a241b7021f89a491/qa/mapid_lab/coumarine-marina-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6262423c0b1d8d2dd3142c99a241b7021f89a491/qa/mapid_lab/kalos_coumarine_marina_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 20,
+      "title": "Estação do Mirante",
+      "slug": "coumarine-hill",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "422fe2cfa62c9db6ad44d902b7b1df43a281e303",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/422fe2cfa62c9db6ad44d902b7b1df43a281e303",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coumarine-hill-approved-v1.yml",
+        "qa/mapid_lab/coumarine-hill-v1-geometry.json",
+        "qa/mapid_lab/kalos_coumarine_hill_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/422fe2cfa62c9db6ad44d902b7b1df43a281e303/.github/workflows/mapid-kalos-coumarine-hill-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/422fe2cfa62c9db6ad44d902b7b1df43a281e303/qa/mapid_lab/coumarine-hill-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/422fe2cfa62c9db6ad44d902b7b1df43a281e303/qa/mapid_lab/kalos_coumarine_hill_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 21,
+      "title": "Trilhas da Treliça",
+      "slug": "coumarine-trellis",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "d882a2b67636396a8f6c0d77b99c7886f6ffdf59",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/d882a2b67636396a8f6c0d77b99c7886f6ffdf59",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coumarine-trellis-approved-v1.yml",
+        "qa/mapid_lab/coumarine-trellis-v1-geometry.json",
+        "qa/mapid_lab/kalos_coumarine_trellis_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d882a2b67636396a8f6c0d77b99c7886f6ffdf59/.github/workflows/mapid-kalos-coumarine-trellis-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d882a2b67636396a8f6c0d77b99c7886f6ffdf59/qa/mapid_lab/coumarine-trellis-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d882a2b67636396a8f6c0d77b99c7886f6ffdf59/qa/mapid_lab/kalos_coumarine_trellis_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 22,
+      "title": "Portão de Coumarine",
+      "slug": "coumarine-gate",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "36175032c6ef400119ffff6a912b06b56052e275",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/36175032c6ef400119ffff6a912b06b56052e275",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-coumarine-gate-approved-v1.yml",
+        "qa/mapid_lab/coumarine-gate-v1-geometry.json",
+        "qa/mapid_lab/kalos_coumarine_gate_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/36175032c6ef400119ffff6a912b06b56052e275/.github/workflows/mapid-kalos-coumarine-gate-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/36175032c6ef400119ffff6a912b06b56052e275/qa/mapid_lab/coumarine-gate-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/36175032c6ef400119ffff6a912b06b56052e275/qa/mapid_lab/kalos_coumarine_gate_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 23,
+      "title": "Portaria da Usina",
+      "slug": "power-lobby",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "3fd1bd87a2640a08e97e3bfac9a9273566bafb0d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/3fd1bd87a2640a08e97e3bfac9a9273566bafb0d",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-power-lobby-approved-v1.yml",
+        "qa/mapid_lab/kalos_power_lobby_v1_approved.py",
+        "qa/mapid_lab/power-lobby-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fd1bd87a2640a08e97e3bfac9a9273566bafb0d/.github/workflows/mapid-kalos-power-lobby-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fd1bd87a2640a08e97e3bfac9a9273566bafb0d/qa/mapid_lab/kalos_power_lobby_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3fd1bd87a2640a08e97e3bfac9a9273566bafb0d/qa/mapid_lab/power-lobby-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 24,
+      "title": "Ala de Acesso",
+      "slug": "power-wing",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f0292624922dffb2f1cea2b3933c64c052dfc821",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f0292624922dffb2f1cea2b3933c64c052dfc821",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-power-wing-approved-v1.yml",
+        "qa/mapid_lab/kalos_power_wing_v1_approved.py",
+        "qa/mapid_lab/power-wing-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0292624922dffb2f1cea2b3933c64c052dfc821/.github/workflows/mapid-kalos-power-wing-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0292624922dffb2f1cea2b3933c64c052dfc821/qa/mapid_lab/kalos_power_wing_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f0292624922dffb2f1cea2b3933c64c052dfc821/qa/mapid_lab/power-wing-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 25,
+      "title": "Galeria do Gerador",
+      "slug": "power-generator",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a97e3699d76e1a806b780894ee3dc133861ce7f1",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a97e3699d76e1a806b780894ee3dc133861ce7f1",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-power-generator-approved-v1.yml",
+        "qa/mapid_lab/kalos_power_generator_v1_approved.py",
+        "qa/mapid_lab/power-generator-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a97e3699d76e1a806b780894ee3dc133861ce7f1/.github/workflows/mapid-kalos-power-generator-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a97e3699d76e1a806b780894ee3dc133861ce7f1/qa/mapid_lab/kalos_power_generator_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a97e3699d76e1a806b780894ee3dc133861ce7f1/qa/mapid_lab/power-generator-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 26,
+      "title": "Comando da Usina",
+      "slug": "power-command",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "7f33095e2e48546bb63eae3e15bbdc08756410fd",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7f33095e2e48546bb63eae3e15bbdc08756410fd",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-power-command-approved-v1.yml",
+        "qa/mapid_lab/kalos_power_command_v1_approved.py",
+        "qa/mapid_lab/power-command-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f33095e2e48546bb63eae3e15bbdc08756410fd/.github/workflows/mapid-kalos-power-command-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f33095e2e48546bb63eae3e15bbdc08756410fd/qa/mapid_lab/kalos_power_command_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f33095e2e48546bb63eae3e15bbdc08756410fd/qa/mapid_lab/power-command-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 27,
+      "title": "Recepção da Torre Prisma",
+      "slug": "prism-lobby",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a039f7437a3cf058193b2c246d1c8626960d6629",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a039f7437a3cf058193b2c246d1c8626960d6629",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-prism-lobby-approved-v1.yml",
+        "qa/mapid_lab/kalos_prism_lobby_v1_approved.py",
+        "qa/mapid_lab/prism-lobby-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a039f7437a3cf058193b2c246d1c8626960d6629/.github/workflows/mapid-kalos-prism-lobby-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a039f7437a3cf058193b2c246d1c8626960d6629/qa/mapid_lab/kalos_prism_lobby_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a039f7437a3cf058193b2c246d1c8626960d6629/qa/mapid_lab/prism-lobby-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 28,
+      "title": "Estações do Quiz",
+      "slug": "prism-quiz",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "6a04cf3a87d5961993f701ade62a59bdd8384ca5",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/6a04cf3a87d5961993f701ade62a59bdd8384ca5",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-prism-quiz-approved-v2.yml",
+        "qa/mapid_lab/kalos_prism_quiz_v2_approved.py",
+        "qa/mapid_lab/prism-quiz-v2-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6a04cf3a87d5961993f701ade62a59bdd8384ca5/.github/workflows/mapid-kalos-prism-quiz-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6a04cf3a87d5961993f701ade62a59bdd8384ca5/qa/mapid_lab/kalos_prism_quiz_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6a04cf3a87d5961993f701ade62a59bdd8384ca5/qa/mapid_lab/prism-quiz-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 29,
+      "title": "Arena de Clemont",
+      "slug": "prism-arena",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "edc5cc60e384374cfc95d41e10cd743b34b0118a",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/edc5cc60e384374cfc95d41e10cd743b34b0118a",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-prism-arena-approved-v1.yml",
+        "qa/mapid_lab/kalos_prism_arena_v1_approved.py",
+        "qa/mapid_lab/prism-arena-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/edc5cc60e384374cfc95d41e10cd743b34b0118a/.github/workflows/mapid-kalos-prism-arena-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/edc5cc60e384374cfc95d41e10cd743b34b0118a/qa/mapid_lab/kalos_prism_arena_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/edc5cc60e384374cfc95d41e10cd743b34b0118a/qa/mapid_lab/prism-arena-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 30,
+      "title": "Vestíbulo de Laverre",
+      "slug": "laverre-lobby",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f7d11912cebc48eb03d71d1c31fca77b2bfa37e9",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f7d11912cebc48eb03d71d1c31fca77b2bfa37e9",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-laverre-lobby-approved-v1.yml",
+        "qa/mapid_lab/kalos_laverre_lobby_v1_approved.py",
+        "qa/mapid_lab/laverre-lobby-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f7d11912cebc48eb03d71d1c31fca77b2bfa37e9/.github/workflows/mapid-kalos-laverre-lobby-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f7d11912cebc48eb03d71d1c31fca77b2bfa37e9/qa/mapid_lab/kalos_laverre_lobby_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f7d11912cebc48eb03d71d1c31fca77b2bfa37e9/qa/mapid_lab/laverre-lobby-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 31,
+      "title": "Ala Oeste de Laverre",
+      "slug": "laverre-west",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "fcf6c182357262a628d35ca71f982e27f5d5f22f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/fcf6c182357262a628d35ca71f982e27f5d5f22f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-laverre-west-approved-v1.yml",
+        "qa/mapid_lab/kalos_laverre_west_v1_approved.py",
+        "qa/mapid_lab/laverre-west-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fcf6c182357262a628d35ca71f982e27f5d5f22f/.github/workflows/mapid-kalos-laverre-west-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fcf6c182357262a628d35ca71f982e27f5d5f22f/qa/mapid_lab/kalos_laverre_west_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fcf6c182357262a628d35ca71f982e27f5d5f22f/qa/mapid_lab/laverre-west-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 32,
+      "title": "Ala Leste de Laverre",
+      "slug": "laverre-east",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "e8aefff96af28a5f26ecc7e258990879734de9a8",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/e8aefff96af28a5f26ecc7e258990879734de9a8",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-laverre-east-approved-v1.yml",
+        "qa/mapid_lab/kalos_laverre_east_v1_approved.py",
+        "qa/mapid_lab/laverre-east-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e8aefff96af28a5f26ecc7e258990879734de9a8/.github/workflows/mapid-kalos-laverre-east-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e8aefff96af28a5f26ecc7e258990879734de9a8/qa/mapid_lab/kalos_laverre_east_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e8aefff96af28a5f26ecc7e258990879734de9a8/qa/mapid_lab/laverre-east-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 33,
+      "title": "Arena de Valerie",
+      "slug": "laverre-valerie",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "facc9b8204a5e277e6567e96788b453327737c1e",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/facc9b8204a5e277e6567e96788b453327737c1e",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_laverre_valerie_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/facc9b8204a5e277e6567e96788b453327737c1e/qa/mapid_lab/kalos_laverre_valerie_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 34,
+      "title": "Salão de Produção",
+      "slug": "factory-floor",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "eb7d88315846e7d45a73063fd9600eec62161703",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/eb7d88315846e7d45a73063fd9600eec62161703",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_factory_floor_v3_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/eb7d88315846e7d45a73063fd9600eec62161703/qa/mapid_lab/kalos_factory_floor_v3_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 35,
+      "title": "Escritório da Presidência",
+      "slug": "factory-office",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "4232096fb9e5710500adfdecdae3326574489c27",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/4232096fb9e5710500adfdecdae3326574489c27",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-factory-office-approved-v1.yml",
+        "qa/mapid_lab/factory-office-v1-geometry.json",
+        "qa/mapid_lab/kalos_factory_office_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4232096fb9e5710500adfdecdae3326574489c27/.github/workflows/mapid-kalos-factory-office-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4232096fb9e5710500adfdecdae3326574489c27/qa/mapid_lab/factory-office-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4232096fb9e5710500adfdecdae3326574489c27/qa/mapid_lab/kalos_factory_office_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 36,
+      "title": "Entrada da Caverna do Gelo",
+      "slug": "frost-entry",
+      "revision": 3,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "98ee1bec82a89fe9244802cb381a5416ff92e8d2",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/98ee1bec82a89fe9244802cb381a5416ff92e8d2",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-frost-entry-approved-v3.yml",
+        "qa/mapid_lab/frost-entry-v3-geometry.json",
+        "qa/mapid_lab/kalos_frost_entry_v3_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/98ee1bec82a89fe9244802cb381a5416ff92e8d2/.github/workflows/mapid-kalos-frost-entry-approved-v3.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/98ee1bec82a89fe9244802cb381a5416ff92e8d2/qa/mapid_lab/frost-entry-v3-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/98ee1bec82a89fe9244802cb381a5416ff92e8d2/qa/mapid_lab/kalos_frost_entry_v3_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 37,
+      "title": "Galeria Gelada",
+      "slug": "frost-gallery",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "7cfa3858c447207e01f62f7a190d5cfab973e0f0",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7cfa3858c447207e01f62f7a190d5cfab973e0f0",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_frost_gallery_v2_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7cfa3858c447207e01f62f7a190d5cfab973e0f0/qa/mapid_lab/kalos_frost_gallery_v2_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 38,
+      "title": "Refúgio do Abomasnow",
+      "slug": "frost-refuge",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ff0c0bec4cf28b752b7d512ef601446a073ce57d",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ff0c0bec4cf28b752b7d512ef601446a073ce57d",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-frost-refuge-approved-v1.yml",
+        "qa/mapid_lab/frost-refuge-v1-geometry.json",
+        "qa/mapid_lab/kalos_frost_refuge_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ff0c0bec4cf28b752b7d512ef601446a073ce57d/.github/workflows/mapid-kalos-frost-refuge-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ff0c0bec4cf28b752b7d512ef601446a073ce57d/qa/mapid_lab/frost-refuge-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ff0c0bec4cf28b752b7d512ef601446a073ce57d/qa/mapid_lab/kalos_frost_refuge_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 39,
+      "title": "Observatório de Anistar",
+      "slug": "anistar-observatory",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "79281a50e52e3b708a46808d698cc8213520373b",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/79281a50e52e3b708a46808d698cc8213520373b",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-anistar-observatory-approved-v1.yml",
+        "qa/mapid_lab/anistar-observatory-v1-geometry.json",
+        "qa/mapid_lab/kalos_anistar_observatory_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/79281a50e52e3b708a46808d698cc8213520373b/.github/workflows/mapid-kalos-anistar-observatory-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/79281a50e52e3b708a46808d698cc8213520373b/qa/mapid_lab/anistar-observatory-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/79281a50e52e3b708a46808d698cc8213520373b/qa/mapid_lab/kalos_anistar_observatory_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 40,
+      "title": "Câmara Astral",
+      "slug": "anistar-astral",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b76e464d7f4224d7f6a9d12cef857650ecf8193f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b76e464d7f4224d7f6a9d12cef857650ecf8193f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-anistar-astral-approved-v1.yml",
+        "qa/mapid_lab/anistar-astral-v1-geometry.json",
+        "qa/mapid_lab/kalos_anistar_astral_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b76e464d7f4224d7f6a9d12cef857650ecf8193f/.github/workflows/mapid-kalos-anistar-astral-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b76e464d7f4224d7f6a9d12cef857650ecf8193f/qa/mapid_lab/anistar-astral-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b76e464d7f4224d7f6a9d12cef857650ecf8193f/qa/mapid_lab/kalos_anistar_astral_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 41,
+      "title": "Café Lysandre",
+      "slug": "lysandre-cafe",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "2c40a87a421ac4b6c78e47f0b95271c8296efb30",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/2c40a87a421ac4b6c78e47f0b95271c8296efb30",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-cafe-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_cafe_v1_approved.py",
+        "qa/mapid_lab/lysandre-cafe-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2c40a87a421ac4b6c78e47f0b95271c8296efb30/.github/workflows/mapid-kalos-lysandre-cafe-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2c40a87a421ac4b6c78e47f0b95271c8296efb30/qa/mapid_lab/kalos_lysandre_cafe_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2c40a87a421ac4b6c78e47f0b95271c8296efb30/qa/mapid_lab/lysandre-cafe-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 42,
+      "title": "Recepção dos Laboratórios",
+      "slug": "lysandre-reception",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "821da253cb91754157d715a1bd1608d847f2c130",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/821da253cb91754157d715a1bd1608d847f2c130",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-reception-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_reception_v1_approved.py",
+        "qa/mapid_lab/lysandre-reception-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/821da253cb91754157d715a1bd1608d847f2c130/.github/workflows/mapid-kalos-lysandre-reception-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/821da253cb91754157d715a1bd1608d847f2c130/qa/mapid_lab/kalos_lysandre_reception_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/821da253cb91754157d715a1bd1608d847f2c130/qa/mapid_lab/lysandre-reception-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 43,
+      "title": "Distribuição B1",
+      "slug": "lysandre-b1",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "6c81f9b371d3d855e41c88024744738b5d880c21",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/6c81f9b371d3d855e41c88024744738b5d880c21",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-b1-approved-v2.yml",
+        "qa/mapid_lab/kalos_lysandre_b1_v2_approved.py",
+        "qa/mapid_lab/lysandre-b1-v2-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6c81f9b371d3d855e41c88024744738b5d880c21/.github/workflows/mapid-kalos-lysandre-b1-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6c81f9b371d3d855e41c88024744738b5d880c21/qa/mapid_lab/kalos_lysandre_b1_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6c81f9b371d3d855e41c88024744738b5d880c21/qa/mapid_lab/lysandre-b1-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 44,
+      "title": "Ala Leste dos Laboratórios",
+      "slug": "lysandre-east",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "84744ff275045f6e8844e9585ed11f8449b916fc",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/84744ff275045f6e8844e9585ed11f8449b916fc",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-east-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_east_v1_approved.py",
+        "qa/mapid_lab/lysandre-east-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84744ff275045f6e8844e9585ed11f8449b916fc/.github/workflows/mapid-kalos-lysandre-east-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84744ff275045f6e8844e9585ed11f8449b916fc/qa/mapid_lab/kalos_lysandre_east_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/84744ff275045f6e8844e9585ed11f8449b916fc/qa/mapid_lab/lysandre-east-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 45,
+      "title": "Ala Oeste dos Laboratórios",
+      "slug": "lysandre-west",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "0a811c690d7b66eaa8ebca2e50248dcc8b334a5f",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/0a811c690d7b66eaa8ebca2e50248dcc8b334a5f",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-west-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_west_v1_approved.py",
+        "qa/mapid_lab/lysandre-west-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0a811c690d7b66eaa8ebca2e50248dcc8b334a5f/.github/workflows/mapid-kalos-lysandre-west-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0a811c690d7b66eaa8ebca2e50248dcc8b334a5f/qa/mapid_lab/kalos_lysandre_west_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0a811c690d7b66eaa8ebca2e50248dcc8b334a5f/qa/mapid_lab/lysandre-west-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 46,
+      "title": "Segundo Subsolo",
+      "slug": "lysandre-b2",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "c90ae07efa2220e70875dd3244e7f65cd5248b67",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/c90ae07efa2220e70875dd3244e7f65cd5248b67",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-b2-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_b2_v1_approved.py",
+        "qa/mapid_lab/lysandre-b2-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c90ae07efa2220e70875dd3244e7f65cd5248b67/.github/workflows/mapid-kalos-lysandre-b2-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c90ae07efa2220e70875dd3244e7f65cd5248b67/qa/mapid_lab/kalos_lysandre_b2_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c90ae07efa2220e70875dd3244e7f65cd5248b67/qa/mapid_lab/lysandre-b2-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 47,
+      "title": "Terceiro Subsolo",
+      "slug": "lysandre-b3",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "b121da85400976f0708d9300b614c2f8eba60b1e",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/b121da85400976f0708d9300b614c2f8eba60b1e",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-lysandre-b3-approved-v1.yml",
+        "qa/mapid_lab/kalos_lysandre_b3_v1_approved.py",
+        "qa/mapid_lab/lysandre-b3-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b121da85400976f0708d9300b614c2f8eba60b1e/.github/workflows/mapid-kalos-lysandre-b3-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b121da85400976f0708d9300b614c2f8eba60b1e/qa/mapid_lab/kalos_lysandre_b3_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b121da85400976f0708d9300b614c2f8eba60b1e/qa/mapid_lab/lysandre-b3-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 48,
+      "title": "Portaria Subterrânea",
+      "slug": "flare-portaria",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "a523b8a59a20098e1df59c4990ccbc72686e0880",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/a523b8a59a20098e1df59c4990ccbc72686e0880",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-flare-portaria-approved-v1.yml",
+        "qa/mapid_lab/flare-portaria-v1-geometry.json",
+        "qa/mapid_lab/kalos_flare_portaria_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a523b8a59a20098e1df59c4990ccbc72686e0880/.github/workflows/mapid-kalos-flare-portaria-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a523b8a59a20098e1df59c4990ccbc72686e0880/qa/mapid_lab/flare-portaria-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a523b8a59a20098e1df59c4990ccbc72686e0880/qa/mapid_lab/kalos_flare_portaria_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 49,
+      "title": "Perímetro Interno",
+      "slug": "flare-perimetro",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "5354e0900c1235386b7e90d1b49d47597a4a13db",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/5354e0900c1235386b7e90d1b49d47597a4a13db",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-flare-perimetro-approved-v1.yml",
+        "qa/mapid_lab/flare-perimetro-v1-geometry.json",
+        "qa/mapid_lab/kalos_flare_perimetro_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5354e0900c1235386b7e90d1b49d47597a4a13db/.github/workflows/mapid-kalos-flare-perimetro-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5354e0900c1235386b7e90d1b49d47597a4a13db/qa/mapid_lab/flare-perimetro-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5354e0900c1235386b7e90d1b49d47597a4a13db/qa/mapid_lab/kalos_flare_perimetro_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 50,
+      "title": "Saída de Serviço",
+      "slug": "flare-servico",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f44c70a1a34cc84189776ab2274430fa7b1c5cbc",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f44c70a1a34cc84189776ab2274430fa7b1c5cbc",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-flare-servico-approved-v1.yml",
+        "qa/mapid_lab/flare-servico-v1-geometry.json",
+        "qa/mapid_lab/kalos_flare_servico_v1_approved.py"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f44c70a1a34cc84189776ab2274430fa7b1c5cbc/.github/workflows/mapid-kalos-flare-servico-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f44c70a1a34cc84189776ab2274430fa7b1c5cbc/qa/mapid_lab/flare-servico-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f44c70a1a34cc84189776ab2274430fa7b1c5cbc/qa/mapid_lab/kalos_flare_servico_v1_approved.py"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 51,
+      "title": "Ginásio das Plataformas",
+      "slug": "snowbelle-ginasio",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "8d644b8c987d20fd7ea1d7f957fec17fbbbcefb5",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/8d644b8c987d20fd7ea1d7f957fec17fbbbcefb5",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-snowbelle-ginasio-approved-v1.yml",
+        "qa/mapid_lab/kalos_snowbelle_ginasio_v1_approved.py",
+        "qa/mapid_lab/snowbelle-ginasio-v1-geometry.json"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8d644b8c987d20fd7ea1d7f957fec17fbbbcefb5/.github/workflows/mapid-kalos-snowbelle-ginasio-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8d644b8c987d20fd7ea1d7f957fec17fbbbcefb5/qa/mapid_lab/kalos_snowbelle_ginasio_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8d644b8c987d20fd7ea1d7f957fec17fbbbcefb5/qa/mapid_lab/snowbelle-ginasio-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 52,
+      "title": "Ala Oeste de Snowbelle",
+      "slug": "snowbelle-ala-oeste",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "279aa40c5dc26978913aa444d4f8006620d7476e",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/279aa40c5dc26978913aa444d4f8006620d7476e",
+      "remote_kind": "receita ou verificação isolada",
+      "evidence_paths": [
+        "qa/mapid_lab/kalos_snowbelle_ala_oeste_v1_recovery.py",
+        ".github/workflows/mapid-kalos-snowbelle-ala-oeste-v1-recovery.yml"
+      ],
+      "clean_png": null,
+      "clean_status": "PNG limpo exato ainda não recuperado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/279aa40c5dc26978913aa444d4f8006620d7476e/qa/mapid_lab/kalos_snowbelle_ala_oeste_v1_recovery.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/279aa40c5dc26978913aa444d4f8006620d7476e/.github/workflows/mapid-kalos-snowbelle-ala-oeste-v1-recovery.yml"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 53,
+      "title": "Ala Leste de Snowbelle",
+      "slug": "snowbelle-ala-leste",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ab413b67d0f4a99f23e33776884178c4d6a72d79",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ab413b67d0f4a99f23e33776884178c4d6a72d79",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-snowbelle-ala-leste-approved-v1.yml",
+        "qa/mapid_lab/kalos_snowbelle_ala_leste_v1_approved.py",
+        "qa/mapid_lab/snowbelle-ala-leste-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/snowbelle-ala-leste-v1.png",
+        "map_id": 5143,
+        "sha256": "fc265312ea93cf64baf5a5da42a92a72480c550f0b0f3a165eb1a1c73632beaa"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ab413b67d0f4a99f23e33776884178c4d6a72d79/.github/workflows/mapid-kalos-snowbelle-ala-leste-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ab413b67d0f4a99f23e33776884178c4d6a72d79/qa/mapid_lab/kalos_snowbelle_ala_leste_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ab413b67d0f4a99f23e33776884178c4d6a72d79/qa/mapid_lab/snowbelle-ala-leste-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 54,
+      "title": "Arena de Wulfric",
+      "slug": "snowbelle-wulfric",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "f3ac49589bbe958e9e47c14b5fadf202cd05419a",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f3ac49589bbe958e9e47c14b5fadf202cd05419a",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-snowbelle-wulfric-approved-v1.yml",
+        "qa/mapid_lab/kalos_snowbelle_wulfric_v1_approved.py",
+        "qa/mapid_lab/snowbelle-wulfric-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/snowbelle-wulfric-v1.png",
+        "map_id": 5146,
+        "sha256": "e73f9ff454baa3f3d9b59f3b8f6d44a7594dae35691162a43da9f014d32f22b8"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f3ac49589bbe958e9e47c14b5fadf202cd05419a/.github/workflows/mapid-kalos-snowbelle-wulfric-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f3ac49589bbe958e9e47c14b5fadf202cd05419a/qa/mapid_lab/kalos_snowbelle_wulfric_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f3ac49589bbe958e9e47c14b5fadf202cd05419a/qa/mapid_lab/snowbelle-wulfric-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 55,
+      "title": "Galeria dos Ecos",
+      "slug": "vitoria-ecos",
+      "revision": 2,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "3d46dfc26c3e8af6d6a6e757719eee5a8f6526e9",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/3d46dfc26c3e8af6d6a6e757719eee5a8f6526e9",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-vitoria-ecos-approved-v2.yml",
+        "qa/mapid_lab/kalos_vitoria_ecos_v2_approved.py",
+        "qa/mapid_lab/vitoria-ecos-v2-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/vitoria-ecos-v2.png",
+        "map_id": 5161,
+        "sha256": "7c8ee0c75fc0bbeda22c1bfd459c5920d9f7b1eae3739197a3348dbb64a492e3"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3d46dfc26c3e8af6d6a6e757719eee5a8f6526e9/.github/workflows/mapid-kalos-vitoria-ecos-approved-v2.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3d46dfc26c3e8af6d6a6e757719eee5a8f6526e9/qa/mapid_lab/kalos_vitoria_ecos_v2_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3d46dfc26c3e8af6d6a6e757719eee5a8f6526e9/qa/mapid_lab/vitoria-ecos-v2-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 56,
+      "title": "Galeria Alta da Victory Road",
+      "slug": "vitoria-alta",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "55a022abb357a54004f33a7edd657224b4029a8b",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/55a022abb357a54004f33a7edd657224b4029a8b",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-vitoria-alta-approved-v1.yml",
+        "qa/mapid_lab/kalos_vitoria_alta_v1_approved.py",
+        "qa/mapid_lab/vitoria-alta-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/vitoria-alta-v1.png",
+        "map_id": 5162,
+        "sha256": "08570c1fdcd5b484ea3c5802e3924ad3a6cdd9a5da1eb7217f2254402cc986ac"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/55a022abb357a54004f33a7edd657224b4029a8b/.github/workflows/mapid-kalos-vitoria-alta-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/55a022abb357a54004f33a7edd657224b4029a8b/qa/mapid_lab/kalos_vitoria_alta_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/55a022abb357a54004f33a7edd657224b4029a8b/qa/mapid_lab/vitoria-alta-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 57,
+      "title": "Recepção da Liga",
+      "slug": "liga-recepcao",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "7f88011d45bcbe39ac4c48a392590fdb47d6ac75",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/7f88011d45bcbe39ac4c48a392590fdb47d6ac75",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-recepcao-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_recepcao_v1_approved.py",
+        "qa/mapid_lab/liga-recepcao-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-recepcao-v1.png",
+        "map_id": 5086,
+        "sha256": "97f6db2b632feff427c9c8c79ba9c9b08219af977f783882ddc6e32bc52ece12"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f88011d45bcbe39ac4c48a392590fdb47d6ac75/.github/workflows/mapid-kalos-liga-recepcao-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f88011d45bcbe39ac4c48a392590fdb47d6ac75/qa/mapid_lab/kalos_liga_recepcao_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7f88011d45bcbe39ac4c48a392590fdb47d6ac75/qa/mapid_lab/liga-recepcao-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 58,
+      "title": "Câmara das Brasas",
+      "slug": "liga-malva",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "ce3dc98f8be2bd55976f92333b843f6597a208aa",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/ce3dc98f8be2bd55976f92333b843f6597a208aa",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-malva-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_malva_v1_approved.py",
+        "qa/mapid_lab/liga-malva-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-malva-v1.png",
+        "map_id": 5083,
+        "sha256": "3a4b5e8858625e1c289f5c1f9ce5d70f466151dba8b49af9af763201afea0624"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ce3dc98f8be2bd55976f92333b843f6597a208aa/.github/workflows/mapid-kalos-liga-malva-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ce3dc98f8be2bd55976f92333b843f6597a208aa/qa/mapid_lab/kalos_liga_malva_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ce3dc98f8be2bd55976f92333b843f6597a208aa/qa/mapid_lab/liga-malva-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 59,
+      "title": "Câmara da Forja",
+      "slug": "liga-wikstrom",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "11399bef45b677db1667085d62a9064309873aaf",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/11399bef45b677db1667085d62a9064309873aaf",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-wikstrom-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_wikstrom_v1_approved.py",
+        "qa/mapid_lab/liga-wikstrom-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-wikstrom-v1.png",
+        "map_id": 5087,
+        "sha256": "bd7e7160525069cf8d55160df11591c54fdd04b838d93cf9153b3cda774a8def"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/11399bef45b677db1667085d62a9064309873aaf/.github/workflows/mapid-kalos-liga-wikstrom-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/11399bef45b677db1667085d62a9064309873aaf/qa/mapid_lab/kalos_liga_wikstrom_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/11399bef45b677db1667085d62a9064309873aaf/qa/mapid_lab/liga-wikstrom-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 60,
+      "title": "Câmara dos Dragões",
+      "slug": "liga-drasna",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "d11a4eb62c1d8c8ce30cf0564694a09242baaeac",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/d11a4eb62c1d8c8ce30cf0564694a09242baaeac",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-drasna-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_drasna_v1_approved.py",
+        "qa/mapid_lab/liga-drasna-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-drasna-v1.png",
+        "map_id": 5081,
+        "sha256": "b2738fbaffc0d933ff987c683881477d8416811bc2a0f2a129c59d02e459e124"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d11a4eb62c1d8c8ce30cf0564694a09242baaeac/.github/workflows/mapid-kalos-liga-drasna-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d11a4eb62c1d8c8ce30cf0564694a09242baaeac/qa/mapid_lab/kalos_liga_drasna_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d11a4eb62c1d8c8ce30cf0564694a09242baaeac/qa/mapid_lab/liga-drasna-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 61,
+      "title": "Câmara das Marés",
+      "slug": "liga-siebold",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "895ddeadac5d3681e69df662b1b5ac68fd955b25",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/895ddeadac5d3681e69df662b1b5ac68fd955b25",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-siebold-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_siebold_v1_approved.py",
+        "qa/mapid_lab/liga-siebold-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-siebold-v1.png",
+        "map_id": 5085,
+        "sha256": "f3c9d4a5730cc6bb4b944441d324c1c78410bea7e6d666fabb58dbed2a2020dc"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/895ddeadac5d3681e69df662b1b5ac68fd955b25/.github/workflows/mapid-kalos-liga-siebold-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/895ddeadac5d3681e69df662b1b5ac68fd955b25/qa/mapid_lab/kalos_liga_siebold_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/895ddeadac5d3681e69df662b1b5ac68fd955b25/qa/mapid_lab/liga-siebold-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 62,
+      "title": "Arena de Diantha",
+      "slug": "liga-diantha",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "e2ba4de97910c5e14ae5684592c0de161a2d0b22",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/e2ba4de97910c5e14ae5684592c0de161a2d0b22",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-diantha-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_diantha_v1_approved.py",
+        "qa/mapid_lab/liga-diantha-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-diantha-v1.png",
+        "map_id": 5080,
+        "sha256": "cc7f49cd15a1da8c5300c90c9b5db494f784609c5a6ed5ea848bbd403d548f77"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e2ba4de97910c5e14ae5684592c0de161a2d0b22/.github/workflows/mapid-kalos-liga-diantha-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e2ba4de97910c5e14ae5684592c0de161a2d0b22/qa/mapid_lab/kalos_liga_diantha_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e2ba4de97910c5e14ae5684592c0de161a2d0b22/qa/mapid_lab/liga-diantha-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 63,
+      "title": "Hall da Fama",
+      "slug": "liga-hall",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": null,
+      "evidence_commit": "c9d6dbff7fe91e8c7886cd930bf1707cff7a7805",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/c9d6dbff7fe91e8c7886cd930bf1707cff7a7805",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-hall-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_hall_v1_approved.py",
+        "qa/mapid_lab/liga-hall-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-hall-v1.png",
+        "map_id": 5082,
+        "sha256": "a8ee9fb7f7738b635601de59b045d0c99597a5fc89c7785055a145382cf60534"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9d6dbff7fe91e8c7886cd930bf1707cff7a7805/.github/workflows/mapid-kalos-liga-hall-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9d6dbff7fe91e8c7886cd930bf1707cff7a7805/qa/mapid_lab/kalos_liga_hall_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9d6dbff7fe91e8c7886cd930bf1707cff7a7805/qa/mapid_lab/liga-hall-v1-geometry.json"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 64,
+      "title": "Pátio Cerimonial de AZ",
+      "slug": "liga-az",
+      "revision": 1,
+      "visual_approval": true,
+      "scope_note": "Pátio a céu aberto, contado no lote narrativo de interiores; aparece só uma vez.",
+      "evidence_commit": "78160b1f5e3eeba4d599d785ff8c9d6fd4586e94",
+      "evidence_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/78160b1f5e3eeba4d599d785ff8c9d6fd4586e94",
+      "remote_kind": "geometria aprovada",
+      "evidence_paths": [
+        ".github/workflows/mapid-kalos-liga-az-approved-v1.yml",
+        "qa/mapid_lab/kalos_liga_az_v1_approved.py",
+        "qa/mapid_lab/liga-az-v1-geometry.json"
+      ],
+      "clean_png": {
+        "asset": "art/liga-az-v1.png",
+        "map_id": 5079,
+        "sha256": "c316199846c604370531fefc6dcef16f376105cbf3439b59619ff8b64db514f1"
+      },
+      "clean_status": "PNG limpo exato verificado",
+      "evidence_files": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/78160b1f5e3eeba4d599d785ff8c9d6fd4586e94/.github/workflows/mapid-kalos-liga-az-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/78160b1f5e3eeba4d599d785ff8c9d6fd4586e94/qa/mapid_lab/kalos_liga_az_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/78160b1f5e3eeba4d599d785ff8c9d6fd4586e94/qa/mapid_lab/liga-az-v1-geometry.json"
+      ]
+    }
+  ]
+}

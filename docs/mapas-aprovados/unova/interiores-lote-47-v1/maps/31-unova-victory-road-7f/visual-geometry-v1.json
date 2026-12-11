@@ -1,0 +1,67 @@
+{
+  "art_sha256": "c0cb7399868164f53fe03663557ca8aaa820a4b5874cc5b5125f074ec886d74b",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "rendering_shapes_by_sector_not_collision",
+  "map_id": null,
+  "review_number": 31,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-victory-road-7f",
+  "visual_geometry": {
+    "7": {
+      "dry": "20,35 82,35 83,83 18,83",
+      "exits": [
+        [
+          50,
+          83
+        ]
+      ],
+      "out": "7,9 93,9 95,91 6,92",
+      "rocks": [
+        [
+          20,
+          75
+        ],
+        [
+          20,
+          81
+        ],
+        [
+          25,
+          81
+        ],
+        [
+          70,
+          81
+        ],
+        [
+          75,
+          81
+        ],
+        [
+          80,
+          81
+        ]
+      ],
+      "stairs": [
+        [
+          24,
+          49,
+          14,
+          18,
+          "u"
+        ],
+        [
+          76,
+          49,
+          14,
+          18,
+          "u"
+        ]
+      ],
+      "terraces": [
+        "11,12 89,12 89,34 11,34"
+      ]
+    }
+  }
+}

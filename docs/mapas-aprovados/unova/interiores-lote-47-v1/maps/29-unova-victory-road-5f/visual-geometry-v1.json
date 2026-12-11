@@ -1,0 +1,65 @@
+{
+  "art_sha256": "6ecf1407dd1ca2b6f57557476d1858d421bd20c257da8f4c7c87c31fdd457dd8",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "rendering_shapes_by_sector_not_collision",
+  "map_id": null,
+  "review_number": 29,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-victory-road-5f",
+  "visual_geometry": {
+    "5": {
+      "dry": "58,22 76,22 77,74 72,80 65,80 62,89 23,89 23,59 52,58 59,50 59,43 62,34",
+      "exits": [
+        [
+          35,
+          89
+        ]
+      ],
+      "out": "44,4 91,4 92,80 77,82 76,93 8,94 8,42 46,42",
+      "rocks": [
+        [
+          72,
+          42
+        ],
+        [
+          73,
+          47
+        ],
+        [
+          72,
+          70
+        ],
+        [
+          28,
+          73
+        ],
+        [
+          57,
+          82
+        ],
+        [
+          57,
+          87
+        ],
+        [
+          50,
+          87
+        ]
+      ],
+      "stairs": [
+        [
+          34,
+          66,
+          17,
+          14,
+          "u"
+        ]
+      ],
+      "terraces": [
+        "8,46 52,46 54,58 10,58",
+        "65,81 76,80 76,93 62,93"
+      ]
+    }
+  }
+}

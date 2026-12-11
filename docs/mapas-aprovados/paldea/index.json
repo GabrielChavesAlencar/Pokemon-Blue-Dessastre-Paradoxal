@@ -1,0 +1,6064 @@
+{
+  "schema": "mapid-approved-visual-archive-v1",
+  "scope": "Paldea, Kitakami e Blueberry/Terário",
+  "approval_scope": "visual-only",
+  "integrated": false,
+  "entries": 164,
+  "files_clean": 195,
+  "clean_unique_sha256": 181,
+  "counts": {
+    "exteriores": 62,
+    "interiores": 32,
+    "cavernas": 70
+  },
+  "maps": [
+    {
+      "category": "exteriores",
+      "index": "1",
+      "title": "Cabo Poco",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Exterior: costa e junções são adaptações 2D; a saída para Poco Path fica no norte."
+      ],
+      "docs": "exteriores/01-cabo-poco/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/01-cabo-poco/mapa.png",
+          "sha256": "e314c638775832f44421e4671fda02514e93f104a1484cb17692c88deb8bd0f7",
+          "pixels": [
+            2304,
+            1152
+          ],
+          "tiles": [
+            72,
+            36
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/cabopoco.shtml",
+        "https://playpokeiq.com/pokedex/places/cabo-poco-paldea",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Scarlet_and_Violet/Part_1"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "2",
+      "title": "Los Platos",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Exterior visual. Proporções ancoradas na cartografia; escala absoluta de objetos 3D adaptada."
+      ],
+      "docs": "exteriores/02-losplatos/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/02-losplatos/mapa.png",
+          "sha256": "6e73be6ee9e44b527bb5fbe90e0c02b202579e162e1bda087b6f717c29abf79c",
+          "pixels": [
+            1600,
+            1216
+          ],
+          "tiles": [
+            50,
+            38
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/losplatos.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Los_Platos"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "3",
+      "title": "Mesagoza",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Naranja é a fachada-base; em Violet a composição é a mesma, com o emblema e as cores de Uva. Praça e Academia aparecem só pelo exterior."
+      ],
+      "docs": "exteriores/03-mesagoza/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/03-mesagoza/mapa.png",
+          "sha256": "aab1f1b928866ef192dc35f2b8d052b027b04fafc89fbf1a3415ba7190aa56f3",
+          "pixels": [
+            3200,
+            2848
+          ],
+          "tiles": [
+            100,
+            89
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/mesagoza.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Mesagoza"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "4",
+      "title": "Cortondo",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Campo do desafio representado no entorno rural do povoado; as faixas de olival são cenário agrícola, não áreas de encontros."
+      ],
+      "docs": "exteriores/04-cortondo/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/04-cortondo/mapa.png",
+          "sha256": "e3d1e618206cb3bd1c5211a22e9df83e04e1b85d3f7389260fc6e917dd05d9a1",
+          "pixels": [
+            2208,
+            1600
+          ],
+          "tiles": [
+            69,
+            50
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/cortondo.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Cortondo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "5",
+      "title": "Alfornada",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Observatório, arena e pátio são referências exteriores; interior da caverna de Alfornada fica fora desta folha."
+      ],
+      "docs": "exteriores/05-alfornada/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/05-alfornada/mapa.png",
+          "sha256": "a2013ab4620370ba6a05fc2d87a0272ed2be8a3fcc12b33b6a5e274a39e0cabc",
+          "pixels": [
+            2304,
+            1792
+          ],
+          "tiles": [
+            72,
+            56
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/alfornada.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Alfornada"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "6",
+      "title": "Artazon",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Exterior visual. Proporções ancoradas na cartografia; escala absoluta de objetos 3D adaptada."
+      ],
+      "docs": "exteriores/06-artazon/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/06-artazon/mapa.png",
+          "sha256": "7f768b45c3ad011cb1fc9f88ad02c40d5fc7404bd8df1216777cd0721a22a2b8",
+          "pixels": [
+            2016,
+            2048
+          ],
+          "tiles": [
+            63,
+            64
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/artazon.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Artazon"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "7",
+      "title": "Cascarrafa",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "O leilão de Kofu fica em Porto Marinada. Elevadores, rampas e água estão apenas desenhados."
+      ],
+      "docs": "exteriores/07-cascarrafa/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/07-cascarrafa/mapa.png",
+          "sha256": "0ecca76012b918598de97f1460713eeca4e614a6bdb35657a261acdd86cb4bca",
+          "pixels": [
+            2048,
+            2368
+          ],
+          "tiles": [
+            64,
+            74
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/cascarrafa.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Cascarrafa"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "8",
+      "title": "Porto Marinada",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Preparação de cenário exterior; o mercado é aberto nos lados e foi incluído, sem o evento de leilão."
+      ],
+      "docs": "exteriores/08-portomarinada/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/08-portomarinada/mapa.png",
+          "sha256": "3cb0ff0cd438e700a5703952424df0640ccdfb374f90481a08fbbc250d755479",
+          "pixels": [
+            1728,
+            2080
+          ],
+          "tiles": [
+            54,
+            65
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/portomarinada.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Porto_Marinada"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "9",
+      "title": "Medali",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A luta com Larry acontece dentro do restaurante Treasure Eatery; mostra-se só a fachada, sem arena exterior inventada."
+      ],
+      "docs": "exteriores/09-medali/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/09-medali/mapa.png",
+          "sha256": "62225d355078291f65c1bdfa2fb2af516a7191d1a453406427692b80b3eaef76",
+          "pixels": [
+            1824,
+            1856
+          ],
+          "tiles": [
+            57,
+            58
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/medali.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Medali"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "10",
+      "title": "Levincia",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Exterior visual. Proporções ancoradas na cartografia; escala absoluta de objetos 3D adaptada."
+      ],
+      "docs": "exteriores/10-levincia/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/10-levincia/mapa.png",
+          "sha256": "b473ce380a1f57f738ed5fed0d43f9014602a7345eeca36d3c3d52724e8d4450",
+          "pixels": [
+            2944,
+            3008
+          ],
+          "tiles": [
+            92,
+            94
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/levincia.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Levincia"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "11",
+      "title": "Zapapico",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Exterior visual. Proporções ancoradas na cartografia; escala absoluta de objetos 3D adaptada."
+      ],
+      "docs": "exteriores/11-zapapico/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/11-zapapico/mapa.png",
+          "sha256": "c7e8eedc323be07ce47ce8e029e4ea1d58601c3b00d421a848a6f1ba64695ecb",
+          "pixels": [
+            1792,
+            1696
+          ],
+          "tiles": [
+            56,
+            53
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/zapapico.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Zapapico"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "12",
+      "title": "Montenevera",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Montenevera não inclui o ginásio Glaseado nem a pista de Grusha, que pertencem ao setor da montanha."
+      ],
+      "docs": "exteriores/12-montenevera/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/12-montenevera/mapa.png",
+          "sha256": "9cc0db22f9d4c7657b2452f79072ca83aa1923303052cfa96fb20377e73c70fa",
+          "pixels": [
+            1760,
+            1696
+          ],
+          "tiles": [
+            55,
+            53
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/montenevera.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Montenevera"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "13",
+      "title": "Província Sul 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "O trecho de Poco Path e o centro urbano de Los Platos têm pranchas próprias; aqui aparecem só como contatos de continuidade. Grasswither pertence à Área 1 e foi incluído no seu extremo sudeste; a Área 5 aparece apenas como entorno na fronteira."
+      ],
+      "docs": "exteriores/13-paldea-south-area-1/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/13-paldea-south-area-1/mapa.png",
+          "sha256": "0334f3fc0dd2075d0f4603212a9c4a1343e554524164f0f0dab366adb7be96b7",
+          "pixels": [
+            2592,
+            1664
+          ],
+          "tiles": [
+            81,
+            52
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareaone.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_One)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "14",
+      "title": "Província Sul 2",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Os eixos entre lotes foram simplificados para 2D; o mini-jogo não foi acrescentado."
+      ],
+      "docs": "exteriores/14-paldea-south-area-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/14-paldea-south-area-2/mapa.png",
+          "sha256": "bd0a1899c24a1ca88e18b41d65b6203a35d45cc8c8c1bf56a61c48b3f0031dbd",
+          "pixels": [
+            2208,
+            1664
+          ],
+          "tiles": [
+            69,
+            52
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareatwo.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_Two)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "15",
+      "title": "Província Sul 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/15-paldea-south-area-3/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/15-paldea-south-area-3/mapa.png",
+          "sha256": "153af60d5beee8eeca2fb200d4ecaec0460ec27503e22b346149622a59df2edf",
+          "pixels": [
+            2176,
+            1536
+          ],
+          "tiles": [
+            68,
+            48
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_Three)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "16",
+      "title": "Província Sul 4",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/16-paldea-south-area-4/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/16-paldea-south-area-4/mapa.png",
+          "sha256": "6099c7b4fcc3075a41a1337e0af7771374852b57f14fb064d395f9fca79feca7",
+          "pixels": [
+            2112,
+            1536
+          ],
+          "tiles": [
+            66,
+            48
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareafour.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_Four)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "17",
+      "title": "Província Sul 5",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/17-paldea-south-area-5/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/17-paldea-south-area-5/mapa.png",
+          "sha256": "d79425fc99c62d2b74a5f0f1923925593d9830b15dad00ed2a92782d9136fe7b",
+          "pixels": [
+            2080,
+            1632
+          ],
+          "tiles": [
+            65,
+            51
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareafive.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_Five)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "18",
+      "title": "Província Sul 6",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/18-paldea-south-area-6/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/18-paldea-south-area-6/mapa.png",
+          "sha256": "b742ab6947cc6749c0339b82d998f6423be02ef6ba35a8e91602cfcb969c706e",
+          "pixels": [
+            1984,
+            1920
+          ],
+          "tiles": [
+            62,
+            60
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southprovinceareasix.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/South_Province_(Area_Six)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "19",
+      "title": "Província Leste 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/19-paldea-east-area-1/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/19-paldea-east-area-1/mapa.png",
+          "sha256": "4dde7ff2a56e29b134967ea74add58f90a94d6eda1d6810b176f21d86c5f43b9",
+          "pixels": [
+            3072,
+            1664
+          ],
+          "tiles": [
+            96,
+            52
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareaone.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/East_Province_(Area_One)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "20",
+      "title": "Província Leste 2",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/20-paldea-east-area-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/20-paldea-east-area-2/mapa.png",
+          "sha256": "854a399c34b177de891ad3ae3627c43e5fc15d17e51dba38509a28443257a634",
+          "pixels": [
+            2272,
+            1632
+          ],
+          "tiles": [
+            71,
+            51
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareatwo.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/East_Province_(Area_Two)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "21",
+      "title": "Província Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/21-paldea-east-area-3/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/21-paldea-east-area-3/mapa.png",
+          "sha256": "16425c9dc25984dbc6ebf8f7fed7336d40e13a1c834327c6efb25d943a046135",
+          "pixels": [
+            3360,
+            1824
+          ],
+          "tiles": [
+            105,
+            57
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/East_Province_(Area_Three)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "22",
+      "title": "Província Oeste 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/22-paldea-west-area-1/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/22-paldea-west-area-1/mapa.png",
+          "sha256": "a94f354cff3f4ad89b7e0bb9e2e0c7e1086c1b0b9fd594229943254354c04654",
+          "pixels": [
+            3488,
+            2592
+          ],
+          "tiles": [
+            109,
+            81
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/westprovinceareaone.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/West_Province_(Area_One)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "23",
+      "title": "Província Oeste 2",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/23-paldea-west-area-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/23-paldea-west-area-2/mapa.png",
+          "sha256": "ade4d7405237a206f03bc24cfc8775b24aa94dd6558e392d3949c524e67aa47a",
+          "pixels": [
+            2528,
+            1568
+          ],
+          "tiles": [
+            79,
+            49
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/westprovinceareatwo.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/West_Province_(Area_Two)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "24",
+      "title": "Província Oeste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/24-paldea-west-area-3/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/24-paldea-west-area-3/mapa.png",
+          "sha256": "5ea6d444d121c98de39c84bd3f592006dcf6d65297ed75fe505be4f874ee5929",
+          "pixels": [
+            2720,
+            2176
+          ],
+          "tiles": [
+            85,
+            68
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/westprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/West_Province_(Area_Three)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "25",
+      "title": "Província Norte 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/25-paldea-north-area-1/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/25-paldea-north-area-1/mapa.png",
+          "sha256": "2c31208757fd371c2605b08a3fe665b26186ed69c980b69b011f4bbf434ab6fd",
+          "pixels": [
+            2240,
+            1952
+          ],
+          "tiles": [
+            70,
+            61
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/North_Province_(Area_One)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "26",
+      "title": "Província Norte 2",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/26-paldea-north-area-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/26-paldea-north-area-2/mapa.png",
+          "sha256": "44fa2bf1569fc436825fa04c3ad4d719ebcafa1f7a70974a7f153ec26b36547f",
+          "pixels": [
+            2304,
+            1568
+          ],
+          "tiles": [
+            72,
+            49
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/northprovinceareatwo.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/North_Province_(Area_Two)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "27",
+      "title": "Província Norte 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Limite aberto e proporções adaptadas ao 2D; trilhas, desníveis e posição gráfica local são aproximações do recorte cartográfico. Não há prova de escala física."
+      ],
+      "docs": "exteriores/27-paldea-north-area-3/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/27-paldea-north-area-3/mapa.png",
+          "sha256": "a6975c735b016c618d774a3ea11aabfa964bf9874dda9961045d6b91531a993c",
+          "pixels": [
+            1536,
+            1376
+          ],
+          "tiles": [
+            48,
+            43
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/northprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/",
+        "https://bulbapedia.bulbagarden.net/wiki/North_Province_(Area_Three)"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "28",
+      "title": "Mar de Paldea Sul",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Contorno meridional, enseadas e ilhota oceânica ao sudeste. O limite em mar aberto foi inferido."
+      ],
+      "docs": "exteriores/28-mar-de-paldea-sul/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/28-mar-de-paldea-sul/mapa.png",
+          "sha256": "e1c38b6b32c0a12f283047630b60a525273640b4d6b9d594a4351899ef087056",
+          "pixels": [
+            2432,
+            1120
+          ],
+          "tiles": [
+            76,
+            35
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/southpaldeansea.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "29",
+      "title": "Mar de Paldea Leste",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Costa de Levincia, saliências a leste e ilha principal voltada ao mar aberto. O limite em mar aberto foi inferido."
+      ],
+      "docs": "exteriores/29-mar-de-paldea-leste/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/29-mar-de-paldea-leste/mapa.png",
+          "sha256": "2dd9c5f4fe5a512e8e1c800426aac0abf2c1f2efe7454e0670ec18e7222a1477",
+          "pixels": [
+            1984,
+            2080
+          ],
+          "tiles": [
+            62,
+            65
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastpaldeansea.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "30",
+      "title": "Mar de Paldea Oeste",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Costa ocidental rochosa, recorte de Porto Marinada e ilhas a oeste e sudoeste. Limite marítimo inferido."
+      ],
+      "docs": "exteriores/30-mar-de-paldea-oeste/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/30-mar-de-paldea-oeste/mapa.png",
+          "sha256": "987abfc8260a34540556c394ab286c5fd16f395f6c793e5195c95c9693fa80cf",
+          "pixels": [
+            1632,
+            1984
+          ],
+          "tiles": [
+            51,
+            62
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/westpaldeansea.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "31",
+      "title": "Mar de Paldea Norte",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Mar ao norte das escarpas frias e cadeia de ilhas no extremo nordeste. Limite marítimo inferido."
+      ],
+      "docs": "exteriores/31-mar-de-paldea-norte/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/31-mar-de-paldea-norte/mapa.png",
+          "sha256": "95568f7617c867c786dd59f17b52ef7545584399b693baaa6c3f3ad57713e5ff",
+          "pixels": [
+            2752,
+            1184
+          ],
+          "tiles": [
+            86,
+            37
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/northpaldeansea.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "32",
+      "title": "Poco Path",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Trilha inicial, farol, cerca quebrada, penhasco e pequena enseada inferior de Inlet Grotto."
+      ],
+      "docs": "exteriores/32-poco-path/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/32-poco-path/mapa.png",
+          "sha256": "d34001a8594e4a44d5983f53e33d2feee33b5ef2283d2c2e07ea99e411c54d7d",
+          "pixels": [
+            1664,
+            2144
+          ],
+          "tiles": [
+            52,
+            67
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/pocopath.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://www.youtube.com/watch?v=rkPoOZ5oYZU"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "33",
+      "title": "Liga Pokémon (exterior)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Centro da Liga na colina a noroeste de Mesagoza e terraço superior da batalha com Geeta."
+      ],
+      "docs": "exteriores/33-liga-exterior-e-terraco/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/33-liga-exterior-e-terraco/mapa.png",
+          "sha256": "5d30370d33bb02fe4029220998a901ea295616f4a9c2afe96dc74b73fd8ebf62",
+          "pixels": [
+            1856,
+            1280
+          ],
+          "tiles": [
+            58,
+            40
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/pokemonleague.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://videochums.com/article/pokemon-scarlet-walkthrough"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "34",
+      "title": "Asado Desert",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Bacia árida, paredes altas, rochas isoladas e orientação entre a costa e Cascarrafa."
+      ],
+      "docs": "exteriores/34-deserto-asado/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/34-deserto-asado/mapa.png",
+          "sha256": "22790b58bb511105d1bb2fada76a8c6a0d50f2920386bb73de02b39a0d900fbf",
+          "pixels": [
+            2624,
+            1600
+          ],
+          "tiles": [
+            82,
+            50
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/asadodesert.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://www.youtube.com/watch?v=rkPoOZ5oYZU"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "35",
+      "title": "Tagtree Thicket",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Corredor verde, árvores com marcas de Grafaiai e passagens entre escarpas no entorno de Zapapico."
+      ],
+      "docs": "exteriores/35-bosque-tagtree/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/35-bosque-tagtree/mapa.png",
+          "sha256": "bbd0677305cdf7df8c14023afe970305c1b6849470d59279118b774abca781e6",
+          "pixels": [
+            2144,
+            1568
+          ],
+          "tiles": [
+            67,
+            49
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/tagtreethicket.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "36",
+      "title": "Glaseado Mountain",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Encostas nevadas, crista, trilhas de subida e faixa de acesso ao ginásio e ao rumo de Montenevera."
+      ],
+      "docs": "exteriores/36-montanha-glaseado/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/36-montanha-glaseado/mapa.png",
+          "sha256": "ca0362a461b4a498e42bdea4ff39e112228ce3b6a61581d6328d14f33a4a54ec",
+          "pixels": [
+            2528,
+            1792
+          ],
+          "tiles": [
+            79,
+            56
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/glaseadomountain.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://www.youtube.com/watch?v=rkPoOZ5oYZU"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "37",
+      "title": "Dalizapa Passage (trechos abertos)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Descampados da passagem, parada do Pokémon Center e soleiras rochosas."
+      ],
+      "docs": "exteriores/37-passagem-dalizapa-aberta/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/37-passagem-dalizapa-aberta/mapa.png",
+          "sha256": "ce23bf0e611d5c155ec4003a53cf7cbc2bd5786384e6b59503667d8c79431a6d",
+          "pixels": [
+            2176,
+            1408
+          ],
+          "tiles": [
+            68,
+            44
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/dalizapapassage.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "38",
+      "title": "Casseroya Lake",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Grande bacia do noroeste, ilhota principal, ilhas menores, braços d’água e torres."
+      ],
+      "docs": "exteriores/38-lago-casseroya/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/38-lago-casseroya/mapa.png",
+          "sha256": "adf18a420187bbf6dadc166f963243d812ff7d524d57397a0da98540899f02c1",
+          "pixels": [
+            2592,
+            1856
+          ],
+          "tiles": [
+            81,
+            58
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/casseroyalake.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "39",
+      "title": "Socarrat Trail",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Terraços de folhas douradas acima de Casseroya e referência ao selo de Ting-Lu."
+      ],
+      "docs": "exteriores/39-trilha-socarrat/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/39-trilha-socarrat/mapa.png",
+          "sha256": "7c7bb8dcfd4be80cb622d5ebca8fc6db9f041e38468a01dbe933cda15137f209",
+          "pixels": [
+            2240,
+            1408
+          ],
+          "tiles": [
+            70,
+            44
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/socarrattrail.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "40",
+      "title": "Zero Gate (platô)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Estrutura de acesso facetada no terraço rochoso da borda oeste da cratera."
+      ],
+      "docs": "exteriores/40-zero-gate-plato/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/40-zero-gate-plato/mapa.png",
+          "sha256": "ef2cf9b33f1a87957b72dbe5a5de7f6f2271896f3381a3bf61374d7716a0a7c5",
+          "pixels": [
+            1824,
+            1184
+          ],
+          "tiles": [
+            57,
+            37
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/greatcraterofpaldea.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://www.serebii.net/pokearth/paldea/zerogate.shtml",
+        "https://note.com/renkondo64/n/n08d8fc2e2794"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "41",
+      "title": "Área Zero (exterior)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Encostas internas abertas da cratera, curvas de descida, terreno de Área Zero e cascatas."
+      ],
+      "docs": "exteriores/41-grande-cratera-area-zero/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/41-grande-cratera-area-zero/mapa.png",
+          "sha256": "ef44b630d13a5788f0d472994409e1ec79ec5af82f8582ce9ea6fad692c61825",
+          "pixels": [
+            2656,
+            1952
+          ],
+          "tiles": [
+            83,
+            61
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/areazero.shtml",
+        "https://pokemaps.net/pt-br/maps/sv/paldea",
+        "https://www.serebii.net/pokearth/paldea/greatcraterofpaldea.shtml"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "42",
+      "title": "Kitakami Road",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/42-kitakami-road/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/42-kitakami-road/mapa.png",
+          "sha256": "f2deb8e5c0b1a489d1b9b0f875106e420c7c37d11010408a1e93258b3a5db671",
+          "pixels": [
+            2624,
+            1984
+          ],
+          "tiles": [
+            82,
+            62
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "43",
+      "title": "Mossui Town",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/43-mossui-town/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/43-mossui-town/mapa.png",
+          "sha256": "899571b01ba6d4396ef39f5863cba3d2f6744e8ad9da5085107cbfee23e3b10f",
+          "pixels": [
+            960,
+            1024
+          ],
+          "tiles": [
+            30,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "44",
+      "title": "Apple Hills",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/44-apple-hills/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/44-apple-hills/mapa.png",
+          "sha256": "818b639d3f470f4425d2c7036d1757e7ec5ff9551bbaf8c193fe545ed52b12c6",
+          "pixels": [
+            1792,
+            1312
+          ],
+          "tiles": [
+            56,
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "45",
+      "title": "Loyalty Plaza",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/45-loyalty-plaza/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/45-loyalty-plaza/mapa.png",
+          "sha256": "3784d1a480b0dac8c58e32d272e1e91b0f703f2cf6b02d4dd1454f9eef6ec742",
+          "pixels": [
+            608,
+            544
+          ],
+          "tiles": [
+            19,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "46",
+      "title": "Reveler’s Road",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/46-revelers-road/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/46-revelers-road/mapa.png",
+          "sha256": "00ffa6994ddd9262e57057e687c502983b16e7965c803f7a3dcda9a375111755",
+          "pixels": [
+            1920,
+            2336
+          ],
+          "tiles": [
+            60,
+            73
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "47",
+      "title": "Kitakami Hall",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/47-kitakami-hall/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/47-kitakami-hall/mapa.png",
+          "sha256": "cb7bcf8d4ce3bf96dc638df2532ba7dc319684f014561b9653b0d03c0a1e542e",
+          "pixels": [
+            832,
+            832
+          ],
+          "tiles": [
+            26,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "48",
+      "title": "Wistful Fields",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/48-wistful-fields/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/48-wistful-fields/mapa.png",
+          "sha256": "b34baf1161b4ab4b23e24addd04f7afae7ff2a7d95066e06148f420ef9cd415e",
+          "pixels": [
+            2368,
+            3840
+          ],
+          "tiles": [
+            74,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "49",
+      "title": "Mossfell Confluence",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/49-mossfell-confluence/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/49-mossfell-confluence/mapa.png",
+          "sha256": "6024d7e00466c193f56cbdbe596da561646deca441031889af68271004a2f4f8",
+          "pixels": [
+            2144,
+            3008
+          ],
+          "tiles": [
+            67,
+            94
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "50",
+      "title": "Fellhorn Gorge",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/50-fellhorn-gorge/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/50-fellhorn-gorge/mapa.png",
+          "sha256": "92feac729774092c6a20cca4bf1e06f585f8416542c48d848976b3146123c817",
+          "pixels": [
+            1888,
+            1952
+          ],
+          "tiles": [
+            59,
+            61
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "51",
+      "title": "Paradise Barrens",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/51-paradise-barrens/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/51-paradise-barrens/mapa.png",
+          "sha256": "8af555417d1f703e6c0c57e8f353ba39107e1f7c4ce67210fb1d43fcbf4ded4b",
+          "pixels": [
+            2752,
+            2048
+          ],
+          "tiles": [
+            86,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "52",
+      "title": "Kitakami Wilds",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/52-kitakami-wilds/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/52-kitakami-wilds/mapa.png",
+          "sha256": "18372fa80ada1830dcb67ffea42e7ee493ca02e458bbe3f74ff7d6200e4f0f96",
+          "pixels": [
+            3744,
+            2976
+          ],
+          "tiles": [
+            117,
+            93
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "53",
+      "title": "Timeless Woods",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/53-timeless-woods/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/53-timeless-woods/mapa.png",
+          "sha256": "ff76f750af21f2c25e46316daf4b3d866f4aa8b64c9fd1137d52c1319c3d91e6",
+          "pixels": [
+            2048,
+            1760
+          ],
+          "tiles": [
+            64,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "54",
+      "title": "Infernal Pass",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/54-infernal-pass/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/54-infernal-pass/mapa.png",
+          "sha256": "a1640dd831a9c7390f653c6de7675e03dbee0036e740d9abfa2c7f7c9310e5e1",
+          "pixels": [
+            3136,
+            3104
+          ],
+          "tiles": [
+            98,
+            97
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "55",
+      "title": "Oni Mountain",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/55-oni-mountain/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/55-oni-mountain/mapa.png",
+          "sha256": "ee03061ea284ce48242fa523264769856d3ffacfd7421b2a65c41ca3c2be7175",
+          "pixels": [
+            3904,
+            3520
+          ],
+          "tiles": [
+            122,
+            110
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "56",
+      "title": "Crystal Pool",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Perspective minimap used as location and outline reference; no retail grid or game-code validation. All interiors, interactions, warps and events omitted."
+      ],
+      "docs": "exteriores/56-crystal-pool/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/56-crystal-pool/mapa.png",
+          "sha256": "5a628bd8962cfbae77af947d9c875fb321489fa71a2dddf6f9fe9b5a515ffdec",
+          "pixels": [
+            928,
+            928
+          ],
+          "tiles": [
+            29,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "57",
+      "title": "Academia Blueberry (plataforma)",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/57-entrada-academia-blueberry/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/57-entrada-academia-blueberry/mapa.png",
+          "sha256": "6e13dd8ef37b434f0b924789c9628abe8f0ea975a4891d4ad82d9f746b8fca48",
+          "pixels": [
+            1664,
+            1696
+          ],
+          "tiles": [
+            52,
+            53
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/blueberryacademy.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Blueberry_Academy",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "58",
+      "title": "Central Plaza",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/58-praca-central-terario/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/58-praca-central-terario/mapa.png",
+          "sha256": "6fe3bf74e5f8c7cfe324e74d9b1e776023506694ffc1c4a9dc6ec95b95423b54",
+          "pixels": [
+            1440,
+            1472
+          ],
+          "tiles": [
+            45,
+            46
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/centralplaza.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Central_Plaza",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "59",
+      "title": "Savanna Biome",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/59-terario-savana/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/59-terario-savana/mapa.png",
+          "sha256": "69129c4b4d449eb2ba90e249683ce4ce212f557a582c04f56c0d05e9cc8ed056",
+          "pixels": [
+            2016,
+            2016
+          ],
+          "tiles": [
+            63,
+            63
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/savannabiome.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Savanna_Biome",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "60",
+      "title": "Coastal Biome",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/60-terario-costeiro/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/60-terario-costeiro/mapa.png",
+          "sha256": "fd67d280c04848b348face1b80eb7ea0080d2b9e451c3cd86d755ae49043da82",
+          "pixels": [
+            2016,
+            2016
+          ],
+          "tiles": [
+            63,
+            63
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/coastalbiome.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Coastal_Biome",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "61",
+      "title": "Canyon Biome",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/61-terario-canions/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/61-terario-canions/mapa.png",
+          "sha256": "a4045feb08b13de6d85b87bb3848e96d330c6356e9f8fa8e37dfadd2542fa5da",
+          "pixels": [
+            2016,
+            2016
+          ],
+          "tiles": [
+            63,
+            63
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "exteriores",
+      "index": "62",
+      "title": "Polar Biome",
+      "region": "Blueberry / Terarium",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Prévia 2D a partir do mapa original e uma captura de gameplay; alturas, caminhos, escala local e detalhes ocultos são interpretação, e marcos não são eventos."
+      ],
+      "docs": "exteriores/62-terario-polar/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "exteriores/62-terario-polar/mapa.png",
+          "sha256": "4cadc9e3ab50ec2eccc27db8fa2e4a1f20ab8134baa29535ca111e7631553da4",
+          "pixels": [
+            2016,
+            2016
+          ],
+          "tiles": [
+            63,
+            63
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/polarbiome.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome",
+        "https://press.pokemon.com/pt-BR/The-Hidden-Treasure-of-Area-Zero-Part-2-The-Indigo-Disk-DLC-for-Pokemo"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "1",
+      "title": "Quarto do protagonista (Cabo Poco)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Somente o quarto do protagonista (2F). Contornos e proporções foram transpostos de capturas em perspectiva; não é uma planta oficial."
+      ],
+      "docs": "interiores/01-cabo-poco-quarto-2f/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/01-cabo-poco-quarto-2f/mapa.png",
+          "sha256": "17f1469a0d92c0e19595497dc672b5906e8d6e6578bb8de4e88ce60012da8562",
+          "pixels": [
+            704,
+            480
+          ],
+          "tiles": [
+            22,
+            15
+          ]
+        }
+      ],
+      "references": [
+        "https://yoshinoso.com/articles/pkmnsv-play-0001/",
+        "https://ameblo.jp/kamehere/entry-12775200289.html"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "2",
+      "title": "Térreo da casa (Cabo Poco)",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/02-cabo-poco-terreo/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/02-cabo-poco-terreo/mapa.png",
+          "sha256": "b492fd582e0e31b02cdec00fe8118e4ce69a3f6f1320092fd54947ac29522156",
+          "pixels": [
+            1216,
+            544
+          ],
+          "tiles": [
+            38,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "3",
+      "title": "Saguão e biblioteca da Academia",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/03-academia-saguao-biblioteca/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/03-academia-saguao-biblioteca/mapa.png",
+          "sha256": "2563e3a0f799a0dd0c15d49519a849f2ae493a71530dbce87eacacc42e334e80",
+          "pixels": [
+            1280,
+            704
+          ],
+          "tiles": [
+            40,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-entrancehall",
+        "https://www.inside-games.jp/article/2023/02/06/143721.html",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-entrancehall"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "4",
+      "title": "Sala de aula 1-A",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/04-academia-sala-1a/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/04-academia-sala-1a/mapa.png",
+          "sha256": "40f11514a8189938e65a3e838ab65543065bbc202504cec3246d4c697536930a",
+          "pixels": [
+            896,
+            576
+          ],
+          "tiles": [
+            28,
+            18
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-classroom1-a",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-classroom1-a"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "5",
+      "title": "Cantina da Academia",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/05-academia-cantina/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/05-academia-cantina/mapa.png",
+          "sha256": "a0ef8907c2a38ceb4fe6e780df713e8603c5bb450a553be44afc9179bdecda06",
+          "pixels": [
+            1088,
+            608
+          ],
+          "tiles": [
+            34,
+            19
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-cafeteria",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-cafeteria"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "6",
+      "title": "Sala dos professores",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/06-academia-sala-professores/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/06-academia-sala-professores/mapa.png",
+          "sha256": "7b1bcf7e2c794f72d826b21c5f593fc599ba42f6d7f393fb9fd80fa92e895521",
+          "pixels": [
+            896,
+            576
+          ],
+          "tiles": [
+            28,
+            18
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-staffroom",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-staffroom"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "7",
+      "title": "Gabinete de Clavell",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/07-academia-gabinete-clavell/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/07-academia-gabinete-clavell/mapa.png",
+          "sha256": "bc36857d81cae69767321f6e53f3e5ae7c90854d83ad2309d4981096df58dbb3",
+          "pixels": [
+            1024,
+            640
+          ],
+          "tiles": [
+            32,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-director%27soffice",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-director%27soffice"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "8",
+      "title": "Dormitório do protagonista",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "interiores/08-academia-dormitorio/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/08-academia-dormitorio/mapa.png",
+          "sha256": "8b2450560f547588edcd188263b76897c9eae0628e80c390c5b67b18559a1a9d",
+          "pixels": [
+            800,
+            512
+          ],
+          "tiles": [
+            25,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/uvaacademy.shtml#xy-yourdormroom",
+        "https://www.serebii.net/pokearth/paldea/naranjaacademy.shtml#xy-yourdormroom"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "9",
+      "title": "Recepção do Ginásio de Cortondo",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. O percurso da azeitona fica no olival, fora do saguão."
+      ],
+      "docs": "interiores/09-paldea-09-recepcao-cortondo/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/09-paldea-09-recepcao-cortondo/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/cortondo-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "10",
+      "title": "Recepção do Ginásio de Artazon",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. A busca pelos Sunflora é na cidade; o balcão só apresenta a prova."
+      ],
+      "docs": "interiores/10-paldea-10-recepcao-artazon/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/10-paldea-10-recepcao-artazon/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/",
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/artazon-gym/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "11",
+      "title": "Recepção do Ginásio de Levincia",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. A gravação com Iono acontece fora deste saguão."
+      ],
+      "docs": "interiores/11-paldea-11-recepcao-levincia/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/11-paldea-11-recepcao-levincia/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/levincia-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "12",
+      "title": "Recepção do Ginásio de Cascarrafa",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. A carteira é entregue do lado de fora; o leilão acontece em Porto Marinada."
+      ],
+      "docs": "interiores/12-paldea-12-recepcao-cascarrafa/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/12-paldea-12-recepcao-cascarrafa/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/01/13/000000",
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/cascarrafa-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "13",
+      "title": "Recepção do Ginásio de Medali",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. Depois da recepção, a prova e Larry ficam no Treasure Eatery, não nesta sala."
+      ],
+      "docs": "interiores/13-paldea-13-recepcao-medali/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/13-paldea-13-recepcao-medali/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/medali-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "14",
+      "title": "Recepção do Ginásio de Montenevera",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. A prova e a arena de Ryme ficam no palco externo, não na recepção."
+      ],
+      "docs": "interiores/14-paldea-14-recepcao-montenevera/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/14-paldea-14-recepcao-montenevera/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://tetspond.hatenablog.com/entry/2022/11/26/120639",
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/montenevera-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "15",
+      "title": "Recepção do Ginásio de Alfornada",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. O exercício com Dendra é externo, separado do saguão."
+      ],
+      "docs": "interiores/15-paldea-15-recepcao-alfornada/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/15-paldea-15-recepcao-alfornada/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://gamewith.net/pokemon-scarletviolet/article/show/36107",
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/alfornada-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "16",
+      "title": "Recepção do Ginásio de Glaseado",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Saguão de arquitetura compartilhada. Número não é MapID. Prova ou arena é externa ao saguão. A descida na neve é externa, não uma passagem no saguão."
+      ],
+      "docs": "interiores/16-paldea-16-recepcao-glaseado/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/16-paldea-16-recepcao-glaseado/mapa.png",
+          "sha256": "70372a28b9e757b5c0e87a485cf19ce3cbeb6520e173082d307a26dee242e2c2",
+          "pixels": [
+            1088,
+            640
+          ],
+          "tiles": [
+            34,
+            20
+          ]
+        }
+      ],
+      "references": [
+        "https://kv234l1.hatenablog.com/entry/20221122/1669042800",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/glaseado-gym/",
+        "https://scarletviolet.pokemon.com/en-us/news/treasure_hunt/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "17",
+      "title": "Treasure Eatery",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Uma planta, dois estados. Os números, profundidade e posição exata dos móveis foram adaptados ao 2D. Não implementa a prova, transferência, NPC ou batalha."
+      ],
+      "docs": "interiores/17-paldea-17-treasure-eatery/README.md",
+      "files": [
+        {
+          "label": "Restaurante",
+          "file": "interiores/17-paldea-17-treasure-eatery/restaurante.png",
+          "sha256": "e512389b39e4ccecd80fd4f22a829002b4b106641c6652e80f7e8ad0a4ebb0e5",
+          "pixels": [
+            1376,
+            864
+          ],
+          "tiles": [
+            43,
+            27
+          ]
+        },
+        {
+          "label": "Arena",
+          "file": "interiores/17-paldea-17-treasure-eatery/arena.png",
+          "sha256": "12e524bd7de6d9168cdeafab5f6af9a8a5fb8129533abee991df47ba51e206d3",
+          "pixels": [
+            1376,
+            864
+          ],
+          "tiles": [
+            43,
+            27
+          ]
+        }
+      ],
+      "references": [
+        "https://www.3djuegos.com/juegos/pokemon-escarlata-purpura/guias-y-trucos/respuestas-a-comanda-secreta-pokemon-escarlata-purpura-resuelve-examen-gimnasio-meson-tesoro",
+        "https://thenerdstash.com/whats-the-secret-dish-in-pokemon-scarlet-and-violet/",
+        "https://www.bisafans.de/spiele/editionen/karmesin-purpur/der-weg-des-champs.php",
+        "https://gamerhour.net/guides/pokemon-scarlet-pokemon-violet-how-to-order-secret-menu-item-in-medali-gym-test/",
+        "https://marriland.com/scarlet-violet/walkthrough/victory-road/medali-gym/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "18",
+      "title": "Sala da entrevista de Rika",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Fitas de piso e projeção da porta de fundo adaptadas para vista de cima; mobília observada preservada."
+      ],
+      "docs": "interiores/18-entrevista-de-rika/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/18-entrevista-de-rika/mapa.png",
+          "sha256": "368333a09fc2eae95b3b7eacde55566135b8c0cc852cd199c8ee5766ac840bd8",
+          "pixels": [
+            832,
+            608
+          ],
+          "tiles": [
+            26,
+            19
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/pokemonleague.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/victory-road-walkthrough/pokemon-leagues-champion-assessment/how-to-pass-the-champion-assessment-interview"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "19",
+      "title": "Arena compartilhada da Elite dos Quatro",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A captura em perspectiva ancora a geometria central; os corredores periféricos foram condensados em 2D."
+      ],
+      "docs": "interiores/19-arena-interna-elite-quatro/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/19-arena-interna-elite-quatro/mapa.png",
+          "sha256": "5496a9f0c0f2ae951d77a36bd188a1b24fd033ac4388590ec8e52c8cd9e15a7f",
+          "pixels": [
+            1312,
+            832
+          ],
+          "tiles": [
+            41,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://ameblo.jp/kamehere/entry-12787173944.html",
+        "https://maepolzine.com/blog/pokemon-scarlet-and-violet-guide-to-the-elite-four-and-champions/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "20",
+      "title": "Laboratório do farol",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Sem avatar original no mapa limpo; a silhueta no monitor indica apenas a chamada. Planta de paredes aproximada."
+      ],
+      "docs": "interiores/20-farol-poco-path-laboratorio/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/20-farol-poco-path-laboratorio/mapa.png",
+          "sha256": "522fd27220989f612a791d99ec8a55d7eab5dee4763b96529bba3fae7e3ca131",
+          "pixels": [
+            1056,
+            704
+          ],
+          "tiles": [
+            33,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/02/27/000000",
+        "https://note.com/antarctic_poke/n/nb6153f6c54db",
+        "https://daynglsgameguides.com/2022/11/19/pokemon-scarlet-violet-walkthrough/21/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "21",
+      "title": "Interior de Zero Gate",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Forma octogonal adaptada; o salão inferior de descida e o platô externo ficam fora deste recorte."
+      ],
+      "docs": "interiores/21-zero-gate-interior/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/21-zero-gate-interior/mapa.png",
+          "sha256": "9cab7c3cd596b492a371b290b339ac81f397908b5ad1d9e01fa415250802db32",
+          "pixels": [
+            1184,
+            832
+          ],
+          "tiles": [
+            37,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/zerogate.shtml",
+        "https://www.pokekalos.fr/jeux/switch/pev/articles-partie-7-ligue-pokemon-et-zone-zero-5075.html",
+        "https://gamerpillar.com/roaring-moon-location-pokemon-scarlet-and-violet/"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "22",
+      "title": "Estação de pesquisa 1",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A sala-base é compartilhada com a estação 2. Nenhuma batalha externa nem evento de estação nesta arte."
+      ],
+      "docs": "interiores/22-area-zero-estacao-de-pesquisa-1/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/22-area-zero-estacao-de-pesquisa-1/mapa.png",
+          "sha256": "67b39207a5ebbc61fad2b52fc88f4647f64590859b0101d148bc7543bbeeb7aa",
+          "pixels": [
+            1024,
+            736
+          ],
+          "tiles": [
+            32,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://www.eurogamer.de/pokemon-karmesin-und-purpur-die-reise-zum-ursprung-so-absolviert-ihr-die-aufgaben",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "23",
+      "title": "Estação de pesquisa 2",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Sala-base 2D sem mudança estrutural comprovada. Identidade da estação é metadado, não um letreiro inventado no jogo."
+      ],
+      "docs": "interiores/23-area-zero-estacao-de-pesquisa-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/23-area-zero-estacao-de-pesquisa-2/mapa.png",
+          "sha256": "0de4915a72574f31c735cd02246aad9ddb50d1cdb9c8b7c917f6c9aeea1cce53",
+          "pixels": [
+            1024,
+            736
+          ],
+          "tiles": [
+            32,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://www.pokekalos.fr/jeux/switch/pev/articles-partie-7-ligue-pokemon-et-zone-zero-5075.html",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "24",
+      "title": "Estação de pesquisa 3",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Capturas reais em perspectiva; não são plantas ortogonais. A imagem limpa não inclui pixels das capturas. Colisões, transferências e eventos não foram implementados."
+      ],
+      "docs": "interiores/24-estacao-pesquisa-3/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/24-estacao-pesquisa-3/mapa.png",
+          "sha256": "a43d1356c5476e0f52490853bfcd345f0fd379d5500235415cffc047f25964f1",
+          "pixels": [
+            1024,
+            736
+          ],
+          "tiles": [
+            32,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Research_Stations",
+        "https://www.serebii.net/scarletviolet/thewayhome.shtml"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "25",
+      "title": "Estação de pesquisa 4",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Capturas reais em perspectiva; não são plantas ortogonais. A imagem limpa não inclui pixels das capturas. Colisões, transferências e eventos não foram implementados."
+      ],
+      "docs": "interiores/25-estacao-pesquisa-4/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/25-estacao-pesquisa-4/mapa.png",
+          "sha256": "1af43bc3743f385822d8a0d75da493b93eb0de3751bbdc17c196b9d245f70a96",
+          "pixels": [
+            1024,
+            736
+          ],
+          "tiles": [
+            32,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Research_Stations",
+        "https://www.serebii.net/scarletviolet/thewayhome.shtml"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "26",
+      "title": "Laboratório Zero (entrada)",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Capturas reais em perspectiva; não são plantas ortogonais. A imagem limpa não inclui pixels das capturas. Colisões, transferências e eventos não foram implementados."
+      ],
+      "docs": "interiores/26-laboratorio-zero/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/26-laboratorio-zero/mapa.png",
+          "sha256": "38d9e9e96e1330a1a32b1e8aaa0622b83670a05797075739c55436bc3de8ac2a",
+          "pixels": [
+            1216,
+            896
+          ],
+          "tiles": [
+            38,
+            28
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Zero_Lab",
+        "https://www.serebii.net/scarletviolet/thewayhome.shtml"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "27",
+      "title": "Câmara da máquina do tempo",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Capturas reais em perspectiva; não são plantas ortogonais. A imagem limpa não inclui pixels das capturas. Colisões, transferências e eventos não foram implementados."
+      ],
+      "docs": "interiores/27-camara-maquina-do-tempo/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/27-camara-maquina-do-tempo/mapa.png",
+          "sha256": "1202e72572ff3297bd0bc5de831bfba987b9879f24d77972b91e2ad96b86f7da",
+          "pixels": [
+            1152,
+            832
+          ],
+          "tiles": [
+            36,
+            26
+          ]
+        },
+        {
+          "label": "Scarlet",
+          "file": "interiores/27-camara-maquina-do-tempo/scarlet.png",
+          "sha256": "be56a002b16ad556f6e67c85d501e1a5ca8f1a776a6b4fdb85401f0a6389d4db",
+          "pixels": [
+            1152,
+            832
+          ],
+          "tiles": [
+            36,
+            26
+          ]
+        },
+        {
+          "label": "Violet",
+          "file": "interiores/27-camara-maquina-do-tempo/violet.png",
+          "sha256": "0c2f264a4575203d136fc91e166f3045f67b0d329d6bfdf7849ae9dacb047e38",
+          "pixels": [
+            1152,
+            832
+          ],
+          "tiles": [
+            36,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Time_machine",
+        "https://www.serebii.net/scarletviolet/thewayhome.shtml"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "28",
+      "title": "Centro Comunitário de Mossui",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Capturas reais em perspectiva; não são plantas ortogonais. A imagem limpa não inclui pixels das capturas. Colisões, transferências e eventos não foram implementados."
+      ],
+      "docs": "interiores/28-centro-comunitario-mossui/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/28-centro-comunitario-mossui/mapa.png",
+          "sha256": "c791e6147d5c0f386b4d0ff8fb98493dbc36ad5338c44c582722f00b91d43600",
+          "pixels": [
+            896,
+            672
+          ],
+          "tiles": [
+            28,
+            21
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Mossui_Town#Community_Center",
+        "https://pokejungle.net/pokemon-scarlet-violet-dlc/teal-mask-story-walkthrough/",
+        "https://www.serebii.net/scarletviolet/mochimayhem.shtml"
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "29",
+      "title": "Sala do Clube da Liga de Blueberry",
+      "region": "Academia Blueberry",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual de perspectiva 3D; sem medição oficial das áreas fora de quadro, integração ou validação em jogo."
+      ],
+      "docs": "interiores/29-blueberry-clube-liga/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/29-blueberry-clube-liga/mapa.png",
+          "sha256": "7d18229d13544f072ce409bd8974d5c0a24b10b357f74a34b62204e7e74a352e",
+          "pixels": [
+            1024,
+            704
+          ],
+          "tiles": [
+            32,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "30",
+      "title": "Dormitório de Blueberry",
+      "region": "Academia Blueberry",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual de perspectiva 3D; sem medição oficial das áreas fora de quadro, integração ou validação em jogo."
+      ],
+      "docs": "interiores/30-blueberry-dormitorio-jogador/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/30-blueberry-dormitorio-jogador/mapa.png",
+          "sha256": "f449e80eeacf06df9f647526598d72ed1e1faca4544e413d854016fb481ecfcc",
+          "pixels": [
+            704,
+            512
+          ],
+          "tiles": [
+            22,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "31",
+      "title": "Cafeteria de Blueberry",
+      "region": "Academia Blueberry",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual de perspectiva 3D; sem medição oficial das áreas fora de quadro, integração ou validação em jogo."
+      ],
+      "docs": "interiores/31-blueberry-cafeteria/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/31-blueberry-cafeteria/mapa.png",
+          "sha256": "82d37e96642cd1aa4b3aae38de676e4968894e3dda437d75fe199364e93a3e9b",
+          "pixels": [
+            1152,
+            736
+          ],
+          "tiles": [
+            36,
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "category": "interiores",
+      "index": "32",
+      "title": "Sala de aula 1-4 de Blueberry",
+      "region": "Academia Blueberry",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual de perspectiva 3D; sem medição oficial das áreas fora de quadro, integração ou validação em jogo."
+      ],
+      "docs": "interiores/32-blueberry-sala-1-4/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "interiores/32-blueberry-sala-1-4/mapa.png",
+          "sha256": "6e28ab917627bc2e8e4d354d3489c3bf6418a2594b99b88709ebe59b97f981a6",
+          "pixels": [
+            1024,
+            672
+          ],
+          "tiles": [
+            32,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A01",
+      "title": "Inlet Grotto",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "cavernas/a01-inlet-grotto/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a01-inlet-grotto/mapa.png",
+          "sha256": "854dec971530ba71f42fdab39d9d62cdb1ea22b1245eb9a16b6bf011abde683b",
+          "pixels": [
+            1536,
+            1728
+          ],
+          "tiles": [
+            48,
+            54
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2022/11/19/000000",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Scarlet_and_Violet/Part_2",
+        "https://www.serebii.net/pokearth/paldea/inletgrotto.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A02",
+      "title": "Caverna de Alfornada",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "cavernas/a02-alfornada-cavern/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a02-alfornada-cavern/mapa.png",
+          "sha256": "ff82baa997c9214e70e3db9c4ff1a79f9d690b6ca6aea18cebaa694c66657e58",
+          "pixels": [
+            1792,
+            1600
+          ],
+          "tiles": [
+            56,
+            50
+          ]
+        }
+      ],
+      "references": [
+        "https://yakkun.com/sv/chart/ch_esper.htm",
+        "https://www.serebii.net/pokearth/paldea/alfornadacavern.shtml",
+        "https://www.100pguides.com/guides/pokemon-scarlet-violet-how-to-get-to-alfornada"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A03",
+      "title": "Dalizapa · Passagem subterrânea",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "cavernas/a03-dalizapa-passage/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a03-dalizapa-passage/mapa.png",
+          "sha256": "5c6ab4c8dca0b75f960e4c9d25cbf2c08296513afffb520f9b472150e8ca435f",
+          "pixels": [
+            1920,
+            1280
+          ],
+          "tiles": [
+            60,
+            40
+          ]
+        }
+      ],
+      "references": [
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/guide/trainers/dalizapa-passage/where-to-find-all-dalizapa-passage-trainers",
+        "https://bulbapedia.bulbagarden.net/wiki/Dalizapa_Passage",
+        "https://www.serebii.net/pokearth/paldea/dalizapapassage.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A04",
+      "title": "Colonnade Hollow",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "cavernas/a04-colonnade-hollow/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a04-colonnade-hollow/mapa.png",
+          "sha256": "fc007b4b378c4da2615950b2079e8174f405b774630f99f60425133ab7cd372c",
+          "pixels": [
+            1632,
+            1056
+          ],
+          "tiles": [
+            51,
+            33
+          ]
+        }
+      ],
+      "references": [
+        "https://note.com/parudbapicteam/n/n0bbcb91279e9",
+        "https://bulbapedia.bulbagarden.net/wiki/Colonnade_Hollow"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A05",
+      "title": "Herba Mystica Doce · Klawf",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Cena da Herba Mystica em modelo compartilhado. Não representa uma arena ou uma planta distinta; a versão Scarlet/Violet não cria outra caverna."
+      ],
+      "docs": "cavernas/a05-herba-doce-klawf/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a05-herba-doce-klawf/mapa.png",
+          "sha256": "5f11c1fc9a879aaf2b8f5ede27113a473a1d6a4f272d7c805d5168c52c4d8b3a",
+          "pixels": [
+            896,
+            704
+          ],
+          "tiles": [
+            28,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://www.inverse.com/gaming/pokemon-scarlet-violet-tips-locations-where-to-go-first",
+        "https://blog-finn0219.com/entry/2022/12/18/000000",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Scarlet_and_Violet/Part_5"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A06",
+      "title": "Herba Mystica Amarga · Bombirdier",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Cena da Herba Mystica em modelo compartilhado. Não representa uma arena ou uma planta distinta; a versão Scarlet/Violet não cria outra caverna."
+      ],
+      "docs": "cavernas/a06-herba-amarga-bombirdier/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a06-herba-amarga-bombirdier/mapa.png",
+          "sha256": "e330bb7dc187a4285b58a8df0d381e3543668b31b886ee478f6f4b8f8a2727ed",
+          "pixels": [
+            896,
+            704
+          ],
+          "tiles": [
+            28,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/01/06/000000",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Scarlet_and_Violet/Part_7"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A07",
+      "title": "Herba Mystica Salgada · Orthworm",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Cena da Herba Mystica em modelo compartilhado. Não representa uma arena ou uma planta distinta; a versão Scarlet/Violet não cria outra caverna."
+      ],
+      "docs": "cavernas/a07-herba-salgada-orthworm/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a07-herba-salgada-orthworm/mapa.png",
+          "sha256": "e959a89bb458a500b736d58231f91663660b011d64d3eb589e1a82a6407d67b6",
+          "pixels": [
+            896,
+            704
+          ],
+          "tiles": [
+            28,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/02/03/000000",
+        "https://www.pokeballinsider.com/pokemon-scarlet-violet-walkthrough/lurking-steel-titan/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A08",
+      "title": "Herba Mystica Ácida · Deserto Asado",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Cena da Herba Mystica em modelo compartilhado. Não representa uma arena ou uma planta distinta; a versão Scarlet/Violet não cria outra caverna."
+      ],
+      "docs": "cavernas/a08-herba-acida-asado/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a08-herba-acida-asado/mapa.png",
+          "sha256": "a2e88bc784d9f227137172815777db8246ebb75c06ddfc699c74354a8e596805",
+          "pixels": [
+            896,
+            704
+          ],
+          "tiles": [
+            28,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/01/20/000000",
+        "https://www.serebii.net/scarletviolet/pathoflegends.shtml",
+        "https://video-game-guide-walkthrough.supersoluce.com/solution/pokemon-scarlet-violet-guide-walkthrough/psv-main-story/path-of-legends/quaking-earth-titan-scarlet/",
+        "https://video-game-guide-walkthrough.supersoluce.com/solution/pokemon-scarlet-violet-guide-walkthrough/psv-main-story/path-of-legends/quaking-earth-titan-violet/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A09",
+      "title": "Herba Mystica Picante · Casseroya",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Cena da Herba Mystica em modelo compartilhado. Não representa uma arena ou uma planta distinta; a versão Scarlet/Violet não cria outra caverna."
+      ],
+      "docs": "cavernas/a09-herba-picante-casseroya/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a09-herba-picante-casseroya/mapa.png",
+          "sha256": "763420d41aac4fb9a840c47315083d3febd6e2a9d53957f535d48406605fe14b",
+          "pixels": [
+            896,
+            704
+          ],
+          "tiles": [
+            28,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://blog-finn0219.com/entry/2023/02/26/000000",
+        "https://www.pokeballinsider.com/pokemon-scarlet-violet-walkthrough/false-dragon-titan/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "A10",
+      "title": "Fury Falls · Caminho do selo azul",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Adaptação visual em 2D; o desenho não verifica dimensões originais, colisões ou eventos."
+      ],
+      "docs": "cavernas/a10-fury-falls-firescourge/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/a10-fury-falls-firescourge/mapa.png",
+          "sha256": "ee987dc55816fdc460afc4bf9001c310c9129f986d931f935f644497c122a039",
+          "pixels": [
+            1024,
+            896
+          ],
+          "tiles": [
+            32,
+            28
+          ]
+        }
+      ],
+      "references": [
+        "https://www.wikidex.net/wiki/Santuario_Devastigneus",
+        "https://bulbapedia.bulbagarden.net/wiki/Ten_Sights_of_Paldea#Fury_Falls",
+        "https://holdtoreset.com/pokemon-scarlet-and-violet-firescourge-shrine-guide/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B01",
+      "title": "Passagem de Gible · Sul 4 ↔ Oeste 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Oeste/sudeste aproximados; sem ligação com o santuário. Vinculação dos dois relatos por convergência geográfica, não por malha de jogo."
+      ],
+      "docs": "cavernas/b01-sul4-oeste1-gible/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b01-sul4-oeste1-gible/mapa.png",
+          "sha256": "cb97a98dcf8109e62ed8f5a05b6e3114abe748551e0653a47b249ae3b9c01e46",
+          "pixels": [
+            1248,
+            832
+          ],
+          "tiles": [
+            39,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-west-province-asado-desert",
+        "https://www.arrpeegeez.com/2022/11/pokemon-scarlet-and-violet-walkthrough_1.html",
+        "https://www.siliconera.com/how-to-catch-gible-in-pokemon-scarlet-violet-all-locations/",
+        "https://www.serebii.net/pokearth/paldea/westprovinceareaone.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B02",
+      "title": "Túnel de campo · Província Sul 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Orientação de planta interpretada pelo percurso do detonado; não foi usado um mapa subterrâneo oficial."
+      ],
+      "docs": "cavernas/b02-sul3-tunel-de-campo/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b02-sul3-tunel-de-campo/mapa.png",
+          "sha256": "37cbd6e8a6b882c3828fbb88a3f59cf2c201d10e73cc7e56854a99d48682512d",
+          "pixels": [
+            896,
+            736
+          ],
+          "tiles": [
+            28,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-south-province-mesagoza",
+        "https://appmedia.jp/pokemon_sv/76245583",
+        "https://gamesever.com.br/pokemon-scarlet-violet-detonado-parte-3/",
+        "https://www.serebii.net/pokearth/paldea/southprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B03",
+      "title": "Gruta costeira de Hawlucha · Sul 6",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Área molhada representa somente a aproximação costeira; nenhuma passagem com a Caverna de Alfornada foi presumida."
+      ],
+      "docs": "cavernas/b03-sul6-hawlucha/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b03-sul6-hawlucha/mapa.png",
+          "sha256": "bf0539e647a92846bb892cfe7a514d3e02c9951efa7af0ced51cc7853f5b305c",
+          "pixels": [
+            1056,
+            736
+          ],
+          "tiles": [
+            33,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-wild-tera-pokemon-locations",
+        "https://kamigame.jp/pokemon-sv/page/237660423602598075.html",
+        "https://youtube.com/watch?v=tGoTRM4t0Nc",
+        "https://www.serebii.net/pokearth/paldea/southprovinceareasix.shtml",
+        "https://www.reddit.com/r/PokemonScarletViolet/comments/zcn5zm/",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map",
+        "https://lh3.googleusercontent.com/mhLTAOZEvQFPlObwghkm0ZI9h67LUinYGG_DyT0aVrLrpOaD2YviSNfof4oVOUoNmgn5vBvklCL2FkNs9FG_eequ3fuffxVJ1ezieJwDHzp1dw=s0"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B04",
+      "title": "Travessia do TM094 · Leste 1 ↔ Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "As curvas são tradução para a grade; nenhuma conexão desenhada com as minas adjacentes."
+      ],
+      "docs": "cavernas/b04-leste1-leste3-transito/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b04-leste1-leste3-transito/mapa.png",
+          "sha256": "1cbc9424d59e66c7f4e3ded22f585b0f806687c707d8ff91e5cc3b507ab79726",
+          "pixels": [
+            1248,
+            800
+          ],
+          "tiles": [
+            39,
+            25
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-east-province-tagtree-thicket",
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/database/tms/dark-tm/dark-pulse",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B05",
+      "title": "Galeria de Pyroar · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Gruta desenhada de forma independente das demais minas. O contorno atrás da câmera não está estabelecido."
+      ],
+      "docs": "cavernas/b05-leste3-pyroar/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b05-leste3-pyroar/mapa.png",
+          "sha256": "7cbdd604643ac6822e0acb5c8e9bb5d0c6e72ca91a2ece3b4e3d91ca5ac198da",
+          "pixels": [
+            1088,
+            704
+          ],
+          "tiles": [
+            34,
+            22
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-east-province-tagtree-thicket",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-wild-tera-pokemon-locations",
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://kamigame.jp/pokemon-sv/page/237660432863638093.html",
+        "https://youtube.com/watch?v=Ci3F-5Cy29k",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map",
+        "https://lh3.googleusercontent.com/WOaPuziuVaOjglf64ohtNx4wBc5rZPcq-Haq6RHgfYs3sOFOZkgl1Kn7rbpnr0TFP2E2Rf3J7sfsWGPG5Wk8MmbIbCFkeXwRx1VApmP_l_w=s0"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B06",
+      "title": "Galeria de Espeon · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Pequena câmara; orientação de entrada interpretada pela captura, não ligada à câmara de Umbreon."
+      ],
+      "docs": "cavernas/b06-leste3-espeon/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b06-leste3-espeon/mapa.png",
+          "sha256": "3346d3165e7d2d062a7c7f2dcdbb2c26bdae63d5636d82c7a8380679ac7ba2a7",
+          "pixels": [
+            1056,
+            768
+          ],
+          "tiles": [
+            33,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-wild-tera-pokemon-locations",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-east-province-tagtree-thicket",
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://gamewith.jp/pokemon-sv/article/show/373663",
+        "https://bossrush.net/2023/01/25/how-to-find-all-tera-eevee-evolutions-in-pokemon-scarlet-and-violet/",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B07",
+      "title": "Galeria acessível pelo rio · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Nem o Umbreon fixo de Alfornada nem a localização do TM159 foram reproduzidos aqui. Nenhuma galeria extra criada com base no relato conflitante."
+      ],
+      "docs": "cavernas/b07-leste3-galeria-rio/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b07-leste3-galeria-rio/mapa.png",
+          "sha256": "c902ab2db7e6141732708f936c48368682df721b7e1b524e4b28705fd49d7182",
+          "pixels": [
+            1184,
+            768
+          ],
+          "tiles": [
+            37,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-east-province-tagtree-thicket",
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://gamepedia.jp/pokemon-sv/items/13407",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B08",
+      "title": "Galeria rasa da pedreira principal · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "O recorte cobre o nível da galeria do item, não o evento do Titã nem seus saltos mecânicos."
+      ],
+      "docs": "cavernas/b08-leste3-ortworm-tm029/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b08-leste3-ortworm-tm029/mapa.png",
+          "sha256": "2610ad15032821ecd8c582568291628a29b498de85a7fe22e353e85b1c02c497",
+          "pixels": [
+            1376,
+            736
+          ],
+          "tiles": [
+            43,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://pokemondb.net/scarlet-violet/tms",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B09",
+      "title": "Recanto acima do rio · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "O rio é o referencial externo do montículo. Não existe evidência de água interna nem vínculo com outra galeria."
+      ],
+      "docs": "cavernas/b09-leste3-monte-rio/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b09-leste3-monte-rio/mapa.png",
+          "sha256": "61b0686042d9c68769a511ce5d1cc29a526c671233080c5bc5ec7f4987e51dcb",
+          "pixels": [
+            960,
+            672
+          ],
+          "tiles": [
+            30,
+            21
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B10",
+      "title": "Gruta da pedreira do Centro Norte · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Posição geral da boca verificada por relação com a pedreira; sem corredor não documentado entre minas."
+      ],
+      "docs": "cavernas/b10-leste3-pedreira-centro-norte/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b10-leste3-pedreira-centro-norte/mapa.png",
+          "sha256": "18ee4c870e9a4746842117a36e427d1bbafc9738b60e492bcf4f002d7628ba22",
+          "pixels": [
+            1056,
+            736
+          ],
+          "tiles": [
+            33,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-east-province-tagtree-thicket",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B11",
+      "title": "Caverna costeira do TM170 · Glaseado / Norte 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Pawmo Tera é próximo, sem atribuição à mesma sala. Desenhada só a boca verificada na praia, sem segunda saída presumida."
+      ],
+      "docs": "cavernas/b11-glaseado-norte3-tm170/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b11-glaseado-norte3-tm170/mapa.png",
+          "sha256": "e3cac44f27fa4a8177ac1f02a8cb22307f90d435d65063333b9233543b5c3829",
+          "pixels": [
+            1184,
+            736
+          ],
+          "tiles": [
+            37,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-north-province-glaseado-mountain-casseroya-lake",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareathree.shtml",
+        "https://gamepedia.jp/pokemon-sv/items/13418",
+        "https://yakkun.com/sv/zukan/search/?move=778",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B12",
+      "title": "Recanto do TM083 · encosta de Glaseado",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A captura mostra um recuo pequeno, sem corredores ou salas adicionados. Água externa fora do recorte."
+      ],
+      "docs": "cavernas/b12-glaseado-tm083/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b12-glaseado-tm083/mapa.png",
+          "sha256": "7c044ac23fadc7ffdb0f345de084bb26b81589015ff465334e746615deb3e712",
+          "pixels": [
+            544,
+            512
+          ],
+          "tiles": [
+            17,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-north-province-glaseado-mountain-casseroya-lake",
+        "https://www.serebii.net/pokearth/paldea/glaseadomountain.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B13",
+      "title": "Gruta do TM081 · borda norte de Glaseado",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A outra menção de Rare Bone no noroeste não ganhou planta independente por falta de uma separação demonstrável."
+      ],
+      "docs": "cavernas/b13-glaseado-tm081/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b13-glaseado-tm081/mapa.png",
+          "sha256": "cca72e86d30a1c2f54d39479683927c7e2d60525ba2b9d6e0a1edcad8a44c711",
+          "pixels": [
+            1024,
+            672
+          ],
+          "tiles": [
+            32,
+            21
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/glaseadomountain.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B14",
+      "title": "Gruta gelada do TM158 · Glaseado",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Pequeno abrigo sob neve, não um corredor. Não foi criado lago navegável no interior."
+      ],
+      "docs": "cavernas/b14-glaseado-tm158/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b14-glaseado-tm158/mapa.png",
+          "sha256": "c622c4adc7a8bcc5d17e46493cc2b1865e00b1c2082ea9ded49757d54a1ce27a",
+          "pixels": [
+            608,
+            544
+          ],
+          "tiles": [
+            19,
+            17
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-north-province-glaseado-mountain-casseroya-lake",
+        "https://www.serebii.net/pokearth/paldea/glaseadomountain.shtml",
+        "https://pokemondb.net/item/tm158",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B15",
+      "title": "Câmara dos três TMs · Noroeste de Norte 1",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "As três marcas registram itens de referência; sem item, Pokémon, colisor ou passagem ativa."
+      ],
+      "docs": "cavernas/b15-norte1-tres-tms/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b15-norte1-tres-tms/mapa.png",
+          "sha256": "4d4dc2cbb7c2a4b4408a344a0570670ff49afbf0dea584228fa7100ba3cbc3c7",
+          "pixels": [
+            1248,
+            800
+          ],
+          "tiles": [
+            39,
+            25
+          ]
+        }
+      ],
+      "references": [
+        "https://appmedia.jp/pokemon_sv/76313926",
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-north-province-glaseado-mountain-casseroya-lake",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml",
+        "https://progameguides.com/pokemon-scarlet-and-violet/where-to-find-hydro-cannon-frenzy-plant-and-blast-burn-in-pokemon-scarlet-violet/",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B16",
+      "title": "Atalho a nordeste de Casseroya",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Não há TM no interior, entrada separada para Socarrat nem terceiro acesso inventado."
+      ],
+      "docs": "cavernas/b16-casseroya-glaseado/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b16-casseroya-glaseado/mapa.png",
+          "sha256": "39164cedc2cdd3a0f979dc8b3fe98f320ea4f074dda12da74f566e36d7eeeb48",
+          "pixels": [
+            1376,
+            768
+          ],
+          "tiles": [
+            43,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-all-tm-locations-north-province-glaseado-mountain-casseroya-lake",
+        "https://www.serebii.net/pokearth/paldea/casseroyalake.shtml",
+        "https://www.arrpeegeez.com/2022/11/pokemon-scarlet-and-violet-walkthrough_4.html",
+        "https://www.pcinvasion.com/HOW-TO-GET-IRON-HEAD-TM-IN-POKEMON-SCARLET-AND-VIOLET/",
+        "https://www.destructoid.com/where-to-get-iron-head-tm-099-in-pokemon-scarlet-violet/",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "B17",
+      "title": "Rebaixo da pedreira sudoeste · Leste 3",
+      "region": "Paldea",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "O registro de X Defense perto de uma boca na pedreira mais a sudoeste não foi convertido em outra planta sem evidência."
+      ],
+      "docs": "cavernas/b17-leste3-pedreira-sudoeste/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/b17-leste3-pedreira-sudoeste/mapa.png",
+          "sha256": "b5ba443c79b7480450ca58136cc6a70f35b1f4f9f0e2d0533fcfd8307df08226",
+          "pixels": [
+            1024,
+            768
+          ],
+          "tiles": [
+            32,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/paldea/eastprovinceareathree.shtml",
+        "https://www.serebii.net/pokearth/paldea/map/",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/paldea-region-map"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C001",
+      "title": "Oni’s Maw",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Relações confirmadas nas capturas e em guias; silhueta em 2D aproximada."
+      ],
+      "docs": "cavernas/c001-onis-maw/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c001-onis-maw/mapa.png",
+          "sha256": "421a30ac49cd06734572301b30af6d4a42a4acc059c2d554da6c0a2d889ca7df",
+          "pixels": [
+            1120,
+            800
+          ],
+          "tiles": [
+            35,
+            25
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c001-onis-maw/setor-01.png",
+          "sha256": "421a30ac49cd06734572301b30af6d4a42a4acc059c2d554da6c0a2d889ca7df",
+          "pixels": [
+            1120,
+            800
+          ],
+          "tiles": [
+            35,
+            25
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/oni%27smaw.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Oni%27s_Maw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C002",
+      "title": "Dreaded Den",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Relações confirmadas nas capturas e em guias; silhueta em 2D aproximada."
+      ],
+      "docs": "cavernas/c002-dreaded-den/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c002-dreaded-den/mapa.png",
+          "sha256": "c23c743bffcf913f7753946f22fa2aa9f8ad37f635d3becfdfd6baaaa857fc63",
+          "pixels": [
+            640,
+            480
+          ],
+          "tiles": [
+            20,
+            15
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c002-dreaded-den/setor-01.png",
+          "sha256": "c23c743bffcf913f7753946f22fa2aa9f8ad37f635d3becfdfd6baaaa857fc63",
+          "pixels": [
+            640,
+            480
+          ],
+          "tiles": [
+            20,
+            15
+          ]
+        }
+      ],
+      "references": [
+        "https://pokejungle.net/pokemon-scarlet-violet-dlc/teal-mask-story-walkthrough/",
+        "https://bulbapedia.bulbagarden.net/wiki/Dreaded_Den"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C003",
+      "title": "Chilling Waterhead",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Relações confirmadas nas capturas e em guias; silhueta em 2D aproximada."
+      ],
+      "docs": "cavernas/c003-chilling-waterhead/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c003-chilling-waterhead/mapa.png",
+          "sha256": "463efca0651f40832ee92a596660b51a9d94aa653d48c87f8587389e9857250b",
+          "pixels": [
+            1536,
+            1344
+          ],
+          "tiles": [
+            48,
+            42
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c003-chilling-waterhead/setor-01.png",
+          "sha256": "463efca0651f40832ee92a596660b51a9d94aa653d48c87f8587389e9857250b",
+          "pixels": [
+            1536,
+            1344
+          ],
+          "tiles": [
+            48,
+            42
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-the-teal-mask-dlc-walkthrough-where-to-find-the-loyal-three",
+        "https://www.serebii.net/pokearth/kitakami/chillingwaterhead.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Chilling_Waterhead",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C004",
+      "title": "Cavernas do lago de Crystal Pool",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Relações confirmadas nas capturas e em guias; silhueta em 2D aproximada.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c004-crystal-pool-feebas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c004-crystal-pool-feebas/mapa.png",
+          "sha256": "58390b335759cfffad832daea95562599cfb862201c1509a48bd40c35cea4ea1",
+          "pixels": [
+            2080,
+            864
+          ],
+          "tiles": [
+            65,
+            27
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c004-crystal-pool-feebas/setor-01.png",
+          "sha256": "5c7f2324b98b448ae30ebb31bfcf5f675d8780c6e3fbd63c13e13a28264dfc19",
+          "pixels": [
+            832,
+            864
+          ],
+          "tiles": [
+            26,
+            27
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c004-crystal-pool-feebas/setor-02.png",
+          "sha256": "6117d53b1eb26489343cdab448223b8d4941306ee6a30688b400c15c080bcbfe",
+          "pixels": [
+            1216,
+            832
+          ],
+          "tiles": [
+            38,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://www.nintendolife.com/guides/pokemon-scarlet-and-violet-where-to-find-feebas-in-the-teal-mask-dlc",
+        "https://bulbapedia.bulbagarden.net/wiki/Crystal_Pool#Lake_caves",
+        "https://www.serebii.net/pokearth/kitakami/crystalpool.shtml",
+        "https://holdtoreset.com/pokemon-scarlet-and-violet-kitakami-ogre-clan-locations-guide/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C005",
+      "title": "Oni Mountain: Stream Cave e reentrâncias",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c005-oni-mountain-stream-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c005-oni-mountain-stream-cave/mapa.png",
+          "sha256": "a946c96f859caf00c2f9cdf5df3350cf98d6621a0deba175b1cf1db94833a696",
+          "pixels": [
+            2336,
+            512
+          ],
+          "tiles": [
+            73,
+            16
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c005-oni-mountain-stream-cave/setor-01.png",
+          "sha256": "9cb98032beb1f24ee169bd7640a22dab0bf597b85dc67ea2864cd3505d8c8804",
+          "pixels": [
+            768,
+            512
+          ],
+          "tiles": [
+            24,
+            16
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c005-oni-mountain-stream-cave/setor-02.png",
+          "sha256": "77d109db322b1e6e7df39d3e30e1727bfd71c4f312f4df704ff47bfb898f18c6",
+          "pixels": [
+            704,
+            512
+          ],
+          "tiles": [
+            22,
+            16
+          ]
+        },
+        {
+          "label": "Setor 03",
+          "file": "cavernas/c005-oni-mountain-stream-cave/setor-03.png",
+          "sha256": "4be81105ea080308080d6b427bbaee3c108f386fcf7b16df0dee1ada42c9bb18",
+          "pixels": [
+            800,
+            512
+          ],
+          "tiles": [
+            25,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Oni_Mountain#Stream_Cave",
+        "https://www.serebii.net/pokearth/kitakami/onimountain.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C006",
+      "title": "Infernal Pass: West Cave",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas."
+      ],
+      "docs": "cavernas/c006-infernal-pass-west/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c006-infernal-pass-west/mapa.png",
+          "sha256": "c79d0fb3455337233df19f20d2ccb7375470782df5b0b532fd34a3be240642d4",
+          "pixels": [
+            768,
+            512
+          ],
+          "tiles": [
+            24,
+            16
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c006-infernal-pass-west/setor-01.png",
+          "sha256": "c79d0fb3455337233df19f20d2ccb7375470782df5b0b532fd34a3be240642d4",
+          "pixels": [
+            768,
+            512
+          ],
+          "tiles": [
+            24,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Infernal_Pass#West_Cave",
+        "https://www.serebii.net/pokearth/kitakami/onimountain.shtml",
+        "https://www.serebii.net/pokearth/kitakami/infernalpass.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C007",
+      "title": "Infernal Pass: North Cave",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas."
+      ],
+      "docs": "cavernas/c007-infernal-pass-north/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c007-infernal-pass-north/mapa.png",
+          "sha256": "ff98d59b27544f56669e761d2848d95679159563bedbb9ccf1bf16ebb7b79b71",
+          "pixels": [
+            704,
+            576
+          ],
+          "tiles": [
+            22,
+            18
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c007-infernal-pass-north/setor-01.png",
+          "sha256": "ff98d59b27544f56669e761d2848d95679159563bedbb9ccf1bf16ebb7b79b71",
+          "pixels": [
+            704,
+            576
+          ],
+          "tiles": [
+            22,
+            18
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Infernal_Pass#North_Cave",
+        "https://www.serebii.net/pokearth/kitakami/infernalpass.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C008",
+      "title": "Kitakami Road: grutas sudoeste e da parada",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c008-kitakami-road-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c008-kitakami-road-grutas/mapa.png",
+          "sha256": "341da73b46f9778712693d7681abff1b285a39449f83de0e06b4e002cedade65",
+          "pixels": [
+            1408,
+            576
+          ],
+          "tiles": [
+            44,
+            18
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c008-kitakami-road-grutas/setor-01.png",
+          "sha256": "4a787630674c2548c45f0be73805cd1d924cd1f1939fea407531935f163de102",
+          "pixels": [
+            736,
+            480
+          ],
+          "tiles": [
+            23,
+            15
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c008-kitakami-road-grutas/setor-02.png",
+          "sha256": "e8fa5e67b076d382323c36faed3498f592ae74c34f7edcb5ecf252b973f2ad87",
+          "pixels": [
+            640,
+            576
+          ],
+          "tiles": [
+            20,
+            18
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/kitakamiroad.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Kitakami_Road",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C009",
+      "title": "Apple Hills: abrigo da cachoeira",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Relações confirmadas nas capturas e em guias; silhueta em 2D aproximada."
+      ],
+      "docs": "cavernas/c009-apple-hills-cachoeira/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c009-apple-hills-cachoeira/mapa.png",
+          "sha256": "129cb5a65511257c2b01ec65c6fbb65acec686512ce77c8ba80c51f4489454c4",
+          "pixels": [
+            736,
+            544
+          ],
+          "tiles": [
+            23,
+            17
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c009-apple-hills-cachoeira/setor-01.png",
+          "sha256": "129cb5a65511257c2b01ec65c6fbb65acec686512ce77c8ba80c51f4489454c4",
+          "pixels": [
+            736,
+            544
+          ],
+          "tiles": [
+            23,
+            17
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/applehills.shtml",
+        "https://holdtoreset.com/pokemon-scarlet-and-violet-kitakami-ogre-clan-locations-guide/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C010",
+      "title": "Reveler’s Road: gruta do cânion",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas."
+      ],
+      "docs": "cavernas/c010-revelers-road-gruta/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c010-revelers-road-gruta/mapa.png",
+          "sha256": "0b3e182d9b389b770ce2ed4d0e83e2c312e44adc5e96eb645240f8a35d7c580f",
+          "pixels": [
+            864,
+            512
+          ],
+          "tiles": [
+            27,
+            16
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c010-revelers-road-gruta/setor-01.png",
+          "sha256": "0b3e182d9b389b770ce2ed4d0e83e2c312e44adc5e96eb645240f8a35d7c580f",
+          "pixels": [
+            864,
+            512
+          ],
+          "tiles": [
+            27,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/reveler%27sroad.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C011",
+      "title": "Mossfell Confluence: grutas das duas margens",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c011-mossfell-duas-margens/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c011-mossfell-duas-margens/mapa.png",
+          "sha256": "4ac257bf126f2c641b5353827373c9815e8b6b3b0729c3e13440a41bb420fdaa",
+          "pixels": [
+            1536,
+            544
+          ],
+          "tiles": [
+            48,
+            17
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c011-mossfell-duas-margens/setor-01.png",
+          "sha256": "c6f06edd734667a40775ddf4c03382ae8bc6ba6edb8c1f36011ffa4e9d3b5566",
+          "pixels": [
+            736,
+            512
+          ],
+          "tiles": [
+            23,
+            16
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c011-mossfell-duas-margens/setor-02.png",
+          "sha256": "86d1f339601bb1b33f7e15c3339f3b7a14082727c918f82b3872c0051651da79",
+          "pixels": [
+            768,
+            544
+          ],
+          "tiles": [
+            24,
+            17
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/mossfellconfluence.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C012",
+      "title": "Fellhorn Gorge: grutas oeste e sul",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c012-fellhorn-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c012-fellhorn-grutas/mapa.png",
+          "sha256": "12003a53f0b9caee3eb1edefc954cf568debf0cd103009742055b363e97ed61a",
+          "pixels": [
+            1632,
+            608
+          ],
+          "tiles": [
+            51,
+            19
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c012-fellhorn-grutas/setor-01.png",
+          "sha256": "6016850a7222278d9667677c79a5043f887d2925a39d0aa99a4b8c09ceb706f4",
+          "pixels": [
+            832,
+            544
+          ],
+          "tiles": [
+            26,
+            17
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c012-fellhorn-grutas/setor-02.png",
+          "sha256": "544f9952eec13e9bb6479ac5dfbb2379d2dc87eb6e46dde7999fa26d20dd8b7e",
+          "pixels": [
+            768,
+            608
+          ],
+          "tiles": [
+            24,
+            19
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/fellhorngorge.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C013",
+      "title": "Paradise Barrens: reentrâncias sul e leste",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c013-paradise-barrens-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c013-paradise-barrens-grutas/mapa.png",
+          "sha256": "6342716592582cea0bd4c1f3a0fb696a44a6e29c483b560dc38753373e2356bc",
+          "pixels": [
+            1632,
+            544
+          ],
+          "tiles": [
+            51,
+            17
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c013-paradise-barrens-grutas/setor-01.png",
+          "sha256": "21af9a94aea69eb002c147ad2f12e93c3e1db51f500d4d08e6a27eb8af7f875e",
+          "pixels": [
+            896,
+            544
+          ],
+          "tiles": [
+            28,
+            17
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c013-paradise-barrens-grutas/setor-02.png",
+          "sha256": "bcac38ed8a09715cf9bc0143ea3e9cce45f456ed8d1213de6734f859a1d40553",
+          "pixels": [
+            704,
+            448
+          ],
+          "tiles": [
+            22,
+            14
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/paradisebarrens.shtml",
+        "https://www.serebii.net/pokearth/kitakami/onimountain.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C014",
+      "title": "Kitakami Wilds: encosta e escarpa",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c014-kitakami-wilds-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c014-kitakami-wilds-grutas/mapa.png",
+          "sha256": "cdb20875f47ee22560cb46d9755f46080afe5957c87fff3852b8fb3b3fab778b",
+          "pixels": [
+            1632,
+            576
+          ],
+          "tiles": [
+            51,
+            18
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c014-kitakami-wilds-grutas/setor-01.png",
+          "sha256": "a9440da95f2a645b71c831149c4fd6286e51fbd92b59586e5acf83834680c05f",
+          "pixels": [
+            768,
+            576
+          ],
+          "tiles": [
+            24,
+            18
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c014-kitakami-wilds-grutas/setor-02.png",
+          "sha256": "5002d3dda18ac2e330c58836845ad014c40f62822ca95d233f16f0f6624bb97f",
+          "pixels": [
+            832,
+            512
+          ],
+          "tiles": [
+            26,
+            16
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/kitakamiwilds.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C015",
+      "title": "Timeless Woods: reentrâncias sudoeste e norte",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c015-timeless-woods-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c015-timeless-woods-grutas/mapa.png",
+          "sha256": "a274179c7287264db57c1a11838fc19695322dbc34c0e901601d3ff2d5233548",
+          "pixels": [
+            1440,
+            512
+          ],
+          "tiles": [
+            45,
+            16
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c015-timeless-woods-grutas/setor-01.png",
+          "sha256": "732590b11c9c2c20b6cf8d26f43fad772b9c7b157dc3dca0bc16f2548685d89a",
+          "pixels": [
+            672,
+            512
+          ],
+          "tiles": [
+            21,
+            16
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c015-timeless-woods-grutas/setor-02.png",
+          "sha256": "8b2ac5839dce3648eb92b07434d2f515f33645be7d2c5dc7c8ad792491f8733b",
+          "pixels": [
+            736,
+            480
+          ],
+          "tiles": [
+            23,
+            15
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/timelesswoods.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "C016",
+      "title": "Wistful Fields: abrigo do oeste e ilha do sudoeste",
+      "region": "Kitakami",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem colisões, eventos ou transferências implementados. O enquadramento em perspectiva não é planta exata. Referência de contexto + posição documentada: proporções, silhueta e direção desenhadas como estudo, não paredes verificadas.",
+        "A montagem e os mapas limpos de cada setor são preservados; isso não estabelece comunicação entre os setores."
+      ],
+      "docs": "cavernas/c016-wistful-fields-grutas/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/c016-wistful-fields-grutas/mapa.png",
+          "sha256": "fa081e0fad204b572bc307e135c86a458188fd2e24dbf125576b1a81314f4874",
+          "pixels": [
+            1536,
+            544
+          ],
+          "tiles": [
+            48,
+            17
+          ]
+        },
+        {
+          "label": "Setor 01",
+          "file": "cavernas/c016-wistful-fields-grutas/setor-01.png",
+          "sha256": "c6224ce2d6fa288668290587816adee3b943cd6843e101a7a841740ef440dedc",
+          "pixels": [
+            672,
+            480
+          ],
+          "tiles": [
+            21,
+            15
+          ]
+        },
+        {
+          "label": "Setor 02",
+          "file": "cavernas/c016-wistful-fields-grutas/setor-02.png",
+          "sha256": "b2f8882e8780c71fe592119eba355adf90a60784b3d5fc6dc9d59ecfb1161eb6",
+          "pixels": [
+            832,
+            544
+          ],
+          "tiles": [
+            26,
+            17
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/kitakami/wistfulfields.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/the-teal-mask-dlc-kitakami-region-interactive-map/cave-entrance"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D01",
+      "title": "Chargestone Cavern · Cânion–Polar",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "O contorno oficial da superfície orienta a proporção geral; o traçado interno é uma adaptação das capturas e descrições, não uma planta extraída do 3D. Sem MapID, teletransportes ou mecânicas."
+      ],
+      "docs": "cavernas/d01-chargestone-cavern/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d01-chargestone-cavern/mapa.png",
+          "sha256": "813d177eb74702e94428ac5105085c9ad4456a3065968c18f7c112dbe55a6030",
+          "pixels": [
+            1376,
+            1568
+          ],
+          "tiles": [
+            43,
+            49
+          ]
+        },
+        {
+          "label": "Setor inferior",
+          "file": "cavernas/d01-chargestone-cavern/setor-inferior.png",
+          "sha256": "c4cb3f737defcf2168789e499c831664eb94df1f3d9ddd2cfd9b3701e15dcefd",
+          "pixels": [
+            1248,
+            1120
+          ],
+          "tiles": [
+            39,
+            35
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/chargestonecavern.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/chargestone-cavern",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/chargestone-cavern/ladder",
+        "https://bulbapedia.bulbagarden.net/wiki/Chargestone_Cavern",
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome",
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D02",
+      "title": "Torchlit Labyrinth · Coastal",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "O contorno oficial da superfície orienta a proporção geral; o traçado interno é uma adaptação das capturas e descrições, não uma planta extraída do 3D. Sem MapID, teletransportes ou mecânicas."
+      ],
+      "docs": "cavernas/d02-torchlit-labyrinth/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d02-torchlit-labyrinth/mapa.png",
+          "sha256": "c829c44bc74790c4fc841c9444979f0154c7b5a5cdc49e1d76066ec6f221d698",
+          "pixels": [
+            1280,
+            1536
+          ],
+          "tiles": [
+            40,
+            48
+          ]
+        },
+        {
+          "label": "Setor inferior",
+          "file": "cavernas/d02-torchlit-labyrinth/setor-inferior.png",
+          "sha256": "4065ebc3afcd3b84da3adde5e4a600609ffe8a53ff826356939f209c13d19bd3",
+          "pixels": [
+            1216,
+            1184
+          ],
+          "tiles": [
+            38,
+            37
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/pokearth/terarium/torchlitlabyrinth.shtml",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/torchlit-labyrinth",
+        "https://www.gamerguides.com/pokemon-scarlet-and-violet/maps/torchlit-labyrinth/ladder",
+        "https://bulbapedia.bulbagarden.net/wiki/Torchlit_Labyrinth",
+        "https://bulbapedia.bulbagarden.net/wiki/Coastal_Biome"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D03",
+      "title": "Gruta da Praça Central",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d03-central-plaza-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d03-central-plaza-cave/mapa.png",
+          "sha256": "e0a491483142210baa290e253102aad50ce21b9e7c1a2d14c5efc3b0cfd11da2",
+          "pixels": [
+            800,
+            896
+          ],
+          "tiles": [
+            25,
+            28
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Savanna_Biome#Central_Plaza_Cave",
+        "https://www.serebii.net/pokearth/terarium/savannabiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D04",
+      "title": "Gruta da Praça da Savana",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d04-savanna-plaza-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d04-savanna-plaza-cave/mapa.png",
+          "sha256": "e82b40bf6bfdcf2515a2dab7868638e6a11caa2951bef388f776534ddc549403",
+          "pixels": [
+            864,
+            800
+          ],
+          "tiles": [
+            27,
+            25
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Savanna_Biome#Savanna_Plaza_Cave",
+        "https://www.serebii.net/pokearth/terarium/savannabiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D05",
+      "title": "Gruta da Área de Descanso",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d05-rest-area-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d05-rest-area-cave/mapa.png",
+          "sha256": "1085474ce81e5def6d53a34ac2bf8e023dbbdddea51e3cbbb69c6c3f9681be09",
+          "pixels": [
+            832,
+            864
+          ],
+          "tiles": [
+            26,
+            27
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Coastal_Biome#Rest_Area_Cave",
+        "https://www.serebii.net/pokearth/terarium/coastalbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D06",
+      "title": "Gruta ao Lado da Ponte",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d06-bridgeside-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d06-bridgeside-cave/mapa.png",
+          "sha256": "32bbe5c806508dd8487fd75d3c09bc9d5a4e06009d0378407d16118480b208a0",
+          "pixels": [
+            928,
+            800
+          ],
+          "tiles": [
+            29,
+            25
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Coastal_Biome#Bridgeside_Cave",
+        "https://www.serebii.net/pokearth/terarium/coastalbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D07",
+      "title": "Gruta da Ponte Leste",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d07-east-bridge-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d07-east-bridge-cave/mapa.png",
+          "sha256": "f1b7532fbc3dc6b4cabb5b3d10f2c8900c6424cdf753e449efdd12db8fbee808",
+          "pixels": [
+            768,
+            928
+          ],
+          "tiles": [
+            24,
+            29
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome#East_Bridge_Cave",
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D08",
+      "title": "Gruta Baixa da Ponte Oeste",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d08-lower-west-bridge-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d08-lower-west-bridge-cave/mapa.png",
+          "sha256": "b7062379d7517d63016622ecf01465e044ed3d3321465f3de6398af032d672ec",
+          "pixels": [
+            960,
+            768
+          ],
+          "tiles": [
+            30,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome#Lower_West_Bridge_Cave",
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D09",
+      "title": "Gruta da Sala de Aula Externa",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d09-outdoor-classroom-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d09-outdoor-classroom-cave/mapa.png",
+          "sha256": "c690dbbbdfa10e1828e78905586470e98cbe45238edde8feac8ef42c4859b84d",
+          "pixels": [
+            896,
+            832
+          ],
+          "tiles": [
+            28,
+            26
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome#Outdoor_Classroom_Cave",
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D10",
+      "title": "Gruta da Cachoeira",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d10-waterfall-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d10-waterfall-cave/mapa.png",
+          "sha256": "41ae0977403cefd45caeae5ccbeaefadce8040ef8279c3c05b47f79ccabb9972",
+          "pixels": [
+            896,
+            768
+          ],
+          "tiles": [
+            28,
+            24
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome#Waterfall_Cave",
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D11",
+      "title": "Cliffside Cave (Gruta do Paredão)",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A existência da zona foi documentada na tabela Cliffside Cave; esta prancha é de conceito, sem geometria, coordenadas ou entrada originais verificadas. Sem integração."
+      ],
+      "docs": "cavernas/d11-cliffside-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d11-cliffside-cave/mapa.png",
+          "sha256": "889fd663d291ae3b4af4b3cf64132bfd98bc70bbe83ca7e342cc904f3f72712f",
+          "pixels": [
+            800,
+            736
+          ],
+          "tiles": [
+            25,
+            23
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Canyon_Biome#Cliffside_Cave",
+        "https://www.serebii.net/pokearth/terarium/canyonbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D12",
+      "title": "Gruta da Montanha Norte",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d12-north-mountain-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d12-north-mountain-cave/mapa.png",
+          "sha256": "2a897ec57341b76f4a2e431eee8f68d6f9ff8869890e70d11f44c960931d1ada",
+          "pixels": [
+            832,
+            896
+          ],
+          "tiles": [
+            26,
+            28
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome#North_Mountain_Cave",
+        "https://www.serebii.net/pokearth/terarium/polarbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D13",
+      "title": "Gruta da Montanha Leste",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d13-east-mountain-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d13-east-mountain-cave/mapa.png",
+          "sha256": "ef04dad2850f48dd31d2fd8aa46715037dffd063b842c05b86ac14146bde8300",
+          "pixels": [
+            768,
+            896
+          ],
+          "tiles": [
+            24,
+            28
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome#East_Mountain_Cave",
+        "https://www.serebii.net/pokearth/terarium/polarbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D14",
+      "title": "Gruta da Praça Polar",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d14-polar-plaza-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d14-polar-plaza-cave/mapa.png",
+          "sha256": "0d023c993adb6e1dee8ecdce38bae0b934d2ccbf90c18c1f9f069773639a0d7f",
+          "pixels": [
+            864,
+            864
+          ],
+          "tiles": [
+            27,
+            27
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome#Polar_Plaza_Cave",
+        "https://www.serebii.net/pokearth/terarium/polarbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "D15",
+      "title": "Gruta do Iceberg",
+      "region": "Terário",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A borda rosa da fonte indica área de encontros, não paredes nem escala interna. A entrada e o relevo são propostas visuais: sem IDs, warps ou encontros implementados."
+      ],
+      "docs": "cavernas/d15-iceberg-cave/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/d15-iceberg-cave/mapa.png",
+          "sha256": "2a76d11bf793c4c9ef1b6949d40d0f22faff20e5b59d56f5b634a0c0b85fe961",
+          "pixels": [
+            704,
+            928
+          ],
+          "tiles": [
+            22,
+            29
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Polar_Biome#Iceberg_Cave",
+        "https://www.serebii.net/pokearth/terarium/polarbiome.shtml"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E01",
+      "title": "Cavidade pequena da Estação 2",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A captura fixa boca e encosta; curvas e profundidade internas foram aproximadas."
+      ],
+      "docs": "cavernas/e01-cavidade-pequena-estacao-2/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e01-cavidade-pequena-estacao-2/mapa.png",
+          "sha256": "575d9ab6f4c1c1c0e80fcfc11ce60111321f013554b94a7a1a104bc500795cbe",
+          "pixels": [
+            1248,
+            928
+          ],
+          "tiles": [
+            39,
+            29
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Small_Cave"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E02",
+      "title": "Caverna à direita da Estação 3",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "A captura identifica o acesso e as bordas visíveis; o fundo do salão é uma projeção."
+      ],
+      "docs": "cavernas/e02-caverna-estacao-3-direita/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e02-caverna-estacao-3-direita/mapa.png",
+          "sha256": "854dfbce2fff4c5dd7390849a9529809f73dcbb8842906e0d6584664b3d38ef0",
+          "pixels": [
+            1536,
+            1088
+          ],
+          "tiles": [
+            48,
+            34
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Station_No._3_Cave"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E03",
+      "title": "Caverna suspensa da cascata",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": true,
+      "notes": [
+        "Sem topografia integral do recesso; a altura da boca foi projetada sem inventar travessia."
+      ],
+      "docs": "cavernas/e03-caverna-suspensa-da-cascata/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e03-caverna-suspensa-da-cascata/mapa.png",
+          "sha256": "d70b9436b5654ef7b08a09809b198b34f7fd56061dae012ccf08c572bc0ca6e2",
+          "pixels": [
+            1568,
+            1184
+          ],
+          "tiles": [
+            49,
+            37
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Waterfall_Cave"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E04",
+      "title": "Caverna gramada e símbolos",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A geometria de quatro círculos com triângulos foi redesenhada; não é textura copiada nem descoberta de um mecanismo."
+      ],
+      "docs": "cavernas/e04-caverna-gramada-e-simbolos/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e04-caverna-gramada-e-simbolos/mapa.png",
+          "sha256": "fdeae42c725746e8f89f4cd82a2b54fc7183e1d8d720afb853ee205a680c3d7b",
+          "pixels": [
+            1856,
+            1408
+          ],
+          "tiles": [
+            58,
+            44
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Grassy_Cave",
+        "https://marriland.com/scarlet-violet/walkthrough/the-way-home/area-zero-secret-cave/",
+        "https://imgur.com/gallery/pokemon-scarlet-strange-signs-area-zero-hidden-cave-f0nJqDP"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E05",
+      "title": "Profundezas da Área Zero",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Recorte contínuo do jogo-base projetado em 2D; não é a extensão Indigo Disk, sob o elevador do laboratório."
+      ],
+      "docs": "cavernas/e05-profundezas-area-zero-base/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e05-profundezas-area-zero-base/mapa.png",
+          "sha256": "b44593ebd60998683de0bcf4b49c5da6734dc419256db5955d745422d931ebe7",
+          "pixels": [
+            2208,
+            1792
+          ],
+          "tiles": [
+            69,
+            56
+          ]
+        }
+      ],
+      "references": [
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero#Depths",
+        "https://marriland.com/scarlet-violet/walkthrough/the-way-home/area-zero-cavern/",
+        "https://daynglsgameguides.com/2022/11/19/pokemon-scarlet-violet-walkthrough/22/"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E06",
+      "title": "Arquivo e passagem de Glimmora",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Arquivo e passagem aparecem juntos neste primeiro setor, sem desenhar uma nova sala do Zero Lab."
+      ],
+      "docs": "cavernas/e06-arquivo-e-passagem-glimmora/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e06-arquivo-e-passagem-glimmora/mapa.png",
+          "sha256": "8361d84cecb31a8c078f59d41e6bbb7e6421b95fcc72810cfdc8de1f6147da7d",
+          "pixels": [
+            2144,
+            1280
+          ],
+          "tiles": [
+            67,
+            40
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/scarletviolet/areazerounderdepths.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E07",
+      "title": "Galeria alta do Noivern",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Patamares e percurso reconstruídos a partir da altura e orientação da captura; sem coordenadas extraídas."
+      ],
+      "docs": "cavernas/e07-galeria-alta-do-noivern/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e07-galeria-alta-do-noivern/mapa.png",
+          "sha256": "8778f1b30dfbd3d9201e955407b8dfa5e5f9e23b569811ee97aeca8f8009c210",
+          "pixels": [
+            1952,
+            1696
+          ],
+          "tiles": [
+            61,
+            53
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/scarletviolet/areazerounderdepths.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E08",
+      "title": "Desvio do Pokémon Paradox",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Ilhas de rocha e o ponto do encontro são aproximações; não há escolha de versão ativa."
+      ],
+      "docs": "cavernas/e08-desvio-paradox-underdepths/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e08-desvio-paradox-underdepths/mapa.png",
+          "sha256": "e56615be50bd898aee47c50461ea11e8c8e13acf2ada28910bba78fe1c5db863",
+          "pixels": [
+            2176,
+            1472
+          ],
+          "tiles": [
+            68,
+            46
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/scarletviolet/areazerounderdepths.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E09",
+      "title": "Espiral, lago e árvore de cristal",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "Espiral e lago são áreas sucessivas consolidadas numa folha, não o mesmo recinto ou andares medidos."
+      ],
+      "docs": "cavernas/e09-espiral-lago-e-arvore-cristal/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e09-espiral-lago-e-arvore-cristal/mapa.png",
+          "sha256": "715903cb5156012bf67c7eda51b6b8ea902897d9c497458a8779de0e50c5a74b",
+          "pixels": [
+            2656,
+            1920
+          ],
+          "tiles": [
+            83,
+            60
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/scarletviolet/areazerounderdepths.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.bisafans.de/spiele/editionen/karmesin-purpur/dlc/indigoblaue-scheibe/itemraum.php",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E10",
+      "title": "Câmara de Terapagos",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A borda de cristais e o corredor chegam à mesma câmara; sem geometria 3D integral."
+      ],
+      "docs": "cavernas/e10-camara-de-terapagos/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e10-camara-de-terapagos/mapa.png",
+          "sha256": "0ab72fc679b8ae1f8a1eea1b0e13b668effc18f51205c2c33f5c9d7638ce0f49",
+          "pixels": [
+            2240,
+            1728
+          ],
+          "tiles": [
+            70,
+            54
+          ]
+        }
+      ],
+      "references": [
+        "https://www.serebii.net/scarletviolet/areazerounderdepths.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E11",
+      "title": "Fenda oculta de Garchomp",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A forma do trajeto entre a espiral e o encontro foi aproximada; não há saída direta inventada para E12."
+      ],
+      "docs": "cavernas/e11-fenda-oculta-de-garchomp/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e11-fenda-oculta-de-garchomp/mapa.png",
+          "sha256": "d5cb4101f264e262e2f34593dcbd234408ee6c94875975e412a921a579e75a61",
+          "pixels": [
+            1696,
+            1216
+          ],
+          "tiles": [
+            53,
+            38
+          ]
+        }
+      ],
+      "references": [
+        "https://www.bisafans.de/spiele/editionen/karmesin-purpur/dlc/indigoblaue-scheibe/itemraum.php",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://ameblo.jp/rakuren0215/entry-12838927880.html",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    },
+    {
+      "category": "cavernas",
+      "index": "E12",
+      "title": "Câmara de recompensas oculta",
+      "region": "Paldea • Área Zero",
+      "status": "aprovado-visual",
+      "version": "V1",
+      "mapid": null,
+      "integrated": false,
+      "inferred_evidence": false,
+      "notes": [
+        "A ligação é por retorno ao setor anterior; a forma do piso e as posições exatas dos itens não foram medidas."
+      ],
+      "docs": "cavernas/e12-camara-de-recompensas-oculta/README.md",
+      "files": [
+        {
+          "label": "Mapa limpo",
+          "file": "cavernas/e12-camara-de-recompensas-oculta/mapa.png",
+          "sha256": "eacde489496fe49549c781ea2db5bee072cc4b7dcf0f37fd33b0b1749a0f6afb",
+          "pixels": [
+            1856,
+            1248
+          ],
+          "tiles": [
+            58,
+            39
+          ]
+        }
+      ],
+      "references": [
+        "https://www.bisafans.de/spiele/editionen/karmesin-purpur/dlc/indigoblaue-scheibe/itemraum.php",
+        "https://bulbapedia.bulbagarden.net/wiki/Area_Zero_Underdepths",
+        "https://www.youtube.com/watch?v=t6RCr8C28rw"
+      ]
+    }
+  ]
+}

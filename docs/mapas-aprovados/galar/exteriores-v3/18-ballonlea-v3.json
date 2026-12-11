@@ -1,0 +1,216 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "ballonlea",
+  "local": "Ballonlea",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    1376,
+    1120
+  ],
+  "dimensoes_grade": [
+    43,
+    35
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "b518f9eeb9dbfd992592147a6a38d80b79905c89c1ac2379c7188ad8697604c5",
+  "geometria": {
+    "encounter_grass_patches": 0,
+    "grass_rgss_id": null,
+    "visual_anchors": [
+      "Glimwood Tangle: entrada sul",
+      "Subida oeste a partir do Centro Pokémon",
+      "Estádio: ponte e acesso norte; margem sudeste como desvio"
+    ],
+    "placements": [
+      {
+        "model": "4-kanto-blue-complete",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "source_crop": [
+          0,
+          6656,
+          128,
+          6752
+        ],
+        "tiles": [
+          [
+            2048,
+            2049,
+            2050,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2058,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2066,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "623ee83454cb26197336d97d6e9537f5b8b4752877ecc8c50027de9791faa7ff",
+        "door_anchor": [
+          235,
+          490
+        ],
+        "position": [
+          187,
+          394
+        ],
+        "size": [
+          128,
+          96
+        ],
+        "envelope": [
+          154,
+          384,
+          318,
+          500
+        ]
+      },
+      {
+        "model": "2-kanto-stock-compact-blue",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2048,
+            2049,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "1bc3de47e2828ac512dbba4dabb6c5fc632aebb18d57019015294ce56a9e8c16",
+        "door_anchor": [
+          331,
+          330
+        ],
+        "position": [
+          283,
+          234
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          250,
+          224,
+          414,
+          340
+        ]
+      },
+      {
+        "model": "4-kanto-blue-complete",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "source_crop": [
+          0,
+          6656,
+          128,
+          6752
+        ],
+        "tiles": [
+          [
+            2048,
+            2049,
+            2050,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2058,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2066,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "623ee83454cb26197336d97d6e9537f5b8b4752877ecc8c50027de9791faa7ff",
+        "door_anchor": [
+          523,
+          426
+        ],
+        "position": [
+          475,
+          330
+        ],
+        "size": [
+          128,
+          96
+        ],
+        "envelope": [
+          442,
+          320,
+          606,
+          436
+        ]
+      },
+      {
+        "model": "0-kanto-stock-compact-red",
+        "region": "Kanto",
+        "roof": "red",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2032,
+            2033,
+            2035
+          ],
+          [
+            2040,
+            2041,
+            2043
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "4080de2fd13ab76d37cc4b8366f934d1e97a958afa7891819357d191e0d77002",
+        "door_anchor": [
+          1099,
+          554
+        ],
+        "position": [
+          1051,
+          458
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1018,
+          448,
+          1182,
+          564
+        ]
+      }
+    ],
+    "doors_and_masks_unchanged": true
+  }
+}

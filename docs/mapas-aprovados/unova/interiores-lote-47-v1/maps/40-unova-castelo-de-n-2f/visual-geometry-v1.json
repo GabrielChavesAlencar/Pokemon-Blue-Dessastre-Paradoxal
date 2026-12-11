@@ -1,0 +1,40 @@
+{
+  "art_sha256": "8191cf6b09878b11a27068e125056da2aa947d9da3e6f024dd56cc4e3e8a3766",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 40,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-2f",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "hall_middle('2f')",
+    "pontos_geometricos_referencia_local": {
+      "anthea_concordia": [
+        192,
+        34
+      ],
+      "escada_1f": [
+        78,
+        81
+      ],
+      "escada_3f": [
+        334,
+        52
+      ],
+      "porta_leste": [
+        274,
+        34
+      ],
+      "porta_oeste": [
+        111,
+        34
+      ]
+    },
+    "tamanho_previa_px": [
+      1260,
+      405
+    ]
+  }
+}

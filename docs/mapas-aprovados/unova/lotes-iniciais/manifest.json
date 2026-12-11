@@ -1,0 +1,3097 @@
+{
+  "schema": "unova-approved-map-art-archive-v1",
+  "scope": "Prévia visual aprovada; sem jogo/build/compilação, sem novos MapIDs.",
+  "counts": {
+    "routes": 18,
+    "exteriors": 33,
+    "interiors_initial": 27,
+    "unique_approval_slots": 78,
+    "extra_approved_revision": 1,
+    "archived_clean_pngs": 80
+  },
+  "retention": "Quando o JSON local é byte a byte idêntico ao GitHub, o índice aponta o commit e caminho imutáveis em vez de repeti-lo.",
+  "maps": [
+    {
+      "section": "routes",
+      "order": 1,
+      "title": "Rota 1 de Unova",
+      "version": "V5",
+      "slug": "r01-v5",
+      "art": [
+        {
+          "file": "routes/r01-v5/Unova-Rota-1-V5-mapa-32px.png",
+          "sha256": "17e7952dd09c224583e544c3e070e32fe5865b903fc5910b82929d32ebd96969",
+          "git_blob_sha1": "65f0e389c4c7765b3cd29bc424d78b0a362c95b7",
+          "dimensions_px": [
+            2048,
+            3072
+          ],
+          "local_evidence": [
+            "map_png_sha256"
+          ],
+          "github_geometry_evidence": [
+            "map_png_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "04ddd5a92ecfc801585d4e56bf67cde2990867d1",
+        "sha256": "473619a6d6fdb588f3125912bba1c1afa850a1aa97d9553360bd9210329a01cf",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r01-approved-v5",
+        "commit": "60d4a4075edf31434bea01484cb6f36227880109",
+        "geometry_path": "qa/mapid_lab/unova-r01-v5-geometry.json",
+        "geometry_blob_sha1": "04ddd5a92ecfc801585d4e56bf67cde2990867d1",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/60d4a4075edf31434bea01484cb6f36227880109/qa/mapid_lab/unova-r01-v5-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": "Correção de escadas: V5 aprovada às 09:03 BRT e conferida em branch QA. V3 foi aprovada em botão da prévia antiga às 17:53 BRT no mesmo dia. Preservam-se as duas revisões sem decidir qual deve entrar no jogo.",
+      "approval": {
+        "time_brt": "2026-12-10 09:03:22 -03:00"
+      }
+    },
+    {
+      "section": "routes",
+      "order": 2,
+      "title": "Rota 2 de Unova",
+      "version": "V2",
+      "slug": "r02-v2",
+      "art": [
+        {
+          "file": "routes/r02-v2/Unova-Rota-2-V2-mapa-32px.png",
+          "sha256": "80c2827a6f25bd3c60014b939acd29257f5d1810720c3b011b268b19da560fee",
+          "git_blob_sha1": "e8996eb4372a9e1bd3a2d23c8f0182a848ddf97c",
+          "dimensions_px": [
+            2048,
+            2048
+          ],
+          "local_evidence": [
+            "output_sha256.map"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.map"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "27b1fe1f82be4edc57e7743663d97a8294d4e59f",
+        "sha256": "13c01135f2794c4a6b38a6975db52e46860e57953865e34cc5d8512f1b005fb6",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r02-approved-v2",
+        "commit": "2e436144a745f549f1b2d5c0d87617b38b8573f3",
+        "geometry_path": "qa/mapid_lab/unova-r02-v2-geometry.json",
+        "geometry_blob_sha1": "27b1fe1f82be4edc57e7743663d97a8294d4e59f",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2e436144a745f549f1b2d5c0d87617b38b8573f3/qa/mapid_lab/unova-r02-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 3,
+      "title": "Rota 3 de Unova",
+      "version": "V1",
+      "slug": "r03-v1",
+      "art": [
+        {
+          "file": "routes/r03-v1/Unova-Rota-3-V1-mapa-32px.png",
+          "sha256": "3f78576555787a0f0b769581ab01c1f25d5c4395b7eb9238f17cb174c7c7c673",
+          "git_blob_sha1": "fed7fba03809f1f7150efb309d1232a4dfa6fb2c",
+          "dimensions_px": [
+            3072,
+            1664
+          ],
+          "local_evidence": [
+            "output_sha256.map"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.map"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "51cf5425d39d0092cfb9f0d47af9f3f9e15c5d8f",
+        "sha256": "de9cf1d9564ecff9cd8b35c224c971204162be72ec4be149c398d990bb46fad5",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r03-approved-v1",
+        "commit": "37fb99469633f9d31cca93afda26d65bebd62258",
+        "geometry_path": "qa/mapid_lab/unova-r03-v1-geometry.json",
+        "geometry_blob_sha1": "51cf5425d39d0092cfb9f0d47af9f3f9e15c5d8f",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/37fb99469633f9d31cca93afda26d65bebd62258/qa/mapid_lab/unova-r03-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 4,
+      "title": "Rota 4 de Unova",
+      "version": "V1",
+      "slug": "r04-v1",
+      "art": [
+        {
+          "file": "routes/r04-v1/Unova-Rota-4-V1-mapa-32px.png",
+          "sha256": "dc49df0dc7f5a2c491dd09cfc543a727b87ebf2781b5a99b7321aa4bfc4e3f70",
+          "git_blob_sha1": "f2c01db8be9f611a8705997dd3873a50057857b0",
+          "dimensions_px": [
+            2304,
+            3840
+          ],
+          "local_evidence": [
+            "output_sha256.map"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.map"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "aa279a846bf055117be06a4e7f0389119ab33b25",
+        "sha256": "e66b77b4dc2c789c0e42e4f051fea754e43b3e0fb2661efa7e9440ce767fd4b8",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r04-approved-v1",
+        "commit": "90518d4e1387762e1d8add153cb4927451ffe6f0",
+        "geometry_path": "qa/mapid_lab/unova-r04-v1-geometry.json",
+        "geometry_blob_sha1": "aa279a846bf055117be06a4e7f0389119ab33b25",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/90518d4e1387762e1d8add153cb4927451ffe6f0/qa/mapid_lab/unova-r04-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 5,
+      "title": "Rota 5 de Unova",
+      "version": "V1",
+      "slug": "r05-v1",
+      "art": [
+        {
+          "file": "routes/r05-v1/Unova-Rota-5-V1-mapa-32px.png",
+          "sha256": "23b1bc11674fb205e7a429b8781fc92e36f6dbe191ba3c05b90ce1bb8f275e19",
+          "git_blob_sha1": "d5a05257490249e49be33e4cf767b40c50bfbc88",
+          "dimensions_px": [
+            2176,
+            1088
+          ],
+          "local_evidence": [
+            "output_sha256.map"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.map"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "bf2cf410f8f73c207d4edada000b8d6a3c502700",
+        "sha256": "fbc157dcf6fb340e304d413eadc26ade50c558ddfecd279ecec9ccc07c216f01",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r05-approved-v1",
+        "commit": "2ca7a292cb64c6a2b366ec4d5f8ed96b5bdba10c",
+        "geometry_path": "qa/mapid_lab/unova-r05-v1-geometry.json",
+        "geometry_blob_sha1": "bf2cf410f8f73c207d4edada000b8d6a3c502700",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2ca7a292cb64c6a2b366ec4d5f8ed96b5bdba10c/qa/mapid_lab/unova-r05-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 6,
+      "title": "Rota 6 de Unova",
+      "version": "V1",
+      "slug": "r06-v1",
+      "art": [
+        {
+          "file": "routes/r06-v1/Unova-Rota-6-V1-mapa-32px.png",
+          "sha256": "d81f054652a272d7481eee19cad0789b0c7b06eb33bf7d5f9c4a1d488c26f66b",
+          "git_blob_sha1": "d409867143e058b4ccd1b5cb0686fbd5b1b93c93",
+          "dimensions_px": [
+            2048,
+            1664
+          ],
+          "local_evidence": [
+            "files.art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "files.art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "5ffff72aa447fa29a5f367a786343ba22aeb2e1e",
+        "sha256": "e4c34f340161847175fe62d63707eaa4bf8b80216e74160f2520e06110c2eae3",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r06-approved-v1",
+        "commit": "fae516090cd1ad390d3f718c25581c16f85ae8c0",
+        "geometry_path": "qa/mapid_lab/unova-r06-v1-geometry.json",
+        "geometry_blob_sha1": "5ffff72aa447fa29a5f367a786343ba22aeb2e1e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fae516090cd1ad390d3f718c25581c16f85ae8c0/qa/mapid_lab/unova-r06-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 7,
+      "title": "Rota 7 de Unova",
+      "version": "V2",
+      "slug": "r07-v2",
+      "art": [
+        {
+          "file": "routes/r07-v2/Unova-Rota-7-V2-mapa-32px.png",
+          "sha256": "da65babd1549509d4cf8d5c64c286ab48b62b6a01956e16152373ab4c86f1b86",
+          "git_blob_sha1": "fe1156402ea4144ac91d61a4025bdc2619df5820",
+          "dimensions_px": [
+            2304,
+            2176
+          ],
+          "local_evidence": [
+            "files.art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "files.art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "b174d66c062e9823e4772787a2107b8152395933",
+        "sha256": "f10f86befe339f9a8bccf7cb657e49df4baa077ee3ecf472a3fb991cd4b0125b",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r07-approved-v2",
+        "commit": "e228f6b57dad7f582107d2df0d55d6e15659c5c4",
+        "geometry_path": "qa/mapid_lab/unova-r07-v2-geometry.json",
+        "geometry_blob_sha1": "b174d66c062e9823e4772787a2107b8152395933",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e228f6b57dad7f582107d2df0d55d6e15659c5c4/qa/mapid_lab/unova-r07-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 8,
+      "title": "Rota 8 de Unova",
+      "version": "V2",
+      "slug": "r08-v2",
+      "art": [
+        {
+          "file": "routes/r08-v2/Unova-Rota-8-V2-mapa-32px.png",
+          "sha256": "0e61a5704f5a60fb0d90585f2a5027bf346722ced1274e84b8eaa90284836e28",
+          "git_blob_sha1": "334e363fec45afde411eca3a5db39b29a1903e86",
+          "dimensions_px": [
+            2336,
+            992
+          ],
+          "local_evidence": [
+            "files.art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "files.art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2b3ad6c59e9e0e7a2ce4b6c3b343125d55f3e562",
+        "sha256": "cdba0b5185b94e51f4fe7cc439f4132e76419b17934b9e7fb9affbd4b10b2c11",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r08-approved-v2",
+        "commit": "774ea87dc98b5d6eae3566b34f422dcd77a4a1d8",
+        "geometry_path": "qa/mapid_lab/unova-r08-v2-geometry.json",
+        "geometry_blob_sha1": "2b3ad6c59e9e0e7a2ce4b6c3b343125d55f3e562",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/774ea87dc98b5d6eae3566b34f422dcd77a4a1d8/qa/mapid_lab/unova-r08-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 9,
+      "title": "Rota 9 de Unova",
+      "version": "V1",
+      "slug": "r09-v1",
+      "art": [
+        {
+          "file": "routes/r09-v1/Unova-Rota-9-V1-mapa-32px.png",
+          "sha256": "edb3f82289dc83e139770bff1e26efdc8a37b30bd8708d55f3d2203c14e65146",
+          "git_blob_sha1": "57a6d3afb56f23414610087b5debf8a8d7d94405",
+          "dimensions_px": [
+            1952,
+            1280
+          ],
+          "local_evidence": [
+            "files.art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "files.art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "f3174fd351f938b1e9878a05e751a1793c19b6d0",
+        "sha256": "6891a4a3328dec72a37c8347c10b957908a918ccaf951edfac02a1acf2b37c56",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r09-approved-v1",
+        "commit": "9db8548754977c2a33cf464c0f626f645553c817",
+        "geometry_path": "qa/mapid_lab/unova-r09-v1-geometry.json",
+        "geometry_blob_sha1": "f3174fd351f938b1e9878a05e751a1793c19b6d0",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9db8548754977c2a33cf464c0f626f645553c817/qa/mapid_lab/unova-r09-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 10,
+      "title": "Rota 10 de Unova",
+      "version": "V2",
+      "slug": "r10-v2",
+      "art": [
+        {
+          "file": "routes/r10-v2/Unova-Rota-10-V2-mapa-32px.png",
+          "sha256": "3a99d20aac6f75457d99f71d5a56b6665f6a55dbf6442036eee311447795126e",
+          "git_blob_sha1": "a46341d05b162ba6e2a87091a2e63cc37cceba6f",
+          "dimensions_px": [
+            2496,
+            896
+          ],
+          "local_evidence": [
+            "files.art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "files.art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2d5781f34235483516d59d294ad96176e5604a1d",
+        "sha256": "6c969bf09d65b2614ea93513dec64acf79e35de20c1f70c46253ba2a30028b25",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r10-approved-v2",
+        "commit": "0d8b84275f041c434edd41c3e014e7f4be1f8d81",
+        "geometry_path": "qa/mapid_lab/unova-r10-v2-geometry.json",
+        "geometry_blob_sha1": "2d5781f34235483516d59d294ad96176e5604a1d",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0d8b84275f041c434edd41c3e014e7f4be1f8d81/qa/mapid_lab/unova-r10-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 11,
+      "title": "Rota 11 de Unova",
+      "version": "V1",
+      "slug": "r11-v1",
+      "art": [
+        {
+          "file": "routes/r11-v1/Unova-Rota-11-V1-mapa-32px.png",
+          "sha256": "c22b560ae5959005cfd1e4b976267dd3218514f256e2d544f76b4298624eda9a",
+          "git_blob_sha1": "14c466d17c54d8eafad529254ed1f61831deb27a",
+          "dimensions_px": [
+            2176,
+            1024
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-11-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-11-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "e7103886c5b61e0ef2f5c2d6301033faa885d098",
+        "sha256": "8b69c9339287cc68b02925c5d9f402476fb514f4cb1238e1cbeb45e6fad567b9",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r11-approved-v1",
+        "commit": "4e863db69199036e39dff1a0950f9fd0d25dbda4",
+        "geometry_path": "qa/mapid_lab/unova-r11-v1-geometry.json",
+        "geometry_blob_sha1": "e7103886c5b61e0ef2f5c2d6301033faa885d098",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4e863db69199036e39dff1a0950f9fd0d25dbda4/qa/mapid_lab/unova-r11-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 12,
+      "title": "Rota 12 de Unova",
+      "version": "V2",
+      "slug": "r12-v2",
+      "art": [
+        {
+          "file": "routes/r12-v2/Unova-Rota-12-V2-mapa-32px.png",
+          "sha256": "441a622863de828a773abe0137063cc7eb958da0f26c37bc0ae2478b483244a3",
+          "git_blob_sha1": "8a91ed36c10cb990a473e7f9f1530f66dc9f3d47",
+          "dimensions_px": [
+            2368,
+            960
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-12-V2-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-12-V2-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "f7628af1f83d4fb7bc21c1df5fd54fb7f4d40150",
+        "sha256": "0519e8a64f7e0721b88bb68b02370a63cd950c7fb3042f507ace2540598d957a",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r12-approved-v2",
+        "commit": "f256d3c29e389a74e7cc0fa2a3e22ca52c4685ac",
+        "geometry_path": "qa/mapid_lab/unova-r12-v2-geometry.json",
+        "geometry_blob_sha1": "f7628af1f83d4fb7bc21c1df5fd54fb7f4d40150",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f256d3c29e389a74e7cc0fa2a3e22ca52c4685ac/qa/mapid_lab/unova-r12-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 13,
+      "title": "Rota 13 de Unova",
+      "version": "V2",
+      "slug": "r13-v2",
+      "art": [
+        {
+          "file": "routes/r13-v2/Unova-Rota-13-V2-mapa-32px.png",
+          "sha256": "028901e408581f6660a8547cf5e256733b2e4a9aa7bb348f6d1499119b28ec4f",
+          "git_blob_sha1": "49fb3d21cc81394556ab85e035b32c76ad388155",
+          "dimensions_px": [
+            2464,
+            1952
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-13-V2-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-13-V2-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "87480a171235c931feadc1ad519e6eb3a3e41966",
+        "sha256": "dd8debbbb87b1b4eb0321af0026ca06692ede620657bd0442bbbb821ac5c7963",
+        "byte_identical_to_github": false,
+        "staged_file": "routes/r13-v2/geometry-v2.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r13-approved-v2",
+        "commit": "050bb82cae794f3ad14ed9f91a15c7f30242104e",
+        "geometry_path": "qa/mapid_lab/unova-r13-v2-geometry.json",
+        "geometry_blob_sha1": "18102b3925779683c2ddf694253b50edf28b6f70",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/050bb82cae794f3ad14ed9f91a15c7f30242104e/qa/mapid_lab/unova-r13-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 14,
+      "title": "Rota 14 de Unova",
+      "version": "V1",
+      "slug": "r14-v1",
+      "art": [
+        {
+          "file": "routes/r14-v1/Unova-Rota-14-V1-mapa-32px.png",
+          "sha256": "f78969953285a08fe1ffb93c4c80ba754f1b967752c383f23d92992173a01b96",
+          "git_blob_sha1": "ecf07b95483f83674bf8a47ba5b7e920329cd57a",
+          "dimensions_px": [
+            3392,
+            1824
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-14-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-14-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1c53694c3c543c7bd904aa7d175487c6042399c8",
+        "sha256": "fc1c054f33ba9fbb0003d7a5c96a45a5397d3a592e60964603c6ec0bd08dbd81",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r14-approved-v1",
+        "commit": "8ba43e8def946fe1659eed6f398e4e7858ce5009",
+        "geometry_path": "qa/mapid_lab/unova-r14-v1-geometry.json",
+        "geometry_blob_sha1": "1c53694c3c543c7bd904aa7d175487c6042399c8",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8ba43e8def946fe1659eed6f398e4e7858ce5009/qa/mapid_lab/unova-r14-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 15,
+      "title": "Rota 15 de Unova",
+      "version": "V1",
+      "slug": "r15-v1",
+      "art": [
+        {
+          "file": "routes/r15-v1/Unova-Rota-15-V1-mapa-32px.png",
+          "sha256": "8b51e5bf7724bd3ac562739fc6db9d18ff0cecb2ceb9f2dc44e3598d54ab05f9",
+          "git_blob_sha1": "35e4eef90acc8049bec33d6706cc8dff5993e77b",
+          "dimensions_px": [
+            2272,
+            1184
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-15-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-15-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "21dd538271d099002ff03514e0c3f103f27c584e",
+        "sha256": "ffc14f45abd9e39c944243463611ffbc468c76e937563b14293977ae78a9e96c",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r15-approved-v1",
+        "commit": "6e7fff83c8e8340582e98bbe11943e173e076744",
+        "geometry_path": "qa/mapid_lab/unova-r15-v1-geometry.json",
+        "geometry_blob_sha1": "21dd538271d099002ff03514e0c3f103f27c584e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6e7fff83c8e8340582e98bbe11943e173e076744/qa/mapid_lab/unova-r15-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 16,
+      "title": "Rota 16 de Unova",
+      "version": "V1",
+      "slug": "r16-v1",
+      "art": [
+        {
+          "file": "routes/r16-v1/Unova-Rota-16-V1-mapa-32px.png",
+          "sha256": "3277b4ed2fd0e2a6486ae4dd9fba9e22fc93295b9565c96bb88aad3c0edd8265",
+          "git_blob_sha1": "85e23bc93fc98376258325fd97fdd4da485cc62d",
+          "dimensions_px": [
+            2304,
+            1216
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-16-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "sha256.Unova-Rota-16-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "543db65388e23c247d9d985fd04e6bf82ad00f1a",
+        "sha256": "707a8a7ed54c59fe7a164a9be507ee1c9b37b1ca41173bc4bffaafa91ea214fd",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r16-approved-v1",
+        "commit": "c1b1f413547162c986d0658899a087f22541cd35",
+        "geometry_path": "qa/mapid_lab/unova-r16-v1-geometry.json",
+        "geometry_blob_sha1": "543db65388e23c247d9d985fd04e6bf82ad00f1a",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c1b1f413547162c986d0658899a087f22541cd35/qa/mapid_lab/unova-r16-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 17,
+      "title": "Rota 17 de Unova",
+      "version": "V1",
+      "slug": "r17-v1",
+      "art": [
+        {
+          "file": "routes/r17-v1/Unova-Rota-17-V1-mapa-32px.png",
+          "sha256": "52effb2c79608cdee9042c19eb5e540e13ca67000eab987ac3d2e9f9e990b567",
+          "git_blob_sha1": "33a224b63e45749d5bcde191fcd6ba2a6a51a1f1",
+          "dimensions_px": [
+            3840,
+            3040
+          ],
+          "local_evidence": [
+            "sha256.Unova-Rota-17-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": []
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2c08cbace0edd0884ec8f73ea654571453f2de8b",
+        "sha256": "49aef0c68220c09b1203ec36d5eae6ec3aff3c47a66cb38a7976e688310914fa",
+        "byte_identical_to_github": false,
+        "staged_file": "routes/r17-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r17-approved-v1",
+        "commit": "41253989b072fed2772c22e39f92cad265e225a6",
+        "geometry_path": "qa/mapid_lab/unova-r17-v1-geometry.json",
+        "geometry_blob_sha1": "8b6183e5fb37dae2b757405f3f4c99d1e35036b3",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/41253989b072fed2772c22e39f92cad265e225a6/qa/mapid_lab/unova-r17-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "routes",
+      "order": 18,
+      "title": "Rota 18 de Unova",
+      "version": "V1",
+      "slug": "r18-v1",
+      "art": [
+        {
+          "file": "routes/r18-v1/Unova-Rota-18-V1-mapa-32px.png",
+          "sha256": "8d77d159e16dbcffaf792131073bb9604935f29114cbb1de3bbe349de1e02652",
+          "git_blob_sha1": "d7f98e08036cdce67513fe0f475ad8f369c4590d",
+          "dimensions_px": [
+            3040,
+            1728
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "16603b24d9c29bd9bb4d89e2f50d5d3ceab0b0e0",
+        "sha256": "bc23a7b36b7ebb9fa1cb0b7873728af081d6534e491ec1678fc097ca952d7075",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-r18-approved-v1",
+        "commit": "ed95460242f17461faec6afbe3a0901dc319fdc2",
+        "geometry_path": "qa/mapid_lab/unova-r18-v1-geometry.json",
+        "geometry_blob_sha1": "16603b24d9c29bd9bb4d89e2f50d5d3ceab0b0e0",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed95460242f17461faec6afbe3a0901dc319fdc2/qa/mapid_lab/unova-r18-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 1,
+      "title": "Nuvema",
+      "version": "V1",
+      "slug": "nuvema-v1",
+      "art": [
+        {
+          "file": "exteriors/nuvema-v1/Unova-Nuvema-V1-mapa-32px.png",
+          "sha256": "7881384415358aaf5ed9c8927322772c849f3a79941c0f38bf30781d0a3016de",
+          "git_blob_sha1": "7b9a9692a3a0fbabd0d0838065af1b362fa09eb2",
+          "dimensions_px": [
+            896,
+            1088
+          ],
+          "local_evidence": [
+            "outputs.artifact"
+          ],
+          "github_geometry_evidence": [
+            "outputs.artifact"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "361c76efe1e1bcf00115e25a4c1d92080d5ecc1a",
+        "sha256": "790892aa71ddd1dea395a38554f370d282d594457324f5302e1a9e82d50a8110",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nuvema-approved-v1",
+        "commit": "e02f948f4395323dd0f1ccf00f719df91fd7ba77",
+        "geometry_path": "qa/mapid_lab/unova-nuvema-v1-geometry.json",
+        "geometry_blob_sha1": "361c76efe1e1bcf00115e25a4c1d92080d5ecc1a",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e02f948f4395323dd0f1ccf00f719df91fd7ba77/qa/mapid_lab/unova-nuvema-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 2,
+      "title": "Accumula",
+      "version": "V1",
+      "slug": "accumula-v1",
+      "art": [
+        {
+          "file": "exteriors/accumula-v1/Unova-Accumula-V1-mapa-32px.png",
+          "sha256": "91e53b7ce730d17fdaaa255b07b80d709510abfe91827b7c9a2b08cb6938377f",
+          "git_blob_sha1": "1f69fadda225ab613bb7b8ba2f92f13d3be87ec6",
+          "dimensions_px": [
+            1152,
+            1088
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "b9b21c8335cfd6fc49029c5e2807c5f9a9c3e244",
+        "sha256": "f6d38374215fb1f5c5c58dc8e6a1473da0a443b5b4dcca59dbde258ed0d8b5d8",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-accumula-approved-v1",
+        "commit": "48989bae16a06f685a82311bcc1e1dcd9c09c7bd",
+        "geometry_path": "qa/mapid_lab/unova-accumula-v1-geometry.json",
+        "geometry_blob_sha1": "b9b21c8335cfd6fc49029c5e2807c5f9a9c3e244",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/48989bae16a06f685a82311bcc1e1dcd9c09c7bd/qa/mapid_lab/unova-accumula-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 3,
+      "title": "Striaton",
+      "version": "V1",
+      "slug": "striaton-v1",
+      "art": [
+        {
+          "file": "exteriors/striaton-v1/Unova-Striaton-V1-mapa-32px.png",
+          "sha256": "186eb24f44c822ae48241d3c11c37ca13671e122ef42718435142e4ddf5eec39",
+          "git_blob_sha1": "9c61d8eda3aeedf9d586a7bb264ed8d1b42864ec",
+          "dimensions_px": [
+            2464,
+            896
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "ce2e474b70c9d57560137359f15821317c690830",
+        "sha256": "288673781da561d8067dec5b08f7b06033fe3e6907485229dc898be5c85c03fe",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-striaton-approved-v1",
+        "commit": "7a575707cf9fc7c7c143e8e8ab4cff0e890b8855",
+        "geometry_path": "qa/mapid_lab/unova-striaton-v1-geometry.json",
+        "geometry_blob_sha1": "ce2e474b70c9d57560137359f15821317c690830",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7a575707cf9fc7c7c143e8e8ab4cff0e890b8855/qa/mapid_lab/unova-striaton-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 4,
+      "title": "Nacrene",
+      "version": "V1",
+      "slug": "nacrene-v1",
+      "art": [
+        {
+          "file": "exteriors/nacrene-v1/Unova-Nacrene-V1-mapa-32px.png",
+          "sha256": "5aed9d7a3d744f4254f89f98861e9f0ffe60f5399febeada5c7ea0ca0c021c6d",
+          "git_blob_sha1": "4713708c868cd182e143168ecb93630f1f3b9e40",
+          "dimensions_px": [
+            2272,
+            960
+          ],
+          "local_evidence": [
+            "output_sha256.art"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "fa951571c26c7544f9aae4d9e24a514cdca6c434",
+        "sha256": "a25c93f9302d74500ac61ff7ac7847c9cde9fee0b30e8b050101d713164b505c",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nacrene-approved-v1",
+        "commit": "a4bb55e9f8678aafea0387facfacd2cab64438bc",
+        "geometry_path": "qa/mapid_lab/unova-nacrene-v1-geometry.json",
+        "geometry_blob_sha1": "fa951571c26c7544f9aae4d9e24a514cdca6c434",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a4bb55e9f8678aafea0387facfacd2cab64438bc/qa/mapid_lab/unova-nacrene-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 5,
+      "title": "Exterior da Floresta Pinwheel",
+      "version": "V1",
+      "slug": "pinwheel-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/pinwheel-exterior-v1/Unova-Pinwheel-Exterior-V1-mapa-32px.png",
+          "sha256": "32b26fc7c3486190e6b94fc67429a3b924bd6682f6029f0db48f83c4d89849f9",
+          "git_blob_sha1": "f56fbbab2f3b527e29d45f305ffbc8752a37f369",
+          "dimensions_px": [
+            1408,
+            1440
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "658a4d1595a85eb284342b4e50bc2c5a91ff8ac8",
+        "sha256": "f291a5981b3295d5e43efcc384a430fcab142a639c49d2543e0aec4466011b70",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-pinwheel-exterior-approved-v1",
+        "commit": "501cd2a16689cfeff978900b1afbb7e63492ba82",
+        "geometry_path": "qa/mapid_lab/unova-pinwheel-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "658a4d1595a85eb284342b4e50bc2c5a91ff8ac8",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/501cd2a16689cfeff978900b1afbb7e63492ba82/qa/mapid_lab/unova-pinwheel-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 6,
+      "title": "Ponte Skyarrow",
+      "version": "V1",
+      "slug": "skyarrow-v1",
+      "art": [
+        {
+          "file": "exteriors/skyarrow-v1/Unova-Skyarrow-V1-mapa-32px.png",
+          "sha256": "c893358685a8ba5631e7063d2b1262b2e15a08eeab2eeb6ec6e28fb3e9024c6d",
+          "git_blob_sha1": "4d3c26ebd7597b77f653bc569b62143ce5594df8",
+          "dimensions_px": [
+            1376,
+            2528
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "11f0918f9d6a09ff3fbb26077112dc9883dd15ae",
+        "sha256": "1d6c4494250842ae226e8b202f17f14d3bda85454644e53473ec433e2f984cf8",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-skyarrow-approved-v1",
+        "commit": "f72458f257c1a59921b81fe4a7ca272e953fa566",
+        "geometry_path": "qa/mapid_lab/unova-skyarrow-v1-geometry.json",
+        "geometry_blob_sha1": "11f0918f9d6a09ff3fbb26077112dc9883dd15ae",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f72458f257c1a59921b81fe4a7ca272e953fa566/qa/mapid_lab/unova-skyarrow-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 7,
+      "title": "Castelia",
+      "version": "V1",
+      "slug": "castelia-v1",
+      "art": [
+        {
+          "file": "exteriors/castelia-v1/Unova-Castelia-V1-mapa-32px.png",
+          "sha256": "de4adff0af63568388db31019129df391b25aa0a6259d4ad152098eba162bcc5",
+          "git_blob_sha1": "e9a33f78a790824404ad480d9f7c0492a96ea35f",
+          "dimensions_px": [
+            2368,
+            2112
+          ],
+          "local_evidence": [
+            "result.art"
+          ],
+          "github_geometry_evidence": [
+            "result.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "3b08d857c3de987cfeb2678807a200634dc43a21",
+        "sha256": "3718cc1643c869aeebb2eb77bab118b72722ed5a8cfdad9cca7f4b78c4cd52d3",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-castelia-approved-v1",
+        "commit": "8cf88c7adde5a9eb27ee66307715cb656c1a6512",
+        "geometry_path": "qa/mapid_lab/unova-castelia-v1-geometry.json",
+        "geometry_blob_sha1": "3b08d857c3de987cfeb2678807a200634dc43a21",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8cf88c7adde5a9eb27ee66307715cb656c1a6512/qa/mapid_lab/unova-castelia-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 8,
+      "title": "Desert Resort",
+      "version": "V1",
+      "slug": "desert-resort-v1",
+      "art": [
+        {
+          "file": "exteriors/desert-resort-v1/Unova-Desert-Resort-V1-mapa-32px.png",
+          "sha256": "2ada0df5ff680265573c4a0f0a5638838d38e4b8c5287b8e8f9fe5a24d67042e",
+          "git_blob_sha1": "b6101577b2ded60f5a583cead7e8387da2e61600",
+          "dimensions_px": [
+            2144,
+            1536
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "9c821d7e0357962d7e4f6db5215d2017c6b53ac7",
+        "sha256": "e7013127ad7b4865dfebb14d52876a72937ed494c15bd9557c0b592883904b68",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-desert-resort-approved-v1",
+        "commit": "4f625621524df43fbac4cd8dfdc85fdda3ef056b",
+        "geometry_path": "qa/mapid_lab/unova-desert-resort-v1-geometry.json",
+        "geometry_blob_sha1": "9c821d7e0357962d7e4f6db5215d2017c6b53ac7",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4f625621524df43fbac4cd8dfdc85fdda3ef056b/qa/mapid_lab/unova-desert-resort-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 9,
+      "title": "Entrada do Castelo Relic",
+      "version": "V1",
+      "slug": "relic-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/relic-exterior-v1/Unova-Castelo-Relic-Exterior-V1-mapa-32px.png",
+          "sha256": "e11c021b085329c6d92dcfc35ff436d52f03a055c21cd06bf81cf3d033ca4ec5",
+          "git_blob_sha1": "a4aaf20e809f03f67da5a790b5784c99e91c0f96",
+          "dimensions_px": [
+            1184,
+            480
+          ],
+          "local_evidence": [
+            "outputs.art"
+          ],
+          "github_geometry_evidence": [
+            "outputs.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "19cfa2509c53dd2fc021a7d7c09ed30a2c9a017e",
+        "sha256": "6f73a27d27a1a892ec4e4d66598352eff48a76a26250fbd246a7d563a49ba4c9",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-relic-exterior-approved-v1",
+        "commit": "d379608d431df17193fed05ee45b27247be8d09b",
+        "geometry_path": "qa/mapid_lab/unova-relic-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "19cfa2509c53dd2fc021a7d7c09ed30a2c9a017e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d379608d431df17193fed05ee45b27247be8d09b/qa/mapid_lab/unova-relic-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 10,
+      "title": "Nimbasa",
+      "version": "V1",
+      "slug": "nimbasa-v1",
+      "art": [
+        {
+          "file": "exteriors/nimbasa-v1/Unova-Nimbasa-V1-mapa-32px.png",
+          "sha256": "ba2426be91a00158fc28dd98b2b919156d72681b5d0d7a2453bb2448b239f50d",
+          "git_blob_sha1": "aee70bd22ffde24e7f055f05086a21ef6dbb6e3f",
+          "dimensions_px": [
+            2016,
+            960
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "d66819f31f5c8e85f3a239b5db4966a1e32a8149",
+        "sha256": "aa755fad0cfeb368f9d3827f1ddb83221033f4d242e49b7d637b69f41231eeaf",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nimbasa-approved-v1",
+        "commit": "7d6f22db18f27f87bf4336ae890909d441816d71",
+        "geometry_path": "qa/mapid_lab/unova-nimbasa-v1-geometry.json",
+        "geometry_blob_sha1": "d66819f31f5c8e85f3a239b5db4966a1e32a8149",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7d6f22db18f27f87bf4336ae890909d441816d71/qa/mapid_lab/unova-nimbasa-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 11,
+      "title": "Ponte Levadiça de Driftveil",
+      "version": "V1",
+      "slug": "driftveil-drawbridge-v1",
+      "art": [
+        {
+          "file": "exteriors/driftveil-drawbridge-v1/Unova-Ponte-Driftveil-V1-mapa-32px.png",
+          "sha256": "73673baafdd2205e3b238cbe7125149a15b866b4284879098af4353aa205587e",
+          "git_blob_sha1": "dcc9572d624e05180bc8d9df1727389598116f44",
+          "dimensions_px": [
+            9952,
+            2592
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "c8c754dd1f98a2545a35ea02efdf21d8b23b7b1e",
+        "sha256": "9a8a9094b851f7741a247d8d88faf750dbbb29a9c4ad099ae2ac8c87f9954ee1",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-driftveil-drawbridge-approved-v1",
+        "commit": "5aa2684616d1258d4aefe4971e98acb12a5138f7",
+        "geometry_path": "qa/mapid_lab/unova-driftveil-drawbridge-v1-geometry.json",
+        "geometry_blob_sha1": "c8c754dd1f98a2545a35ea02efdf21d8b23b7b1e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5aa2684616d1258d4aefe4971e98acb12a5138f7/qa/mapid_lab/unova-driftveil-drawbridge-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 12,
+      "title": "Driftveil",
+      "version": "V1",
+      "slug": "driftveil-city-v1",
+      "art": [
+        {
+          "file": "exteriors/driftveil-city-v1/Unova-Driftveil-Cidade-V1-mapa-32px.png",
+          "sha256": "927dad134110de55e9c18f81a5f41328c61565583d7ef17d8988f0f09774cfdb",
+          "git_blob_sha1": "d5cb8320c82e3236ce2d5d99cfd9a78582f0c717",
+          "dimensions_px": [
+            1792,
+            928
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "f87d9632239a33d58d41a522b660b0fac174bbd2",
+        "sha256": "f5842ee54bf7ab20e72847385beaba6d793ed1cf0079b6bd9efa810c10b8425c",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-driftveil-city-approved-v1",
+        "commit": "d3e83140a2216dce6fa3737b99afb9bedf92fdc3",
+        "geometry_path": "qa/mapid_lab/unova-driftveil-city-v1-geometry.json",
+        "geometry_blob_sha1": "f87d9632239a33d58d41a522b660b0fac174bbd2",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d3e83140a2216dce6fa3737b99afb9bedf92fdc3/qa/mapid_lab/unova-driftveil-city-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 13,
+      "title": "Pátio de Cold Storage",
+      "version": "V1",
+      "slug": "cold-storage-yard-v1",
+      "art": [
+        {
+          "file": "exteriors/cold-storage-yard-v1/Unova-Cold-Storage-Patio-V1-mapa-32px.png",
+          "sha256": "82c47848aa7da999e1b44a0d20fb6a7319dae1f3643ab38d169baf17800d2cc3",
+          "git_blob_sha1": "8ef3a49f012d2ad410e834e84737e75abbbaf8f7",
+          "dimensions_px": [
+            1280,
+            640
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "39756b29307fc839ac5a374df44cf80803e56e5c",
+        "sha256": "098a4fa3346deb108f9a8a64e05ad94afa277b453eb883a55aa7675c654d4b5b",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-cold-storage-yard-approved-v1",
+        "commit": "aa97ca63dffc6becefcaa8250e13fd875cdf4abf",
+        "geometry_path": "qa/mapid_lab/unova-cold-storage-yard-v1-geometry.json",
+        "geometry_blob_sha1": "39756b29307fc839ac5a374df44cf80803e56e5c",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/aa97ca63dffc6becefcaa8250e13fd875cdf4abf/qa/mapid_lab/unova-cold-storage-yard-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 14,
+      "title": "Mistralton",
+      "version": "V1",
+      "slug": "mistralton-v1",
+      "art": [
+        {
+          "file": "exteriors/mistralton-v1/Unova-Mistralton-V1-mapa-32px.png",
+          "sha256": "ba9df425490a6fb01934da79ca663eacc027e2ad37247d165dac06c813f48374",
+          "git_blob_sha1": "d33c2bf224cc1d32e15bf3c3f3ad9529249ea74d",
+          "dimensions_px": [
+            2208,
+            2592
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1fe2226603340a9b1d000a1f09703ce5faf4641b",
+        "sha256": "c3911044be89022b4674251e7c951622eee4875a94bb7bd6a4dd4fffd87e29fe",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-mistralton-approved-v1",
+        "commit": "527f5a62bc43b3c63329828198914b8d53b704b5",
+        "geometry_path": "qa/mapid_lab/unova-mistralton-v1-geometry.json",
+        "geometry_blob_sha1": "1fe2226603340a9b1d000a1f09703ce5faf4641b",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/527f5a62bc43b3c63329828198914b8d53b704b5/qa/mapid_lab/unova-mistralton-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 15,
+      "title": "Terraços de Twist Mountain",
+      "version": "V1",
+      "slug": "twist-mountain-terraces-v1",
+      "art": [
+        {
+          "file": "exteriors/twist-mountain-terraces-v1/Unova-Twist-Mountain-Terracos-V1-mapa-32px.png",
+          "sha256": "b734eb0b0bc2eee8f7baa91207e526788da1943166d961ae3edbfe2a78d9e551",
+          "git_blob_sha1": "f0fb89938985ed342796a637776ce2b0967aa6c0",
+          "dimensions_px": [
+            2080,
+            1664
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2cf783a59dafb85d83aa539ecc11abc9b7c67e21",
+        "sha256": "f68dcf806107defae8cd59f8dc94ed0043938cdaacd79c71bc73a77a95816df3",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-twist-mountain-terraces-approved-v1",
+        "commit": "aa633e25f677bf2a179bfca447b0735769bf12ae",
+        "geometry_path": "qa/mapid_lab/unova-twist-mountain-terraces-v1-geometry.json",
+        "geometry_blob_sha1": "2cf783a59dafb85d83aa539ecc11abc9b7c67e21",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/aa633e25f677bf2a179bfca447b0735769bf12ae/qa/mapid_lab/unova-twist-mountain-terraces-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 16,
+      "title": "Icirrus",
+      "version": "V1",
+      "slug": "icirrus-v1",
+      "art": [
+        {
+          "file": "exteriors/icirrus-v1/Unova-Icirrus-V1-mapa-32px.png",
+          "sha256": "25e84b2d4edb2ce30bf6e671295d39f475ccf1b1319290a5f0b0a3d2cde19323",
+          "git_blob_sha1": "1a8fc64ae4622c5579913d41ed075984c65363ad",
+          "dimensions_px": [
+            1984,
+            1792
+          ],
+          "local_evidence": [
+            "output.art"
+          ],
+          "github_geometry_evidence": [
+            "output.art"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1bbcf73b65baef2eafa0ecdfbfa3ef5d6471edd2",
+        "sha256": "88569301611e5da767e671dc62649f6c5a4690176e1c035266fd03f9b9ee7eff",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-icirrus-approved-v1",
+        "commit": "d99cc05353797a3a9737888790485554987ce6f0",
+        "geometry_path": "qa/mapid_lab/unova-icirrus-v1-geometry.json",
+        "geometry_blob_sha1": "1bbcf73b65baef2eafa0ecdfbfa3ef5d6471edd2",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d99cc05353797a3a9737888790485554987ce6f0/qa/mapid_lab/unova-icirrus-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 17,
+      "title": "Entorno da Torre Dragonspiral",
+      "version": "V1",
+      "slug": "dragonspiral-tower-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/dragonspiral-tower-exterior-v1/Unova-Dragonspiral-Entorno-V1-aproximacao-32px.png",
+          "sha256": "7591a9c2c89168deebfc236860ce6fe3f0a2c3c7cc63cb98fa0ba70feceffb37",
+          "git_blob_sha1": "86649bbf6c6c45719b2c43af989b6e61d043e93e",
+          "dimensions_px": [
+            640,
+            768
+          ],
+          "local_evidence": [
+            "output.art_approach"
+          ],
+          "github_geometry_evidence": [
+            "output.art_approach"
+          ]
+        },
+        {
+          "file": "exteriors/dragonspiral-tower-exterior-v1/Unova-Dragonspiral-Entorno-V1-fosso-e-torre-32px.png",
+          "sha256": "b9d058bca3e64af20eb2b63c8e938a361982af02c484e64aa514685c27ec02fa",
+          "git_blob_sha1": "6ae5870cd2ac4b48a2911b04dc08a5deefed25c1",
+          "dimensions_px": [
+            1152,
+            928
+          ],
+          "local_evidence": [
+            "output.art_grounds"
+          ],
+          "github_geometry_evidence": [
+            "output.art_grounds"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "c8433ae13dd689cb825409834bae067f8d5a732f",
+        "sha256": "77100ef398f7bc16904f8d3e40ddd4730b4435fc0ff94660e1de6025f755b7e5",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-dragonspiral-tower-exterior-approved-v1",
+        "commit": "82289ec29e0047b8ed260b390a46a41620d70a85",
+        "geometry_path": "qa/mapid_lab/unova-dragonspiral-tower-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "c8433ae13dd689cb825409834bae067f8d5a732f",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/82289ec29e0047b8ed260b390a46a41620d70a85/qa/mapid_lab/unova-dragonspiral-tower-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": "Uma aprovação, duas artes limpas (aproximação; fosso e torre); não contam como duas localidades."
+    },
+    {
+      "section": "exteriors",
+      "order": 18,
+      "title": "Ponte Tubeline",
+      "version": "V1",
+      "slug": "tubeline-bridge-v1",
+      "art": [
+        {
+          "file": "exteriors/tubeline-bridge-v1/Unova-Tubeline-V1-mapa-32px.png",
+          "sha256": "e8220a2104a14948f6196620564799f8f4a05588e5545c86b31bdcf2f58fcebe",
+          "git_blob_sha1": "74986e4587209b3202b80793c8ec5bef119cbeb0",
+          "dimensions_px": [
+            1312,
+            2016
+          ],
+          "local_evidence": [],
+          "github_geometry_evidence": [],
+          "verification": "renderer isolado repetido, saída idêntica byte a byte"
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "f480ee935488bcb6d2011789924dd669ababcbba",
+        "sha256": "7ba1d5f23b0508ad88e62e02b3ded3d77e241c3b4414975c9f0ce6d7c91b41c7",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-tubeline-bridge-approved-v1",
+        "commit": "31cd0cc0502b45e6717148aafd31f4b747b0797a",
+        "geometry_path": "qa/mapid_lab/unova-tubeline-bridge-v1-geometry.json",
+        "geometry_blob_sha1": "f480ee935488bcb6d2011789924dd669ababcbba",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/31cd0cc0502b45e6717148aafd31f4b747b0797a/qa/mapid_lab/unova-tubeline-bridge-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 19,
+      "title": "Opelucid White",
+      "version": "V2",
+      "slug": "opelucid-white-v2",
+      "art": [
+        {
+          "file": "exteriors/opelucid-white-v2/Unova-Opelucid-White-V2-mapa-32px.png",
+          "sha256": "e453dd84e72315ca86683483352f369b7faa0953f2e0c114069743f6d6b6db3e",
+          "git_blob_sha1": "0979f9b768b2a26acaf169c750987e623fe407c0",
+          "dimensions_px": [
+            2560,
+            1600
+          ],
+          "local_evidence": [
+            "revision_scope.new_art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "revision_scope.new_art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "fb4b83a0d033dc5f12490882fc544169c08d45e5",
+        "sha256": "292dd16508c20169be7e17a699608b084ee32b8944de81c54da4908e0cb59fa0",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-opelucid-white-approved-v2",
+        "commit": "7d0fd0cd5e57805062fe5bfda8b3a491bf4a0df2",
+        "geometry_path": "qa/mapid_lab/unova-opelucid-white-v2-geometry.json",
+        "geometry_blob_sha1": "fb4b83a0d033dc5f12490882fc544169c08d45e5",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7d0fd0cd5e57805062fe5bfda8b3a491bf4a0df2/qa/mapid_lab/unova-opelucid-white-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 20,
+      "title": "Exterior da Victory Road",
+      "version": "V1",
+      "slug": "victory-road-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/victory-road-exterior-v1/Unova-Victory-Road-Exterior-V1-mapa-32px.png",
+          "sha256": "932492f59c9637c7bff44f846ff184bf2e0844972adfe4529e74dbc34bb909bc",
+          "git_blob_sha1": "33a786721d852f53b8fea1d89cbf34548eb8de29",
+          "dimensions_px": [
+            2464,
+            1856
+          ],
+          "local_evidence": [],
+          "github_geometry_evidence": [],
+          "verification": "renderer isolado repetido, saída idêntica byte a byte"
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2490ec004b1985cbef7de0d3c7c8ab835c585ade",
+        "sha256": "13bdda16d0d1519508e5833bf2b467b3ebdfcc726c75853ee47258935c419356",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-victory-road-exterior-approved-v1",
+        "commit": "a5ec4ba2736d5b13bcc0f61618648bcd64f93a9d",
+        "geometry_path": "qa/mapid_lab/unova-victory-road-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "2490ec004b1985cbef7de0d3c7c8ab835c585ade",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a5ec4ba2736d5b13bcc0f61618648bcd64f93a9d/qa/mapid_lab/unova-victory-road-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 21,
+      "title": "Pátio da Liga de Unova",
+      "version": "V1",
+      "slug": "pokemon-league-courtyard-v1",
+      "art": [
+        {
+          "file": "exteriors/pokemon-league-courtyard-v1/Unova-Liga-Patio-V1-mapa-32px.png",
+          "sha256": "bff45ac9c4165a5769e8786d2c94e28d20d902cf30fdb0166adcaa063f3f9313",
+          "git_blob_sha1": "f3c51314d226616bd126b567802cf78e3609b1bf",
+          "dimensions_px": [
+            1536,
+            1408
+          ],
+          "local_evidence": [],
+          "github_geometry_evidence": [],
+          "verification": "renderer isolado repetido, saída idêntica byte a byte"
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "4304914c3af44300156b1c24e1ed7160d4b02058",
+        "sha256": "8cf3f78111de7e5bd264e12c64ff5171456c020ed1c16d8024a787daf1cbbc82",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-pokemon-league-courtyard-approved-v1",
+        "commit": "c702b8209c25720fa6e2f9f41999c1e377bf2f20",
+        "geometry_path": "qa/mapid_lab/unova-pokemon-league-courtyard-v1-geometry.json",
+        "geometry_blob_sha1": "4304914c3af44300156b1c24e1ed7160d4b02058",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c702b8209c25720fa6e2f9f41999c1e377bf2f20/qa/mapid_lab/unova-pokemon-league-courtyard-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 22,
+      "title": "Ruínas externas de Dreamyard",
+      "version": "V1",
+      "slug": "dreamyard-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/dreamyard-exterior-v1/Unova-Dreamyard-Ruinas-Externas-V1-mapa-32px.png",
+          "sha256": "f41c71df4d4b357287ba41260cfe8966d8a540d6f944d3ced99d9f47dc19ddf4",
+          "git_blob_sha1": "79969d23899cc52d9d10c3a9b6475f377d69c7b1",
+          "dimensions_px": [
+            1792,
+            1600
+          ],
+          "local_evidence": [
+            "file_sha256.Unova-Dreamyard-Ruinas-Externas-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "file_sha256.Unova-Dreamyard-Ruinas-Externas-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "5fa6126ab099ae73059a0b7f55626caa93c30023",
+        "sha256": "45c270563a615e6ddad0d0b712eb87e49b0f69cfd04fd04efcc935e21080231e",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-dreamyard-exterior-approved-v1",
+        "commit": "2f24df82985a1fddb518225b7da433ba43222e57",
+        "geometry_path": "qa/mapid_lab/unova-dreamyard-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "5fa6126ab099ae73059a0b7f55626caa93c30023",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2f24df82985a1fddb518225b7da433ba43222e57/qa/mapid_lab/unova-dreamyard-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 23,
+      "title": "Lostlorn Forest",
+      "version": "V1",
+      "slug": "lostlorn-forest-v1",
+      "art": [
+        {
+          "file": "exteriors/lostlorn-forest-v1/Unova-Lostlorn-Forest-V1-mapa-32px.png",
+          "sha256": "276fac206b196c51c846cbf218a438d7bde3d7278f2998f6ec564f610d84a509",
+          "git_blob_sha1": "8b3e42ccb9b70f60f86382a08d8cec541e4e2fa2",
+          "dimensions_px": [
+            1824,
+            2592
+          ],
+          "local_evidence": [
+            "file_sha256.Unova-Lostlorn-Forest-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "file_sha256.Unova-Lostlorn-Forest-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "5707c18ca17bef950c0b9c5b2fdea2842afdec04",
+        "sha256": "6c5c91293bac03801da97218c13347cf24544e697e8c3b7d7b8253434fc41827",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-lostlorn-forest-approved-v1",
+        "commit": "a3bba719554171b24290a125fd86ff94a987e782",
+        "geometry_path": "qa/mapid_lab/unova-lostlorn-forest-v1-geometry.json",
+        "geometry_blob_sha1": "5707c18ca17bef950c0b9c5b2fdea2842afdec04",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a3bba719554171b24290a125fd86ff94a987e782/qa/mapid_lab/unova-lostlorn-forest-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 24,
+      "title": "Pântano de Icirrus",
+      "version": "V2",
+      "slug": "icirrus-moor-v2",
+      "art": [
+        {
+          "file": "exteriors/icirrus-moor-v2/Unova-Pantano-de-Icirrus-V2-mapa-32px.png",
+          "sha256": "ceaccc6a8d47c80ad5c8ec6ff115b5a797a6f65753d1b009e9142f96026d66c8",
+          "git_blob_sha1": "438d830685c2ef9324bd1c28d48b5838b5ba6df4",
+          "dimensions_px": [
+            2304,
+            1856
+          ],
+          "local_evidence": [
+            "files.Unova-Pantano-de-Icirrus-V2-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "files.Unova-Pantano-de-Icirrus-V2-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "d92b22cce42364e3e6838310f78f26655b9cc535",
+        "sha256": "2d23b5823bced38b7c6a3f9009e34c802367ad04aa116fe4e70cdf724b606974",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/icirrus-moor-v2/geometry-v2.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-icirrus-moor-approved-v2",
+        "commit": "4fa7162b6ec62f14a7dde87d46962913c8b915c3",
+        "geometry_path": "qa/mapid_lab/unova-icirrus-moor-v2-geometry.json",
+        "geometry_blob_sha1": "27d27f0c491174e59b778412b4c78284192cd6df",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4fa7162b6ec62f14a7dde87d46962913c8b915c3/qa/mapid_lab/unova-icirrus-moor-v2-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 25,
+      "title": "Ponte da Vila",
+      "version": "V1",
+      "slug": "village-bridge-v1",
+      "art": [
+        {
+          "file": "exteriors/village-bridge-v1/Unova-Ponte-da-Vila-V1-mapa-32px.png",
+          "sha256": "382af4fcd922a2ca0f1d51dee1a0e61271134c6fdb2c1a341a0edfc63a2163fc",
+          "git_blob_sha1": "10bdb4462ef4584a65c9a94307a467b728eb61af",
+          "dimensions_px": [
+            2304,
+            1088
+          ],
+          "local_evidence": [
+            "files.Unova-Ponte-da-Vila-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "files.Unova-Ponte-da-Vila-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "dc493628edf824e1cf04f2ebbc7862dc22d73bfc",
+        "sha256": "1468fd0b47fed49d1b578e87838b46d06714a04ace04ce8b9f6dbc757a461737",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-village-bridge-approved-v1",
+        "commit": "9f682afe9db4cc9eefa9d32f254469302e0f47ea",
+        "geometry_path": "qa/mapid_lab/unova-village-bridge-v1-geometry.json",
+        "geometry_blob_sha1": "dc493628edf824e1cf04f2ebbc7862dc22d73bfc",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9f682afe9db4cc9eefa9d32f254469302e0f47ea/qa/mapid_lab/unova-village-bridge-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 26,
+      "title": "Lacunosa",
+      "version": "V1",
+      "slug": "lacunosa-town-v1",
+      "art": [
+        {
+          "file": "exteriors/lacunosa-town-v1/Unova-Lacunosa-V1-mapa-32px.png",
+          "sha256": "00879006c4d986bd630b1f73455e43d34f56a55d6d5edece1fb6c2bb43fb53b0",
+          "git_blob_sha1": "765b787e3624544dce9d0a85e70b6dca55b3bd57",
+          "dimensions_px": [
+            1792,
+            1696
+          ],
+          "local_evidence": [
+            "files.Unova-Lacunosa-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "files.Unova-Lacunosa-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1a70b98729ff15b5ed0a334303e27d1ca3b52eb5",
+        "sha256": "6a7cfbb5f295359a25c65a0b5c5f47e8b7aebe358f3ee4bf2bbc9068e3692f06",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-lacunosa-town-approved-v1",
+        "commit": "aef7a75bfa1323bcfffb94f0626e99540035983e",
+        "geometry_path": "qa/mapid_lab/unova-lacunosa-town-v1-geometry.json",
+        "geometry_blob_sha1": "1a70b98729ff15b5ed0a334303e27d1ca3b52eb5",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/aef7a75bfa1323bcfffb94f0626e99540035983e/qa/mapid_lab/unova-lacunosa-town-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 27,
+      "title": "Undella",
+      "version": "V1",
+      "slug": "undella-town-v1",
+      "art": [
+        {
+          "file": "exteriors/undella-town-v1/Unova-Undella-V1-mapa-32px.png",
+          "sha256": "5deca21414db5273650224cbb2034002370a2a945c0cb99c7f8df0cd1ee05c76",
+          "git_blob_sha1": "995aaaafc0bde4fd7be6247754c05ce6b2365144",
+          "dimensions_px": [
+            2976,
+            1536
+          ],
+          "local_evidence": [
+            "files.Unova-Undella-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "files.Unova-Undella-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2a07a0dbe4a97c72dda0313194e657a4e58a460f",
+        "sha256": "de0fbda7da9c3bd5dace930da9f6cd1e38534eb2fdab5e16a6fdf01515fe66a6",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-undella-town-approved-v1",
+        "commit": "8c3aad686615f0fe781ec2500991bfc824cdf410",
+        "geometry_path": "qa/mapid_lab/unova-undella-town-v1-geometry.json",
+        "geometry_blob_sha1": "2a07a0dbe4a97c72dda0313194e657a4e58a460f",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c3aad686615f0fe781ec2500991bfc824cdf410/qa/mapid_lab/unova-undella-town-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 28,
+      "title": "Baía de Undella",
+      "version": "V1",
+      "slug": "undella-bay-v1",
+      "art": [
+        {
+          "file": "exteriors/undella-bay-v1/Unova-Baia-de-Undella-V1-mapa-32px.png",
+          "sha256": "adbe5210e366c01134cbd8cef767feae058a764dc3031ac223459f07f5943543",
+          "git_blob_sha1": "0c5587319cfb746f34ea31600822cd14a900265d",
+          "dimensions_px": [
+            2240,
+            1440
+          ],
+          "local_evidence": [
+            "hashes.Unova-Baia-de-Undella-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "hashes.Unova-Baia-de-Undella-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "4bce1f4d365d3c3cd214b04e92a2ea72dbf27511",
+        "sha256": "22777002d869f779ea6723a9c397125ae62273f6db919349991ca1b08207fa8c",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/undella-bay-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-undella-bay-approved-v1",
+        "commit": "08c4451973347c0e510a18b2b85378a4ad0ba390",
+        "geometry_path": "qa/mapid_lab/unova-undella-bay-v1-geometry.json",
+        "geometry_blob_sha1": "ce9b557a5bb38af50f379fadad4614e81e20bd4e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/08c4451973347c0e510a18b2b85378a4ad0ba390/qa/mapid_lab/unova-undella-bay-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 29,
+      "title": "Cratera Gigante",
+      "version": "V1",
+      "slug": "giant-chasm-exterior-v1",
+      "art": [
+        {
+          "file": "exteriors/giant-chasm-exterior-v1/Unova-Cratera-Gigante-V1-mapa-32px.png",
+          "sha256": "fe71e037389005a5a9db6f7b701f5046c3e108587488b62a9e662a9d7ad03ad4",
+          "git_blob_sha1": "84e6bf9783ad3383fc541efc30fc031d709a6eba",
+          "dimensions_px": [
+            2400,
+            1824
+          ],
+          "local_evidence": [
+            "output_sha256.Unova-Cratera-Gigante-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.Unova-Cratera-Gigante-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "dc6d87d5b5aba9b77832893ab259719a47e102b2",
+        "sha256": "e690f8745143dbca8307f20aab1b4d74f025dc4132c1aae8d8c6a9f890fcd624",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/giant-chasm-exterior-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-giant-chasm-exterior-approved-v1",
+        "commit": "bb95a3b3c1f76d9be94b0d97f71980857a3ae80b",
+        "geometry_path": "qa/mapid_lab/unova-giant-chasm-exterior-v1-geometry.json",
+        "geometry_blob_sha1": "7de65764539465173c9e0f171664467b10881bff",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bb95a3b3c1f76d9be94b0d97f71980857a3ae80b/qa/mapid_lab/unova-giant-chasm-exterior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 30,
+      "title": "Ponte Marvelous",
+      "version": "V1",
+      "slug": "marvelous-bridge-v1",
+      "art": [
+        {
+          "file": "exteriors/marvelous-bridge-v1/Unova-Ponte-Marvelous-V1-mapa-32px.png",
+          "sha256": "193eeedb6a6efd81b05b06fec5a8039891cac67f83d7cea899f42d64aeae4626",
+          "git_blob_sha1": "5fc2070ee6cb0aa782161f29c5a26091d9da8067",
+          "dimensions_px": [
+            3200,
+            384
+          ],
+          "local_evidence": [
+            "files.Unova-Ponte-Marvelous-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "files.Unova-Ponte-Marvelous-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "6cc273f2c4a39484d55ed78dbbca8c08cf69f83f",
+        "sha256": "62067624670c1a0c864c6a1a953c6b5575db8e8dc9e60f77227740ee11cf43aa",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/marvelous-bridge-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-marvelous-bridge-approved-v1",
+        "commit": "23e512c42353eab752d6e426d5e2b93d9723374e",
+        "geometry_path": "qa/mapid_lab/unova-marvelous-bridge-v1-geometry.json",
+        "geometry_blob_sha1": "1d1e7a8d03f24ee2054a8b621f0917d4fa6484b2",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/23e512c42353eab752d6e426d5e2b93d9723374e/qa/mapid_lab/unova-marvelous-bridge-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 31,
+      "title": "Floresta Branca",
+      "version": "V1",
+      "slug": "white-forest-v1",
+      "art": [
+        {
+          "file": "exteriors/white-forest-v1/Unova-Floresta-Branca-V1-mapa-32px.png",
+          "sha256": "6b53b87ea3545eeaa13553f62eb18c3ceac3af3e450454e1f84edbdaa4f4e8a9",
+          "git_blob_sha1": "98a8a2fc984379e7c8ce25f417eff81aa858e86a",
+          "dimensions_px": [
+            2112,
+            2176
+          ],
+          "local_evidence": [
+            "output_sha256.Unova-Floresta-Branca-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.Unova-Floresta-Branca-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "c825b2b7c0aa66d7f0c20c8048e4d7bbfe84484b",
+        "sha256": "d940fa26c1921aab280a5d74e5de996dc766f1ce65b2d136f62d205e8bd25d08",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/white-forest-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-white-forest-approved-v1",
+        "commit": "4426e9de176a6036791cfe238557a23a594563c8",
+        "geometry_path": "qa/mapid_lab/unova-white-forest-v1-geometry.json",
+        "geometry_blob_sha1": "f1b5dc9f5cca76c506a417dcc26c905bd7ba9748",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4426e9de176a6036791cfe238557a23a594563c8/qa/mapid_lab/unova-white-forest-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 32,
+      "title": "Anville",
+      "version": "V1",
+      "slug": "anville-town-v1",
+      "art": [
+        {
+          "file": "exteriors/anville-town-v1/Unova-Anville-V1-mapa-32px.png",
+          "sha256": "678422208879694a077ffd124d0ff6d23666fc83d0ff8bff3dbb57c6abf85619",
+          "git_blob_sha1": "97463a55e1432679001418ad1d1601b4b95a785b",
+          "dimensions_px": [
+            1984,
+            1984
+          ],
+          "local_evidence": [
+            "output_sha256.Unova-Anville-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.Unova-Anville-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "deb60266ee5ae196ee00e55c3600a6e7b31339dc",
+        "sha256": "ba9a34c8c379409826eb740ca7cbe84c07ff6536fbb65036e2f444854b683977",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/anville-town-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-anville-town-approved-v1",
+        "commit": "38f202e7e2ae2d227f4327a15a193321e6f88b78",
+        "geometry_path": "qa/mapid_lab/unova-anville-town-v1-geometry.json",
+        "geometry_blob_sha1": "9ced5efc96abb68026b871588c153beb3ff3be12",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/38f202e7e2ae2d227f4327a15a193321e6f88b78/qa/mapid_lab/unova-anville-town-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "exteriors",
+      "order": 33,
+      "title": "Santuário da Abundância",
+      "version": "V1",
+      "slug": "abundant-shrine-v1",
+      "art": [
+        {
+          "file": "exteriors/abundant-shrine-v1/Unova-Santuario-Abundancia-V1-mapa-32px.png",
+          "sha256": "75bfba0a872e0b190be61f506d2c0993e12067107da2bcbc9d32b9ee1354e1a8",
+          "git_blob_sha1": "0de45fed4c76ebac9fc5618a010b91f7841474bd",
+          "dimensions_px": [
+            2304,
+            1888
+          ],
+          "local_evidence": [
+            "output_sha256.Unova-Santuario-Abundancia-V1-mapa-32px.png"
+          ],
+          "github_geometry_evidence": [
+            "output_sha256.Unova-Santuario-Abundancia-V1-mapa-32px.png"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "bf424d12129051620d2d3a880cff2adce97804b2",
+        "sha256": "ea4a8618cd27f85e19978b2dbde88bc1965c2784f2c5ce52cce81fccf11fd28f",
+        "byte_identical_to_github": false,
+        "staged_file": "exteriors/abundant-shrine-v1/geometry-v1.json"
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-abundant-shrine-approved-v1",
+        "commit": "4bc4dc30e1f0194f89c7d0d195f5fcfc0b9e36f9",
+        "geometry_path": "qa/mapid_lab/unova-abundant-shrine-v1-geometry.json",
+        "geometry_blob_sha1": "02443a76e32bffd2486c7abf768380dd0c840847",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4bc4dc30e1f0194f89c7d0d195f5fcfc0b9e36f9/qa/mapid_lab/unova-abundant-shrine-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 1,
+      "title": "Quarto de Nuvema",
+      "version": "V1",
+      "slug": "nuvema-bedroom-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nuvema-bedroom-v1/Unova-Quarto-de-Nuvema-V1-mapa-32px.png",
+          "sha256": "ccdfa1d5aa7212845175e8265e07ef49a925583926435c494f1310dbd70bf0f9",
+          "git_blob_sha1": "0f684a51531ea8ca8cf3b8b5aad5c76ba2247c22",
+          "dimensions_px": [
+            576,
+            416
+          ],
+          "local_evidence": [
+            "tidy_png_sha256"
+          ],
+          "github_geometry_evidence": [
+            "tidy_png_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "6487de3f44c582bbb8d02722a57231bc10474026",
+        "sha256": "915c293192efa34e0c0ded667c405c7e22d6e6a611297efbc3cbfd574bbf3823",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nuvema-bedroom-approved-v1",
+        "commit": "719400a578ff07ad5292d5dd0a69e7c999057ee6",
+        "geometry_path": "qa/mapid_lab/unova-nuvema-bedroom-v1-geometry.json",
+        "geometry_blob_sha1": "6487de3f44c582bbb8d02722a57231bc10474026",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/719400a578ff07ad5292d5dd0a69e7c999057ee6/qa/mapid_lab/unova-nuvema-bedroom-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 2,
+      "title": "Térreo de Nuvema",
+      "version": "V1",
+      "slug": "nuvema-ground-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nuvema-ground-v1/Unova-Terreo-de-Nuvema-V1-mapa-32px.png",
+          "sha256": "930c9c26d21e45b225d20bd6f860d8632ed0fe9f3067b2cee91705286ad31824",
+          "git_blob_sha1": "6becf59dff92ef5ab851647645d99b0ac111cc56",
+          "dimensions_px": [
+            704,
+            448
+          ],
+          "local_evidence": [
+            "raw_png_sha256"
+          ],
+          "github_geometry_evidence": [
+            "raw_png_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "0031af8e3cb7d6fe940c469849fd278725600836",
+        "sha256": "ef2393299cbb2caf63fa2f9f3716d8370dbc564da59fa39401f29e4a292d0240",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nuvema-ground-approved-v1",
+        "commit": "293ab5b1b8a1c5424d0afdbb2c2bf9b3837dd143",
+        "geometry_path": "qa/mapid_lab/unova-nuvema-ground-v1-geometry.json",
+        "geometry_blob_sha1": "0031af8e3cb7d6fe940c469849fd278725600836",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/293ab5b1b8a1c5424d0afdbb2c2bf9b3837dd143/qa/mapid_lab/unova-nuvema-ground-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 3,
+      "title": "Sala da Bianca",
+      "version": "V1",
+      "slug": "nuvema-bianca-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nuvema-bianca-v1/Unova-Sala-da-Bianca-V1-mapa-32px.png",
+          "sha256": "dfc5ca382f0980dcc4cb3b997c3d5bcf3f1a52f965450191929ebbe821f63b7e",
+          "git_blob_sha1": "8930915922348eb52d08421655574023f6f16222",
+          "dimensions_px": [
+            704,
+            416
+          ],
+          "local_evidence": [
+            "raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1894c812f4a928a02409835858b00c5f776be62a",
+        "sha256": "1843783300d2cc8ed64ef4789f1deaef54ba2e4e518af5e1c994107e15601936",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nuvema-bianca-approved-v1",
+        "commit": "fa2f9b3ce1d8c6b2a9a0cb2fd7161deca798520e",
+        "geometry_path": "qa/mapid_lab/unova-nuvema-bianca-v1-geometry.json",
+        "geometry_blob_sha1": "1894c812f4a928a02409835858b00c5f776be62a",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fa2f9b3ce1d8c6b2a9a0cb2fd7161deca798520e/qa/mapid_lab/unova-nuvema-bianca-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 4,
+      "title": "Laboratório de Juniper",
+      "version": "V1",
+      "slug": "nuvema-juniper-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nuvema-juniper-v1/Unova-Laboratorio-de-Juniper-V1-mapa-32px.png",
+          "sha256": "46932a517b347299298939034cf84645a554f57d3d974dde6d42d4e2c9990176",
+          "git_blob_sha1": "2f643f25ce75a9c3a859d460c644b1bf3ade89f0",
+          "dimensions_px": [
+            704,
+            480
+          ],
+          "local_evidence": [
+            "raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "9c1a84dce0f332219e8b8b5260a70032731808ef",
+        "sha256": "7306084b85a1b0e4008cdacb14291806dce0543935fd10a6eb46bb598f790d08",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nuvema-juniper-approved-v1",
+        "commit": "0afd733b6723bb51fb091a9bb2b322c4c3573c97",
+        "geometry_path": "qa/mapid_lab/unova-nuvema-juniper-v1-geometry.json",
+        "geometry_blob_sha1": "9c1a84dce0f332219e8b8b5260a70032731808ef",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0afd733b6723bb51fb091a9bb2b322c4c3573c97/qa/mapid_lab/unova-nuvema-juniper-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 5,
+      "title": "Centro Pokémon de Accumula",
+      "version": "V1",
+      "slug": "accumula-center-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/accumula-center-v1/Unova-Centro-de-Accumula-V1-mapa-32px.png",
+          "sha256": "62e5f419207febb3701389665eab8c1fceafb44f82bbf0fbd0c4f4b86730f63d",
+          "git_blob_sha1": "062512e53e943d99ad1b67494c77698792e7c40e",
+          "dimensions_px": [
+            640,
+            768
+          ],
+          "local_evidence": [
+            "raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "383bb9ded0606a2e89e5989c855c1beb9ee7d97c",
+        "sha256": "8ad1008afd0bfe26fba9b656aac8c6d5c45b100a19bcde9d408aa608fafcfb18",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-accumula-center-approved-v1",
+        "commit": "066539d942923eb30e34d572495fa290fcb6be39",
+        "geometry_path": "qa/mapid_lab/unova-accumula-center-v1-geometry.json",
+        "geometry_blob_sha1": "383bb9ded0606a2e89e5989c855c1beb9ee7d97c",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/066539d942923eb30e34d572495fa290fcb6be39/qa/mapid_lab/unova-accumula-center-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 6,
+      "title": "Escola dos Treinadores de Striaton",
+      "version": "V1",
+      "slug": "striaton-school-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/striaton-school-v1/Unova-Escola-de-Striaton-V1-mapa-32px.png",
+          "sha256": "1572ec8c92afdca330711b94a6088be5067f4c1fc6c1de30abf4780e1872ff87",
+          "git_blob_sha1": "e4e81d6eeb0bd03a314d6a05eae29d8530a88dda",
+          "dimensions_px": [
+            512,
+            512
+          ],
+          "local_evidence": [
+            "raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "fb1fa8ccd79ccfcc4df7374bbf818112e27ad0ca",
+        "sha256": "4bcaf790ed59e86a69aea7b9c7a423b857c9a7a217833bcdd045d65f8bd3d95c",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-striaton-school-approved-v1",
+        "commit": "dce1adeae322a293536103829658b819b14330db",
+        "geometry_path": "qa/mapid_lab/unova-striaton-school-v1-geometry.json",
+        "geometry_blob_sha1": "fb1fa8ccd79ccfcc4df7374bbf818112e27ad0ca",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/dce1adeae322a293536103829658b819b14330db/qa/mapid_lab/unova-striaton-school-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 7,
+      "title": "Ginásio de Striaton",
+      "version": "V1",
+      "slug": "striaton-gym-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/striaton-gym-v1/Unova-Ginasio-Striaton-V1-mapa-32px.png",
+          "sha256": "236a9ffff670a85c9734ad00465759646e051b385f7b8b1c5d5c121ed2ba90bb",
+          "git_blob_sha1": "4d5b14288ec3a0c90b85b5613ee507da0fb06e6c",
+          "dimensions_px": [
+            576,
+            1024
+          ],
+          "local_evidence": [
+            "art.sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "ee00fe0cefcba2f3c0417853d8d9dc6b2992a812",
+        "sha256": "b899923b57d5abf1317095acf00b871c4ccb11087f36152f4333d1bb53856bab",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-striaton-gym-approved-v1",
+        "commit": "cbf38154328c052224f074e7980eff532a516277",
+        "geometry_path": "qa/mapid_lab/unova-striaton-gym-v1-geometry.json",
+        "geometry_blob_sha1": "ee00fe0cefcba2f3c0417853d8d9dc6b2992a812",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cbf38154328c052224f074e7980eff532a516277/qa/mapid_lab/unova-striaton-gym-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 8,
+      "title": "Laboratório da Fennel",
+      "version": "V1",
+      "slug": "striaton-fennel-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/striaton-fennel-v1/Unova-Lab-Fennel-Striaton-V1-mapa-32px.png",
+          "sha256": "efd5a01f81dd7dfbc49563ecad7cd6466b8b90ef98cc6ab99ec8c82f73c1d867",
+          "git_blob_sha1": "4a7063c28127fe39ef668eb2588485b3b9ed3e44",
+          "dimensions_px": [
+            1056,
+            384
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "03228f680bf038027f5d77a391ab98565d1588b3",
+        "sha256": "5d56b416dd1810e7a295807f91763aeabee84b6b8d62121388b0649d0aebdc1f",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-striaton-fennel-approved-v1",
+        "commit": "cd1d877f4bdd107d09b6eefdb8dd12dbf71d75be",
+        "geometry_path": "qa/mapid_lab/unova-striaton-fennel-v1-geometry.json",
+        "geometry_blob_sha1": "03228f680bf038027f5d77a391ab98565d1588b3",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cd1d877f4bdd107d09b6eefdb8dd12dbf71d75be/qa/mapid_lab/unova-striaton-fennel-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 9,
+      "title": "Caverna Wellspring 1F",
+      "version": "V1",
+      "slug": "wellspring-1f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/wellspring-1f-v1/Unova-Wellspring-1F-V1-mapa-32px.png",
+          "sha256": "eda87d5e62cd25e3eb46d29fdf6c70cf78addd1caccc9299e33c684728517414",
+          "git_blob_sha1": "f1814f9451c6c199c136f85574607dca4940554f",
+          "dimensions_px": [
+            1056,
+            896
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "23b360e2b6ebfeb108d9075a136b936739cc4f5d",
+        "sha256": "c8e5535331813f8127a61075b86492890f5109060071e7000dc385daa95a9b2a",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-wellspring-1f-approved-v1",
+        "commit": "d2d90b6621511da8ec63cc497e44e9ce54601439",
+        "geometry_path": "qa/mapid_lab/unova-wellspring-1f-v1-geometry.json",
+        "geometry_blob_sha1": "23b360e2b6ebfeb108d9075a136b936739cc4f5d",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d2d90b6621511da8ec63cc497e44e9ce54601439/qa/mapid_lab/unova-wellspring-1f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 10,
+      "title": "Museu de Nacrene",
+      "version": "V1",
+      "slug": "nacrene-museum-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nacrene-museum-v1/Unova-Museu-Nacrene-V1-mapa-32px.png",
+          "sha256": "14a7512e2c8a42035d493ccb9f2e85894e8890bcb17e42048a2dbf8df9122c15",
+          "git_blob_sha1": "ab44d9a22c35af31c554731d4883cb74b17692dd",
+          "dimensions_px": [
+            576,
+            672
+          ],
+          "local_evidence": [
+            "art.map_with_skull_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.map_with_skull_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "b47625138b04b90a2da86159f8c563a0c73212b9",
+        "sha256": "c2945693c0419d8c66ff4bbc00053dcb3c98d8c2e537cc4bd808b119588ac202",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nacrene-museum-approved-v1",
+        "commit": "23eff37b9127c6830cf7aa751852d95c71d40dee",
+        "geometry_path": "qa/mapid_lab/unova-nacrene-museum-v1-geometry.json",
+        "geometry_blob_sha1": "b47625138b04b90a2da86159f8c563a0c73212b9",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/23eff37b9127c6830cf7aa751852d95c71d40dee/qa/mapid_lab/unova-nacrene-museum-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 11,
+      "title": "Biblioteca de Nacrene",
+      "version": "V1",
+      "slug": "nacrene-library-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nacrene-library-v1/Unova-Biblioteca-Nacrene-V1-mapa-32px.png",
+          "sha256": "6a106897fac0c0a779e82ad14823e525faa23cf0c694ccd9610dc58170f27ec0",
+          "git_blob_sha1": "333d63c4b02eaf9b324409618fb77b6cba73610b",
+          "dimensions_px": [
+            800,
+            1120
+          ],
+          "local_evidence": [
+            "art.closed_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.closed_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "8816c33c8e9854b8e72a26f834c1d82494f25617",
+        "sha256": "3f351067abfdc49213e6a2eeb7b846af802fc14e8de4f1794481b6746da8b66d",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nacrene-library-approved-v1",
+        "commit": "4a1ab3754b003ea3879c4c23dce4a1db099ccb6e",
+        "geometry_path": "qa/mapid_lab/unova-nacrene-library-v1-geometry.json",
+        "geometry_blob_sha1": "8816c33c8e9854b8e72a26f834c1d82494f25617",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4a1ab3754b003ea3879c4c23dce4a1db099ccb6e/qa/mapid_lab/unova-nacrene-library-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 12,
+      "title": "Arena da Lenora",
+      "version": "V1",
+      "slug": "nacrene-lenora-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nacrene-lenora-v1/Unova-Arena-Lenora-V1-mapa-32px.png",
+          "sha256": "f7a2742a93b0c652f19a84725e39a1f06a0b8eef865670132daba41e58136236",
+          "git_blob_sha1": "b6029bb21e28dc876a4c0bb21739fcdefad3c728",
+          "dimensions_px": [
+            416,
+            704
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "1c50b3a233359ef73659fee92d9aae72467c2c32",
+        "sha256": "edee0085978e4d76f8d8cecdac317c544f5460b4b086327dce3790dba4dcb8ab",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nacrene-lenora-approved-v1",
+        "commit": "a547004a041143138bc06bb408b7eb50184e16a5",
+        "geometry_path": "qa/mapid_lab/unova-nacrene-lenora-v1-geometry.json",
+        "geometry_blob_sha1": "1c50b3a233359ef73659fee92d9aae72467c2c32",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a547004a041143138bc06bb408b7eb50184e16a5/qa/mapid_lab/unova-nacrene-lenora-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 13,
+      "title": "Interior da Floresta Pinwheel",
+      "version": "V1",
+      "slug": "pinwheel-interior-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/pinwheel-interior-v1/unova-pinwheel-interior-v1-mapa-32px.png",
+          "sha256": "2bdecd9d774535ac505e14e5a6c8608c4e22e2ee7ed464648136fefd1fdff130",
+          "git_blob_sha1": "4f956fbbec6d0713874ce53ff958b4a88a869555",
+          "dimensions_px": [
+            2304,
+            1344
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "386b8fbc3901a0c8c26bb0a8b0a2bb645d44856e",
+        "sha256": "57cc83ac8b26db857893ee0930f9a8ee2135bf331b5b3a94589ac3ec564c8d67",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-pinwheel-interior-approved-v1",
+        "commit": "7ae0513f9f6cc48aea40e3930f1641941be9f918",
+        "geometry_path": "qa/mapid_lab/unova-pinwheel-interior-v1-geometry.json",
+        "geometry_blob_sha1": "386b8fbc3901a0c8c26bb0a8b0a2bb645d44856e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7ae0513f9f6cc48aea40e3930f1641941be9f918/qa/mapid_lab/unova-pinwheel-interior-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 14,
+      "title": "Esconderijo da Team Plasma em Castelia",
+      "version": "V1",
+      "slug": "castelia-plasma-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/castelia-plasma-v1/Unova-Esconderijo-Plasma-Castelia-V1-mapa-32px.png",
+          "sha256": "8dc1b942779e2ce5f9e06754e8a6e491a559cfcf060b5170ed54f1f7ee0980c3",
+          "git_blob_sha1": "1fded15c179cbec5eed3232bada5cb349b28edce",
+          "dimensions_px": [
+            512,
+            384
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "e97a51ec3ad23da327e22595c40781e539045687",
+        "sha256": "a68daf3a1f0977ed9998367c4be60f196c9bd5aa9cec3a2064fe120119426713",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-castelia-plasma-approved-v1",
+        "commit": "8f3df2fbe52268a1bdeaedcf9bb6769919bcf1ae",
+        "geometry_path": "qa/mapid_lab/unova-castelia-plasma-v1-geometry.json",
+        "geometry_blob_sha1": "e97a51ec3ad23da327e22595c40781e539045687",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8f3df2fbe52268a1bdeaedcf9bb6769919bcf1ae/qa/mapid_lab/unova-castelia-plasma-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 15,
+      "title": "Ginásio de Castelia",
+      "version": "V1",
+      "slug": "castelia-gym-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/castelia-gym-v1/Unova-Ginasio-Castelia-V1-mapa-32px.png",
+          "sha256": "d51fac405fee3540adae1ddc4a2e3fa8673cc11870118cc598a4187d6686a123",
+          "git_blob_sha1": "f3c58256cadcbf1b56e0b216b5de32c0654669ad",
+          "dimensions_px": [
+            640,
+            768
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "661955d84fbb054e4dc080dd8300311741ceef3f",
+        "sha256": "844ca60c00531ac9acb0d606d0837aeb1dbb9799e3758c8fcdb80180daa104a3",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-castelia-gym-approved-v1",
+        "commit": "8581ea4ded3817ccfee03c46a39e63b67dd4d87a",
+        "geometry_path": "qa/mapid_lab/unova-castelia-gym-v1-geometry.json",
+        "geometry_blob_sha1": "661955d84fbb054e4dc080dd8300311741ceef3f",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8581ea4ded3817ccfee03c46a39e63b67dd4d87a/qa/mapid_lab/unova-castelia-gym-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 16,
+      "title": "Portaria Sul de Nimbasa",
+      "version": "V1",
+      "slug": "nimbasa-south-gate-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nimbasa-south-gate-v1/Unova-Portaria-Sul-de-Nimbasa-V1-mapa-32px.png",
+          "sha256": "317a0c9c301d688f6dfa13a1f5b80771cab7ee273c3f3114fb2c2659d467098a",
+          "git_blob_sha1": "a41ba98ca377e4dd7e6ffc7117a4cd11700d8d71",
+          "dimensions_px": [
+            384,
+            576
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "2605702189cc041323a60dbd8923a7607551f040",
+        "sha256": "85f6d321bb3a85aa33214159e05a73fc15b51381be768b30d3c639236a2fa886",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nimbasa-south-gate-approved-v1",
+        "commit": "258a4b3967434317fd99cb2170b3ea15dfd2fe77",
+        "geometry_path": "qa/mapid_lab/unova-nimbasa-south-gate-v1-geometry.json",
+        "geometry_blob_sha1": "2605702189cc041323a60dbd8923a7607551f040",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/258a4b3967434317fd99cb2170b3ea15dfd2fe77/qa/mapid_lab/unova-nimbasa-south-gate-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 17,
+      "title": "Ginásio da Elesa",
+      "version": "V1",
+      "slug": "nimbasa-gym-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/nimbasa-gym-v1/Unova-Ginasio-de-Nimbasa-V1-mapa-32px.png",
+          "sha256": "ae69ff26fd5eee3abfef2ae3d388916d1403c9b7968446ae6d1edc652c1ac351",
+          "git_blob_sha1": "427129fed99719acbda8eca9d03c6c199d1b7105",
+          "dimensions_px": [
+            832,
+            640
+          ],
+          "local_evidence": [
+            "art.raw_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art.raw_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "a653102fd96a50ed14f781452ff53a38dbe9e564",
+        "sha256": "6180ded65f9bf15edd3f4fddae665e41cee3a10c76cd8629a81d6aadb1d7ad2a",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-nimbasa-gym-approved-v1",
+        "commit": "b9db37f90a4ba7653ada3ca2a100749f7bd701c0",
+        "geometry_path": "qa/mapid_lab/unova-nimbasa-gym-v1-geometry.json",
+        "geometry_blob_sha1": "a653102fd96a50ed14f781452ff53a38dbe9e564",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b9db37f90a4ba7653ada3ca2a100749f7bd701c0/qa/mapid_lab/unova-nimbasa-gym-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 18,
+      "title": "Galpão do Cold Storage",
+      "version": "V1",
+      "slug": "cold-storage-warehouse-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/cold-storage-warehouse-v1/Unova-Cold-Storage-Galpao-V1-mapa-32px.png",
+          "sha256": "56a4615270911597f39c00fc3b5faa2cf27bfdab77335689007c74ecaaab34ae",
+          "git_blob_sha1": "bae80d22845e00a13118da81c01e335824a41f18",
+          "dimensions_px": [
+            1088,
+            1088
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "3242c6bd229ea9b6f3675b8db5b6631d7c2048a9",
+        "sha256": "17b981277a3356f70dccf406001f4c870e375ca0bf09a7490dffd0107c5c0645",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-cold-storage-warehouse-approved-v1",
+        "commit": "2f53499238d7a3369647f104038ed051c01042cf",
+        "geometry_path": "qa/mapid_lab/unova-cold-storage-warehouse-v1-geometry.json",
+        "geometry_blob_sha1": "3242c6bd229ea9b6f3675b8db5b6631d7c2048a9",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2f53499238d7a3369647f104038ed051c01042cf/qa/mapid_lab/unova-cold-storage-warehouse-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 19,
+      "title": "Contêiner da Team Plasma",
+      "version": "V1",
+      "slug": "cold-storage-plasma-container-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/cold-storage-plasma-container-v1/Unova-Cold-Storage-Container-Plasma-V1-mapa-32px.png",
+          "sha256": "59875c8ec49d34d43ffba0d586bd6e2a15c4ff7cb9d9390c0e44604e896c224a",
+          "git_blob_sha1": "93e0acc5c13c9f4d8ca2ace8c7e139a0a409cf85",
+          "dimensions_px": [
+            352,
+            608
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "88f871c75ec529fe145c546414c4b79e1a7ce0fb",
+        "sha256": "f98ac659ac285e682365e85128b61148affae5b4fb92fe70a403c11eb29d338d",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-cold-storage-plasma-container-approved-v1",
+        "commit": "664dd5d394ba33429bf195dddd81364d7f905a5c",
+        "geometry_path": "qa/mapid_lab/unova-cold-storage-plasma-container-v1-geometry.json",
+        "geometry_blob_sha1": "88f871c75ec529fe145c546414c4b79e1a7ce0fb",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/664dd5d394ba33429bf195dddd81364d7f905a5c/qa/mapid_lab/unova-cold-storage-plasma-container-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 20,
+      "title": "Poço do Ginásio do Clay",
+      "version": "V1",
+      "slug": "driftveil-clay-shaft-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/driftveil-clay-shaft-v1/Unova-Driftveil-Poco-do-Ginasio-do-Clay-V1-mapa-32px.png",
+          "sha256": "619f0331fd470770032e6267c0bc45c53ea54c38a65dcb9af17df4b4e1d8b92c",
+          "git_blob_sha1": "a5abc8471468aa92b7a5359f5e7809d7dde4f169",
+          "dimensions_px": [
+            768,
+            1152
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "14d73f41ae665ffa366ae683390c54218a0e2c08",
+        "sha256": "8255823ae4c766a42d570ab183874097d8aa9f8088b6fbe5d1f757cd4b267bba",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-driftveil-clay-shaft-approved-v1",
+        "commit": "a03ad622a77a5f368e254409e6c4a20b62f13610",
+        "geometry_path": "qa/mapid_lab/unova-driftveil-clay-shaft-v1-geometry.json",
+        "geometry_blob_sha1": "14d73f41ae665ffa366ae683390c54218a0e2c08",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a03ad622a77a5f368e254409e6c4a20b62f13610/qa/mapid_lab/unova-driftveil-clay-shaft-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 21,
+      "title": "Saguão do Ginásio do Clay",
+      "version": "V1",
+      "slug": "driftveil-clay-lobby-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/driftveil-clay-lobby-v1/Unova-Driftveil-Saguao-do-Ginasio-do-Clay-V1-mapa-32px.png",
+          "sha256": "b1df271cdf83eb0efcff977c17b6947dd7731a9360e9701268ab854f0582f257",
+          "git_blob_sha1": "639a0fcd3159f48b6453ea8729dd1c3406aba8a7",
+          "dimensions_px": [
+            672,
+            704
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "6bb2c07b269344f5dbec09e8205063bfc6ee5ed7",
+        "sha256": "f4794ba46627dc29874b2bca76d33372b9793a1b0e1811e2b2db90ed1fe3710e",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-driftveil-clay-lobby-approved-v1",
+        "commit": "3c2474170670b4df7f9681e2871bfe8870343098",
+        "geometry_path": "qa/mapid_lab/unova-driftveil-clay-lobby-v1-geometry.json",
+        "geometry_blob_sha1": "6bb2c07b269344f5dbec09e8205063bfc6ee5ed7",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3c2474170670b4df7f9681e2871bfe8870343098/qa/mapid_lab/unova-driftveil-clay-lobby-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 22,
+      "title": "Arena Inferior do Clay",
+      "version": "V1",
+      "slug": "driftveil-clay-arena-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/driftveil-clay-arena-v1/Unova-Driftveil-Arena-Inferior-do-Clay-V1-mapa-32px.png",
+          "sha256": "d0049ea056aba99ee657db342c74df6c90130660bed759ace11812b7701b75ea",
+          "git_blob_sha1": "65021f5a4ceacb0d2149de82d06255db023a1f19",
+          "dimensions_px": [
+            512,
+            704
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "042a311a141aeca3e0fdc5943e4c50666d0fa5c8",
+        "sha256": "34408e3807bdaa058d8c2b49b84a5db5f2c07334113aade6fcad4d1dcf3a41e6",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-driftveil-clay-arena-approved-v1",
+        "commit": "1fe439df89e9cee6db3f529a1bd7af7e7f827ac5",
+        "geometry_path": "qa/mapid_lab/unova-driftveil-clay-arena-v1-geometry.json",
+        "geometry_blob_sha1": "042a311a141aeca3e0fdc5943e4c50666d0fa5c8",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1fe439df89e9cee6db3f529a1bd7af7e7f827ac5/qa/mapid_lab/unova-driftveil-clay-arena-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 23,
+      "title": "Caverna Chargestone 1F",
+      "version": "V1",
+      "slug": "chargestone-1f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/chargestone-1f-v1/Unova-Chargestone-1F-V1-mapa-32px.png",
+          "sha256": "fa9c12457a39329fc9d33d98dd2e49b43e4b44ee9e689cdd5809c346247f36b6",
+          "git_blob_sha1": "37b3f85d8e6afd345d430f8810ef1577c9e90975",
+          "dimensions_px": [
+            1472,
+            896
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "92d16ead31e087a56af0180cb075b7c5401ad293",
+        "sha256": "b56f1c5e8f954171d80e45c4acf66e0a063ad86576b7baf40df60c089586703a",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-chargestone-1f-approved-v1",
+        "commit": "2a5e23e55c3d96cd92bba28a26979c05dbef9ed1",
+        "geometry_path": "qa/mapid_lab/unova-chargestone-1f-v1-geometry.json",
+        "geometry_blob_sha1": "92d16ead31e087a56af0180cb075b7c5401ad293",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2a5e23e55c3d96cd92bba28a26979c05dbef9ed1/qa/mapid_lab/unova-chargestone-1f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 24,
+      "title": "Caverna Chargestone B1F",
+      "version": "V1",
+      "slug": "chargestone-b1f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/chargestone-b1f-v1/Unova-Chargestone-B1F-V1-mapa-32px.png",
+          "sha256": "05c2a5cb6d4792982c0220c2ad086b2695624bdf25a760fc0ecac6ae1528af2b",
+          "git_blob_sha1": "434f740892afdc285cd814fffe1bf5b832c79501",
+          "dimensions_px": [
+            896,
+            928
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "cdbaf467063594c9475c83c1939f0c44dbd13606",
+        "sha256": "d2275a471abafa64bc81f835a55b4e949313e74015ba28f121a08c13557607fb",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-chargestone-b1f-approved-v1",
+        "commit": "233f15fe5152ab191bd4fa7416334851602dd5c8",
+        "geometry_path": "qa/mapid_lab/unova-chargestone-b1f-v1-geometry.json",
+        "geometry_blob_sha1": "cdbaf467063594c9475c83c1939f0c44dbd13606",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/233f15fe5152ab191bd4fa7416334851602dd5c8/qa/mapid_lab/unova-chargestone-b1f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 25,
+      "title": "Torre Celestial 1F",
+      "version": "V1",
+      "slug": "celestial-tower-1f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/celestial-tower-1f-v1/Unova-Torre-Celestial-1F-V1-mapa-32px.png",
+          "sha256": "b427f1189ed1c6b3f6214dee247bb22c0bc6773ff6bbfa10ddcd0294074f30e3",
+          "git_blob_sha1": "b60a10c549c584df6d93625395d4ea7d67760982",
+          "dimensions_px": [
+            896,
+            896
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "a4dc533747faa17aef463895096b0efe38122cd4",
+        "sha256": "ad5a9ab9097c79b452777a74f215bb0af1cf8acdc5f55e8a9b63a18d5b4e7052",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-celestial-tower-1f-approved-v1",
+        "commit": "06d4d0dff1336977b0e3f822c1ba1b3c6e83efd5",
+        "geometry_path": "qa/mapid_lab/unova-celestial-tower-1f-v1-geometry.json",
+        "geometry_blob_sha1": "a4dc533747faa17aef463895096b0efe38122cd4",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/06d4d0dff1336977b0e3f822c1ba1b3c6e83efd5/qa/mapid_lab/unova-celestial-tower-1f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 26,
+      "title": "Torre Celestial 2F",
+      "version": "V1",
+      "slug": "celestial-tower-2f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/celestial-tower-2f-v1/Unova-Torre-Celestial-2F-V1-mapa-32px.png",
+          "sha256": "73774ba1065d62dfd692b737ed32b5b0eb4da7ae44a88f2306cc0e79b4191e2f",
+          "git_blob_sha1": "86c433c60b605c4d550669cbed8d1ba3f6035e99",
+          "dimensions_px": [
+            800,
+            832
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "ce3d4c83f64618c69a9cbf7f79834b513cfab93e",
+        "sha256": "1d565fbe40559ad7a0ef30e14816cf03506df0c72f45384751b166f5a94e4d61",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-celestial-tower-2f-approved-v1",
+        "commit": "77803d4defc4299a9535b4c57d8c2776e373b9a5",
+        "geometry_path": "qa/mapid_lab/unova-celestial-tower-2f-v1-geometry.json",
+        "geometry_blob_sha1": "ce3d4c83f64618c69a9cbf7f79834b513cfab93e",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/77803d4defc4299a9535b4c57d8c2776e373b9a5/qa/mapid_lab/unova-celestial-tower-2f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "interiors-initial-27",
+      "order": 27,
+      "title": "Torre Celestial 3F",
+      "version": "V1",
+      "slug": "celestial-tower-3f-v1",
+      "art": [
+        {
+          "file": "interiors-initial-27/celestial-tower-3f-v1/Unova-Torre-Celestial-3F-V1-mapa-32px.png",
+          "sha256": "11cf8afd8c234e49a4b242bccce2a06611da6281f4523c47cb99b95ed9a5389e",
+          "git_blob_sha1": "534754a2e4710a7e623f0312a9da6931438559dd",
+          "dimensions_px": [
+            704,
+            800
+          ],
+          "local_evidence": [
+            "art_sha256"
+          ],
+          "github_geometry_evidence": [
+            "art_sha256"
+          ]
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "3f7e645308aad0f0f0888efc8f14e74f1b2212bb",
+        "sha256": "070cadcc59ca591e0db276bcf2e14d9c50efb2d9d307a234089a2c5664df1ba7",
+        "byte_identical_to_github": true,
+        "staged_file": null
+      },
+      "github_approval_geometry": {
+        "branch": "qa/mapid-unova-celestial-tower-3f-approved-v1",
+        "commit": "040f092e0ff4ecfdfc2979a83b5149ab13f5fd39",
+        "geometry_path": "qa/mapid_lab/unova-celestial-tower-3f-v1-geometry.json",
+        "geometry_blob_sha1": "3f7e645308aad0f0f0888efc8f14e74f1b2212bb",
+        "geometry_url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/040f092e0ff4ecfdfc2979a83b5149ab13f5fd39/qa/mapid_lab/unova-celestial-tower-3f-v1-geometry.json",
+        "clean_png_present_in_verified_approval_commit_changed_paths": false
+      },
+      "note": ""
+    },
+    {
+      "section": "revisions",
+      "order": 1,
+      "title": "Rota 1 de Unova",
+      "version": "V3",
+      "slug": "r01-v3",
+      "art": [
+        {
+          "file": "revisions/r01-v3/Unova-Rota-1-V3-mapa.png",
+          "sha256": "f8993b815300edcc5366c96e9e193e9db94443a08d4cebff59bfaf582db6760c",
+          "git_blob_sha1": "6f2f891eef3a983513dd124c139a6cf85b5b151c",
+          "dimensions_px": [
+            2048,
+            3072
+          ],
+          "local_evidence": [
+            "map_png_sha256"
+          ],
+          "github_geometry_evidence": []
+        }
+      ],
+      "geometry": {
+        "local_blob_sha1": "9d54531ead8a00099e855a3a99177f9f7d1a0ae2",
+        "sha256": "05a425c61063cd7837b979dc22ab417c5af25a8a7ca6db486cdd075da3b17845",
+        "byte_identical_to_github": false,
+        "staged_file": "revisions/r01-v3/geometry-v3.json"
+      },
+      "github_approval_geometry": null,
+      "note": "Segunda aprovação em botão da prévia V3, às 17:53 BRT. Preservada como revisão adicional, não conta como nova rota ou novo exterior; V5 tem QA separado.",
+      "approval": {
+        "time_brt": "2026-12-10 17:53:01 -03:00"
+      }
+    }
+  ]
+}

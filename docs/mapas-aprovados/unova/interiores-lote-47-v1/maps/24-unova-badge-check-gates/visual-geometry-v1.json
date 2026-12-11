@@ -1,0 +1,438 @@
+{
+  "art_sha256": "f73a7a40735d8f38dc99b2171494235a403d7e6300bccae315c2b68db7eb5067",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "visual_outline_and_anchors",
+  "map_id": null,
+  "review_number": 24,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-badge-check-gates",
+  "visual_geometry": {
+    "clean_state": "comparison/contact sheet, not an engine map",
+    "grid_panel": [
+      17,
+      15
+    ],
+    "panel_dimensions": [
+      544,
+      480
+    ],
+    "panels": [
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          18,
+          18
+        ],
+        "name": "Chegada desolada",
+        "visual_geometry": {
+          "arch_north": [
+            112,
+            0,
+            405,
+            75
+          ],
+          "south_crowns": [
+            128,
+            300,
+            394,
+            395
+          ],
+          "stair_from_route_10": [
+            226,
+            282,
+            290,
+            337
+          ]
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          576,
+          18
+        ],
+        "name": "1. Trio",
+        "visual_geometry": {
+          "bridge": [
+            229,
+            143,
+            286,
+            225
+          ],
+          "river": [
+            112,
+            174,
+            407,
+            219
+          ],
+          "tables": [
+            [
+              153,
+              241
+            ],
+            [
+              360,
+              241
+            ]
+          ],
+          "torches": [
+            [
+              166,
+              117
+            ],
+            [
+              351,
+              117
+            ]
+          ]
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          1134,
+          18
+        ],
+        "name": "2. Basic",
+        "visual_geometry": {
+          "main_tall_grass_rows": 15,
+          "stone_ruins": 7
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          18,
+          518
+        ],
+        "name": "3. Insect",
+        "visual_geometry": {
+          "metal_sculpture": [
+            138,
+            108,
+            381,
+            267
+          ],
+          "overhead_stair": [
+            237,
+            115,
+            277,
+            258
+          ],
+          "six_legs": 6
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          576,
+          518
+        ],
+        "name": "4. Bolt",
+        "visual_geometry": {
+          "observation_bridge": [
+            210,
+            120,
+            307,
+            261
+          ],
+          "six_electrical_tubes": [
+            [
+              162,
+              134
+            ],
+            [
+              352,
+              134
+            ],
+            [
+              162,
+              179
+            ],
+            [
+              352,
+              179
+            ],
+            [
+              162,
+              225
+            ],
+            [
+              352,
+              225
+            ]
+          ]
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          1134,
+          518
+        ],
+        "name": "5. Quake",
+        "visual_geometry": {
+          "cutout_east": [
+            [
+              397,
+              66
+            ],
+            [
+              370,
+              77
+            ],
+            [
+              348,
+              112
+            ],
+            [
+              323,
+              145
+            ],
+            [
+              298,
+              180
+            ],
+            [
+              291,
+              214
+            ],
+            [
+              300,
+              256
+            ],
+            [
+              405,
+              258
+            ]
+          ],
+          "cutout_west": [
+            [
+              112,
+              76
+            ],
+            [
+              144,
+              78
+            ],
+            [
+              164,
+              105
+            ],
+            [
+              189,
+              141
+            ],
+            [
+              206,
+              173
+            ],
+            [
+              218,
+              208
+            ],
+            [
+              215,
+              254
+            ],
+            [
+              112,
+              254
+            ]
+          ],
+          "terrain": "earth walls and inset gem flecks"
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          18,
+          1018
+        ],
+        "name": "6. Jet",
+        "visual_geometry": {
+          "launch_edges": [
+            [
+              258,
+              131
+            ],
+            [
+              258,
+              251
+            ]
+          ],
+          "no_floor_connector": true,
+          "wind_void": [
+            [
+              117,
+              121
+            ],
+            [
+              220,
+              124
+            ],
+            [
+              224,
+              143
+            ],
+            [
+              290,
+              143
+            ],
+            [
+              295,
+              124
+            ],
+            [
+              399,
+              125
+            ],
+            [
+              399,
+              250
+            ],
+            [
+              301,
+              254
+            ],
+            [
+              296,
+              235
+            ],
+            [
+              222,
+              238
+            ],
+            [
+              218,
+              255
+            ],
+            [
+              112,
+              255
+            ]
+          ]
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          576,
+          1018
+        ],
+        "name": "7. Freeze",
+        "visual_geometry": {
+          "ice": [
+            [
+              112,
+              139
+            ],
+            [
+              151,
+              125
+            ],
+            [
+              149,
+              110
+            ],
+            [
+              187,
+              113
+            ],
+            [
+              209,
+              115
+            ],
+            [
+              339,
+              112
+            ],
+            [
+              365,
+              102
+            ],
+            [
+              370,
+              129
+            ],
+            [
+              403,
+              145
+            ],
+            [
+              405,
+              258
+            ],
+            [
+              112,
+              258
+            ]
+          ],
+          "lateral_ice_crowns": 2,
+          "pillars": 13
+        }
+      },
+      {
+        "art_offset": [
+          14,
+          2
+        ],
+        "clean_index_location": [
+          1134,
+          1018
+        ],
+        "name": "8. Legend",
+        "visual_geometry": {
+          "stair_toward_victory_road": [
+            228,
+            215,
+            289,
+            258
+          ],
+          "stone_dragon_centers": [
+            [
+              150,
+              292
+            ],
+            [
+              358,
+              328
+            ]
+          ],
+          "temple": [
+            141,
+            7,
+            373,
+            258
+          ]
+        }
+      }
+    ],
+    "tile_px": 32
+  }
+}

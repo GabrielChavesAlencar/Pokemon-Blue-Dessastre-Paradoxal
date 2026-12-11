@@ -1,0 +1,290 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "rolling-fields",
+  "local": "Rolling Fields",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    2944,
+    1568
+  ],
+  "dimensoes_grade": [
+    92,
+    49
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "f81aa4967eb4cc75f7fe765c3ab688389c162f843b665f972054088d89ee63cd",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      106,
+      640,
+      472,
+      834
+    ],
+    "visual_focus_nodes": [
+      [
+        112,
+        748
+      ],
+      [
+        146,
+        704
+      ],
+      [
+        182,
+        704
+      ],
+      [
+        198,
+        681
+      ],
+      [
+        214,
+        709
+      ],
+      [
+        260,
+        732
+      ],
+      [
+        308,
+        745
+      ],
+      [
+        353,
+        742
+      ],
+      [
+        369,
+        703
+      ],
+      [
+        362,
+        668
+      ],
+      [
+        407,
+        653
+      ],
+      [
+        412,
+        723
+      ],
+      [
+        465,
+        751
+      ],
+      [
+        449,
+        778
+      ],
+      [
+        392,
+        797
+      ],
+      [
+        324,
+        807
+      ],
+      [
+        281,
+        803
+      ],
+      [
+        237,
+        789
+      ],
+      [
+        188,
+        798
+      ],
+      [
+        146,
+        826
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "meetup-spot",
+        "anchor_global": [
+          296,
+          803
+        ],
+        "anchor_local_grid": [
+          47.5,
+          40.75
+        ],
+        "direction": "S",
+        "kind": "dirt",
+        "active": false
+      },
+      {
+        "neighbor": "dappled-grove",
+        "anchor_global": [
+          113,
+          760
+        ],
+        "anchor_local_grid": [
+          1.75,
+          30.0
+        ],
+        "direction": "W",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "west-lake-axewell",
+        "anchor_global": [
+          169,
+          706
+        ],
+        "anchor_local_grid": [
+          15.75,
+          16.5
+        ],
+        "direction": "NW",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "east-lake-axewell",
+        "anchor_global": [
+          224,
+          715
+        ],
+        "anchor_local_grid": [
+          29.5,
+          18.75
+        ],
+        "direction": "N",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "south-lake-miloch",
+        "anchor_global": [
+          396,
+          732
+        ],
+        "anchor_local_grid": [
+          72.5,
+          23.0
+        ],
+        "direction": "NE",
+        "kind": "land",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 24,
+    "tree_positions_grid": [
+      [
+        49.75,
+        11.0
+      ],
+      [
+        45.75,
+        12.75
+      ],
+      [
+        16.5,
+        18.5
+      ],
+      [
+        13.25,
+        23.0
+      ],
+      [
+        89.0,
+        26.5
+      ],
+      [
+        2.25,
+        28.0
+      ],
+      [
+        84.25,
+        28.0
+      ],
+      [
+        21.5,
+        29.5
+      ],
+      [
+        55.5,
+        30.0
+      ],
+      [
+        31.0,
+        30.0
+      ],
+      [
+        49.5,
+        30.25
+      ],
+      [
+        70.5,
+        31.25
+      ],
+      [
+        6.5,
+        31.5
+      ],
+      [
+        81.5,
+        32.75
+      ],
+      [
+        20.0,
+        33.5
+      ],
+      [
+        37.5,
+        33.75
+      ],
+      [
+        74.75,
+        35.25
+      ],
+      [
+        9.5,
+        36.25
+      ],
+      [
+        14.0,
+        37.25
+      ],
+      [
+        32.75,
+        37.25
+      ],
+      [
+        24.5,
+        39.0
+      ],
+      [
+        42.5,
+        39.25
+      ],
+      [
+        12.5,
+        41.5
+      ],
+      [
+        43.25,
+        47.25
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 227272,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "80e4b9cb6df8a60a8ad1ef4bfa063ca5229594c68cd346bf2e692c3cdbe0dd87"
+    }
+  }
+}

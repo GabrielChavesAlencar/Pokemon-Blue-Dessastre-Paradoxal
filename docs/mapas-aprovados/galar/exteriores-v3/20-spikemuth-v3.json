@@ -1,0 +1,259 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "spikemuth",
+  "local": "Spikemuth",
+  "versao_visual": "V3",
+  "resolucao_px": [
+    2464,
+    832
+  ],
+  "dimensoes_grade": [
+    77,
+    26
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "62aa4a84fa94b63fbcaee3fa89fb124db7cb1fecd9188b1ae1eafd31114571bc",
+  "geometria": {
+    "encounter_grass_patches": 0,
+    "grass_rgss_id": null,
+    "visual_anchors": [
+      "Chegada da Rota 9/Outer Spikemuth pelo setor oeste",
+      "Ligação ao túnel da Rota 9 no setor oeste, sem desenhar seu interior",
+      "Desvio ao norte antes da arena e palco no extremo leste"
+    ],
+    "placements": [
+      {
+        "model": "7-hoenn-inspired-compact-west",
+        "region": "Hoenn-inspired",
+        "roof": "gold",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "recipe_sha256": "df0f4b4abff6768aaaef9adfdc8a096ff6523a49f8b984d676a2631746ee65f9",
+        "source_rgba_sha256": "df99149230692cd96caa705fe7b8eecebc2dd62288c556c2be2bfb3fd4f55660",
+        "door_anchor": [
+          432,
+          352
+        ],
+        "position": [
+          384,
+          224
+        ],
+        "size": [
+          128,
+          128
+        ],
+        "envelope": [
+          346,
+          160,
+          520,
+          362
+        ]
+      },
+      {
+        "model": "5-kanto-pallet-gold-complete",
+        "region": "Kanto",
+        "roof": "gold",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "source_crop": [
+          0,
+          6144,
+          160,
+          6304
+        ],
+        "tiles": [
+          [
+            1920,
+            1921,
+            1922,
+            1923,
+            1924
+          ],
+          [
+            1928,
+            1929,
+            1930,
+            1931,
+            1932
+          ],
+          [
+            1936,
+            1937,
+            1938,
+            1939,
+            1940
+          ],
+          [
+            1944,
+            1945,
+            1946,
+            1947,
+            1948
+          ],
+          [
+            1952,
+            1953,
+            1954,
+            1955,
+            1956
+          ]
+        ],
+        "source_rgba_sha256": "567295de0a74fbc4d2870c14d804564c3fa83505d8459abedeac75dcbc05a7ae",
+        "door_anchor": [
+          1104,
+          352
+        ],
+        "position": [
+          1024,
+          192
+        ],
+        "size": [
+          160,
+          160
+        ],
+        "envelope": [
+          1018,
+          192,
+          1192,
+          362
+        ]
+      },
+      {
+        "model": "1-kanto-stock-compact-green",
+        "region": "Kanto",
+        "roof": "green",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2036,
+            2037,
+            2039
+          ],
+          [
+            2044,
+            2045,
+            2047
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "39d0b5c07fdcd5d13b7c9cab4335f5c816bac763618805435a42ddcba810d1c1",
+        "door_anchor": [
+          1856,
+          352
+        ],
+        "position": [
+          1808,
+          256
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1786,
+          160,
+          1928,
+          362
+        ]
+      },
+      {
+        "model": "4-kanto-blue-complete",
+        "region": "Kanto",
+        "roof": "blue",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "source_crop": [
+          0,
+          6656,
+          128,
+          6752
+        ],
+        "tiles": [
+          [
+            2048,
+            2049,
+            2050,
+            2051
+          ],
+          [
+            2056,
+            2057,
+            2058,
+            2059
+          ],
+          [
+            2064,
+            2065,
+            2066,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "623ee83454cb26197336d97d6e9537f5b8b4752877ecc8c50027de9791faa7ff",
+        "door_anchor": [
+          944,
+          800
+        ],
+        "position": [
+          896,
+          704
+        ],
+        "size": [
+          128,
+          96
+        ],
+        "envelope": [
+          858,
+          672,
+          1032,
+          810
+        ]
+      },
+      {
+        "model": "3-kanto-stock-compact-gold",
+        "region": "Kanto",
+        "roof": "gold",
+        "source_sha256": "269d26248caa09c44596e0bfcdcd0034f9b39957288461a428875f8c1aca0650",
+        "tiles": [
+          [
+            2052,
+            2053,
+            2055
+          ],
+          [
+            2060,
+            2061,
+            2063
+          ],
+          [
+            2064,
+            2065,
+            2067
+          ]
+        ],
+        "source_rgba_sha256": "869fb881c45719a6558b072eec6371b1125d52269241effead1a6f1a53730ca6",
+        "door_anchor": [
+          1856,
+          800
+        ],
+        "position": [
+          1808,
+          704
+        ],
+        "size": [
+          96,
+          96
+        ],
+        "envelope": [
+          1786,
+          640,
+          1928,
+          810
+        ]
+      }
+    ],
+    "doors_and_masks_unchanged": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "art_sha256": "6adfc923d0d8133b89af0b9eedbee28343d02eb2bb296d9ec3c77e0b624bd7c1",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 46,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-quarto-de-n",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "nroom",
+    "pontos_geometricos_referencia_local": {
+      "limiar_4f": [
+        65,
+        123
+      ]
+    },
+    "tamanho_previa_px": [
+      384,
+      396
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "meetup-spot",
+  "local": "Meetup Spot",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    768,
+    640
+  ],
+  "dimensoes_grade": [
+    24,
+    20
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "1ad5029852b3f682dd0644d317aaebf6c827532a4f3e5a9f7b90f71e233a3b8c",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      250,
+      774,
+      346,
+      854
+    ],
+    "visual_focus_nodes": [
+      [
+        268,
+        784
+      ],
+      [
+        329,
+        781
+      ],
+      [
+        340,
+        818
+      ],
+      [
+        318,
+        842
+      ],
+      [
+        270,
+        848
+      ],
+      [
+        257,
+        813
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "rolling-fields",
+        "anchor_global": [
+          296,
+          803
+        ],
+        "anchor_local_grid": [
+          11.5,
+          7.25
+        ],
+        "direction": "N",
+        "kind": "dirt",
+        "active": false
+      },
+      {
+        "neighbor": "wild-area-station",
+        "anchor_global": [
+          309,
+          822
+        ],
+        "anchor_local_grid": [
+          14.75,
+          12.0
+        ],
+        "direction": "E",
+        "kind": "station frontage only",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 2,
+    "tree_positions_grid": [
+      [
+        6.5,
+        5.75
+      ],
+      [
+        7.25,
+        13.75
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 29332,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "b84ce91ffb3a903930d3e111cd279ee122df0d9b0c50bbd9dcde593f80db959d"
+    }
+  }
+}

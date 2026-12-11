@@ -1,0 +1,153 @@
+{
+  "art_sha256": "0f54fd20f2e17f317de6c1f82d2f99bfb41e56dd6554fd400b1a09e0c581aa91",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "rendering_shapes_by_sector_not_collision",
+  "map_id": null,
+  "review_number": 37,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-liga-camara-sob-praca",
+  "visual_geometry": {
+    "cavern_outline": [
+      [
+        2,
+        0
+      ],
+      [
+        294,
+        0
+      ],
+      [
+        278,
+        28
+      ],
+      [
+        276,
+        45
+      ],
+      [
+        282,
+        70
+      ],
+      [
+        290,
+        90
+      ],
+      [
+        283,
+        127
+      ],
+      [
+        269,
+        148
+      ],
+      [
+        246,
+        165
+      ],
+      [
+        40,
+        166
+      ],
+      [
+        24,
+        150
+      ],
+      [
+        11,
+        129
+      ],
+      [
+        3,
+        100
+      ],
+      [
+        9,
+        81
+      ],
+      [
+        14,
+        64
+      ],
+      [
+        9,
+        44
+      ]
+    ],
+    "floor_outline": [
+      [
+        66,
+        58
+      ],
+      [
+        226,
+        58
+      ],
+      [
+        235,
+        71
+      ],
+      [
+        241,
+        100
+      ],
+      [
+        234,
+        123
+      ],
+      [
+        216,
+        141
+      ],
+      [
+        172,
+        145
+      ],
+      [
+        123,
+        146
+      ],
+      [
+        82,
+        148
+      ],
+      [
+        61,
+        141
+      ],
+      [
+        48,
+        120
+      ],
+      [
+        46,
+        95
+      ],
+      [
+        52,
+        76
+      ]
+    ],
+    "lift_platform": [
+      126,
+      91,
+      158,
+      122
+    ],
+    "logical_size": [
+      298,
+      170
+    ],
+    "main_stairs": [
+      35,
+      5,
+      259,
+      59
+    ],
+    "north_top_threshold": [
+      147,
+      1
+    ],
+    "notes": "Planta completa na p.175 de Prima: câmara ampla ovalada, grande banco contínuo de degraus ao norte, patamar sem acesso lateral e círculo coroado pela estátua ao sul do centro. Não inclui o mapa separado do templo."
+  }
+}

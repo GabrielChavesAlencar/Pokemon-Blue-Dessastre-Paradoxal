@@ -1,0 +1,499 @@
+{
+  "art_sha256": "79a6cdbedbacd57035db6a448f79c9ee20c61aec490bd68b5417ac1628897c27",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "authoring_coordinate_geometric_primitives_and_layout_notes",
+  "map_id": null,
+  "review_number": 10,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-torre-dragonspiral-2f",
+  "visual_geometry": {
+    "aspect_ratio": 0.9547325102880658,
+    "authoring_coordinates": [
+      411,
+      430
+    ],
+    "geometric_primitives": [
+      {
+        "points": [
+          [
+            21,
+            78
+          ],
+          [
+            49,
+            78
+          ],
+          [
+            49,
+            55
+          ],
+          [
+            91,
+            55
+          ],
+          [
+            91,
+            28
+          ],
+          [
+            134,
+            28
+          ],
+          [
+            134,
+            0
+          ],
+          [
+            312,
+            0
+          ],
+          [
+            312,
+            23
+          ],
+          [
+            354,
+            23
+          ],
+          [
+            354,
+            62
+          ],
+          [
+            407,
+            62
+          ],
+          [
+            407,
+            329
+          ],
+          [
+            21,
+            329
+          ]
+        ],
+        "primitive": "wall"
+      },
+      {
+        "points": [
+          [
+            0,
+            200
+          ],
+          [
+            21,
+            200
+          ],
+          [
+            21,
+            132
+          ],
+          [
+            50,
+            132
+          ],
+          [
+            50,
+            79
+          ],
+          [
+            105,
+            79
+          ],
+          [
+            105,
+            44
+          ],
+          [
+            147,
+            44
+          ],
+          [
+            147,
+            21
+          ],
+          [
+            300,
+            21
+          ],
+          [
+            300,
+            44
+          ],
+          [
+            342,
+            44
+          ],
+          [
+            342,
+            79
+          ],
+          [
+            384,
+            79
+          ],
+          [
+            384,
+            338
+          ],
+          [
+            327,
+            338
+          ],
+          [
+            327,
+            348
+          ],
+          [
+            272,
+            348
+          ],
+          [
+            272,
+            360
+          ],
+          [
+            244,
+            360
+          ],
+          [
+            244,
+            368
+          ],
+          [
+            196,
+            368
+          ],
+          [
+            196,
+            360
+          ],
+          [
+            173,
+            360
+          ],
+          [
+            173,
+            349
+          ],
+          [
+            104,
+            349
+          ],
+          [
+            104,
+            338
+          ],
+          [
+            50,
+            338
+          ],
+          [
+            50,
+            279
+          ],
+          [
+            22,
+            279
+          ],
+          [
+            22,
+            238
+          ],
+          [
+            0,
+            238
+          ]
+        ],
+        "primitive": "green"
+      },
+      {
+        "points": [
+          [
+            50,
+            80
+          ],
+          [
+            106,
+            80
+          ],
+          [
+            106,
+            136
+          ],
+          [
+            50,
+            136
+          ]
+        ],
+        "primitive": "wall2"
+      },
+      {
+        "points": [
+          [
+            105,
+            45
+          ],
+          [
+            147,
+            45
+          ],
+          [
+            147,
+            110
+          ],
+          [
+            105,
+            110
+          ]
+        ],
+        "primitive": "wall2"
+      },
+      {
+        "points": [
+          [
+            146,
+            22
+          ],
+          [
+            301,
+            22
+          ],
+          [
+            301,
+            84
+          ],
+          [
+            146,
+            84
+          ]
+        ],
+        "primitive": "wall2"
+      },
+      {
+        "points": [
+          [
+            300,
+            45
+          ],
+          [
+            343,
+            45
+          ],
+          [
+            343,
+            110
+          ],
+          [
+            300,
+            110
+          ]
+        ],
+        "primitive": "wall2"
+      },
+      {
+        "points": [
+          [
+            343,
+            80
+          ],
+          [
+            383,
+            80
+          ],
+          [
+            383,
+            136
+          ],
+          [
+            343,
+            136
+          ]
+        ],
+        "primitive": "wall2"
+      },
+      {
+        "a": [
+          91,
+          209
+        ],
+        "b": [
+          133,
+          251
+        ],
+        "primitive": "stairs",
+        "style": "gray",
+        "width": 26
+      },
+      {
+        "a": [
+          221,
+          371
+        ],
+        "b": [
+          221,
+          430
+        ],
+        "primitive": "stairs",
+        "style": "gray",
+        "width": 40
+      },
+      {
+        "fallen": 0,
+        "primitive": "ruin",
+        "scale": 1.7,
+        "vertical": 0,
+        "x": 113,
+        "y": 188
+      },
+      {
+        "fallen": 1,
+        "primitive": "ruin",
+        "scale": 2.1,
+        "vertical": 0,
+        "x": 151,
+        "y": 151
+      },
+      {
+        "fallen": 0,
+        "primitive": "ruin",
+        "scale": 1.54,
+        "vertical": 0,
+        "x": 237,
+        "y": 183
+      },
+      {
+        "fallen": 1,
+        "primitive": "ruin",
+        "scale": 2.4,
+        "vertical": 0,
+        "x": 287,
+        "y": 151
+      },
+      {
+        "fallen": 1,
+        "primitive": "ruin",
+        "scale": 1.8,
+        "vertical": 1,
+        "x": 362,
+        "y": 202
+      },
+      {
+        "fallen": 0,
+        "primitive": "ruin",
+        "scale": 1.6,
+        "vertical": 0,
+        "x": 112,
+        "y": 296
+      },
+      {
+        "fallen": 1,
+        "primitive": "ruin",
+        "scale": 1.8,
+        "vertical": 1,
+        "x": 209,
+        "y": 286
+      },
+      {
+        "fallen": 1,
+        "primitive": "ruin",
+        "scale": 1.8,
+        "vertical": 0,
+        "x": 248,
+        "y": 262
+      },
+      {
+        "fallen": 0,
+        "primitive": "ruin",
+        "scale": 1.55,
+        "vertical": 0,
+        "x": 362,
+        "y": 305
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.35,
+        "vertical": false,
+        "x": 145,
+        "y": 190
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.43,
+        "vertical": false,
+        "x": 169,
+        "y": 211
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.22,
+        "vertical": false,
+        "x": 166,
+        "y": 233
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.29,
+        "vertical": false,
+        "x": 147,
+        "y": 259
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.4,
+        "vertical": false,
+        "x": 232,
+        "y": 238
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.26,
+        "vertical": false,
+        "x": 239,
+        "y": 213
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.38,
+        "vertical": false,
+        "x": 320,
+        "y": 294
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.21,
+        "vertical": false,
+        "x": 314,
+        "y": 264
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.23,
+        "vertical": false,
+        "x": 240,
+        "y": 108
+      },
+      {
+        "fallen": true,
+        "primitive": "ruin",
+        "scale": 0.42,
+        "vertical": false,
+        "x": 351,
+        "y": 170
+      }
+    ],
+    "layout_notes": "Escada ao sul, entrada oeste em desnível e escombros atravessando trechos centrais; sem Força, salto ou porta ativa.",
+    "native_material_grid": 32,
+    "scale": "equal 1:1 display, no resizing; authored coordinate transform uses uniform scale"
+  }
+}

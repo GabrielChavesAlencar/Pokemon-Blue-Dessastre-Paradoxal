@@ -1,0 +1,176 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "south-lake-miloch",
+  "local": "South Lake Miloch",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1248,
+    1664
+  ],
+  "dimensoes_grade": [
+    39,
+    52
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "5a1061b13745fcb981680082aab5e54104263b37725e448721fa0c6c329e7c4a",
+  "geometria": {
+    "nominal_topology_coordinates": "projected Gamepedia overview; not retail or RGSS coordinates",
+    "visual_bounds": [
+      343,
+      563,
+      497,
+      769
+    ],
+    "visual_focus_nodes": [
+      [
+        351,
+        601
+      ],
+      [
+        390,
+        581
+      ],
+      [
+        433,
+        569
+      ],
+      [
+        446,
+        600
+      ],
+      [
+        445,
+        638
+      ],
+      [
+        443,
+        656
+      ],
+      [
+        468,
+        677
+      ],
+      [
+        479,
+        716
+      ],
+      [
+        489,
+        733
+      ],
+      [
+        467,
+        762
+      ],
+      [
+        434,
+        737
+      ],
+      [
+        409,
+        731
+      ],
+      [
+        400,
+        687
+      ],
+      [
+        390,
+        651
+      ],
+      [
+        371,
+        650
+      ]
+    ],
+    "visual_neighbor_proposals": [
+      {
+        "neighbor": "north-lake-miloch",
+        "anchor_global": [
+          409,
+          603
+        ],
+        "anchor_local_grid": [
+          16.5,
+          10.0
+        ],
+        "direction": "N",
+        "kind": "shore",
+        "active": false
+      },
+      {
+        "neighbor": "rolling-fields",
+        "anchor_global": [
+          396,
+          732
+        ],
+        "anchor_local_grid": [
+          13.25,
+          42.25
+        ],
+        "direction": "SW",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "east-lake-axewell",
+        "anchor_global": [
+          360,
+          640
+        ],
+        "anchor_local_grid": [
+          4.25,
+          19.25
+        ],
+        "direction": "W",
+        "kind": "land",
+        "active": false
+      },
+      {
+        "neighbor": "giants-seat",
+        "anchor_global": [
+          439,
+          650
+        ],
+        "anchor_local_grid": [
+          24.0,
+          21.75
+        ],
+        "direction": "E",
+        "kind": "lateral bridge",
+        "active": false
+      }
+    ],
+    "whole_tree_count": 4,
+    "tree_positions_grid": [
+      [
+        6.0,
+        18.25
+      ],
+      [
+        29.75,
+        45.75
+      ],
+      [
+        25.0,
+        47.25
+      ],
+      [
+        11.25,
+        50.5
+      ]
+    ],
+    "v2_encounter_grass": {
+      "asset_id": "391",
+      "asset_sha256": "3dd31ea45686468130d84032106e80ec905db5b4067b820706678f8b4733a039",
+      "changed_pixels": 127516,
+      "outside_existing_encounter_mask_changed": 0,
+      "footprint_and_maps_unchanged": true,
+      "residential_building_changes": false,
+      "native_tile_px": 32,
+      "v1_clean_sha256": "a256b5654742e3dc6a3f42f2eabf5746711006e0dddcb76aa8aab38b7c75fcca"
+    }
+  }
+}

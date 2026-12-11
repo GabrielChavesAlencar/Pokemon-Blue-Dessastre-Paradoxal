@@ -1,0 +1,804 @@
+{
+  "schema": "mapid-arquivo-geometria-visual-v1",
+  "slug": "rota-03",
+  "local": "Rota 3",
+  "versao_visual": "V2",
+  "resolucao_px": [
+    1856,
+    1152
+  ],
+  "dimensoes_grade": [
+    58,
+    36
+  ],
+  "tile_px": 32,
+  "apenas_geometria_visual": true,
+  "integrado": false,
+  "sha256_imagem": "c1e910b97add701c9a8535ff736056eb935e7cca659ed7e2c747614a52b278f3",
+  "geometria": {
+    "connectors": [
+      {
+        "name": "Entrada da Mina de Galar",
+        "x": 33.62,
+        "y": 0,
+        "scope": "visual-only"
+      },
+      {
+        "name": "Motostoke",
+        "x": 100,
+        "y": 79.17,
+        "scope": "visual-only"
+      }
+    ],
+    "draft_normalized": {
+      "title": "Rota 3",
+      "subtitle": "Motostoke · Colina · Mina de Galar",
+      "size": [
+        58,
+        36
+      ],
+      "theme": "warm",
+      "caveat": "A grade e os limiares conhecidos foram preservados. O aclive isolado da mina e a usina aparecem apenas como cenário.",
+      "connectors": [
+        {
+          "name": "Entrada da Mina de Galar",
+          "x": 33.62,
+          "y": 0,
+          "scope": "visual-only"
+        },
+        {
+          "name": "Motostoke",
+          "x": 100,
+          "y": 79.17,
+          "scope": "visual-only"
+        }
+      ],
+      "lands": [
+        {
+          "p": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              25.0,
+              0.0
+            ],
+            [
+              34.0,
+              9.0
+            ],
+            [
+              26.0,
+              22.0
+            ],
+            [
+              18.0,
+              40.0
+            ],
+            [
+              0.0,
+              53.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              46.0
+            ],
+            [
+              14.0,
+              42.0
+            ],
+            [
+              20.0,
+              44.0
+            ],
+            [
+              22.0,
+              53.0
+            ],
+            [
+              18.0,
+              68.0
+            ],
+            [
+              5.0,
+              75.0
+            ],
+            [
+              0.0,
+              72.0
+            ]
+          ],
+          "kind": "elevated"
+        },
+        {
+          "p": [
+            [
+              41.0,
+              0.0
+            ],
+            [
+              82.0,
+              0.0
+            ],
+            [
+              83.0,
+              19.0
+            ],
+            [
+              76.0,
+              31.0
+            ],
+            [
+              68.0,
+              33.0
+            ],
+            [
+              61.0,
+              43.0
+            ],
+            [
+              47.0,
+              43.0
+            ],
+            [
+              45.0,
+              27.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              51.0,
+              57.0
+            ],
+            [
+              58.0,
+              54.0
+            ],
+            [
+              66.0,
+              60.0
+            ],
+            [
+              71.0,
+              68.0
+            ],
+            [
+              69.0,
+              77.0
+            ],
+            [
+              62.0,
+              80.0
+            ],
+            [
+              55.0,
+              73.0
+            ]
+          ],
+          "kind": "elevated"
+        },
+        {
+          "p": [
+            [
+              0.0,
+              79.0
+            ],
+            [
+              15.0,
+              72.0
+            ],
+            [
+              28.0,
+              80.0
+            ],
+            [
+              32.0,
+              87.0
+            ],
+            [
+              48.0,
+              89.0
+            ],
+            [
+              58.0,
+              99.0
+            ],
+            [
+              0.0,
+              100.0
+            ]
+          ],
+          "kind": "cliff"
+        },
+        {
+          "p": [
+            [
+              76.0,
+              91.0
+            ],
+            [
+              94.0,
+              87.0
+            ],
+            [
+              100.0,
+              86.0
+            ],
+            [
+              100.0,
+              100.0
+            ],
+            [
+              74.0,
+              100.0
+            ]
+          ],
+          "kind": "cliff"
+        }
+      ],
+      "routes": [
+        {
+          "w": 3.7,
+          "p": [
+            [
+              100.0,
+              79.17
+            ],
+            [
+              94.0,
+              80.0
+            ],
+            [
+              87.0,
+              82.0
+            ],
+            [
+              79.0,
+              79.0
+            ],
+            [
+              72.0,
+              72.0
+            ],
+            [
+              68.0,
+              66.0
+            ],
+            [
+              65.0,
+              57.0
+            ],
+            [
+              60.0,
+              49.0
+            ],
+            [
+              55.0,
+              50.0
+            ],
+            [
+              49.0,
+              57.0
+            ],
+            [
+              48.5,
+              63.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 3.7,
+          "p": [
+            [
+              72.0,
+              72.0
+            ],
+            [
+              71.0,
+              79.0
+            ],
+            [
+              66.0,
+              84.0
+            ],
+            [
+              60.0,
+              82.0
+            ],
+            [
+              55.0,
+              75.0
+            ],
+            [
+              49.0,
+              65.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 3.7,
+          "p": [
+            [
+              49.0,
+              64.0
+            ],
+            [
+              45.0,
+              63.0
+            ],
+            [
+              41.0,
+              58.0
+            ],
+            [
+              38.0,
+              55.0
+            ],
+            [
+              34.0,
+              54.0
+            ],
+            [
+              32.0,
+              44.0
+            ],
+            [
+              32.0,
+              33.0
+            ],
+            [
+              33.62,
+              20.0
+            ],
+            [
+              33.62,
+              0.0
+            ]
+          ],
+          "kind": "dirt"
+        },
+        {
+          "w": 2.4,
+          "p": [
+            [
+              57.0,
+              50.0
+            ],
+            [
+              60.0,
+              39.0
+            ],
+            [
+              63.8,
+              28.0
+            ]
+          ],
+          "kind": "sealed"
+        },
+        {
+          "w": 2,
+          "p": [
+            [
+              16.0,
+              48.0
+            ],
+            [
+              14.0,
+              36.0
+            ],
+            [
+              14.0,
+              29.0
+            ]
+          ],
+          "kind": "sealed"
+        }
+      ],
+      "grass": [
+        {
+          "p": [
+            [
+              81.0,
+              68.0
+            ],
+            [
+              90.0,
+              65.0
+            ],
+            [
+              96.0,
+              70.0
+            ],
+            [
+              94.0,
+              75.0
+            ],
+            [
+              89.0,
+              78.0
+            ],
+            [
+              82.0,
+              76.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              70.0,
+              86.0
+            ],
+            [
+              76.0,
+              83.0
+            ],
+            [
+              85.0,
+              86.0
+            ],
+            [
+              81.0,
+              93.0
+            ],
+            [
+              73.0,
+              94.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              53.0,
+              77.0
+            ],
+            [
+              57.0,
+              81.0
+            ],
+            [
+              62.0,
+              85.0
+            ],
+            [
+              64.0,
+              89.0
+            ],
+            [
+              57.0,
+              91.0
+            ],
+            [
+              50.0,
+              84.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              42.0,
+              42.0
+            ],
+            [
+              48.0,
+              39.0
+            ],
+            [
+              51.0,
+              46.0
+            ],
+            [
+              48.0,
+              52.0
+            ],
+            [
+              43.0,
+              54.0
+            ],
+            [
+              41.0,
+              49.0
+            ]
+          ],
+          "kind": "tall"
+        },
+        {
+          "p": [
+            [
+              24.0,
+              27.0
+            ],
+            [
+              29.0,
+              24.0
+            ],
+            [
+              30.0,
+              31.0
+            ],
+            [
+              27.0,
+              41.0
+            ],
+            [
+              23.0,
+              45.0
+            ],
+            [
+              22.0,
+              39.0
+            ]
+          ],
+          "kind": "tall"
+        }
+      ],
+      "features": [
+        {
+          "kind": "mine",
+          "x": 33.62,
+          "y": 4.1,
+          "w": 5,
+          "h": 3
+        },
+        {
+          "kind": "camp",
+          "x": 39.7,
+          "y": 19.4,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "factory",
+          "x": 65,
+          "y": 23,
+          "w": 9,
+          "h": 6
+        },
+        {
+          "kind": "block",
+          "x": 63.5,
+          "y": 32,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "sign",
+          "x": 59,
+          "y": 53,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "sign",
+          "x": 95,
+          "y": 75,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "rock",
+          "x": 58,
+          "y": 65,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "kind": "rock",
+          "x": 65,
+          "y": 68,
+          "w": 1,
+          "h": 1
+        }
+      ],
+      "tree_zones": [
+        [
+          41,
+          2,
+          60,
+          37,
+          15,
+          "tree"
+        ],
+        [
+          86,
+          15,
+          96,
+          65,
+          17,
+          "tree"
+        ],
+        [
+          8,
+          50,
+          30,
+          83,
+          18,
+          "tree"
+        ],
+        [
+          67,
+          26,
+          81,
+          45,
+          8,
+          "tree"
+        ],
+        [
+          73,
+          88,
+          95,
+          98,
+          9,
+          "tree"
+        ]
+      ],
+      "existing": {
+        "blob": "0613dcd736cfd9a8ff4f8fe34cd4df2eb19ef691",
+        "marks": {
+          "motostoke": [
+            56,
+            28
+          ],
+          "mine": [
+            19,
+            1
+          ],
+          "split": [
+            41,
+            23
+          ],
+          "rejoin": [
+            28,
+            22
+          ]
+        },
+        "sealed": {
+          "motostoke": [
+            57,
+            28
+          ],
+          "mine": [
+            19,
+            0
+          ],
+          "plant": [
+            37,
+            9
+          ],
+          "cliff": [
+            8,
+            9
+          ]
+        }
+      },
+      "strata": [
+        {
+          "p": [
+            [
+              1.0,
+              16.0
+            ],
+            [
+              8.0,
+              14.0
+            ],
+            [
+              18.0,
+              16.0
+            ],
+            [
+              24.0,
+              10.0
+            ]
+          ],
+          "shade": 1
+        },
+        {
+          "p": [
+            [
+              1.0,
+              85.0
+            ],
+            [
+              13.0,
+              84.0
+            ],
+            [
+              23.0,
+              86.0
+            ],
+            [
+              32.0,
+              94.0
+            ]
+          ],
+          "shade": -3
+        },
+        {
+          "p": [
+            [
+              72.0,
+              3.0
+            ],
+            [
+              78.0,
+              9.0
+            ],
+            [
+              76.0,
+              17.0
+            ],
+            [
+              71.0,
+              22.0
+            ]
+          ],
+          "shade": -2
+        }
+      ]
+    },
+    "visual_mask_rows": [
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "BRRRRRRRRRRRRRRRR.PPP...RRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRRRRPPP...RRRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRRRRPPP....RRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRRRRPPP....RRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRRRRPPP....RRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRRR.PPP....RRRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRRR..PPP.....RRRRRRRRRRRRRRRRRRRRRR.........B",
+      "BRRRRRRRRRRRRRR..PPPP.....RRRRRRRRRRRRRRRRRRRRR..........B",
+      "BRRRRRRRRRRRRR.GGPPPP.....RRRRRRRRRRRRRRRRRRRR...........B",
+      "BRRRRRRRRRRRR.GGGPPPP.....RRRRRRRRRRRRRRRRRRR............B",
+      "BRRRRRRRRRRRRGGGGPPP......RRRRRRRRRRRRRRRR...............B",
+      "BRRRRRRRRRRR.GGGGPPP.......RRRRRRRRRRRR..................B",
+      "BRRRRRRRRRR..GGG.PPP.......RRRRRRRRRRR...................B",
+      "BRRRRRRRRR...GGG.PPP......GGRRRRRRRRR....................B",
+      "BRRRRRRR.....G...PPP....GGGGGRRRRRR......................B",
+      "BRRRRR...........PPPP...GGGGGG.PPPPP.....................B",
+      "BRRR.............PPPP...GGGGGPPPPPPPP....................B",
+      "B................PPPPPP.GGGGPPPPPPPPPP...................B",
+      "B.................PPPPPPP..PPPPPPPPPPPP..................B",
+      "B.................PPPPPPPP.PPPPP...PPPPP.................B",
+      "B....................PPPPPPPPP......PPPP.................B",
+      "B......................PPPPPPP.......PPPP................B",
+      "B.......................PPPPPPP......PPPPP...............B",
+      "B.........................PPPPPP......PPPPP....GGGGGGG...B",
+      "B...........................PPPPP......PPPPPP..GGGGGGGGG.B",
+      "B......RRR...................PPPPP......PPPPPP.GGGGGGGG..B",
+      "B..RRRRRRRRRR.................PPPPP....PPPPPPPPPGGGGGPPPPB",
+      "BRRRRRRRRRRRRRR...............GGPPPPPPPPPPPPPPPPPPPPPPPPPB",
+      "BRRRRRRRRRRRRRRRR............GGGGGPPPPPPPPP.PPPPPPPPPPPPPB",
+      "BRRRRRRRRRRRRRRRRR...........GGGGGGGPPPPP.GGGGGPPPPPPPPP.B",
+      "BRRRRRRRRRRRRRRRRRRRR..........GGGGGGPPP.GGGGGGGG....RRRRB",
+      "BRRRRRRRRRRRRRRRRRRRRRRRRRRRR....GG.......GGGGGGRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRRRRRRRRRRRRRR............GGGGGRRRRRRRRRRB",
+      "BRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...........RRRRRRRRRRRRRRB",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    ],
+    "visual_counts": {
+      "B": 184,
+      "R": 692,
+      ".": 822,
+      "P": 273,
+      "G": 117
+    },
+    "grid_semantics": "preview-only masks; B=sealed edge, P=road or bridge surface, G=tall grass, W=water, R=relief. Not RPG Maker collision. No live coordinates, events, routes, or game changes.",
+    "whole_trees": 67
+  }
+}

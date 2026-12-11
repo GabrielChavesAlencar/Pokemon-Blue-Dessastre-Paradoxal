@@ -1,0 +1,878 @@
+{
+  "schema": "mapid-arquivo-visual-v1",
+  "regiao": "Galar",
+  "campanha": "Pokémon Sword/Shield, jogo base, sem DLC",
+  "edicao": "Exteriores, revisão consolidada V3",
+  "data_aprovacao_visual": "2026-12-11",
+  "locais_aprovados": 43,
+  "versoes": {
+    "V2": 28,
+    "V3": 10,
+    "V1": 5
+  },
+  "fachadas_revisadas": 36,
+  "fachadas_por_origem": {
+    "Kanto": 34,
+    "Hoenn": 0,
+    "Inspirada em Hoenn": 2
+  },
+  "sha256_revisao_visual": "d7d677f4f70a2cd305e121d0e52d2420e970e8bd9309be65dc56a86b3da0b391",
+  "escopo": "Arquivamento visual. Sem instalador, ativação, registro novo de MapID, colisão de jogo, eventos, transferências, músicas ou execução.",
+  "excluidos": "Interiores, capturas, comparações, atlas soltos, materiais de referência e provenance privado.",
+  "locais": [
+    {
+      "numero": 1,
+      "prancha_revisao_visual": 43,
+      "slug": "rota-01",
+      "local": "Rota 1",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "01-rota-01-v2.png",
+      "geometria": "01-rota-01-v2.json",
+      "resolucao_px": [
+        960,
+        832
+      ],
+      "sha256_imagem": "f810e481f2ee6fd3c055f4d1110af0ee99edd438e8c33edd728551e3cebfc500",
+      "sha256_geometria": "b9404472a168963700ad51d48d93e965dc62135d8d9b4d1cdf51f7c0b0580dd5",
+      "sha256_geometria_prototipo": "233a10093bd12eb5fc6c061c99b692f9e3b26aa98e33657a5ba5417744be92aa",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 2,
+      "prancha_revisao_visual": 1,
+      "slug": "rota-02",
+      "local": "Rota 2",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V3",
+      "imagem": "02-rota-02-v3.png",
+      "geometria": "02-rota-02-v3.json",
+      "resolucao_px": [
+        1664,
+        1344
+      ],
+      "sha256_imagem": "e33426975ed3a0665591a6fdb0bc39789cbdb10739af847abd8746efd0af9cbf",
+      "sha256_geometria": "79c8edd8db93e18ea0e04cf743644896e2a01b6103626b7138a20ddf30c3fda1",
+      "sha256_geometria_prototipo": "b93ac6a4610cf3c244b5f9bba96b927d85661b2150d1ececb3c4414c62871935",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0
+      },
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 3,
+      "prancha_revisao_visual": 2,
+      "slug": "rota-03",
+      "local": "Rota 3",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "03-rota-03-v2.png",
+      "geometria": "03-rota-03-v2.json",
+      "resolucao_px": [
+        1856,
+        1152
+      ],
+      "sha256_imagem": "c1e910b97add701c9a8535ff736056eb935e7cca659ed7e2c747614a52b278f3",
+      "sha256_geometria": "16592b4bb698f903c1d91722dd3cd4ae7655b5652e21f4858bc97060aa652ca9",
+      "sha256_geometria_prototipo": "9d2592571f51f655ee58a91be7a5d64afa96961d43ff77ed1f06ca62da5c8cd2",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 4,
+      "prancha_revisao_visual": 3,
+      "slug": "rota-04",
+      "local": "Rota 4",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "04-rota-04-v2.png",
+      "geometria": "04-rota-04-v2.json",
+      "resolucao_px": [
+        1664,
+        1152
+      ],
+      "sha256_imagem": "c9675a90333d30e3ce363b4b2aac38ffbab8b328e11ab749d531041636956e0a",
+      "sha256_geometria": "8754cf75b8f511543fbdb833d844c2d9393dc25dae30a7e728f6d3627ef0a6d5",
+      "sha256_geometria_prototipo": "d06281a49129a70a8a831f16ae47c0163991b0d75fc50184b2760643b1cf10f7",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 5,
+      "prancha_revisao_visual": 4,
+      "slug": "rota-05",
+      "local": "Rota 5",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V3",
+      "imagem": "05-rota-05-v3.png",
+      "geometria": "05-rota-05-v3.json",
+      "resolucao_px": [
+        2688,
+        1120
+      ],
+      "sha256_imagem": "446776391c0bf26f3514860bce96dd5611f1b5e3be8d709baa55da38f8969f7d",
+      "sha256_geometria": "284edb7c96a24ce22f9d1d999a8b97e3aa03b270ff8f7ff839bd5dbc3ea3c67c",
+      "sha256_geometria_prototipo": "bec8640563d357f1844b8cbbcd0cda105eb61f62813946bae6541ef40ae22c87",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0
+      },
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 6,
+      "prancha_revisao_visual": 5,
+      "slug": "rota-06",
+      "local": "Rota 6",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "06-rota-06-v2.png",
+      "geometria": "06-rota-06-v2.json",
+      "resolucao_px": [
+        2080,
+        1664
+      ],
+      "sha256_imagem": "223e71788c5cd90246e66df506928cf6a4e8943ac36b0741f7e2ed52380f1968",
+      "sha256_geometria": "ee08267a2e5bc9c540c4b4963340dbf6c03b4d7b0768a83d62bf7d4ece9a6efa",
+      "sha256_geometria_prototipo": "e626415c4f7cb6f519469c6ca832bae78ab4c5cf94aeb4da972992fafef33fb4",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 7,
+      "prancha_revisao_visual": 6,
+      "slug": "rota-07",
+      "local": "Rota 7",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "07-rota-07-v2.png",
+      "geometria": "07-rota-07-v2.json",
+      "resolucao_px": [
+        2112,
+        1088
+      ],
+      "sha256_imagem": "0c1a5dd243d4156fdcc624f63535cce7312b2b72bff2b5084eb1800896a26fd4",
+      "sha256_geometria": "de75b8c2e960db4800c811d31f4ec3190ce4f4af6641e41b900165bd553c5e55",
+      "sha256_geometria_prototipo": "ac029020e86c7bfbf603434583f8e0729ad1c06bf9ebacf7aa0ecb379870072f",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 8,
+      "prancha_revisao_visual": 7,
+      "slug": "rota-08",
+      "local": "Rota 8",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "08-rota-08-v2.png",
+      "geometria": "08-rota-08-v2.json",
+      "resolucao_px": [
+        1536,
+        2336
+      ],
+      "sha256_imagem": "fd38932237f959fc80d241e703e7c93081c2e20ff0ee1dd02f6f4a98285e4c1b",
+      "sha256_geometria": "78d61a184718ab88f74974eae478d0de15105a182c59a8be0a157a6eb27cbfe4",
+      "sha256_geometria_prototipo": "d651121096063cf4449b108d336810de488590bc161009d2dd962b3c955cee48",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 9,
+      "prancha_revisao_visual": 8,
+      "slug": "rota-09",
+      "local": "Rota 9",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "09-rota-09-v2.png",
+      "geometria": "09-rota-09-v2.json",
+      "resolucao_px": [
+        2272,
+        2592
+      ],
+      "sha256_imagem": "aa1b3d94e8a65a502d4fcff31f040db7c062dc0a4a61b2fd74876a9495090c61",
+      "sha256_geometria": "7e2a500441d3d3489791c3a3d437080167e6a61edef78e63019f974d2193711b",
+      "sha256_geometria_prototipo": "0b7d21bd639cb6b4096aad542f933374996da28c61969579f3b28e84ec4c5dfe",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 10,
+      "prancha_revisao_visual": 9,
+      "slug": "rota-10",
+      "local": "Rota 10",
+      "categoria": "Rotas numeradas",
+      "versao_visual": "V2",
+      "imagem": "10-rota-10-v2.png",
+      "geometria": "10-rota-10-v2.json",
+      "resolucao_px": [
+        1312,
+        2688
+      ],
+      "sha256_imagem": "06ec80f66d224c70c6179927cd6e7d454aa9cfe4bacee0714c7cfb71810e833e",
+      "sha256_geometria": "9f5158d5b9a85bd2f1cd77d8bbe39d6fbcc52848d3d06af97f4130e55aebdf59",
+      "sha256_geometria_prototipo": "0ab0132f40c64cb629b59874ea66394a8a9ef332c8cd3d005f7ca5db0ed0c747",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 11,
+      "prancha_revisao_visual": 10,
+      "slug": "postwick",
+      "local": "Postwick",
+      "categoria": "Localidades",
+      "versao_visual": "V3",
+      "imagem": "11-postwick-v3.png",
+      "geometria": "11-postwick-v3.json",
+      "resolucao_px": [
+        1632,
+        1056
+      ],
+      "sha256_imagem": "a54a6d89f041306fee74028ce673cb916eb1a5202c0bbbdb6745ddae95149f20",
+      "sha256_geometria": "891ad0c2cdc670ffa44d50599a97c6b742a305d93288818fead0fbfcda5db06d",
+      "sha256_geometria_prototipo": "4f66342c66af04fa22444b31cfd7106859e41c2c2eb8690e445753f9926da96f",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 1
+      },
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 12,
+      "prancha_revisao_visual": 11,
+      "slug": "wedgehurst",
+      "local": "Wedgehurst",
+      "categoria": "Localidades",
+      "versao_visual": "V1",
+      "imagem": "12-wedgehurst-v1.png",
+      "geometria": "12-wedgehurst-v1.json",
+      "resolucao_px": [
+        1792,
+        1504
+      ],
+      "sha256_imagem": "f394fd7299782444f50764df69b0c0e388aa8ed6ce308832d82895d75a8c439b",
+      "sha256_geometria": "8c5d97a01c144ac0e8e40546f6d564cfc3a6d6d7a12dcc1e8080beca5518e23d",
+      "sha256_geometria_prototipo": "eca56de5d162ffcd5e5e8e0f155238db67e336115efbd8a68b81af46b3d2066a",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 13,
+      "prancha_revisao_visual": 12,
+      "slug": "motostoke",
+      "local": "Motostoke",
+      "categoria": "Localidades",
+      "versao_visual": "V1",
+      "imagem": "13-motostoke-v1.png",
+      "geometria": "13-motostoke-v1.json",
+      "resolucao_px": [
+        2304,
+        1984
+      ],
+      "sha256_imagem": "44aaa6badd2f8a0912f422909917b49b6a560131fa2823a422fd4389266d3fe5",
+      "sha256_geometria": "888f51019f79867817783e160f12e4e293ab2bbd2ed7056dbfa558f39d5da537",
+      "sha256_geometria_prototipo": "27de2797a736586247280b859afb9c5251773a86fe12696e9647387fc4af32a6",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 14,
+      "prancha_revisao_visual": 13,
+      "slug": "turffield",
+      "local": "Turffield",
+      "categoria": "Localidades",
+      "versao_visual": "V3",
+      "imagem": "14-turffield-v3.png",
+      "geometria": "14-turffield-v3.json",
+      "resolucao_px": [
+        1984,
+        1472
+      ],
+      "sha256_imagem": "ba5f77a17a34efc2c41064370da94f689786506908e08f026c710411e434b886",
+      "sha256_geometria": "e012145b8668c797c342533537fecb3d4d77b2709d53963855bbff5566b4bba3",
+      "sha256_geometria_prototipo": "050fa3b743a4eae31546138f7a9a8d77d95b83688cbcdc62b9493df78fa0d527",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 0
+      },
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 15,
+      "prancha_revisao_visual": 14,
+      "slug": "hulbury",
+      "local": "Hulbury",
+      "categoria": "Localidades",
+      "versao_visual": "V1",
+      "imagem": "15-hulbury-v1.png",
+      "geometria": "15-hulbury-v1.json",
+      "resolucao_px": [
+        1792,
+        1600
+      ],
+      "sha256_imagem": "823722f96735987399184c45b99c80ecc5fdff2dec7953c792b692a1499f96b0",
+      "sha256_geometria": "444cc1891dd3e06d083df2301474e147cbf9018420d5ef3771f1e94cefcb5765",
+      "sha256_geometria_prototipo": "436545529736e7f66ca0264874094a7bf1de94ad769ed8181a928b798a4239e8",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 16,
+      "prancha_revisao_visual": 15,
+      "slug": "hammerlocke",
+      "local": "Hammerlocke",
+      "categoria": "Localidades",
+      "versao_visual": "V1",
+      "imagem": "16-hammerlocke-v1.png",
+      "geometria": "16-hammerlocke-v1.json",
+      "resolucao_px": [
+        2816,
+        1312
+      ],
+      "sha256_imagem": "7ba8607450c4ee4ab8b1ff1cd3289877d2fc429bbd52ebe63f5cf02f09692b31",
+      "sha256_geometria": "991e0cefb47db1b73f9a0e261f466b5e7a6636a4562b22714792239cbc1312b3",
+      "sha256_geometria_prototipo": "55d80c888c09f6554ffd6f58e21f581b22666fbd5c51881524113221ba8caedd",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 17,
+      "prancha_revisao_visual": 16,
+      "slug": "stow-on-side",
+      "local": "Stow-on-Side",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V3",
+      "imagem": "17-stow-on-side-v3.png",
+      "geometria": "17-stow-on-side-v3.json",
+      "resolucao_px": [
+        1696,
+        1120
+      ],
+      "sha256_imagem": "4e4803028fe14d4281a75271d69053d260cd0c7f5ec34ad95b8eafc2ff6700ca",
+      "sha256_geometria": "e6149281c1e3e5e7a81c0dbf7a2d5cf9fe2b2162ad76bd6da158b9af4a2021cf",
+      "sha256_geometria_prototipo": "27b4b6026a8e6d440132f1bfc034c4046e49e3eb15e5af2c4d99ca7f32e3fe88",
+      "fachadas_por_origem": {
+        "Kanto": 9,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 0
+      },
+      "referencia_geometria": "V3 e âncoras preservadas da V2"
+    },
+    {
+      "numero": 18,
+      "prancha_revisao_visual": 17,
+      "slug": "ballonlea",
+      "local": "Ballonlea",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V3",
+      "imagem": "18-ballonlea-v3.png",
+      "geometria": "18-ballonlea-v3.json",
+      "resolucao_px": [
+        1376,
+        1120
+      ],
+      "sha256_imagem": "b518f9eeb9dbfd992592147a6a38d80b79905c89c1ac2379c7188ad8697604c5",
+      "sha256_geometria": "546b73584d705f4bb2d6cf0900de438a25c48ddd4ee2d5307b984fe6f6a9c9e5",
+      "sha256_geometria_prototipo": "34d7072c6eadb9d109a6c531230f4ee1129708b613608d8ec576ed2d9c95d108",
+      "fachadas_por_origem": {
+        "Kanto": 4,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 0
+      },
+      "referencia_geometria": "V3 e âncoras preservadas da V2"
+    },
+    {
+      "numero": 19,
+      "prancha_revisao_visual": 18,
+      "slug": "circhester",
+      "local": "Circhester",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V3",
+      "imagem": "19-circhester-v3.png",
+      "geometria": "19-circhester-v3.json",
+      "resolucao_px": [
+        1888,
+        1376
+      ],
+      "sha256_imagem": "94c65630e13714a536be6b106b65eedbc9901c0f7e289cda90a0d772f6c768e6",
+      "sha256_geometria": "b42244be2ed7f310250f7925aacfeb75ee28539e4901e0706214d043b75075d7",
+      "sha256_geometria_prototipo": "4d74bfe4ce5d76c4df77eb98f5153785574369ecca81fce2e9a31ede567434c1",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 0
+      },
+      "referencia_geometria": "V3 e âncoras preservadas da V2"
+    },
+    {
+      "numero": 20,
+      "prancha_revisao_visual": 19,
+      "slug": "spikemuth",
+      "local": "Spikemuth",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V3",
+      "imagem": "20-spikemuth-v3.png",
+      "geometria": "20-spikemuth-v3.json",
+      "resolucao_px": [
+        2464,
+        832
+      ],
+      "sha256_imagem": "62aa4a84fa94b63fbcaee3fa89fb124db7cb1fecd9188b1ae1eafd31114571bc",
+      "sha256_geometria": "5f63b9e67f80c6d331b4d3c77cab4b99c2ed4fab721d045261c108bb99a0cc97",
+      "sha256_geometria_prototipo": "2f8ccaeac19d2a6a4e2281380c3271b5aca3bf298d3fbcd302f3052aa28c4af1",
+      "fachadas_por_origem": {
+        "Kanto": 4,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 1
+      },
+      "referencia_geometria": "V3 e âncoras preservadas da V2"
+    },
+    {
+      "numero": 21,
+      "prancha_revisao_visual": 20,
+      "slug": "wyndon",
+      "local": "Wyndon",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V3",
+      "imagem": "21-wyndon-v3.png",
+      "geometria": "21-wyndon-v3.json",
+      "resolucao_px": [
+        2432,
+        1920
+      ],
+      "sha256_imagem": "334c16ca5a81397ef0a8a77cc8ed08664ada1ed28e896931a1831567635a9f3f",
+      "sha256_geometria": "0a19d73a285aaef2c0c620e7ae2dc306935a0966d10b46284d8ad01e4f9b71ef",
+      "sha256_geometria_prototipo": "507804c3ac0c7243f57f2f0347a2ebb915e59eaa466d7ce69ae276964c7f9d46",
+      "fachadas_por_origem": {
+        "Kanto": 11,
+        "Hoenn": 0,
+        "Inspirada em Hoenn": 0
+      },
+      "referencia_geometria": "V3 e âncoras preservadas da V2"
+    },
+    {
+      "numero": 22,
+      "prancha_revisao_visual": 21,
+      "slug": "slumbering-weald",
+      "local": "Slumbering Weald",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V2",
+      "imagem": "22-slumbering-weald-v2.png",
+      "geometria": "22-slumbering-weald-v2.json",
+      "resolucao_px": [
+        1600,
+        2304
+      ],
+      "sha256_imagem": "c306066e4f1e05e15bcf43c79003c2f683aa1c4e1653dc45c3146aa93338d7cd",
+      "sha256_geometria": "903cb79b2d0d0e89b78d819c9cfd8017e49cabe0f85842e923149f4b54609b78",
+      "sha256_geometria_prototipo": "a2d890d18d9908005a54c510ab9019cac73b1915c23514dc2abe4886833be95c",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 23,
+      "prancha_revisao_visual": 22,
+      "slug": "motostoke-outskirts",
+      "local": "Motostoke Outskirts",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V2",
+      "imagem": "23-motostoke-outskirts-v2.png",
+      "geometria": "23-motostoke-outskirts-v2.json",
+      "resolucao_px": [
+        1984,
+        832
+      ],
+      "sha256_imagem": "ca9bc0c53ec46414ef0cbfce7669e9e911d0c65c2a1753a81e8a0edea7e3dabd",
+      "sha256_geometria": "64884bfa8a95c82cefa24924bcca48890ad2a8d4d79fd032d8c6d046421d65b1",
+      "sha256_geometria_prototipo": "c98596494d5020d7966338c75bb773904b77bb49af5c8bf314013c1c4a0f5042",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 24,
+      "prancha_revisao_visual": 23,
+      "slug": "glimwood-tangle",
+      "local": "Glimwood Tangle",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V2",
+      "imagem": "24-glimwood-tangle-v2.png",
+      "geometria": "24-glimwood-tangle-v2.json",
+      "resolucao_px": [
+        1728,
+        1920
+      ],
+      "sha256_imagem": "a630d703ca38ed3f60e94e82cde4f819e0ca48adc5b097ac9a3714e7fa485713",
+      "sha256_geometria": "268876ef3d11ad5bdb6abeb442b4f74053b842a09a368df383d20420494b9907",
+      "sha256_geometria_prototipo": "0a31e377e9eca81a4084669f5deef1755234488bbce049ce43718d45ab1d0048",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 25,
+      "prancha_revisao_visual": 24,
+      "slug": "tower-summit",
+      "local": "Tower Summit",
+      "categoria": "Localidades e marcos",
+      "versao_visual": "V1",
+      "imagem": "25-tower-summit-v1.png",
+      "geometria": "25-tower-summit-v1.json",
+      "resolucao_px": [
+        1408,
+        1088
+      ],
+      "sha256_imagem": "2da1908460c3e14c768651270df3a883d655706691e70a42d2d8794de65286aa",
+      "sha256_geometria": "f46dc219f003305f5579f5ec03c4c3f96a9d60b6e6ffc5f6824868e4fd1e408c",
+      "sha256_geometria_prototipo": "875e73ded567e15d9897ec9d28413f327462e4d463d1d3c2de8b3588a1a43142",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 26,
+      "prancha_revisao_visual": 25,
+      "slug": "meetup-spot",
+      "local": "Meetup Spot",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "26-meetup-spot-v2.png",
+      "geometria": "26-meetup-spot-v2.json",
+      "resolucao_px": [
+        768,
+        640
+      ],
+      "sha256_imagem": "1ad5029852b3f682dd0644d317aaebf6c827532a4f3e5a9f7b90f71e233a3b8c",
+      "sha256_geometria": "86ca0d593ef9dc18ef842c3cf0224d305d26cdf7e76dc63664e077ba2119d89d",
+      "sha256_geometria_prototipo": "8c87299d37d7c8d34aff7a8615c484116a46a0292e37f761944ff1573d5d45e0",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 27,
+      "prancha_revisao_visual": 26,
+      "slug": "rolling-fields",
+      "local": "Rolling Fields",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "27-rolling-fields-v2.png",
+      "geometria": "27-rolling-fields-v2.json",
+      "resolucao_px": [
+        2944,
+        1568
+      ],
+      "sha256_imagem": "f81aa4967eb4cc75f7fe765c3ab688389c162f843b665f972054088d89ee63cd",
+      "sha256_geometria": "42325dd474def4766b7ab89c166101004a9f2f25230f78821011c68f7fc6caf8",
+      "sha256_geometria_prototipo": "d23f0a2dbe10d2eb168b4b295180c340fea9887f2b494add7be351cdaea37ebf",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 28,
+      "prancha_revisao_visual": 27,
+      "slug": "dappled-grove",
+      "local": "Dappled Grove",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "28-dappled-grove-v2.png",
+      "geometria": "28-dappled-grove-v2.json",
+      "resolucao_px": [
+        928,
+        1312
+      ],
+      "sha256_imagem": "6d3ec7d3f38b2907cbdeed6c03940921e222531620c85c7f1d07fbc37098a5f0",
+      "sha256_geometria": "08c979a14376b886ecc4e1b17dfb078a255307257f6117e4bc06587f586fc1b0",
+      "sha256_geometria_prototipo": "124f42154e0987c709500208317d7b01f667376a83edc49844d0a96e1e82e3ca",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 29,
+      "prancha_revisao_visual": 28,
+      "slug": "watchtower-ruins",
+      "local": "Watchtower Ruins",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "29-watchtower-ruins-v2.png",
+      "geometria": "29-watchtower-ruins-v2.json",
+      "resolucao_px": [
+        960,
+        992
+      ],
+      "sha256_imagem": "15701d6b876ce3a88b53c2b663c3ba7aff1f586b5b2ed6ff0dcbec065408e8cf",
+      "sha256_geometria": "6db5b50a253094f518527ecb7df81ea66275b0437e64f9055581b17fb809fc45",
+      "sha256_geometria_prototipo": "f2b24a0d31d7f8c0f618c4c32eb888f5a557f55575c64abbab0c9710dd0ba1fc",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 30,
+      "prancha_revisao_visual": 29,
+      "slug": "west-lake-axewell",
+      "local": "West Lake Axewell",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "30-west-lake-axewell-v2.png",
+      "geometria": "30-west-lake-axewell-v2.json",
+      "resolucao_px": [
+        1184,
+        1856
+      ],
+      "sha256_imagem": "cd8cf0471379d6cdd40e78c0e9da3be2caf3ab82c9c0742a73bfe4d3a16407f2",
+      "sha256_geometria": "d26d9f42e9a32910e9f5c9ecfb12613218051b655f5af44a85596fc9f8c72ad1",
+      "sha256_geometria_prototipo": "bfef83cbefbd18d12b818466d150689a281968ff1ef53ab956b5c7232e1e7a0b",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 31,
+      "prancha_revisao_visual": 30,
+      "slug": "east-lake-axewell",
+      "local": "East Lake Axewell",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "31-east-lake-axewell-v2.png",
+      "geometria": "31-east-lake-axewell-v2.json",
+      "resolucao_px": [
+        1856,
+        2112
+      ],
+      "sha256_imagem": "920cc08e7c7405b235551f60e75ec20a36798331f95ca8db309c0e90e1a9a559",
+      "sha256_geometria": "cc86a1444f062b18a33c3d1e8860e8f7c77723d6890c6d88615d444a242d3161",
+      "sha256_geometria_prototipo": "c1f2a35ede0d5c7571f2da219c6e85081ea60f6679031745a53c5239ff080959",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 32,
+      "prancha_revisao_visual": 31,
+      "slug": "axews-eye",
+      "local": "Axew’s Eye",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "32-axews-eye-v2.png",
+      "geometria": "32-axews-eye-v2.json",
+      "resolucao_px": [
+        1248,
+        896
+      ],
+      "sha256_imagem": "d51e7c54fb678efcb75940bb234ca5217557877379656406e0aefab62325fbe8",
+      "sha256_geometria": "1f1a6d1ebb306abea152319032c40eaf8789d13f19fa983a2bcee618463093d5",
+      "sha256_geometria_prototipo": "747a8772b09fd27419fd4caf1be34f12945c1bea3d0fbff41aabeb70a5518fee",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 33,
+      "prancha_revisao_visual": 32,
+      "slug": "south-lake-miloch",
+      "local": "South Lake Miloch",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "33-south-lake-miloch-v2.png",
+      "geometria": "33-south-lake-miloch-v2.json",
+      "resolucao_px": [
+        1248,
+        1664
+      ],
+      "sha256_imagem": "5a1061b13745fcb981680082aab5e54104263b37725e448721fa0c6c329e7c4a",
+      "sha256_geometria": "36e2f849aa7ee9a2339907b384e4abee79cbbeb6f1953f506770e331e9f4eb23",
+      "sha256_geometria_prototipo": "4daffe67210f28bc48f4a57845e39585b10f1da40840136868aafa9d700b5844",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 34,
+      "prancha_revisao_visual": 33,
+      "slug": "north-lake-miloch",
+      "local": "North Lake Miloch",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "34-north-lake-miloch-v2.png",
+      "geometria": "34-north-lake-miloch-v2.json",
+      "resolucao_px": [
+        1824,
+        928
+      ],
+      "sha256_imagem": "962619549aa52beeb4e862d1c32115c3bbfa7ada9a118c5e942cabf808d4eacb",
+      "sha256_geometria": "f5de5a1f5d1d114421d54b4856d0f1e898463ca9da6b99039311c9d63b3ffc68",
+      "sha256_geometria_prototipo": "a5490f8f49d81c82c1677fc30243a0e1d0c246f590b97c671a56c9e1706963e5",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 35,
+      "prancha_revisao_visual": 34,
+      "slug": "giants-seat",
+      "local": "Giant’s Seat",
+      "categoria": "Área Selvagem Sul",
+      "versao_visual": "V2",
+      "imagem": "35-giants-seat-v2.png",
+      "geometria": "35-giants-seat-v2.json",
+      "resolucao_px": [
+        832,
+        1536
+      ],
+      "sha256_imagem": "b184a31a60fbce5f058d7e74f34a11df6d78ba44f5b4820ab80e424829521992",
+      "sha256_geometria": "7f7f201ae61e26172c7c210e149c8340e571fef6ad9810999f61773f83d72ffa",
+      "sha256_geometria_prototipo": "fd0f84cf8051646c6b766609329352e147b7bd959f97847b552ccc052bc347d3",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 36,
+      "prancha_revisao_visual": 35,
+      "slug": "motostoke-riverbank",
+      "local": "Motostoke Riverbank",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "36-motostoke-riverbank-v2.png",
+      "geometria": "36-motostoke-riverbank-v2.json",
+      "resolucao_px": [
+        1184,
+        864
+      ],
+      "sha256_imagem": "1b6cf2c9d739db89c026f624bcca2394fc7f915e7b720db3676c0c0ad83dc78b",
+      "sha256_geometria": "582104f1931d20f5a6c68b6ee0eb19618c26945e739109d026e110dd7583a6ca",
+      "sha256_geometria_prototipo": "246a0ac0c1a91e3a20bf34c355185f99b29edb27d49c67ee3bdd8fc1588a4400",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 37,
+      "prancha_revisao_visual": 36,
+      "slug": "bridge-field",
+      "local": "Bridge Field",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V3",
+      "imagem": "37-bridge-field-v3.png",
+      "geometria": "37-bridge-field-v3.json",
+      "resolucao_px": [
+        1536,
+        992
+      ],
+      "sha256_imagem": "dfc3181805335a4b7f8b6afb7982ab7cd18d5bddde281bfc1e6a29f73b7abcd7",
+      "sha256_geometria": "9bcdc16f70a3648d4192f21da3735aeca5a47c998a64291cfb123810d12aa483",
+      "sha256_geometria_prototipo": "e8dd19002f969e7683cdfe679ffc73d799e507dcb3787fde2d5f4882e8f4f7ef",
+      "fachadas_por_origem": {
+        "Kanto": 1,
+        "Hoenn": 0
+      },
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 38,
+      "prancha_revisao_visual": 37,
+      "slug": "stony-wilderness",
+      "local": "Stony Wilderness",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "38-stony-wilderness-v2.png",
+      "geometria": "38-stony-wilderness-v2.json",
+      "resolucao_px": [
+        1856,
+        896
+      ],
+      "sha256_imagem": "fbf9430b7f4832dd2dd891fd1a5a60b5120b176a20becc37f4600e187a2dde71",
+      "sha256_geometria": "0a230ec107f8df9268c9160e775f040b516351a2c2daae714b79d64b11c61c6d",
+      "sha256_geometria_prototipo": "9096cec432bb35ce840c98bff0aafff5f21e04a3d0dd403a967044a7b3c5120a",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 39,
+      "prancha_revisao_visual": 38,
+      "slug": "dusty-bowl",
+      "local": "Dusty Bowl",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "39-dusty-bowl-v2.png",
+      "geometria": "39-dusty-bowl-v2.json",
+      "resolucao_px": [
+        1568,
+        1344
+      ],
+      "sha256_imagem": "2b3adaa81a4018906e916cf8432fc8090767979df5470e09592226e64de615a3",
+      "sha256_geometria": "909f32b32b2fafa8b58c31a975183b609867f8e9f4f396baec1743d474cbc9a6",
+      "sha256_geometria_prototipo": "0248fdf4cfafe0b7e0340a65825bc3d8c70736e60a0694ad828246f262afdd22",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 40,
+      "prancha_revisao_visual": 39,
+      "slug": "giants-mirror",
+      "local": "Giant’s Mirror",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "40-giants-mirror-v2.png",
+      "geometria": "40-giants-mirror-v2.json",
+      "resolucao_px": [
+        960,
+        1472
+      ],
+      "sha256_imagem": "c00b701a6cefd22a9b331d26d291382d5ef6ccb2e441fa1816142bdf525b1297",
+      "sha256_geometria": "59f3f7e944b91ea8a946f5564cceab84c39b8fd6905479510ceab3bc0afab7db",
+      "sha256_geometria_prototipo": "f2c2a8ea4403a089d38a348e3decd3f1b622699f1ad5974f41c8641f80e26748",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 41,
+      "prancha_revisao_visual": 40,
+      "slug": "giants-cap",
+      "local": "Giant’s Cap",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "41-giants-cap-v2.png",
+      "geometria": "41-giants-cap-v2.json",
+      "resolucao_px": [
+        1216,
+        1344
+      ],
+      "sha256_imagem": "d77eb9f185444b260e7675a99abe0e724f976020adb3edff4b52fad5d661b9d0",
+      "sha256_geometria": "26de54da27cdb1b52ea67082d6d3543d830e5fd6d9c5394075ea652c02d35fca",
+      "sha256_geometria_prototipo": "4363a11386059fa42def40cebfbd0835f4d2cd0eb2eb6dbca2a12debb9e384d3",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 42,
+      "prancha_revisao_visual": 41,
+      "slug": "hammerlocke-hills",
+      "local": "Hammerlocke Hills",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "42-hammerlocke-hills-v2.png",
+      "geometria": "42-hammerlocke-hills-v2.json",
+      "resolucao_px": [
+        1792,
+        896
+      ],
+      "sha256_imagem": "4d10e788df337a1652c1c9f41cec459983c92ac5810ae12353eef0d15fc8a342",
+      "sha256_geometria": "9c1cb930bb4df9db71547f9e7fb204e21bc9700f0e6b246c2084db88d51f3f2d",
+      "sha256_geometria_prototipo": "b137376f54fc477d332e1aea529754a4362b55314ff7427f63a023eddb775a5a",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    },
+    {
+      "numero": 43,
+      "prancha_revisao_visual": 42,
+      "slug": "lake-of-outrage",
+      "local": "Lake of Outrage",
+      "categoria": "Área Selvagem Norte",
+      "versao_visual": "V2",
+      "imagem": "43-lake-of-outrage-v2.png",
+      "geometria": "43-lake-of-outrage-v2.json",
+      "resolucao_px": [
+        960,
+        1472
+      ],
+      "sha256_imagem": "99fa1dd4fd66feb7aec75b6cef3fe7fc81b84b673a4978038570dae473fcf7e7",
+      "sha256_geometria": "39fc848bff4e30691e4496c99cefa55bfb50b206382ac74a8a767555398e3887",
+      "sha256_geometria_prototipo": "410d8ef6c029e9b04054c77a94cfd57b1c0f22dab01b9c8d934cd07e19fed8c3",
+      "fachadas_por_origem": {},
+      "referencia_geometria": "Geometria visual da versão aprovada"
+    }
+  ]
+}

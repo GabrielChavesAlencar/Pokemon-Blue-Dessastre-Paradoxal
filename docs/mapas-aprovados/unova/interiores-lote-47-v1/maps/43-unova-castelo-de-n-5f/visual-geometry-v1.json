@@ -1,0 +1,28 @@
+{
+  "art_sha256": "8d9dd3c3cf365311f09eecc8dd0d95fe2462d9c170df6040d13729ba5efe67f3",
+  "geometry_scope": "visual_design_only_not_native_map_data",
+  "geometry_type": "reference_crop_and_visual_anchor_points",
+  "map_id": null,
+  "review_number": 43,
+  "revision": "V1",
+  "schema": "unova-visual-geometry-v1",
+  "slug": "unova-castelo-de-n-5f",
+  "visual_geometry": {
+    "escala_inteira": 3,
+    "forma_no_codigo": "hall5",
+    "pontos_geometricos_referencia_local": {
+      "escada_4f": [
+        336,
+        76
+      ],
+      "sala_do_trono": [
+        200,
+        29
+      ]
+    },
+    "tamanho_previa_px": [
+      1263,
+      345
+    ]
+  }
+}
