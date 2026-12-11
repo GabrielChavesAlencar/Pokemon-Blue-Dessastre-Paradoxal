@@ -15,6 +15,9 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_rescue.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_hala*'
       - 'qa/regions/alola_campaign/primary_v01/schoolyard_usum_v01.json'
+      - 'qa/regions/alola_campaign/primary_v01/hauoli_city_usum_v01.json'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry.*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/school_interior_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_school_*.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_school_*.py'
@@ -142,6 +145,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_entry_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Entrada de Hauoli inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_exit.rb
           if ($LASTEXITCODE -ne 0) { throw 'Eventos da saída da Escola inválidos.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_exit_native.rb

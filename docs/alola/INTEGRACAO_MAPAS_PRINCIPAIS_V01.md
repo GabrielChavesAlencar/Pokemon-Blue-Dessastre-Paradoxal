@@ -95,3 +95,9 @@ A rodada seguinte prova as cinco batalhas e os quatro prêmios de roteiro da Esc
 ### Saída da Escola e Tauros
 
 A próxima rodada verifica a saída de USUM na sequência Ilima → Lillie → Hala → Tauros, usando a vitória e o recebimento verificáveis do prêmio de Emily. Posição, recusa e movimento real de Tauros são testados junto da reabertura. A passagem local pode desobstruir, mas a entrada final de Hau’oli continua selada até a rodada do Map6001. Esta etapa não adiciona outra entrada aos 8/104 blocos com prova nativa; nada publicado.
+
+[Game.exe #48894163539](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48894163539) confirmou os quatro eventos na ordem de USUM: Ilima validou a vitória/recompensa real de Emily, Lillie acompanhou a saída, Hala fez o pedido e Tauros saiu da passagem depois do carinho. Uma recusa ou ação antes de Hala não removeu o bloqueio. A passagem local continuou livre após reabrir, e a cidade não chegou a ser instalada nessa rodada.
+
+### Hau’oli: primeira passagem (Map6001)
+
+A rodada seguinte monta a arte aprovada de 86 × 51 tiles do Map6001 sob seu dono do registro. Verifica negativa sem recibo, ida até a praia e volta aos Arredores após reabertura, com o limite da Rota 2 fechado. Não monta o Centro Turístico, comércio, mercado de malasadas, Photo Club nem Marina em separado. Enquanto o workflow não passar, a contagem permanece 8/104 com testes, sem distribuição.

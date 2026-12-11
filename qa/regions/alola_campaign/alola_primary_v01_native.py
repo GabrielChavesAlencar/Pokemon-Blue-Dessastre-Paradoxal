@@ -26,6 +26,7 @@ from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
 from alola_primary_v01_school_story_movement import proven_story_legs
+from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
 from alola_primary_v01_school_actors import add_student_content
 from alola_primary_v01_outskirts_center import center_palette_for_candidate
@@ -728,6 +729,45 @@ def main():
         boot(game,leaving,"school_exit_v01_cold",f"{nonce},{exit_cold},6010,1",leaving_env,1)
         require(sha(leaving_file)==exit_hash and sha(story_file)==story_hash and sha(entry_file)==entry_hash,
                 "School departure proof rewrote a prior save")
+        require(HAUOLI not in index and sha(route_map)==issued[route_map.name.casefold()] and 6011 not in index,
+                "City or Route2 changed before its proof")
+        hauoli_route,hauoli_room,hauoli_legs=mount_city(route_map.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("hauoli_city_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],atlas(route_slot))
+        route_map.write_bytes(hauoli_route)
+        issued[route_map.name.casefold()]=sha(route_map)
+        hauoli_path=data/f"Map{HAUOLI}.rxdata"
+        with hauoli_path.open("xb") as f:
+            f.write(hauoli_room)
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        index[HAUOLI]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Hauoli","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in hauoli_legs.items():
+            require(0<len(leg)<=120,"unchecked Hauoli approach")
+            (data/f"alola-primary-v01-hauoli-entry-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,HAUOLI,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        src="alola_primary_v01_hauoli_entry_native.rb"
+        shutil.copy2(Path(__file__).with_name(src),data/src)
+        city=runner/"blue-alola-primary-hauoli-entry-profile"
+        for d in ("appdata","local","home","saves"):
+            (city/d).mkdir(parents=True)
+        city_file=city/"saves"/leaving_file.name
+        shutil.copyfile(leaving_file,city_file)
+        require(sha(city_file)==exit_hash,"City requires the actual School departure save")
+        city_env=dict(env,APPDATA=str(city/"appdata"),LOCALAPPDATA=str(city/"local"),
+                      USERPROFILE=str(city/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(city))
+        city_mark="ALOLA_PRIMARY_V01_APPROVED_HAUOLI_ENTRY_NATIVE_OK"
+        city_cold="ALOLA_PRIMARY_V01_APPROVED_HAUOLI_ENTRY_REOPEN_OK"
+        boot(game,city,"hauoli_entry_v01",f"{nonce},{city_mark},{HAUOLI},1",city_env,1,timeout=265)
+        city_hash=sha(city_file)
+        require(city_hash!=exit_hash and list((city/"saves").iterdir())==[city_file],
+                "City proof did not save exactly in its own slot")
+        boot(game,city,"hauoli_entry_v01_cold",f"{nonce},{city_cold},6010,1",city_env,1)
+        require(sha(city_file)==city_hash and sha(leaving_file)==exit_hash and sha(story_file)==story_hash,
+                "City proof wrote into earlier saves")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -739,7 +779,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
-        "school_exit_owned_story_cues":4,"tauros_clears_approach":True,"school_exit_cold_reopen":True,"hauoli_activated":False,
+        "school_exit_owned_story_cues":4,"tauros_clears_approach":True,"school_exit_cold_reopen":True,"hauoli_first_entry":True,"hauoli_cold_reopen":True,"route02_sealed":True,
         "school_student_native_wins":5,"school_reward_transactions":True,"school_upper_unlock_after_students":True,"school_story_reopen":True,
         "school_building_entry_owned":True,"school_building_entry_cold_reopen":True,"school_native_wild_cells":len(school_grass),"school_upper_locked":True,
         "schoolyard_map_6030_approved":True,"schoolyard_native_roundtrip":True,"school_city_gate_preserved":True,"schoolyard_cold_reopen":True,
@@ -779,6 +819,8 @@ def main():
     print(story_cold)
     print(exit_mark)
     print(exit_cold)
+    print(city_mark)
+    print(city_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
