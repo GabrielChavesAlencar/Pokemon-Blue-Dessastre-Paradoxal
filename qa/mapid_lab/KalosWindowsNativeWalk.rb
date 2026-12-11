@@ -89,7 +89,15 @@ module BlueKalosNativeWalk
     nonce,mid,event,action=raw.strip.split("|",4)
     need(nonce==NONCE && %w[touch use].include?(action),"Invalid native route request")
     mid,eid=Integer(mid),Integer(event)
-    need((5000..5010).cover?(mid) || [5022,5071,5099,5109,5110].include?(mid),"Route outside R04 QA")
+    walk_r06=ENV["BLUE_MAPID_R06_WALK"]=="1"
+    legacy=(5000..5010).cover?(mid) || [5022,5071,5099,5109,5110].include?(mid)
+    admitted={
+      5106=>{0=>"touch",1=>"touch"}, 5111=>{0=>"touch",1=>"touch",2=>"touch"},
+      5112=>{0=>"touch",1=>"touch",2=>"touch"}, 5139=>{0=>"touch",1=>"touch",401=>"use"}
+    }
+    # Add only the central R06 test's actual objects. No R07 bridge, grants or state edits.
+    need(legacy || (walk_r06 && admitted.fetch(mid,{}).fetch(eid,nil)==action),
+         "Route outside hosted Kalos QA: #{mid}/#{eid}/#{action}")
     target=nil
     steps=face=nil
     if pos.first==mid && eid!=0
