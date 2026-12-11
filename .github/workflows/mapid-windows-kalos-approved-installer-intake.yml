@@ -114,3 +114,7 @@ jobs:
       - name: Validar que só a chegada em Camphrier muda na Rota 5
         shell: bash
         run: python3 -B -u qa/mapid_lab/kalos_windows_r06_preserve_r05.py
+
+      - name: Conferir apoios de interação dos atores de Camphrier e Parfum
+        shell: bash
+        run: python3 -B -u qa/mapid_lab/kalos_r06_actor_reachability.py
