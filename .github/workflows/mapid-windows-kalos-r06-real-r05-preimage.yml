@@ -145,7 +145,7 @@ jobs:
           sparse-checkout: docs/mapas-aprovados/kalos
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 'fa34e41d10b9c1f433f2b4928ce4e2e6a1e1b0a6'
+          ref: '733426ee4247e841d0e59fc2f27a9eb3135eb7a9'
           path: approved-r06-tools
           persist-credentials: false
           sparse-checkout: qa/mapid_lab
@@ -157,7 +157,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git -C approved-r06-tools rev-parse HEAD) -ne 'fa34e41d10b9c1f433f2b4928ce4e2e6a1e1b0a6') { throw 'Ferramentas R06 divergentes.' }
+          if ((git -C approved-r06-tools rev-parse HEAD) -ne '733426ee4247e841d0e59fc2f27a9eb3135eb7a9') { throw 'Ferramentas R06 divergentes.' }
           python -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
           if ($LASTEXITCODE -ne 0) { throw 'Pillow fixado indisponível.' }
           $visual = Join-Path $env:RUNNER_TEMP "kalos-r06-visual-$env:GITHUB_RUN_ID"
@@ -250,4 +250,4 @@ jobs:
           $packet = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R06_OVERLAY_PACKET_OK ')
           if ($packet.Count -ne 1) { throw 'O pacote R06 não foi comprovado.' }
           $data = $packet[0].Line.Substring('MAPID_WINDOWS_KALOS_R06_OVERLAY_PACKET_OK '.Length) | ConvertFrom-Json -AsHashtable
-          if ($data.map_count -ne 991 -or $data.old_tilesets_preserved -ne 220 -or $data.assigned_tilesets.Count -ne 5 -or $data.game_writes -ne 0 -or $data.mount_allowed -ne $false -or $data.installed -ne $false) { throw 'Pacote fora do escopo aprovado.' }
+          if ($data.map_count -ne 991 -or $data.old_tilesets_preserved -ne 220 -or $data.assigned_tilesets.Count -ne 5 -or $data.sealed_side_mouths -ne 2 -or $data.keeper_in_qa_packet -ne $true -or $data.game_writes -ne 0 -or $data.mount_allowed -ne $false -or $data.installed -ne $false) { throw 'Pacote fora do escopo aprovado.' }
