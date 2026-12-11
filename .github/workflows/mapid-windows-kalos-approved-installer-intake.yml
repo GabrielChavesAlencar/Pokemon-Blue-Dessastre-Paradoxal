@@ -122,3 +122,7 @@ jobs:
       - name: Conferir as passagens e o guardião da futura ponte da Rota 7
         shell: bash
         run: python3 -B -u qa/mapid_lab/kalos_r07_bridge_next_inputs.py
+
+      - name: Conferir a sequência de Furfrou e as dependências da ponte
+        shell: bash
+        run: ruby qa/mapid_lab/kalos_parfum_progression_source.rb
