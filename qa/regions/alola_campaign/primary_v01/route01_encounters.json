@@ -1,0 +1,28 @@
+{
+  "map_id": 6010,
+  "edition": "USUM",
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Alola_Route_1#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon",
+  "status": "table_validated_not_mounted",
+  "scripted_separate": [
+    {"role":"first_starter_scene_rustle","species":"YUNGOOS"},
+    {"role":"first_catch_after_kukui_tutorial","species":"GRUBBIN","level":4}
+  ],
+  "zones": [
+    {"key":"east_first_two","method":"grass","min":2,"max":3,"unlock":"starter_selected",
+     "day":[["CATERPIE",0,10],["LEDYBA",0,20],["PICHU",0,5],["BUNEARY",0,10],["PIKIPEK",0,20],["YUNGOOS",0,20],["GRUBBIN",0,15]],
+     "night":[["CATERPIE",0,10],["SPINARAK",0,20],["PICHU",0,5],["BUNEARY",0,10],["PIKIPEK",0,20],["RATTATA",1,20],["GRUBBIN",0,15]]},
+    {"key":"bay_overlook","method":"grass","min":2,"max":4,"unlock":"starter_selected","same_weights_as":"east_first_two"},
+    {"key":"west_and_near_iki","method":"grass","min":2,"max":3,"unlock":"starter_selected",
+     "day":[["CATERPIE",0,35],["BUNEARY",0,30],["YUNGOOS",0,35]],
+     "night":[["CATERPIE",0,35],["BUNEARY",0,30],["RATTATA",1,35]]},
+    {"key":"south_of_iki_tauros","method":"grass","min":11,"max":14,"unlock":"tauros_charge",
+     "day":[["YUNGOOS",0,20],["BONSLY",0,30],["MUNCHLAX",0,10],["PIKIPEK",0,20],["ROCKRUFF",0,20]],
+     "night":[["RATTATA",1,20],["BONSLY",0,30],["MUNCHLAX",0,10],["PIKIPEK",0,20],["ROCKRUFF",0,20]]},
+    {"key":"outskirts","method":"grass","min":4,"max":7,"unlock":"starter_selected",
+     "day":[["SLOWPOKE",0,20],["WINGULL",0,50],["INKAY",0,30]],
+     "night":[["SLOWPOKE",0,20],["WINGULL",0,50],["INKAY",0,30]]},
+    {"key":"outskirts_sea","method":"surf","min":15,"max":18,"unlock":"lapras_paddle",
+     "day":[["TENTACOOL",0,40],["WINGULL",0,20],["MANTYKE",0,20],["FINNEON",0,20]],
+     "night":[["TENTACOOL",0,40],["WINGULL",0,20],["MANTYKE",0,20],["FINNEON",0,20]]}
+  ]
+}

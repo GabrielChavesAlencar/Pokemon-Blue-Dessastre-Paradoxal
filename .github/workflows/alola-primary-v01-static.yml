@@ -1,0 +1,25 @@
+name: Alola primary v01 - source checks
+on:
+  push:
+    branches: [qa/alola-mapas-principais-v01]
+    paths:
+      - 'qa/regions/alola_campaign/**'
+      - '.github/workflows/alola-primary-v01-static.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/alola-mapas-principais-v01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check approved catalogue, stories and encounter tables
+        env:
+          PYTHONPATH: '.:./qa/regions/alola_campaign:./scripts/regions'
+        run: |
+          python3 -m compileall -q qa/regions/alola_campaign/alola_primary_v01_opening.py qa/regions/alola_campaign/alola_primary_v01_encounters.py qa/regions/alola_campaign/stage_alola_primary_v01.py
+          python3 -B qa/regions/alola_campaign/test_alola_primary_v01_opening.py

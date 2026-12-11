@@ -1,0 +1,25 @@
+# Alola — integração dos mapas principais e conteúdo USUM (v01)
+
+As referências visualmente aprovadas são prioritárias: **17 rotas, 61 exteriores e 26 conjuntos internos**, listados no catálogo de integração. São 104 entradas visuais, não 104 arquivos de mapa jogável. Setores só podem ser ligados ao dono correto depois de verificar as coordenadas no motor, as travas e a recuperação de save. Sete entradas internas ainda não têm MapID próprio confirmado: manter sem ID até revisar donos e registros, sem improvisar números. Áreas opcionais não viram requisitos da Liga só por terem arte principal.
+
+## Etapa inicial: Casa → Rota 1A/1B (Map6027 e Map6010)
+
+Em uma fonte Kanto auditada e numa montagem descartável:
+
+- A casa usa as três camadas exatas da v01 aprovada, preservando o MapID, o tamanho 22×16 e a ida e volta pela porta já existente entre (11,14) e (42,36). O novo spawn proposto (17,4) é só para começo de campanha; entrada regional e migração de saves não são alteradas.
+- A candidata inclui Mãe e Meowth, livro de regras e bolsa/chapéu. Os sprites são da fonte Kanto auditada, e o da Mãe é provisório. Não há encontro selvagem dentro da casa.
+- A Rota 1 mantém os eventos já serializados de inicial e primeiro Hau. A Poção e o Antiparalítico usam a API nativa de item: a página vazia é condicional à aceitação pelo inventário, sem gravar estado global compartilhado.
+- Foram montados dois `.rxdata` descartáveis em fonte, com round-trip Marshal e prova estática das posições e do contrato da porta. **Isso não é teste no Game.exe**, não valida a execução dos scripts de evento e não altera campanha/instalador.
+- O arquivo de encontros USUM separa seis zonas: primeiras gramas do leste, mirante, caminho oeste e Iki, faixa de Tauros, Arredores e água. Dia/noite, Rattata de Alola e faixas de nível são preservados. Há 1.200 rolagens exercitadas em fonte. **Ainda sem ligar as tabelas ao motor**: é preciso primeiro classificar as gramas reais e testar captura, forma, bloqueios de montaria e ausência de encontro fora da zona.
+- A cena de primeiro Grubbin e o primeiro inicial não são entradas aleatórias. O prólogo completo de mãe/bolsa, a confirmação nativa de pickup, os treinadores de caminho e o tutorial de captura ainda têm provas pendentes. O evento de porta de QA não foi reescrito para impor a nova regra antes da prova do fluxo e da compatibilidade.
+
+## Sequência para montar o restante
+
+O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/Rota 1, Iki/Mahalo, escola/Hau’oli, Ilima/Hala, provas de Akala, Olivia, Hokulani, Acerola/Po Town, Aether, Poni/Necrozma e Mina/Liga. Ele separa NPCs, recompensas, travas, batalhas roteirizadas e encontros aleatórios; não inventa novos serviços ou eventos em casas opcionais.
+
+1. Provar Map6027/6010 em Windows descartável: sprites, acesso ao quarto, ida e volta, itens com bolsa cheia e após save/reabertura. Comparar dados antes e depois, sem mexer nos mapas de outras regiões.
+2. Vincular a classificação de zonas ao terreno da Rota 1A/1B e testar encontros naturais no motor, sem usar uma tabela única para o Map6010.
+3. Reaplicar os papéis e contratos já existentes para Iki/Mahalo/Escola e avançar por arcos. Em escolas, ruínas, Megamart, cânion, Aether e Liga, a geometria aprovada não autoriza portas extras. Só abrir o interior quando houver dono, coordenadas e evento de retorno verificados.
+4. Antes de qualquer instalação, medir save/reload/rollback na base de destino atual, Windows e Android. Não alterar main, instaladores ou saves pessoais neste ramo.
+
+[Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon) · [Encontros da Rota 1 USUM](https://bulbapedia.bulbagarden.net/wiki/Alola_Route_1#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon).

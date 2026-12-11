@@ -1,0 +1,1143 @@
+{
+  "schema": "blue-alola-primary-design-contract-v01",
+  "edition": "USUM",
+  "release_enabled": false,
+  "reference_status": "primary_design_only",
+  "entries": [
+    {
+      "key": "routes-01",
+      "group": "routes",
+      "label": "Rota 1A + 1B (Map6010)",
+      "owner_refs": [
+        6010
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "opening_candidate_static"
+    },
+    {
+      "key": "routes-02",
+      "group": "routes",
+      "label": "Rota 2 (Map6011)",
+      "owner_refs": [
+        6011
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-02-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-03",
+      "group": "routes",
+      "label": "Rota 3 (Map6012)",
+      "owner_refs": [
+        6012
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-03-v02/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-04",
+      "group": "routes",
+      "label": "Rota 4 (Map6013)",
+      "owner_refs": [
+        6013
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-04-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-05",
+      "group": "routes",
+      "label": "Rota 5 (Map6014)",
+      "owner_refs": [
+        6014
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-05-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-06",
+      "group": "routes",
+      "label": "Rota 6 (Map6015)",
+      "owner_refs": [
+        6015
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-06-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-07",
+      "group": "routes",
+      "label": "Rota 7 (Map6016)",
+      "owner_refs": [
+        6016
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-07-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-08",
+      "group": "routes",
+      "label": "Rota 8 (Map6017)",
+      "owner_refs": [
+        6017
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-08-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-09",
+      "group": "routes",
+      "label": "Rota 9 (Map6018)",
+      "owner_refs": [
+        6018
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/rota-09-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-10",
+      "group": "routes",
+      "label": "Rota 10 (6019)",
+      "owner_refs": [
+        6019
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-11",
+      "group": "routes",
+      "label": "Rota 11 (6020)",
+      "owner_refs": [
+        6020
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-12",
+      "group": "routes",
+      "label": "Rota 12 (6021)",
+      "owner_refs": [
+        6021
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-13",
+      "group": "routes",
+      "label": "Rota 13 (6022)",
+      "owner_refs": [
+        6022
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-14",
+      "group": "routes",
+      "label": "Rota 14 (6023)",
+      "owner_refs": [
+        6023
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-15",
+      "group": "routes",
+      "label": "Rota 15 (6024)",
+      "owner_refs": [
+        6024
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-16",
+      "group": "routes",
+      "label": "Rota 16 (6025)",
+      "owner_refs": [
+        6025
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "routes-17",
+      "group": "routes",
+      "label": "Rota 17 (6026)",
+      "owner_refs": [
+        6026
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/STATUS_REDESENHO_ROTAS.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-01",
+      "group": "exteriors",
+      "label": "Hau’oli City",
+      "owner_refs": [
+        6001
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/hauoli-city-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-02",
+      "group": "exteriors",
+      "label": "Iki Town",
+      "owner_refs": [
+        6000
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/iki-town-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-03",
+      "group": "exteriors",
+      "label": "Mahalo Trail",
+      "owner_refs": [
+        6028
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/mahalo-trail-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-04",
+      "group": "exteriors",
+      "label": "Ruínas do Conflito (exterior)",
+      "owner_refs": [
+        6029
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/ruins-of-conflict-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-05",
+      "group": "exteriors",
+      "label": "Escola de Treinadores (pátio)",
+      "owner_refs": [
+        6030
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/trainers-school-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-06",
+      "group": "exteriors",
+      "label": "Entrada de Verdant Cavern",
+      "owner_refs": [
+        6011,
+        6032
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/verdant-entrance-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-07",
+      "group": "exteriors",
+      "label": "Cemitério de Hau’oli",
+      "owner_refs": [
+        6033
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/hauoli-cemetery-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-08",
+      "group": "exteriors",
+      "label": "Campos de Frutas",
+      "owner_refs": [
+        6034
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/berry-fields-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-09",
+      "group": "exteriors",
+      "label": "Big Wave Beach",
+      "owner_refs": [
+        6035
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/big-wave-beach-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-10",
+      "group": "exteriors",
+      "label": "Melemele Meadow",
+      "owner_refs": [
+        6036
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/melemele-meadow-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-11",
+      "group": "exteriors",
+      "label": "Kala’e Bay",
+      "owner_refs": [
+        6038
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/kalae-bay-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-12",
+      "group": "exteriors",
+      "label": "Melemele Sea",
+      "owner_refs": [
+        6039
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/melemele-sea-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-13",
+      "group": "exteriors",
+      "label": "Ten Carat Hill (clareira)",
+      "owner_refs": [
+        6040
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/ten-carat-hill-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-14",
+      "group": "exteriors",
+      "label": "Heahea Beach",
+      "owner_refs": [
+        6041
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/heahea-beach-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-15",
+      "group": "exteriors",
+      "label": "Heahea City",
+      "owner_refs": [
+        6002
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/heahea-city-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-16",
+      "group": "exteriors",
+      "label": "Pikachu Valley",
+      "owner_refs": [
+        6042
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/pikachu-valley-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-17",
+      "group": "exteriors",
+      "label": "Paniola Town",
+      "owner_refs": [
+        6003
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/paniola-town-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-18",
+      "group": "exteriors",
+      "label": "Paniola Ranch (inclui fachada da creche)",
+      "owner_refs": [
+        6043
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/paniola-ranch-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-19",
+      "group": "exteriors",
+      "label": "Brooklet Hill",
+      "owner_refs": [
+        6045
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/brooklet-hill-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-20",
+      "group": "exteriors",
+      "label": "Royal Avenue (inclui fachada do Domo)",
+      "owner_refs": [
+        6004
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/royal-avenue-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-21",
+      "group": "exteriors",
+      "label": "Wela Volcano Park",
+      "owner_refs": [
+        6046
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/wela-volcano-park-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-22",
+      "group": "exteriors",
+      "label": "Lush Jungle",
+      "owner_refs": [
+        6048
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/lush-jungle-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-23",
+      "group": "exteriors",
+      "label": "Centro de Restauração de Fósseis (exterior)",
+      "owner_refs": [
+        6049
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/fossil-restoration-center-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-24",
+      "group": "exteriors",
+      "label": "Konikoni City",
+      "owner_refs": [
+        6005
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/konikoni-city-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-25",
+      "group": "exteriors",
+      "label": "Memorial Hill",
+      "owner_refs": [
+        6051
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/memorial-hill-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-26",
+      "group": "exteriors",
+      "label": "Akala Outskirts",
+      "owner_refs": [
+        6052
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/akala-outskirts-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-27",
+      "group": "exteriors",
+      "label": "Ruínas da Vida (exterior)",
+      "owner_refs": [
+        6053
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/ruins-of-life-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-28",
+      "group": "exteriors",
+      "label": "Hano Grand Resort (exterior)",
+      "owner_refs": [
+        6054
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/hano-grand-resort-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-29",
+      "group": "exteriors",
+      "label": "Hano Beach",
+      "owner_refs": [
+        6055
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/hano-beach-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-30",
+      "group": "exteriors",
+      "label": "Malie City (exterior)",
+      "owner_refs": [
+        6006
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/malie-city-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-31",
+      "group": "exteriors",
+      "label": "Jardim de Malie",
+      "owner_refs": [
+        6057
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/malie-garden-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-32",
+      "group": "exteriors",
+      "label": "Outer Cape",
+      "owner_refs": [
+        6058
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/outer-cape-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-33",
+      "group": "exteriors",
+      "label": "Monte Hokulani (exterior)",
+      "owner_refs": [
+        6059
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/mount-hokulani-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-34",
+      "group": "exteriors",
+      "label": "Blush Mountain (exterior)",
+      "owner_refs": [
+        6061
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/blush-mountain-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-35",
+      "group": "exteriors",
+      "label": "Ula’ula Beach",
+      "owner_refs": [
+        6063
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/ulaula-beach-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-36",
+      "group": "exteriors",
+      "label": "Tapu Village",
+      "owner_refs": [
+        6007
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/tapu-village-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-37",
+      "group": "exteriors",
+      "label": "Thrifty Megamart abandonado (exterior)",
+      "owner_refs": [
+        6066
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/thrifty-megamart-v01/README.md",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-38",
+      "group": "exteriors",
+      "label": "Aether House",
+      "owner_refs": [
+        6067
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/01-aether-house.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-39",
+      "group": "exteriors",
+      "label": "Haina Desert",
+      "owner_refs": [
+        6064
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/02-haina-desert.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-40",
+      "group": "exteriors",
+      "label": "Ruínas da Abundância",
+      "owner_refs": [
+        6065
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/03-ruins-of-abundance.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-41",
+      "group": "exteriors",
+      "label": "Ula’ula Meadow",
+      "owner_refs": [
+        6068
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/04-ulaula-meadow.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-42",
+      "group": "exteriors",
+      "label": "Lago do Sol e da Lua",
+      "owner_refs": [
+        6069
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/05-lake-sunne-moone.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-43",
+      "group": "exteriors",
+      "label": "Po Town e Shady House",
+      "owner_refs": [
+        6008
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/06-po-town.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-44",
+      "group": "exteriors",
+      "label": "Monte Lanakila e Liga Pokémon",
+      "owner_refs": [
+        6071,
+        6072
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/07-lanakila-league.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-45",
+      "group": "exteriors",
+      "label": "Seafolk Village e cais",
+      "owner_refs": [
+        6009
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/08-seafolk-village.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-46",
+      "group": "exteriors",
+      "label": "Poni Beach",
+      "owner_refs": [
+        6073
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/09-poni-beach.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-47",
+      "group": "exteriors",
+      "label": "Poni Wilds",
+      "owner_refs": [
+        6074
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/10-poni-wilds.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-48",
+      "group": "exteriors",
+      "label": "Ancient Poni Path",
+      "owner_refs": [
+        6075
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/11-ancient-poni-path.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-49",
+      "group": "exteriors",
+      "label": "Poni Breaker Coast",
+      "owner_refs": [
+        6076
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/12-poni-breaker-coast.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-50",
+      "group": "exteriors",
+      "label": "Ruínas da Esperança",
+      "owner_refs": [
+        6077
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/13-ruins-of-hope.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-51",
+      "group": "exteriors",
+      "label": "Exeggutor Island",
+      "owner_refs": [
+        6078
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/14-exeggutor-island.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-52",
+      "group": "exteriors",
+      "label": "Vast Poni Canyon (trechos abertos)",
+      "owner_refs": [
+        6079
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/15-vast-poni-canyon.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-53",
+      "group": "exteriors",
+      "label": "Altar do Sol e da Lua",
+      "owner_refs": [
+        6080
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/16-altar-sunne-moone.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-54",
+      "group": "exteriors",
+      "label": "Poni Grove",
+      "owner_refs": [
+        6081
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/17-poni-grove.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-55",
+      "group": "exteriors",
+      "label": "Poni Plains",
+      "owner_refs": [
+        6082
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/18-poni-plains.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-56",
+      "group": "exteriors",
+      "label": "Poni Meadow",
+      "owner_refs": [
+        6083
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/19-poni-meadow.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-57",
+      "group": "exteriors",
+      "label": "Poni Coast",
+      "owner_refs": [
+        6085
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/20-poni-coast.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-58",
+      "group": "exteriors",
+      "label": "Poni Gauntlet",
+      "owner_refs": [
+        6086
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/21-poni-gauntlet.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-59",
+      "group": "exteriors",
+      "label": "Chegada ao Battle Tree",
+      "owner_refs": [
+        6087
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/22-battle-tree.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-60",
+      "group": "exteriors",
+      "label": "Aether Paradise (exterior)",
+      "owner_refs": [
+        6091
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/23-aether-paradise.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "exteriors-61",
+      "group": "exteriors",
+      "label": "Ultra Megalopolis",
+      "owner_refs": [
+        6092
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/exteriores-lote-v01/24-ultra-megalopolis.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-01",
+      "group": "interiors",
+      "label": "Casa inicial de Melemele",
+      "owner_refs": [
+        6027
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/casa-inicial-v01/README.md",
+      "game_status": "opening_candidate_static"
+    },
+    {
+      "key": "interiors-02",
+      "group": "interiors",
+      "label": "Laboratório de Kukui",
+      "owner_refs": [
+        6031
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/02-kukui-lab.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-03",
+      "group": "interiors",
+      "label": "Centros Pokémon do roteiro de Melemele",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/03-centro-tutorial.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-04",
+      "group": "interiors",
+      "label": "Escola de Treinadores",
+      "owner_refs": [
+        6030
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/04-escola.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-05",
+      "group": "interiors",
+      "label": "Centro de Informações Turísticas de Hau’oli",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/05-centro-turistico.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-06",
+      "group": "interiors",
+      "label": "Verdant Cavern",
+      "owner_refs": [
+        6032
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/06-verdant-cavern.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-07",
+      "group": "interiors",
+      "label": "Seaward Cave",
+      "owner_refs": [
+        6037
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/07-seaward-cave.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-08",
+      "group": "interiors",
+      "label": "Battle Royal Dome",
+      "owner_refs": [
+        6056
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/08-battle-royal.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-09",
+      "group": "interiors",
+      "label": "Dividing Peak Tunnel",
+      "owner_refs": [
+        6047
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/09-dividing-peak.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-10",
+      "group": "interiors",
+      "label": "Laboratório de Pesquisa Dimensional",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/10-lab-dimensional.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-11",
+      "group": "interiors",
+      "label": "Diglett’s Tunnel",
+      "owner_refs": [
+        6050
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/11-diglett-tunnel.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-12",
+      "group": "interiors",
+      "label": "Joalheria de Olivia",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/12-joalheria-olivia.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-13",
+      "group": "interiors",
+      "label": "Hano Grand Resort",
+      "owner_refs": [
+        6054
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/13-hano-resort.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-14",
+      "group": "interiors",
+      "label": "Biblioteca de Malie",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/14-biblioteca-malie.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-15",
+      "group": "interiors",
+      "label": "Observatório Hokulani",
+      "owner_refs": [
+        6060
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/15-hokulani-observatorio.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-16",
+      "group": "interiors",
+      "label": "Thrifty Megamart abandonado",
+      "owner_refs": [
+        6066
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/16-megamart-interior.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-17",
+      "group": "interiors",
+      "label": "Aether House (interior)",
+      "owner_refs": [
+        6067
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/17-aether-house.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-18",
+      "group": "interiors",
+      "label": "Shady House",
+      "owner_refs": [
+        6070
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/18-shady-house.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-19",
+      "group": "interiors",
+      "label": "Interior de Mount Lanakila",
+      "owner_refs": [
+        6071
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/19-lanakila-cavernas.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-20",
+      "group": "interiors",
+      "label": "Liga Pokémon: interiores",
+      "owner_refs": [
+        6072
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/20-liga-pokemon.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-21",
+      "group": "interiors",
+      "label": "Ruins of Hope (interior)",
+      "owner_refs": [
+        6077
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/21-ruins-of-hope.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-22",
+      "group": "interiors",
+      "label": "Vast Poni Canyon (interiores)",
+      "owner_refs": [
+        6079
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/22-vast-poni-interior.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-23",
+      "group": "interiors",
+      "label": "Casa-barco de Mina",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/23-casa-barco-mina.json",
+      "game_status": "no_separate_id_confirmed"
+    },
+    {
+      "key": "interiors-24",
+      "group": "interiors",
+      "label": "Aether Paradise: interiores da campanha",
+      "owner_refs": [
+        6088,
+        6089,
+        6090,
+        6091
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/24-aether-paradise.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-25",
+      "group": "interiors",
+      "label": "Megalo Tower",
+      "owner_refs": [
+        6093
+      ],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/25-megalo-tower.json",
+      "game_status": "needs_canonical_binding"
+    },
+    {
+      "key": "interiors-26",
+      "group": "interiors",
+      "label": "Alola Photo Club de Hau’oli",
+      "owner_refs": [],
+      "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "art_path": "docs/alola/interiores-lote-v01/26-alola-photo-club.json",
+      "game_status": "no_separate_id_confirmed"
+    }
+  ]
+}
