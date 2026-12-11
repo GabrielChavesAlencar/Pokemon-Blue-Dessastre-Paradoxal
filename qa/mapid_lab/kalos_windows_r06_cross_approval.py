@@ -38,6 +38,8 @@ PAIRS={
 FACING={(0,1):2,(-1,0):4,(1,0):6,(0,-1):8}
 R06_GUARD=(5112,5111)
 LEGACY_LINKS=20
+# Approved R06 V1 fixture at 54e11c6e0c6e9395bb5f816963d0b2b8d1ba6cc2.
+R06_UNWIRED={(19,0),(56,0)}
 
 def require(ok,message):
     if not ok: raise ValueError(message)
@@ -68,7 +70,7 @@ def floors(drafts):
         5022:{tuple(x) for x in drafts[5022]["dry"]},
         5106:{tuple(x) for x in drafts[5106]["dry"]},
         5110:dry_rows(drafts[5110]["semantic_rows"],{"sand","paved","steps"}),
-        5111:dry_rows(drafts[5111]["roles"],{"main","shadow","grass","tall","clear","wing"}),
+        5111:dry_rows(drafts[5111]["roles"],{"main","shadow","grass","tall","clear","wing"})-R06_UNWIRED,
         5112:dry_rows(drafts[5112]["5112"]["roles"],{"grass","sand","paving","bridge"}),
         5139:{tuple(x) for x in drafts[5139]["walk"]},
     }
@@ -172,7 +174,15 @@ def paths(pairs,floor,events):
             "guard must be physically reachable from the approved door")
     require(distance(allowed[5022],(76,58))[(38,37)]==59 and
             distance(allowed[5022],(1,58))[(38,37)]==58,"approved Castle foreground corridor drift")
-    require(distance(allowed[5111],(38,66))[(38,1)]==65,"R06 north-south dry traversal drift")
+    w,h=DIMS[5111]
+    perimeter={(x,y) for x,y in floor[5111] if x in (0,w-1) or y in (0,h-1)}
+    require(perimeter=={(38,0),(38,67)} and len(floor[5111])==3735,
+            "R06 approved side mouths must remain sealed")
+    require(not any((e.attrs["@x"],e.attrs["@y"]) in R06_UNWIRED for e in events[5111].values()),
+            "R06 side mouth unexpectedly has a transfer")
+    require(distance(allowed[5111],(38,66))[(38,1)]==65 and
+            distance(allowed[5111],(38,1))[(38,66)]==65,
+            "R06 north-south dry traversal drift")
     require(distance(allowed[5112],(35,20)).get((14,1),0)>0 and
             (40,32) in distance(allowed[5106],(40,106)),"damp or disconnected approach")
 
@@ -231,6 +241,6 @@ if __name__=="__main__":
       "keeper":[5139,401,9,4,0],"guarded_only":[5112,2,5111],
       "visual_camphrier":[78,110],"previous_native_camphrier":[33,22],
       "negative_cases":negatives,"keeper_adapter_sha256":digest,"legacy_required":20,
-      "castle_steps":6,"route6_steps":65,"map_binaries_mounted":False,"native":False,
+      "castle_steps":6,"route6_steps":65,"r06_dry":len(floor[5111]),"r06_perimeter":[[38,0],[38,67]],"map_binaries_mounted":False,"native":False,
       "missing":"Native projection of approved Camphrier/Parfum visual assets and full palette/actor compaction; engine keeper method not attested.",
       "published":False,"installed":False},sort_keys=True))
