@@ -1,0 +1,293 @@
+{
+  "access_activated": false,
+  "area": "Portaria sul Nimbasa Gate / Rota 4, White BW1",
+  "art": {
+    "atlas": "https://i.imgur.com/RriSFxo.png",
+    "atlas_sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "authored_no_retail_raster": true,
+    "canvas": [
+      384,
+      576
+    ],
+    "floor_atlas_coating_alpha": 40,
+    "floor_native_atlas_crop": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "grid": [
+      12,
+      18
+    ],
+    "raw_sha256": "317a0c9c301d688f6dfa13a1f5b80771cab7ee273c3f3114fb2c2659d467098a",
+    "recipe_author_credit": "Akizakura16, Shiney570 e UltimoSpriter",
+    "template_exact_size": [
+      184,
+      282
+    ],
+    "template_shape_projection": "2\u00d7 nearest for source in comparison; geometry traced at the same proportional coordinates and rebuilt",
+    "terms": "https://eeveeexpo.com/resources/15/",
+    "tile_px": 32
+  },
+  "collision_new": false,
+  "events_added": 0,
+  "evidence": {
+    "bw1_juniper": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch04_screen26.png",
+    "bw1_juniper_sha256": "53eee8bd85c5294807045852f6690c1867d307d5b282a8d1bcff1c0199a238c8",
+    "bw1_ultra_balls": "https://www.centropkmn.com/reviews/black_white/guia/imagenes/parte_12/135.jpg",
+    "bw1_ultra_balls_sha256": "c6478cb0d8d9360dab95384212ec8f218cb7c93185022186b42f6a863c4ccd60",
+    "bw1_white_frames_approx_s": [
+      440,
+      455,
+      470,
+      480
+    ],
+    "day_care_bike_event_outside_not_drawn": true,
+    "marriland_sheet_sha256": "87a6d86a7a9e99e232f34a98a3b8a9c13f8db45f003afeb327589b309ed0b895",
+    "not_present_bw2_replaced_by_join_avenue": true,
+    "original_bw1_white_gameplay": "https://www.youtube.com/watch?v=mlIiMO6IYnk",
+    "source_template_information": "https://bulbapedia.bulbagarden.net/wiki/Gate#Generation_V",
+    "standard_template_not_a_b2w2_campaign_area": true,
+    "standard_vertical_matching_architecture": "https://archives.bulbagarden.net/media/upload/d/da/Gate_inside_B2W2.png",
+    "standard_vertical_sha256": "08e0d36b2b423258663455fa47f20c7865b5e9e5f9d51384b21a805506d1414c",
+    "story_gate_distinct_from_route5": true
+  },
+  "geometry_template_coords": {
+    "doors_opposed_same_x": 92,
+    "east_reception": [
+      [
+        155,
+        181
+      ],
+      [
+        175,
+        181
+      ],
+      [
+        175,
+        225
+      ],
+      [
+        154,
+        225
+      ],
+      [
+        145,
+        221
+      ],
+      [
+        138,
+        212
+      ],
+      [
+        137,
+        202
+      ],
+      [
+        139,
+        192
+      ],
+      [
+        146,
+        186
+      ]
+    ],
+    "floor_area_wh": [
+      167,
+      188
+    ],
+    "left_bulletin_board": [
+      7,
+      70,
+      24,
+      216
+    ],
+    "north_threshold": [
+      [
+        32,
+        50
+      ],
+      [
+        43,
+        27
+      ],
+      [
+        49,
+        14
+      ],
+      [
+        62,
+        8
+      ],
+      [
+        113,
+        8
+      ],
+      [
+        134,
+        15
+      ],
+      [
+        149,
+        51
+      ],
+      [
+        147,
+        63
+      ],
+      [
+        33,
+        63
+      ]
+    ],
+    "north_to_nimbasa": [
+      92,
+      22
+    ],
+    "northeast_fixtures": [
+      [
+        156,
+        67,
+        171,
+        82
+      ],
+      [
+        157,
+        84,
+        171,
+        95
+      ],
+      [
+        157,
+        98,
+        172,
+        109
+      ]
+    ],
+    "not_rom_coordinates": true,
+    "only_two_doors": true,
+    "outline": [
+      [
+        8,
+        8
+      ],
+      [
+        176,
+        8
+      ],
+      [
+        176,
+        251
+      ],
+      [
+        147,
+        251
+      ],
+      [
+        147,
+        262
+      ],
+      [
+        136,
+        274
+      ],
+      [
+        53,
+        274
+      ],
+      [
+        44,
+        264
+      ],
+      [
+        31,
+        255
+      ],
+      [
+        8,
+        252
+      ]
+    ],
+    "red_floor_sign_not_entry": [
+      28,
+      155,
+      49,
+      181
+    ],
+    "render_transform": "x=2x+8, y=2y+6",
+    "room_floor": [
+      8,
+      63,
+      175,
+      251
+    ],
+    "south_threshold": [
+      [
+        31,
+        252
+      ],
+      [
+        151,
+        252
+      ],
+      [
+        144,
+        262
+      ],
+      [
+        134,
+        273
+      ],
+      [
+        53,
+        273
+      ],
+      [
+        45,
+        261
+      ]
+    ],
+    "south_to_route4": [
+      92,
+      271
+    ],
+    "story_focus_approx_only": {
+      "Cheren": [
+        98,
+        150
+      ],
+      "Juniper": [
+        88,
+        125
+      ],
+      "player": [
+        85,
+        171
+      ],
+      "positions_only": true
+    },
+    "visually_clear_spine": [
+      56,
+      59,
+      132,
+      252
+    ]
+  },
+  "items_added": 0,
+  "mapid": null,
+  "neighbors": {
+    "never_reuse_ids": true,
+    "north_nimbasa_city_reserved": 4038,
+    "south_route4_reserved": 4049
+  },
+  "npc_count": 0,
+  "registry": {
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "distinct_own_id_found": false,
+    "entries_checked": 78,
+    "revision": "82f0c7029596c3f5f99f3c8337d341d18478a70f"
+  },
+  "state": "visual_preview_only",
+  "transfers_added": 0
+}
