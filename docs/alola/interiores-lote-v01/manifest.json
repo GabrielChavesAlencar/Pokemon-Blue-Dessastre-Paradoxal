@@ -1,0 +1,343 @@
+[
+  {
+    "path": "02-kukui-lab",
+    "name": "Laboratório de Kukui",
+    "map": 6031,
+    "sha": "b2fab62b8b18dcc4a02fc71f194d51dfb2995954856de887d53fd707b0c065b8",
+    "blob": "8030e9e374774079b1948a0c1be43648e88d8e99",
+    "size": 4182,
+    "n": 1,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/pokemon-research-lab",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2"
+    ]
+  },
+  {
+    "path": "03-centro-tutorial",
+    "name": "Centros Pokémon do roteiro de Melemele",
+    "map": null,
+    "sha": "df6d7c2cbe440966911921a80b01eb71599569fde3709b3f063fb75dcda184bc",
+    "blob": "5e8885219b3d254da173f6d35afccfad33b2f236",
+    "size": 8092,
+    "n": 2,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/pokemon-research-lab",
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-2",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2",
+      "https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/verdant-cavern/"
+    ]
+  },
+  {
+    "path": "04-escola",
+    "name": "Escola de Treinadores",
+    "map": 6030,
+    "sha": "4782c5fdad7685bf45589aa2ec8d3ebeafba8a4ae61056fbb6ee480a25ed224d",
+    "blob": "f3980d36bf5921492081a4bcbbf2c9de94639320",
+    "size": 9212,
+    "n": 2,
+    "refs": [
+      "https://archives.bulbagarden.net/wiki/File:Trainers%27_School_1F_SMUSUM.png",
+      "https://archives.bulbagarden.net/wiki/File:Trainers%27_School_2F_SMUSUM.png",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2"
+    ]
+  },
+  {
+    "path": "05-centro-turistico",
+    "name": "Centro de Informações Turísticas de Hau’oli",
+    "map": null,
+    "sha": "c700538797c27a40dffda7315b464564cfeab78e213f4ec298066a3c15267fb0",
+    "blob": "213487330b2fed397cd7fe02cd25dabe4bd79845",
+    "size": 4346,
+    "n": 1,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/hauoli-city",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3"
+    ]
+  },
+  {
+    "path": "06-verdant-cavern",
+    "name": "Verdant Cavern",
+    "map": 6032,
+    "sha": "dd81fcd7073f2eb1111a3c960625809780f49561a84251cf9061a67f09ed5f14",
+    "blob": "cbb24aa2d5c5db35deb4d1914a61d877607aae21",
+    "size": 12288,
+    "n": 2,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-shigemi-no-doukutsu.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_4"
+    ]
+  },
+  {
+    "path": "07-seaward-cave",
+    "name": "Seaward Cave",
+    "map": 6037,
+    "sha": "27727d8065399cedff366a3243c1e2c68dc7a822196a38323010daf0e7634ca3",
+    "blob": "81b3cc6679a9a316a7a4ad9f7f097341ecc6e156",
+    "size": 7737,
+    "n": 1,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-3",
+      "https://pente.koro-pokemon.com/usum/map-umitsunagi-no-doukutsu.shtml"
+    ]
+  },
+  {
+    "path": "08-battle-royal",
+    "name": "Battle Royal Dome",
+    "map": 6056,
+    "sha": "d199a26a75ef838c5e6a74e056e7acd48cc665d834c19c94237ec52710862bf0",
+    "blob": "80d045fd3c770544c84185cee24abf5962cdc4c3",
+    "size": 10552,
+    "n": 2,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_9",
+      "https://pente.koro-pokemon.com/usum/map-royal-avenue.shtml"
+    ]
+  },
+  {
+    "path": "09-dividing-peak",
+    "name": "Dividing Peak Tunnel",
+    "map": 6047,
+    "sha": "a789d1e4066678e540a26e27bf9e3ae05f40807e0a8c6ab3f97ec5a6715b9fcd",
+    "blob": "2f58287435e7056e21114df5a1015862f8718b2b",
+    "size": 4932,
+    "n": 1,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-wakatsudake-tunnel.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_10"
+    ]
+  },
+  {
+    "path": "10-lab-dimensional",
+    "name": "Laboratório de Pesquisa Dimensional",
+    "map": null,
+    "sha": "0e9363cca864259576c01f2bcf7491341280e5180d4653a4afd8a4ddae6b6242",
+    "blob": "dd5f87dc2a1bce33775fd9f1d17909a8c9e3c119",
+    "size": 8289,
+    "n": 2,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_11",
+      "https://bulbapedia.bulbagarden.net/wiki/Dimensional_Research_Lab"
+    ]
+  },
+  {
+    "path": "11-diglett-tunnel",
+    "name": "Diglett’s Tunnel",
+    "map": 6050,
+    "sha": "b5e4647e243c2d3a5a9609d2e63774752027e58b665a5b7f80e8c1414e50e9f6",
+    "blob": "ab12c8d49fcfc00a18f8eed6f87fe9aeb28eff75",
+    "size": 10072,
+    "n": 1,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-dhiguda-tunnel.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_11"
+    ]
+  },
+  {
+    "path": "12-joalheria-olivia",
+    "name": "Joalheria de Olivia",
+    "map": null,
+    "sha": "1352004d6d1a93d5c18983f4361908772b4016860b9b9c4b51423e0b9aa437d9",
+    "blob": "0db506a26e594fd32615da53b0047cf5c4d5ba1e",
+    "size": 4055,
+    "n": 1,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_11",
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/konikoni-city",
+      "https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/kahuna-olivia/"
+    ]
+  },
+  {
+    "path": "13-hano-resort",
+    "name": "Hano Grand Resort",
+    "map": 6054,
+    "sha": "708b86bc4959e5eaaff7c3b89e05e0d41148922a7abdee5d2dfdc1025bdb049d",
+    "blob": "845735f586e03f4ee55b8190704b67ba7e402111",
+    "size": 7177,
+    "n": 1,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/hano-beach",
+      "https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/mount-hokulani/"
+    ]
+  },
+  {
+    "path": "14-biblioteca-malie",
+    "name": "Biblioteca de Malie",
+    "map": null,
+    "sha": "eccd1e9c8ddfc4e4af502d3603de2b793d2a0b5086afd8eec33ed9f82f85c8b5",
+    "blob": "eff1edd362d78e46a3b722a37f1d0e38082a52d3",
+    "size": 9404,
+    "n": 2,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/malie-city",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_15"
+    ]
+  },
+  {
+    "path": "15-hokulani-observatorio",
+    "name": "Observatório Hokulani",
+    "map": 6060,
+    "sha": "44d076d8633c3ed8bd81f591672e0389af7b5446fa3e21bb69aa5fce83482d05",
+    "blob": "cef8560ebfa49974b52ade97e2b3a3042a8af59d",
+    "size": 17068,
+    "n": 4,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/mount-hokulani",
+      "https://www.serebii.net/pokearth/alola/hokulaniobservatory.shtml"
+    ]
+  },
+  {
+    "path": "16-megamart-interior",
+    "name": "Thrifty Megamart abandonado",
+    "map": 6066,
+    "sha": "91b329e9862fd42b837d5548c623ec5e323d4156c723e3562d49eaa17981a038",
+    "blob": "46836054b9fd964ed7591e752e61a601e95044ef",
+    "size": 10544,
+    "n": 2,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-super-mega-yasu-atochi.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18",
+      "https://bulbapedia.bulbagarden.net/wiki/File:Thrifty_Megamart_Abandoned_Site_back_room_SMUSUM.png"
+    ]
+  },
+  {
+    "path": "17-aether-house",
+    "name": "Aether House (interior)",
+    "map": 6067,
+    "sha": "694b745cdccb019799376933c637dfe3b4a914ebe5b8495fc82facddbb34be01",
+    "blob": "9d1499633ff2c78208dc6d1a4c737b4df29a9f95",
+    "size": 8190,
+    "n": 2,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20",
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/captain-mina-trial",
+      "https://bulbapedia.bulbagarden.net/wiki/File:Aether_House_playroom_USUM.png"
+    ]
+  },
+  {
+    "path": "18-shady-house",
+    "name": "Shady House",
+    "map": 6070,
+    "sha": "4d66a6497c8d3c3bb1f50d3e6f8b70ecb589624d8de4631c8c633aed9d7b063a",
+    "blob": "65ce4a6a6f1bc016652a56a85414d87f0783ed98",
+    "size": 16677,
+    "n": 3,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-ikagawashiki-yashiki.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20"
+    ]
+  },
+  {
+    "path": "19-lanakila-cavernas",
+    "name": "Interior de Mount Lanakila",
+    "map": 6071,
+    "sha": "88b74d44c46520d44cc2143de88b70800e62704a9b9a9a241ce0de1ab296ffb4",
+    "blob": "e3d605954ad7c55c069971c2cf0b46fa760e073c",
+    "size": 16084,
+    "n": 2,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-ranakira-mountain.shtml",
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/mount-lanakila"
+    ]
+  },
+  {
+    "path": "20-liga-pokemon",
+    "name": "Liga Pokémon: interiores",
+    "map": 6072,
+    "sha": "594acb1660b7f8852ba223437a22a90c38c88aa8dbf7f61533d54817876d18b3",
+    "blob": "558c7acf4356f89dbb8acf06d005e167557b9335",
+    "size": 26015,
+    "n": 6,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-pokemon-league.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_28"
+    ]
+  },
+  {
+    "path": "21-ruins-of-hope",
+    "name": "Ruins of Hope (interior)",
+    "map": 6077,
+    "sha": "8f7ac2c3e2ca76eac02a2cd02d46b3752b11878f50c4fd6f779a0a51521fe274",
+    "blob": "4c88fa926d0e1d1acf4feb0bbbf2e06ff0e5ff7b",
+    "size": 7997,
+    "n": 2,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-higan-no-iseki.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23"
+    ]
+  },
+  {
+    "path": "22-vast-poni-interior",
+    "name": "Vast Poni Canyon (interiores)",
+    "map": 6079,
+    "sha": "3a2cc2bfef91cf535010a8f7f73de1e861f70a697178822525a3ef1aa7b6b638",
+    "blob": "6e9e6d33f695944bf4ecdc4527e339e1d37f2e2b",
+    "size": 19327,
+    "n": 3,
+    "refs": [
+      "https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_24"
+    ]
+  },
+  {
+    "path": "23-casa-barco-mina",
+    "name": "Casa-barco de Mina",
+    "map": null,
+    "sha": "59432db23a03fc8f966d1e45d44477490bee8b619b8f8a48114fcc0ddf3acc93",
+    "blob": "c039451bb0086004ae15c521530f68b3ba4a1181",
+    "size": 4869,
+    "n": 1,
+    "refs": [
+      "https://www.thonky.com/pokemon-ultra-sun-ultra-moon/captain-mina-trial",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26",
+      "https://www.pokeballinsider.com/pokemon-ultra-sun-ultra-moon-walkthrough/kahuna-hapu/"
+    ]
+  },
+  {
+    "path": "24-aether-paradise",
+    "name": "Aether Paradise: interiores da campanha",
+    "map": [
+      6088,
+      6089,
+      6090,
+      6091
+    ],
+    "sha": "8d1047ac102a532a06e29e14c7d95f7e34f75a5a92b82257c5b60de514ec406e",
+    "blob": "3f4a98edefae9a61231fbe806dae534ace9a51a5",
+    "size": 52687,
+    "n": 8,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_14",
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21",
+      "https://pente.koro-pokemon.com/usum/map-eeteru-paradice.shtml",
+      "https://www.serebii.net/pokearth/alola/aetherparadise.shtml"
+    ]
+  },
+  {
+    "path": "25-megalo-tower",
+    "name": "Megalo Tower",
+    "map": 6093,
+    "sha": "63a74742c2c17007ddde3b87d6da0ea1d4a86ac75a40c3679ee6ae6909b8555d",
+    "blob": "7ab7e61e3c314f0ffb43fc8908ed49a5a2162c85",
+    "size": 10559,
+    "n": 2,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25",
+      "https://wiki.pokemoncentral.it/Torre_Megalopoli"
+    ]
+  },
+  {
+    "path": "26-alola-photo-club",
+    "name": "Alola Photo Club de Hau’oli",
+    "map": null,
+    "sha": "bf67de0d8a7887b45247cd691d0f68d5548f47e08c8752f206eccb7e0f71cac6",
+    "blob": "1af4a12ac2df8cbde9eba944178b2f63cc07c803",
+    "size": 5271,
+    "n": 1,
+    "refs": [
+      "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_5",
+      "https://bulbapedia.bulbagarden.net/wiki/Ride_Pager",
+      "https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/mini-games/alola-photo-club/introduction"
+    ]
+  }
+]
