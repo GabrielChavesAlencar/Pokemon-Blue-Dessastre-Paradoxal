@@ -22,6 +22,7 @@ R05_WITNESS="Data/blue-kalos-r05-owned-walk.rb"
 PASSIVE_HIT="Data/blue-kalos-r05-passive-hit.rb"
 R05_PROVIDER="Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
 R06_WITNESS="Data/blue-mapid-kalos-r06-walk-witness.rb"
+OWNED_CHECKPOINT="Data/blue-mapid-kalos-owned-checkpoint.rb"
 DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
 
 
@@ -100,6 +101,7 @@ def inject(raw):
       load "{PASSIVE_HIT}" if ENV["BLUE_KALOS_FROAKIE_SECOND_POTION"] == "1"
       load "{R05_WITNESS}"
       load "{R06_WITNESS}" if ENV["BLUE_MAPID_R06_WALK"] == "1"
+      load "{OWNED_CHECKPOINT}" if ENV["BLUE_MAPID_KALOS_CHECKPOINT"] == "save"
       BlueKalosNativeWalk.install
     rescue LoadError, SyntaxError, StandardError => e
       File.binwrite(File.join(ENV.fetch("BLUE_KALOS_WALK_PROOF"),"error.txt"),e.full_message)
@@ -144,6 +146,11 @@ def run(scratch,game,recipe,mesa,head,config):
             with plain(game/R06_WITNESS).open("xb") as f:
                 changes.append(game/R06_WITNESS)
                 f.write(plain(recipe/"qa/mapid_lab/KalosWindowsR06WalkWitness.rb").read_bytes())
+        if os.getenv("BLUE_MAPID_KALOS_CHECKPOINT")=="save":
+            need(os.getenv("BLUE_MAPID_R06_WALK")=="1","checkpoint belongs only to the hosted R06 test")
+            with plain(game/OWNED_CHECKPOINT).open("xb") as f:
+                changes.append(game/OWNED_CHECKPOINT)
+                f.write(plain(recipe/"qa/mapid_lab/KalosWindowsOwnedCheckpoint.rb").read_bytes())
         if passive:
             raw=plain(recipe/"qa/mapid_lab/KalosPassiveNativeHit.rb").read_bytes().replace(b"\r\n",b"\n")
             need(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()=="ad4abbdccf393aa0493fa278cb70badc3823f8dc",
