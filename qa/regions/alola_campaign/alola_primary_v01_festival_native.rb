@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 require_relative "alola_primary_v01_hala_native"
 require_relative "alola_route01_primary_festival_battle"
+require_relative "alola_primary_v01_kukui_native"
 
 module AlolaPrimaryV01FestivalProbe
   HA=BlueAlolaFirstHauPrimary
@@ -58,7 +59,8 @@ module AlolaPrimaryV01FestivalProbe
     HA.need(SaveData.valid?(save),"invalid festival save")
     SaveData.mark_values_as_unloaded
     Game.load(save)
-    HA.need(HA.position==[6000,17,2] && HALA.loan_owner && !File.exist?("Data/Map6029.rxdata"),
+    prior_place=phase=="festival_v01" ? AlolaPrimaryV01KukuiProbe::T::SITE : [6000,17,2]
+    HA.need(HA.position==prior_place && HALA.loan_owner && !File.exist?("Data/Map6029.rxdata"),
       "festival lost the invitation, arrival or Ruins lock")
     fence=File.join(profile,phase+"-fence")
     Dir.mkdir(fence)
@@ -68,8 +70,6 @@ module AlolaPrimaryV01FestivalProbe
     talk=AlolaPrimaryV01HalaProbe
     owner=HALA.loan_owner
     if phase=="festival_v01"
-      accept_loan=false
-      HALA.define_singleton_method(:confirm_loan) { accept_loan }
       accepted=false
       F.define_singleton_method(:ask) { accepted }
       BattleCreationHelperMethods.singleton_class.prepend(InputAdapter)
@@ -77,20 +77,22 @@ module AlolaPrimaryV01FestivalProbe
       PROBE.scene(fence) do
         $player.autosave_steps=0
         $game_system.encounter_disabled=true
+        AlolaPrimaryV01KukuiProbe.walk("return-to-iki")
+        tutorial=AlolaPrimaryV01KukuiProbe::T
         before=REWARD.inventory
-        HA.need(before[:SPARKLINGSTONE]==1 && !before.key?(HALA::RING),"wrong invitation inventory")
-        walk("go")
-        action(:unavailable)
-        walk("back")
-        talk.action(:festival_loan_declined)
-        HA.need(REWARD.inventory==before && !record(HALA::LOAN_FIELD),"decline changed the loan")
-        accept_loan=true
-        talk.action(:festival_lent)
-        talk.action(:festival_already_lent)
         loan=record(HALA::LOAN_FIELD)
-        net=before.reject { |id,_| id==:SPARKLINGSTONE }
-        HA.need(loan==owner.merge("stage"=>"lent") && REWARD.inventory==net,"loan did not consume exactly the stone")
+        HA.need(tutorial.real_loan?(owner) && tutorial.gift_owned?(owner) && !before.key?(HALA::RING),
+          "wrong authenticated loan or tutorial delivery before festival")
         walk("go")
+        gift=record(tutorial::GIFT)
+        [nil,gift.merge("owner"=>"foreign QA witness")].each do |wrong|
+          $PokemonGlobal.instance_variable_set(tutorial::GIFT,wrong)
+          action(:unavailable)
+          HA.need(REWARD.inventory==before && record(HALA::LOAN_FIELD).equal?(loan) &&
+            !record(F::FIELD) && PROBE.commands==0,"festival admitted a battle without an authenticated tutorial")
+        end
+        $PokemonGlobal.instance_variable_set(tutorial::GIFT,gift)
+        net=before
         action(:declined)
         HA.need(PROBE.commands==0 && !record(F::FIELD),"decline created a battle")
         mon=$player.party.first
@@ -122,7 +124,7 @@ module AlolaPrimaryV01FestivalProbe
         "unexpected festival save write")
       marker=MARK
     else
-      HA.need(phase=="festival_v01_cold" && record(F::FIELD)==owner.merge("stage"=>"won") &&
+      HA.need(phase=="festival_v01_cold" && F.tutorial_complete?(owner) && record(F::FIELD)==owner.merge("stage"=>"won") &&
         record(HALA::LOAN_FIELD)==owner.merge("stage"=>"lent") &&
         record(HALA::RING_FIELD)==owner.merge("stage"=>"ring_delivered") &&
         $bag.quantity(HALA::RING)==1 && $bag.quantity(:SPARKLINGSTONE)==0,"cold save lost the loan or ring")

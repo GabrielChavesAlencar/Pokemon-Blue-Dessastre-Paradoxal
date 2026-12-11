@@ -83,6 +83,18 @@ module AlolaPrimaryV01KukuiProbe
       PROBE.scene(fence) do
         $player.autosave_steps=0
         $game_system.encounter_disabled=true
+        opening=REWARD.inventory
+        owner=H.loan_owner
+        go_ahead=false
+        H.define_singleton_method(:confirm_loan) { go_ahead }
+        AlolaPrimaryV01HalaProbe.action(:festival_loan_declined)
+        HA.need(REWARD.inventory==opening && !record(H::LOAN_FIELD),"declining loan changed stock")
+        go_ahead=true
+        AlolaPrimaryV01HalaProbe.action(:festival_lent)
+        AlolaPrimaryV01HalaProbe.action(:festival_already_lent)
+        HA.need(opening.fetch(:SPARKLINGSTONE,0)==1 && T.real_loan?(owner) &&
+          REWARD.inventory==opening.reject { |id,_| id==:SPARKLINGSTONE },
+          "Hala did not get exactly one stone before the tutorial")
         walk("from-iki")
         # Overworld walking can update the real party independently of the demo.
         party_state=$player.party.map { |p| [p.object_id,Marshal.dump(p)] }
@@ -122,7 +134,7 @@ module AlolaPrimaryV01KukuiProbe
       marker=MARK
     else
       HA.need(phase=="kukui_v01_cold" && HA.position==T::SITE &&
-        record(T::GIFT) && record(T::GIFT)==record(T::DEMO) && !record(H::LOAN_FIELD),
+        T.real_loan?(H.loan_owner) && T.gift_owned?(H.loan_owner),
         "tutorial records did not reload")
       bag=REWARD.inventory
       PROBE.scene(fence) { action(:already_granted) }

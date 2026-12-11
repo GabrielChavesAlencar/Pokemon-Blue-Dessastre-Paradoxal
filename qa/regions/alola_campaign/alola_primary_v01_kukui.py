@@ -33,4 +33,8 @@ def wire_kukui(blob, town_blob, sheet):
     after=loads(raw)
     need(after==m and layout(after)==original and all(after.attrs["@events"][i]==e for i,e in before.items()),
          "tutorial changed geometry or proven events")
-    return raw,walk
+    route_back=path(approach,(8,4),field-{actor})
+    town_back=path((30,36),(17,2),dry(town,sheet)-occupied(town))
+    back=[[d,6010,x,y,0] for d,x,y in route_back]+[[8,6000,30,36,8]]+[[d,6000,x,y,0] for d,x,y in town_back]
+    need(len(back) in range(30,146),"festival return itinerary is implausible")
+    return raw,walk,back

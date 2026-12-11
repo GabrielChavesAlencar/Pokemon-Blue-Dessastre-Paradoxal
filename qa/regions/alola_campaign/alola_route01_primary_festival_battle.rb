@@ -39,12 +39,18 @@ module BlueAlolaPrimaryFestivalBattle
       party.map { |mon| [mon.species,mon.level,mon.gender,mon.ability_id,mon.item_id,mon.moves.map(&:id)] }
     end
 
+    def tutorial_complete?(owner)
+      return false unless owner
+      return true if [$game_map.width,$game_map.height]==[29,27]
+      defined?(BlueAlolaV01KukuiTutorial) && BlueAlolaV01KukuiTutorial.gift_owned?(owner)
+    end
+
     def play
       return :unavailable if active? || HA.active? || !owned? || !$bag ||
         $bag.quantity(REWARD::STONE)!=0
       owner=HALA.loan_owner
       loan=$PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD)
-      return :unavailable unless owner && loan==owner.merge("stage"=>"lent")
+      return :unavailable unless tutorial_complete?(owner) && loan==owner.merge("stage"=>"lent")
       victory=owner.merge("stage"=>"won").freeze
       saved=$PokemonGlobal.instance_variable_get(FIELD)
       return (saved==victory ? :already_won : :unavailable) if saved
@@ -57,7 +63,7 @@ module BlueAlolaPrimaryFestivalBattle
       return :unavailable unless rule.lend_stone(handoff:report,actor: :HALA,
         before:inventory.merge(F::STONE=>1),after:inventory)
       return :declined unless ask
-      return :unavailable unless owned? && HALA.loan_owner==owner &&
+      return :unavailable unless owned? && HALA.loan_owner==owner && tutorial_complete?(owner) &&
         $PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD).equal?(loan) && REWARD.inventory==inventory
       battle(rule,victory,inventory)
     end

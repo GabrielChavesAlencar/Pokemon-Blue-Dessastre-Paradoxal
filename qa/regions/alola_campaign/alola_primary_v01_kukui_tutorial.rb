@@ -31,19 +31,34 @@ module BlueAlolaV01KukuiTutorial
       @outcome=play
     end
 
+    def tutorial_record(owner)
+      owner.merge("key"=>"alola:usum:route_01:kukui_tutorial").freeze
+    end
+
+    def real_loan?(owner)
+      owner && $bag && $bag.quantity(HALA::REWARD::STONE)==0 &&
+        $PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD)==owner.merge("stage"=>"lent")
+    end
+
+    def gift_owned?(owner)
+      expected=tutorial_record(owner)
+      $PokemonGlobal.instance_variable_get(DEMO)==expected &&
+        $PokemonGlobal.instance_variable_get(GIFT)==expected
+    end
+
     def play
       return :unavailable if @active || !owned?
       owner=HALA.loan_owner
-      return :unavailable unless owner && !$PokemonGlobal.instance_variable_get(HALA::LOAN_FIELD) &&
-        !$PokemonGlobal.instance_variable_get(HALA::VICTORY_FIELD)
-      expected=owner.merge("key"=>"alola:usum:route_01:kukui_tutorial").freeze
+      return :unavailable unless real_loan?(owner)
+      expected=tutorial_record(owner)
       gift=$PokemonGlobal.instance_variable_get(GIFT)
       demo=$PokemonGlobal.instance_variable_get(DEMO)
-      return gift==expected && demo==expected ? :already_granted : :unavailable if gift
+      return gift_owned?(owner) ? :already_granted : :unavailable if gift
+      return :unavailable if $PokemonGlobal.instance_variable_get(HALA::VICTORY_FIELD)
       return :unavailable if demo && demo!=expected
       if !demo
         tell("Kukui: Olha só como o Rockruff e eu capturamos um Pokémon.")
-        return :unavailable unless owned? && HALA.loan_owner==owner && demonstrate
+        return :unavailable unless owned? && HALA.loan_owner==owner && real_loan?(owner) && demonstrate
         $PokemonGlobal.instance_variable_set(DEMO,expected)
       end
       commit_gift(expected)
