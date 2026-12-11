@@ -1,0 +1,1050 @@
+{
+  "area": "Gin\u00e1sio de Castelia/Burgh, Pok\u00e9mon White BW1",
+  "art": {
+    "atlas": "https://i.imgur.com/RriSFxo.png",
+    "atlas_credit": "Akizakura16, Shiney570 e UltimoSpriter",
+    "atlas_sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "atlas_terms": "https://eeveeexpo.com/resources/15/",
+    "canvas_xy": [
+      640,
+      768
+    ],
+    "frame_exact_original_size": true,
+    "native_grid_xy": [
+      20,
+      24
+    ],
+    "no_stretch": true,
+    "optional_transparent_six_closed_grates_sha256": "4dff2a7035d17c3cd3fe7d784f08e1e6fbdbc8de5445fe8615341378c6d664ff",
+    "raw_sha256": "d51fac405fee3540adae1ddc4a2e3fa8673cc11870118cc598a4187d6686a123",
+    "raw_uses_no_retail_pixels": true,
+    "tile_px": 32
+  },
+  "battle": false,
+  "event_count": 0,
+  "geometry": {
+    "arena_bb_px": [
+      245,
+      19,
+      395,
+      157
+    ],
+    "arena_composition_width_px": 150,
+    "honey_curtains": [
+      {
+        "baseline": 513,
+        "key": "S_curtain_initial_open",
+        "l": [
+          283,
+          486
+        ],
+        "metal_gate": false,
+        "r": [
+          357,
+          486
+        ]
+      },
+      {
+        "baseline": 452,
+        "key": "SW_inner",
+        "l": [
+          173,
+          424
+        ],
+        "metal_gate": true,
+        "r": [
+          247,
+          424
+        ]
+      },
+      {
+        "baseline": 452,
+        "key": "SE_inner",
+        "l": [
+          395,
+          424
+        ],
+        "metal_gate": true,
+        "r": [
+          469,
+          424
+        ]
+      },
+      {
+        "baseline": 392,
+        "key": "W_outer",
+        "l": [
+          62,
+          363
+        ],
+        "metal_gate": true,
+        "r": [
+          135,
+          363
+        ]
+      },
+      {
+        "baseline": 332,
+        "key": "NW_inner",
+        "l": [
+          172,
+          304
+        ],
+        "metal_gate": true,
+        "r": [
+          247,
+          304
+        ]
+      },
+      {
+        "baseline": 332,
+        "key": "NE_inner",
+        "l": [
+          394,
+          304
+        ],
+        "metal_gate": true,
+        "r": [
+          469,
+          304
+        ]
+      },
+      {
+        "baseline": 272,
+        "key": "N_final_arena",
+        "l": [
+          283,
+          245
+        ],
+        "metal_gate": true,
+        "r": [
+          357,
+          245
+        ]
+      }
+    ],
+    "honey_curtains_total": 7,
+    "lamps_px": [
+      [
+        267,
+        662
+      ],
+      [
+        377,
+        662
+      ]
+    ],
+    "lobby_bb_px": [
+      219,
+      592,
+      422,
+      743
+    ],
+    "lobby_exterior_composition_width_px": 203,
+    "main_playable_width_px_composition": 620,
+    "metal_grate_count": 6,
+    "north_arena_aligned_to_south_entry": true,
+    "not_rom_coordinates": true,
+    "out_px": [
+      [
+        293,
+        757
+      ],
+      [
+        347,
+        757
+      ],
+      [
+        347,
+        742
+      ],
+      [
+        422,
+        742
+      ],
+      [
+        422,
+        590
+      ],
+      [
+        460,
+        590
+      ],
+      [
+        519,
+        528
+      ],
+      [
+        567,
+        529
+      ],
+      [
+        600,
+        502
+      ],
+      [
+        625,
+        468
+      ],
+      [
+        627,
+        444
+      ],
+      [
+        616,
+        425
+      ],
+      [
+        595,
+        401
+      ],
+      [
+        602,
+        372
+      ],
+      [
+        629,
+        349
+      ],
+      [
+        630,
+        312
+      ],
+      [
+        603,
+        281
+      ],
+      [
+        563,
+        253
+      ],
+      [
+        522,
+        253
+      ],
+      [
+        487,
+        226
+      ],
+      [
+        457,
+        194
+      ],
+      [
+        401,
+        187
+      ],
+      [
+        381,
+        166
+      ],
+      [
+        402,
+        149
+      ],
+      [
+        405,
+        44
+      ],
+      [
+        366,
+        12
+      ],
+      [
+        274,
+        12
+      ],
+      [
+        237,
+        43
+      ],
+      [
+        237,
+        151
+      ],
+      [
+        259,
+        173
+      ],
+      [
+        243,
+        190
+      ],
+      [
+        182,
+        191
+      ],
+      [
+        146,
+        222
+      ],
+      [
+        116,
+        248
+      ],
+      [
+        61,
+        249
+      ],
+      [
+        25,
+        290
+      ],
+      [
+        11,
+        314
+      ],
+      [
+        12,
+        346
+      ],
+      [
+        37,
+        374
+      ],
+      [
+        44,
+        402
+      ],
+      [
+        16,
+        434
+      ],
+      [
+        13,
+        457
+      ],
+      [
+        31,
+        496
+      ],
+      [
+        71,
+        529
+      ],
+      [
+        123,
+        528
+      ],
+      [
+        181,
+        590
+      ],
+      [
+        218,
+        591
+      ],
+      [
+        218,
+        742
+      ],
+      [
+        293,
+        742
+      ]
+    ],
+    "plate_cues_in_full_reference": [
+      [
+        320,
+        464,
+        false
+      ],
+      [
+        99,
+        465,
+        true
+      ],
+      [
+        543,
+        465,
+        false
+      ],
+      [
+        210,
+        405,
+        false
+      ],
+      [
+        432,
+        405,
+        true
+      ],
+      [
+        98,
+        345,
+        false
+      ],
+      [
+        320,
+        345,
+        false
+      ],
+      [
+        543,
+        345,
+        false
+      ],
+      [
+        210,
+        286,
+        false
+      ],
+      [
+        433,
+        286,
+        false
+      ]
+    ],
+    "port_px": {
+      "different_floor_or_teleport": false,
+      "north_arena_walkup_xy": [
+        320,
+        91
+      ],
+      "south_single_entry_exit_xy": [
+        320,
+        754
+      ]
+    },
+    "purple_stair_bb_px": [
+      292,
+      92,
+      348,
+      201
+    ],
+    "raised_variants_in_reference_only": 2,
+    "stairs_visual_orientation": "south to north",
+    "wall_art_plaques": [
+      [
+        265,
+        619,
+        -1
+      ],
+      [
+        272,
+        635,
+        0
+      ],
+      [
+        381,
+        619,
+        1
+      ],
+      [
+        365,
+        636,
+        0
+      ],
+      [
+        97,
+        276,
+        -1
+      ],
+      [
+        208,
+        215,
+        -1
+      ],
+      [
+        433,
+        217,
+        1
+      ],
+      [
+        530,
+        270,
+        0
+      ],
+      [
+        320,
+        394,
+        0
+      ],
+      [
+        543,
+        399,
+        0
+      ]
+    ],
+    "wall_chains": {
+      "internal": [
+        [
+          [
+            232,
+            200
+          ],
+          [
+            234,
+            215
+          ],
+          [
+            251,
+            235
+          ],
+          [
+            266,
+            247
+          ],
+          [
+            283,
+            252
+          ]
+        ],
+        [
+          [
+            409,
+            199
+          ],
+          [
+            405,
+            215
+          ],
+          [
+            386,
+            236
+          ],
+          [
+            373,
+            246
+          ],
+          [
+            358,
+            252
+          ]
+        ],
+        [
+          [
+            110,
+            258
+          ],
+          [
+            124,
+            273
+          ],
+          [
+            142,
+            287
+          ],
+          [
+            158,
+            298
+          ],
+          [
+            173,
+            306
+          ]
+        ],
+        [
+          [
+            248,
+            306
+          ],
+          [
+            260,
+            298
+          ],
+          [
+            271,
+            289
+          ],
+          [
+            281,
+            276
+          ],
+          [
+            286,
+            267
+          ]
+        ],
+        [
+          [
+            355,
+            267
+          ],
+          [
+            359,
+            278
+          ],
+          [
+            371,
+            292
+          ],
+          [
+            384,
+            301
+          ],
+          [
+            395,
+            306
+          ]
+        ],
+        [
+          [
+            468,
+            306
+          ],
+          [
+            483,
+            298
+          ],
+          [
+            501,
+            281
+          ],
+          [
+            520,
+            259
+          ]
+        ],
+        [
+          [
+            136,
+            365
+          ],
+          [
+            149,
+            352
+          ],
+          [
+            162,
+            331
+          ],
+          [
+            173,
+            319
+          ]
+        ],
+        [
+          [
+            61,
+            369
+          ],
+          [
+            49,
+            358
+          ],
+          [
+            29,
+            344
+          ],
+          [
+            20,
+            335
+          ]
+        ],
+        [
+          [
+            135,
+            385
+          ],
+          [
+            148,
+            395
+          ],
+          [
+            159,
+            411
+          ],
+          [
+            173,
+            425
+          ]
+        ],
+        [
+          [
+            245,
+            425
+          ],
+          [
+            260,
+            413
+          ],
+          [
+            271,
+            401
+          ],
+          [
+            285,
+            382
+          ],
+          [
+            303,
+            374
+          ],
+          [
+            337,
+            374
+          ],
+          [
+            355,
+            382
+          ],
+          [
+            366,
+            399
+          ],
+          [
+            383,
+            413
+          ],
+          [
+            395,
+            426
+          ]
+        ],
+        [
+          [
+            469,
+            427
+          ],
+          [
+            483,
+            416
+          ],
+          [
+            502,
+            395
+          ],
+          [
+            519,
+            382
+          ],
+          [
+            540,
+            377
+          ],
+          [
+            578,
+            379
+          ]
+        ],
+        [
+          [
+            248,
+            452
+          ],
+          [
+            258,
+            463
+          ],
+          [
+            272,
+            478
+          ],
+          [
+            284,
+            489
+          ]
+        ],
+        [
+          [
+            358,
+            489
+          ],
+          [
+            366,
+            477
+          ],
+          [
+            382,
+            458
+          ],
+          [
+            396,
+            439
+          ]
+        ],
+        [
+          [
+            285,
+            509
+          ],
+          [
+            279,
+            529
+          ],
+          [
+            255,
+            547
+          ],
+          [
+            240,
+            563
+          ],
+          [
+            239,
+            582
+          ]
+        ],
+        [
+          [
+            357,
+            508
+          ],
+          [
+            364,
+            530
+          ],
+          [
+            385,
+            544
+          ],
+          [
+            404,
+            565
+          ],
+          [
+            403,
+            581
+          ]
+        ]
+      ],
+      "outer_left": [
+        [
+          260,
+          166
+        ],
+        [
+          259,
+          183
+        ],
+        [
+          243,
+          195
+        ],
+        [
+          182,
+          200
+        ],
+        [
+          157,
+          222
+        ],
+        [
+          126,
+          251
+        ],
+        [
+          107,
+          259
+        ],
+        [
+          63,
+          258
+        ],
+        [
+          36,
+          292
+        ],
+        [
+          19,
+          320
+        ],
+        [
+          20,
+          336
+        ],
+        [
+          43,
+          365
+        ],
+        [
+          53,
+          380
+        ],
+        [
+          51,
+          404
+        ],
+        [
+          31,
+          431
+        ],
+        [
+          24,
+          449
+        ],
+        [
+          32,
+          471
+        ],
+        [
+          57,
+          500
+        ],
+        [
+          77,
+          510
+        ],
+        [
+          119,
+          511
+        ],
+        [
+          139,
+          527
+        ],
+        [
+          171,
+          560
+        ],
+        [
+          194,
+          579
+        ],
+        [
+          238,
+          581
+        ],
+        [
+          270,
+          598
+        ]
+      ],
+      "outer_right": [
+        [
+          378,
+          165
+        ],
+        [
+          382,
+          184
+        ],
+        [
+          400,
+          195
+        ],
+        [
+          457,
+          199
+        ],
+        [
+          482,
+          222
+        ],
+        [
+          512,
+          249
+        ],
+        [
+          536,
+          258
+        ],
+        [
+          563,
+          258
+        ],
+        [
+          594,
+          284
+        ],
+        [
+          622,
+          315
+        ],
+        [
+          621,
+          335
+        ],
+        [
+          596,
+          362
+        ],
+        [
+          578,
+          382
+        ],
+        [
+          583,
+          402
+        ],
+        [
+          612,
+          433
+        ],
+        [
+          618,
+          450
+        ],
+        [
+          609,
+          473
+        ],
+        [
+          582,
+          503
+        ],
+        [
+          560,
+          513
+        ],
+        [
+          520,
+          511
+        ],
+        [
+          501,
+          529
+        ],
+        [
+          472,
+          559
+        ],
+        [
+          447,
+          580
+        ],
+        [
+          402,
+          582
+        ],
+        [
+          370,
+          599
+        ]
+      ]
+    }
+  },
+  "mapid": 4011,
+  "mounted": false,
+  "passability": false,
+  "puzzle_logic": false,
+  "registry": {
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+    "key": "unova:bw:castelia_gym",
+    "revision": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "same_map_observed": true,
+    "separate_room_id": null,
+    "state": "reserved"
+  },
+  "source": {
+    "BW1_captures": [
+      {
+        "sha256": "0556232ffeaad111243480255348a38cffe2d88b485287298cfc22ad0bbbc751",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch03_screen40.png"
+      },
+      {
+        "sha256": "a30334492e90dfcf637681b4b0169a7ca16626b9dbbb574b171b5969a33f1913",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch03_screen44.png"
+      },
+      {
+        "sha256": "2f331fea9c174a0e276a0bd96ccbee7795b2f689273f5a1066911dd1df74750f",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch03_screen48.png"
+      },
+      {
+        "sha256": "50f0f2d64d8ea03836c2958593c4f44aeff21bee47f5b1cd5b468a0ab97f096e",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch03_screen49.png"
+      }
+    ],
+    "actual_actor_sprite_in_raw": false,
+    "full_map": "https://archives.bulbagarden.net/wiki/File:Castelia_Gym_BW.png",
+    "full_raw_sha256": "0af6f58e1850c291fd4c6d80da69b20b5d1974292f63a7a3e2af904c3accca15",
+    "guide": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_4",
+    "no_BW2_cocoons_or_silk": true,
+    "white_original_playthrough": "https://www.youtube.com/watch?v=mp2F6UNWx1c",
+    "white_original_storyboard_sha256": "6afbad92f047c277d0b090007ff770fb94e7a02c01d95f9d1155db30d40058c1"
+  },
+  "state": "visual_art_only",
+  "warp_count": 0
+}
