@@ -57,13 +57,24 @@ module AlolaHomeNative
       return super unless AlolaHomeNative.capture_message(args[0])
       0
     end
-    private :pbMessage
+
+    def pbItemBall(item, *args, **kwargs, &block)
+      result = super
+      AlolaHomeNative.record_item_result(item, result)
+      result
+    end
+
+    private :pbMessage, :pbItemBall
   end
 
   def self.capture_message(message)
     return false unless @pickup_messages
     @pickup_messages << message
     true
+  end
+
+  def self.record_item_result(item, result)
+    @pickup_calls << [item, result] if @pickup_calls
   end
 
   def self.pickup_state(id, taken)
@@ -73,11 +84,12 @@ module AlolaHomeNative
          "pickup #{id} switch/graphic mismatch")
   end
 
-  def self.use_pickup(id, should_start)
+  def self.use_pickup(id, should_start, expected_result = nil)
     item, x, y = PICKUPS.fetch(id)
     need(position == [6010, x,y] && idle?, "incorrect pickup approach")
     $game_player.turn_up
     @pickup_messages = []
+    @pickup_calls = []
     need($game_player.check_event_trigger_there([0]) == should_start, "unexpected Action result for #{item}")
     deadline = System.uptime + 12
     stable = 0
@@ -88,8 +100,11 @@ module AlolaHomeNative
       need(System.uptime < deadline, "pickup interpreter never settled: #{item}")
       stable = idle? ? stable + 1 : 0
     end
-    need(@pickup_messages.length == (should_start ? 2 : 0), "unexpected pickup messages for #{item}")
+    expected_calls = should_start ? [[item, expected_result]] : []
+    need(@pickup_calls == expected_calls && (should_start || @pickup_messages.empty?),
+         "pickup #{item}: expected native result #{expected_calls.inspect}, got #{@pickup_calls.inspect} with #{@pickup_messages.length} messages")
   ensure
+    @pickup_calls = nil
     @pickup_messages = nil
   end
 
@@ -139,7 +154,7 @@ module AlolaHomeNative
       pickup_scene(saves) do
         pickup_state(101,false)
         with_full_pocket(:POTION) do |cap|
-          use_pickup(101,true)
+          use_pickup(101,true,false)
           pickup_state(101,false)
           need($bag.quantity(:POTION) == cap, "failed pickup mutated full bag")
         end
@@ -147,7 +162,7 @@ module AlolaHomeNative
           $game_player.moveto(px,py)
           need($bag.quantity(item) == 0, "unexpected initial pickup inventory")
           pickup_state(id,false)
-          use_pickup(id,true)
+          use_pickup(id,true,true)
           pickup_state(id,true)
           use_pickup(id,false)
           need($bag.quantity(item) == 1, "pickup was not granted exactly once")
