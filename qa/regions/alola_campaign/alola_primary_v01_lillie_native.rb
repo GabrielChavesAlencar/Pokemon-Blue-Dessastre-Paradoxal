@@ -21,7 +21,7 @@ module AlolaPrimaryV01LillieProbe
       AlolaPrimaryV01LillieProbe.commands+=1
     end
   end
-  module Input
+  module SceneAdapter
     def create_battle_scene
       scene=super
       if BlueAlolaPrimarySpearow.active?
@@ -44,7 +44,7 @@ module AlolaPrimaryV01LillieProbe
     deadline=System.uptime+120
     while event.starting || pbMapInterpreter.running?
       Graphics.update
-      Input.update
+      ::Input.update
       $scene.update
       HA.need(System.uptime<deadline,"Lillie/Spearow did not finish")
     end
@@ -67,7 +67,7 @@ module AlolaPrimaryV01LillieProbe
     fence=File.join(profile,"lillie-fence")
     Dir.mkdir(fence)
     AlolaIkiSeamSaveBoundary.install!
-    BattleCreationHelperMethods.singleton_class.prepend(Input)
+    BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
     ENTRY.define_singleton_method(:ask) { AlolaPrimaryV01LillieProbe.accept }
     self.battles=self.commands=0
     AlolaPrimaryV01HauProbe.scene(fence) do
