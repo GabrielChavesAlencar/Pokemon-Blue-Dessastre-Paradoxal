@@ -110,3 +110,7 @@ jobs:
           packets="$(mktemp -d "$RUNNER_TEMP/kalos-r06-rxdata-XXXXXX")"
           python3 -B -u qa/mapid_lab/kalos_windows_r06_rxdata_probe.py "$scratch" "$packets"
           test ! -e game
+
+      - name: Validar que só a chegada em Camphrier muda na Rota 5
+        shell: bash
+        run: python3 -B -u qa/mapid_lab/kalos_windows_r06_preserve_r05.py
