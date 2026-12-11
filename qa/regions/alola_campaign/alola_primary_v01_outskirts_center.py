@@ -100,3 +100,64 @@ def wire_center(route_blob, approved, reservation, route_sheet, center_sheet, ce
          layout(cc)==(24,16,[tuple(t) for t in layers]) and all(rr.attrs["@events"][i]==v for i,v in prior.items()),
          "Centre modified visual or old events")
     return r,c,{"route":go,"lillie":in_w,"nurse":nurse_w,"back":back_w}
+
+TABLE_SHA={
+    "@terrain_tags":"c4dc45442fd4848d25803ed7ab8fc32fae78851c0514374d358615ca900a5560",
+    "@priorities":"29f24c3339c57d10ae080971e94ee817204778edb6aefecf94e91a340ed56236",
+    "@passages":"ef67b171644ad592c6087c31fc039fd8dfa042617a50b10ffe07238c705e3eef",
+}
+
+
+def approved_center_sheet(sheet):
+    return (sheet is not None and
+            all(sha256(sheet.attrs[k].data).hexdigest()==h for k,h in TABLE_SHA.items()) and
+            sheet.attrs["@autotile_names"]==[b""]*7 and
+            not any(sheet.attrs[k] for k in ("@panorama_name","@fog_name","@battleback_name")))
+
+
+def center_palette_for_candidate(source,game):
+    """Issue a single missing FRLG palette, only inside the disposable game copy."""
+    need(source.resolve()!=game.resolve() and not game.resolve().is_relative_to(source.resolve()),
+         "Centre palette may not alter the original FRLG source")
+    palette=game/"Data/Tilesets.rxdata"
+    stock=palette.read_bytes()
+    existing=loads(stock)
+    choices=[]
+    for slot,entry in enumerate(existing):
+        if not entry:
+            continue
+        n=text(entry.attrs["@tileset_name"])
+        if (n==ATLAS or n.endswith("_"+ATLAS)) and approved_center_sheet(entry):
+            file=game/"Graphics/Tilesets"/(n+".png")
+            if file.is_file() and sha256(file.read_bytes()).hexdigest()==ATLAS_SHA:
+                choices.append((slot,entry,file))
+    need(len(choices)<=1,"multiple authenticated Centre palettes in the QA copy")
+    if choices:
+        slot,entry,file=choices[0]
+        need(entry.attrs["@id"]==slot,"Centre palette index changed")
+        return slot,entry,file,sha256(stock).hexdigest(),False
+
+    source_blobs=(source/"Data/Tilesets.rxdata").read_bytes()
+    donor=loads(source_blobs)
+    matches=[r for r in donor if r and text(r.attrs["@tileset_name"])==ATLAS and approved_center_sheet(r)]
+    donor_png=(source/"Graphics/Tilesets"/(ATLAS+".png")).read_bytes()
+    need(len(matches)==1 and sha256(donor_png).hexdigest()==ATLAS_SHA,
+         "pinned FRLG donor is not the exact approved Centre palette")
+    installed=deepcopy(matches[0])
+    slot=len(existing)
+    alias="AlolaQA_"+ATLAS
+    installed.attrs["@id"]=slot
+    installed.attrs["@tileset_name"]=alias.encode("ascii")
+    installed.attrs["@name"]=b"Alola QA "+installed.attrs["@name"]
+    out=game/"Graphics/Tilesets"/(alias+".png")
+    need(not out.exists() and not out.is_symlink() and all(
+        not t or text(t.attrs["@tileset_name"])!=alias for t in existing),"Centre QA alias collides")
+    serialized=serialize([*existing,installed])
+    need(loads(serialized)[:-1]==existing,"Centre addition altered old palette entries")
+    with out.open("xb") as file:
+        file.write(donor_png)
+    need(palette.read_bytes()==stock,"palette changed during Centre verification")
+    palette.write_bytes(serialized)
+    need((source/"Data/Tilesets.rxdata").read_bytes()==source_blobs and
+         out.read_bytes()==donor_png,"Centre import modified a source or lost its PNG")
+    return slot,installed,out,sha256(serialized).hexdigest(),True
