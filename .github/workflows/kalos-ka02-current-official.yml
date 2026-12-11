@@ -1,0 +1,261 @@
+name: 'Kalos KA02: auditoria na instalação oficial atual'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kalos-ka02-current-official.yml
+      - docs/kalos/KA02_RECIBO_ATUAL.md
+permissions:
+  contents: read
+concurrency:
+  group: kalos-ka02-current-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  official-current-audit:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 2299b47c5b28459b3b793eda9e29fc727915f7da
+      AUDIT_REF: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kalos-ka02-current-official.yml' 'docs/kalos/KA02_RECIBO_ATUAL.md')"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2299b47c5b28459b3b793eda9e29fc727915f7da
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar os dois checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git -C audit rev-parse HEAD)" = "$AUDIT_REF"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Inventariar só metadados da instalação oficial
+        run: |
+          @'
+          import hashlib, json, os, sys, urllib.request
+          from collections import Counter
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+          from scripts.regions.audit_unova_a04_mapids import MAX_FILE_BYTES, safe_path, scan_dir
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          install=current_install(root)
+          assert install["revision"]==os.environ["PRODUCT"], "Wrong installed functional revision"
+          kanto,hoenn=verify_regions(root,allow_celadon=True)
+          assert hoenn["maps"]==len(approved_source_ids(CATALOG_REVISION))
+          assert kanto["maps"]==182 and "Data/blue-kanto-k06-services.json" in install["files"]
+          snapshot=scan_dir(root,"CURRENT_OFFICIAL_WORLD",base=True)
+          assert snapshot["source_kind"]=="DIRECTORY" and snapshot["mapinfos_present"]
+          physical={int(m["id"]) for m in snapshot["maps"]}
+          assert len(physical)==len(snapshot["maps"])>0
+          declared=set(snapshot["map_ids_occupied_or_declared"])-set(snapshot["orphan_map_file_ids"])
+          sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import (
+              connection_ids, inspect_common_events, inspect_compiled_script_index,
+              inspect_map_scripts, loads, parse_map, protected, static_controls,
+          )
+          from qa.kalos.ka00_baseline import read_markers, ownership
+
+          def read(path, expected=None):
+              path=safe_path(path,file=True)
+              n=path.stat().st_size
+              if not 0<n<=MAX_FILE_BYTES:
+                  raise ValueError("Empty or oversized audit input")
+              with path.open("rb") as f:
+                  data=f.read(n+1)
+              if len(data)!=n or (expected and hashlib.sha256(data).hexdigest()!=expected):
+                  raise ValueError("Audit input changed during scan")
+              return data
+
+          owners=ownership(read_markers(root,"decades-clean"),physical,declared)
+          if not (set(range(276,280))<=physical and {"KANTO","HOENN"}<=set(owners["by_region"])):
+              raise ValueError("Missing required Kanto or Hoenn indexed ownership")
+          static,script_ids,counts,locations=set(),set(),Counter(),[]
+          typed_dynamic=0
+          missing_3_in_map_transfers=[]
+          for item in snapshot["maps"]:
+              mid=item["id"]
+              name=item["source_filename"]
+              assert Path(name).name==name
+              raw=read(root/"Data"/name,item["sha256"])
+              parsed=parse_map(raw,mid)
+              static.update(parsed["static_destinations"])
+              if 3 in parsed["static_destinations"]:
+                  missing_3_in_map_transfers.append(mid)
+              typed_dynamic+=parsed["dynamic_transfer_commands"]
+              inspect_map_scripts(raw,mid,counts,script_ids,locations)
+          inspect_common_events(read(root/"Data/CommonEvents.rxdata"),counts,script_ids,locations)
+          actual_scripts=read(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(actual_scripts,counts,script_ids,locations)
+          baseline_url=("https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/"
+                        "ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata")
+          with urllib.request.urlopen(baseline_url,timeout=20) as f:
+              baseline_scripts=f.read(1081747)
+          if (len(baseline_scripts)!=1081746 or
+              hashlib.sha256(baseline_scripts).hexdigest()!="45a274306e513d760670d6b01803d9b12d797ce97efb388bbde6f73c18a52bda"):
+              raise ValueError("Pinned official Decades Scripts blob mismatch")
+          base_locs=[]
+          inspect_compiled_script_index(baseline_scripts,Counter(),set(),base_locs)
+          def loc(x):
+              return tuple(x.get(k) for k in ("entry_ordinal_1_based","script_line_1_based","mode","category"))
+          base_loc_keys={loc(x) for x in base_locs}
+          base_entries=loads(baseline_scripts)
+          installed_entries=loads(actual_scripts)
+          def same_base_chunk(locator):
+              i=locator.get("entry_ordinal_1_based")
+              if (loc(locator) not in base_loc_keys or type(i) is not int or
+                  not 1<=i<=min(len(base_entries),len(installed_entries))):
+                  return False
+              return base_entries[i-1][2]==installed_entries[i-1][2]
+          match_count=sum(same_base_chunk(x) for x in locations)
+          pbs_path=root/"PBS/map_connections.txt"
+          pbs,pbs_lines=connection_ids(read(pbs_path)) if pbs_path.exists() else (set(),0)
+          fences=protected(static_controls())
+          assert set(range(276,280))<=fences and set(range(609,622))<=fences
+          assert len(locations)+counts.get("script_locators_truncated",0)==counts.get("script_transfer_unresolved",0)
+          proof={
+              "phase":"KA02","mode":"OFFICIAL_CURRENT_FIXTURE_READ_ONLY",
+              "product_revision":os.environ["PRODUCT"],"audit_revision":os.environ["AUDIT_REF"],
+              "kanto_map_count":kanto["maps"],"hoenn_map_count":hoenn["maps"],
+              "observed_physical_count":len(physical),"declared_map_count":len(declared),
+              "mapinfos_sha256":snapshot["mapinfos_sha256"],
+              "declared_without_file_ids":snapshot["missing_map_file_ids"],
+              "files_absent_from_index_ids":snapshot["orphan_map_file_ids"],
+              "unresolved_static_or_connection_ids":sorted((static|script_ids|pbs)-physical),
+              "pbs_connections_seen":pbs_lines,"typed_dynamic_transfers":typed_dynamic,
+              "legacy_dynamic_locator_entry_byte_matches":match_count,
+              "missing_id3_reference_classes":{
+                  "map_transfer_source_ids":missing_3_in_map_transfers,
+                  "in_inert_ruby_literals":3 in script_ids,"in_pbs_connections":3 in pbs,
+              },
+              "script_heuristics":dict(counts),"sanitized_dynamic_locators":locations,
+              "known_region_ids_count":{k:len(v) for k,v in owners["by_region"].items()},
+              "protected_range_count":len(fences),"unproven_active_owner_regions":owners["not_observed"],
+              "physical_android":False,
+              "plugins_semantically_audited":False,"allocation_allowed":False,"mapids_allocated":0,
+          }
+          target=Path(os.environ["RUNNER_TEMP"])/"kalos-current-metadata.json"
+          with target.open("x",encoding="utf8") as f:
+              json.dump(proof,f,ensure_ascii=False)
+          print(f"KALOS_KA02_OFFICIAL_CURRENT_OBSERVED_OK:{len(physical)} maps")
+          print(f"KALOS_KA02_BASE_CHUNK_MATCH_COUNT:{match_count} of {len(locations)}")
+          print("KALOS_KA02_DYNAMIC_AND_NATIVE_ALLOCATION_REVIEW_PENDING")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'O censo atual não conferiu.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalos-ka02-current-metadata-only
+          path: ${{ runner.temp }}/kalos-current-metadata.json
+          if-no-files-found: error
+          retention-days: 14
