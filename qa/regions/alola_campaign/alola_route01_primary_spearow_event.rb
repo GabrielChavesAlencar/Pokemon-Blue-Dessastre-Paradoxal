@@ -17,7 +17,7 @@ module BlueAlolaPrimarySpearow
     end
 
     def take_rescue
-      return nil unless completed? && ENTRY.owned? && HA.position==PLACE &&
+      return nil unless completed? && ENTRY.owned? && HA.position==ENTRY.place &&
         @rescue && pbMapInterpreter.get_self.equal?(@rescue[2]) &&
         @rescue[0].stage==:sequence && @rescue[3].equal?($game_map)
       work=@rescue.take(2)
@@ -27,7 +27,7 @@ module BlueAlolaPrimarySpearow
 
     def play(rule,scene,actor)
       return :unavailable unless ENTRY.owned? && pbMapInterpreter.get_self.equal?(actor) &&
-        HA.position==PLACE && rule.stage==:healed &&
+        HA.position==ENTRY.place && rule.stage==:healed &&
         !$DEBUG && !BattleCreationHelperMethods.skip_battle? && $game_temp.battle_rules.empty?
       @rule,@scene,@actor=rule,scene,actor
       @seed=Pokemon.new(:SPEAROW,4)
@@ -39,7 +39,7 @@ module BlueAlolaPrimarySpearow
       setBattleRule("single","canlose","noexp","nomoney","noanims","outcomevar",-1)
       EventHandlers.add(:on_end_battle,HANDLER,proc { |d,can_lose| callback(d,can_lose) })
       raw=WildBattle.start_core(@seed)
-      HA.need(@callback==raw && HA.position==PLACE && !$game_temp.player_transferring,
+      HA.need(@callback==raw && HA.position==ENTRY.place && !$game_temp.player_transferring,
         "wrong narrative battle return or map transfer")
       won=rule.battle_result(battle:@battle,foe:@foe,callback:@callback,
         returned:raw,defeated:@foe.fainted?)
@@ -59,7 +59,7 @@ module BlueAlolaPrimarySpearow
     end
 
     def keep_fixed_spearow?(battle,args)
-      return false unless active? && ENTRY.owned? && HA.position==PLACE &&
+      return false unless active? && ENTRY.owned? && HA.position==ENTRY.place &&
         pbMapInterpreter.get_self.equal?(@actor) && args[4].nil? &&
         args[2].is_a?(Array) && args[2].length==1 && args[2][0].equal?(@seed) &&
         $game_temp.battle_rules["canLose"].equal?(true)
@@ -71,7 +71,7 @@ module BlueAlolaPrimarySpearow
     def started(battle)
       opponents=battle.pbParty(1).compact
       HA.need(battle.equal?(@fixed) && battle.wildBattle? && !battle.trainerBattle? &&
-        opponents.one? && HA.position==PLACE,"wrong exact wild battle owner")
+        opponents.one? && HA.position==ENTRY.place,"wrong exact wild battle owner")
       @foe=opponents[0]
       HA.need(@foe.equal?(@seed) || @foe.personalID==@seed.personalID,"wrong Spearow individual")
       profile=[@foe.species,@foe.level,@foe.ability_id,@foe.moves.map(&:id),@foe.item_id,@foe.shiny?]
@@ -87,7 +87,7 @@ module BlueAlolaPrimarySpearow
     end
 
     def callback(decision,can_lose)
-      HA.need(can_lose.equal?(true) && HA.position==PLACE && @ended==decision && @callback.nil?,
+      HA.need(can_lose.equal?(true) && HA.position==ENTRY.place && @ended==decision && @callback.nil?,
         "unowned Spearow native callback")
       @callback=decision
     end

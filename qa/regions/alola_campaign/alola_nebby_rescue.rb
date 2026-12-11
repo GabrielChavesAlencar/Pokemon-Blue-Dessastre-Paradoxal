@@ -21,8 +21,13 @@ class AlolaNebbyRescue
   PRIMARY_APPROACH = [6028,11,14].freeze
   PRIMARY_TRIGGER = [6028,11,13].freeze
 
-  def self.open_primary(trainer:,journey:,gift:,win:,scene:,position:,facing:,owned_actor:)
-    return nil unless scene && position==PRIMARY_APPROACH && facing==8 && owned_actor.equal?(true) &&
+  V01_APPROACH = [6028,41,23].freeze
+  V01_TRIGGER = [6028,41,22].freeze
+  APPROACHES = { primary: PRIMARY_APPROACH, v01: V01_APPROACH }.freeze
+
+  def self.open_primary(trainer:,journey:,gift:,win:,scene:,position:,facing:,owned_actor:,layout: :primary)
+    approach = APPROACHES[layout]
+    return nil unless approach && scene && position==approach && facing==8 && owned_actor.equal?(true) &&
       trainer.is_a?(Integer) && journey.is_a?(Hash) && journey["trainer"]==trainer &&
       gift.is_a?(Hash) && win.is_a?(Hash)
     owner,edition = journey.values_at("owner","edition")

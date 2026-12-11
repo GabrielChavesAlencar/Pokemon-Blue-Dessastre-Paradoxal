@@ -16,6 +16,7 @@ from alola_route01_primary_starter import wire_starter, path, route_floor
 from alola_route01_primary_hau import wire_hau
 from alola_primary_v01_zones import game_table, native_cells, grass_cells
 from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
+from alola_primary_v01_lillie import wire_lillie
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -230,7 +231,7 @@ def main():
     trace=patch.stderr.decode("utf8",errors="replace")[-3200:]
     require(patch.returncode==0 and patch.stdout[:2]==b"\x04\x08" and
             all(f"ALOLA_PRIMARY_V01_HAU_PACKED_ROSTER_LAYER {role}" in trace
-                for role in ("campaign","story")),
+                for role in ("campaign","story","journey")),
             "pinned Hau packed adapter did not apply: "+trace)
     print(trace,flush=True)
     shutil.copy2(Path(__file__).with_name("alola_primary_v01_hau_native.rb"),data/"alola_primary_v01_hau_native.rb")
@@ -253,6 +254,31 @@ def main():
         boot(game,hau,"hau_v01_cold",f"{nonce},{cold_hau},ROWLET",hau_env,1)
         require(list((hau/"saves").iterdir())==hau_slot and sha(hau_slot[0])==hau_hash,
                 "Hau save was rewritten on reopen")
+        # Preserve the previously verified transit receipt by adding the actor
+        # only in the next phase. Retain the same exact compiled terrain.
+        lillie_sprite=game/"Graphics/Characters/AlolaV01LillieKanto.png"
+        with lillie_sprite.open("xb") as stream:
+            stream.write(sprites["NPC 28"])
+        mahalo=data/"Map6028.rxdata"
+        require(sha(mahalo)==issued[mahalo.name.casefold()],"prior Mahalo bytes differ")
+        mounted,lillie_leg=wire_lillie(mahalo.read_bytes(),tiles[route_slot])
+        mahalo.write_bytes(mounted)
+        issued[mahalo.name.casefold()]=sha(mahalo)
+        for name in ("alola_nebby_rescue.rb","alola_route01_primary_nebby_event.rb",
+                     "alola_route01_primary_spearow_event.rb","alola_primary_v01_lillie_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        bridge_start=(8,6028,41,37,8)
+        bridge_index=itinerary.index(list(bridge_start))
+        lillie_steps=([d,6010,x,y,0] for d,x,y in route_hau)
+        steplist=[*lillie_steps,*itinerary[:bridge_index+1],
+                  *([d,6028,x,y,0] for d,x,y in lillie_leg)]
+        require(30<=len(steplist)<=220,"unverified Lillie path length")
+        (data/"alola-primary-v01-to-lillie.csv").write_text(
+            "\n".join(",".join(map(str,row)) for row in steplist)+"\n",encoding="ascii")
+        lillie_marker="ALOLA_PRIMARY_V01_LILLIE_HEAL_AND_SPEAROW_NATIVE_OK"
+        boot(game,hau,"lillie_v01",f"{nonce},{lillie_marker},6028,2",hau_env,1,timeout=210)
+        require(list((hau/"saves").iterdir())==hau_slot and sha(hau_slot[0])==hau_hash,
+                "Lillie stage rewrote the authenticated Hau save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -265,7 +291,8 @@ def main():
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
-        "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,"ruins_opened":False,
+        "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":False,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -275,6 +302,7 @@ def main():
     print(transit_marker)
     print(hau_marker)
     print(cold_hau)
+    print(lillie_marker)
 
 
 if __name__=="__main__":

@@ -36,3 +36,8 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 
 - [Windows #48798802576](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48798802576) validou 288 passos e seis passagens, negou acesso sem recibo e com recibo de outro dono e não montou as Ruínas. Preservou a base e o save descartável da abertura.
 - A próxima rodada roda Hau real com Rowlet: recusa, derrota sem avanço, revanche, vitória única, ida e volta a Iki com o recibo real e reabertura a frio. O perfil do CI fornece entradas de menu e condições da equipe para os casos de derrota e vitória, não o resultado. O adaptador seletivo AP06 de roster é aplicado só na cópia do runner e restaurado. Nebby, Hala e festival continuam pendentes na arte nova.
+
+### Lillie e Spearow na ponte de Mahalo
+
+- [Windows #48809567936](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48809567936) confirmou Hau nativo: recusa, derrota sem liberar Iki, revanche e vitória real, acesso autenticado e reabertura do save descartável.
+- A rodada seguinte monta só o NPC Lillie na arte de Mahalo no evento 4, com sprite provisório de Kanto, e espera confirmar cura, Spearow fixo nível 4, derrota, nova tentativa e vitória. Usa o recibo real de Hau do teste anterior e não começa com um save do usuário. Não entrega a Sparkling Stone, não executa ainda o resgate e não abre as Ruínas. A vitória de Spearow, nesta etapa, fica em memória até a sequência do resgate.

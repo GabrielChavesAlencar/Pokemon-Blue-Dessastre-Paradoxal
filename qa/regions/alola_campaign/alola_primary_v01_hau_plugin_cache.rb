@@ -11,16 +11,24 @@ matches=bundle.select { |entry| entry.is_a?(Array) && entry.length==3 && entry[0
 raise "expected exactly one packed #{plugin}" unless matches.one?
 entries=matches.first.fetch(2)
 baseline=File.expand_path(ARGV.fetch(0))
-{campaign:"Campaign.rb",story:"Story.rb"}.each do |role,name|
+{campaign:"Campaign.rb",story:"Story.rb",journey:"Journey.rb"}.each do |role,name|
   hits=entries.select { |entry| File.basename(entry.fetch(0).tr("\\","/"))==name }
   raise "expected exactly one packed #{name}" unless hits.one?
   entry=hits.first
   bytes=Zlib::Inflate.inflate(entry.fetch(1)).gsub("\r\n","\n")
   source=File.binread(File.join(baseline,name)).gsub("\r\n","\n")
   raise "packed #{name} does not match the pinned baseline source" unless bytes==source
-  patched=AlolaHauScalerSourceProbe.preview(role,bytes)
-  raise "guarded #{name} patch was not inserted" unless patched!=bytes &&
-    patched.scan("AlolaFirstHauRoster.keep_fixed?").one?
+  if role==:journey
+    before="  module WildTeams\n    def initialize(*args)\n      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)\n"
+    raise "narrative wild initializer anchor drift" unless bytes.scan(before).one?
+    body=before.rstrip+" &&\n          !(defined?(BlueAlolaPrimarySpearow) && BlueAlolaPrimarySpearow.keep_fixed_spearow?(self,args))\n"
+    patched=bytes.sub(before,body)
+    raise "narrative wild guards missing" unless patched.scan("BlueAlolaPrimarySpearow.keep_fixed_spearow?").one?
+  else
+    patched=AlolaHauScalerSourceProbe.preview(role,bytes)
+    raise "guarded #{name} patch was not inserted" unless patched!=bytes &&
+      patched.scan("AlolaFirstHauRoster.keep_fixed?").one?
+  end
   entry[1]=Zlib::Deflate.deflate(patched)
   warn "ALOLA_PRIMARY_V01_HAU_PACKED_ROSTER_LAYER #{role}"
 end

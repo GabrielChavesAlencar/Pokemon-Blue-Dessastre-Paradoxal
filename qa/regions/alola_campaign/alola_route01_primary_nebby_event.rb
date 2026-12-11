@@ -12,12 +12,32 @@ module BlueAlolaPrimaryNebbyEntry
     def clear; @last_result=@stage=nil; end
     def interact; @last_result=enter; end
 
+    def layout(map=$game_map)
+      return nil unless map&.map_id==6028
+      case [map.width,map.height]
+      when [26,31] then :primary
+      when [55,39] then :v01
+      end
+    end
+
+    def place
+      AlolaNebbyRescue::APPROACHES[layout]
+    end
+
     def owned?
       map=$game_map
-      actor=pbMapInterpreter.get_self
-      return false unless map&.map_id==6028 && [map.width,map.height]==[26,31] &&
-        actor && actor.id==2 && actor.equal?(map.events[2]) && [6028,actor.x,actor.y]==AlolaNebbyRescue::PRIMARY_TRIGGER &&
-        actor.name==NAME && actor.character_name==CHARACTER && actor.trigger==0 && pbMapInterpreter.running?
+      interpreter=pbMapInterpreter
+      return false unless interpreter&.running?
+      actor=interpreter.get_self
+      config=case layout(map)
+      when :primary then [2,AlolaNebbyRescue::PRIMARY_TRIGGER,CHARACTER]
+      when :v01 then [4,AlolaNebbyRescue::V01_TRIGGER,"AlolaV01LillieKanto"]
+      end
+      return false unless config
+      id,trigger,sprite=config
+      return false unless actor && actor.id==id && actor.equal?(map.events[id]) &&
+        [map.map_id,actor.x,actor.y]==trigger && actor.name==NAME && actor.character_name==sprite &&
+        actor.trigger==0 && BlueAlolaFirstHauPrimary.position==place && $game_player.direction==8
       cmds=actor.list
       return BlueAlolaPrimaryRescue.valid_commands?(cmds) if defined?(BlueAlolaPrimaryRescue)
       !!(cmds && cmds.map(&:code)==[355,0] && cmds[0].parameters==[CALL] && cmds[1].parameters==[])
@@ -37,7 +57,7 @@ module BlueAlolaPrimaryNebbyEntry
       rule=AlolaNebbyRescue.open_primary(trainer:$player.id,
         journey:$PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY),
         gift:AlolaStarterEvent.receipt,win:BlueAlolaFirstHauPrimary.receipt,scene:scene,
-        position:BlueAlolaFirstHauPrimary.position,facing:$game_player.direction,owned_actor:true)
+        position:BlueAlolaFirstHauPrimary.position,facing:$game_player.direction,owned_actor:true,layout:layout)
       return :unavailable unless rule && !$player.party.empty?
       if defined?(BlueAlolaPrimaryNebbyReward)
         reward=BlueAlolaPrimaryNebbyReward.state
