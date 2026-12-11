@@ -1,0 +1,317 @@
+[
+  {
+    "fn": "01-aether-house.json",
+    "name": "Aether House",
+    "map_id": 6067,
+    "shape": [
+      50,
+      42
+    ],
+    "matrix": "0b67af0050411a714912ade1341e2d75803141b20804418e7d15595ebac2389a",
+    "png": "777b11b94ab8af834d071e745217899631d3a4cb01b1faf319012c06b6729baf",
+    "scope": "Fachada, pátio e escadaria, chegada seca pela Rota 15.",
+    "source": "https://www.pokebip.com/pages/jeux-video/pokemon-ultra-soleil-ultra-lune/guide-des-lieux/maps/route-15.jpg"
+  },
+  {
+    "fn": "02-haina-desert.json",
+    "name": "Haina Desert",
+    "map_id": 6064,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "6bb09dff2bc1c41d40590b84b8c8d5cae2409217db35afd0daa20d7be13e9e5f",
+    "png": "0338896754aaaf4906403c733764bcd1a42fff0cc97e36fa873317d81d7e42a4",
+    "scope": "Setores separados; nenhuma sequência do labirinto ativada.",
+    "source": "https://pente.koro-pokemon.com/usum/map-haina-sabaku.shtml"
+  },
+  {
+    "fn": "03-ruins-of-abundance.json",
+    "name": "Ruínas da Abundância",
+    "map_id": 6065,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "cf3ccbd1e2bae3283115d051beead2476449825a9b7cba528f6361ddda01fb26",
+    "png": "09b2b38313e388e574b9436fc57566c45107df4d92ecd040c499585f2b0200f0",
+    "scope": "Câmara interna e Tapu Bulu não representados.",
+    "source": "https://pente.koro-pokemon.com/usum/map-minori-no-iseki.shtml"
+  },
+  {
+    "fn": "04-ulaula-meadow.json",
+    "name": "Ula’ula Meadow",
+    "map_id": 6068,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "b9b143e7a1dbc27409e49ac606e81e4fa4f093ec132a6fb577fe69ac1e19b29d",
+    "png": "abb8ad659ea90f8aba1403dba9077d898ca18b4c109e1722cd23a5cb74d71f75",
+    "scope": "Trilhas e canteiros separados, com passarela representada no eixo.",
+    "source": "https://pente.koro-pokemon.com/usum/map-uraura-no-hanazono.shtml"
+  },
+  {
+    "fn": "05-lake-sunne-moone.json",
+    "name": "Lago do Sol e da Lua",
+    "map_id": 6069,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "f7e6a5022148f3512890b366bd58eb7ed06e121b01709cb14e5ede758a6c2de4",
+    "png": "706231b59a7f62c86cd4f6b6f4c8905b23aebe3c4c70ce96fb2a642e0ba0fa6b",
+    "scope": "Entrada exterior junto à água; passagens e salão interno excluídos.",
+    "source": "https://pente.koro-pokemon.com/usum/map-gachirin-nichirin-no-mizuumi.shtml"
+  },
+  {
+    "fn": "06-po-town.json",
+    "name": "Po Town e Shady House",
+    "map_id": 6008,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "d83888ebc3b9ad1dbb7a7c12d3b86cb6e86adbd65f0cbe16835333ee39ec8bcf",
+    "png": "50dfabf37d9d70b080fb1876cfced2e0d0930ab745372ab3f6c098c936c34cf8",
+    "scope": "Cidade murada e fachada do quartel; sem interiores.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poo-town.shtml"
+  },
+  {
+    "fn": "07-lanakila-league.json",
+    "name": "Monte Lanakila e Liga Pokémon",
+    "map_id": [
+      6071,
+      6072
+    ],
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "aa49835ed34c6d6f3a430c537fcd38f7908d1edc8626ebe243ad85f3fb36dee3",
+    "png": "474f3d7e145cc8555a6d7dd1543d0c3e148ee6e433c9f0f7030c6b9beaa7f09b",
+    "scope": "Dois setores isolados de apresentação; trecho da caverna e portas reais fora do escopo.",
+    "source": "https://pente.koro-pokemon.com/usum/map-ranakira-mountain.shtml"
+  },
+  {
+    "fn": "08-seafolk-village.json",
+    "name": "Seafolk Village e cais",
+    "map_id": 6009,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "98b13b8be280859ddfcdcee77487aa8b9ba5f76b23592a8f9af7c3eb3b25df0b",
+    "png": "b9cc8334aca02c5951d6f7d4d8ac57e5bf050f9740bdb45d4135bec1679fe52f",
+    "scope": "Píeres e barcos como geometria; sem embarque ou balcões.",
+    "source": "https://pente.koro-pokemon.com/usum/map-uminotami-no-mura.shtml"
+  },
+  {
+    "fn": "09-poni-beach.json",
+    "name": "Poni Beach",
+    "map_id": 6073,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "6ad4962e9ee7ee3f757da3d7f20d1970fda7103e95324c3e2850f408adb3f834",
+    "png": "396afdd4f039d5e78ecd56066c2ee41e27f303c8adeab491c5370e3d3cecc6f6",
+    "scope": "Praia curva e isolada; sem Mantine Surf ativado.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-beach.shtml"
+  },
+  {
+    "fn": "10-poni-wilds.json",
+    "name": "Poni Wilds",
+    "map_id": 6074,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "47eca6436084a776b7ebffaa80c6fca21158df6857fafb50eca68dd96cc77504",
+    "png": "b4ab799917d57346b33bf2340979bc2e97d18ecb21d94977eb35d6c57375d496",
+    "scope": "Braços norte e leste distintos; grama no miolo e saída sul para o cais.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-genya.shtml"
+  },
+  {
+    "fn": "11-ancient-poni-path.json",
+    "name": "Ancient Poni Path",
+    "map_id": 6075,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "c10e1e9294c71dff66657c8d3677fb39d3a147a66b6ceb20d439c4d81f54e1d1",
+    "png": "f90e2dc35d7dbf39237987ebd4d1c9e857bdbf6624d771cc74ed111ac3a654bc",
+    "scope": "Quatro saídas visuais e pátio da casa, sem eventos.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-kodou.shtml"
+  },
+  {
+    "fn": "12-poni-breaker-coast.json",
+    "name": "Poni Breaker Coast",
+    "map_id": 6076,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "e6d491a307f1e35d6e4af80bea59f972d0b463ca4c96561df1ccc43344beb06b",
+    "png": "6b05707ba65fceb18558a0d093d9389d5184d51ed840097a0b479f6ee85d95ce",
+    "scope": "Costa rochosa com bacias; não conecta ilhotas a pé.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-araiso.shtml"
+  },
+  {
+    "fn": "13-ruins-of-hope.json",
+    "name": "Ruínas da Esperança",
+    "map_id": 6077,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "31ddb8b9478b6d96159419fca5d7e692ae147fa6ab29e6398fe4a6986b150746",
+    "png": "2548a7fa6de0a3dd01ab64571aaaa3e755ed32521a13957f2223e900120413ef",
+    "scope": "Só a enseada rochosa e o acesso às ruínas; sem Tapu Fini.",
+    "source": "https://pente.koro-pokemon.com/usum/map-higan-no-iseki.shtml"
+  },
+  {
+    "fn": "14-exeggutor-island.json",
+    "name": "Exeggutor Island",
+    "map_id": 6078,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "b4f0be67ebfcc5743d7e325cfa4ec94496d0006c2c4df8a774f6642a98070a8b",
+    "png": "c38ff0053f309bb485b5208f2c0f44244c2676278ca21f3b5e533dd8c7bd2224",
+    "scope": "Ilha de dois lobos e gargalo; sem Exeggutor, Pinsir ou embarque ativo.",
+    "source": "https://pente.koro-pokemon.com/usum/map-nasshii-island.shtml"
+  },
+  {
+    "fn": "15-vast-poni-canyon.json",
+    "name": "Vast Poni Canyon (trechos abertos)",
+    "map_id": 6079,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "58087fd912019e6a46ab9bd2a0ae6cd39c5a1b70841b1df8bf94dc39ba8a2ba5",
+    "png": "bfc8022b570a1c1d36fbb7db46ee3ca169ee7bde1a0d79545f53eaa22447a6a7",
+    "scope": "Três painéis de marcha exterior; interiores e travessias entre níveis não ligados nesta prévia.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml"
+  },
+  {
+    "fn": "16-altar-sunne-moone.json",
+    "name": "Altar do Sol e da Lua",
+    "map_id": 6080,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "9791d16a04e6e68f37e820064691b105098f4bca5312a60f927e45d157227840",
+    "png": "d46fa2216084ea48be8aa3e9abc82c5ee0836db154366b68224915724a9cbc07",
+    "scope": "Eixo longo, escadaria e plataforma; sem portal e sem invocação.",
+    "source": "https://pente.koro-pokemon.com/usum/map-nichirin-gachirin-no-saidan.shtml"
+  },
+  {
+    "fn": "17-poni-grove.json",
+    "name": "Poni Grove",
+    "map_id": 6081,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "16389eb6747c9ab4187f1befc474d46cb6593d939a80e88c841844ac7c8f3c72",
+    "png": "3e012f06f9274ef684c0d5bb45a04b9e81d47d7a9354ea295a4f9b466eb071e2",
+    "scope": "Bosque em curva, sem trilha reta cortando o vazio.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-jurin.shtml"
+  },
+  {
+    "fn": "18-poni-plains.json",
+    "name": "Poni Plains",
+    "map_id": 6082,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "9d166c412b626a56d7565811bd7b3a742b8bf145d3a27e4025ba7db7405fbfe3",
+    "png": "4f0a9a8767be413bcd6a8f41913fe2ad08d57bd38b36801c5777952f3458c4bf",
+    "scope": "Campo largo com escarpas e ramais; a caverna não é parte do exterior.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-kouya.shtml"
+  },
+  {
+    "fn": "19-poni-meadow.json",
+    "name": "Poni Meadow",
+    "map_id": 6083,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "e22fe21c89d74f1536a049bc740e95b8d791af3b6bfa68946bdb9965ef210a34",
+    "png": "fa0faa7d9b183152438ebe02643dca9a5e6122c75a1ee55fb633bf6c0aa623fe",
+    "scope": "Lago e trilha entre flores, com boca da caverna fechada.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-hanazono.shtml"
+  },
+  {
+    "fn": "20-poni-coast.json",
+    "name": "Poni Coast",
+    "map_id": 6085,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "e1f7ee08b3e6e55f0963729b64be88227a334b4c1b2bf66f4e41efdd191037bb",
+    "png": "2ac7277da919a5abae62f0c9c53b52bb53c8e98ee022fc9a35ccb71afd202392",
+    "scope": "Costa estreita e escalonada; rochas de Tauros são visuais.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-kaigan.shtml"
+  },
+  {
+    "fn": "21-poni-gauntlet.json",
+    "name": "Poni Gauntlet",
+    "map_id": 6086,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "6ad70dbbfa202562a70184d993702f8b10f0777423d8c98b906e8b5764415c79",
+    "png": "8e48882dd3a0dda58b5f0fa0f97a26e105800932f188932517967781694b8e59",
+    "scope": "Canal em zigue-zague; pedestais e passarelas sem regras ativas.",
+    "source": "https://pente.koro-pokemon.com/usum/map-poni-no-kenro.shtml"
+  },
+  {
+    "fn": "22-battle-tree.json",
+    "name": "Chegada ao Battle Tree",
+    "map_id": 6087,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "32e4a50ca3206efa6f94aee3f9b263dea97928660e1950f6531c48405e903067",
+    "png": "c26779f7ea35455865db58227f46495be329ad839a8a799d06a693322b6e5edb",
+    "scope": "Entrada e dois braços da clareira; nenhuma batalha ativada.",
+    "source": "https://pente.koro-pokemon.com/usum/map-battle-tree.shtml"
+  },
+  {
+    "fn": "23-aether-paradise.json",
+    "name": "Aether Paradise (exterior)",
+    "map_id": 6091,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "7cfc40466ad457b93ab98890ffeee16611d2cbe5ffdec73da39185da59b56cef",
+    "png": "8e0e7efc2858237004558030911cfc49e5329b407b3b4038bc41436ec41fb703",
+    "scope": "Frente da sede e jardins da mansão separados; sem docas cobertas ou interiores da Fundação.",
+    "source": "https://pente.koro-pokemon.com/usum/map-eeteru-paradice.shtml"
+  },
+  {
+    "fn": "24-ultra-megalopolis.json",
+    "name": "Ultra Megalopolis",
+    "map_id": 6092,
+    "shape": [
+      52,
+      43
+    ],
+    "matrix": "9c05f6b1d6fa1c62b4cb3277534ceeddede1feea59ce836cba1e65e5172045be",
+    "png": "a01d3f5d58ffee50bc99df78f2a8f76bb61e5cdd1133c1e1048487ae67cb97e9",
+    "scope": "Estudo da avenida escura e do eixo luminoso da torre com tiles nativos. A captura oficial é em perspectiva, não um mapa ortográfico; Ultra Necrozma e elevador fora do escopo.",
+    "source": "https://play.nintendo.com/media/pics/pokemon-ultra-sun-ultra-moon-image-gallery/"
+  }
+]

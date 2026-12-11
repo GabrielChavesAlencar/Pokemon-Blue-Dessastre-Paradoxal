@@ -39,5 +39,31 @@
 | Ula’ula Beach | 6063 | [v01 USUM aprovada](ulaula-beach-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Tapu Village | 6007 | [v01 USUM aprovada](tapu-village-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Thrifty Megamart abandonado (exterior) | 6066 | [v01 USUM aprovada](thrifty-megamart-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Aether House | 6067 | [v01 USUM aprovada](exteriores-lote-v01/01-aether-house.json) | Não validada no motor nesta revisão; não integrada |
+| Haina Desert | 6064 | [v01 USUM aprovada](exteriores-lote-v01/02-haina-desert.json) | Não validada no motor nesta revisão; não integrada |
+| Ruínas da Abundância | 6065 | [v01 USUM aprovada](exteriores-lote-v01/03-ruins-of-abundance.json) | Não validada no motor nesta revisão; não integrada |
+| Ula’ula Meadow | 6068 | [v01 USUM aprovada](exteriores-lote-v01/04-ulaula-meadow.json) | Não validada no motor nesta revisão; não integrada |
+| Lago do Sol e da Lua | 6069 | [v01 USUM aprovada](exteriores-lote-v01/05-lake-sunne-moone.json) | Não validada no motor nesta revisão; não integrada |
+| Po Town e Shady House | 6008 | [v01 USUM aprovada](exteriores-lote-v01/06-po-town.json) | Não validada no motor nesta revisão; não integrada |
+| Monte Lanakila e Liga Pokémon | 6071 / 6072 | [v01 USUM aprovada](exteriores-lote-v01/07-lanakila-league.json) | Não validada no motor nesta revisão; não integrada |
+| Seafolk Village e cais | 6009 | [v01 USUM aprovada](exteriores-lote-v01/08-seafolk-village.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Beach | 6073 | [v01 USUM aprovada](exteriores-lote-v01/09-poni-beach.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Wilds | 6074 | [v01 USUM aprovada](exteriores-lote-v01/10-poni-wilds.json) | Não validada no motor nesta revisão; não integrada |
+| Ancient Poni Path | 6075 | [v01 USUM aprovada](exteriores-lote-v01/11-ancient-poni-path.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Breaker Coast | 6076 | [v01 USUM aprovada](exteriores-lote-v01/12-poni-breaker-coast.json) | Não validada no motor nesta revisão; não integrada |
+| Ruínas da Esperança | 6077 | [v01 USUM aprovada](exteriores-lote-v01/13-ruins-of-hope.json) | Não validada no motor nesta revisão; não integrada |
+| Exeggutor Island | 6078 | [v01 USUM aprovada](exteriores-lote-v01/14-exeggutor-island.json) | Não validada no motor nesta revisão; não integrada |
+| Vast Poni Canyon (trechos abertos) | 6079 | [v01 USUM aprovada](exteriores-lote-v01/15-vast-poni-canyon.json) | Não validada no motor nesta revisão; não integrada |
+| Altar do Sol e da Lua | 6080 | [v01 USUM aprovada](exteriores-lote-v01/16-altar-sunne-moone.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Grove | 6081 | [v01 USUM aprovada](exteriores-lote-v01/17-poni-grove.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Plains | 6082 | [v01 USUM aprovada](exteriores-lote-v01/18-poni-plains.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Meadow | 6083 | [v01 USUM aprovada](exteriores-lote-v01/19-poni-meadow.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Coast | 6085 | [v01 USUM aprovada](exteriores-lote-v01/20-poni-coast.json) | Não validada no motor nesta revisão; não integrada |
+| Poni Gauntlet | 6086 | [v01 USUM aprovada](exteriores-lote-v01/21-poni-gauntlet.json) | Não validada no motor nesta revisão; não integrada |
+| Chegada ao Battle Tree | 6087 | [v01 USUM aprovada](exteriores-lote-v01/22-battle-tree.json) | Não validada no motor nesta revisão; não integrada |
+| Aether Paradise (exterior) | 6091 | [v01 USUM aprovada](exteriores-lote-v01/23-aether-paradise.json) | Não validada no motor nesta revisão; não integrada |
+| Ultra Megalopolis | 6092 | [v01 USUM aprovada](exteriores-lote-v01/24-ultra-megalopolis.json) | Não validada no motor nesta revisão; não integrada |
+
+**Fila visual: 61/61 exteriores aprovados e arquivados** (13 Melemele, 16 Akala, 15 Ula’ula, 15 Poni, 2 fora das ilhas). [Lote final de 24 prévias](exteriores-lote-v01/README.md). A unidade da contagem é a área da fila, não o número bruto de MapIDs.
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
