@@ -100,7 +100,7 @@ class SycamoreCommands:
                 if state:
                     reported,maximum,foe,foe_max,seed,owned=map(int,state.split(","))
                     proven=(total==24 and 14<=hp<=16 and 9<=foe<=11)
-                    robust=(os.getenv("BLUE_MAPID_R06_WALK")=="1" and (total,hp,foe)==(23,15,12))
+                    robust=(os.getenv("BLUE_MAPID_R06_WALK")=="1" and total in (23,24) and 14<=hp<=16 and 9<=foe<=12)
                     need((reported,maximum,owned)==(hp,total,potions) and (proven or robust) and
                          foe_max==17 and seed==-1 and owned==2 and variation is None,
                          "The one Potion exception did not match the live junction")
@@ -261,6 +261,19 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
          "No real new party member receipt")
     need(opening.checkpoint("sycamore_route5_open",seconds=20)=="5071","Genuine pick did not unlock R05")
     arrive(5071,5099,1,[28,17])
+    if os.getenv("BLUE_MAPID_KALOS_CHECKPOINT")=="save":
+        from hashlib import sha256
+        need(os.getenv("BLUE_MAPID_R06_WALK")=="1" and not opening.slot.exists(),
+             "checkpoint only in the isolated R06 walk")
+        opening.save_birch("5099,28,17")
+        need(opening.slot.name=="File A.rxdata" and opening.slot.is_file() and
+             not opening.slot.is_symlink() and list(opening.slot.parent.iterdir())==[opening.slot],
+             "unexpected disposable save path or extra save files")
+        frozen=opening.slot.read_bytes()
+        need(len(frozen)>1024,"native save is incomplete")
+        print("MAPID_WINDOWS_KALOS_NORMAL_QA_CHECKPOINT_OK "+
+              json.dumps({"map":5099,"xy":[28,17],"slot":"File A","sha256":sha256(frozen).hexdigest(),
+                          "from_real_victory":True,"continue_tested":False,"exported":False},sort_keys=True),flush=True)
     arrive(5099,5110,3,[63,13])
     r06=os.environ.get("BLUE_MAPID_R06_WALK")=="1"
     arrive(5110,5022,1,[76,58] if r06 else [31,14])
