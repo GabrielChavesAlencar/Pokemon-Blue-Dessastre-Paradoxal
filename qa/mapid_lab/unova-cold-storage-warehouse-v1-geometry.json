@@ -1,0 +1,733 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Cold Storage - main warehouse",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "complex_only",
+    "map_id": 4015,
+    "registry_key": "unova:bw:cold_storage",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "Neither the warehouse nor the Plasma container has independent ownership in the pinned registry; do not claim or allocate IDs."
+  },
+  "grid": [
+    34,
+    34
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    1088,
+    1088
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Cold_Storage_BW.png",
+    "sha256": "ead1da0b6637a667ea66c261b7089b1f239c4e3f3db111ead9afb8fe62e9b0ce",
+    "dimensions": [
+      540,
+      532
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      4,
+      10
+    ],
+    "in_game_white": "https://www.youtube.com/watch?v=9SaR4OEsd1U&t=633s",
+    "prima": "https://www.scribd.com/document/995493068/Prima-2011-Pokemon-Black-White",
+    "prima_print_pages": [
+      121,
+      122,
+      123
+    ]
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "floor_shell": [
+      [
+        11,
+        3
+      ],
+      [
+        525,
+        3
+      ],
+      [
+        525,
+        500
+      ],
+      [
+        179,
+        500
+      ],
+      [
+        179,
+        525
+      ],
+      [
+        126,
+        525
+      ],
+      [
+        126,
+        500
+      ],
+      [
+        11,
+        500
+      ]
+    ],
+    "floor": [
+      [
+        20,
+        85
+      ],
+      [
+        521,
+        85
+      ],
+      [
+        521,
+        499
+      ],
+      [
+        178,
+        499
+      ],
+      [
+        178,
+        524
+      ],
+      [
+        127,
+        524
+      ],
+      [
+        127,
+        499
+      ],
+      [
+        19,
+        499
+      ]
+    ],
+    "ice_patches": {
+      "west_first_field": [
+        [
+          89,
+          279
+        ],
+        [
+          183,
+          279
+        ],
+        [
+          183,
+          403
+        ],
+        [
+          87,
+          403
+        ],
+        [
+          87,
+          327
+        ],
+        [
+          104,
+          327
+        ],
+        [
+          104,
+          296
+        ],
+        [
+          89,
+          296
+        ]
+      ],
+      "central_dogleg": [
+        [
+          263,
+          194
+        ],
+        [
+          325,
+          194
+        ],
+        [
+          325,
+          230
+        ],
+        [
+          358,
+          230
+        ],
+        [
+          358,
+          250
+        ],
+        [
+          378,
+          250
+        ],
+        [
+          378,
+          275
+        ],
+        [
+          358,
+          275
+        ],
+        [
+          358,
+          316
+        ],
+        [
+          321,
+          316
+        ],
+        [
+          303,
+          304
+        ],
+        [
+          275,
+          304
+        ],
+        [
+          275,
+          319
+        ],
+        [
+          215,
+          319
+        ],
+        [
+          215,
+          271
+        ],
+        [
+          229,
+          271
+        ],
+        [
+          229,
+          231
+        ],
+        [
+          263,
+          231
+        ]
+      ]
+    },
+    "raised_block_banks": {
+      "west_ice_block_bank": [
+        [
+          21,
+          235
+        ],
+        [
+          39,
+          235
+        ],
+        [
+          39,
+          230
+        ],
+        [
+          89,
+          230
+        ],
+        [
+          89,
+          234
+        ],
+        [
+          105,
+          234
+        ],
+        [
+          105,
+          326
+        ],
+        [
+          87,
+          326
+        ],
+        [
+          87,
+          301
+        ],
+        [
+          21,
+          301
+        ]
+      ],
+      "northeast_l_ice_block_bank": [
+        [
+          416,
+          61
+        ],
+        [
+          519,
+          61
+        ],
+        [
+          519,
+          238
+        ],
+        [
+          467,
+          238
+        ],
+        [
+          467,
+          277
+        ],
+        [
+          432,
+          277
+        ],
+        [
+          432,
+          120
+        ],
+        [
+          400,
+          120
+        ],
+        [
+          400,
+          82
+        ],
+        [
+          416,
+          82
+        ]
+      ]
+    },
+    "container_placements": {
+      "northwest_outer": [
+        22,
+        64,
+        73,
+        145,
+        "sea",
+        0,
+        "v"
+      ],
+      "northwest_plasma_housing": [
+        76,
+        65,
+        123,
+        146,
+        "sea",
+        0,
+        "v"
+      ],
+      "west_upper_outer": [
+        22,
+        145,
+        73,
+        229,
+        "sea",
+        0,
+        "v"
+      ],
+      "west_transverse": [
+        111,
+        207,
+        211,
+        271,
+        "sea",
+        27,
+        "h"
+      ],
+      "center_north": [
+        221,
+        123,
+        265,
+        230,
+        "sea",
+        29,
+        "v"
+      ],
+      "center_south": [
+        239,
+        277,
+        285,
+        352,
+        "sea",
+        0,
+        "v"
+      ],
+      "top_east_transverse": [
+        355,
+        137,
+        430,
+        200,
+        "sea",
+        33,
+        "h"
+      ],
+      "right_mid_transverse": [
+        363,
+        277,
+        467,
+        319,
+        "sea",
+        0,
+        "h"
+      ],
+      "right_upper_vertical": [
+        470,
+        235,
+        518,
+        313,
+        "sea",
+        0,
+        "v"
+      ],
+      "west_lower_stack": [
+        20,
+        301,
+        87,
+        383,
+        "tan",
+        29,
+        "v"
+      ],
+      "central_lower_stack": [
+        216,
+        355,
+        288,
+        497,
+        "tan",
+        34,
+        "v"
+      ],
+      "east_middle_stack": [
+        361,
+        287,
+        410,
+        424,
+        "tan",
+        65,
+        "v"
+      ],
+      "east_lower_stack_left": [
+        413,
+        323,
+        481,
+        424,
+        "tan",
+        36,
+        "h"
+      ],
+      "east_lower_stack_right": [
+        481,
+        323,
+        521,
+        439,
+        "tan",
+        36,
+        "h"
+      ],
+      "east_end_stack": [
+        473,
+        439,
+        521,
+        500,
+        "tan",
+        27,
+        "h"
+      ]
+    },
+    "individual_ice_blocks": [
+      [
+        21,
+        241,
+        34,
+        257
+      ],
+      [
+        37,
+        234,
+        52,
+        256
+      ],
+      [
+        56,
+        223,
+        70,
+        239
+      ],
+      [
+        73,
+        224,
+        89,
+        243
+      ],
+      [
+        91,
+        234,
+        104,
+        250
+      ],
+      [
+        218,
+        297,
+        232,
+        315
+      ],
+      [
+        435,
+        167,
+        447,
+        185
+      ],
+      [
+        451,
+        111,
+        466,
+        129
+      ],
+      [
+        479,
+        64,
+        501,
+        85
+      ],
+      [
+        504,
+        68,
+        518,
+        87
+      ],
+      [
+        505,
+        98,
+        519,
+        117
+      ]
+    ],
+    "paired_cooling_stanchions": [
+      [
+        183,
+        132,
+        212,
+        230
+      ],
+      [
+        326,
+        131,
+        358,
+        231
+      ],
+      [
+        183,
+        313,
+        213,
+        411
+      ],
+      [
+        326,
+        313,
+        358,
+        411
+      ]
+    ],
+    "freestanding_stairs": {
+      "west_return": [
+        20,
+        352,
+        55,
+        425
+      ],
+      "upper_east": [
+        397,
+        172,
+        432,
+        246
+      ],
+      "lower_east": [
+        481,
+        360,
+        518,
+        437
+      ]
+    },
+    "visible_stair_side_rails": [
+      [
+        [
+          122,
+          65
+        ],
+        [
+          128,
+          65
+        ],
+        [
+          176,
+          95
+        ],
+        [
+          176,
+          117
+        ],
+        [
+          129,
+          88
+        ],
+        [
+          129,
+          121
+        ],
+        [
+          122,
+          121
+        ]
+      ],
+      [
+        [
+          409,
+          296
+        ],
+        [
+          416,
+          296
+        ],
+        [
+          463,
+          323
+        ],
+        [
+          449,
+          327
+        ],
+        [
+          417,
+          312
+        ],
+        [
+          417,
+          341
+        ],
+        [
+          409,
+          342
+        ]
+      ],
+      [
+        [
+          416,
+          471
+        ],
+        [
+          471,
+          442
+        ],
+        [
+          471,
+          498
+        ],
+        [
+          465,
+          498
+        ],
+        [
+          465,
+          471
+        ],
+        [
+          416,
+          499
+        ]
+      ]
+    ]
+  },
+  "visual_anchors": {
+    "only_exterior_port": {
+      "label": "south to approved Cold Storage yard",
+      "original_xy": [
+        152,
+        521
+      ],
+      "preview_xy": [
+        308,
+        1052
+      ]
+    },
+    "plasma_container_opening_only": {
+      "label": "northwest, front of west container",
+      "original_xy": [
+        98,
+        181
+      ],
+      "preview_xy": [
+        200,
+        372
+      ]
+    },
+    "return_stair": {
+      "label": "southwest internal shortcut after circuit, not another exterior port",
+      "original_xy": [
+        38,
+        397
+      ],
+      "preview_xy": [
+        80,
+        804
+      ]
+    }
+  },
+  "measurements": {
+    "original_inner_wall_width_at_north": 514,
+    "original_first_ice_patch_BBox": [
+      87,
+      279,
+      183,
+      403
+    ],
+    "original_central_ice_BBox": [
+      215,
+      194,
+      378,
+      319
+    ],
+    "original_south_threshold_width": 53,
+    "entrance_and_container_center_horizontal_separation_ref_px": 54
+  },
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "ice_slide_logic": 0,
+    "collision_data": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "yard_duplicate": false,
+    "plasma_container_interior": false,
+    "integration": false
+  },
+  "art_sha256": "56a4615270911597f39c00fc3b5faa2cf27bfdab77335689007c74ecaaab34ae"
+}
