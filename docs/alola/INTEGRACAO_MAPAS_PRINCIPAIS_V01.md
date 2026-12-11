@@ -101,3 +101,9 @@ A próxima rodada verifica a saída de USUM na sequência Ilima → Lillie → H
 ### Hau’oli: primeira passagem (Map6001)
 
 A rodada seguinte monta a arte aprovada de 86 × 51 tiles do Map6001 sob seu dono do registro. Verifica negativa sem recibo, ida até a praia e volta aos Arredores após reabertura, com o limite da Rota 2 fechado. Não monta o Centro Turístico, comércio, mercado de malasadas, Photo Club nem Marina em separado. Enquanto o workflow não passar, a contagem permanece 8/104 com testes, sem distribuição.
+
+[Game.exe #48898233889](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48898233889) confirmou a chegada autenticada à cidade, a caminhada até a praia e o limite norte sem abrir a Rota 2, a reabertura na praia e o retorno aos Arredores com o ponto do Centro preservado. Nove das 104 entradas têm ao menos uma prova no motor; isso não certifica toda a cidade nem publica a campanha.
+
+### Centro Turístico e primeiro registro do Poké Finder
+
+Em teste: saguão aprovado de 24 × 15 no perfil de QA, com ID 6096 somente na cópia descartável, a entrada depois da saudação de Lillie, visita com Hau e atendente. A adaptação do ponto do muro registra Pikachu como visto no Pokédex nativo após consentimento, sem captura e sem simular a interface de câmera do Nintendo 3DS. A prova deve recusar cadastro antes das cenas, verificar bolsa/Pokédex, impedir duplicidade ao reabrir e manter a Rota 2 fechada.

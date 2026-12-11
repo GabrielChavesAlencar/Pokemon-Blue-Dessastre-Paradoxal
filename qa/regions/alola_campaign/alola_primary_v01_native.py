@@ -26,6 +26,7 @@ from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
 from alola_primary_v01_school_story_movement import proven_story_legs
+from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
 from alola_primary_v01_school_actors import add_student_content
@@ -768,6 +769,47 @@ def main():
         boot(game,city,"hauoli_entry_v01_cold",f"{nonce},{city_cold},6010,1",city_env,1)
         require(sha(city_file)==city_hash and sha(leaving_file)==exit_hash and sha(story_file)==story_hash,
                 "City proof wrote into earlier saves")
+        bureau_claim=reserve_bureau(reg,index,snap(data),center_claim,interior_claim)
+        with_city,with_bureau,bureau_legs=mount_bureau(hauoli_path.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("tourist_bureau_usum_v01.json").read_bytes(),
+            bureau_claim,tiles[route_slot],tiles[home_slot],atlas(home_slot))
+        require(sha(hauoli_path)==issued[hauoli_path.name.casefold()],
+                "authentic Hauoli City changed during Bureau staging")
+        hauoli_path.write_bytes(with_city)
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        bureau_path=data/f"Map{TOURIST_BUREAU}.rxdata"
+        with bureau_path.open("xb") as f:
+            f.write(with_bureau)
+        issued[bureau_path.name.casefold()]=sha(bureau_path)
+        index[TOURIST_BUREAU]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Centro de Informacoes Turisticas","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in bureau_legs.items():
+            require(0<len(leg)<=100,"unchecked Bureau arrival path")
+            dest=HAUOLI if tag in ("approach","to-photo") else TOURIST_BUREAU
+            (data/f"alola-primary-v01-hauoli-bureau-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,dest,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_hauoli_story.rb","alola_primary_v01_hauoli_bureau_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        bureau=runner/"blue-alola-primary-hauoli-bureau-profile"
+        for d in ("appdata","local","home","saves"):
+            (bureau/d).mkdir(parents=True)
+        bureau_save=bureau/"saves"/city_file.name
+        shutil.copyfile(city_file,bureau_save)
+        require(sha(bureau_save)==city_hash,"Bureau did not start in real City arrival")
+        bureau_env=dict(env,APPDATA=str(bureau/"appdata"),LOCALAPPDATA=str(bureau/"local"),
+                        USERPROFILE=str(bureau/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(bureau))
+        bureau_mark="ALOLA_PRIMARY_V01_HAUOLI_FINDER_NATIVE_OK"
+        bureau_cold="ALOLA_PRIMARY_V01_HAUOLI_FINDER_REOPEN_OK"
+        boot(game,bureau,"hauoli_bureau_v01",f"{nonce},{bureau_mark},{HAUOLI},1",bureau_env,1,timeout=265)
+        bureau_hash=sha(bureau_save)
+        require(bureau_hash!=city_hash and list((bureau/"saves").iterdir())==[bureau_save],
+                "Bureau did not save only its authenticated scene")
+        boot(game,bureau,"hauoli_bureau_v01_cold",f"{nonce},{bureau_cold},{HAUOLI},1",bureau_env,1)
+        require(sha(bureau_save)==bureau_hash and sha(city_file)==city_hash and sha(leaving_file)==exit_hash,
+                "Bureau proof changed a past save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -779,6 +821,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "hauoli_bureau_entry":True,"hauoli_pikachu_seen_not_captured":True,"hauoli_finder_cold_reopen":True,
         "school_exit_owned_story_cues":4,"tauros_clears_approach":True,"school_exit_cold_reopen":True,"hauoli_first_entry":True,"hauoli_cold_reopen":True,"route02_sealed":True,
         "school_student_native_wins":5,"school_reward_transactions":True,"school_upper_unlock_after_students":True,"school_story_reopen":True,
         "school_building_entry_owned":True,"school_building_entry_cold_reopen":True,"school_native_wild_cells":len(school_grass),"school_upper_locked":True,
@@ -821,6 +864,8 @@ def main():
     print(exit_cold)
     print(city_mark)
     print(city_cold)
+    print(bureau_mark)
+    print(bureau_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
