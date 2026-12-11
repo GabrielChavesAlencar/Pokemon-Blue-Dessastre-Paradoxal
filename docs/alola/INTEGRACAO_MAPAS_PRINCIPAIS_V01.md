@@ -56,3 +56,8 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 
 - O retorno a Hala e o convite passaram no [Game.exe #48827566516](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48827566516).
 - Esta rodada coloca Hau do festival no mapa aprovado de Iki, 12 passos a partir de Hala. Testa bloqueio antes do empréstimo, recusa, consumo único da Pedra Cintilante, batalha contra Pichu e o inicial de Hau, derrota sem recompensa, revanche, Anel Z único e reabertura num Game.exe de perfil descartável. Não abre Ruins nem muda instalador, saves pessoais ou a campanha distribuída. A prova de motor depende do workflow desta revisão.
+
+### Tutorial de captura de Kukui
+
+- [Game.exe #48842984503](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48842984503) confirmou empréstimo da Pedra Cintilante, derrota/revanche, Anel Z único e reabertura de perfil descartável.
+- No [roteiro de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2#Route_1), o tutorial de Rockruff na Rota 1 acontece depois do convite e antes do festival. Esta prova parte de uma cópia do save ainda sem festival, monta Kukui na grama leste, demonstra a captura sem registrar Grubbin na equipe real do jogador e tenta conceder 10 Poké Bolas e 5 Poções uma vez, inclusive com falha/rollback e reabertura. Não certifica a ordem integrada, o primeiro Grubbin jogável nem Rotom Dex ainda.

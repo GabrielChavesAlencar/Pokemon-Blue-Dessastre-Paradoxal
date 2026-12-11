@@ -122,6 +122,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha do festival inválida.' }
           ruby -c qa/regions/alola_campaign/alola_route01_primary_festival_battle.rb
           if ($LASTEXITCODE -ne 0) { throw 'Evento do festival inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_tutorial.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Cena de Kukui inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha de Kukui inválida.' }
           python -B qa/regions/alola_campaign/alola_primary_v01_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Falha na travessia, coleta ou reabertura no motor.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

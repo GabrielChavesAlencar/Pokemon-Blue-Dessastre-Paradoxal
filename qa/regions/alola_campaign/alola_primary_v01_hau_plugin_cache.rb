@@ -21,7 +21,7 @@ baseline=File.expand_path(ARGV.fetch(0))
   if role==:journey
     before="  module WildTeams\n    def initialize(*args)\n      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)\n"
     raise "narrative wild initializer anchor drift" unless bytes.scan(before).one?
-    body=before.rstrip+" &&\n          !(defined?(BlueAlolaPrimarySpearow) && BlueAlolaPrimarySpearow.keep_fixed_spearow?(self,args))\n"
+    body=before.rstrip+" &&\n          !(defined?(BlueAlolaPrimarySpearow) && BlueAlolaPrimarySpearow.keep_fixed_spearow?(self,args)) &&\n          !(defined?(BlueAlolaV01KukuiTutorial) && BlueAlolaV01KukuiTutorial.keep_fixed?(self,args))\n"
     patched=bytes.sub(before,body)
     raise "narrative wild guards missing" unless patched.scan("BlueAlolaPrimarySpearow.keep_fixed_spearow?").one?
   else

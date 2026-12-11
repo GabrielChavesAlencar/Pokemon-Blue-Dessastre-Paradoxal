@@ -19,6 +19,7 @@ from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
 from alola_primary_v01_lillie import wire_lillie
 from alola_primary_v01_rescue import wire_rescue
 from alola_primary_v01_hala import wire_hala, wire_festival
+from alola_primary_v01_kukui import wire_kukui
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -373,6 +374,35 @@ def main():
         require(sha(fest_file)==fest_hash and sha(hala_file)==hala_hash and
                 sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "festival replay changed a verified scratch save")
+        route_map=data/"Map6010.rxdata"
+        require(sha(route_map)==issued[route_map.name.casefold()],"pre-tutorial route bytes changed")
+        tutor_route,tutor_walk=wire_kukui(route_map.read_bytes(),town.read_bytes(),tiles[route_slot])
+        route_map.write_bytes(tutor_route)
+        issued[route_map.name.casefold()]=sha(route_map)
+        (data/"alola-primary-v01-kukui-from-iki.csv").write_text(
+            "\n".join(",".join(map(str,row)) for row in tutor_walk)+"\n",encoding="ascii")
+        with (game/"Graphics/Characters/AlolaV01KukuiKanto.png").open("xb") as f:
+            f.write(sprites["NPC 28"])
+        for name in ("alola_primary_v01_kukui_native.rb","alola_primary_v01_kukui_tutorial.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        tutor=runner/"blue-alola-primary-kukui-profile"
+        for d in ("appdata","local","home","saves"):
+            (tutor/d).mkdir(parents=True)
+        tutor_file=tutor/"saves"/hala_file.name
+        shutil.copyfile(hala_file,tutor_file)
+        require(sha(tutor_file)==hala_hash,"bad pre-festival invitation copy")
+        tutor_env=dict(env,APPDATA=str(tutor/"appdata"),LOCALAPPDATA=str(tutor/"local"),
+                       USERPROFILE=str(tutor/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(tutor))
+        kukui_mark="ALOLA_PRIMARY_V01_KUKUI_TUTORIAL_NATIVE_OK"
+        kukui_cold="ALOLA_PRIMARY_V01_KUKUI_TUTORIAL_REOPEN_OK"
+        boot(game,tutor,"kukui_v01",f"{nonce},{kukui_mark},6010,1",tutor_env,1,timeout=235)
+        tutor_hash=sha(tutor_file)
+        require(tutor_hash!=hala_hash and list((tutor/"saves").iterdir())==[tutor_file],
+                "Kukui did not write to the isolated copy")
+        boot(game,tutor,"kukui_v01_cold",f"{nonce},{kukui_cold},6010,1",tutor_env,1)
+        require(sha(tutor_file)==tutor_hash and sha(fest_file)==fest_hash and
+                sha(hala_file)==hala_hash and sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "tutorial replay changed a verified scratch save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -386,7 +416,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"festival_invitation":True,"hala_cold_reopen":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"festival_invitation":True,"hala_cold_reopen":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -403,6 +433,8 @@ def main():
     print(hala_reopen)
     print(fest_mark)
     print(fest_cold)
+    print(kukui_mark)
+    print(kukui_cold)
 
 
 if __name__=="__main__":
