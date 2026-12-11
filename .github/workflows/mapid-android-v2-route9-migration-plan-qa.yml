@@ -26,5 +26,5 @@ jobs:
           test "$(git hash-object scripts/regions/k04_corridor.py)" = 70feae25f263e6ab6a9f8958fbe8ade136d12340
           test "$(git hash-object qa/mapid_lab/android_integrated_hoenn_candidate.py)" = 5e9451cd1c8e49fab01efa7e3d7752d7728e82cc
           test "$(git hash-object qa/mapid_lab/android_integrated_compile_receipt.py)" = 39b616cb92548564a59e5f05e8c76335df738f35
-          python3 -m unittest -v qa.mapid_lab.test_android_v2_route9_migration_plan_qa
+          PYTHONPATH="$PWD:$PWD/scripts/regions:$PWD/qa/mapid_lab" python3 -m unittest -v qa.mapid_lab.test_android_v2_route9_migration_plan_qa
           printf '%s\n' 'MAPID_ANDROID_V2_ROUTE9_TYPED_MIGRATION_PLAN_QA_OK cases=16 route=604:347 center=606:349 native=false pixels=false real_save=false save_output=false'
