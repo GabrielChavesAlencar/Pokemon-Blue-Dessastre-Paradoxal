@@ -38,5 +38,6 @@
 | Blush Mountain (exterior) | 6061 | [v01 USUM aprovada](blush-mountain-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Ula’ula Beach | 6063 | [v01 USUM aprovada](ulaula-beach-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 | Tapu Village | 6007 | [v01 USUM aprovada](tapu-village-v01/README.md) | Não validada no motor nesta revisão; não integrada |
+| Thrifty Megamart abandonado (exterior) | 6066 | [v01 USUM aprovada](thrifty-megamart-v01/README.md) | Não validada no motor nesta revisão; não integrada |
 
 As 17 [rotas numeradas](STATUS_REDESENHO_ROTAS.md) já foram aprovadas visualmente; não contam como exteriores pendentes.
