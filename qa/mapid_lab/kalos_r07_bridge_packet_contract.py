@@ -33,8 +33,12 @@ def build(b, cam, seven, authored):
     next_east=deepcopy(east_exact)
     next_west={}
     original=b.opening_layouts(route_seven=True)
-    es=original["R07_LESTE"]["links"]["R07_OESTE"]["event"]
-    ws=original["R07_OESTE"]["links"]["R07_LESTE"]["event"]
+    def source_event(area, neighbor):
+        links=original[area]["links"]
+        return next(port.get("event",idx) for idx,(target,port) in
+                    enumerate(sorted(links.items()),1) if target==neighbor)
+    es=source_event("R07_LESTE","R07_OESTE")
+    ws=source_event("R07_OESTE","R07_LESTE")
     prior.require(es==3 and ws==1,"R07 bridge source event ownership changed")
     next_east[es]=transfer(b,seven,EPORT,WPORT,es,W,True)
     next_west[ws]=transfer(b,seven,WPORT,EPORT,ws,E,False)
