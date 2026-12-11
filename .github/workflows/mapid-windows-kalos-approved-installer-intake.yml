@@ -141,3 +141,5 @@ jobs:
           set -euo pipefail
           scratch="$(mktemp -d "$RUNNER_TEMP/kalos-r07-atlas-XXXXXX")"
           python3 -B -u qa/mapid_lab/kalos_r07_bridge_atlas_stage.py "$scratch"
+          west="$(mktemp -d "$RUNNER_TEMP/kalos-r07-west-XXXXXX")"
+          python3 -B -u qa/mapid_lab/kalos_r07_west_rxdata_probe.py "$scratch" "$west"
