@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if phase == "transit"
+      require_relative "alola_primary_v01_iki_mahalo_native"
+      return AlolaPrimaryV01IkiProbe.run(nonce,profile)
+    end
     if phase == "field_capture"
       require_relative "alola_primary_v01_field_native"
       return AlolaPrimaryFieldWitness.prove(nonce,saves,profile)

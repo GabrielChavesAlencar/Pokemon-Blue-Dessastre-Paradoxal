@@ -14,6 +14,7 @@ from alola_route01_primary_home import wire_home
 from alola_route01_primary_starter import wire_starter, path
 from alola_route01_primary_hau import wire_hau
 from alola_primary_v01_zones import game_table, native_cells, grass_cells
+from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -163,16 +164,54 @@ def main():
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
             and sha(data/"Tilesets.rxdata")==original_palette,
             "maps, palette or saves changed unexpectedly after native test")
+    # Stage the new transit phase only after the opening checks passed on their
+    # own untouched entrance set. All mounts remain in the disposable copy.
+    transit, itinerary=wire_iki_mahalo(payloads[6010],tiles[route_slot],
+                                      read_json(LAB/"extended_registry.json"))
+    require(set(transit)=={6000,6010,6028} and 6029 not in index and
+            not (data/"Map6029.rxdata").exists(),"unexpected transit owner")
+    require(30<=len(itinerary)<=290,"invalid verified transit walk length")
+    for mid,raw in sorted(transit.items()):
+        f=data/f"Map{mid}.rxdata"
+        if mid==6010:
+            require(sha(f)==issued[f.name.casefold()],"prior route revision changed")
+            f.write_bytes(raw)
+        else:
+            require(mid not in index,"neighbor already owned by runtime")
+            with f.open("xb") as out:
+                out.write(raw)
+            index[mid]=RubyObject("RPG::MapInfo",{
+                "@name":f"[Alola QA] {mid}".encode("ascii"),"@parent_id":0,
+                "@order":max(v.attrs["@order"] for v in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        issued[f.name.casefold()]=sha(f)
+    infos.write_bytes(serialize(index))
+    (data/"alola-primary-v01-iki-mahalo-walk.csv").write_text(
+        "\n".join(",".join(map(str,row)) for row in itinerary)+"\n",encoding="ascii")
+    for n in ("alola_primary_v01_iki_mahalo_native.rb","alola_primary_v01_iki_transit.rb",
+              "alola_route01_primary_iki_event.rb","alola_route01_primary_hau_event.rb",
+              "alola_first_hau_gate.rb","alola_hau_scaler_exemption.rb"):
+        shutil.copy2(Path(__file__).with_name(n),data/n)
+    transit_marker="ALOLA_PRIMARY_V01_IKI_MAHALO_TRANSIT_NATIVE_OK"
+    boot(game,profile,"transit",f"{nonce},{transit_marker},6,2",env,1)
+    require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
+            and sha(data/"Tilesets.rxdata")==original_palette,
+            "transit altered original maps or metadata")
+    require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
+            "transit rewrote the opening scratch save")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
+        "iki_gate_denials":2,"hau_receipt_fixture":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
     print("ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK")
     print("ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK")
+    print(transit_marker)
 
 
 if __name__=="__main__":

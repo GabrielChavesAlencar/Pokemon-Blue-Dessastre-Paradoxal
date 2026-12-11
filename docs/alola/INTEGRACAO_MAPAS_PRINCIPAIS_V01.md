@@ -25,3 +25,9 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 4. Antes de qualquer instalação, medir save/reload/rollback na base de destino atual, Windows e Android. Não alterar main, instaladores ou saves pessoais neste ramo.
 
 [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon) · [Encontros da Rota 1 USUM](https://bulbapedia.bulbagarden.net/wiki/Alola_Route_1#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon).
+
+### Iki e Mahalo (segunda etapa, QA)
+
+- [Windows #48788387072](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48788387072) confirmou a captura em campo: Caterpie nível 2, Quick Ball consumida, decisão 4 e captura registrada na equipe, sem encontros antes do inicial ou em caminho seco. A bola só existe no perfil de teste; não é recompensa.
+- Candidatos novos: Iki 6000 (40×38) e Mahalo 6028 (55×39), arte v01 aprovada e verificada por hash. A entrada de Iki em 6010 usa evento 4 sem sobrepor Hau, inicial ou itens. Há seis passagens: Rota 1 ↔ Iki, Iki ↔ Mahalo, trilha ↔ ponte. Ruins 6029 não é montado. A fonte confirma 288 passos e seis destinos; a passagem no Game.exe ainda precisa passar no workflow.
+- O teste reutiliza a validação original do recibo de Hau, rejeita ausência e dono errado e usa um recibo de vitória de teste para provar apenas as passagens. A luta e os eventos de Lillie/Nebby, retorno a Hala e festival não são certificados para a nova geometria por esta rodada. Sem distribuição, sem alteração de saves reais.
