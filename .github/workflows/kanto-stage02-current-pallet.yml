@@ -1,0 +1,266 @@
+name: 'Kanto etapa 02: caminhada de Pallet a Viridian'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kanto-stage02-current-pallet.yml
+      - tests/kanto_stage02_current_pallet.rb
+permissions:
+  contents: read
+concurrency:
+  group: kanto-stage02-current-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  current-pallet-native:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 738c085e1de47269782ba5a3905413771df4eeb2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = "$(printf '%s\n' '.github/workflows/kanto-stage02-current-pallet.yml' 'tests/kanto_stage02_current_pallet.rb')"
+      - name: Isolar o arquivo de teste fora do checkout
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'kanto-stage02-current.rb'
+          Copy-Item -LiteralPath 'scope/tests/kanto_stage02_current_pallet.rb' -Destination $file
+          "KANTO_WALK_QA=$file" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 738c085e1de47269782ba5a3905413771df4eeb2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar os dois checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          for tag in battle-hub-1655-738c085 android-source-world-58-738c085; do
+            git fetch --no-tags origin "refs/tags/$tag"
+            test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$PRODUCT"
+          done
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              # Each compile boot gets a fresh desktop profile, including
+              # caches/preferences from a failed or interrupted first attempt.
+              profile = stage.parent / f"native-qa-profile-{attempt}"
+              profile.mkdir()
+              env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+              stdout = profile / "engine.txt"
+              with stdout.open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      status = p.returncode
+                  except subprocess.TimeoutExpired:
+                      status = "timeout"
+              out = stdout.read_bytes()[-65536:].decode("utf8", errors="replace").casefold()
+              for rel in ("errorlog.txt","Data/blue-android-stage.txt","Data/blue-android-error.txt"):
+                  path=stage/rel
+                  if path.is_file():
+                      out += path.read_bytes()[-65536:].decode("utf8",errors="replace").casefold()
+              phase=[p for p in ("boot","compile","verify","complete") if p in out]
+              categories = [c for c in ("opengl","sdl","rgss","script error","undefined method","permission denied",
+                                        "out of memory","not found","pbs","exception","pixel format","failed to load")
+                            if c in out]
+              print(f"Game.exe compile boot {attempt}: exit={status}; marker={proof.is_file()}; diagnostics={categories}; phases={phase}", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Sintaxe do teste de Pallet
+        shell: bash
+        run: |
+          ruby -c "$KANTO_WALK_QA"
+      - name: Validar caminhada nativa de Pallet a Viridian
+        run: |
+          @'
+          import hashlib, os, subprocess, sys, zlib
+          from pathlib import Path
+          from scripts.android.source_update import compiler_config, write_compiler_ini
+          from scripts.android.world_source_update import current_install
+
+          work=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          game=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert os.environ.get("GITHUB_ACTIONS")=="true" and game.parent==work and game.name=="BlueFontes"
+          assert current_install(game)["revision"]==os.environ["PRODUCT"]
+          assert not (game/"Kanto pilot.json").exists()
+          profile=work/"k06-erika-isolated-profile"
+          profile.mkdir()
+          helpers={
+              "KantoNativeCheck.rb":"erika-helpers.rb",
+              "KantoK03ENativeCheck.rb":"erika-travel.rb",
+              "KantoK05CityNativeCheck.rb":"erika-services.rb",
+              "KantoWalkCheck.rb":"corner-walk-helpers.rb",
+          }
+          for src,dest in helpers.items():
+              (game/"Data"/dest).write_bytes((Path.cwd()/"scripts/regions"/src).read_bytes())
+          (game/"Data/erika-native-test.rb").write_bytes(Path(os.environ["KANTO_WALK_QA"]).read_bytes())
+          conf=game/"mkxp.json"
+          conf.write_text(compiler_config(conf.read_text(encoding="utf-8-sig"),"Kanto Stage 02 Pallet Current CI"),encoding="utf-8")
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from qa_k04_migration import save_namespace_valid
+          assert save_namespace_valid(game,"Kanto Stage 02 Pallet Current CI")
+          write_compiler_ini(game)
+          assert "Scripts=Data\\Scripts.rxdata" in (game/"Game.ini").read_text("ascii")
+          sys.path.insert(0,str(Path.cwd()/"scripts/official_rules"))
+          from prepare_restore import Marshal,RubyString,dump
+          p=game/"Data/Scripts.rxdata"
+          before=p.read_bytes()
+          rows=Marshal(before).read()
+          main=next(x for x in rows if x[1]==b"Main")
+          src=zlib.decompress(main[2]).decode("utf8")
+          needle="    Game.set_up_system"
+          assert src.count(needle)==1
+          hook="""    begin
+                File.write("Data/blue-kanto-stage02-entered.txt", "native-main")
+                STDOUT.sync = true
+                load "Data/erika-helpers.rb"
+                load "Data/erika-travel.rb"
+                load "Data/erika-services.rb"
+                load "Data/corner-walk-helpers.rb"
+                load "Data/erika-native-test.rb"
+                KantoWalkingCurrent.pallet_exterior_corridor
+              rescue Exception => exception
+                File.write("Data/blue-kanto-stage02-error.txt", exception.full_message)
+                exit! 1
+              end
+              exit
+          """
+          main[2]=RubyString(zlib.compress(src.replace(needle,hook+needle).encode("utf8")))
+          p.write_bytes(b"\x04\x08"+dump(rows))
+          mesa=work/"world-source-mesa"
+          from shutil import copyfile
+          for item in mesa.rglob("*.dll"):
+              if item.parent.name.lower()=="x64" and not (game/item.name).exists():
+                  copyfile(item,game/item.name)
+          assert (game/"Game.exe").is_file()
+          env={**os.environ,"APPDATA":str(profile),"LOCALAPPDATA":str(profile)}
+          proof=game/"Data/blue-kanto-stage02-pallet-proof.txt"
+          err=game/"Data/blue-kanto-stage02-error.txt"
+          assert not proof.exists() and not err.exists()
+          entered=game/"Data/blue-kanto-stage02-entered.txt"
+          for attempt in (1,2):
+              log=profile/f"native-{attempt}.log"
+              with log.open("wb") as out:
+                  try:
+                      process=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                          stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=240)
+                      code=process.returncode
+                  except subprocess.TimeoutExpired:
+                      code="timeout"
+              decoded=log.read_text("utf8",errors="replace")
+              for line in decoded.splitlines():
+                  if line.startswith("KANTO_STAGE02_"):
+                      print(line[:360],flush=True)
+              text=decoded.casefold()
+              categories=[k for k in ("opengl","sdl","rgss","script","marshal","syntax","stack level","plugin","cannot","not found") if k in text]
+              print(f"Kanto Pallet engine attempt {attempt}: exit={code}; entered={entered.is_file()}; categories={categories}",flush=True)
+              if entered.is_file() or err.is_file() or proof.is_file():
+                  break
+          route_trace=game/"Data/blue-kanto-route-trace.txt"
+          if route_trace.is_file():
+              import re
+              stages=[s for s in route_trace.read_text("ascii").splitlines() if re.fullmatch(r"[A-Z0-9_]{1,60}",s)]
+              print(f"Route 3 QA stages: start={stages[:12]} end={stages[-12:]}",flush=True)
+              print("Pallet home stages:", [s for s in stages if s.startswith(("HOME_",))][-65:], flush=True)
+          if err.is_file():
+              import re
+              trace=err.read_text("utf8",errors="replace")[:14000]
+              kind=re.findall(r"\((\w*Error)\)",trace)
+              where=re.findall(r"erika-native-test\.rb:(\d+)",trace)
+              issue=re.findall(r"Kanto stage 02 QA: [A-Za-z0-9 ]{1,100}",trace)
+              detail=next((line[:420] for line in trace.splitlines() if "Kanto stage 02 QA:" in line),"")
+              print(detail or f"Route 3 QA: {kind[:2]} {where[:8]} {issue[:2]}",flush=True)
+          assert code==0 and entered.is_file() and not err.is_file()
+          import re
+          marker=proof.read_text("ascii")
+          assert re.fullmatch(r"KANTO_STAGE02_CURRENT_PALLET_VIRIDIAN_WALK_NATIVE_OK:[0-9]{1,3}\+[0-9]{1,3}",marker)
+          print(marker,flush=True)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na prova nativa isolada de Pallet.' }
