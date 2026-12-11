@@ -24,8 +24,8 @@ RESAMPLE = Image.Resampling.NEAREST
 def digest(raw):
     return sha256(raw).hexdigest()
 
-def projection(mid, path, unit, known_sha, dry, out):
-    width, height = DIMS[mid]
+def projection(mid, path, unit, known_sha, dry, out, *, shape=None):
+    width, height = DIMS[mid] if shape is None else shape
     require(digest(path.read_bytes()) == known_sha, f'wrong master {mid}')
     with Image.open(path) as png:
         require(png.size == (width * unit, height * unit), f'wrong author grid {mid}')
