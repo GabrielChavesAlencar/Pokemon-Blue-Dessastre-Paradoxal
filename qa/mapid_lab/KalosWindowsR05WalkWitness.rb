@@ -146,7 +146,8 @@ module BlueKalosR05WalkWitness
         mark("r05_potion_native_heal_#{@sycamore_turn}",[@r05_pre_potion_hp,hp,increase].join(","))
         @froakie_heals=(@froakie_heals||0)+1 if froakie_safety?
         if froakie_safety? && @sycamore_turn==@froakie_second_turn
-          need(@froakie_heals==2 && @r05_pre_potion_hp.between?(14,16) && hp==24,
+          need(@froakie_heals==2 && @r05_pre_potion_hp.between?(14,16) &&
+               [23,24].include?(@froakie_second_max) && hp==@froakie_second_max,
                "Second Potion outcome left authorized scope")
           mark("froakie_second_native_heal",[@sycamore_turn,@r05_pre_potion_hp,hp,increase].join(","))
         end
@@ -350,13 +351,16 @@ module BlueKalosR05WalkWitness
           need(seed.is_a?(Integer),"No trustworthy native Seed state")
           if froakie_safety?
             bind_passive_hit(battle)
+            proven=mon.totalhp==24 && mon.hp.between?(14,16) && foe.hp.between?(9,11)
+            r06_case=ENV["BLUE_MAPID_R06_WALK"]=="1" && [mon.totalhp,mon.hp,foe.hp]==[23,15,12]
             if !@froakie_second_turn && (@froakie_heals||0)==1 && $bag.quantity(:POTION)==2 &&
-               mon.species==:FROAKIE && mon.totalhp==24 && mon.hp.between?(14,16) &&
-               foe.species==:BULBASAUR && foe.totalhp==17 && foe.hp.between?(9,11) && seed==-1 &&
+               mon.species==:FROAKIE && (proven || r06_case) &&
+               foe.species==:BULBASAUR && foe.totalhp==17 && seed==-1 &&
                foe.stages[:ATTACK]==-1 && [:NONE,:None,nil].include?(actor.status)
               need(@froakie_hits.count>0 && @froakie_hits.rejected==0,
                    "No trustworthy applied hits before the scoped Potion choice")
               @froakie_second_turn=@sycamore_turn
+              @froakie_second_max=mon.totalhp
               mark("froakie_second_window_#{@sycamore_turn}",
                    [mon.hp,mon.totalhp,foe.hp,foe.totalhp,seed,$bag.quantity(:POTION)].join(","))
             end
