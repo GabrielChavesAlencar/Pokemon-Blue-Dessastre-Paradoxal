@@ -162,6 +162,9 @@ def project(pairs,floor,b,west):
             p.attrs["@list"][0].attrs["@parameters"]==[b"BlueKalosCamphrier.keeper"],
             "Keeper safe action source differs")
     require(b.loads(b.serialize(actor,b.EVENT_CLASSES))==actor,"Keeper marshal round trip failed")
+    # The validated actor belongs to the emitted QA map, not just the fixture copy.
+    require(401 not in events[5139],"Keeper owns a unique event slot")
+    events[5139][401]=actor
     require(set(events[5112])=={1,2} and
             all((e.attrs["@x"],e.attrs["@y"])!=(0,20) for e in events[5112].values()) and
             set(events[5111])=={1,2},"premature bridge or side-mouth operation")
@@ -238,7 +241,7 @@ if __name__=="__main__":
     digest=provider(pinned,root/"approved-keeper",Path(sys.argv[1]))
     print("MAPID_WINDOWS_KALOS_R06_CROSS_APPROVAL_SOURCE_OK "+json.dumps({
       "r05_anchor_run":48650922511,"map_ids":sorted(NAMES),"ports":rows,
-      "keeper":[5139,401,9,4,0],"guarded_only":[5112,2,5111],
+      "keeper":[5139,401,9,4,0],"keeper_event_in_projected_map":401 in events[5139],"guarded_only":[5112,2,5111],
       "visual_camphrier":[78,110],"previous_native_camphrier":[33,22],
       "negative_cases":negatives,"keeper_adapter_sha256":digest,"legacy_required":20,
       "castle_steps":6,"route6_steps":65,"r06_dry":len(floor[5111]),"r06_perimeter":[[38,0],[38,67]],"map_binaries_mounted":False,"native":False,
