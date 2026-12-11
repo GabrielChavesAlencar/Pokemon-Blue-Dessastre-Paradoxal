@@ -79,6 +79,14 @@ def probe_r06_seam_from_native_r05(game, recipe, scratch, head):
     args[:]=old
     need(projected==before and all(plain(game/k).read_bytes()==v for k,v in raw.items()),
          "projection changed other R05 data or wrote the game")
+    folders = os.getenv("BLUE_MAPID_R06_PACKET_ROOT")
+    if folders:
+        expected_root = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) / (
+            "kalos-r06-packets-"+os.environ["GITHUB_RUN_ID"])
+        packet = Path(folders).resolve(strict=True)
+        need(packet == expected_root and not expected_root.is_symlink(), "unowned R06 packet path")
+        from qa.mapid_lab.kalos_windows_r06_overlay_packet import stage
+        stage(scratch,packet,raw,encoded,bundle)
     print("MAPID_WINDOWS_KALOS_R06_REAL_R05_PREIMAGE_OK "+json.dumps({
       "head":head,"map_count":len(infos),"palette_count":len(palette),"r05_event":eid,
       "source_verified":len(expected),"old_arrival":[31,14],"new_arrival":[76,58],
