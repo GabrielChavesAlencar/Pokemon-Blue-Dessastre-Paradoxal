@@ -166,7 +166,7 @@ def main():
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
-        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"MASTERBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))

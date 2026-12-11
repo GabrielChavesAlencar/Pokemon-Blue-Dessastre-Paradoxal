@@ -6,10 +6,20 @@ require_relative "alola_primary_v01_native_zones"
 module AlolaPrimaryFieldWitness
   MARKER = "ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK"
   WEST_SPECIES = [:CATERPIE,:BUNEARY,:YUNGOOS].freeze
-  BALL = :MASTERBALL
+  # The pinned Decades Master Ball is deliberately reusable (Consumable = false).
+  # A first-turn Quick Ball exercises the normal bag consumption and capture.
+  BALL = :QUICKBALL
   TRACE = "Data/alola-primary-v01-field-trace.txt"
   def self.trace(line)
     File.open(TRACE, "ab") { |f| f.puts(line) }
+  end
+
+  def self.fail_fast(error)
+    trace("field witness exception #{error.class}: #{error.message}")
+    error.backtrace.first(15).each { |line| trace(line) }
+    # Battle engine code can intercept an exception and show a blocking dialog.
+    # This entry point runs only in the isolated CI Game.exe.
+    exit! 1
   end
 
   def self.need(ok, msg)
@@ -31,7 +41,7 @@ module AlolaPrimaryFieldWitness
       ball = witness::BALL
       item = GameData::Item.get(ball)
       target = @battle.battlers.fetch(index).pbDirectOpposing(true)
-      witness.need(index == 0 && first && target && target.index == 1 && item.battle_use == 4,
+      witness.need(index == 0 && first && target && target.index == 1 && item.battle_use == 4 && item.consumed_after_use?,
                    "invalid native Ball menu target")
       witness.trace("native item selection #{item.id}/#{item.battle_use}/#{target.index}")
       # Use the same callback arguments as the pinned single-target Bag screen.
@@ -39,6 +49,8 @@ module AlolaPrimaryFieldWitness
       witness.trace("native item callback result #{result.inspect}")
       witness.need(result, "native Ball command was rejected")
       witness.ball_used
+    rescue StandardError => error
+      AlolaPrimaryFieldWitness.fail_fast(error)
     end
 
     def pbEndBattle(result)
@@ -208,10 +220,7 @@ module AlolaPrimaryFieldWitness
     puts "ALOLA_PRIMARY_V01_CAPTURE_NATIVE_EVENT #{caught.species}/#{caught.form}/#{caught.level} ball=#{caught.poke_ball}"
     puts MARKER
   rescue StandardError => error
-    trace("field witness exception #{error.class}: #{error.message}")
-    error.backtrace.first(15).each { |line| trace(line) }
-    # Avoid the engine's interactive error dialog in this disposable CI process.
-    exit! 1
+    fail_fast(error)
   ensure
     @active=false
     $game_temp&.clear_battle_rules
