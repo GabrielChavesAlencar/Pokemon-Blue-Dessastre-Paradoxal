@@ -7,6 +7,11 @@ module AlolaPrimaryFieldWitness
   MARKER = "ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK"
   WEST_SPECIES = [:CATERPIE,:BUNEARY,:YUNGOOS].freeze
   BALL = :MASTERBALL
+  TRACE = "Data/alola-primary-v01-field-trace.txt"
+  def self.trace(line)
+    File.open(TRACE, "ab") { |f| f.puts(line) }
+  end
+
   def self.need(ok, msg)
     raise msg unless ok
   end
@@ -48,6 +53,7 @@ module AlolaPrimaryFieldWitness
     row = GameData::Species.get(encounter.fetch(0))
     need(@can_encounter && !@slot && WEST_SPECIES.include?(row.species) &&
          (2..3).include?(encounter.fetch(1)), "unexpected native slot outside the west test")
+    trace("native step selected #{row.species}/#{row.form}/#{encounter.fetch(1)}")
     @slot = row
   end
 
@@ -59,17 +65,20 @@ module AlolaPrimaryFieldWitness
          battle.wildBattle? && !battle.trainerBattle? && foe.size==1 &&
          [p.species,p.form,p.level]==[@slot.species,@slot.form,BlueCampaign.wild_level],
          "field battle used a wrong route, encounter or battle type")
+    trace("battle initialized #{p.species}/#{p.form}/#{p.level}")
     @battle,@foe=battle,p
   end
 
   def self.ball_used
     need(@battle && @throws==0 && $bag.quantity(BALL)==0,"native use did not consume the one test Ball")
+    trace("native item consumed")
     @throws+=1
   end
 
   def self.end_battle(battle,result)
     need(@battle.equal?(battle) && result==4 && battle.decision==4 && @throws==1,
          "wild battle did not end with the native capture decision")
+    trace("native battle decision #{result}")
     @outcome=result
   end
 
@@ -100,7 +109,9 @@ module AlolaPrimaryFieldWitness
   end
 
   def self.prove(nonce,saves,profile)
+    trace("start field VM")
     Game.start_new
+    trace("new game ready")
     need(!$DEBUG && $game_map.map_id==278 && defined?(BlueCampaign) && BlueCampaign.active?,
          "stock campaign harness missing")
     AlolaPrimaryZones.load_table("Data/alola-primary-v01-6010-zones.csv")
@@ -128,6 +139,7 @@ module AlolaPrimaryFieldWitness
     scratch_scene(fence) do
       6.times { walk(4,6,7); walk(6,7,7) }
     end
+    trace("12 physical steps before starter finished")
     need(!@slot && !@battle,"wild encounter leaked before the Alola starter")
     $player.party.clear
     journey = $PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
@@ -139,6 +151,7 @@ module AlolaPrimaryFieldWitness
     scratch_scene(fence) do
       6.times { walk(2,42,38); walk(8,42,37) }
     end
+    trace("12 physical steps on dry path finished")
     need(!@slot && !@battle,"wild encounter leaked onto the path")
     need($bag.quantity(BALL)==0 && $bag.add(BALL,1) && $game_temp.battle_rules.empty?,
          "capture fixture already used")
@@ -147,14 +160,28 @@ module AlolaPrimaryFieldWitness
     setBattleRule("single","noexp","nomoney","noanims","outcomevar",-1)
     $PokemonEncounters.reset_step_count
     srand(601060)
-    scratch_scene(fence) do
-      walk(4,6,7)
-      50.times do |i|
-        break if @outcome
-        step = i.even? ? [4,5,7] : [6,6,7]
-        walk(*step)
+    trace("starting scratch capture steps")
+    probes = [:pbBattleAnimation,:pbSceneStandby,:pbStartBattle,:pbDisplayMessage,
+      :pbDisplayPausedMessage,:pbDisplayConfirmMessage,:pbConfirmMessage,:pbMessageDisplay,
+      :pbCommandMenu,:pbItemMenu,:pbCaptureCalc,:pbThrowPokeBall,:pbStorePokemon,:pbEndBattle,
+      :pbRecordAndStoreCaughtPokemon,:pbNameEntry,:pbShowPokedex,:pbPokedex]
+    records = 0
+    tracer = TracePoint.new(:call,:return) do |event|
+      next unless probes.include?(event.method_id) && records < 400
+      records += 1
+      AlolaPrimaryFieldWitness.trace("#{event.event} #{event.defined_class} #{event.method_id}")
+    end
+    tracer.enable do
+      scratch_scene(fence) do
+        walk(4,6,7)
+        50.times do |i|
+          break if @outcome
+          step = i.even? ? [4,5,7] : [6,6,7]
+          walk(*step)
+        end
       end
     end
+    trace("capture step returned")
     caught=$player.party.last
     need(@outcome==4 && @foe && $player.party.size==2 && caught.personalID==@foe.personalID &&
          caught.poke_ball==BALL && $bag.quantity(BALL)==0 && Dir.empty?(fence),

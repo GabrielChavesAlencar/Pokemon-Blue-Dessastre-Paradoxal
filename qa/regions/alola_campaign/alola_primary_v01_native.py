@@ -152,7 +152,12 @@ def main():
     with grass_file.open(encoding="ascii",newline="") as f:
         require(native_cells(f)==grass_cells(compiled_route,tiles[route_slot]),"native grass cells differ")
     boot(game,profile,"zones",f"{nonce},ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK,6010,78,960",env,1)
-    boot(game,profile,"field_capture",f"{nonce},ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK,6010,4",env,1,timeout=270)
+    try:
+        boot(game,profile,"field_capture",f"{nonce},ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK,6010,4",env,1,timeout=180)
+    finally:
+        field_trace=data/"alola-primary-v01-field-trace.txt"
+        if field_trace.is_file():
+            print(field_trace.read_text(encoding="utf8",errors="replace")[-24000:],flush=True)
     require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
             "scratch save changed after re-open")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
