@@ -2,6 +2,7 @@
 from collections import Counter
 from hashlib import sha1, sha256
 import json
+import subprocess
 from pathlib import Path
 from struct import unpack
 
@@ -22,10 +23,20 @@ def png(root, z):
     require(root.resolve() in p.resolve().parents and not p.is_symlink(), 'unowned art path')
     raw = p.read_bytes()
     require(raw[:16] == b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR', 'not canonical PNG')
-    require(list(unpack('>II', raw[16:24])) == z['dimensions'], 'approval dimensions differ')
+    size = list(unpack('>II', raw[16:24]))
+    require(all(size), 'invalid approval dimensions')
+    if 'dimensions' in z:
+        require(size == z['dimensions'], 'approval dimensions differ')
+    else:
+        require(rel.parts[0] == 'art' and isinstance(z.get('map_id'), int),
+                'new asset lacks approval dimensions')
     require(sha256(raw).hexdigest() == z['sha256'], 'approval bytes differ')
-    require(sha1(('blob %d\0' % len(raw)).encode() + raw).hexdigest() == z['git_blob_sha1'],
-            'Git image identity differs')
+    key = sha1(('blob %d\0' % len(raw)).encode() + raw).hexdigest()
+    tree_path = (Path('docs/mapas-aprovados/kalos') / rel).as_posix()
+    pinned = subprocess.check_output(
+        ['git', '-C', 'kalos-approved-archive', 'rev-parse', 'HEAD:' + tree_path],
+        text=True).strip()
+    require(key == pinned == z.get('git_blob_sha1', pinned), 'Git image identity differs')
     return rel
 
 def main():
@@ -62,6 +73,7 @@ def main():
     require(seen == GROUPS and len(files) == 125, 'Kalos archive coverage diverges')
     require(seq == {(k, i) for k, n in GROUPS.items() for i in range(1, n + 1)}, 'holes in approval order')
     require(tiers == {'master': 47, 'clean_panel': 22, 'marked_panel': 54}, 'art tiers diverge')
+    require(set(picks) == R06_SLUGS, 'R06 approval inventory incomplete')
     # Provenance only. Pixel files alone never become RGSS map data or receipts.
     print('MAPID_KALOS_APPROVED_INSTALLER_INTAKE_OK ' + json.dumps({
         'scenes': 123, 'pngs': len(files), 'tiers': tiers, 'r06_ids': R06_IDS,
