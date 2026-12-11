@@ -132,14 +132,26 @@ def main():
     infos.write_bytes(serialize(index))
     require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
     boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,{len(steps)}",env,1)
+    require(not any((profile/"saves").iterdir()), "opening movement unexpectedly wrote a save")
+    boot(game,profile,"pickup_grant",f"{nonce},ALOLA_PRIMARY_V01_TWO_NATIVE_PICKUPS_OK,6010,2",env,1)
+    after_grant={p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}
+    require(len(after_grant)==1,"pickup save not isolated")
+    grass_file = data/"alola-primary-v01-6010-grass.csv"
+    grass = [tuple(map(int, line.split(","))) for line in grass_file.read_text(encoding="ascii").splitlines()]
+    require(0<len(grass)==len(set(grass)) and all(0<=x<68 and 0<=y<65 for x,y in grass),
+            "invalid native terrain census")
+    shutil.copyfile(grass_file,runner/grass_file.name)
+    boot(game,profile,"pickup_reopen",f"{nonce},ALOLA_PRIMARY_V01_TWO_NATIVE_PICKUPS_REOPEN_OK,6010,2",env,1)
+    require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
+            "scratch save changed after re-open")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
-            and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
+            and sha(data/"Tilesets.rxdata")==original_palette,
             "maps, palette or saves changed unexpectedly after native test")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
-        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":False,"route_door":[42,36],"route_arrival":[42,37],
-        "preserved":True,"save_files":0,"installed":False,"other_exits_opened":False},
+        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":False,"route_door":[42,36],"route_arrival":[42,37],
+        "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)

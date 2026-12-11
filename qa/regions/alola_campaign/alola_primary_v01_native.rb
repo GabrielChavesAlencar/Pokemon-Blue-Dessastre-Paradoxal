@@ -4,6 +4,9 @@ require_relative "alola_seam_iki_diagnose"
 module AlolaHomeNative
   CASE = "ALOLA_PRIMARY_V01_HOME_ROUTE_CONTENT_NATIVE_OK"
   BASE = "ALOLA_PRIMARY_V01_STOCK_OK"
+  PICKUPS = {101 => [:POTION, 14, 9], 102 => [:PARALYZEHEAL, 9, 6]}.freeze
+  GRANT = "ALOLA_PRIMARY_V01_TWO_NATIVE_PICKUPS_OK"
+  REOPEN = "ALOLA_PRIMARY_V01_TWO_NATIVE_PICKUPS_REOPEN_OK"
   HOME_STAND = [6027, 11, 13].freeze
   ROUTE_STAND = [6010, 42, 37].freeze
 
@@ -47,18 +50,164 @@ module AlolaHomeNative
          page.list.first.parameters == params, "wrong compiled door destination")
   end
 
+  # Only the display is substituted. The compiled branch, native pbItemBall,
+  # ItemStorageHelper, refresh, and save/load run unchanged.
+  module PickupMessages
+    def pbMessage(*args, **kwargs, &block)
+      return super unless AlolaHomeNative.capture_message(args[0])
+      0
+    end
+    private :pbMessage
+  end
+
+  def self.capture_message(message)
+    return false unless @pickup_messages
+    @pickup_messages << message
+    true
+  end
+
+  def self.pickup_state(id, taken)
+    event = $game_map.events.fetch(id)
+    need(($game_self_switches[[6010, id, "A"]] == true) == taken &&
+         event.character_name == (taken ? "" : "AlolaV01ItemBallKanto"),
+         "pickup #{id} switch/graphic mismatch")
+  end
+
+  def self.use_pickup(id, should_start)
+    item, x, y = PICKUPS.fetch(id)
+    need(position == [6010, x,y] && idle?, "incorrect pickup approach")
+    $game_player.turn_up
+    @pickup_messages = []
+    need($game_player.check_event_trigger_there([0]) == should_start, "unexpected Action result for #{item}")
+    deadline = System.uptime + 12
+    stable = 0
+    until stable >= 4
+      Graphics.update
+      Input.update
+      $scene.update
+      need(System.uptime < deadline, "pickup interpreter never settled: #{item}")
+      stable = idle? ? stable + 1 : 0
+    end
+    need(@pickup_messages.length == (should_start ? 2 : 0), "unexpected pickup messages for #{item}")
+  ensure
+    @pickup_messages = nil
+  end
+
+  def self.with_full_pocket(item)
+    pocket = GameData::Item.get(item).pocket
+    sizes = Settings::BAG_MAX_POCKET_SIZE
+    test_sizes = sizes.dup
+    test_sizes[pocket-1] = 1
+    cap = Settings::BAG_MAX_PER_SLOT
+    Settings.send(:remove_const, :BAG_MAX_POCKET_SIZE)
+    Settings.const_set(:BAG_MAX_POCKET_SIZE, test_sizes.freeze)
+    need($bag.add(item, cap) && $bag.quantity(item) == cap && !$bag.can_add?(item),
+         "could not saturate the scratch pocket using native bag methods")
+    yield cap
+    need($bag.remove(item, cap) && $bag.quantity(item) == 0, "scratch pocket cleanup failed")
+  ensure
+    if sizes && Settings::BAG_MAX_POCKET_SIZE != sizes
+      Settings.send(:remove_const, :BAG_MAX_POCKET_SIZE)
+      Settings.const_set(:BAG_MAX_POCKET_SIZE, sizes)
+    end
+  end
+
+  def self.pickup_scene(fence)
+    old = $scene
+    $scene = Scene_Map.new
+    $game_system.encounter_disabled = true
+    $scene.send(:createSpritesets)
+    Graphics.transition(0)
+    AlolaIkiSeamSaveBoundary.with(AlolaIkiSeamSaveBoundary::Fence.new(fence)) { yield }
+  ensure
+    $scene.send(:disposeSpritesets) if $scene.respond_to?(:disposeSpritesets,true)
+    $scene = old
+  end
+
+  def self.run_pickups(phase, nonce, saves, profile)
+    Object.prepend(PickupMessages)
+    AlolaIkiSeamSaveBoundary.install!
+    slot = File.expand_path(SaveData.get_full_path("File A"))
+    need(File.dirname(slot).casecmp?(saves), "slot is not inside scratch saves")
+    if phase == "pickup_grant"
+      need(Dir.empty?(saves), "scratch slot already used")
+      Game.start_new
+      need($game_map.map_id == 278, "stock start changed")
+      $map_factory.setup(6010)
+      _,x,y = PICKUPS.fetch(101)
+      $game_player.moveto(x,y)
+      pickup_scene(saves) do
+        pickup_state(101,false)
+        with_full_pocket(:POTION) do |cap|
+          use_pickup(101,true)
+          pickup_state(101,false)
+          need($bag.quantity(:POTION) == cap, "failed pickup mutated full bag")
+        end
+        PICKUPS.each do |id,(item,px,py)|
+          $game_player.moveto(px,py)
+          need($bag.quantity(item) == 0, "unexpected initial pickup inventory")
+          pickup_state(id,false)
+          use_pickup(id,true)
+          pickup_state(id,true)
+          use_pickup(id,false)
+          need($bag.quantity(item) == 1, "pickup was not granted exactly once")
+        end
+      end
+      # Anchors of the four land groups will be selected against these real
+      # terrain positions, not against the decorative preview colors.
+      grass = []
+      $game_map.height.times do |y0|
+        $game_map.width.times do |x0|
+          grass << [x0,y0] if $game_map.terrain_tag(x0,y0).land_wild_encounters
+        end
+      end
+      need(!grass.empty? && grass.length < $game_map.width * $game_map.height,
+           "no distinguishable native grass terrain")
+      File.binwrite("Data/alola-primary-v01-6010-grass.csv", grass.map { |xy| xy.join(",") }.join("\n")+"\n")
+      need(Dir.empty?(saves) && Game.save("File A", safe:true) &&
+           Dir.children(saves) == [File.basename(slot)] &&
+           SaveData.valid?(SaveData.read_from_file(slot)), "native scratch save not written")
+      marker = GRANT
+    else
+      need(phase == "pickup_reopen" && Dir.children(saves) == [File.basename(slot)] &&
+           File.file?(slot) && !File.symlink?(slot), "missing exact disposable slot")
+      before = File.binread(slot)
+      data = SaveData.read_from_file(slot)
+      need(SaveData.valid?(data), "scratch save invalid before reopen")
+      SaveData.mark_values_as_unloaded
+      Game.load(data)
+      need($scene.is_a?(Scene_Map) && position == [6010,9,6], "native load did not restore location")
+      fence = File.join(profile,"pickup-fence")
+      Dir.mkdir(fence)
+      pickup_scene(fence) do
+        PICKUPS.each do |id,(item,px,py)|
+          $game_player.moveto(px,py)
+          pickup_state(id,true)
+          use_pickup(id,false)
+          need($bag.quantity(item) == 1, "reopen restored or duplicated the pickup")
+        end
+      end
+      need(Dir.empty?(fence) && Dir.children(saves) == [File.basename(slot)] &&
+           File.binread(slot) == before, "cold load rewrote a save")
+      marker = REOPEN
+    end
+    File.binwrite("Data/alola-home6027-#{phase}.txt", [nonce,marker,6010,2].join(","))
+    puts marker
+  end
+
   def self.run
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
     profile = File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
     saves = File.realpath(File.join(profile,"saves"))
-    need(nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).downcase == profile.downcase &&
-         Dir.empty?(saves), "not an empty disposable profile")
+    need(nonce.match?(/\A[0-9a-f]{24}\z/) && File.dirname(saves).downcase == profile.downcase, "not an empty disposable profile")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
+    phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    return run_pickups(phase, nonce, saves, profile) if %w[pickup_grant pickup_reopen].include?(phase)
+    need(Dir.empty?(saves), "opening test must not have a save")
     Game.start_new
     need($game_map.map_id == 278 && !GameData::Species.try_get(:BULBASAUR).nil?, "Kanto baseline missing")
-    phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
     if phase == "baseline"
       need([6010,6027].none? { |id| File.exist?("Data/Map#{id}.rxdata") }, "unexpected Alola maps")
       File.binwrite("Data/alola-home6027-baseline.txt",[nonce,BASE,278].join(","))

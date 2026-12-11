@@ -84,16 +84,18 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderer fora do pin.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dst" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Provar a porta da casa com ida e volta no novo Map6010
+      - name: Provar a travessia, itens e reabertura nativa em Alola
         run: |
           $env:PYTHONPATH = "$pwd/alola-layout-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           ruby -c qa/regions/alola_campaign/alola_primary_v01_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
           python -B qa/regions/alola_campaign/alola_primary_v01_native.py
-          if ($LASTEXITCODE -ne 0) { throw 'Sem confirmação nativa do trajeto e dos quatro bloqueios.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na travessia, coleta ou reabertura no motor.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alola-primary-v01-native-receipt
-          path: ${{ runner.temp }}/blue-alola-primary-v01-native.json
+          path: |
+            ${{ runner.temp }}/blue-alola-primary-v01-native.json
+            ${{ runner.temp }}/alola-primary-v01-6010-grass.csv
           if-no-files-found: error
           retention-days: 5
