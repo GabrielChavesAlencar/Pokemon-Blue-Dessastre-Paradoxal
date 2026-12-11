@@ -15,6 +15,9 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_rescue.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_hala*'
       - 'qa/regions/alola_campaign/primary_v01/schoolyard_usum_v01.json'
+      - 'qa/regions/alola_campaign/primary_v01/school_interior_usum_v01.json'
+      - 'qa/regions/alola_campaign/alola_primary_v01_school_*.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_school_*.py'
       - 'qa/regions/alola_campaign/primary_v01/outskirts_center_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_outskirts*'
       - 'qa/regions/alola_campaign/alola_primary_v01_eclipse*'
@@ -133,6 +136,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Evento do festival inválido.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_tutorial.rb
           if ($LASTEXITCODE -ne 0) { throw 'Cena de Kukui inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_school_story.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_story.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_school_gifts.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_school_entry_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_entry_native.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_schoolyard_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha do patio escolar inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_outskirts_center.rb

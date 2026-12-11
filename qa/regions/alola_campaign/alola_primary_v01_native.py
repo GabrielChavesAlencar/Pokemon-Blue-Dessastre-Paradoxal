@@ -24,6 +24,8 @@ from alola_primary_v01_lab import wire_lab
 from alola_primary_v01_eclipse import wire_eclipse_lab
 from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
+from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
+from alola_primary_v01_school_actors import add_student_content
 from alola_primary_v01_outskirts_center import center_palette_for_candidate
 from alola_primary_v01_outskirts_center import MAP as CENTER_MAP, temporary_reservation, wire_center
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
@@ -602,6 +604,66 @@ def main():
         boot(game,school,"schoolyard_v01_cold",f"{nonce},{school_cold},6010,1",school_env,1)
         require(sha(school_file)==school_hash and sha(center_file)==center_hash,
                 "Schoolyard proof rewrote a save after reopening")
+        interior_claim=reserve_school(reg,index,snap(data),center_claim)
+        sr_yard,sr_building,_=build_interior(school_path.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("school_interior_usum_v01.json").read_bytes(),
+            interior_claim,tiles[home_slot],atlas(home_slot),tiles[route_slot])
+        (next_yard,next_building),(school_grass,school_reserved)=add_student_content(
+            sr_yard,sr_building,tiles[route_slot],tiles[home_slot])
+        yard_obj,building_obj=(loads(x) for x in (next_yard,next_building))
+        def event_floor(obj,slot):
+            return dry(obj,tiles[slot])-{(e.attrs["@x"],e.attrs["@y"]) for e in obj.attrs["@events"].values()}
+        fy,fb=event_floor(yard_obj,route_slot),event_floor(building_obj,home_slot)
+        grass_anchor,grass_leg=min(((xy,path((23,16),xy,fy)) for xy in school_grass),
+                                   key=lambda item:(len(item[1]),item[0]))
+        entry_legs={
+            "side-host":(SCHOOL_MAP,path((8,12),(26,24),fy)),
+            "host-potion":(SCHOOL_MAP,path((26,24),(23,16),fy)),
+            "potion-grass":(SCHOOL_MAP,grass_leg),
+            "grass-side":(SCHOOL_MAP,path(grass_anchor,(8,12),fy)),
+            "side-stairs":(SCHOOL_BUILDING,path((4,10),(28,6),fb)),
+            "stairs-side":(SCHOOL_BUILDING,path((28,6),(4,10),fb)),
+        }
+        for tag,(mid,leg) in entry_legs.items():
+            require(0<len(leg)<=100,"unchecked School entry path")
+            (data/f"alola-primary-v01-school-entry-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,mid,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for suffix,coords in (("",school_grass),("-reserved",school_reserved)):
+            (data/f"alola-primary-v01-school-entry-grass{suffix}.csv").write_text(
+                "\n".join(f"{x},{y}" for x,y in coords)+"\n",encoding="ascii")
+        require(sha(school_path)==issued[school_path.name.casefold()],"Schoolyard archive changed during entry staging")
+        school_path.write_bytes(next_yard)
+        issued[school_path.name.casefold()]=sha(school_path)
+        building_path=data/f"Map{SCHOOL_BUILDING}.rxdata"
+        with building_path.open("xb") as f:
+            f.write(next_building)
+        issued[building_path.name.casefold()]=sha(building_path)
+        index[SCHOOL_BUILDING]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Escola de Treinadores","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for src in ("alola_school_progress.rb","alola_primary_v01_school_story.rb",
+                    "alola_primary_v01_school_gifts.rb","alola_primary_v01_school_wild.rb",
+                    "alola_primary_v01_school_entry_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        entry=runner/"blue-alola-primary-school-entry-profile"
+        for d in ("appdata","local","home","saves"):
+            (entry/d).mkdir(parents=True)
+        entry_file=entry/"saves"/school_file.name
+        shutil.copyfile(school_file,entry_file)
+        require(sha(entry_file)==school_hash,"School entry did not start from proved Schoolyard save")
+        entry_env=dict(env,APPDATA=str(entry/"appdata"),LOCALAPPDATA=str(entry/"local"),
+                      USERPROFILE=str(entry/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(entry))
+        entry_mark="ALOLA_PRIMARY_V01_SCHOOL_INTERIOR_ENTRY_NATIVE_OK"
+        entry_cold="ALOLA_PRIMARY_V01_SCHOOL_INTERIOR_ENTRY_REOPEN_OK"
+        boot(game,entry,"school_entry_v01",f"{nonce},{entry_mark},{SCHOOL_BUILDING},1",entry_env,1,timeout=225)
+        entry_hash=sha(entry_file)
+        require(entry_hash!=school_hash and list((entry/"saves").iterdir())==[entry_file],
+                "School entry proof did not save exactly its slot")
+        boot(game,entry,"school_entry_v01_cold",f"{nonce},{entry_cold},{SCHOOL_MAP},1",entry_env,1)
+        require(sha(entry_file)==entry_hash and sha(school_file)==school_hash and sha(center_file)==center_hash,
+                "School entry proof rewrote an older save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -613,6 +675,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "school_building_entry_owned":True,"school_building_entry_cold_reopen":True,"school_native_wild_cells":len(school_grass),"school_upper_locked":True,
         "schoolyard_map_6030_approved":True,"schoolyard_native_roundtrip":True,"school_city_gate_preserved":True,"schoolyard_cold_reopen":True,
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
@@ -644,6 +707,8 @@ def main():
     print(center_cold)
     print(school_mark)
     print(school_cold)
+    print(entry_mark)
+    print(entry_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
