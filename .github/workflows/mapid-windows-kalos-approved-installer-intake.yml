@@ -99,3 +99,12 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -u qa/mapid_lab/kalos_windows_r06_cross_approval.py "$scratch/KalosCamphrier.rb"
           ruby -c "$scratch/KalosCamphrier.rb"
           test ! -e game
+
+      - name: Projetar os seis mestres em atlas e grade de teste
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          scratch="$(mktemp -d "$RUNNER_TEMP/kalos-r06-atlas-XXXXXX")"
+          python3 -B -u qa/mapid_lab/kalos_windows_r06_atlas_projection.py "$scratch"
+          test ! -e game
