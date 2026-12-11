@@ -30,7 +30,6 @@ def write(path,data,*,replace=False):
 
 def probe_r06_seam_from_native_r05(game, recipe, scratch, head):
     """Inspect genuine disposable files post-R05 compile without mounting the R06 probe."""
-    import struct
     from copy import deepcopy
     from scripts.regions.stage import serialize
     from qa.mapid_lab.kalos_windows_r04_r06_candidate_join import portal
@@ -42,7 +41,8 @@ def probe_r06_seam_from_native_r05(game, recipe, scratch, head):
          os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r05-source" and
          os.getenv("GITHUB_WORKFLOW")=="MapID Windows Kalos - fronteira real R05 para R06" and
          os.getenv("GITHUB_SHA")==head and
-         game.resolve(strict=True).is_relative_to(scratch.resolve(strict=True)) and
+         scratch==recipe.parent/"scratch" and
+         game.resolve(strict=True).is_relative_to((recipe/".blue-work").resolve(strict=True)) and
          Path(bundle.__file__).resolve().is_relative_to(recipe/"kalos-provenance"),
          "R06 exact preimage check requires the isolated hosted proof")
     region_files=[f"Data/Map{i}.rxdata" for i in (5022,5071,5099,5106,5109,5110,5111,5112,5139)]
