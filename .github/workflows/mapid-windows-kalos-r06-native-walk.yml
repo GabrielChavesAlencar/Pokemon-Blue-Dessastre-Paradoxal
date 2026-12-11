@@ -24,6 +24,7 @@ jobs:
           ruby -c qa/mapid_lab/KalosWindowsR05CompileQA.rb
           ruby -c qa/mapid_lab/KalosWindowsR05WalkWitness.rb
           ruby -c qa/mapid_lab/KalosWindowsR06WalkWitness.rb
+          ruby -c qa/mapid_lab/KalosWindowsOwnedCheckpoint.rb
           ruby -c qa/mapid_lab/KalosWindowsStartSealExactReadback.rb
           python3 -m py_compile qa/mapid_lab/kalos_windows_r06_native_walk.py qa/mapid_lab/kalos_windows_r06_mount_scope.py qa/mapid_lab/kalos_windows_r06_overlay_packet.py
           ruby -c qa/mapid_lab/KalosWindowsNativeWalk.rb
@@ -226,6 +227,7 @@ jobs:
           if ((Get-FileHash -LiteralPath $mesa -Algorithm SHA256).Hash -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Renderizador não verificado.' }
           $env:BLUE_MAPID_SETUP_HOSTED_MESA = $mesa
           $env:BLUE_MAPID_R06_WALK = '1'
+          $env:BLUE_MAPID_KALOS_CHECKPOINT = 'save'
           $env:BLUE_KALOS_WALK_READ_WER = '1'
           $env:BLUE_KALOS_AQUACORDE_FROAKIE = '1'
           $env:BLUE_KALOS_FROAKIE_DUEL = '1'
@@ -264,3 +266,4 @@ jobs:
           if ($data.map_count -ne 991 -or $data.old_tilesets_preserved -ne 220 -or $data.assigned_tilesets.Count -ne 5 -or $data.sealed_side_mouths -ne 2 -or $data.keeper_in_qa_packet -ne $true -or $data.game_writes -ne 0 -or $data.mount_allowed -ne $false -or $data.installed -ne $false) { throw 'Pacote fora do escopo aprovado.' }
           if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R06_NATIVE_CENTRAL_WALK_OK closed_before=1 keeper=1 out=1 back=1 encounters_tested=0 save_continue_tested=0 installed=0$').Count -ne 1) { throw 'Não ficou comprovada a travessia em ida e volta.' }
           if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R06_NATIVE_QA_ROLLBACK_OK$').Count -ne 1) { throw 'Reversão do teste não confirmada.' }
+          if (@(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_NORMAL_QA_CHECKPOINT_OK ').Count -ne 1) { throw 'Save descartável de QA não confirmado.' }
