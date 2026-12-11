@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if phase == "field_capture"
+      require_relative "alola_primary_v01_field_native"
+      return AlolaPrimaryFieldWitness.prove(nonce,saves,profile)
+    end
     return run_zones(nonce, saves) if phase == "zones"
     return run_pickups(phase, nonce, saves, profile) if %w[pickup_grant pickup_reopen].include?(phase)
     need(Dir.empty?(saves), "opening test must not have a save")

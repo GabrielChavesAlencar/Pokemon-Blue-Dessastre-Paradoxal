@@ -118,7 +118,7 @@ def main():
     compiled_route=loads(payloads[6010])
     staged_table=game_table(compiled_route,tiles[route_slot])
     (data/"alola-primary-v01-6010-zones.csv").write_bytes(staged_table.encode("ascii"))
-    for name in ("alola_primary_v01_native_zones.rb","alola_starter_event.rb",
+    for name in ("alola_primary_v01_field_native.rb","alola_primary_v01_native_zones.rb","alola_starter_event.rb",
                  "alola_starter_delivery.rb","alola_starter_transaction.rb"):
         shutil.copy2(Path(__file__).with_name(name),data/name)
     for m,v in base_event_fingerprints.items():
@@ -152,6 +152,7 @@ def main():
     with grass_file.open(encoding="ascii",newline="") as f:
         require(native_cells(f)==grass_cells(compiled_route,tiles[route_slot]),"native grass cells differ")
     boot(game,profile,"zones",f"{nonce},ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK,6010,78,960",env,1)
+    boot(game,profile,"field_capture",f"{nonce},ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK,6010,4",env,1,timeout=270)
     require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
             "scratch save changed after re-open")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
@@ -160,12 +161,13 @@ def main():
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
-        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":False,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"MASTERBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
     print("ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK")
+    print("ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK")
 
 
 if __name__=="__main__":
