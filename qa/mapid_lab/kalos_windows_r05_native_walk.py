@@ -260,8 +260,13 @@ def after_viola(opening,job,pid,game,proof,nonce,cross,wait_map):
     need(opening.checkpoint("sycamore_route5_open",seconds=20)=="5071","Genuine pick did not unlock R05")
     arrive(5071,5099,1,[28,17])
     arrive(5099,5110,3,[63,13])
-    arrive(5110,5022,1,[31,14])
+    r06=os.environ.get("BLUE_MAPID_R06_WALK")=="1"
+    arrive(5110,5022,1,[76,58] if r06 else [31,14])
     need(opening.checkpoint("r06_not_unlocked_in_camphrier",seconds=8)=="5022","No real closed R06 witness")
+    if r06:
+        from qa.mapid_lab.kalos_windows_r06_native_walk import after_camphrier
+        after_camphrier(opening,game,wait_map)
+        return
     arrive(5022,5110,1,[1,37])
     arrive(5110,5099,2,[1,18])
     print("MAPID_WINDOWS_KALOS_R05_NATIVE_PLAY_OK victory=1 partner=BULBASAUR lab_reciprocal=1 "
