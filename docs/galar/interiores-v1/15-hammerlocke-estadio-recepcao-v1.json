@@ -1,0 +1,74 @@
+{
+  "number": 15,
+  "index": 15,
+  "section_title": "Estádio de Hammerlocke",
+  "sub_index": 1,
+  "title": "Recepção de Rose e elevador",
+  "slug": "hammerlocke-estadio-recepcao",
+  "revision": "V1",
+  "clean": "hammerlocke-estadio-recepcao-v1-clean.png",
+  "clean_sha256": "d0b898b179e7443b53767c8d2285a1c1f1fe0e1f9c3735249f2b1c9b55fc33f3",
+  "comparative": "hammerlocke-estadio-recepcao-v1-comparative.jpg",
+  "comparative_sha256": "231165708c83f5f2d8d3ab22fbdceb43c86c51670cae2b943a3223f282b9c93f",
+  "geometry": "hammerlocke-estadio-recepcao-v1-geometry.json",
+  "source_urls": [
+    "https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/9/",
+    "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium"
+  ],
+  "reference_images": [
+    {
+      "title": "Vault: transição para a prova em duplas",
+      "url": "https://www.serebii.net/pokearth/maps/galar/26-gym.jpg",
+      "sha256": "208c55fab569462061ffa5fb9f7ec1828945e52c3fdc1078e765ea7ae7c946f5"
+    }
+  ],
+  "dimensions": [
+    928,
+    608
+  ],
+  "tiles": [
+    29,
+    19
+  ],
+  "caveat": "A posição lateral do painel/elevador é proposta 2D; Energy Plant não entra nesta planta.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      14,
+      18
+    ],
+    "acesso norte visual": [
+      23,
+      4
+    ],
+    "elevador ligação narrativa só na arte": [
+      23,
+      4
+    ],
+    "painel energia de Rose": [
+      6,
+      10
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [
+    [
+      64,
+      5038,
+      160,
+      5088
+    ],
+    [
+      64,
+      5038,
+      160,
+      5088
+    ]
+  ],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

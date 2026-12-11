@@ -1,0 +1,72 @@
+{
+  "number": 23,
+  "slug": "white-hill-station",
+  "title": "Estação de White Hill",
+  "dimensions_tiles": [
+    25,
+    13
+  ],
+  "tile_px": 32,
+  "map_id": null,
+  "visual_only": true,
+  "authoring_rgss_cells": [
+    584,
+    590
+  ],
+  "atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "authenticity": "Captura em perspectiva, não planta oficial. A porta é desenhada ao sul na adaptação top-down.",
+  "references": [
+    "https://bulbapedia.bulbagarden.net/wiki/File:Pok%C3%A9_Mart_interior_2_SwSh.png",
+    "https://archives.bulbagarden.net/media/upload/a/a6/Pok%C3%A9_Mart_interior_2_SwSh.png",
+    "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium",
+    "https://www.serebii.net/pokearth/galar/route10.shtml#whitehillstation"
+  ],
+  "guide_pixels_in_clean": false,
+  "points": [
+    {
+      "label": "Rota 10 / neve",
+      "cell": [
+        12,
+        12
+      ],
+      "note": "sul na adaptação 2D",
+      "active": false
+    },
+    {
+      "label": "Desembarque / catracas",
+      "cell": [
+        4,
+        7
+      ],
+      "note": "lado esquerdo na captura",
+      "active": false
+    },
+    {
+      "label": "Poké Mart",
+      "cell": [
+        15,
+        6
+      ],
+      "note": "direita das catracas, em frente ao balcão",
+      "active": false
+    }
+  ],
+  "visual_paths_connected_under_proposal": true,
+  "reachable_cells_visual": 149,
+  "walk_visual_rows": [
+    "#########################",
+    "#########################",
+    "#########################",
+    "#.#####.....###########.#",
+    "#.#####.....###########.#",
+    "#.#####.....###########.#",
+    "#.#####.................#",
+    "#.......................#",
+    "#.......................#",
+    "#.#######...............#",
+    "#.......................#",
+    "#.......................#",
+    "############..###########"
+  ],
+  "description": "Catracas à esquerda; balcão do Poké Mart à direita, com duas máquinas amarelas. O vão em frente ao balcão leva à neve da Rota 10."
+}

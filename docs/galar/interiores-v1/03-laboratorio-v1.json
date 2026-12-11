@@ -1,0 +1,333 @@
+{
+  "index": 3,
+  "number": 3,
+  "slug": "galar-interior-03-laboratorio",
+  "title": "Laboratório Pokémon",
+  "subtitle": "Wedgehurst · Laboratório de pesquisa",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=8",
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=124",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2",
+    "https://www.thonky.com/pokemon-sword-shield/wedgehurst"
+  ],
+  "sources": [
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=8",
+      "caption": "Primeiro encontro com Sonia · campanha",
+      "sha256": "12cb872ccc178bf0b440a05128f160373fee74ee9f6b4508603d559f1f45275b",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    },
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=124",
+      "caption": "Segundo ângulo da mesma sala · cena posterior",
+      "sha256": "a201601adeae4dad7e61b1cb0fbd19c5fe898e56fdd2779c7dd249b5e601584d",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "A captura posterior só esclarece a arquitetura da mesma sala. A bancada de pesquisa foi adaptada ao 2D; não foi feito segundo andar nem cena de pós-jogo.",
+  "key_details": [
+    "Vidraças amplas à esquerda, estantes altas ao fundo e mesa de consulta.",
+    "O salão do primeiro encontro com Sonia é a área desenhada."
+  ],
+  "size_tiles": [
+    30,
+    18
+  ],
+  "native_png_dimensions": [
+    960,
+    576
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Wedgehurst",
+      "sul",
+      "visual"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "##############################",
+    "##############################",
+    "##############################",
+    "#...............FFFFFFFFFFFF.#",
+    "#...............FFFFFFFFFFFF.#",
+    "#.FFFFFFFF...................#",
+    "#.FFFFFFFF...................#",
+    "#..................FFFFFFFFF.#",
+    "#..................FFFFFFFFF.#",
+    "#...FFFF.....................#",
+    "#...FFFF...........FFFF......#",
+    "#...FFFF...........FFFF......#",
+    "#..................FFFF...FF.#",
+    "#.........................FF.#",
+    "#.........................FF.#",
+    "#............................#",
+    "#............................#",
+    "#############EEE##############"
+  ],
+  "visual_anchor_positions": {
+    "entrada_wedgehurst": [
+      14,
+      17
+    ],
+    "local_da_cena_pokedex": [
+      15,
+      9
+    ],
+    "frente_livraria": [
+      22,
+      5
+    ],
+    "mesa_de_consulta": [
+      8,
+      10
+    ],
+    "bancada_pesquisa": [
+      24,
+      9
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "entrada_wedgehurst": 0,
+    "local_da_cena_pokedex": 9,
+    "frente_livraria": 20,
+    "mesa_de_consulta": 13,
+    "bancada_pesquisa": 18
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        16.72,
+        3.52
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        20.2,
+        3.52
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        23,
+        3.52
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        26.1,
+        3.52
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        3.35,
+        2.91
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        13.65,
+        2.65
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        3.16,
+        5.18
+      ]
+    },
+    {
+      "sprite": "shortblue",
+      "crop_rgba": [
+        64,
+        4504,
+        96,
+        4552
+      ],
+      "position_tiles": [
+        7.32,
+        5.18
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        4.16,
+        11
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        6.63,
+        8.78
+      ]
+    },
+    {
+      "sprite": "console",
+      "crop_rgba": [
+        224,
+        5232,
+        256,
+        5294
+      ],
+      "position_tiles": [
+        19.66,
+        6.45
+      ]
+    },
+    {
+      "sprite": "terminal",
+      "crop_rgba": [
+        190,
+        5236,
+        224,
+        5306
+      ],
+      "position_tiles": [
+        22.37,
+        6.42
+      ]
+    },
+    {
+      "sprite": "teal",
+      "crop_rgba": [
+        0,
+        4480,
+        64,
+        4558
+      ],
+      "position_tiles": [
+        24.61,
+        6.78
+      ]
+    },
+    {
+      "sprite": "console",
+      "crop_rgba": [
+        224,
+        5232,
+        256,
+        5294
+      ],
+      "position_tiles": [
+        20.59,
+        10.61
+      ]
+    },
+    {
+      "sprite": "flower",
+      "crop_rgba": [
+        96,
+        5542,
+        128,
+        5600
+      ],
+      "position_tiles": [
+        26.4,
+        11.86
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        27,
+        13.93
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "clean_sha256": "59fa028f13057e528442c2a5a30045e3c6c3e9ce3a0647df5114c6e404d3104f",
+  "comparative_sha256": "b60e52d5134d25396814a72acb4867fe9b4d93d34db2fac057392272c9ddde79"
+}

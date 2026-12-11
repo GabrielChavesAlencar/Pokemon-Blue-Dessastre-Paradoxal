@@ -1,0 +1,272 @@
+{
+  "index": 4,
+  "number": 4,
+  "slug": "galar-interior-04-centro-pokemon",
+  "title": "Centro Pokémon",
+  "subtitle": "Wedgehurst · Primeiro tutorial de Hop",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://www.eurogamer.de/pokemon-schwert-und-schild-was-die-pokejobs-sind-und-was-sie-euch-bringen",
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=9",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2",
+    "https://www.thonky.com/pokemon-sword-shield/wedgehurst"
+  ],
+  "sources": [
+    {
+      "url": "https://www.eurogamer.de/pokemon-schwert-und-schild-was-die-pokejobs-sind-und-was-sie-euch-bringen",
+      "caption": "Interior do Centro Pokémon · modelo usado em Galar",
+      "sha256": "b3ba0d135cf448e7f1454e481a76a1acb314409cf0521e8a135ebae310333592",
+      "native_image_px": [
+        1280,
+        720
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    },
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=9",
+      "caption": "Hop apresenta o Centro · Wedgehurst, do lado de fora",
+      "sha256": "afe7f228a38179041b97f2db618b146f36b323eb3b95cf7a8256b445c04e8d0e",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "A referência interna mostra o modelo do Centro em Sword/Shield, não a conversa do tutorial. A segunda imagem confirma a localização e o contexto do Hop.",
+  "key_details": [
+    "Cura no balcão central; Rotomi ao lado esquerdo; Poké Mart à direita.",
+    "Corredor de carpete vermelho com a entrada no eixo do balcão."
+  ],
+  "size_tiles": [
+    28,
+    17
+  ],
+  "native_png_dimensions": [
+    896,
+    544
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Wedgehurst",
+      "sul",
+      "visual"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "############################",
+    "############################",
+    "############################",
+    "#.FFFFFFF.FFFFFFFFFFFFFFFF.#",
+    "#.FFFFFFF.FFFFFFFFFFFFFFFF.#",
+    "#.FFFFFFF.FFFFFFFFFFFFFFFF.#",
+    "#.FFFFFFFFFFFFFFFFFFFFFFFF.#",
+    "#.......FF.................#",
+    "#.......FF.................#",
+    "#..........................#",
+    "#.FF....................FF.#",
+    "#.FF....................FF.#",
+    "#..........................#",
+    "#..........................#",
+    "#..........................#",
+    "#..........................#",
+    "#############EEE############"
+  ],
+  "visual_anchor_positions": {
+    "entrada_wedgehurst": [
+      14,
+      16
+    ],
+    "ponto_tutorial_hop": [
+      14,
+      10
+    ],
+    "frente_cura": [
+      14,
+      7
+    ],
+    "frente_rotomi": [
+      10,
+      8
+    ],
+    "frente_serviços_esquerda": [
+      5,
+      7
+    ],
+    "frente_mercado_direita": [
+      22,
+      7
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "entrada_wedgehurst": 0,
+    "ponto_tutorial_hop": 6,
+    "frente_cura": 9,
+    "frente_rotomi": 12,
+    "frente_serviços_esquerda": 18,
+    "frente_mercado_direita": 17
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "console",
+      "crop_rgba": [
+        224,
+        5232,
+        256,
+        5294
+      ],
+      "position_tiles": [
+        13.86,
+        3.63
+      ]
+    },
+    {
+      "sprite": "flower",
+      "crop_rgba": [
+        96,
+        5542,
+        128,
+        5600
+      ],
+      "position_tiles": [
+        10.59,
+        4.14
+      ]
+    },
+    {
+      "sprite": "flower",
+      "crop_rgba": [
+        96,
+        5542,
+        128,
+        5600
+      ],
+      "position_tiles": [
+        17.88,
+        4.14
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        3.38,
+        3.71
+      ]
+    },
+    {
+      "sprite": "cupboard",
+      "crop_rgba": [
+        64,
+        4596,
+        112,
+        4654
+      ],
+      "position_tiles": [
+        6.16,
+        3.71
+      ]
+    },
+    {
+      "sprite": "terminal",
+      "crop_rgba": [
+        190,
+        5236,
+        224,
+        5306
+      ],
+      "position_tiles": [
+        8.91,
+        6.48
+      ]
+    },
+    {
+      "sprite": "cupboard",
+      "crop_rgba": [
+        64,
+        4596,
+        112,
+        4654
+      ],
+      "position_tiles": [
+        20.36,
+        3.34
+      ]
+    },
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        22.14,
+        3.34
+      ]
+    },
+    {
+      "sprite": "shortblue",
+      "crop_rgba": [
+        64,
+        4504,
+        96,
+        4552
+      ],
+      "position_tiles": [
+        24.36,
+        3.5
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        24.79,
+        10.2
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        2.85,
+        10.11
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "clean_sha256": "f332a2f450b0f1aef337bd949d6431a3957bd9ee4058203adf29748fdfae5635",
+  "comparative_sha256": "e1cf0d785b5063411cde204b3c38ddbc6dffac6772e7cc98308c9053279cb445"
+}

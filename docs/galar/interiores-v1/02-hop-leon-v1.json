@@ -1,0 +1,198 @@
+{
+  "index": 2,
+  "number": 2,
+  "slug": "galar-interior-02-hop-leon",
+  "title": "Casa de Hop e Leon",
+  "subtitle": "Postwick · Térreo",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=4",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_1"
+  ],
+  "sources": [
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=4",
+      "caption": "Cozinha da família de Hop · primeira visita",
+      "sha256": "765fd4f927be5f2b46b7d53a2c1fbb2f20f0ec3e44f3a9d1fad40c44c73daba4",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "A captura não mostra a orientação exata da escada nem a ligação da porta lateral; ambas são tratadas como elementos visuais. Nenhum quarto do pós-jogo.",
+  "key_details": [
+    "Bancada verde em L, mesa da família e armário suspenso.",
+    "A escada marca o andar superior, que fica fora desta prévia."
+  ],
+  "size_tiles": [
+    26,
+    17
+  ],
+  "native_png_dimensions": [
+    832,
+    544
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Postwick",
+      "sul",
+      "visual"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "##########################",
+    "##########################",
+    "##########################",
+    "#..FFFFFFFFFFFFFFFF......#",
+    "#..FFFFFFFFFFFFFFFF......#",
+    "#..FF....................#",
+    "#..FF................FFF.#",
+    "#..FF.....FFFFFF.........#",
+    "#..FF.....FFFFFF.....FFF.#",
+    "#..FF.....FFFFFF.....FFF.#",
+    "#.........FFFFFF.....FFF.#",
+    "#....................FFF.#",
+    "#....................FFF.#",
+    "#....................FFF.#",
+    "#........................#",
+    "#........................#",
+    "############EEE###########"
+  ],
+  "visual_anchor_positions": {
+    "entrada_postwick": [
+      13,
+      16
+    ],
+    "frente_mesa": [
+      12,
+      11
+    ],
+    "cozinha": [
+      8,
+      7
+    ],
+    "escada_sem_transição": [
+      20,
+      11
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "entrada_postwick": 0,
+    "frente_mesa": 6,
+    "cozinha": 14,
+    "escada_sem_transição": 12
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "sink",
+      "crop_rgba": [
+        32,
+        4728,
+        96,
+        4784
+      ],
+      "position_tiles": [
+        4.8,
+        3.36
+      ]
+    },
+    {
+      "sprite": "flower",
+      "crop_rgba": [
+        96,
+        5542,
+        128,
+        5600
+      ],
+      "position_tiles": [
+        3.6,
+        5.98
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        6,
+        4.18
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        9.5,
+        8.4
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        14.9,
+        8.4
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        11.11,
+        10.25
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        13.56,
+        7.0
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "clean_sha256": "3f8b2154c983a19e94e390f93c9307e80e14aaa175b8cfbed81b14ea664283aa",
+  "comparative_sha256": "de01aa25ff97f75e566df480ee8af0d3f4854d7d0a26d60bc7d3531fe5b77bea"
+}

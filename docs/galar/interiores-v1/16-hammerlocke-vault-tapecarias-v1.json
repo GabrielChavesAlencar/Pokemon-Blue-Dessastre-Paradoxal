@@ -1,0 +1,72 @@
+{
+  "number": 16,
+  "index": 16,
+  "section_title": "Vault de Hammerlocke",
+  "sub_index": 1,
+  "title": "Sala das tapeçarias e prova em duplas",
+  "slug": "hammerlocke-vault-tapecarias",
+  "revision": "V1",
+  "clean": "hammerlocke-vault-tapecarias-v1-clean.png",
+  "clean_sha256": "c2e38bd6c884a1f0f553cfaa11f49752e4c3fbb6fb31f76e45403e0fa9290aba",
+  "comparative": "hammerlocke-vault-tapecarias-v1-comparative.jpg",
+  "comparative_sha256": "abb7662876f2e2ea4922faa271560e698517a25682b19ae72e884a0b169ecc27",
+  "geometry": "hammerlocke-vault-tapecarias-v1-geometry.json",
+  "source_urls": [
+    "https://us.millenium.gg/guide/9066.html",
+    "https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/17/",
+    "https://www.youtube.com/watch?v=QzlDlJl-fJI",
+    "https://bulbapedia.bulbagarden.net/wiki/Hammerlocke"
+  ],
+  "reference_images": [
+    {
+      "title": "Visita com Sonia; as tapeçarias",
+      "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/sword-shield/walkthrough/ch05_screen09.jpg",
+      "sha256": "26353c34f4528877d52cbcf1c7422f7f2c88e250a1e688430dd5a8c479075c72"
+    },
+    {
+      "title": "Retorno: Raihan na mesma sala",
+      "url": "https://cdn.mos.cms.futurecdn.net/p6Gz93wpzgnWqWtWBLwUFT.png",
+      "sha256": "7eba047c6b21c4bb311211c0288813d69174c5213436ebef9d7304405d953d53"
+    }
+  ],
+  "dimensions": [
+    1088,
+    640
+  ],
+  "tiles": [
+    34,
+    20
+  ],
+  "caveat": "Composição mural e posição exata nos passos são adaptadas. O acesso externo por escada/balcão permanece separado.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      19
+    ],
+    "Sonia e quatro tapeçarias": [
+      17,
+      6
+    ],
+    "Sebastian chuva": [
+      10,
+      7
+    ],
+    "Camilla sol": [
+      16,
+      8
+    ],
+    "Aria granizo": [
+      23,
+      7
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

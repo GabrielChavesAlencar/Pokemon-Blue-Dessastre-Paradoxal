@@ -1,0 +1,71 @@
+{
+  "number": 17,
+  "index": 17,
+  "section_title": "Estádio de Stow-on-Side",
+  "sub_index": 2,
+  "title": "Calha de xícaras | Sword / Bea",
+  "slug": "stow-on-side-estadio-missao-sword",
+  "revision": "V1",
+  "clean": "stow-on-side-estadio-missao-sword-v1-clean.png",
+  "clean_sha256": "92de0748127d5f03b32a3ca1f82993b68b41c0e2b401a346f7fb019927758e5d",
+  "comparative": "stow-on-side-estadio-missao-sword-v1-comparative.jpg",
+  "comparative_sha256": "76a3b518b4c7908d4d5ca2dc1d30f56eb4698aa1072b519114c4efdb7ec68c3c",
+  "geometry": "stow-on-side-estadio-missao-sword-v1-geometry.json",
+  "source_urls": [
+    "https://vandal.elespanol.com/guias/guia-pokemon-espada-y-escudo-trucos-consejos-y-secretos/pueblo-ladera",
+    "https://www.youtube.com/watch?v=llk1C9DcUYs",
+    "https://marriland.com/sword-shield/walkthrough/fighting-ghost-badge/stow-on-side-stadium-sword/",
+    "https://www.serebii.net/swordshield/gyms.shtml"
+  ],
+  "reference_images": [
+    {
+      "title": "Calha de Sword: rampas e percurso",
+      "url": "https://www.serebii.net/pokearth/maps/galar/43-gym.jpg",
+      "sha256": "3ea139eb89c6189d45e7e32e38fbd8b7137e941405ca1e0f8d9a673fc6398ff4"
+    }
+  ],
+  "dimensions": [
+    960,
+    1344
+  ],
+  "tiles": [
+    30,
+    42
+  ],
+  "caveat": "Projeção de calhas 3D para planta vertical. A posição de cada obstáculo não foi medida no jogo.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      15,
+      41
+    ],
+    "acesso norte visual": [
+      15,
+      4
+    ],
+    "partida visual": [
+      15,
+      4
+    ],
+    "patamar treinador 1": [
+      14,
+      15
+    ],
+    "patamar treinador 2": [
+      12,
+      27
+    ],
+    "patamar treinador 3": [
+      17,
+      39
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

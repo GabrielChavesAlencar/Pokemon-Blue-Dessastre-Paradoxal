@@ -1,0 +1,70 @@
+{
+  "number": 19,
+  "index": 19,
+  "section_title": "Estádio de Circhester",
+  "sub_index": 2,
+  "title": "Circuito de armadilhas | Sword / Pedra",
+  "slug": "circhester-estadio-missao-sword",
+  "revision": "V1",
+  "clean": "circhester-estadio-missao-sword-v1-clean.png",
+  "clean_sha256": "4f8f64e43aa54c9195fb4a7cceb84472d00936cbf891c6dcf3e77571366394df",
+  "comparative": "circhester-estadio-missao-sword-v1-comparative.jpg",
+  "comparative_sha256": "811d1d1a98a7719355f2ef8724f1747902d4642dc31fdef55e95a3038e2e0580",
+  "geometry": "circhester-estadio-missao-sword-v1-geometry.json",
+  "source_urls": [
+    "https://www.thonky.com/pokemon-sword-shield/circhester-stadium",
+    "https://us.millenium.gg/guide/9111.html",
+    "https://pokefanaticos.com/web/guias/espada-escudo-guia-pokemon-espada-escudo-medalla-roca/"
+  ],
+  "reference_images": [
+    {
+      "title": "Sword: piso e visibilidade da prova",
+      "url": "https://www.serebii.net/pokearth/maps/galar/15-gym.jpg",
+      "sha256": "813795a82ebbe04694c28c7e08ee55d0b66efe64f0aae31fde070a00285f9766"
+    }
+  ],
+  "dimensions": [
+    1088,
+    1280
+  ],
+  "tiles": [
+    34,
+    40
+  ],
+  "caveat": "Células exatas de cada armadilha não foram medidas. A geometria-base não é afirmada igual entre edições.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      39
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "área 1": [
+      9,
+      30
+    ],
+    "área 2": [
+      26,
+      21
+    ],
+    "último trecho com baixa visibilidade": [
+      17,
+      8
+    ],
+    "detector visual / início": [
+      17,
+      38
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

@@ -1,0 +1,62 @@
+{
+  "number": 19,
+  "index": 19,
+  "section_title": "Estádio de Circhester",
+  "sub_index": 4,
+  "title": "Arena de Gordie | Sword",
+  "slug": "circhester-estadio-arena-sword",
+  "revision": "V1",
+  "clean": "circhester-estadio-arena-sword-v1-clean.png",
+  "clean_sha256": "e6b5cd2962ac7bbb56d094e481f2a9c0449a02f9fcd10981b3da9b6d7e5accd1",
+  "comparative": "circhester-estadio-arena-sword-v1-comparative.jpg",
+  "comparative_sha256": "499bec8a806f5c2290814fb1f807370d7f27bd25581c3b262f494029a55999b6",
+  "geometry": "circhester-estadio-arena-sword-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/circhester-gym/",
+    "https://us.millenium.gg/guide/9111.html",
+    "https://www.serebii.net/swordshield/gyms.shtml"
+  ],
+  "reference_images": [
+    {
+      "title": "Batalha no estádio em Sword",
+      "url": "https://www.serebii.net/swordshield/gym/gym6.jpg",
+      "sha256": "c019cca18b884bc8e6714823c45133a65f3417c88fa8f744fa0cb0b0d2b8a187"
+    }
+  ],
+  "dimensions": [
+    1088,
+    768
+  ],
+  "tiles": [
+    34,
+    24
+  ],
+  "caveat": "Paleta e faixas são adaptação de 3D ao estilo 2D; nenhuma batalha cadastrada.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      23
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "oponente visual": [
+      17,
+      10
+    ],
+    "posição de entrada visual": [
+      17,
+      19
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

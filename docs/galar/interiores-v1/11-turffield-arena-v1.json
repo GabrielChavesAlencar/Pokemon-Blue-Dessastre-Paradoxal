@@ -1,0 +1,159 @@
+{
+  "slug": "turffield-arena",
+  "grid": [
+    40,
+    29
+  ],
+  "tile_px": 32,
+  "portals": {
+    "Túnel sul · desafiante": [
+      19,
+      28
+    ]
+  },
+  "landmarks": [
+    {
+      "name": "Marca do desafiante",
+      "xy": [
+        20,
+        17
+      ],
+      "standing": true
+    },
+    {
+      "name": "Posição de Milo",
+      "xy": [
+        20,
+        12
+      ],
+      "standing": true
+    }
+  ],
+  "walk_cells": 395,
+  "walk_candidate_cells": 395,
+  "walkable_row_spans": [
+    [
+      15,
+      6,
+      24
+    ],
+    [
+      12,
+      7,
+      27
+    ],
+    [
+      10,
+      8,
+      29
+    ],
+    [
+      8,
+      9,
+      31
+    ],
+    [
+      7,
+      10,
+      32
+    ],
+    [
+      7,
+      11,
+      32
+    ],
+    [
+      6,
+      12,
+      33
+    ],
+    [
+      6,
+      13,
+      33
+    ],
+    [
+      6,
+      14,
+      33
+    ],
+    [
+      6,
+      15,
+      33
+    ],
+    [
+      7,
+      16,
+      32
+    ],
+    [
+      7,
+      17,
+      32
+    ],
+    [
+      8,
+      18,
+      31
+    ],
+    [
+      10,
+      19,
+      29
+    ],
+    [
+      11,
+      20,
+      28
+    ],
+    [
+      14,
+      21,
+      25
+    ],
+    [
+      18,
+      22,
+      22
+    ],
+    [
+      18,
+      23,
+      22
+    ],
+    [
+      18,
+      24,
+      22
+    ],
+    [
+      18,
+      25,
+      22
+    ],
+    [
+      18,
+      26,
+      22
+    ],
+    [
+      18,
+      27,
+      22
+    ],
+    [
+      18,
+      28,
+      22
+    ]
+  ],
+  "tile_samples": [
+    [
+      "gym",
+      "505"
+    ]
+  ],
+  "visual_only": true,
+  "collision": "Prévia estrutural: sem eventos, regiões de colisão ou transferências serializadas no MapID."
+}

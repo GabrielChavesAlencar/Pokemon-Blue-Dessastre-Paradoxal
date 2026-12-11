@@ -1,0 +1,71 @@
+{
+  "number": 18,
+  "index": 18,
+  "section_title": "Estádio de Ballonlea",
+  "sub_index": 1,
+  "title": "Recepção e acesso à prova",
+  "slug": "ballonlea-estadio-recepcao",
+  "revision": "V1",
+  "clean": "ballonlea-estadio-recepcao-v1-clean.png",
+  "clean_sha256": "92168846766435584340c5b12a740e51cd51105391a440a0f76a319caebab3ee",
+  "comparative": "ballonlea-estadio-recepcao-v1-comparative.jpg",
+  "comparative_sha256": "1e9c7f27f9f7e83fbf0063eb9d22df5ed750d8459dc995df504ec951f635a803",
+  "geometry": "ballonlea-estadio-recepcao-v1-geometry.json",
+  "source_urls": [
+    "https://www.thonky.com/pokemon-sword-shield/ballonlea-stadium",
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/ballonlea-gym/"
+  ],
+  "reference_images": [
+    {
+      "title": "Recepção: carpete, vitrines e portas duplas",
+      "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/sword-shield/walkthrough/ch06_screen15.jpg",
+      "sha256": "6d3dc875e4325659752fc9a4ab37cbe493d328cc5c12456a291adb980d6b79f8"
+    },
+    {
+      "title": "Palco original: destino do acesso à prova",
+      "url": "https://www.serebii.net/pokearth/maps/galar/12-gym.jpg",
+      "sha256": "68985dee21def016b8663f3ed81ffe61def07a9dfd808b594ac15b3df034efbd"
+    }
+  ],
+  "dimensions": [
+    928,
+    608
+  ],
+  "tiles": [
+    29,
+    19
+  ],
+  "caveat": "Posição lateral de móveis aproximada a partir de perspectiva; sem evento de Marnie ou item.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      14,
+      18
+    ],
+    "acesso norte visual": [
+      14,
+      4
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [
+    [
+      64,
+      5038,
+      160,
+      5088
+    ],
+    [
+      64,
+      5038,
+      160,
+      5088
+    ]
+  ],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

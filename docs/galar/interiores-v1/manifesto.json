@@ -1,0 +1,893 @@
+{
+  "regiao": "Galar",
+  "campanha": "Sword/Shield, jogo base, sem DLC",
+  "revisao": "V1",
+  "data_aprovacao_visual": "2026-12-11",
+  "complexos": 28,
+  "pranchas_limpas": 50,
+  "pdf_privado_sha256": "9e99420bd2cb88bbd7af59e6dfd8ded106216e9a529403fcf7f08dcd7618e539",
+  "escopo": "Arquivo visual: não montado, sem MapIDs atribuídos por este lote, sem colisão, eventos ou transferências implementados.",
+  "locais": [
+    {
+      "numero": 1,
+      "local": "Casa do protagonista em Postwick",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "01-postwick-casa-protagonista-v1.png",
+          "geometria": "01-postwick-casa-protagonista-v1.json",
+          "sha256_imagem": "b0de2f5cbc3f581b98915125be194ee40a7d667afb6b5311306e9c708a09a848",
+          "sha256_geometria": "51c6118fc4359b556ba7a2953974fe4186486ebfcde50e6c11034fed3bae25be",
+          "resolucao_px": [
+            1248,
+            448
+          ]
+        }
+      ],
+      "referencias": [
+        "https://us.millenium.gg/guide/8835.html",
+        "https://br.millenium.gg/guias/123.html",
+        "https://community.wanikani.com/t/ポケットモンスター-ソード・シールド-playing-in-japanese/40235",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/motostoke-city/",
+        "https://bulbapedia.bulbagarden.net/wiki/Player%27s_house#Galar"
+      ]
+    },
+    {
+      "numero": 2,
+      "local": "Postwick casa de Hop/Leon (térreo; iniciárias no quintal já aprovado)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "02-hop-leon-v1.png",
+          "geometria": "02-hop-leon-v1.json",
+          "sha256_imagem": "3f8b2154c983a19e94e390f93c9307e80e14aaa175b8cfbed81b14ea664283aa",
+          "sha256_geometria": "43931b6e0eb1d9321b90f6146c68d34a386f7a529fa0ac408eac42f48eb85840",
+          "resolucao_px": [
+            832,
+            544
+          ],
+          "area": "Casa de Hop e Leon"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=4",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_1"
+      ]
+    },
+    {
+      "numero": 3,
+      "local": "Wedgehurst laboratório Pokémon (Pokédex)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "03-laboratorio-v1.png",
+          "geometria": "03-laboratorio-v1.json",
+          "sha256_imagem": "59fa028f13057e528442c2a5a30045e3c6c3e9ce3a0647df5114c6e404d3104f",
+          "sha256_geometria": "18cf046824af1e6f5720bc8f0e43597e77e3e59b13f18c134903a994a9c45d8b",
+          "resolucao_px": [
+            960,
+            576
+          ],
+          "area": "Laboratório Pokémon"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=8",
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=124",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2",
+        "https://www.thonky.com/pokemon-sword-shield/wedgehurst"
+      ]
+    },
+    {
+      "numero": 4,
+      "local": "Wedgehurst Centro Pokémon (primeiro tutorial Hop)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "04-centro-pokemon-v1.png",
+          "geometria": "04-centro-pokemon-v1.json",
+          "sha256_imagem": "f332a2f450b0f1aef337bd949d6431a3957bd9ee4058203adf29748fdfae5635",
+          "sha256_geometria": "1f86d1507f02e57836fa5e58d34c76619ff1a3fb3dd4238d960c30cecfc583bb",
+          "resolucao_px": [
+            896,
+            544
+          ],
+          "area": "Centro Pokémon"
+        }
+      ],
+      "referencias": [
+        "https://www.eurogamer.de/pokemon-schwert-und-schild-was-die-pokejobs-sind-und-was-sie-euch-bringen",
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=9",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2",
+        "https://www.thonky.com/pokemon-sword-shield/wedgehurst"
+      ]
+    },
+    {
+      "numero": 5,
+      "local": "Rota 2: casa da Professora Magnolia — cozinha/sala da conversa com Leon sobre o endosso (batalha com Hop e carta do lado de fora)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "05-magnolia-v1.png",
+          "geometria": "05-magnolia-v1.json",
+          "sha256_imagem": "c8377924a7a8d4f5f6975595725ac0b353b21adf9bb2976ff767187d04fe09b5",
+          "sha256_geometria": "baee611204e72033fc7d91e6aa45c32414cbb5e51a11b774bd11149fdd438ebc",
+          "resolucao_px": [
+            768,
+            576
+          ],
+          "area": "Casa da Professora Magnolia"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=10",
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=12",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2#Magnolia%27s_House",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48285652381"
+      ]
+    },
+    {
+      "numero": 6,
+      "local": "Wedgehurst estação (embarque)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "06-wedgehurst-estacao-v1.png",
+          "geometria": "06-wedgehurst-estacao-v1.json",
+          "sha256_imagem": "3a1334ead30fb5416968414c1da5946648ece7d1ccfe32ee1ede3296ff12d6ca",
+          "sha256_geometria": "e6fc7cc3dd4fbff923417323f32fc3c5b6a44781b50e1471c01ad4001a7027b4",
+          "resolucao_px": [
+            864,
+            544
+          ],
+          "area": "Estação de Wedgehurst"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+        "https://www.gamesradar.com/pokemon-sword-and-shield-shows-off-a-new-town-during-gamescom-featuring-a-train-station-and-lots-of-wooloos/",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2"
+      ]
+    },
+    {
+      "numero": 7,
+      "local": "Estação Wild Area (desembarque/Meetup Spot)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "07-wild-area-estacao-v1.png",
+          "geometria": "07-wild-area-estacao-v1.json",
+          "sha256_imagem": "0917a0a452ccda0c3f3e527ca44b1bc068f50adf41afda787ce0e1e78614c6db",
+          "sha256_geometria": "350f8373257664219cd4beca24c5967eb916e52df0f07a84ba9a2e04592345b1",
+          "resolucao_px": [
+            928,
+            544
+          ],
+          "area": "Estação da Wild Area"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=14",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_3",
+        "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/galar-beginnings/entering-the-wild-area"
+      ]
+    },
+    {
+      "numero": 8,
+      "local": "Motostoke Stadium (lobby, prova de capturas, arena; cerimônia e Kabu)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "08-motostoke-lobby-v1.png",
+          "geometria": "08-motostoke-lobby-v1.json",
+          "sha256_imagem": "ef88f81c9318a69485792faec1de36c6669f8e48867e791c0279dcff89b102e6",
+          "sha256_geometria": "0e3fd7b46e239ff7130b912ea9f942f2e497df4d6ba79bbf0926a99abc2bba4d",
+          "resolucao_px": [
+            832,
+            576
+          ],
+          "area": "Saguão e credenciamento"
+        },
+        {
+          "imagem": "08-motostoke-arena-v1.png",
+          "geometria": "08-motostoke-arena-v1.json",
+          "sha256_imagem": "2b34933accf22256a3aa38de0a9eab405eb278dbe2db16ad040d1e05ab46427b",
+          "sha256_geometria": "333ecf7b825b910a19c137c430fc8c263538d173c3b22233487aa45859ddfb7e",
+          "resolucao_px": [
+            1280,
+            928
+          ],
+          "area": "Arena da cerimônia e de Kabu"
+        },
+        {
+          "imagem": "08-motostoke-mission-v1.png",
+          "geometria": "08-motostoke-mission-v1.json",
+          "sha256_imagem": "194d1ae9aed65dbf248b4f93135fff46c3ec0ee99b93711d65d9652d87959af0",
+          "sha256_geometria": "a88fcbe067550a6b9a9a2a38ab9f40f0057ef68e0f5ea14dbd0ec1ffeb0c233b",
+          "resolucao_px": [
+            1056,
+            896
+          ],
+          "area": "Missão de captura de Kabu"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/motostoke-stadium",
+        "https://us.millenium.gg/guide/8952.html",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/motostoke-gym/"
+      ]
+    },
+    {
+      "numero": 9,
+      "local": "Budew Drop Inn (lobby com estátua e Team Yell)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "09-budew-drop-v1.png",
+          "geometria": "09-budew-drop-v1.json",
+          "sha256_imagem": "a783dd31fd7963e36c220db4dca934db55deb43b7efd86a3b03339b6cc92384f",
+          "sha256_geometria": "7292486b4b54d6de6d8c61305e162b5f0a7ebd67351cccf475693ebc9d0cfa25",
+          "resolucao_px": [
+            864,
+            672
+          ],
+          "area": "Saguão da hospedaria"
+        }
+      ],
+      "referencias": [
+        "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/galar-beginnings/motostoke",
+        "https://us.millenium.gg/guide/8952.html"
+      ]
+    },
+    {
+      "numero": 10,
+      "local": "Galar Mine (Rota 3–4/Bede)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "10-galar-mine-v1.png",
+          "geometria": "10-galar-mine-v1.json",
+          "sha256_imagem": "a2e6d459977bef5bea3514cfc6adf2f06ab541790d767c49119233f1cb3a0b72",
+          "sha256_geometria": "887e0c2bb69bf0600314c646e456c84a7f2f1f6e1102d1839f8ca8c5e5d9742f",
+          "resolucao_px": [
+            1408,
+            1440
+          ],
+          "area": "Galeria principal · Rota 3 até Rota 4"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/galar-mine",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/turffield-gym/"
+      ]
+    },
+    {
+      "numero": 11,
+      "local": "Turffield Stadium (lobby/Wooloo/Milo)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "11-turffield-lobby-v1.png",
+          "geometria": "11-turffield-lobby-v1.json",
+          "sha256_imagem": "a1a867d718204881aae033e662762b5f9153481a74a8cd046eeb239b61d884bb",
+          "sha256_geometria": "68e98830d9a882a8c0a4c8f9ad1cd0a470a86f1a664b7e0eb50ecb237b22fb40",
+          "resolucao_px": [
+            832,
+            576
+          ],
+          "area": "Saguão verde"
+        },
+        {
+          "imagem": "11-turffield-mission-v1.png",
+          "geometria": "11-turffield-mission-v1.json",
+          "sha256_imagem": "97fee2ea4c518794e9206c330f42615bf6e3526f7b0b8ccdb34c8bdf410973d8",
+          "sha256_geometria": "0608826b6e3b25a334097c72c6bafb1a9b7c87ac5d20a480177858e8003aa672",
+          "resolucao_px": [
+            864,
+            1376
+          ],
+          "area": "Corredor de currais dos Wooloo"
+        },
+        {
+          "imagem": "11-turffield-arena-v1.png",
+          "geometria": "11-turffield-arena-v1.json",
+          "sha256_imagem": "280624adcff369b353754ba2e3e9eb05be6668a64becf1b953d5a22fffa86213",
+          "sha256_geometria": "11c12df8a4ef8c4a4a0cf5a9941f80dc353debbccc53e21e40de9e436e103a9d",
+          "resolucao_px": [
+            1280,
+            928
+          ],
+          "area": "Arena de Milo"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/turffield-stadium",
+        "https://gamewith.jp/pokemon-sword-shield/",
+        "https://swordshield.pokemon.com/en-us/gameplay/pokemon-become-huge-dynamax/"
+      ]
+    },
+    {
+      "numero": 12,
+      "local": "Hulbury Stadium (lobby/válvulas/Nessa)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "12-hulbury-lobby-v1.png",
+          "geometria": "12-hulbury-lobby-v1.json",
+          "sha256_imagem": "e66132e12cb0c6a6cef11ad6888061b2f7a1ce7e2c639356d3ffff7be4cc29f3",
+          "sha256_geometria": "97831f630536d06741d857195d6431469821b44bb9f134629b956a613348e7ac",
+          "resolucao_px": [
+            832,
+            576
+          ],
+          "area": "Saguão azul"
+        },
+        {
+          "imagem": "12-hulbury-mission-v1.png",
+          "geometria": "12-hulbury-mission-v1.json",
+          "sha256_imagem": "1a0171bd3beb17af22cf932d38cbea394c03ef89bddbdd18e75bcd70777e43d9",
+          "sha256_geometria": "730e9a5a8ef7ddb1ecd273fe9809278a2ff7e6f69a609a5afea38cf918c804e9",
+          "resolucao_px": [
+            1088,
+            1152
+          ],
+          "area": "Passarelas e válvulas"
+        },
+        {
+          "imagem": "12-hulbury-arena-v1.png",
+          "geometria": "12-hulbury-arena-v1.json",
+          "sha256_imagem": "5d730d8a0338f7675d42af390f5cf82049d72be7c578c7feb4e5445300a7ebd0",
+          "sha256_geometria": "fa76615ce096aecd6042764334e4e31062fd98706df3b00cdbe8c5163e8fa272",
+          "resolucao_px": [
+            1280,
+            928
+          ],
+          "area": "Arena de Nessa"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/hulbury-stadium",
+        "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-gym-challenge-part-1/hulbury",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/hulbury-gym/"
+      ]
+    },
+    {
+      "numero": 13,
+      "local": "Hulbury The Captain's Table (Rose/Sonia)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "13-captains-table-v1.png",
+          "geometria": "13-captains-table-v1.json",
+          "sha256_imagem": "6a8da1898cc549eb8961f94c1f7f7fb81574bf4a4a0af3f0b4579117f7b0c7ae",
+          "sha256_geometria": "fe8774fd66fa39365a46db92b729c3e50f9b5f83a362d299717c21287ebb6c44",
+          "resolucao_px": [
+            928,
+            704
+          ],
+          "area": "Salão / mesa junto à varanda"
+        }
+      ],
+      "referencias": [
+        "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/postgame-adventures/loose-ends",
+        "https://us.millenium.gg/guide/9036.html"
+      ]
+    },
+    {
+      "numero": 14,
+      "local": "Galar Mine nº 2 (Bede, Team Yell, Kabu)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "14-galar-mine2-v1.png",
+          "geometria": "14-galar-mine2-v1.json",
+          "sha256_imagem": "114c51baa0b60b4ee2dec441edf0c972dbe4f3ead77cab520235cf43a9658335",
+          "sha256_geometria": "323c7304a8649ee182f688588a0a46d2d731f37036f9b43c20b2290139987281",
+          "resolucao_px": [
+            1344,
+            1536
+          ],
+          "area": "Galeria principal · Hulbury aos arredores de Motostoke"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/galar-mine-no-2",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/motostoke-gym/"
+      ]
+    },
+    {
+      "numero": 15,
+      "local": "Hammerlocke Stadium (lobby de Rose; Raihan)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "15-hammerlocke-estadio-recepcao-v1.png",
+          "geometria": "15-hammerlocke-estadio-recepcao-v1.json",
+          "sha256_imagem": "d0b898b179e7443b53767c8d2285a1c1f1fe0e1f9c3735249f2b1c9b55fc33f3",
+          "sha256_geometria": "1553cdf85401e8fb7061a44fba3604a0702e590cf4004c286a36063ae003f586",
+          "resolucao_px": [
+            928,
+            608
+          ],
+          "area": "Recepção de Rose e elevador"
+        },
+        {
+          "imagem": "15-hammerlocke-estadio-arena-v1.png",
+          "geometria": "15-hammerlocke-estadio-arena-v1.json",
+          "sha256_imagem": "3998053658511ff4f9939ccc695fe008ab72535b426bebfcb6a2ef55b8d9025b",
+          "sha256_geometria": "2a62a81d37e9aec6dee1b4070bf915edbf557daae88eacd0b7e0a439aa30eb09",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Arena de Raihan"
+        }
+      ],
+      "referencias": [
+        "https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/9/",
+        "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium"
+      ]
+    },
+    {
+      "numero": 16,
+      "local": "Hammerlocke Vault (tapeçarias/prova Raihan)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "16-hammerlocke-vault-tapecarias-v1.png",
+          "geometria": "16-hammerlocke-vault-tapecarias-v1.json",
+          "sha256_imagem": "c2e38bd6c884a1f0f553cfaa11f49752e4c3fbb6fb31f76e45403e0fa9290aba",
+          "sha256_geometria": "8b015b89b5f58008b9786a167594771b3167b35b8b80bddd3e0b550f459bd0cb",
+          "resolucao_px": [
+            1088,
+            640
+          ],
+          "area": "Sala das tapeçarias e prova em duplas"
+        }
+      ],
+      "referencias": [
+        "https://us.millenium.gg/guide/9066.html",
+        "https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/17/",
+        "https://www.youtube.com/watch?v=QzlDlJl-fJI",
+        "https://bulbapedia.bulbagarden.net/wiki/Hammerlocke"
+      ]
+    },
+    {
+      "numero": 17,
+      "local": "Stow-on-Side Stadium (lobby/xícaras/Bea ou Allister)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "17-stow-on-side-estadio-recepcao-v1.png",
+          "geometria": "17-stow-on-side-estadio-recepcao-v1.json",
+          "sha256_imagem": "a1c2d85ac2140bf197ae6cd47fe895b7b417e8a7058b323c8e30c937315bf179",
+          "sha256_geometria": "b3c6cb2496808906d2e02131f897ce270b0cc4031a360f84fdd49bacb71745b2",
+          "resolucao_px": [
+            928,
+            608
+          ],
+          "area": "Recepção e balcões"
+        },
+        {
+          "imagem": "17-stow-on-side-estadio-missao-sword-v1.png",
+          "geometria": "17-stow-on-side-estadio-missao-sword-v1.json",
+          "sha256_imagem": "92de0748127d5f03b32a3ca1f82993b68b41c0e2b401a346f7fb019927758e5d",
+          "sha256_geometria": "33a50308b39666132d62a39274813583c313c357937f7f11e94fe85e6307783d",
+          "resolucao_px": [
+            960,
+            1344
+          ],
+          "area": "Calha de xícaras | Sword / Bea"
+        },
+        {
+          "imagem": "17-stow-on-side-estadio-missao-shield-v1.png",
+          "geometria": "17-stow-on-side-estadio-missao-shield-v1.json",
+          "sha256_imagem": "28435de96e10a87fd29b8c1b28784df014eea5f2b68dbcf7ff307330953dffa7",
+          "sha256_geometria": "c3354ba3a47394a2ce5e7be6411bcbc4e6bce591f123048a072b02be5ec71d68",
+          "resolucao_px": [
+            960,
+            1344
+          ],
+          "area": "Calha de xícaras | Shield / Allister"
+        },
+        {
+          "imagem": "17-stow-on-side-estadio-arena-v1.png",
+          "geometria": "17-stow-on-side-estadio-arena-v1.json",
+          "sha256_imagem": "e34d5ffbc3f39fb1dbf97b28911d18db440a5414479010e301c5566f652b6abf",
+          "sha256_geometria": "1c380105aa8582f9f48eb44415c78b7dd2b04ba50a6df91aaf40b918836e71b3",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Arena compartilhada | Bea ou Allister"
+        }
+      ],
+      "referencias": [
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/stow-on-side-gym/",
+        "https://bulbapedia.bulbagarden.net/wiki/Stow-on-Side_Stadium"
+      ]
+    },
+    {
+      "numero": 18,
+      "local": "Ballonlea Stadium (lobby/quiz e palco da Opal)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "18-ballonlea-estadio-recepcao-v1.png",
+          "geometria": "18-ballonlea-estadio-recepcao-v1.json",
+          "sha256_imagem": "92168846766435584340c5b12a740e51cd51105391a440a0f76a319caebab3ee",
+          "sha256_geometria": "ba647e4a0c777964ea455998a8f6751edc0c3740b73b166d8d029bfa5a682ada",
+          "resolucao_px": [
+            928,
+            608
+          ],
+          "area": "Recepção e acesso à prova"
+        },
+        {
+          "imagem": "18-ballonlea-estadio-quiz-v1.png",
+          "geometria": "18-ballonlea-estadio-quiz-v1.json",
+          "sha256_imagem": "07122340b2cfe7747f736852d4a203677afdb41f685cfdc59d57906e4f375d83",
+          "sha256_geometria": "e9b8ddd324151435fe1313bf7c93eb83f39fc7b22bec1da993bb4a31ab806c1b",
+          "resolucao_px": [
+            896,
+            608
+          ],
+          "area": "Palco do quiz de Opal"
+        },
+        {
+          "imagem": "18-ballonlea-estadio-arena-v1.png",
+          "geometria": "18-ballonlea-estadio-arena-v1.json",
+          "sha256_imagem": "aef7b4a618d7df987f969e3e9452a90312ee30bee2da79f75bd3f17f5430dba4",
+          "sha256_geometria": "c458458c569a808610893bde56291fbce1a82190e662242b82f68348dc87cb6a",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Arena de Opal"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/ballonlea-stadium",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/ballonlea-gym/"
+      ]
+    },
+    {
+      "numero": 19,
+      "local": "Circhester Stadium (lobby/armadilhas/Gordie ou Melony)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "19-circhester-estadio-recepcao-v1.png",
+          "geometria": "19-circhester-estadio-recepcao-v1.json",
+          "sha256_imagem": "d4a6aa4b9c0dda12a0efb5380d968bf5d7a665bae80201a740bb4e183901958f",
+          "sha256_geometria": "12c03ce6f3a68c3f968dbfc35d405517af8f6bd428e76045a4b92080b82021a8",
+          "resolucao_px": [
+            928,
+            608
+          ],
+          "area": "Recepção e entrada da prova"
+        },
+        {
+          "imagem": "19-circhester-estadio-missao-sword-v1.png",
+          "geometria": "19-circhester-estadio-missao-sword-v1.json",
+          "sha256_imagem": "4f8f64e43aa54c9195fb4a7cceb84472d00936cbf891c6dcf3e77571366394df",
+          "sha256_geometria": "e1891679b7f8dd336c0babd20cc9f444850b83acea411f22aeebb8dbefad21ee",
+          "resolucao_px": [
+            1088,
+            1280
+          ],
+          "area": "Circuito de armadilhas | Sword / Pedra"
+        },
+        {
+          "imagem": "19-circhester-estadio-missao-shield-v1.png",
+          "geometria": "19-circhester-estadio-missao-shield-v1.json",
+          "sha256_imagem": "38118def5e90d1d5e7a7c5da46bd1e94597b7bb4baac2e3dd011804b3af9c6af",
+          "sha256_geometria": "540eb3bd7bea7d5501f391a5329fbf85f7e99853ca6d5b7196b37c5979498ae4",
+          "resolucao_px": [
+            1088,
+            1280
+          ],
+          "area": "Circuito de armadilhas | Shield / Gelo"
+        },
+        {
+          "imagem": "19-circhester-estadio-arena-sword-v1.png",
+          "geometria": "19-circhester-estadio-arena-sword-v1.json",
+          "sha256_imagem": "e6b5cd2962ac7bbb56d094e481f2a9c0449a02f9fcd10981b3da9b6d7e5accd1",
+          "sha256_geometria": "2dca95a1b5285ae5d28c862e3f4a2ef8fb00202f25cc9a473e0cf594ffa704bd",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Arena de Gordie | Sword"
+        },
+        {
+          "imagem": "19-circhester-estadio-arena-shield-v1.png",
+          "geometria": "19-circhester-estadio-arena-shield-v1.json",
+          "sha256_imagem": "c602a7a04c75724a5160f07d7506a109a8decee941c3a2af85ac7ec3f8e51a70",
+          "sha256_geometria": "bdc33dad288cd2548a4579cd52c651e319d84c0bccf55d0ac8250c0df779415e",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Arena de Melony | Shield"
+        }
+      ],
+      "referencias": [
+        "https://www.thonky.com/pokemon-sword-shield/circhester-stadium",
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/circhester-gym/"
+      ]
+    },
+    {
+      "numero": 20,
+      "local": "Bob's Your Uncle (Sonia/Hop/tapeçaria)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "20-circhester-bobs-your-uncle-v1.png",
+          "geometria": "20-circhester-bobs-your-uncle-v1.json",
+          "sha256_imagem": "83bf0350b2b7fdb057730c8f1e7735dfa581f3398cf19476a408e9c332933b4a",
+          "sha256_geometria": "532e4a97c38f1ae8a99d24aca925c448669c3ef908e118f20feb0828d9ef62e7",
+          "resolucao_px": [
+            992,
+            704
+          ],
+          "area": "Restaurante e tapeçaria de Sonia"
+        }
+      ],
+      "referencias": [
+        "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/spikemuth-gym/",
+        "https://us.millenium.gg/guide/9111.html",
+        "https://bulbapedia.bulbagarden.net/wiki/Circhester#Bob.27s_Your_Uncle"
+      ]
+    },
+    {
+      "numero": 21,
+      "local": "Túnel da Rota 9 para Rota 7",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "21-route-9-tunnel-v1.png",
+          "geometria": "21-route-9-tunnel-v1.json",
+          "sha256_imagem": "3e399190662e953d393cd7701ef5bf90d53c0c85f0efde303e390dcf13f14fa2",
+          "sha256_geometria": "a5f1af91408e9f3d6da6338be19a60ea2252b739684a4347230ce785f3681ff2",
+          "resolucao_px": [
+            1024,
+            320
+          ],
+          "area": "Túnel da Rota 9"
+        }
+      ],
+      "referencias": [
+        "https://wiki.pokemoncentral.it/Tunnel_Percorso_9",
+        "https://media.pokemoncentral.it/wiki/thumb/a/ad/Tunnel_Percorso_9_SpSc.png/1200px-Tunnel_Percorso_9_SpSc.png",
+        "https://www.thonky.com/pokemon-sword-shield/galar-route-9"
+      ]
+    },
+    {
+      "numero": 22,
+      "local": "Hammerlocke Station",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "22-hammerlocke-station-v1.png",
+          "geometria": "22-hammerlocke-station-v1.json",
+          "sha256_imagem": "b46bdab82a186cf33271dbbbf3945e63311b02242a2d7aeca5a1ab9d8eff51d4",
+          "sha256_geometria": "d97b3cd4720bd28c3b4098f4b182e385aa00f40b9cc32fad3e70c83f7353bfb1",
+          "resolucao_px": [
+            1088,
+            448
+          ],
+          "area": "Estação de Hammerlocke"
+        }
+      ],
+      "referencias": [
+        "https://www.pokefanaticos.com/web/guias/espada-escudo-guia-pokemon-espada-escudo-rumbo-copa-campeones/",
+        "https://pokefanaticos.com/imagenes/guias/espada_escudo/espada_escudo_camino_ruta_10.jpg",
+        "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium",
+        "https://bulbapedia.bulbagarden.net/wiki/Hammerlocke#Hammerlocke_Station"
+      ]
+    },
+    {
+      "numero": 23,
+      "local": "White Hill Station",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "23-white-hill-station-v1.png",
+          "geometria": "23-white-hill-station-v1.json",
+          "sha256_imagem": "ea8cfa2a0cf86026c0b674ba715472ff0f68cc9e8d3ef3c86834d80012548a5c",
+          "sha256_geometria": "26e74d5a9c0415a4058a5980deb2633f4d62f351f98d62f834daf57a8b6b6eab",
+          "resolucao_px": [
+            800,
+            416
+          ],
+          "area": "Estação de White Hill"
+        }
+      ],
+      "referencias": [
+        "https://bulbapedia.bulbagarden.net/wiki/File:Pok%C3%A9_Mart_interior_2_SwSh.png",
+        "https://archives.bulbagarden.net/media/upload/a/a6/Pok%C3%A9_Mart_interior_2_SwSh.png",
+        "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium",
+        "https://www.serebii.net/pokearth/galar/route10.shtml#whitehillstation"
+      ]
+    },
+    {
+      "numero": 24,
+      "local": "Wyndon Stadium (lobby/vestiário/arena da Copa e Leon)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "24-wyndon-estadio-saguao-v1.png",
+          "geometria": "24-wyndon-estadio-saguao-v1.json",
+          "sha256_imagem": "983c60c7ac009f5e87279b652967cebc44f259264c0682acdf83eb72174fbae9",
+          "sha256_geometria": "2b8a20080d9a12c7d157a0192b069c816ed7c73368ba0598a0e198d25b88c546",
+          "resolucao_px": [
+            1152,
+            768
+          ],
+          "area": "Estádio de Wyndon · Saguão da Liga"
+        },
+        {
+          "imagem": "24-wyndon-estadio-vestiario-v1.png",
+          "geometria": "24-wyndon-estadio-vestiario-v1.json",
+          "sha256_imagem": "006ac54b2cdb11293be3deaa03489a3974a6b18054f4f413a835d8e770dc48d2",
+          "sha256_geometria": "a8cb1f2cd09db8ba4744aec3fdf2ff1507aa20b5437f0089593f90db54754995",
+          "resolucao_px": [
+            832,
+            576
+          ],
+          "area": "Estádio de Wyndon · Vestiário"
+        },
+        {
+          "imagem": "24-wyndon-estadio-arena-v1.png",
+          "geometria": "24-wyndon-estadio-arena-v1.json",
+          "sha256_imagem": "beb861c70a13e6a3c6e5355f70f93caf06c4165c7fde2109660364339c645744",
+          "sha256_geometria": "30ec31f4435f756adadf01c8e4028bd0fb1864f05f7c88e27b227e0a2cec69cd",
+          "resolucao_px": [
+            1536,
+            960
+          ],
+          "area": "Estádio de Wyndon · Arena da Copa e da final"
+        }
+      ],
+      "referencias": [
+        "https://serebii.net/pokearth/maps/galar/49-pokemonleaguehq.jpg",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_16"
+      ]
+    },
+    {
+      "numero": 25,
+      "local": "Rose of the Rondelands (lobby do hotel em Wyndon)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "25-wyndon-hotel-saguao-v1.png",
+          "geometria": "25-wyndon-hotel-saguao-v1.json",
+          "sha256_imagem": "23f4d1c24e3c054dfb4c1e76e7ffb70adf0e311a69dbb2d45b960c3c6723ff6a",
+          "sha256_geometria": "8854ce89a179ba0277776586e2994a0e2ac7cf381698d333c44090e07457b54a",
+          "resolucao_px": [
+            1088,
+            768
+          ],
+          "area": "Hotel Rose of the Rondelands · Saguão principal"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=80",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_20"
+      ]
+    },
+    {
+      "numero": 26,
+      "local": "Wyndon Station (Piers/monotrilho)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "26-wyndon-estacao-saguao-v1.png",
+          "geometria": "26-wyndon-estacao-saguao-v1.json",
+          "sha256_imagem": "c183637e8e3bd58d98da1ee3cd6712b26a2994a3f7ae7b190a54e93f312d6629",
+          "sha256_geometria": "2fd39e2b30e5401196acf17d9d0d67a18ce4a9f1b45feb61f06166d3fcd14260",
+          "resolucao_px": [
+            928,
+            608
+          ],
+          "area": "Estação de Wyndon · Saguão e acesso à escada"
+        },
+        {
+          "imagem": "26-wyndon-estacao-monotrilho-v1.png",
+          "geometria": "26-wyndon-estacao-monotrilho-v1.json",
+          "sha256_imagem": "0a762245efe6d7e1dcefe4a1ebbb80142a26c6169d92f9daab2e8c68845b6ca0",
+          "sha256_geometria": "410f98f3a877b569625a47945b586e381c961593577ba67eb56d2b51418c61a7",
+          "resolucao_px": [
+            672,
+            448
+          ],
+          "area": "Estação de Wyndon · Desembarque da escada e monotrilho"
+        }
+      ],
+      "referencias": [
+        "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=84",
+        "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-champion-cup/wyndon/",
+        "https://qiita.com/qwer123123/items/60e1cb5e00723912796d"
+      ]
+    },
+    {
+      "numero": 27,
+      "local": "Rose Tower (1F/elevador/andar Oleana)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "27-rose-tower-recepcao-v1.png",
+          "geometria": "27-rose-tower-recepcao-v1.json",
+          "sha256_imagem": "5f6f75d75714c4ba199d36205d1a0cd1de0c0ee0e406c0bf2994b1a8193fb576",
+          "sha256_geometria": "aca9381b1be812b75063b752d1bb24084976cb759c5c7e702f9b57f98d10e6d8",
+          "resolucao_px": [
+            960,
+            736
+          ],
+          "area": "Rose Tower · Recepção • 1F"
+        },
+        {
+          "imagem": "27-rose-tower-elevador-v1.png",
+          "geometria": "27-rose-tower-elevador-v1.json",
+          "sha256_imagem": "25b42a3c2509f866db08d8222ce9069b3639fdd24600b56b1f35226f2291c235",
+          "sha256_geometria": "bd9508879eaaa22ef4e8597aae37b2f235d1f6cc00c19dc37ee4ef5d84407616",
+          "resolucao_px": [
+            960,
+            480
+          ],
+          "area": "Rose Tower · Elevador amplo"
+        },
+        {
+          "imagem": "27-rose-tower-oleana-v1.png",
+          "geometria": "27-rose-tower-oleana-v1.json",
+          "sha256_imagem": "88fd1298a9c3b8a7c13dd39cedcdb86a79e4cf6aa8d7e80bb032bede2da936cd",
+          "sha256_geometria": "390eafc4dd02380086144d06ddd2fe014cf2c758830afd8ee38ffa7050e98fbd",
+          "resolucao_px": [
+            1088,
+            736
+          ],
+          "area": "Rose Tower · Cobertura • Oleana"
+        }
+      ],
+      "referencias": [
+        "https://serebii.net/pokearth/maps/galar/37-1f.jpg",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_17"
+      ]
+    },
+    {
+      "numero": 28,
+      "local": "Energy Plant (subsolo Rose/elevador/acesso ao Tower Summit)",
+      "versao": "V1",
+      "areas": [
+        {
+          "imagem": "28-hammerlocke-usina-chegada-v1.png",
+          "geometria": "28-hammerlocke-usina-chegada-v1.json",
+          "sha256_imagem": "639a969859c57287336d435a8c4c9e85749fea46051190da0a01aa5f5b9ac2ea",
+          "sha256_geometria": "3cee53d9000865e9966694cdf3b825a687e9276845d0630b103603273639dca5",
+          "resolucao_px": [
+            768,
+            800
+          ],
+          "area": "Usina de Energia de Hammerlocke · Chegada e passarela"
+        },
+        {
+          "imagem": "28-hammerlocke-usina-rose-v1.png",
+          "geometria": "28-hammerlocke-usina-rose-v1.json",
+          "sha256_imagem": "f20de90887f37e34fd341d59c441b47777d23faac19ececf359b1600d9550437",
+          "sha256_geometria": "ef90044d8950f93cecd1d2bd4ba6254ec220b2f54abbfd52e8f340ac5070ee0c",
+          "resolucao_px": [
+            1152,
+            768
+          ],
+          "area": "Usina de Energia de Hammerlocke · Plataforma de Rose"
+        }
+      ],
+      "referencias": [
+        "https://serebii.net/pokearth/maps/galar/19-plant.jpg",
+        "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_19"
+      ]
+    }
+  ]
+}

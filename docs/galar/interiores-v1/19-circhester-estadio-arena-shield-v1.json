@@ -1,0 +1,61 @@
+{
+  "number": 19,
+  "index": 19,
+  "section_title": "Estádio de Circhester",
+  "sub_index": 5,
+  "title": "Arena de Melony | Shield",
+  "slug": "circhester-estadio-arena-shield",
+  "revision": "V1",
+  "clean": "circhester-estadio-arena-shield-v1-clean.png",
+  "clean_sha256": "c602a7a04c75724a5160f07d7506a109a8decee941c3a2af85ac7ec3f8e51a70",
+  "comparative": "circhester-estadio-arena-shield-v1-comparative.jpg",
+  "comparative_sha256": "c4a12875971df0c241f4bb3254027cf3fc41505aa8594f5c8298794a715b8dc1",
+  "geometry": "circhester-estadio-arena-shield-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/circhester-gym/",
+    "https://www.serebii.net/swordshield/gyms.shtml"
+  ],
+  "reference_images": [
+    {
+      "title": "Melony no campo gelado de Shield",
+      "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/sword-shield/walkthrough/ch07_screen25.jpg",
+      "sha256": "cb62b721c3f8bab2da05fcf48a47b69f16d1ce9110a36f25fd6d11c5b45d0fbf"
+    }
+  ],
+  "dimensions": [
+    1088,
+    768
+  ],
+  "tiles": [
+    34,
+    24
+  ],
+  "caveat": "Variante estética do campo, sem duplicar a recepção nem ativar batalha.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      23
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "oponente visual": [
+      17,
+      10
+    ],
+    "posição de entrada visual": [
+      17,
+      19
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

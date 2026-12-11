@@ -1,0 +1,230 @@
+{
+  "index": 5,
+  "number": 5,
+  "slug": "galar-interior-05-magnolia",
+  "title": "Casa da Professora Magnolia",
+  "subtitle": "Rota 2 · Cozinha e conversa sobre o endosso",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=10",
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=12",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2#Magnolia%27s_House",
+    "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48285652381"
+  ],
+  "sources": [
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=10",
+      "caption": "Conversa com Leon · mesa, cozinha e janelas",
+      "sha256": "f60c1cf81c9246fa75a9b366df2184c3a296d5b99f6dd26fd35e66623fcce243",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    },
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=12",
+      "caption": "Outro ângulo do térreo · campanha",
+      "sha256": "127c345f7f581ab0814621b05bb5e0e7bc6131107383fcd9f4958f1964dbcb74",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "A prévia preserva a posição visual da soleira histórica (11,17). Map7025 só existia em fonte selada; não está instalado nem conectado pelo desenho.",
+  "key_details": [
+    "Duas janelas, coifa central, mesa com cadeiras e geladeira à direita.",
+    "Conversa dentro; batalha do Hop e carta de endosso ficam do lado de fora."
+  ],
+  "size_tiles": [
+    24,
+    18
+  ],
+  "native_png_dimensions": [
+    768,
+    576
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Rota 2",
+      "sul",
+      "visual"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "########################",
+    "########################",
+    "########################",
+    "#......................#",
+    "#...FFFFFFFFFFFFFFFFFF.#",
+    "#.FFFFFFFFFFFFFFFFFFFF.#",
+    "#.................FFFF.#",
+    "#.................FFFF.#",
+    "#.......FFFFFFFF.......#",
+    "#.......FFFFFFFF....FF.#",
+    "#.......FFFFFFFF....FF.#",
+    "#.......FFFFFFFF.......#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "#......................#",
+    "###########EE###########"
+  ],
+  "visual_anchor_positions": {
+    "entrada_rota_2": [
+      11,
+      17
+    ],
+    "chegada_visual": [
+      11,
+      16
+    ],
+    "frente_mesa": [
+      11,
+      12
+    ],
+    "lado_leon_magnolia": [
+      7,
+      9
+    ],
+    "lado_hop_jogador": [
+      16,
+      9
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "entrada_rota_2": 0,
+    "chegada_visual": 1,
+    "frente_mesa": 5,
+    "lado_leon_magnolia": 12,
+    "lado_hop_jogador": 13
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "sink",
+      "crop_rgba": [
+        32,
+        4728,
+        96,
+        4784
+      ],
+      "position_tiles": [
+        14.1,
+        3.95
+      ]
+    },
+    {
+      "sprite": "cupboard",
+      "crop_rgba": [
+        64,
+        4596,
+        112,
+        4654
+      ],
+      "position_tiles": [
+        3.6,
+        1.97
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        8.16,
+        7.45
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        13.86,
+        7.44
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        8.16,
+        10.78
+      ]
+    },
+    {
+      "sprite": "chair",
+      "crop_rgba": [
+        128,
+        5148,
+        160,
+        5184
+      ],
+      "position_tiles": [
+        13.86,
+        10.78
+      ]
+    },
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        20.77,
+        9.31
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "historical_source_only": {
+    "known_archived_mapid": 7025,
+    "paired_archived_exterior_mapid": 7012,
+    "sealed_source_landing": [
+      11,
+      16
+    ],
+    "sealed_source_mouth": [
+      11,
+      17
+    ],
+    "active_warps": 0,
+    "evidence": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48285652381"
+  },
+  "clean_sha256": "c8377924a7a8d4f5f6975595725ac0b353b21adf9bb2976ff767187d04fe09b5",
+  "comparative_sha256": "fb82c06ba729954370c41d46c338da15e2183cbc8a6d3e7c9d6d64c9a13efb0b"
+}

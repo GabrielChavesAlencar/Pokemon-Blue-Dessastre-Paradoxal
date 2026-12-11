@@ -1,0 +1,153 @@
+{
+  "number": 26,
+  "sub_index": "a",
+  "slug": "wyndon-estacao-saguao",
+  "title": "Estação de Wyndon",
+  "sub_title": "Saguão e acesso à escada",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    29,
+    19
+  ],
+  "reference_caveat": "Posições dos balcões e limite lateral comprimidos; o desvio para o monotrilho segue a escada frontal.",
+  "walkthrough_context": "Wyndon → saguão da estação → escada",
+  "observed_landmarks": "Piso cinza da cena de Piers, corredor alinhado à escada central. Balcões e tijolo do terminal apoiados por captura complementar.",
+  "geometry": [
+    {
+      "label": "Entrada da cidade",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        93,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Escada ao patamar do monotrilho",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        35,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Saguão de Piers",
+      "type": "piso observado; posição relativa interpretada",
+      "proposed_extent_pct": [
+        30,
+        44,
+        70,
+        90
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=84",
+    "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-champion-cup/wyndon/",
+    "https://qiita.com/qwer123123/items/60e1cb5e00723912796d"
+  ],
+  "primary_original_game_capture_sha256": "ed1234c1f030f8f1742b9080c5c5056fe130fa2c20bdeb83cae6400be5c78024",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [
+      {
+        "key": "chair",
+        "atlas_crop_xyxy": [
+          128,
+          5148,
+          160,
+          5184
+        ],
+        "pos_pct": [
+          13,
+          50
+        ]
+      },
+      {
+        "key": "chair",
+        "atlas_crop_xyxy": [
+          128,
+          5148,
+          160,
+          5184
+        ],
+        "pos_pct": [
+          29,
+          50
+        ]
+      },
+      {
+        "key": "chair",
+        "atlas_crop_xyxy": [
+          128,
+          5148,
+          160,
+          5184
+        ],
+        "pos_pct": [
+          69,
+          50
+        ]
+      },
+      {
+        "key": "chair",
+        "atlas_crop_xyxy": [
+          128,
+          5148,
+          160,
+          5184
+        ],
+        "pos_pct": [
+          85,
+          50
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          12,
+          67
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          88,
+          67
+        ]
+      }
+    ],
+    "tinted_native_surface_ids": [
+      600,
+      604,
+      605,
+      606,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    928,
+    608
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

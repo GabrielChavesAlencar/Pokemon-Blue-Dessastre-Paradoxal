@@ -1,0 +1,152 @@
+{
+  "number": 25,
+  "sub_index": "a",
+  "slug": "wyndon-hotel-saguao",
+  "title": "Hotel Rose of the Rondelands",
+  "sub_title": "Saguão principal",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    34,
+    24
+  ],
+  "reference_caveat": "O saguão é usado após a semifinal e no retorno após Eternatus; quartos e acessos privados não são recriados.",
+  "walkthrough_context": "Wyndon → saguão → Wyndon",
+  "observed_landmarks": "Salão simétrico com piso geométrico, balcão ao norte elevado por degraus, colunas claras, portas laterais e candelabro dourado.",
+  "geometry": [
+    {
+      "label": "Saída principal para Wyndon",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Piso marchetado com medalhão e recepção elevada",
+      "type": "arquitetura",
+      "proposed_extent_pct": [
+        23,
+        15,
+        77,
+        83
+      ]
+    },
+    {
+      "label": "Vãos dourados laterais; sem acesso privado",
+      "type": "cenografia",
+      "proposed_extent_pct": [
+        7,
+        17,
+        94,
+        39
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=80",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_20"
+  ],
+  "primary_original_game_capture_sha256": "feaf4cd1996b5000d206e71df5aaa0363fd067d75dfa3b179c97047a818b2899",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          17,
+          46
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          83,
+          46
+        ]
+      },
+      {
+        "key": "couch",
+        "atlas_crop_xyxy": [
+          64,
+          5038,
+          160,
+          5088
+        ],
+        "pos_pct": [
+          18,
+          72
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          18,
+          79
+        ]
+      },
+      {
+        "key": "couch",
+        "atlas_crop_xyxy": [
+          64,
+          5038,
+          160,
+          5088
+        ],
+        "pos_pct": [
+          82,
+          72
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          82,
+          79
+        ]
+      }
+    ],
+    "tinted_native_surface_ids": [
+      604,
+      605,
+      606,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    1088,
+    768
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

@@ -1,0 +1,220 @@
+{
+  "slug": "budew-drop",
+  "grid": [
+    27,
+    21
+  ],
+  "tile_px": 32,
+  "portals": {
+    "Entrada sul · Motostoke": [
+      13,
+      20
+    ]
+  },
+  "landmarks": [
+    {
+      "name": "Estátua dourada / Sonia",
+      "xy": [
+        13,
+        11
+      ],
+      "standing": true
+    },
+    {
+      "name": "Team Yell · área de abordagem",
+      "xy": [
+        13,
+        14
+      ],
+      "standing": true
+    },
+    {
+      "name": "Balcão de recepção acima da escadaria",
+      "xy": [
+        13,
+        5
+      ],
+      "standing": true
+    }
+  ],
+  "walk_cells": 320,
+  "walk_candidate_cells": 320,
+  "walkable_row_spans": [
+    [
+      2,
+      4,
+      24
+    ],
+    [
+      2,
+      5,
+      24
+    ],
+    [
+      2,
+      6,
+      3
+    ],
+    [
+      5,
+      6,
+      10
+    ],
+    [
+      16,
+      6,
+      20
+    ],
+    [
+      22,
+      6,
+      24
+    ],
+    [
+      2,
+      7,
+      10
+    ],
+    [
+      16,
+      7,
+      24
+    ],
+    [
+      2,
+      8,
+      10
+    ],
+    [
+      16,
+      8,
+      24
+    ],
+    [
+      2,
+      9,
+      10
+    ],
+    [
+      16,
+      9,
+      24
+    ],
+    [
+      2,
+      10,
+      10
+    ],
+    [
+      16,
+      10,
+      24
+    ],
+    [
+      2,
+      11,
+      3
+    ],
+    [
+      7,
+      11,
+      19
+    ],
+    [
+      23,
+      11,
+      24
+    ],
+    [
+      2,
+      12,
+      3
+    ],
+    [
+      7,
+      12,
+      19
+    ],
+    [
+      23,
+      12,
+      24
+    ],
+    [
+      2,
+      13,
+      24
+    ],
+    [
+      2,
+      14,
+      24
+    ],
+    [
+      2,
+      15,
+      3
+    ],
+    [
+      7,
+      15,
+      19
+    ],
+    [
+      23,
+      15,
+      24
+    ],
+    [
+      2,
+      16,
+      3
+    ],
+    [
+      7,
+      16,
+      19
+    ],
+    [
+      23,
+      16,
+      24
+    ],
+    [
+      2,
+      17,
+      24
+    ],
+    [
+      3,
+      18,
+      23
+    ],
+    [
+      2,
+      19,
+      24
+    ],
+    [
+      11,
+      20,
+      15
+    ]
+  ],
+  "tile_samples": [
+    [
+      "gym",
+      "505"
+    ],
+    [
+      "int",
+      "(160, 5536, 192, 5598)"
+    ],
+    [
+      "int",
+      "(64, 5038, 160, 5088)"
+    ]
+  ],
+  "visual_only": true,
+  "collision": "Prévia estrutural: sem eventos, regiões de colisão ou transferências serializadas no MapID."
+}

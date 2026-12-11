@@ -1,0 +1,76 @@
+{
+  "number": 20,
+  "index": 20,
+  "section_title": "Bob’s Your Uncle",
+  "sub_index": 1,
+  "title": "Restaurante e tapeçaria de Sonia",
+  "slug": "circhester-bobs-your-uncle",
+  "revision": "V1",
+  "clean": "circhester-bobs-your-uncle-v1-clean.png",
+  "clean_sha256": "83bf0350b2b7fdb057730c8f1e7735dfa581f3398cf19476a408e9c332933b4a",
+  "comparative": "circhester-bobs-your-uncle-v1-comparative.jpg",
+  "comparative_sha256": "fbf1fb3ce75151848301cb6341cc8cff20acb4242559075412999d1a6adc573e",
+  "geometry": "circhester-bobs-your-uncle-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/spikemuth-gym/",
+    "https://us.millenium.gg/guide/9111.html",
+    "https://bulbapedia.bulbagarden.net/wiki/Circhester#Bob.27s_Your_Uncle"
+  ],
+  "reference_images": [
+    {
+      "title": "Hop e Sonia diante do balcão",
+      "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/sword-shield/walkthrough/ch08_screen01.jpg",
+      "sha256": "1809a7719699069c7033df3401b0ba3f06cc4542da64734dd5332cbda86abc8b"
+    },
+    {
+      "title": "Vista do balcão e da cozinha",
+      "url": "https://www.media.pokekalos.fr/img/jeux/pokemonepeebouclier/solution/screen71.jpg",
+      "sha256": "2ddc05b3d0396276cfa02a0d27e8a121ae5cb0c3862bfc495206211c32e32e94"
+    }
+  ],
+  "dimensions": [
+    992,
+    704
+  ],
+  "tiles": [
+    31,
+    22
+  ],
+  "caveat": "Mesa e faixa da tapeçaria estão em posição de leitura 2D; não confirmam coordenadas da sala 3D.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      12,
+      21
+    ],
+    "mesa da cena Sonia e Hop": [
+      25,
+      12
+    ],
+    "tapeçaria da cena": [
+      26,
+      6
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [
+    [
+      160,
+      5536,
+      192,
+      5598
+    ],
+    [
+      160,
+      5536,
+      192,
+      5598
+    ]
+  ],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

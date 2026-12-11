@@ -1,0 +1,270 @@
+{
+  "number": 28,
+  "sub_index": "b",
+  "slug": "hammerlocke-usina-rose",
+  "title": "Usina de Energia de Hammerlocke",
+  "sub_title": "Plataforma de Rose",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    36,
+    24
+  ],
+  "reference_caveat": "O acesso ao cume retoma o elevador após Rose; Tower Summit exterior não é duplicado.",
+  "walkthrough_context": "Plataforma → elevador → Tower Summit existente",
+  "observed_landmarks": "Disco central vermelho com reatores luminosos ao norte, nichos escuros no piso e grandes estruturas curvas.",
+  "geometry": [
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=98",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_19"
+  ],
+  "primary_original_game_capture_sha256": "60d52bb88c6c6053d9cd45e0a0bf51ebc0e325d8e576cfe8c799b2eca8136fa0",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [],
+    "tinted_native_surface_ids": [
+      605,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    1152,
+    768
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

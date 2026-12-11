@@ -1,0 +1,186 @@
+{
+  "slug": "hulbury-lobby",
+  "grid": [
+    26,
+    18
+  ],
+  "tile_px": 32,
+  "portals": {
+    "Entrada sul · hulbury": [
+      12,
+      17
+    ],
+    "Acesso norte · passarelas de válvulas": [
+      12,
+      2
+    ]
+  },
+  "landmarks": [
+    {
+      "name": "Recepção",
+      "xy": [
+        8,
+        7
+      ],
+      "standing": true
+    },
+    {
+      "name": "Balcão de credenciamento",
+      "xy": [
+        18,
+        7
+      ],
+      "standing": true
+    }
+  ],
+  "walk_cells": 262,
+  "walk_candidate_cells": 262,
+  "walkable_row_spans": [
+    [
+      11,
+      2,
+      14
+    ],
+    [
+      11,
+      3,
+      14
+    ],
+    [
+      2,
+      4,
+      23
+    ],
+    [
+      2,
+      5,
+      3
+    ],
+    [
+      9,
+      5,
+      16
+    ],
+    [
+      22,
+      5,
+      23
+    ],
+    [
+      3,
+      6,
+      22
+    ],
+    [
+      2,
+      7,
+      23
+    ],
+    [
+      2,
+      8,
+      23
+    ],
+    [
+      2,
+      9,
+      2
+    ],
+    [
+      6,
+      9,
+      19
+    ],
+    [
+      23,
+      9,
+      23
+    ],
+    [
+      2,
+      10,
+      2
+    ],
+    [
+      6,
+      10,
+      19
+    ],
+    [
+      23,
+      10,
+      23
+    ],
+    [
+      2,
+      11,
+      23
+    ],
+    [
+      2,
+      12,
+      23
+    ],
+    [
+      2,
+      13,
+      2
+    ],
+    [
+      6,
+      13,
+      19
+    ],
+    [
+      23,
+      13,
+      23
+    ],
+    [
+      2,
+      14,
+      2
+    ],
+    [
+      6,
+      14,
+      19
+    ],
+    [
+      23,
+      14,
+      23
+    ],
+    [
+      2,
+      15,
+      23
+    ],
+    [
+      2,
+      16,
+      23
+    ],
+    [
+      11,
+      17,
+      14
+    ]
+  ],
+  "tile_samples": [
+    [
+      "gym",
+      "505"
+    ],
+    [
+      "int",
+      "(160, 5536, 192, 5598)"
+    ],
+    [
+      "int",
+      "(64, 5038, 160, 5088)"
+    ]
+  ],
+  "visual_only": true,
+  "collision": "Prévia estrutural: sem eventos, regiões de colisão ou transferências serializadas no MapID."
+}

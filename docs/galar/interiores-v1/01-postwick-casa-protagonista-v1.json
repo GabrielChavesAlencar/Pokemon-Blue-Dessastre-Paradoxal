@@ -1,0 +1,80 @@
+{
+  "map": "Casa do protagonista — Postwick",
+  "revision": "V1",
+  "status": "private visual only; unmounted",
+  "mapid": null,
+  "existing_outdoor_map": 7000,
+  "dimensions_cells": [
+    39,
+    14
+  ],
+  "tile_px": 32,
+  "single_storey": true,
+  "room_order_west_to_east": [
+    "sala",
+    "entrada",
+    "cozinha",
+    "quarto"
+  ],
+  "north_entry_door": "closed, decoration only",
+  "south_exit_span": [
+    [
+      14,
+      13
+    ],
+    [
+      15,
+      13
+    ]
+  ],
+  "anchors_visual_only": {
+    "area_sala": [
+      7,
+      7
+    ],
+    "area_entrada": [
+      14,
+      8
+    ],
+    "area_cozinha": [
+      24,
+      7
+    ],
+    "acesso_quarto": [
+      32,
+      8
+    ],
+    "frente_mochila": [
+      34,
+      11
+    ],
+    "soleira_porta_sul": [
+      14,
+      13
+    ]
+  },
+  "passability_sketch_only": {
+    "reachable": 227,
+    "steps_to_preview_anchors": {
+      "area_sala": 0,
+      "area_entrada": 8,
+      "area_cozinha": 17,
+      "acesso_quarto": 26,
+      "frente_mochila": 31,
+      "soleira_porta_sul": 13
+    }
+  },
+  "real_collision_test": false,
+  "runtime_events": false,
+  "refs": {
+    "sala": "https://us.millenium.gg/guide/8835.html",
+    "entrada": "https://br.millenium.gg/guias/123.html",
+    "cozinha": "https://community.wanikani.com/t/ポケットモンスター-ソード・シールド-playing-in-japanese/40235",
+    "quarto": "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/motostoke-city/",
+    "topologia": "https://bulbapedia.bulbagarden.net/wiki/Player%27s_house#Galar"
+  },
+  "art_sha256": "b0de2f5cbc3f581b98915125be194ee40a7d667afb6b5311306e9c708a09a848",
+  "reference_pixels_in_clean_art": false,
+  "native_interior_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "horizontal_projection": "authored 2D, not measured from original 3D"
+}

@@ -1,0 +1,66 @@
+{
+  "number": 17,
+  "index": 17,
+  "section_title": "Estádio de Stow-on-Side",
+  "sub_index": 1,
+  "title": "Recepção e balcões",
+  "slug": "stow-on-side-estadio-recepcao",
+  "revision": "V1",
+  "clean": "stow-on-side-estadio-recepcao-v1-clean.png",
+  "clean_sha256": "a1c2d85ac2140bf197ae6cd47fe895b7b417e8a7058b323c8e30c937315bf179",
+  "comparative": "stow-on-side-estadio-recepcao-v1-comparative.jpg",
+  "comparative_sha256": "78f35caaff2d41e6d9ee4374d7a994e1e07ba672606f07f26e58803b0506ff21",
+  "geometry": "stow-on-side-estadio-recepcao-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/stow-on-side-gym/",
+    "https://bulbapedia.bulbagarden.net/wiki/Stow-on-Side_Stadium"
+  ],
+  "reference_images": [
+    {
+      "title": "Calha original: destino do acesso à prova",
+      "url": "https://www.serebii.net/pokearth/maps/galar/43-gym.jpg",
+      "sha256": "3ea139eb89c6189d45e7e32e38fbd8b7137e941405ca1e0f8d9a673fc6398ff4"
+    }
+  ],
+  "dimensions": [
+    928,
+    608
+  ],
+  "tiles": [
+    29,
+    19
+  ],
+  "caveat": "Vestíbulo proposto em 2D; ligação ao curso e NPCs não estão programados.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      14,
+      18
+    ],
+    "acesso norte visual": [
+      14,
+      4
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [
+    [
+      64,
+      5038,
+      160,
+      5088
+    ],
+    [
+      64,
+      5038,
+      160,
+      5088
+    ]
+  ],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

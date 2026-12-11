@@ -1,0 +1,298 @@
+{
+  "number": 28,
+  "sub_index": "a",
+  "slug": "hammerlocke-usina-chegada",
+  "title": "Usina de Energia de Hammerlocke",
+  "sub_title": "Chegada e passarela",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    24,
+    25
+  ],
+  "reference_caveat": "Limiar do elevador, não cabine inventada: foto confirma a passarela em continuidade com a mesma plataforma.",
+  "walkthrough_context": "Elevador do estádio → passarela → plataforma",
+  "observed_landmarks": "Passarela escura alongada com luz rosa nas bordas. Ao fundo, a plataforma circular e colunas acesas.",
+  "geometry": [
+    {
+      "label": "Limiar aproximado do elevador de Hammerlocke",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        94,
+        "sem cabine representada"
+      ]
+    },
+    {
+      "label": "Continuação da mesma passarela para o palco",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        23,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Trilho de luz segue a passarela no eixo sul-norte",
+      "type": "arquitetura",
+      "proposed_extent_pct": [
+        29,
+        20,
+        71,
+        94
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    },
+    {
+      "label": "Continuação da passarela; retorno ao elevador para o Tower Summit",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        95,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Disco circular, nichos e estruturas curvas",
+      "type": "arena de Rose",
+      "proposed_extent_pct": [
+        6,
+        20,
+        94,
+        91
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://serebii.net/pokearth/maps/galar/19-plant.jpg",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_19"
+  ],
+  "primary_original_game_capture_sha256": "d737b2b1bd5a35d0c93dbb89a4cc804c1547a877f5d70843c3b1df6c3773fd5c",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [],
+    "tinted_native_surface_ids": [
+      605,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    768,
+    800
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

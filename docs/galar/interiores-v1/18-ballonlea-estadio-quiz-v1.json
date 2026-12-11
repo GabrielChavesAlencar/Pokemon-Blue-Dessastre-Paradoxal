@@ -1,0 +1,74 @@
+{
+  "number": 18,
+  "index": 18,
+  "section_title": "Estádio de Ballonlea",
+  "sub_index": 2,
+  "title": "Palco do quiz de Opal",
+  "slug": "ballonlea-estadio-quiz",
+  "revision": "V1",
+  "clean": "ballonlea-estadio-quiz-v1-clean.png",
+  "clean_sha256": "07122340b2cfe7747f736852d4a203677afdb41f685cfdc59d57906e4f375d83",
+  "comparative": "ballonlea-estadio-quiz-v1-comparative.jpg",
+  "comparative_sha256": "c59f7a3989ce69227dd24e149133480ad93ca386e755c910180bf66f9117559e",
+  "geometry": "ballonlea-estadio-quiz-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/ballonlea-gym/",
+    "https://www.gamesradar.com/pokemon-sword-and-shield-fairy-gym-quiz-opal-questions/"
+  ],
+  "reference_images": [
+    {
+      "title": "Preparação da missão com Opal",
+      "url": "https://cdn.mos.cms.futurecdn.net/b3L6c5fA6GXKrHjbwjXXVN.jpg",
+      "sha256": "e1e563bf3df644255a6d995bd18e58c53f8536398ac1d311ca44ca0653ebca0a"
+    },
+    {
+      "title": "Pergunta durante uma das batalhas",
+      "url": "https://www.pokeballinsider.com/images/sword-shield/walkthrough/ch06_screen17.jpg",
+      "sha256": "0986ca93760ccbf1bdddce3d56d4fd962abce7eda4be8fc1e633de9555d3c2a6"
+    }
+  ],
+  "dimensions": [
+    896,
+    608
+  ],
+  "tiles": [
+    28,
+    19
+  ],
+  "caveat": "A disposição adota um retângulo de bastidores e projeta perguntas só como atmosfera; sem mecânica.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      14,
+      18
+    ],
+    "acesso norte visual": [
+      14,
+      4
+    ],
+    "pergunta em combate 1": [
+      8,
+      11
+    ],
+    "pergunta em combate 2": [
+      14,
+      12
+    ],
+    "pergunta em combate 3": [
+      20,
+      11
+    ],
+    "Opal e recepção da missão": [
+      14,
+      7
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

@@ -1,0 +1,97 @@
+{
+  "number": 26,
+  "sub_index": "b",
+  "slug": "wyndon-estacao-monotrilho",
+  "title": "Estação de Wyndon",
+  "sub_title": "Desembarque da escada e monotrilho",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    21,
+    14
+  ],
+  "reference_caveat": "A porta é uma aproximação visual; acesso com a chave e viagem não foram implementados.",
+  "walkthrough_context": "Escada do saguão → monotrilho → Rose Tower",
+  "observed_landmarks": "Placa ferroviária vermelha junto à parede de tijolos e acesso frontal tipo elevador após subir a escada.",
+  "geometry": [
+    {
+      "label": "Escada do saguão",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        89,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Acesso ao monotrilho",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        36,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Painel ferroviário e tijolo documentados",
+      "type": "mobiliário",
+      "proposed_extent_pct": [
+        10,
+        15,
+        28,
+        41
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=84",
+    "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/the-champion-cup/wyndon/"
+  ],
+  "primary_original_game_capture_sha256": "925596a04c86a9af8a46219fcc2c794a43bee98e0e16a95cefacd1e7bfb90285",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          16,
+          59
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          84,
+          59
+        ]
+      }
+    ],
+    "tinted_native_surface_ids": [
+      604,
+      606
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    672,
+    448
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

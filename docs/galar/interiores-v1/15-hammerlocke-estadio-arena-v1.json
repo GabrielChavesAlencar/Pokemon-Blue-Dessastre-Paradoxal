@@ -1,0 +1,62 @@
+{
+  "number": 15,
+  "index": 15,
+  "section_title": "Estádio de Hammerlocke",
+  "sub_index": 2,
+  "title": "Arena de Raihan",
+  "slug": "hammerlocke-estadio-arena",
+  "revision": "V1",
+  "clean": "hammerlocke-estadio-arena-v1-clean.png",
+  "clean_sha256": "3998053658511ff4f9939ccc695fe008ab72535b426bebfcb6a2ef55b8d9025b",
+  "comparative": "hammerlocke-estadio-arena-v1-comparative.jpg",
+  "comparative_sha256": "046bf449d6f63082afffb7a0118c546f41c51ae8aff4348cf7c4fe7d0a3f90dc",
+  "geometry": "hammerlocke-estadio-arena-v1-geometry.json",
+  "source_urls": [
+    "https://www.gamesradar.com/pokemon-sword-and-shield-guide-walkthrough/17/",
+    "https://www.youtube.com/watch?v=QzlDlJl-fJI",
+    "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium"
+  ],
+  "reference_images": [
+    {
+      "title": "Raihan no estádio, depois da missão",
+      "url": "https://cdn.mos.cms.futurecdn.net/MbBbiTfw3GaEBC2etAiUbU.jpg",
+      "sha256": "785aa90755ca1807a718d9f3a5a39e3ff9dd7037d9b5b2f1da71087cc99cd02c"
+    }
+  ],
+  "dimensions": [
+    1088,
+    768
+  ],
+  "tiles": [
+    34,
+    24
+  ],
+  "caveat": "Campo convertido para vista ortogonal, sem clima, batalha, portões ou dados de equipe ativos.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      23
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "oponente visual": [
+      17,
+      10
+    ],
+    "posição de entrada visual": [
+      17,
+      19
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

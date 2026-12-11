@@ -1,0 +1,82 @@
+{
+  "number": 22,
+  "slug": "hammerlocke-station",
+  "title": "Estação de Hammerlocke",
+  "dimensions_tiles": [
+    34,
+    14
+  ],
+  "tile_px": 32,
+  "map_id": null,
+  "visual_only": true,
+  "authoring_rgss_cells": [
+    584,
+    590
+  ],
+  "atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "authenticity": "A captura mostra Hop e Raihan perto das lojas. A largura do saguão e o restante da planta são interpretações 2D.",
+  "references": [
+    "https://www.pokefanaticos.com/web/guias/espada-escudo-guia-pokemon-espada-escudo-rumbo-copa-campeones/",
+    "https://pokefanaticos.com/imagenes/guias/espada_escudo/espada_escudo_camino_ruta_10.jpg",
+    "https://www.thonky.com/pokemon-sword-shield/hammerlocke-stadium",
+    "https://bulbapedia.bulbagarden.net/wiki/Hammerlocke#Hammerlocke_Station"
+  ],
+  "guide_pixels_in_clean": false,
+  "points": [
+    {
+      "label": "Hammerlocke / rua",
+      "cell": [
+        6,
+        13
+      ],
+      "note": "entrada da cidade",
+      "active": false
+    },
+    {
+      "label": "Aproximação da cena Hop/Raihan",
+      "cell": [
+        20,
+        8
+      ],
+      "note": "caminho ao leste",
+      "active": false
+    },
+    {
+      "label": "Catracas / trem para White Hill",
+      "cell": [
+        21,
+        7
+      ],
+      "note": "embarque visual, não utilizável",
+      "active": false
+    },
+    {
+      "label": "Poké Mart",
+      "cell": [
+        28,
+        6
+      ],
+      "note": "loja mais a leste",
+      "active": false
+    }
+  ],
+  "visual_paths_connected_under_proposal": true,
+  "reachable_cells_visual": 244,
+  "walk_visual_rows": [
+    "##################################",
+    "##################################",
+    "##################################",
+    "#..#####...........#############.#",
+    "#..#####.........#.#############.#",
+    "#..#####...........#############.#",
+    "#..................######......#.#",
+    "#................................#",
+    "#...####.####....................#",
+    "#...####.####....................#",
+    "#................................#",
+    "#................................#",
+    "#................................#",
+    "######..##########################"
+  ],
+  "description": "Saguão alongado; da entrada da cidade, segue-se à direita até as catracas. Poké Mart na ponta leste; tijolos, janelas em arco e duas máquinas amarelas junto ao balcão."
+}

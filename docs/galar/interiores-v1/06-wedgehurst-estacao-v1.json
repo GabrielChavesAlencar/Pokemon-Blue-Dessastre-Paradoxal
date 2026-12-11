@@ -1,0 +1,141 @@
+{
+  "index": 6,
+  "number": 6,
+  "slug": "galar-interior-06-wedgehurst-estacao",
+  "title": "Estação de Wedgehurst",
+  "subtitle": "Wedgehurst · Embarque e Camping Gear",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+    "https://www.gamesradar.com/pokemon-sword-and-shield-shows-off-a-new-town-during-gamescom-featuring-a-train-station-and-lots-of-wooloos/",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_2"
+  ],
+  "sources": [
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+      "caption": "Entrega do equipamento de acampamento · Wedgehurst",
+      "sha256": "1ae8d8b300385b7f58b94b6236b0d3c79cf349123cd960d44ab1cdb10a82ce06",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    },
+    {
+      "url": "https://www.gamesradar.com/pokemon-sword-and-shield-shows-off-a-new-town-during-gamescom-featuring-a-train-station-and-lots-of-wooloos/",
+      "caption": "Arquitetura ferroviária de Galar · captura promocional",
+      "sha256": "7fa5643d5b6ad27d9e78694c28d63f54f7070c4c1c7de759c1063599099c8a40",
+      "native_image_px": [
+        1920,
+        1080
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "A referência promocional é complementar à cena de Wedgehurst. Trem e catracas aparecem somente como limite visual, sem viagem ou plataforma separada.",
+  "key_details": [
+    "Saguão em tijolo, piso cinza, bancos e guichê ao lado das catracas.",
+    "O embarque fica nas catracas, separado da saída de volta à cidade."
+  ],
+  "size_tiles": [
+    27,
+    17
+  ],
+  "native_png_dimensions": [
+    864,
+    544
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Wedgehurst",
+      "sul",
+      "visual"
+    ],
+    [
+      "Catracas · viagem narrativa",
+      "norte",
+      "fechada"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "###########################",
+    "###########################",
+    "###########################",
+    "#.......FFFFFFF...........#",
+    "#.......FFFFFFF..FFFFFFF..#",
+    "#.......FFFFFFF..FFFFFFFFF#",
+    "#................FFFFFFFFF#",
+    "#.........................#",
+    "#.........................#",
+    "#.........................#",
+    "#...FFFF..................#",
+    "#...FFFF..................#",
+    "#.........FFFF......FFF...#",
+    "#.........FFFF......FFF...#",
+    "#.........................#",
+    "#.........................#",
+    "#############EEE###########"
+  ],
+  "visual_anchor_positions": {
+    "entrada_wedgehurst": [
+      14,
+      16
+    ],
+    "frente_catracas": [
+      11,
+      6
+    ],
+    "encontro_das_mães": [
+      17,
+      9
+    ],
+    "frente_guichê": [
+      21,
+      7
+    ],
+    "frente_máquina_bilhetes": [
+      25,
+      7
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "entrada_wedgehurst": 0,
+    "frente_catracas": 13,
+    "encontro_das_mães": 10,
+    "frente_guichê": 16,
+    "frente_máquina_bilhetes": 20
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "plant",
+      "crop_rgba": [
+        160,
+        5536,
+        192,
+        5598
+      ],
+      "position_tiles": [
+        2.98,
+        6.4
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "clean_sha256": "3a1334ead30fb5416968414c1da5946648ece7d1ccfe32ee1ede3296ff12d6ca",
+  "comparative_sha256": "8e1cf2b263102db03e3a7dacf907761f1a8a3a04cd4f49baf76e95a1a9598b64"
+}

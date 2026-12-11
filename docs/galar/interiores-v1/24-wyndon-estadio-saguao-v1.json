@@ -1,0 +1,136 @@
+{
+  "number": 24,
+  "sub_index": "a",
+  "slug": "wyndon-estadio-saguao",
+  "title": "Estádio de Wyndon",
+  "sub_title": "Saguão da Liga",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    36,
+    24
+  ],
+  "reference_caveat": "O vestiário é acessado pela recepção; posição da transferência é ilustrativa.",
+  "walkthrough_context": "Wyndon → registro → vestiário",
+  "observed_landmarks": "Entrada ao sul sobre tapete multicolorido, balcão circular e fachada envidraçada. Balcões laterais e escadas contornam a sala.",
+  "geometry": [
+    {
+      "label": "Balcão circular com painel central",
+      "type": "recepção",
+      "proposed_extent_pct": [
+        30,
+        35,
+        70,
+        58
+      ]
+    },
+    {
+      "label": "Entrada pela cidade",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        96,
+        "visual_only"
+      ]
+    },
+    {
+      "label": "Registro da Copa / acesso de roteiro ao vestiário",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        50,
+        57,
+        "transferência de roteiro sem localização exata conhecida"
+      ]
+    },
+    {
+      "label": "Janelas altas e escadas laterais",
+      "type": "arquitetura",
+      "proposed_extent_pct": [
+        4,
+        4,
+        96,
+        41
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://serebii.net/pokearth/maps/galar/49-pokemonleaguehq.jpg",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_16"
+  ],
+  "primary_original_game_capture_sha256": "0d2db58f4bc26b323df72cf2c6ae0d56d9e6ef7e9b7422720949478b68e07f79",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          29,
+          44
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          71,
+          44
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          13,
+          69
+        ]
+      },
+      {
+        "key": "plant",
+        "atlas_crop_xyxy": [
+          160,
+          5536,
+          192,
+          5598
+        ],
+        "pos_pct": [
+          87,
+          69
+        ]
+      }
+    ],
+    "tinted_native_surface_ids": [
+      600,
+      604,
+      605,
+      606,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    1152,
+    768
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

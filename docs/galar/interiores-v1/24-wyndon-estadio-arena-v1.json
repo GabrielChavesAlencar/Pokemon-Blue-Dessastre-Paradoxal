@@ -1,0 +1,64 @@
+{
+  "number": 24,
+  "sub_index": "c",
+  "slug": "wyndon-estadio-arena",
+  "title": "Estádio de Wyndon",
+  "sub_title": "Arena da Copa e da final",
+  "dimension_unit": "interpreted 32px visual tiles",
+  "tile_grid": [
+    48,
+    30
+  ],
+  "reference_caveat": "A câmera de batalha corta a arquibancada oposta; anel e faixas reinterpretados em 2D. Uma arena, sem Hall da Fama inventado.",
+  "walkthrough_context": "Vestiário → arena compartilhada",
+  "observed_landmarks": "Campo retangular gramado com marcações claras, faixas azul e rosa e arquibancadas envolventes.",
+  "geometry": [
+    {
+      "label": "Acesso lógico do vestiário",
+      "type": "limiar visual; sem evento/warp",
+      "proposed_extent_pct": [
+        10,
+        50,
+        "entrada ilustrativa"
+      ]
+    },
+    {
+      "label": "Campo retangular e anel de arquibancadas",
+      "type": "arena única",
+      "proposed_extent_pct": [
+        5,
+        6,
+        95,
+        93
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=88",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Sword_and_Shield/Part_20"
+  ],
+  "primary_original_game_capture_sha256": "485475f1f5ae78826af2d461ca9d93a2bdb48dbbf9493962d71aac477bea71c6",
+  "graphics": {
+    "interior_atlas_verified_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "used_rgba_crops": [],
+    "tinted_native_surface_ids": [
+      600,
+      604,
+      605,
+      606,
+      608
+    ],
+    "shape_and_specific_set_dressing_authored": true,
+    "pixels_from_reference": false
+  },
+  "native_dimensions_px": [
+    1536,
+    960
+  ],
+  "drawing_only": true,
+  "map_id": null,
+  "collision": null,
+  "events": [],
+  "warps": [],
+  "playable": false
+}

@@ -1,0 +1,56 @@
+{
+  "number": 21,
+  "slug": "route-9-tunnel",
+  "title": "Túnel da Rota 9",
+  "dimensions_tiles": [
+    32,
+    10
+  ],
+  "tile_px": 32,
+  "map_id": null,
+  "visual_only": true,
+  "authoring_rgss_cells": [],
+  "atlas_sha256": null,
+  "authenticity": "Captura lateral; comprimento e espaçamento dos módulos são uma interpretação em 2D.",
+  "references": [
+    "https://wiki.pokemoncentral.it/Tunnel_Percorso_9",
+    "https://media.pokemoncentral.it/wiki/thumb/a/ad/Tunnel_Percorso_9_SpSc.png/1200px-Tunnel_Percorso_9_SpSc.png",
+    "https://www.thonky.com/pokemon-sword-shield/galar-route-9"
+  ],
+  "guide_pixels_in_clean": false,
+  "points": [
+    {
+      "label": "Rota 7 (saída na metade leste da rota)",
+      "cell": [
+        0,
+        6
+      ],
+      "note": "oeste do túnel",
+      "active": false
+    },
+    {
+      "label": "Rota 9 (Outer Spikemuth)",
+      "cell": [
+        31,
+        6
+      ],
+      "note": "leste do túnel",
+      "active": false
+    }
+  ],
+  "visual_paths_connected_under_proposal": true,
+  "reachable_cells_visual": 96,
+  "walk_visual_rows": [
+    "################################",
+    "################################",
+    "################################",
+    "################################",
+    "################################",
+    "................................",
+    "................................",
+    "................................",
+    "################################",
+    "################################"
+  ],
+  "description": "Rota 7 a oeste, Rota 9 a leste. Corredor curto e reto, com guarda-corpos separados nas duas bordas. Sem sala extra ou evento obrigatório dentro."
+}

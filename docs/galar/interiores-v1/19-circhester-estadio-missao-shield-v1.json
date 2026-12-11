@@ -1,0 +1,70 @@
+{
+  "number": 19,
+  "index": 19,
+  "section_title": "Estádio de Circhester",
+  "sub_index": 3,
+  "title": "Circuito de armadilhas | Shield / Gelo",
+  "slug": "circhester-estadio-missao-shield",
+  "revision": "V1",
+  "clean": "circhester-estadio-missao-shield-v1-clean.png",
+  "clean_sha256": "38118def5e90d1d5e7a7c5da46bd1e94597b7bb4baac2e3dd011804b3af9c6af",
+  "comparative": "circhester-estadio-missao-shield-v1-comparative.jpg",
+  "comparative_sha256": "6363b307099265bf945d36247de022c6995c0d5fc0e332f86451af394b8f3246",
+  "geometry": "circhester-estadio-missao-shield-v1-geometry.json",
+  "source_urls": [
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/circhester-gym/",
+    "https://vandal.elespanol.com/guias/guia-pokemon-espada-y-escudo-trucos-consejos-y-secretos/pueblo-auriga-medalla-rocahielo",
+    "https://gamewith.jp/pokemon-sword-shield/article/show/176308"
+  ],
+  "reference_images": [
+    {
+      "title": "Shield: corredor de gelo e armadilhas",
+      "url": "https://media.vandal.net/m/11-2019/2019112818185744_10.jpg.webp",
+      "sha256": "d2ffd1ea800b4946d5cb75e76aee7078b8fb1167e7a69444b7a8a11a2a80ae27"
+    }
+  ],
+  "dimensions": [
+    1088,
+    1280
+  ],
+  "tiles": [
+    34,
+    40
+  ],
+  "caveat": "Desenho comparável ao de Sword, sem alegar coincidência de cada célula. Sem detector ou reinício.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      39
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "área 1": [
+      9,
+      30
+    ],
+    "área 2": [
+      26,
+      21
+    ],
+    "último trecho com baixa visibilidade": [
+      17,
+      8
+    ],
+    "detector visual / início": [
+      17,
+      38
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

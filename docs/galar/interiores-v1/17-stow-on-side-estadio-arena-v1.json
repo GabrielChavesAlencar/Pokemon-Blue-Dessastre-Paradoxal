@@ -1,0 +1,62 @@
+{
+  "number": 17,
+  "index": 17,
+  "section_title": "Estádio de Stow-on-Side",
+  "sub_index": 4,
+  "title": "Arena compartilhada | Bea ou Allister",
+  "slug": "stow-on-side-estadio-arena",
+  "revision": "V1",
+  "clean": "stow-on-side-estadio-arena-v1-clean.png",
+  "clean_sha256": "e34d5ffbc3f39fb1dbf97b28911d18db440a5414479010e301c5566f652b6abf",
+  "comparative": "stow-on-side-estadio-arena-v1-comparative.jpg",
+  "comparative_sha256": "1d362277ef8ff7f26ae8251ed0d0ebdd068c63b9ee63666d337bbe7c23b36f40",
+  "geometry": "stow-on-side-estadio-arena-v1-geometry.json",
+  "source_urls": [
+    "https://us.millenium.gg/guide/9087.html",
+    "https://www.youtube.com/watch?v=8gZstMQNyBo",
+    "https://www.serebii.net/swordshield/gyms.shtml"
+  ],
+  "reference_images": [
+    {
+      "title": "Batalha no estádio em Sword",
+      "url": "https://www.serebii.net/swordshield/gym/gym4.jpg",
+      "sha256": "51a94256a2a441fac0a4b8c9b01f5c5e2d0fe21b3280e68c0224970338f6eb4c"
+    }
+  ],
+  "dimensions": [
+    1088,
+    768
+  ],
+  "tiles": [
+    34,
+    24
+  ],
+  "caveat": "Arquibancadas simplificadas. Cores e emblemas dependem da edição; não são duas arenas distintas.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      17,
+      23
+    ],
+    "acesso norte visual": [
+      17,
+      4
+    ],
+    "oponente visual": [
+      17,
+      10
+    ],
+    "posição de entrada visual": [
+      17,
+      19
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}

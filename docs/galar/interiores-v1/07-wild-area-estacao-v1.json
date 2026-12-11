@@ -1,0 +1,155 @@
+{
+  "index": 7,
+  "number": 7,
+  "slug": "galar-interior-07-wild-area-estacao",
+  "title": "Estação da Wild Area",
+  "subtitle": "Wild Area · Desembarque e saída para Meetup Spot",
+  "version": "V1",
+  "status": "private_visual_only",
+  "mapid_assigned": null,
+  "new_ids_allocated": false,
+  "native_game_tested": false,
+  "runtime_events": false,
+  "compiled": false,
+  "mounted": false,
+  "published": false,
+  "style": "32 px per RPG Maker tile; 16 logical pixels × nearest x2",
+  "source_atlas": "Graphics/Tilesets/Interior general.png",
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_urls": [
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+    "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=14",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_3",
+    "https://www.gamerguides.com/pokemon-sword-and-shield/guide/story-walkthrough/galar-beginnings/entering-the-wild-area"
+  ],
+  "sources": [
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=13",
+      "caption": "Chegada de trem · funcionário diante das catracas",
+      "sha256": "353ae361a3020d2312046adc02c50bfc11e90b27433f4a7e4153e6b4a6e2abdd",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    },
+    {
+      "url": "https://pdfteca.com/wp-content/uploads/2024/12/Detonado-Sword-Shield.pdf#page=14",
+      "caption": "Guichê, loja e máquinas · estação da Wild Area",
+      "sha256": "0854f501743892627875698b97800ff32fbdf1a6e3d2a1bdd5505182f74dbb63",
+      "native_image_px": [
+        500,
+        281
+      ],
+      "kind": "captura de Sword/Shield exclusivamente no painel de referência"
+    }
+  ],
+  "caveat": "Os ângulos não medem toda a fachada da saída de pedestres; ela foi representada no lado frontal. Não há compra, viagem nem transferência ativa.",
+  "key_details": [
+    "Piso verde em xadrez, catracas à esquerda e guichê com loja à direita.",
+    "A porta pública leva ao exterior de Meetup Spot; é a única saída para o campo."
+  ],
+  "size_tiles": [
+    29,
+    17
+  ],
+  "native_png_dimensions": [
+    928,
+    544
+  ],
+  "outside_reference_pixels_in_clean_art": false,
+  "exit_contacts": [
+    [
+      "Porta externa · Meetup Spot",
+      "sul",
+      "visual"
+    ],
+    [
+      "Catracas · vínculo ferroviário",
+      "norte",
+      "fechada"
+    ]
+  ],
+  "active_warps": 0,
+  "geometry_legend": "E visual threshold; . visual walking area; F approximate furniture footprint; # sealed scenery. Not native collision.",
+  "visual_rows": [
+    "#############################",
+    "#############################",
+    "#############################",
+    "#.....FFFFFFFF..............#",
+    "#.....FFFFFFFF...FFFFFFFFF..#",
+    "#.....FFFFFFFF...FFFFFFFFFFF#",
+    "#................FFFFFFFFFFF#",
+    "#................FFFFFFFFF..#",
+    "#...........................#",
+    "#...........................#",
+    "#...........................#",
+    "#..FFFFFFFF.................#",
+    "#..FFFFFFFF.................#",
+    "#...........................#",
+    "#...........................#",
+    "#...........................#",
+    "############EEE##############"
+  ],
+  "visual_anchor_positions": {
+    "saída_para_meetup_spot": [
+      13,
+      16
+    ],
+    "chegada_das_catracas": [
+      10,
+      6
+    ],
+    "frente_loja_e_guichê": [
+      22,
+      8
+    ],
+    "máquinas_de_bilhetes": [
+      26,
+      7
+    ],
+    "frente_do_banco": [
+      6,
+      13
+    ]
+  },
+  "visual_anchor_distance_from_public_door": {
+    "saída_para_meetup_spot": 0,
+    "chegada_das_catracas": 13,
+    "frente_loja_e_guichê": 17,
+    "máquinas_de_bilhetes": 22,
+    "frente_do_banco": 10
+  },
+  "native_atlas_props": [
+    {
+      "sprite": "books",
+      "crop_rgba": [
+        96,
+        4482,
+        160,
+        4544
+      ],
+      "position_tiles": [
+        20.55,
+        3.5
+      ]
+    },
+    {
+      "sprite": "shortblue",
+      "crop_rgba": [
+        64,
+        4504,
+        96,
+        4552
+      ],
+      "position_tiles": [
+        22.41,
+        3.52
+      ]
+    }
+  ],
+  "world_geometry_metric": false,
+  "story_scope": "main_campaign_authoring_only",
+  "clean_sha256": "0917a0a452ccda0c3f3e527ca44b1bc068f50adf41afda787ce0e1e78614c6db",
+  "comparative_sha256": "cf5b24e787bc624e7ac690cc8abb025b8afe60bd0b0904280439263109e9d05b"
+}

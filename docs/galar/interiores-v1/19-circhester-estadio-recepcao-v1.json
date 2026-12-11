@@ -1,0 +1,70 @@
+{
+  "number": 19,
+  "index": 19,
+  "section_title": "Estádio de Circhester",
+  "sub_index": 1,
+  "title": "Recepção e entrada da prova",
+  "slug": "circhester-estadio-recepcao",
+  "revision": "V1",
+  "clean": "circhester-estadio-recepcao-v1-clean.png",
+  "clean_sha256": "d4a6aa4b9c0dda12a0efb5380d968bf5d7a665bae80201a740bb4e183901958f",
+  "comparative": "circhester-estadio-recepcao-v1-comparative.jpg",
+  "comparative_sha256": "77890f9f8c32f384c3187f75df702a2df2eacd3dc670a0f61cfa1f2255ceeec9",
+  "geometry": "circhester-estadio-recepcao-v1-geometry.json",
+  "source_urls": [
+    "https://www.thonky.com/pokemon-sword-shield/circhester-stadium",
+    "https://www.pokeballinsider.com/pokemon-sword-shield-walkthrough/circhester-gym/"
+  ],
+  "reference_images": [
+    {
+      "title": "Piso da prova: destino do acesso",
+      "url": "https://www.serebii.net/pokearth/maps/galar/15-gym.jpg",
+      "sha256": "813795a82ebbe04694c28c7e08ee55d0b66efe64f0aae31fde070a00285f9766"
+    }
+  ],
+  "dimensions": [
+    928,
+    608
+  ],
+  "tiles": [
+    29,
+    19
+  ],
+  "caveat": "Mobiliário e portas de passagem condensados. Nenhuma edição foi selecionada.",
+  "status": "prévia visual privada",
+  "anchors_visual_only": {
+    "soleira sul visual": [
+      14,
+      18
+    ],
+    "acesso norte visual": [
+      14,
+      4
+    ],
+    "encontro com Hop": [
+      14,
+      10
+    ]
+  },
+  "source_atlas_sha256": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+  "source_rgb_capture_pixels_in_clean": false,
+  "atlas_props": [
+    [
+      64,
+      5038,
+      160,
+      5088
+    ],
+    [
+      64,
+      5038,
+      160,
+      5088
+    ]
+  ],
+  "tilepx": 32,
+  "engine_tested": false,
+  "collision_authored": false,
+  "events_added": false,
+  "mapid": null
+}
