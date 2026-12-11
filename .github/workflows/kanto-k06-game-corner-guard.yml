@@ -1,0 +1,184 @@
+name: "Kanto K06: testar vigia do Game Corner sem novo MapID"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kanto-k06-game-corner-guard.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-guard-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verificar escopo e contrato autoral isolado
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kanto-k06-game-corner-guard.yml' 'scripts/regions/KantoK06GameCorner.rb' 'scripts/regions/k06_game_corner_event_overlay.py' 'scripts/regions/stage_k06_game_corner_fixture.py' 'tests/kanto_k06_game_corner_guard.rb' 'tests/kanto_k06_game_corner_native.rb' 'tests/test_k06_game_corner_event_overlay.py')"
+          ruby -c scripts/regions/KantoK06GameCorner.rb
+          ruby -c tests/kanto_k06_game_corner_native.rb
+          ruby tests/kanto_k06_game_corner_guard.rb
+          python3 -m unittest discover -s tests -p test_k06_game_corner_event_overlay.py
+          echo KANTO_K06_GAME_CORNER_EVENT_PAGES_OK_NOT_INTEGRATED
+          echo 'KANTO_K06_GAME_CORNER_GUARD_FIXTURE_OK_NOT_INTEGRATED'
+  disposable-corner-assembly:
+    runs-on: windows-latest
+    timeout-minutes: 26
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: 'null'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: author
+          persist-credentials: false
+      - name: Isolar os três arquivos autorais
+        run: |
+          $scope = Join-Path $env:GITHUB_WORKSPACE 'author'
+          git -C $scope diff --check HEAD^1 HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid test scope' }
+          $code = Join-Path $env:RUNNER_TEMP 'k06-corner-author'
+          New-Item -ItemType Directory -Path $code | Out-Null
+          foreach ($file in @('stage_k06_game_corner_fixture.py','k06_game_corner_event_overlay.py','KantoK06GameCorner.rb')) {
+            Copy-Item -LiteralPath (Join-Path $scope "scripts/regions/$file") -Destination $code
+          }
+          Copy-Item -LiteralPath (Join-Path $scope "tests/kanto_k06_game_corner_native.rb") -Destination $code
+          "CORNER_CODE=$code" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar baseline oficial e aplicar eventos em cópia descartável
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT) { throw 'Wrong fixture revision' }
+          $target = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $target $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $target)) { throw 'Official fixture preparation failed' }
+          $env:PYTHONPATH="$env:GITHUB_WORKSPACE;$env:GITHUB_WORKSPACE/scripts/regions"
+          python (Join-Path $env:CORNER_CODE 'stage_k06_game_corner_fixture.py')
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated Game Corner assembly failed' }
+      - name: Compilar e testar caminho nativo e save em perfil descartável
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $work = $env:RUNNER_TEMP
+          $mesa = Join-Path $work 'corner-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa digest mismatch' }
+          $driver = Join-Path $work 'corner-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Mesa extraction failed' }
+          @'
+          import os, subprocess, sys, zlib
+          from pathlib import Path
+          from shutil import copyfile
+          from scripts.android.package import request_compile
+          from scripts.android.source_update import write_compiler_ini, compiler_config
+          from scripts.android.world_source_update import protected_pairs
+
+          work=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          game=(work/"BlueFontes-Compilar-Fontes/game").resolve(strict=True)
+          assert os.environ.get("GITHUB_ACTIONS")=="true" and game.parent.parent==work
+          assert not (work/"BlueFontes").exists() and len(protected_pairs(game)["kanto"])==184
+          plugin=game/"Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb"
+          text=plugin.read_text("utf-8")
+          for base,extra in (('"178", "182"].include?', '"178", "182", "184"].include?'),
+                             ('178, 182].include?(expected_count)', '178, 182, 184].include?(expected_count)')):
+              assert text.count(base)==1
+              text=text.replace(base,extra)
+          assert text.count("    return nil unless maps.values.all?")==1
+          text=text.replace("    return nil unless maps.values.all?", r"""    if expected_count == 184
+                return nil unless {"125"=>276,"126"=>277,"127"=>278,"128"=>279}.all? { |sid,id| maps[sid]==id }
+                return nil unless maps["129"] == 280 && maps["131"] == 281
+                return nil unless raw.match?(/"content_stage"\s*:\s*"K06_GAME_CORNER_FIXTURE_ONLY"/)
+              end
+              return nil unless maps.values.all?""")
+          plugin.write_text(text,encoding="utf-8")
+          config=game/"mkxp.json"
+          config.write_text(compiler_config((game.parent/"mkxp.json").read_text("utf-8-sig"),"Kanto K06 Corner Isolated CI"),encoding="utf-8")
+          for dll in (work/"corner-mesa").rglob("*.dll"):
+              if dll.parent.name.lower()=="x64" and not (game/dll.name).exists():
+                  copyfile(dll,game/dll.name)
+          profile=work/"corner-isolated-profile"
+          profile.mkdir()
+          env={**os.environ,"APPDATA":str(profile),"LOCALAPPDATA":str(profile)}
+          def execute(label):
+              log=profile/f"{label}.log"
+              with log.open("wb") as out:
+                  try:
+                      p=subprocess.run([str(game/"Game.exe"),"debug"],cwd=game,env=env,
+                                       stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,timeout=170)
+                      code=p.returncode
+                  except subprocess.TimeoutExpired:
+                      code="timeout"
+              lower=log.read_text("utf-8",errors="replace").casefold()
+              flags=[key for key in ("opengl","sdl","rgss","syntax","marshal","cannot","not found") if key in lower]
+              print(f"Corner Windows {label}: exit={code}, categories={flags}",flush=True)
+              return code
+          write_compiler_ini(game)
+          request_compile(game)
+          compiled=game/"Data/blue-android-compiled.txt"
+          for attempt in range(1,3):
+              execute(f"compile-{attempt}")
+              if compiled.is_file():
+                  break
+          assert compiled.is_file(), "Isolated fixture did not compile"
+          for name in ("KantoNativeCheck.rb","KantoK03ENativeCheck.rb","KantoK05CityNativeCheck.rb"):
+              copyfile(Path.cwd()/"scripts/regions"/name,game/"Data"/name)
+          copyfile(Path(os.environ["CORNER_CODE"])/"kanto_k06_game_corner_native.rb",game/"Data/corner-qa.rb")
+          sys.path.insert(0,str(Path.cwd()/"scripts/official_rules"))
+          from prepare_restore import Marshal,RubyString,dump
+          scripts=game/"Data/Scripts.rxdata"
+          rows=Marshal(scripts.read_bytes()).read()
+          main=next(row for row in rows if row[1]==b"Main")
+          src=zlib.decompress(main[2]).decode("utf8")
+          needle="    Game.set_up_system"
+          assert src.count(needle)==1
+          hook="""    begin
+                File.write("Data/blue-k06-corner-entered.txt", "native-main")
+                load "Data/KantoNativeCheck.rb"
+                load "Data/KantoK03ENativeCheck.rb"
+                load "Data/KantoK05CityNativeCheck.rb"
+                load "Data/corner-qa.rb"
+                KantoK06CornerNative.run
+              rescue Exception => error
+                File.write("Data/blue-k06-corner-error.txt", error.full_message)
+                exit! 1
+              end
+              exit
+          """
+          main[2]=RubyString(zlib.compress(src.replace(needle,hook+needle).encode("utf8")))
+          scripts.write_bytes(b"\x04\x08"+dump(rows))
+          write_compiler_ini(game)
+          proof=game/"Data/blue-k06-corner-native-proof.txt"
+          entered=game/"Data/blue-k06-corner-entered.txt"
+          error=game/"Data/blue-k06-corner-error.txt"
+          for attempt in range(1,3):
+              code=execute(f"native-{attempt}")
+              if any(p.is_file() for p in (proof,entered,error)):
+                  break
+          if error.is_file():
+              first=error.read_text("utf-8",errors="replace").splitlines()[0]
+              print(first[:380] if "Corner QA" in first or "K03-E" in first or "K05 city" in first else "Unexpected Ruby fixture error")
+          assert code==0 and entered.is_file() and not error.exists() and proof.is_file()
+          assert proof.read_text("ascii").strip()=="KANTO_K06_CORNER_CONTROLLED_NATIVE_ROUTE_OK"
+          print("KANTO_K06_CORNER_CONTROLLED_NATIVE_ROUTE_OK")
+          print("KANTO_K06_CORNER_PHYSICAL_ANDROID_AND_RELEASE_PENDING")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'O teste nativo descartável do Game Corner não passou.' }
