@@ -1,0 +1,101 @@
+name: MapID Windows Kalos - conferir insumos aprovados do instalador
+on:
+  push:
+    branches: [qa/mapid-windows-kalos-approved-installer-intake]
+    paths:
+      - .github/workflows/mapid-windows-kalos-approved-installer-intake.yml
+      - qa/mapid_lab/kalos_approved_installer_intake.py
+      - qa/mapid_lab/kalos_windows_r06_cross_approval.py
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'ebb85a8323902ea353f6875992b5fe287d953f11'
+          path: proven-r05
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_windows_native_walk.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '1c33879d84ce4b99d2f1d13d4c37008dda287320'
+          path: approved-keeper
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_windows_r06_keeper_admission_contract.rb
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d'
+          path: approved-town
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/camphrier-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '063b6d896abc59146062bca3f81953cb8f157dd5'
+          path: approved-parfum
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/parfum-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'cd9ff6c85581f98c261b4cab7a61324537145145'
+          path: approved-r05
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_r05_v3_cells.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f012dfec28635940f6155b59116b02f333131139'
+          path: approved-r06
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_r06_v1_cells.gz.b64
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '84714a5dc5eb135194ac602ab7597bf1dd843c60'
+          path: approved-east
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_r07_v3_cells.gz.b64
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a1237576012ceb140e85c3b93a24478dcd109fe5'
+          path: approved-castle
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/shabboneau-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'afba0a498a201e47988aae85801aac0c7731a019'
+          path: kalos-approved-archive
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/kalos
+      - name: Conciliar revisões aprovadas e insumos de instalação
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C kalos-approved-archive rev-parse HEAD)" = 'afba0a498a201e47988aae85801aac0c7731a019'
+          test "$(git -C kalos-approved-archive rev-parse HEAD:docs/mapas-aprovados/kalos/index.json)" = '3cd2ea5eae5d82cb06d6644f9afe4617677d2b64'
+          python3 -B -u qa/mapid_lab/kalos_approved_installer_intake.py
+      - name: Verificar páginas de eventos e sintaxe do guardião, sem montar mapas ou jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e game
+          scratch="$(mktemp -d "$RUNNER_TEMP/kalos-r06-approved-source-XXXXXX")"
+          PYTHONDONTWRITEBYTECODE=1 python3 -u qa/mapid_lab/kalos_windows_r06_cross_approval.py "$scratch/KalosCamphrier.rb"
+          ruby -c "$scratch/KalosCamphrier.rb"
+          test ! -e game
