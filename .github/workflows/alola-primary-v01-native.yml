@@ -14,6 +14,7 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_lillie*'
       - 'qa/regions/alola_campaign/alola_primary_v01_rescue.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_hala*'
+      - 'qa/regions/alola_campaign/primary_v01/outskirts_center_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_outskirts*'
       - 'qa/regions/alola_campaign/alola_primary_v01_eclipse*'
       - 'qa/regions/alola_campaign/alola_primary_v01_lab*'
@@ -131,6 +132,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Evento do festival inválido.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_tutorial.rb
           if ($LASTEXITCODE -ne 0) { throw 'Cena de Kukui inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_outskirts_center.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Evento do Centro inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_outskirts_center_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha do Centro inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_outskirts.rb
           if ($LASTEXITCODE -ne 0) { throw 'Eventos dos Arredores inválidos.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_outskirts_native.rb

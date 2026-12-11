@@ -23,6 +23,8 @@ from alola_primary_v01_kukui import wire_kukui
 from alola_primary_v01_lab import wire_lab
 from alola_primary_v01_eclipse import wire_eclipse_lab
 from alola_primary_v01_outskirts import wire_outskirts
+from alola_primary_v01_outskirts_center import ATLAS as CENTER_ATLAS, ATLAS_SHA as CENTER_SHA
+from alola_primary_v01_outskirts_center import MAP as CENTER_MAP, temporary_reservation, wire_center
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -512,6 +514,64 @@ def main():
                 sha(lab_file)==lab_hash and sha(fest_file)==fest_hash and sha(tutor_file)==tutor_hash and
                 sha(hala_file)==hala_hash and sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "route trainers modified previous proof saves")
+        reg=read_json(LAB/"extended_registry.json")
+        center_claim=temporary_reservation(reg,index,snap(data))
+        palette_choices=[]
+        for i,sheet in enumerate(tiles):
+            if not sheet:
+                continue
+            name=sheet.attrs["@tileset_name"].decode("ascii","replace")
+            if not (name==CENTER_ATLAS or name.endswith("_"+CENTER_ATLAS)):
+                continue
+            png=game/"Graphics/Tilesets"/(name+".png")
+            if png.is_file() and sha(png)==CENTER_SHA:
+                palette_choices.append((i,sheet,png))
+        require(len(palette_choices)==1,"no unique authenticated installed Kanto Centre palette")
+        center_slot,center_sheet,center_png=palette_choices[0]
+        require(center_sheet.attrs["@id"]==center_slot and 6030 not in index,
+                "Centre would alter an earlier palette or open School")
+        cc_route,cc_room,cc_legs=wire_center(route_map.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("outskirts_center_usum_v01.json").read_bytes(),
+            center_claim,tiles[route_slot],center_sheet,center_png.read_bytes())
+        require(sha(route_map)==issued[route_map.name.casefold()],"Centre lost prior Rota 1B map")
+        route_map.write_bytes(cc_route)
+        issued[route_map.name.casefold()]=sha(route_map)
+        center_path=data/f"Map{CENTER_MAP}.rxdata"
+        with center_path.open("xb") as f:
+            f.write(cc_room)
+        issued[center_path.name.casefold()]=sha(center_path)
+        index[CENTER_MAP]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Centro Pokemon dos Arredores","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in cc_legs.items():
+            require(0<len(leg)<=100,"unchecked Centre walk")
+            destination=6010 if tag=="route" else CENTER_MAP
+            (data/f"alola-primary-v01-center-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,destination,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_outskirts_center.rb","alola_primary_v01_outskirts_center_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        center=runner/"blue-alola-primary-center-profile"
+        for d in ("appdata","local","home","saves"):
+            (center/d).mkdir(parents=True)
+        center_file=center/"saves"/outskirts_file.name
+        shutil.copyfile(outskirts_file,center_file)
+        require(sha(center_file)==outskirts_hash,"Center did not start from proven route content")
+        center_env=dict(env,APPDATA=str(center/"appdata"),LOCALAPPDATA=str(center/"local"),
+                         USERPROFILE=str(center/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(center))
+        center_mark="ALOLA_PRIMARY_V01_OUTSKIRTS_CENTER_NATIVE_OK"
+        center_cold="ALOLA_PRIMARY_V01_OUTSKIRTS_CENTER_REOPEN_OK"
+        boot(game,center,"outskirts_center_v01",f"{nonce},{center_mark},{CENTER_MAP},1",center_env,1,timeout=225)
+        center_hash=sha(center_file)
+        require(center_hash!=outskirts_hash and list((center/"saves").iterdir())==[center_file],
+                "Center proof did not save exactly to its slot")
+        boot(game,center,"outskirts_center_v01_cold",f"{nonce},{center_cold},6010,1",center_env,1)
+        require(sha(center_file)==center_hash and sha(outskirts_file)==outskirts_hash and
+                sha(eclipse_file)==eclipse_hash and sha(lab_file)==lab_hash and sha(fest_file)==fest_hash and
+                sha(tutor_file)==tutor_hash and sha(hala_file)==hala_hash and
+                sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "Centre proof edited older saves")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -525,7 +585,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"eclipse_after_rotom_native":True,"eclipse_cold_reopen":True,"outskirts_trainer_wins":3,"outskirts_awakening_once":True,"outskirts_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"eclipse_after_rotom_native":True,"eclipse_cold_reopen":True,"outskirts_trainer_wins":3,"outskirts_awakening_once":True,"outskirts_cold_reopen":True,"outskirts_center_qa_only_id":CENTER_MAP,"outskirts_center_native_recovery":True,"outskirts_center_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -549,6 +609,8 @@ def main():
     print(eclipse_cold)
     print(outskirts_mark)
     print(outskirts_cold)
+    print(center_mark)
+    print(center_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
