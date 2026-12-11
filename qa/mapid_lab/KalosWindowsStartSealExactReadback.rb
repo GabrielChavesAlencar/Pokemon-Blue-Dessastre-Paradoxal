@@ -30,6 +30,26 @@ module BlueMapIDKalosStartSeal
     "Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
   ]).sort.freeze
 
+  R06_PACKET = {
+    "Data/Map5022.rxdata"=>"9aeba88afe1129798963d1f90fb1fc12dcbea7524b1449954403181576f4df64",
+    "Data/Map5106.rxdata"=>"1828d7b21493c579d1bdea3591646435994ee7600e6fcf867b80a4e4cf44693a",
+    "Data/Map5110.rxdata"=>"538163997e393b872ee3034077526f2a526bea21260e52597fc3ae758edd2dff",
+    "Data/Map5111.rxdata"=>"fd4dc5120cb298e38b5fd54773154190e2cdfdd85db3b318cd0ccfd2770835b0",
+    "Data/Map5112.rxdata"=>"fa963f48e0aa18ab9a588eee512c9248fe9b67c046dba8ac439c48b37a0d857b",
+    "Data/Map5139.rxdata"=>"b67d421c4c40857823e9f32703adeba09ba8aa611aa9aa1bc8659659ca529faf",
+    "Data/Tilesets.rxdata"=>"84ac2f01bb389f2fbd534464c96a05559babd3df65181befc642c70e52675e4e",
+    "Graphics/Tilesets/QA_Kalos_R06_5022.png"=>"1e99ae46b90d77fb1d17084bf9a29aacb0cb1207b7f5e93b26ef9b3cb32c5220",
+    "Graphics/Tilesets/QA_Kalos_R06_5106.png"=>"06fdfe8283a9eacbe9698a6ec69086bfac0c1f47b245105273f40720acd9a219",
+    "Graphics/Tilesets/QA_Kalos_R06_5111.png"=>"9b424892b6d575c1b767610ff37cd6539c6856d6aa787eb95714ab9b42bb8123",
+    "Graphics/Tilesets/QA_Kalos_R06_5112.png"=>"c2265908b1f8eacb5db54e8bd3c2c81ffe85813ca27f4cbc0c525abf6fd69d92",
+    "Graphics/Tilesets/QA_Kalos_R06_5139.png"=>"d6f465f4b5a1df1c1241603bf30c1e2fc205bdb9fe46f4393c04639a73dbaa62",
+    "Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"=>"ec44cc8f4c5d1e002cf23836cbfbf182be7a56eee64c86665d715b91fa40c49e"
+  }.freeze
+
+  def self.r06_walk?
+    ENV["BLUE_MAPID_R06_WALK"]=="1"
+  end
+
   def self.safe_file?(path)
     # All supported paths are fixed relative names, not user data or save paths.
     cursor = Dir.pwd
@@ -65,16 +85,18 @@ module BlueMapIDKalosStartSeal
   def self.read_authenticated_files(expected)
     h=crypto
     return nil unless h && expected.is_a?(String) && (/\A[0-9a-f]{64}\z/ =~ expected) &&
-      ready_files? && safe_file?(MANIFEST) && File.size(MANIFEST)<3500
+      ready_files? && safe_file?(MANIFEST) && File.size(MANIFEST)<(r06_walk? ? 6500 : 3500)
     bytes=File.binread(MANIFEST)
     return nil unless h.sha256(bytes)==expected
     lines=bytes.split("\n",-1)
     return nil unless lines.shift==TAG && lines.shift=="legacy_doors=20" &&
                       lines.shift=="map_count=991" && lines.pop==""
     files=lines.map { |line| line.split("=",2) }
-    return nil unless files.map(&:first)==REQUIRED
+    required=r06_walk? ? (REQUIRED|R06_PACKET.keys).sort : REQUIRED
+    expected_hashes=r06_walk? ? EXPECTED.merge(R06_PACKET) : EXPECTED
+    return nil unless files.map(&:first)==required
     by_name=files.to_h
-    return nil unless EXPECTED.all? { |file, d| by_name[file]==d }
+    return nil unless expected_hashes.all? { |file, d| by_name[file]==d }
     image={}
     files.each do |file,d|
       return nil unless d && (/\A[0-9a-f]{64}\z/ =~ d) && safe_file?(file)
