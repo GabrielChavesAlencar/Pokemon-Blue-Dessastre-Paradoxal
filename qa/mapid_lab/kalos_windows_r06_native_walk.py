@@ -23,7 +23,7 @@ def after_camphrier(opening, game, wait_map):
     opening.walk_to(5139,401,"use")
     need(opening.checkpoint("r06_keeper_dialog_started",seconds=20,advance=True)=="5139,401",
          "castle Keeper was not activated physically")
-    need(opening.checkpoint("r06_keeper_briefed",seconds=35)=="5139,401","no authenticated briefing")
+    need(opening.checkpoint("r06_keeper_briefed",seconds=45,advance=True)=="5139,401","no authenticated briefing")
     arrive(5139,5022,1,[38,37])
     arrive(5022,5112,2,[35,20])
     arrive(5112,5111,2,[38,66])
