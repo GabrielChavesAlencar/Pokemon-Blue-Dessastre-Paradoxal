@@ -7,19 +7,20 @@ from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import json
+import struct
 
 from scripts.mapid_windows.deployment import need, plain
 from scripts.regions.stage import serialize
 from server.ruby_marshal import loads
 
 R05_REDIRECT = "538163997e393b872ee3034077526f2a526bea21260e52597fc3ae758edd2dff"
-QA_PALETTE = "d8eba09d535aeb535423ef712d5d7d934f03afaacc1afed4923e3007f6285267"
+QA_PALETTE = "2b0c98e7b20f89af30f4bf31d5ed3ec536679ad7e07246707852d3cb0e094cbd"
 MAPS = {
     5022: (1, "6a58c90bd6a5c765b88a8d6ad74d8397693ea8f8b808c212ba506f6eba370f56"),
     5106: (2, "5a6d04c3fe05234a5c1f0694d0d963902ff13d133d927237c3f127f62d0ab596"),
-    5111: (4, "4c35c55ad1e9b66c55e9fda0d2a033131495c825e7342041ae86b839ce70d58b"),
+    5111: (4, "f4332de18ab0c9228988a7401720e01682cae3d17a2448ef70b88b1ef65a7c34"),
     5112: (5, "64f19a581ff97bc172e1c1531c3a983763a26d948b925c959039e2c510c44e8b"),
-    5139: (6, "a653246dc3edc65cc17c9583d7801e9f73cf91f5080d9ad20e703a128811f117"),
+    5139: (6, "9e161e650ddd5da1a4743c50cd8e83d60d4b2ce58d9bc76c618b46360234ff3e"),
 }
 ALLOWED = {5022:{1,2,3},5106:{1},5111:{1,2},5112:{1,2},5139:{1,401}}
 
@@ -60,6 +61,21 @@ def stage(scratch, packet, raw, redirect, bundle):
         need(qa_map.attrs["@tileset_id"] == owner and t.attrs["@id"] == owner and
              set(qa_map.attrs["@events"]) == ALLOWED[mid], "candidate event or tileset scope changed")
         need(set(old.attrs["@events"]) <= ({1} if mid == 5022 else set()), "existing acts would be lost")
+        if mid == 5111:
+            tmask=t.attrs["@passages"].data
+            tbl=qa_map.attrs["@data"].data
+            def passable_qa(x,y):
+                tile=struct.unpack_from("<H",tbl,20+2*(y*68+x))[0]
+                return struct.unpack_from("<H",tmask,20+2*tile)[0]&15==0
+            outer={(x,y) for y in range(68) for x in range(68)
+                   if (x in (0,67) or y in (0,67)) and passable_qa(x,y)}
+            need(outer=={(38,0),(38,67)},"two R06 side mouths must remain sealed")
+        if mid == 5139:
+            guard=qa_map.attrs["@events"][401]
+            page,=guard.attrs["@pages"]
+            need((guard.attrs["@x"],guard.attrs["@y"])==(9,4) and page.attrs["@trigger"]==0
+                 and page.attrs["@list"][0].attrs["@parameters"]==[b"BlueKalosCamphrier.keeper"],
+                 "castle guard QA trigger drift")
         draft = deepcopy(old)
         for attr in ("@width","@height","@data","@events"):
             draft.attrs[attr] = deepcopy(qa_map.attrs[attr])
@@ -79,7 +95,7 @@ def stage(scratch, packet, raw, redirect, bundle):
     written = {rel:put(out,rel,content) for rel,content in sorted({**data,**atlases}.items())}
     receipt = {"old_tilesets_preserved":220,"assigned_tilesets":[220,221,222,223,224],
                "map_count":len(before),"index_changed":False,"original_r05_map_retained":True,
-               "new_geometry_maps":list(MAPS),"hashes":written,
+               "new_geometry_maps":list(MAPS),"hashes":written,"sealed_side_mouths":2,"keeper_in_qa_packet":True,
                "game_writes":0,"mount_allowed":False,"native_r06":False,"installed":False}
     put(out,"receipt.json",(json.dumps(receipt,sort_keys=True)+"\n").encode())
     print("MAPID_WINDOWS_KALOS_R06_OVERLAY_PACKET_OK "+json.dumps(receipt,sort_keys=True),flush=True)
