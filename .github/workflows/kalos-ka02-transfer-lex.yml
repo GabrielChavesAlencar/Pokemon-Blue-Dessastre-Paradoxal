@@ -1,0 +1,260 @@
+name: "Kalos KA02: separar referências Ruby reais de ocorrências em texto"
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kalos-ka02-transfer-lex.yml'
+      - 'qa/kalos_mapids_transfer_lex.rb'
+      - 'tests/kalos_ka02_transfer_lex.rb'
+permissions:
+  contents: read
+jobs:
+  first-party-lexical-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Testar classificação e contar a superfície autoral sem abrir o jogo
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$(printf '%s\n' '.github/workflows/kalos-ka02-transfer-lex.yml' 'qa/kalos_mapids_transfer_lex.rb' 'tests/kalos_ka02_transfer_lex.rb')"
+          ruby -c qa/kalos_mapids_transfer_lex.rb
+          ruby tests/kalos_ka02_transfer_lex.rb
+          ruby qa/kalos_mapids_transfer_lex.rb
+  staged-plugin-lexical-scope:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT: a33ad5278f08cd742c7ccbf8d017dee07f708672
+      RECIPE_VERSION: "54"
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: audit
+          persist-credentials: false
+      - name: Isolar a ferramenta autoral
+        run: |
+          $audit = Join-Path $env:RUNNER_TEMP 'kalos-transfer-lex.rb'
+          Copy-Item -LiteralPath 'audit/qa/kalos_mapids_transfer_lex.rb' -Destination $audit
+          "KALOS_LEX=$audit" >> $env:GITHUB_ENV
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: inert-audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar uma montagem oficial descartável
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:PRODUCT) { throw 'Wrong product revision' }
+          $target = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $target $env:RECIPE_VERSION $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $target)) { throw 'Official fixture preparation failed' }
+      - name: Classificar tokens dos plugins sem executar código do jogo
+        run: |
+          ruby $env:KALOS_LEX --ci-plugins
+          if ($LASTEXITCODE -ne 0) { throw 'Plugin lexical scope incomplete; do not allocate' }
+      - name: Medir capacidade preliminar sem escolher IDs
+        run: |
+          @'
+          import csv,hashlib,json,os,sys
+          from collections import Counter
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from audit_unova_a04_mapids import scan_dir,_bounded_file
+          from audit_unova_a06_references import parse_map
+          sys.path.insert(0,str((Path.cwd()/"inert-audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import connection_ids,inspect_common_events,inspect_compiled_script_index,inspect_map_scripts
+          root=(Path(os.environ["RUNNER_TEMP"])/"BlueFontes-Compilar-Fontes/game").resolve(strict=True)
+          census=scan_dir(root,"KALOS_KA02_PRELIMINARY_WINDOWS_STAGE",base=True)
+          occupied=set(census["map_ids_occupied_or_declared"])
+          catalog=json.loads((Path.cwd()/"data/regions/hoenn-map-catalog.json").read_text("utf8"))
+          active=str(catalog["active_revision"])
+          hoenn_count=len(set(catalog["revisions"][active]))
+          assert hoenn_count==204
+          assert len(census["maps"])==len(occupied)==207+182+hoenn_count
+          assert 903 in occupied
+          print(f"KALOS_KA02_PUBLISHED_H09_BASELINE:version={os.environ['RECIPE_VERSION']},maps={len(occupied)},hoenn={hoenn_count}")
+          assert not census["missing_map_file_ids"] and not census["orphan_map_file_ids"]
+          typed,script_refs,counter,locators=set(),set(),Counter(),[]
+          map_variable_or_invalid=0
+          for row in census["maps"]:
+              path=root/"Data"/row["source_filename"]
+              assert path.parent==root/"Data"
+              content=_bounded_file(path)
+              assert hashlib.sha256(content).hexdigest()==row["sha256"]
+              parsed=parse_map(content,row["id"])
+              typed.update(parsed["static_destinations"])
+              map_variable_or_invalid+=parsed["dynamic_transfer_commands"]
+              inspect_map_scripts(content,row["id"],counter,script_refs,locators)
+          inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counter,script_refs,locators)
+          # Reviewed identities from the pinned Decades base. Matching a
+          # role is source provenance, not proof of its destination domain.
+          reviewed={
+              (35,730): ("c4b5867542ff75c66a29841a82be65ec92e0ab1717acee94b6f3931575e54ac6","COMMAND201_DIRECT"),
+              (35,734): ("c4b5867542ff75c66a29841a82be65ec92e0ab1717acee94b6f3931575e54ac6","COMMAND201_VARIABLE"),
+              (54,74): ("f54ce5ad441956ed8d28b031a8bffa59ae4e6aec5b735bdd4971a70f2bb3f8b5","ZERO_SENTINEL"),
+              (245,260): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","ESCAPE_POINT"),
+              (245,292): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,329): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,409): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","DIVE_METADATA"),
+              (245,487): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","FLY_SELECTION"),
+              (245,881): ("c3e63e7b81a6cb4c74bdf5bbd45ddf89cde026697ac3013e498be6ea69045b4d","HEALING_POINT"),
+              (254,98): ("810146a86ba767d99218fa5ce510f17161afe524253d2bc285386a1336758bcd","SAVED_POKECENTER"),
+              (254,126): ("810146a86ba767d99218fa5ce510f17161afe524253d2bc285386a1336758bcd","HOME_POINT"),
+              (265,225): ("f622f30a378d7c5e424500adf4a998933bdeefccc2fe8e07a401bb014ca82c03","ESCAPE_POINT"),
+              (339,32): ("a093731c85649bd2782a6ca1f2800da9db9fe678f539d3f1618eba395d719dd7","ACTIVITY_RETURN"),
+              (340,156): ("e2ccebaa969dae50eb3da98bda9aadbf55885d4e934d175cc3fb45688081808b","BUG_CONTEST_JUDGING"),
+              (343,234): ("5320d15fd0f5b57b00a4e83a14687fea799a39f823f868a4eb021c4de7410e93","ACTIVITY_RETURN"),
+              (387,23): ("bfe45cfad0c2a5b82aab3040e7f3ccffb27005b65e64df58da9c6b854a779535","DEBUG_MAP_SELECTOR"),
+          }
+          from qa.kalos_mapids.ka02_candidates import loads
+          blob=_bounded_file(root/"Data/Scripts.rxdata")
+          inspect_compiled_script_index(blob,counter,script_refs,locators)
+          blocks=loads(blob)
+          import re,zlib
+          from server.ruby_marshal import RubyObject
+          mention=re.compile(rb"\bpbSetJudgingPoint\b")
+          fixed_call=re.compile(rb"[.]pbSetJudgingPoint[ \t]*\([ \t]*([0-9]+)[ \t]*,")
+          def summary(sources):
+              tally=Counter()
+              targets=set()
+              for source in sources:
+                  for line in source.splitlines():
+                      occurrences=len(mention.findall(line))
+                      if not occurrences:
+                          continue
+                      if re.match(rb"^[ \t]*def[ \t]+(?:self[.])?pbSetJudgingPoint\b",line) and occurrences==1:
+                          tally["declaration"]+=1
+                      elif re.match(rb"^[ \t]*#",line):
+                          tally["comment"]+=occurrences
+                      else:
+                          proven=fixed_call.findall(line)
+                          tally["fixed_shape"]+=len(proven)
+                          tally["unclassified"]+=occurrences-len(proven)
+                          targets.update(map(int,proven))
+              return tally,targets
+          def commands(rows):
+              for row in rows:
+                  code=row.attrs.get("@code")
+                  data=row.attrs.get("@parameters",[])
+                  if code in (355,655,111,122,209):
+                      def payload(node,depth=0):
+                          if depth>8:
+                              raise ValueError("Nested script fragment exceeds audit limit")
+                          if isinstance(node,bytes):
+                              yield node
+                          if isinstance(node,list):
+                              for child in node:
+                                  yield from payload(child,depth+1)
+                          if isinstance(node,RubyObject):
+                              for child in node.attrs.values():
+                                  yield from payload(child,depth+1)
+                      yield from payload(data)
+          event_totals=Counter()
+          event_targets=set()
+          for row in census["maps"]:
+              content=_bounded_file(root/"Data"/row["source_filename"])
+              assert hashlib.sha256(content).hexdigest()==row["sha256"]
+              event_data=loads(content).attrs["@events"]
+              count,targets=summary(piece for e in event_data.values() for page in e.attrs["@pages"] for piece in commands(page.attrs["@list"]))
+              event_totals.update(count)
+              event_targets.update(targets)
+          common=loads(_bounded_file(root/"Data/CommonEvents.rxdata"))
+          if isinstance(common,dict):
+              common=common.values()
+          count,targets=summary(piece for row in common if row is not None for piece in commands(row.attrs["@list"]))
+          event_totals.update(count)
+          event_targets.update(targets)
+          compiled_totals,compiled_targets=summary(zlib.decompress(row[2]) for row in blocks)
+          plugin_root=(root/"Plugins").resolve(strict=True)
+          assert plugin_root.parent==root
+          plugin_paths=list(plugin_root.rglob("*.rb"))
+          assert 1<=len(plugin_paths)<=2500
+          for path in plugin_paths:
+              assert path.resolve(strict=True)==path and path.stat().st_size<=1024*1024
+          plugin_totals,plugin_targets=summary(path.read_bytes() for path in plugin_paths)
+          candidates=event_targets|compiled_targets|plugin_targets
+          print("KALOS_KA02_BUG_CONTEST_SETTER_SCOPE:"+json.dumps({
+              "map_and_common":event_totals,"compiled":compiled_totals,"plugins":plugin_totals,
+              "fixed_shape_target_count":len(candidates),
+              "fixed_shape_outside_occupied":len(candidates-occupied),
+              "dynamic_dispatch_and_save_not_excluded":True
+          },sort_keys=True))
+          observed={}
+          for row in locators:
+              if row.get("origin")!="compiled_script":
+                  continue
+              key=(row["entry_ordinal_1_based"],row["script_line_1_based"])
+              assert key not in observed, "Ambiguous legacy locator"
+              observed[key]=hashlib.sha256(blocks[key[0]-1][2]).hexdigest()
+          roles=Counter(reviewed[k][1] for k,v in observed.items() if k in reviewed and reviewed[k][0]==v)
+          print(f"KALOS_KA02_LEGACY_ROLE_PROVENANCE:observed={len(observed)},matched={sum(roles.values())},reviewed={len(reviewed)}")
+          print("KALOS_KA02_LEGACY_ROLE_COUNTS:"+json.dumps(roles,sort_keys=True))
+          assert sum(roles.values())==len(observed)==len(reviewed), "Legacy role provenance differs; review this exact edition"
+          pbs,_=connection_ids(_bounded_file(root/"PBS/map_connections.txt"))
+          def values(path,key,index):
+              for line in _bounded_file(root/"PBS"/path).decode("utf-8-sig").splitlines():
+                  label,sep,value=line.partition("=")
+                  if sep and label.strip().casefold()==key:
+                      row=next(csv.reader([value],skipinitialspace=True,strict=True))
+                      if len(row)>index and row[index].strip():
+                          yield int(row[index])
+          pbs.update(values("metadata.txt","home",0))
+          pbs.update(values("map_metadata.txt","divemap",0))
+          fly=set(values("town_map.txt","point",4))
+          assert fly and fly<=occupied, "Published Fly metadata has a map outside the verified installed index"
+          pbs.update(fly)
+          common_variable_or_invalid=counter["common_event_dynamic"]
+          print(f"KALOS_KA02_COMMAND201_DOMAIN:maps={len(occupied)},map_variable_or_invalid={map_variable_or_invalid},common_variable_or_invalid={common_variable_or_invalid}")
+          print(f"KALOS_KA02_PBS_FLY_DOMAIN:distinct={len(fly)},missing_from_index={len(fly-occupied)}")
+          assert map_variable_or_invalid==common_variable_or_invalid==0, "Exact staged command 201 has an unbounded or malformed event target"
+          # Keep Kanto's adjacent in-flight probes out without treating them as occupied.
+          exclude=occupied|typed|script_refs|pbs|{3,*range(276,282),*range(442,1000)}
+          before_phone=set(range(1,442))-exclude
+          data=Path(os.environ["RUNNER_TEMP"])/"kalos-stage-phone-targets.json"
+          phone=json.loads(data.read_text("utf8"))
+          fixed=set(phone["ids"])
+          assert phone["scope"]=="ACTUAL_STAGED_PHONE_LITERALS_ONLY" and len(fixed)==len(phone["ids"])
+          assert fixed and all(type(i) is int and 1<=i<=99999 for i in fixed)
+          remaining=before_phone-fixed
+          print(f"KALOS_KA02_PHONE_TARGETS_CHECKED:assignments={phone['entries']},distinct={len(fixed)},overlaps_preliminary={len(fixed&before_phone)},byte_equal_upstream={phone['digest_matches_upstream']}")
+          print(f"KALOS_KA02_PRELIMINARY_SHORTLIST_CAPACITY:{len(remaining)}")
+          print(f"KALOS_KA02_PILOT_CAPACITY_THRESHOLD_MET:{str(len(remaining)>=11).lower()}")
+          print("KALOS_KA02_NOT_VACANT_UNTIL_DUAL_CHANNEL_AND_RUNTIME_PROOF")
+          receipt={
+              "mode":"PRELIMINARY_WINDOWS_SOURCE_ONLY_NO_ALLOCATION",
+              "product_revision":os.environ["PRODUCT"],
+              "native_runtime_verified":False,"android_predecessor_verified":False,
+              "dynamic_references_resolved":False,"allocation_allowed":False,
+              "unallocated_probe_candidates":sorted(remaining),
+          }
+          (Path(os.environ["RUNNER_TEMP"])/"kalos-ka02-preliminary.json").write_text(
+              json.dumps(receipt,sort_keys=True),encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Análise preliminar incompleta; não reservar.' }
+
+      - name: Guardar apenas o recibo preliminar
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalos-ka02-preliminary-no-allocation
+          path: ${{ runner.temp }}/kalos-ka02-preliminary.json
+          if-no-files-found: error
+          retention-days: 3
