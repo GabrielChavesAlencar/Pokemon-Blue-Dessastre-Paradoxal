@@ -5,6 +5,10 @@ on:
     paths: ['.github/workflows/mapid-windows-kalos-r06-real-r05-preimage.yml']
 permissions:
   contents: read
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
 jobs:
   viola-roster-contract:
     runs-on: ubuntu-24.04
@@ -79,10 +83,92 @@ jobs:
             qa/mapid_lab/sycamore-lab-v1-geometry.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '20205a1ef79766b783b72add9989741ad46c3888'
+          path: kalos-provenance
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'ebb85a8323902ea353f6875992b5fe287d953f11'
+          path: proven-r05
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_windows_native_walk.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '1c33879d84ce4b99d2f1d13d4c37008dda287320'
+          path: approved-keeper
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_windows_r06_keeper_admission_contract.rb
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d'
+          path: approved-town
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/camphrier-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '063b6d896abc59146062bca3f81953cb8f157dd5'
+          path: approved-parfum
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/parfum-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'f012dfec28635940f6155b59116b02f333131139'
+          path: approved-r06
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_r06_v1_cells.gz.b64
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '84714a5dc5eb135194ac602ab7597bf1dd843c60'
+          path: approved-east
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/kalos_r07_v3_cells.gz.b64
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'a1237576012ceb140e85c3b93a24478dcd109fe5'
+          path: approved-castle
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/shabboneau-v1-geometry.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'afba0a498a201e47988aae85801aac0c7731a019'
+          path: kalos-approved-archive
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/kalos
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'fa34e41d10b9c1f433f2b4928ce4e2e6a1e1b0a6'
+          path: approved-r06-tools
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           architecture: x64
+      - name: Reproduzir os mapas R06 verificados em pasta descartável
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C approved-r06-tools rev-parse HEAD) -ne 'fa34e41d10b9c1f433f2b4928ce4e2e6a1e1b0a6') { throw 'Ferramentas R06 divergentes.' }
+          python -m pip install --disable-pip-version-check --only-binary=:all: 'Pillow==11.3.0'
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow fixado indisponível.' }
+          $visual = Join-Path $env:RUNNER_TEMP "kalos-r06-visual-$env:GITHUB_RUN_ID"
+          $packets = Join-Path $env:RUNNER_TEMP "kalos-r06-packets-$env:GITHUB_RUN_ID"
+          if ((Test-Path $visual) -or (Test-Path $packets)) { throw 'Área de projeção não é nova.' }
+          New-Item -ItemType Directory -Path $visual,$packets | Out-Null
+          python -B -u approved-r06-tools/qa/mapid_lab/kalos_windows_r06_atlas_projection.py $visual
+          if ($LASTEXITCODE -ne 0) { throw 'Projeção Windows recusada.' }
+          python -B -u approved-r06-tools/qa/mapid_lab/kalos_windows_r06_rxdata_probe.py $visual $packets
+          if ($LASTEXITCODE -ne 0) { throw 'Binários isolados Windows recusados.' }
+          "BLUE_MAPID_R06_PACKET_ROOT=$packets" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Preparar entradas aprovadas e validar rotina do marcador descartável
         shell: pwsh
         run: |
@@ -161,3 +247,7 @@ jobs:
           if ($probe.Count -ne 1) { throw 'Recibo da ligação R05/R06 ausente.' }
           $w = $probe[0].Line.Substring('MAPID_WINDOWS_KALOS_R06_REAL_R05_PREIMAGE_OK '.Length) | ConvertFrom-Json -AsHashtable
           if ($w.head -ne $env:GITHUB_SHA -or $w.map_count -ne 991 -or $w.palette_count -ne 220 -or $w.r05_event -ne 1 -or $w.writes -ne 0 -or $w.mounted_r06 -ne $false -or $w.played -ne $false -or $w.installed -ne $false -or $w.native_r05_compiled -ne $true) { throw 'Recibo fora do escopo.' }
+          $packet = @(Select-String -LiteralPath $log -Pattern '^MAPID_WINDOWS_KALOS_R06_OVERLAY_PACKET_OK ')
+          if ($packet.Count -ne 1) { throw 'O pacote R06 não foi comprovado.' }
+          $data = $packet[0].Line.Substring('MAPID_WINDOWS_KALOS_R06_OVERLAY_PACKET_OK '.Length) | ConvertFrom-Json -AsHashtable
+          if ($data.map_count -ne 991 -or $data.old_tilesets_preserved -ne 220 -or $data.assigned_tilesets.Count -ne 5 -or $data.game_writes -ne 0 -or $data.mount_allowed -ne $false -or $data.installed -ne $false) { throw 'Pacote fora do escopo aprovado.' }
