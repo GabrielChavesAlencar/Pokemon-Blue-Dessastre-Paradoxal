@@ -21,6 +21,6 @@ jobs:
         env:
           PYTHONPATH: '.:./qa/regions/alola_campaign:./scripts/regions'
         run: |
-          python3 -m compileall -q qa/regions/alola_campaign/alola_primary_v01_opening.py qa/regions/alola_campaign/alola_primary_v01_encounters.py qa/regions/alola_campaign/stage_alola_primary_v01.py
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_*.py qa/regions/alola_campaign/stage_alola_primary_v01.py
           python3 -B qa/regions/alola_campaign/test_alola_primary_v01_opening.py
           python3 -B -c "from alola_primary_v01_iki_mahalo_art import verified_matrix; assert [verified_matrix(m)['size'] for m in (6000,6028)]==[[40,38],[55,39]]; print('ALOLA_PRIMARY_V01_IKI_MAHALO_APPROVED_ART_OK')"

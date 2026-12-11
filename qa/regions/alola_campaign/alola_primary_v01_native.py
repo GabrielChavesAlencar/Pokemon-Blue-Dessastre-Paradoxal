@@ -507,7 +507,7 @@ def main():
         outskirts_hash=sha(outskirts_file)
         require(outskirts_hash!=eclipse_hash and list((outskirts/"saves").iterdir())==[outskirts_file],
                 "training proof did not persist in the isolated slot")
-        boot(game,outskirts,"outskirts_v01_cold",f"{nonce},{outskirts_cold},6010,1,outskirts_env,1)
+        boot(game,outskirts,"outskirts_v01_cold",f"{nonce},{outskirts_cold},6010,1",outskirts_env,1)
         require(sha(outskirts_file)==outskirts_hash and sha(eclipse_file)==eclipse_hash and
                 sha(lab_file)==lab_hash and sha(fest_file)==fest_hash and sha(tutor_file)==tutor_hash and
                 sha(hala_file)==hala_hash and sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
