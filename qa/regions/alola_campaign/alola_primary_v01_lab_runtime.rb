@@ -47,6 +47,11 @@ module BlueAlolaPrimaryV01Lab
         [e.id,e.name,e.x,e.y,e.character_name,e.trigger]==[id,name,x,y,sprite,0] && e
     end
 
+    def valid_exit_commands?(list)
+      return BlueAlolaV01Eclipse.exit_commands?(list) if defined?(BlueAlolaV01Eclipse)
+      exact_commands?(list,[201,0],[[0,*OUT,2,0],[]])
+    end
+
     def anchored_lab?
       data=load_data("Data/Map6031.rxdata")
       return false unless [data.width,data.height]==[20,16] && data.events.keys.sort==[1,2]
@@ -55,7 +60,7 @@ module BlueAlolaPrimaryV01Lab
       q=kukui.pages.first
       [door.x,door.y,door.name,p.trigger,p.graphic.character_name,p.graphic.opacity]==
         [10,14,EXIT_NAME,0,DOOR_MARKER,0] &&
-        exact_commands?(p.list,[201,0],[[0,*OUT,2,0],[]]) &&
+        valid_exit_commands?(p.list) &&
         [kukui.x,kukui.y,kukui.name,q.trigger,q.graphic.character_name]==[10,5,KUKUI_NAME,0,"AlolaV01KukuiKanto"] &&
         exact_commands?(q.list,[355,0],[[KUKUI_SCRIPT],[]])
     rescue Errno::ENOENT

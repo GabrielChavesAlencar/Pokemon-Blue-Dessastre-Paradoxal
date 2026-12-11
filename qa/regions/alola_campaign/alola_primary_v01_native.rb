@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[eclipse_v01 eclipse_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_eclipse_native"
+      return AlolaPrimaryV01EclipseProbe.run(phase,nonce,saves,profile)
+    end
     if %w[lab_v01 lab_v01_cold].include?(phase)
       require_relative "alola_primary_v01_lab_native"
       return AlolaPrimaryV01LabProbe.run(phase,nonce,saves,profile)
