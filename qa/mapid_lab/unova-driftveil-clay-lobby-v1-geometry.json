@@ -1,0 +1,389 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Driftveil Gym - entrance lobby",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "gym_complex_only",
+    "map_id": 4021,
+    "registry_key": "unova:bw:driftveil_gym",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "4021 identifies the complex. No standalone lobby ID allocated or reused."
+  },
+  "grid": [
+    21,
+    22
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    672,
+    704
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Driftveil_Gym_Entrance_BW.png",
+    "sha256": "0eaf5c1615ef3e59ffc4f184301c103456d48aea5587c8b293a2c2b03b0a42ec",
+    "dimensions": [
+      320,
+      336
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      16,
+      16
+    ],
+    "gameplay": "https://www.youtube.com/watch?v=PmSbxl3MC9w",
+    "shaft_reference": "https://archives.bulbagarden.net/wiki/File:Driftveil_Gym_BW.png",
+    "shaft_approved_art_sha256": "619f0331fd470770032e6267c0bc45c53ea54c38a65dcb9af17df4b4e1d8b92c"
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "outer_shell": [
+      [
+        13,
+        0
+      ],
+      [
+        306,
+        0
+      ],
+      [
+        299,
+        118
+      ],
+      [
+        286,
+        282
+      ],
+      [
+        279,
+        283
+      ],
+      [
+        279,
+        317
+      ],
+      [
+        178,
+        317
+      ],
+      [
+        178,
+        329
+      ],
+      [
+        142,
+        329
+      ],
+      [
+        142,
+        317
+      ],
+      [
+        41,
+        317
+      ],
+      [
+        41,
+        282
+      ],
+      [
+        23,
+        282
+      ],
+      [
+        17,
+        139
+      ]
+    ],
+    "floor": [
+      [
+        42,
+        116
+      ],
+      [
+        278,
+        116
+      ],
+      [
+        278,
+        316
+      ],
+      [
+        178,
+        316
+      ],
+      [
+        178,
+        328
+      ],
+      [
+        142,
+        328
+      ],
+      [
+        142,
+        316
+      ],
+      [
+        42,
+        316
+      ]
+    ],
+    "glass_panel_columns": [
+      [
+        40,
+        72
+      ],
+      [
+        75,
+        107
+      ],
+      [
+        110,
+        142
+      ],
+      [
+        145,
+        177
+      ],
+      [
+        180,
+        212
+      ],
+      [
+        215,
+        247
+      ],
+      [
+        250,
+        282
+      ]
+    ],
+    "glass_panel_rows": [
+      [
+        0,
+        12
+      ],
+      [
+        14,
+        41
+      ],
+      [
+        43,
+        69
+      ]
+    ],
+    "five_picture_frames": [
+      [
+        56,
+        87,
+        80,
+        102
+      ],
+      [
+        93,
+        87,
+        117,
+        102
+      ],
+      [
+        144,
+        82,
+        180,
+        102
+      ],
+      [
+        204,
+        87,
+        228,
+        102
+      ],
+      [
+        241,
+        87,
+        265,
+        102
+      ]
+    ],
+    "side_plants": [
+      [
+        49,
+        123
+      ],
+      [
+        271,
+        123
+      ]
+    ],
+    "gold_statue_bases": [
+      [
+        105,
+        213
+      ],
+      [
+        216,
+        213
+      ]
+    ],
+    "central_carpet": [
+      [
+        142,
+        185
+      ],
+      [
+        178,
+        185
+      ],
+      [
+        178,
+        329
+      ],
+      [
+        142,
+        329
+      ]
+    ],
+    "north_lift": [
+      107,
+      132,
+      212,
+      188
+    ],
+    "north_lift_up_panel": [
+      124,
+      128
+    ],
+    "north_lift_down_panel": [
+      198,
+      128
+    ],
+    "reception_west_l_counter": [
+      [
+        44,
+        247
+      ],
+      [
+        134,
+        247
+      ],
+      [
+        134,
+        314
+      ],
+      [
+        113,
+        314
+      ],
+      [
+        113,
+        271
+      ],
+      [
+        44,
+        271
+      ]
+    ],
+    "east_table": [
+      187,
+      254,
+      278,
+      285
+    ],
+    "seating": [
+      [
+        207,
+        231,
+        231,
+        255
+      ],
+      [
+        239,
+        231,
+        263,
+        255
+      ],
+      [
+        206,
+        288,
+        263,
+        312
+      ]
+    ]
+  },
+  "visual_anchors": {
+    "only_south_entry_to_driftveil": {
+      "original_xy": [
+        160,
+        325
+      ],
+      "preview_xy": [
+        336,
+        666
+      ]
+    },
+    "central_runner": {
+      "original_xy": [
+        160,
+        257
+      ],
+      "preview_xy": [
+        336,
+        530
+      ]
+    },
+    "north_lift_for_shaft_visual_only": {
+      "original_xy": [
+        160,
+        157
+      ],
+      "preview_xy": [
+        336,
+        330
+      ]
+    },
+    "guide_placeholder_no_npc": {
+      "original_xy": [
+        196,
+        219
+      ],
+      "preview_xy": [
+        408,
+        454
+      ]
+    }
+  },
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "collision_data": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "working_lifts": 0,
+    "conveyors": 0,
+    "shaft_included": false,
+    "arena_included": false,
+    "integration": false
+  },
+  "art_sha256": "b1df271cdf83eb0efcff977c17b6947dd7731a9360e9701268ab854f0582f257"
+}
