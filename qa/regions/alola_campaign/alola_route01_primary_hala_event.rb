@@ -24,12 +24,18 @@ module BlueAlolaPrimaryHalaHandoff
 
     def owns?
       map=$game_map
-      return false unless HA.position==PLACE && $game_player.direction==6 &&
-        [map.width,map.height]==[29,27] && pbMapInterpreter.running?
+      return false unless map&.map_id==6000 && $game_player.direction==6 && pbMapInterpreter.running?
+      geometry=case [map.width,map.height]
+      when [29,27] then [PLACE,15,13,CHARACTER,CHARACTER]
+      when [40,38] then [[6000,17,2],18,16,"AlolaV01HalaKanto","AlolaV01LillieKanto"]
+      end
+      return false unless geometry
+      place,hala_x,lillie_x,hala_sprite,lillie_sprite=geometry
+      return false unless HA.position==place
       hala,lillie=map.events.values_at(3,4)
       return false unless hala && lillie && pbMapInterpreter.get_self.equal?(hala) &&
-        [hala.id,hala.name,hala.character_name,hala.x,hala.y,hala.trigger]==[3,"Alola: Hala em Iki",CHARACTER,15,2,0] &&
-        [lillie.id,lillie.name,lillie.character_name,lillie.x,lillie.y,lillie.trigger]==[4,"Alola: Lillie em Iki",CHARACTER,13,2,0]
+        [hala.id,hala.name,hala.character_name,hala.x,hala.y,hala.trigger]==[3,"Alola: Hala em Iki",hala_sprite,hala_x,2,0] &&
+        [lillie.id,lillie.name,lillie.character_name,lillie.x,lillie.y,lillie.trigger]==[4,"Alola: Lillie em Iki",lillie_sprite,lillie_x,2,0]
       list=hala.list
       list && list.map(&:code)==[355,0] && list[0].parameters==[CALL] && list[1].parameters==[] &&
         lillie.list && lillie.list.map(&:code)==[0]

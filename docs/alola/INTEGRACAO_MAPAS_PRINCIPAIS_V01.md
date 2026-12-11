@@ -46,3 +46,8 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 
 - [Windows #48818059119](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48818059119) confirmou a cura de Lillie e a luta nativa contra Spearow: recusa sem efeitos, derrota sem avanço, revanche e vitória sem repetir batalhas nem adiantar a recompensa. A falta de recibo de Hau também bloqueou o evento.
 - A rodada seguinte prova os seis sinais do resgate, o retorno ao mesmo local, a entrega única da Sparkling Stone e sua persistência após reabrir a cópia descartável do save de Hau. O catálogo do jogo-base não tem esse item: a definição de item-chave desta prova existe só no processo de teste. As Ruínas continuam fechadas e festival/Hala ficam para a próxima etapa.
+
+### Retorno a Iki e convite do festival
+
+- [Windows #48820692042](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48820692042) confirmou no Game.exe os seis sinais do resgate, uma Sparkling Stone de teste e persistência após reabrir a cópia do save, sem abrir as Ruínas.
+- A nova rodada volta a pé de Mahalo até Iki, conversa com Hala no mapa aprovado, verifica negativa sem recibo do resgate, relato, convite e reabertura a frio sem duplicar as falas ou o item. Não disputa a batalha do festival, não entrega Anel Z e não libera a campanha distribuída.
