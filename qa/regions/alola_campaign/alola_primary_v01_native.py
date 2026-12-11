@@ -13,6 +13,7 @@ from alola_home_layout import PATH
 from alola_route01_primary_home import wire_home
 from alola_route01_primary_starter import wire_starter, path
 from alola_route01_primary_hau import wire_hau
+from alola_primary_v01_zones import game_table, native_cells, grass_cells
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -114,6 +115,12 @@ def main():
     payloads=promote(base_maps[6027],base_maps[6010],home_sheet=tiles[home_slot],
         route_sheet=tiles[route_slot],home_atlas=atlas(home_slot),route_atlas=atlas(route_slot),
         source_sprites=sprites,mounted_names=SPRITE_ALIASES)
+    compiled_route=loads(payloads[6010])
+    staged_table=game_table(compiled_route,tiles[route_slot])
+    (data/"alola-primary-v01-6010-zones.csv").write_bytes(staged_table.encode("ascii"))
+    for name in ("alola_primary_v01_native_zones.rb","alola_starter_event.rb",
+                 "alola_starter_delivery.rb","alola_starter_transaction.rb"):
+        shutil.copy2(Path(__file__).with_name(name),data/name)
     for m,v in base_event_fingerprints.items():
         assert all(loads(payloads[m]).attrs["@events"][i]==ev for i,ev in v.items())
     floor=dry(loads(payloads[6027]),tiles[home_slot])-{(7,10),(17,12),(11,14)}
@@ -142,6 +149,9 @@ def main():
             "invalid native terrain census")
     shutil.copyfile(grass_file,runner/grass_file.name)
     boot(game,profile,"pickup_reopen",f"{nonce},ALOLA_PRIMARY_V01_TWO_NATIVE_PICKUPS_REOPEN_OK,6010,2",env,1)
+    with grass_file.open(encoding="ascii",newline="") as f:
+        require(native_cells(f)==grass_cells(compiled_route,tiles[route_slot]),"native grass cells differ")
+    boot(game,profile,"zones",f"{nonce},ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK,6010,78,960",env,1)
     require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
             "scratch save changed after re-open")
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
@@ -150,11 +160,12 @@ def main():
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
-        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":False,"route_door":[42,36],"route_arrival":[42,37],
+        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":False,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
     print(CASE)
+    print("ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK")
 
 
 if __name__=="__main__":

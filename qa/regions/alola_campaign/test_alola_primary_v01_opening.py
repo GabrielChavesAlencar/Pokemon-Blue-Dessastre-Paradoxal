@@ -13,6 +13,7 @@ from alola_route01_primary_hau import wire_hau
 from alola_primary_v01_opening import (HOME,ROUTE,SPRITES,ITEMS,HOME_SPAWN,get_matrix,
     layout,need,obj,promote)
 from alola_primary_v01_encounters import choose, load_rules
+from alola_primary_v01_zones import CERT, bind, game_table, native_cells
 HERE=Path(__file__).resolve().parent
 
 def native_empty(params,layers,slot):
@@ -81,6 +82,13 @@ def native_test(source, outside):
         assert  [e[i].attrs['@x'],e[i].attrs['@y']]==list(xy)
         a,b=e[i].attrs['@pages']; assert [v.attrs['@code'] for v in a.attrs['@list']]==[111,123,412,0]
         assert b.attrs['@condition'].attrs['@self_switch_valid'] is True
+    candidate=loads(out[ROUTE])
+    zones=bind(candidate,land)
+    assert Counter(zones.values())=={'outskirts':66,'west_and_near_iki':12}
+    assert zones[(3,7)]=='west_and_near_iki' and zones[(51,44)]=='outskirts'
+    assert not {(42,37),(49,8),(17,15),(28,16)} & set(zones)
+    assert len(game_table(candidate,land).splitlines())==90
+    print('ALOLA_PRIMARY_V01_ZONES_CERTIFICATE_OK_169_MATCH_78_BOUND')
     print('ALOLA_PRIMARY_OPENING_NATIVE_BYTES_OK', 'home',len(out[HOME]),'route',len(out[ROUTE]),'spawn',HOME_SPAWN)
 
 if __name__=='__main__':
@@ -92,4 +100,10 @@ if __name__=='__main__':
     catalog_test()
     print('ALOLA_PRIMARY_CATALOG_104_VISUAL_ENTRIES_OK')
     print('ALOLA_PRIMARY_ROUTE01_ENCOUNTER_REFERENCE_OK',encounter_test())
+    with CERT.open(encoding="ascii",newline="") as f:
+        assert len(native_cells(f))==169
+    for row in ("0,0\n0,0", "68,30", "bad,25", "0,65"):
+        try: native_cells(row.splitlines())
+        except ValueError: pass
+        else: raise AssertionError("invalid native CSV accepted")
     if a.frlg:native_test(a.frlg,a.outside)

@@ -210,6 +210,71 @@ module AlolaHomeNative
     puts marker
   end
 
+  def self.run_zones(nonce, saves)
+    require_relative "alola_primary_v01_native_zones"
+    need(Dir.children(saves).length==1, "expected the pickup scratch slot, not an installed game")
+    Game.start_new
+    stock = $PokemonEncounters.encounter_possible_here?
+    need($game_map.map_id==278 && !AlolaPrimaryZones.owns_map?, "missing original stock map")
+    AlolaPrimaryZones.load_table("Data/alola-primary-v01-6010-zones.csv")
+    AlolaPrimaryZones.install!
+    need($PokemonEncounters.encounter_possible_here? == stock,"stock map encounter behavior changed")
+    $map_factory.setup(6027)
+    need(AlolaStarterEvent.begin_journey("ULTRA_SUN",nonce), "scratch Alola new-game contract unavailable")
+    $map_factory.setup(6010)
+    $PokemonEncounters.setup(6010)
+    $game_player.moveto(3,7)
+    need(!$PokemonEncounters.encounter_possible_here?, "wild before the starter")
+    journey = $PokemonGlobal.instance_variable_get(AlolaStarterEvent::JOURNEY)
+    context = {owner:journey["owner"],edition:journey["edition"],entry: :new_game,region: :alola,
+      map_id:6010,event: :route_01_starter_choice,capacity:6}
+    need(AlolaStarterDelivery.give(campaign:$PokemonGlobal,party:$player.party,context:context,choice:"ROWLET",
+         build:->(id,level){Pokemon.new(id,level)}) == :granted, "scratch starter could not be issued")
+    [false,true].each do |night|
+      AlolaPrimaryZones.define_singleton_method(:night?) { night }
+      [
+        [[3,7],2..3,night ? [:CATERPIE,:BUNEARY,:RATTATA] : [:CATERPIE,:BUNEARY,:YUNGOOS]],
+        [[51,44],4..7,[:SLOWPOKE,:WINGULL,:INKAY]]
+      ].each do |(x,y),levels,expected_species|
+        $game_player.moveto(x,y)
+        stats = {}
+        need($PokemonEncounters.encounter_possible_here? && $PokemonEncounters.encounter_type == :Land,
+             "native engine did not expose grass at #{x},#{y}")
+        srand(6010+x+y)
+        240.times do
+          species,level = $PokemonEncounters.choose_wild_pokemon(:Land)
+          row = GameData::Species.get(species)
+          need(expected_species.include?(row.species) && levels.include?(level),
+               "wrong species or level in native zone #{x},#{y}: #{species}/#{level}")
+          need(row.form==(row.species==:RATTATA ? 1 : 0), "wrong chosen form")
+          poke = pbGenerateWildPokemon(species,level)
+          need(poke.species==row.species && poke.form==row.form && poke.level==level,"wrong generated Pokémon")
+          stats[poke.species] = true
+        end
+        need(stats.keys.sort == expected_species.sort,"one species never selected")
+      end
+    end
+    [[42,37],[49,8],[17,15],[28,16]].each do |x,y|
+      $game_player.moveto(x,y)
+      need(!$PokemonEncounters.encounter_possible_here? && !$PokemonEncounters.encounter_type,
+           "path or unaudited zone started encounters: #{x},#{y}")
+    end
+    $game_player.moveto(51,44)
+    $PokemonGlobal.surfing = true
+    need(!$PokemonEncounters.encounter_possible_here?,"Surf unlocked without Lapras")
+    $PokemonGlobal.surfing = false
+    $map_factory.setup(6027)
+    $PokemonEncounters.setup(6027)
+    need(!$PokemonEncounters.encounter_possible_here?, "wild in the player's house")
+    $map_factory.setup(278)
+    $PokemonEncounters.setup(278)
+    $game_player.moveto($data_system.start_x,$data_system.start_y)
+    need($PokemonEncounters.encounter_possible_here? == stock,"stock behavior did not restore")
+    marker = "ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK"
+    File.binwrite("Data/alola-home6027-zones.txt",[nonce,marker,6010,78,960].join(","))
+    puts marker
+  end
+
   def self.run
     nonce = ENV.fetch("BLUE_ALOLA_HOME6027_NONCE")
     profile = File.realpath(ENV.fetch("BLUE_ALOLA_HOME6027_PROFILE"))
@@ -219,6 +284,7 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    return run_zones(nonce, saves) if phase == "zones"
     return run_pickups(phase, nonce, saves, profile) if %w[pickup_grant pickup_reopen].include?(phase)
     need(Dir.empty?(saves), "opening test must not have a save")
     Game.start_new

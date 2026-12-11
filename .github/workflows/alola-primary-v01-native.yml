@@ -5,6 +5,9 @@ on:
     paths:
       - 'qa/regions/alola_campaign/alola_primary_v01_native.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_opening.py'
+      - 'qa/regions/alola_campaign/alola_primary_v01_zones.py'
+      - 'qa/regions/alola_campaign/alola_primary_v01_native_zones.rb'
+      - 'qa/regions/alola_campaign/primary_v01/map6010_grass_certificate.csv'
       - '.github/workflows/alola-primary-v01-native.yml'
   workflow_dispatch:
 
@@ -89,6 +92,8 @@ jobs:
           $env:PYTHONPATH = "$pwd/alola-layout-reference/qa/mapid_lab;$pwd;$pwd/scripts/regions"
           ruby -c qa/regions/alola_campaign/alola_primary_v01_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha Ruby inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_native_zones.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Adaptador de zonas Ruby inválido.' }
           python -B qa/regions/alola_campaign/alola_primary_v01_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Falha na travessia, coleta ou reabertura no motor.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
