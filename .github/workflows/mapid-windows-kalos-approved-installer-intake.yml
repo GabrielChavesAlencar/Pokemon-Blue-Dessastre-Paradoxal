@@ -126,3 +126,7 @@ jobs:
       - name: Conferir a sequência de Furfrou e as dependências da ponte
         shell: bash
         run: ruby qa/mapid_lab/kalos_parfum_progression_source.rb
+
+      - name: Provar Cut somente no ator e na planta autenticados
+        shell: bash
+        run: ruby qa/mapid_lab/kalos_parfum_cut_relocation_contract.rb
