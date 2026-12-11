@@ -13,8 +13,8 @@ assert v['evidence']['story_gate_distinct_from_route5'] and v['evidence']['day_c
 b=(Path(sys.argv[1])/'qa/mapid_lab/extended_registry.json').read_bytes()
 assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==r['blob']
 m=json.loads(b)['maps']; north=[k for k,x in m.items() if x.get('id')==4038]; south=[k for k,x in m.items() if x.get('id')==4049]
-assert len(north)==len(south)==1 and 'nimbasa' in north[0] and 'route_4' in south[0].replace('route4','route_4')
+assert len(north)==len(south)==1 and 'nimbasa' in north[0] and south[0]=='unova:bw:route_04'
 assert 'gate' not in north[0] and 'gate' not in south[0] and n['never_reuse_ids']
-assert not any(k.startswith('unova:') and ('gate' in k or 'portaria' in k) and ('nimbasa' in k or ('route' in k and ('route_4' in k or 'route4' in k))) for k in m)
+assert not any(k.startswith('unova:') and ('gate' in k or 'portaria' in k) and ('nimbasa' in k or ('route' in k and ('route_04' in k or 'route_4' in k or 'route4' in k))) for k in m)
 assert a['raw_sha256']=='317a0c9c301d688f6dfa13a1f5b80771cab7ee273c3f3114fb2c2659d467098a'
 print(f"UNOVA_NIMBASA_SOUTH_GATE_APPROVED_V1_GEOMETRY_QA_OK mapid=unassigned grid=12x18 opposite_doors=2 source_only=true new_transfers=0 geometry={digest} art_ref={a['raw_sha256']}")
