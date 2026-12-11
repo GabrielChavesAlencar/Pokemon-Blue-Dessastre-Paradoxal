@@ -96,7 +96,7 @@ module AlolaPrimaryV01SchoolStoryProbe
     end
     before=[source_teams.size,native_teams.size]
     at=[map,*xy]
-    AlolaPrimaryV01SchoolyardProbe.action(id,face,at,at,face)
+    AlolaPrimaryV01SchoolyardProbe.action(id,face,at,at,face,timeout:(will_fight ? 95 : 25))
     A.need(S.outcome==result,"#{role} returned #{S.outcome.inspect}, expected #{result}")
     bump=will_fight ? 1 : 0
     A.need([source_teams.size,native_teams.size]==before.map { |n| n+bump },

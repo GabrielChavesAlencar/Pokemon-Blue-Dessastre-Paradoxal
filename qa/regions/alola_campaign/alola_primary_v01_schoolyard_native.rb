@@ -20,18 +20,18 @@ module AlolaPrimaryV01SchoolyardProbe
       N.step(d,[id,x,y])
     end
   end
-  def self.action(id,dir,from,to,facing=nil)
+  def self.action(id,dir,from,to,facing=nil,timeout:25)
     A.need(A.position==from && N.idle?,"wrong school Action approach")
     event=$game_map.events.fetch(id)
     $game_player.turn_generic(dir)
     A.need($game_player.check_event_trigger_there([0]) && event.starting,"school Action did not start")
-    deadline=System.uptime+25
+    deadline=System.uptime+timeout
     stable=0
     while stable<3
       Graphics.update
       ::Input.update
       $scene.update
-      A.need(System.uptime<deadline,"school transfer did not finish: #{A.position.inspect}")
+      A.need(System.uptime<deadline,"school Action #{id} did not finish: #{A.position.inspect} (event=#{event.starting}, interpreter=#{pbMapInterpreter.running?})")
       stable=(A.position==to && N.idle?) ? stable+1 : 0
     end
     A.need(!facing || $game_player.direction==facing,"unexpected school arrival facing")
