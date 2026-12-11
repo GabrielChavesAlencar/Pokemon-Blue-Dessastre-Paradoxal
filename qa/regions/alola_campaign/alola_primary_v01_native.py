@@ -17,6 +17,7 @@ from alola_route01_primary_hau import wire_hau
 from alola_primary_v01_zones import game_table, native_cells, grass_cells
 from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
 from alola_primary_v01_lillie import wire_lillie
+from alola_primary_v01_rescue import wire_rescue
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -279,6 +280,37 @@ def main():
         boot(game,hau,"lillie_v01",f"{nonce},{lillie_marker},6028,2",hau_env,1,timeout=210)
         require(list((hau/"saves").iterdir())==hau_slot and sha(hau_slot[0])==hau_hash,
                 "Lillie stage rewrote the authenticated Hau save")
+        # Rescue reopens a byte-for-byte COPY of the verified Hau slot. The
+        # original Hau profile is read only and never receives the item.
+        for src_name,dst_name,expected in (
+                ("COSMOG","AlolaV01Nebby","be7566ad7f1801d08e2a3aad9860afdd476e695e372615a805680c0fe56b08b9"),
+                ("TAPUKOKO","AlolaV01TapuKoko","030d0f31fb6010ce5c0e80d0a3d6853267b845c20799352d2c4e45bb46b799cc")):
+            src=game/"Graphics/Characters/Followers"/(src_name+".png")
+            require(sha(src)==expected,"wrong stock rescue sprite: "+src_name)
+            with (game/"Graphics/Characters"/(dst_name+".png")).open("xb") as stream:
+                stream.write(src.read_bytes())
+        require(sha(mahalo)==issued[mahalo.name.casefold()],"Lillie phase geometry changed")
+        mahalo.write_bytes(wire_rescue(mahalo.read_bytes(),tiles[route_slot]))
+        issued[mahalo.name.casefold()]=sha(mahalo)
+        for name in ("alola_route01_primary_rescue_event.rb","alola_route01_primary_nebby_reward.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        rescue=runner/"blue-alola-primary-rescue-profile"
+        for d in ("appdata","local","home","saves"):
+            (rescue/d).mkdir(parents=True)
+        rescue_file=rescue/"saves"/hau_slot[0].name
+        shutil.copyfile(hau_slot[0],rescue_file)
+        require(sha(rescue_file)==hau_hash,"bad original victory copy for rescue")
+        rescue_env=dict(env,APPDATA=str(rescue/"appdata"),LOCALAPPDATA=str(rescue/"local"),
+                        USERPROFILE=str(rescue/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(rescue))
+        rescue_marker="ALOLA_PRIMARY_V01_NEBBY_RESCUE_STONE_NATIVE_OK"
+        stone_reopen="ALOLA_PRIMARY_V01_NEBBY_STONE_REOPEN_OK"
+        boot(game,rescue,"rescue_v01",f"{nonce},{rescue_marker},6028,2",rescue_env,1,timeout=210)
+        require(sha(rescue_file)!=hau_hash and list((rescue/"saves").iterdir())==[rescue_file],
+                "rescue should preserve exactly one isolated slot")
+        stone_hash=sha(rescue_file)
+        boot(game,rescue,"rescue_v01_cold",f"{nonce},{stone_reopen},6028,1",rescue_env,1)
+        require(sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "cold stone check rewrote the original or rescue scratch slot")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -292,7 +324,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":False,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -303,6 +335,8 @@ def main():
     print(hau_marker)
     print(cold_hau)
     print(lillie_marker)
+    print(rescue_marker)
+    print(stone_reopen)
 
 
 if __name__=="__main__":

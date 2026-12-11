@@ -34,8 +34,9 @@ module AlolaPrimaryV01LillieProbe
 
   def self.action(result)
     event=$game_map.events[4]
+    ids=defined?(BlueAlolaPrimaryNebbyReward) ? (1..8).to_a : [1,2,3,4]
     HA.need(HA.position==AlolaNebbyRescue::V01_APPROACH && event &&
-      [event.x,event.y]==[41,22] && $game_map.events.keys.sort==[1,2,3,4],
+      [event.x,event.y]==[41,22] && $game_map.events.keys.sort==ids,
       "Lillie Action is not on the approved Mahalo event")
     ENTRY.clear
     $game_player.turn_generic(8)
@@ -52,7 +53,21 @@ module AlolaPrimaryV01LillieProbe
       "Lillie expected #{result}, got #{ENTRY.last_result.inspect}")
   end
 
-  def self.run(nonce,saves,profile)
+  # The stock Decades catalog has no Sparkling Stone. Register the candidate
+  # key item only in this disposable story process; the release catalog is separate.
+  def self.ensure_stone_catalog
+    id=AlolaNebbyRescue::STONE
+    unless GameData::Item.try_get(id)
+      pocket=GameData::Item.get(:TOWNMAP).pocket
+      GameData::Item.register(id:id,real_name:"Sparkling Stone",
+        real_description:"Uma pedra brilhante recebida em Mahalo.",pocket:pocket,
+        price:0,consumable:false,flags:["KeyItem"])
+    end
+    HA.need(GameData::Item.get(id).is_key_item?,"Sparkling Stone is not a key item")
+  end
+
+  def self.run(nonce,saves,profile,rescue_card:false)
+    ensure_stone_catalog if rescue_card
     slot=File.expand_path(SaveData.get_full_path("File A"))
     HA.need(File.dirname(slot).downcase==saves.downcase && Dir.children(saves)==[File.basename(slot)],
       "Lillie must begin with the isolated Hau save")
@@ -64,7 +79,8 @@ module AlolaPrimaryV01LillieProbe
     proof=HA.receipt
     HA.need(proof && proof["outcome"]=="win" && proof["owner"]==AlolaStarterEvent.receipt["owner"] &&
       HA.position==HA::SITE,"no authentic victory from Hau phase")
-    fence=File.join(profile,"lillie-fence")
+    phase=rescue_card ? "rescue_v01" : "lillie_v01"
+    fence=File.join(profile,"#{phase}-fence")
     Dir.mkdir(fence)
     AlolaIkiSeamSaveBoundary.install!
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
@@ -81,6 +97,9 @@ module AlolaPrimaryV01LillieProbe
         HA.need(f==0 || $game_player.direction==f,"story path transfer facing drifted")
       end
       bag=Marshal.dump($bag)
+      reward=BlueAlolaPrimaryNebbyReward if rescue_card
+      before=reward.inventory if reward
+      HA.need(!reward || reward.state==:new,"stone already exists before rescue")
       mon=$player.party.first
       HA.need(mon && $player.party==[mon],"wrong scratch party")
       mon.level=1
@@ -107,15 +126,52 @@ module AlolaPrimaryV01LillieProbe
       self.move=:LEAFAGE
       mon.moves=[Pokemon::Move.new(move)]
       action(:spearow_won)
+      expected_inventory=reward ?
+        (reward.inventory==before.merge(SPARKLINGSTONE:1) && reward.state==:received &&
+         BlueAlolaPrimaryRescue.finished==AlolaNebbyRescue::SEQUENCE.map(&:first)) : Marshal.dump($bag)==bag
       HA.need(commands>loss && battles==2 && ENTRY.stage==:sequence &&
-        BlueAlolaPrimarySpearow.completed? && $player.party==[mon] && Marshal.dump($bag)==bag,
-        "Spearow retry did not open just the rescue sequence")
-      action(:battle_complete)
+        BlueAlolaPrimarySpearow.completed? && $player.party==[mon] && expected_inventory,
+        "Spearow retry did not open just the authorized story progress")
+      action(reward ? :reward_complete : :battle_complete)
+      HA.need(!reward || reward.inventory==before.merge(SPARKLINGSTONE:1),
+        "reopening Lillie duplicated the stone")
       HA.need(battles==2 && HA.receipt.equal?(proof) && !File.exist?("Data/Map6029.rxdata"),
         "duplicate battle, changed Hau receipt or early Ruins access")
     end
     HA.need(Dir.empty?(fence) && File.binread(slot)==bytes,"Lillie phase changed the Hau scratch save")
-    File.binwrite("Data/alola-home6027-lillie_v01.txt",[nonce,MARK,6028,2].join(","))
-    puts MARK
+    m=MARK
+    if rescue_card
+      HA.need(Game.save("File A",safe:true) && File.file?(slot),"no disposable rescue save")
+      m="ALOLA_PRIMARY_V01_NEBBY_RESCUE_STONE_NATIVE_OK"
+    end
+    File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,m,6028,2].join(","))
+    puts m
+  end
+
+  def self.reopen(nonce,saves,profile)
+    ensure_stone_catalog
+    slot=File.expand_path(SaveData.get_full_path("File A"))
+    HA.need(File.dirname(slot).downcase==saves.downcase && Dir.children(saves)==[File.basename(slot)],
+      "stone reopen must use only the scratch rescue slot")
+    bytes=File.binread(slot)
+    data=SaveData.read_from_file(slot)
+    HA.need(SaveData.valid?(data),"stone scratch slot invalid")
+    SaveData.mark_values_as_unloaded
+    Game.load(data)
+    HA.need(HA.position==AlolaNebbyRescue::V01_APPROACH &&
+      BlueAlolaPrimaryNebbyReward.state==:received && $bag.quantity(:SPARKLINGSTONE)==1 &&
+      !File.exist?("Data/Map6029.rxdata"),"reloaded rescue progress mismatch")
+    ENTRY.define_singleton_method(:ask) { raise "completed Lillie asked again" }
+    AlolaIkiSeamSaveBoundary.install!
+    fence=File.join(profile,"rescue-reopen-fence")
+    Dir.mkdir(fence)
+    AlolaPrimaryV01HauProbe.scene(fence) do
+      action(:reward_complete)
+    end
+    HA.need(File.binread(slot)==bytes && $bag.quantity(:SPARKLINGSTONE)==1 && Dir.empty?(fence),
+      "reloaded rescue could duplicate the stone")
+    marker="ALOLA_PRIMARY_V01_NEBBY_STONE_REOPEN_OK"
+    File.binwrite("Data/alola-home6027-rescue_v01_cold.txt",[nonce,marker,6028,1].join(","))
+    puts marker
   end
 end

@@ -6,6 +6,10 @@ module BlueAlolaPrimaryRescue
   BATTLE=BlueAlolaPrimarySpearow
   ENTRY=BlueAlolaPrimaryNebbyEntry
   CAST={3=>["ponte",9,14],4=>["protecao",9,15],5=>["Nebby",13,14],6=>["Tapu Koko",15,14]}.freeze
+  V01_CAST={5=>["ponte",41,20,""],6=>["protecao",41,21,""],
+    7=>["Nebby",42,21,"AlolaV01Nebby"],8=>["Tapu Koko",42,19,"AlolaV01TapuKoko"]}.freeze
+  V01_MOVES=[[-1,3,"shield"],[7,1,"fall"],[8,1,"arrive"],[-1,2,"finish"]].freeze
+  PRIMARY_MOVES=[[-1,3,"shield"],[5,1,"fall"],[6,2,"arrive"],[-1,2,"finish"]].freeze
   PREFIX="Alola QA: resgate - "
   NS="BlueAlolaPrimaryRescue"
 
@@ -26,7 +30,7 @@ module BlueAlolaPrimaryRescue
         at=2+(power-2)*3
         list[at].parameters==[power,5,12] && list[at+1].parameters==["#{NS}.pulse(#{power})"] &&
           list[at+2].parameters==[12]
-      end && [[-1,3,"shield"],[5,1,"fall"],[6,2,"arrive"],[-1,2,"finish"]].each_with_index.all? do |(target,motion,call),i|
+      end && (ENTRY.layout==:v01 ? V01_MOVES : PRIMARY_MOVES).each_with_index.all? do |(target,motion,call),i|
         at=11+i*3
         dest,route=list[at].parameters
         dest==target && route && !route.repeat && !route.skippable &&
@@ -36,13 +40,15 @@ module BlueAlolaPrimaryRescue
     end
 
     def begin_from_event
-      return false unless ENTRY.owned? && HA.position==AlolaNebbyRescue::PRIMARY_APPROACH
+      return false unless ENTRY.owned? && HA.position==ENTRY.place
       return false if @rule && @map.equal?($game_map)
       cast={}
-      CAST.each do |id,(name,x,y)|
+      layout=ENTRY.layout
+      rows=layout==:v01 ? V01_CAST : CAST
+      rows.each do |id,(name,x,y,sprite)|
         event=$game_map.events[id]
         return false unless event && event.id==id && [event.x,event.y]==[x,y] &&
-          event.name==PREFIX+name && event.character_name==ENTRY::CHARACTER &&
+          event.name==PREFIX+name && event.character_name==(sprite || ENTRY::CHARACTER) &&
           event.trigger==0 && event.through && event.list&.map(&:code)==[0]
         cast[id]=event
       end
@@ -52,6 +58,7 @@ module BlueAlolaPrimaryRescue
       @actor=pbMapInterpreter.get_self
       @rule,@token=work
       @cast=cast
+      @layout=layout
       @bag=Marshal.dump($bag)
       @hau=HA.receipt
       @signals=[]
@@ -61,7 +68,7 @@ module BlueAlolaPrimaryRescue
 
     def owned_frame?
       @rule && @map.equal?($game_map) && pbMapInterpreter.running? &&
-        pbMapInterpreter.get_self.equal?(@actor) && @map.events[2].equal?(@actor) &&
+        pbMapInterpreter.get_self.equal?(@actor) && @map.events[@actor.id].equal?(@actor) &&
         @cast.all? { |id,actor| @map.events[id].equal?(actor) } &&
         @hau.equal?(HA.receipt) && !$game_temp.player_transferring
     end
@@ -75,23 +82,29 @@ module BlueAlolaPrimaryRescue
 
     def pulse(power)
       signal={2=>:shake_1,3=>:shake_2,4=>:shake_3}.fetch(power)
-      witnessed(:BRIDGE,signal,HA.position==AlolaNebbyRescue::PRIMARY_APPROACH &&
+      witnessed(:BRIDGE,signal,HA.position==ENTRY.place &&
         $game_screen.instance_variable_get(:@shake_power)==power &&
         $game_screen.instance_variable_get(:@shake_duration).positive?)
     end
 
     def shield
-      witnessed(:PLAYER,:shield,HA.position==[6028,12,14])
+      witnessed(:PLAYER,:shield,HA.position==shield_position)
+    end
+
+    def shield_position
+      @layout==:v01 ? [6028,42,23] : [6028,12,14]
     end
 
     def fall
-      event=@cast[5]
-      witnessed(:NEBBY,:collapse,HA.position==[6028,12,14] && [event.x,event.y]==[13,15])
+      event=@cast[@layout==:v01 ? 7 : 5]
+      expected=@layout==:v01 ? [42,22] : [13,15]
+      witnessed(:NEBBY,:collapse,HA.position==shield_position && [event.x,event.y]==expected)
     end
 
     def arrive
-      event=@cast[6]
-      witnessed(:TAPU_KOKO,:rescue,HA.position==[6028,12,14] && [event.x,event.y]==[14,14])
+      event=@cast[@layout==:v01 ? 8 : 6]
+      expected=@layout==:v01 ? [42,20] : [14,14]
+      witnessed(:TAPU_KOKO,:rescue,HA.position==shield_position && [event.x,event.y]==expected)
     end
 
     def reward_context?(rule,token)
@@ -100,15 +113,17 @@ module BlueAlolaPrimaryRescue
 
     def finish
       HA.need(owned_frame? && @rule.stage==:rescued &&
-        HA.position==AlolaNebbyRescue::PRIMARY_APPROACH &&
+        HA.position==ENTRY.place &&
         @signals==AlolaNebbyRescue::SEQUENCE.map(&:first) && Marshal.dump($bag)==@bag,
         "native rescue did not return correctly or changed the inventory")
+      # The return walk faces west. Face the owned actor again before offering its item.
+      $game_player.turn_up if @layout==:v01
       if defined?(BlueAlolaPrimaryNebbyReward)
         outcome=BlueAlolaPrimaryNebbyReward.deliver(@rule,@token)
         HA.need(outcome==:gifted,"Sparkling Stone not delivered: #{outcome}")
       end
       @finished=@signals.dup.freeze
-      @rule=@token=@map=@actor=@cast=@bag=@hau=nil
+      @rule=@token=@map=@actor=@cast=@bag=@hau=@layout=nil
       true
     end
   end

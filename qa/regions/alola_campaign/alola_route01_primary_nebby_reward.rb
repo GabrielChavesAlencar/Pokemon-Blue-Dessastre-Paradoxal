@@ -32,7 +32,7 @@ module BlueAlolaPrimaryNebbyReward
 
     def deliver(rule,token)
       return :unavailable unless RESCUE.owned_frame? && RESCUE.reward_context?(rule,token) &&
-        ENTRY.owned? && HA.position==AlolaNebbyRescue::PRIMARY_APPROACH &&
+        ENTRY.owned? && HA.position==ENTRY.place &&
         rule.stage==:rescued && state==:new
       item=GameData::Item.try_get(STONE)
       return :item_unavailable unless item && item.is_key_item?

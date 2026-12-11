@@ -301,6 +301,12 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[rescue_v01 rescue_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_lillie_native"
+      require_relative "alola_route01_primary_nebby_reward"
+      return AlolaPrimaryV01LillieProbe.reopen(nonce,saves,profile) if phase=="rescue_v01_cold"
+      return AlolaPrimaryV01LillieProbe.run(nonce,saves,profile,rescue_card:true)
+    end
     if phase == "lillie_v01"
       require_relative "alola_primary_v01_lillie_native"
       return AlolaPrimaryV01LillieProbe.run(nonce,saves,profile)

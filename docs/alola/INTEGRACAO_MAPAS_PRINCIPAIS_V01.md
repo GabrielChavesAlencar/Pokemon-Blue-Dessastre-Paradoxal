@@ -41,3 +41,8 @@ O arquivo `story_outline.json` registra os 11 blocos em ordem do detonado: Casa/
 
 - [Windows #48809567936](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48809567936) confirmou Hau nativo: recusa, derrota sem liberar Iki, revanche e vitória real, acesso autenticado e reabertura do save descartável.
 - A rodada seguinte monta só o NPC Lillie na arte de Mahalo no evento 4, com sprite provisório de Kanto, e espera confirmar cura, Spearow fixo nível 4, derrota, nova tentativa e vitória. Usa o recibo real de Hau do teste anterior e não começa com um save do usuário. Não entrega a Sparkling Stone, não executa ainda o resgate e não abre as Ruínas. A vitória de Spearow, nesta etapa, fica em memória até a sequência do resgate.
+
+### Resgate de Nebby e Sparkling Stone
+
+- [Windows #48818059119](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48818059119) confirmou a cura de Lillie e a luta nativa contra Spearow: recusa sem efeitos, derrota sem avanço, revanche e vitória sem repetir batalhas nem adiantar a recompensa. A falta de recibo de Hau também bloqueou o evento.
+- A rodada seguinte prova os seis sinais do resgate, o retorno ao mesmo local, a entrega única da Sparkling Stone e sua persistência após reabrir a cópia descartável do save de Hau. O catálogo do jogo-base não tem esse item: a definição de item-chave desta prova existe só no processo de teste. As Ruínas continuam fechadas e festival/Hala ficam para a próxima etapa.
