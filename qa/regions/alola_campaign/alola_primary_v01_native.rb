@@ -248,7 +248,8 @@ module AlolaHomeNative
                "wrong species or level in native zone #{x},#{y}: #{species}/#{level}")
           need(row.form==(row.species==:RATTATA ? 1 : 0), "wrong chosen form")
           poke = pbGenerateWildPokemon(species,level)
-          need(poke.species==row.species && poke.form==row.form && poke.level==level,"wrong generated Pokémon")
+          need(poke.species==row.species && poke.form==row.form && poke.level==level,
+               "zone #{x},#{y}, night=#{night}: selection #{species.inspect}, expected #{[row.species,row.form,level].inspect}, generated #{[poke.species,poke.form,poke.level].inspect}")
           stats[poke.species] = true
         end
         need(stats.keys.sort == expected_species.sort,"one species never selected")
