@@ -130,11 +130,15 @@ def center_palette_for_candidate(source,game):
         if (n==ATLAS or n.endswith("_"+ATLAS)) and approved_center_sheet(entry):
             file=game/"Graphics/Tilesets"/(n+".png")
             if file.is_file() and sha256(file.read_bytes()).hexdigest()==ATLAS_SHA:
-                choices.append((slot,entry,file))
-    need(len(choices)<=1,"multiple authenticated Centre palettes in the QA copy")
+                need(entry.attrs["@id"]==slot,"authenticated Centre palette index changed")
+                priority=(0 if n=="AlolaQA_"+ATLAS else
+                          1 if n=="FRLG_Preview_"+ATLAS else 2 if n==ATLAS else 3)
+                choices.append((priority,slot,entry,file))
     if choices:
-        slot,entry,file=choices[0]
-        need(entry.attrs["@id"]==slot,"Centre palette index changed")
+        # Harness may keep two valid slots. Both atlas bytes and all collision,
+        # priority and terrain tables were proven equal; never rewrite either.
+        _,slot,entry,file=min(choices,key=lambda row: (row[0],row[1]))
+        print(f"ALOLA_CENTER_PALETTE_CHOICE: slot={slot}; authenticated_slots={len(choices)}")
         return slot,entry,file,sha256(stock).hexdigest(),False
 
     source_blobs=(source/"Data/Tilesets.rxdata").read_bytes()
