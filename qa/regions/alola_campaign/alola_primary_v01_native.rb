@@ -230,31 +230,49 @@ module AlolaHomeNative
       map_id:6010,event: :route_01_starter_choice,capacity:6}
     need(AlolaStarterDelivery.give(campaign:$PokemonGlobal,party:$player.party,context:context,choice:"ROWLET",
          build:->(id,level){Pokemon.new(id,level)}) == :granted, "scratch starter could not be issued")
-    [false,true].each do |night|
-      AlolaPrimaryZones.define_singleton_method(:night?) { night }
-      [
-        [[3,7],2..3,night ? [:CATERPIE,:BUNEARY,:RATTATA] : [:CATERPIE,:BUNEARY,:YUNGOOS]],
-        [[51,44],4..7,[:SLOWPOKE,:WINGULL,:INKAY]]
-      ].each do |(x,y),levels,expected_species|
-        $game_player.moveto(x,y)
-        stats = {}
-        need($PokemonEncounters.encounter_possible_here? && $PokemonEncounters.encounter_type == :Land,
-             "native engine did not expose grass at #{x},#{y}")
-        srand(6010+x+y)
-        240.times do
-          species,level = $PokemonEncounters.choose_wild_pokemon(:Land)
-          row = GameData::Species.get(species)
-          need(expected_species.include?(row.species) && levels.include?(level),
-               "wrong species or level in native zone #{x},#{y}: #{species}/#{level}")
-          need(row.form==(row.species==:RATTATA ? 1 : 0), "wrong chosen form")
-          poke = pbGenerateWildPokemon(species,level)
-          need(poke.species==row.species && poke.form==row.form && poke.level==level,
-               "zone #{x},#{y}, night=#{night}: selection #{species.inspect}, expected #{[row.species,row.form,level].inspect}, generated #{[poke.species,poke.form,poke.level].inspect}")
-          stats[poke.species] = true
+    # The installed Decades handler can change a generated wild level after
+    # the native table is rolled. Measure raw USUM slots/forms in the scratch
+    # profile only, then verify the normal balancing setting is restored.
+    variable = LevelScalingSettings::WILD_VARIABLE
+    old_difficulty = pbGet(variable)
+    begin
+      pbSet(variable,0)
+      need(pbGet(variable)==0,"could not isolate base encounter levels")
+      [false,true].each do |night|
+        AlolaPrimaryZones.define_singleton_method(:night?) { night }
+        [
+          [[3,7],2..3,night ? [:CATERPIE,:BUNEARY,:RATTATA] : [:CATERPIE,:BUNEARY,:YUNGOOS]],
+          [[51,44],4..7,[:SLOWPOKE,:WINGULL,:INKAY]]
+        ].each do |(x,y),levels,expected_species|
+          $game_player.moveto(x,y)
+          stats = {}
+          need($PokemonEncounters.encounter_possible_here? && $PokemonEncounters.encounter_type == :Land,
+               "native engine did not expose grass at #{x},#{y}")
+          srand(6010+x+y)
+          240.times do
+            species,level = $PokemonEncounters.choose_wild_pokemon(:Land)
+            row = GameData::Species.get(species)
+            need(expected_species.include?(row.species) && levels.include?(level),
+                 "wrong species or level in native zone #{x},#{y}: #{species}/#{level}")
+            need(row.form==(row.species==:RATTATA ? 1 : 0), "wrong chosen form")
+            poke = pbGenerateWildPokemon(species,level)
+            need(poke.species==row.species && poke.form==row.form && poke.level==level,
+                 "zone #{x},#{y}, night=#{night}: selection #{species.inspect}, expected #{[row.species,row.form,level].inspect}, generated #{[poke.species,poke.form,poke.level].inspect}")
+            stats[poke.species] = true
+          end
+          need(stats.keys.sort == expected_species.sort,"one species never selected")
         end
-        need(stats.keys.sort == expected_species.sort,"one species never selected")
       end
+    ensure
+      pbSet(variable,old_difficulty)
     end
+    need(pbGet(variable)==old_difficulty,"wild balancing setting was not restored")
+    $game_player.moveto(3,7)
+    need($PokemonEncounters.encounter_possible_here?,"normal scaling lost West encounter")
+    species,level = $PokemonEncounters.choose_wild_pokemon(:Land)
+    normal = pbGenerateWildPokemon(species,level)
+    need(normal.is_a?(Pokemon) && normal.level >= 1,"native generator with normal balancing failed")
+    puts "ALOLA_PRIMARY_ZONE_BALANCE_RESTORED difficulty=#{old_difficulty}, selected=#{species}/#{level}, generated=#{normal.species}/#{normal.form}/#{normal.level}"
     [[42,37],[49,8],[17,15],[28,16]].each do |x,y|
       $game_player.moveto(x,y)
       need(!$PokemonEncounters.encounter_possible_here? && !$PokemonEncounters.encounter_type,
