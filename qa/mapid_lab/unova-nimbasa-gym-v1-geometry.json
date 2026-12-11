@@ -1,0 +1,1069 @@
+{
+  "area": "Nimbasa Gym, Elesa, Pok\u00e9mon White BW1",
+  "art": {
+    "atlas_credit": "Akizakura16, Shiney570 e UltimoSpriter",
+    "atlas_crop": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "atlas_sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "atlas_url": "https://i.imgur.com/RriSFxo.png",
+    "canvas": [
+      832,
+      640
+    ],
+    "full_board_reference_and_art_same_scale": true,
+    "grid": [
+      26,
+      20
+    ],
+    "raw_sha256": "ae69ff26fd5eee3abfef2ae3d388916d1403c9b7968446ae6d1edc652c1ac351",
+    "retail_raster_in_raw": false,
+    "stretched_tiles": false,
+    "terms": "https://eeveeexpo.com/resources/15/",
+    "tile_px": 32
+  },
+  "battle": false,
+  "dynamic_car_count": 0,
+  "event_count": 0,
+  "geometry": {
+    "berths_decorative_anchors": {
+      "central_boarding": [
+        378,
+        526
+      ],
+      "cody_lower": [
+        280,
+        409
+      ],
+      "east_east_berth": [
+        750,
+        541
+      ],
+      "east_west_berth": [
+        640,
+        542
+      ],
+      "elesa_arrival_on_east": [
+        540,
+        177
+      ],
+      "elesa_return_on_west": [
+        369,
+        178
+      ],
+      "entrance_main": [
+        256,
+        521
+      ],
+      "entrance_return_west": [
+        119,
+        530
+      ],
+      "rolan_upper": [
+        278,
+        252
+      ]
+    },
+    "coordinates_transform_work_to_art": "x-12,y-16",
+    "end_loop_east_above_stage": true,
+    "first_approach_blue": true,
+    "four_plates": [
+      {
+        "name": "first_change_blue",
+        "platform": "centre_lower",
+        "pos": [
+          467,
+          474
+        ],
+        "tint": "blue"
+      },
+      {
+        "name": "second_change_green",
+        "platform": "west_mid_dogleg",
+        "pos": [
+          240,
+          279
+        ],
+        "tint": "green"
+      },
+      {
+        "name": "third_change_purple",
+        "platform": "southeast_transfer",
+        "pos": [
+          716,
+          559
+        ],
+        "tint": "purple"
+      },
+      {
+        "name": "return_red",
+        "platform": "north_elesa",
+        "pos": [
+          413,
+          197
+        ],
+        "tint": "red"
+      }
+    ],
+    "glass_tubes": [
+      {
+        "end": 469,
+        "region": "west_long_a",
+        "width": 36,
+        "x": 95,
+        "y": 185
+      },
+      {
+        "end": 469,
+        "region": "west_long_b",
+        "width": 36,
+        "x": 152,
+        "y": 184
+      },
+      {
+        "end": 437,
+        "region": "central_short_a",
+        "width": 38,
+        "x": 323,
+        "y": 399
+      },
+      {
+        "end": 436,
+        "region": "central_short_b",
+        "width": 38,
+        "x": 413,
+        "y": 398
+      },
+      {
+        "end": 373,
+        "region": "east_long_a",
+        "width": 37,
+        "x": 729,
+        "y": 233
+      },
+      {
+        "end": 374,
+        "region": "east_long_b",
+        "width": 37,
+        "x": 785,
+        "y": 235
+      }
+    ],
+    "north_arena_center": [
+      451,
+      158
+    ],
+    "not_rom_dimensions": true,
+    "one_room": true,
+    "platforms": {
+      "centre_lower": [
+        [
+          346,
+          509
+        ],
+        [
+          409,
+          509
+        ],
+        [
+          412,
+          494
+        ],
+        [
+          431,
+          494
+        ],
+        [
+          428,
+          464
+        ],
+        [
+          498,
+          458
+        ],
+        [
+          501,
+          575
+        ],
+        [
+          486,
+          583
+        ],
+        [
+          347,
+          584
+        ]
+      ],
+      "north_elesa": [
+        [
+          335,
+          164
+        ],
+        [
+          393,
+          161
+        ],
+        [
+          403,
+          181
+        ],
+        [
+          411,
+          128
+        ],
+        [
+          485,
+          127
+        ],
+        [
+          493,
+          169
+        ],
+        [
+          503,
+          177
+        ],
+        [
+          514,
+          161
+        ],
+        [
+          566,
+          161
+        ],
+        [
+          569,
+          226
+        ],
+        [
+          546,
+          238
+        ],
+        [
+          338,
+          238
+        ]
+      ],
+      "southeast_transfer": [
+        [
+          611,
+          517
+        ],
+        [
+          666,
+          517
+        ],
+        [
+          678,
+          535
+        ],
+        [
+          735,
+          535
+        ],
+        [
+          735,
+          507
+        ],
+        [
+          792,
+          507
+        ],
+        [
+          795,
+          584
+        ],
+        [
+          781,
+          596
+        ],
+        [
+          608,
+          595
+        ]
+      ],
+      "southwest_entry": [
+        [
+          85,
+          515
+        ],
+        [
+          160,
+          515
+        ],
+        [
+          166,
+          530
+        ],
+        [
+          211,
+          530
+        ],
+        [
+          213,
+          506
+        ],
+        [
+          287,
+          506
+        ],
+        [
+          289,
+          532
+        ],
+        [
+          308,
+          540
+        ],
+        [
+          308,
+          598
+        ],
+        [
+          298,
+          605
+        ],
+        [
+          281,
+          605
+        ],
+        [
+          280,
+          615
+        ],
+        [
+          224,
+          615
+        ],
+        [
+          220,
+          602
+        ],
+        [
+          201,
+          602
+        ],
+        [
+          201,
+          579
+        ],
+        [
+          86,
+          579
+        ]
+      ],
+      "west_mid_dogleg": [
+        [
+          188,
+          273
+        ],
+        [
+          241,
+          273
+        ],
+        [
+          242,
+          254
+        ],
+        [
+          308,
+          252
+        ],
+        [
+          310,
+          317
+        ],
+        [
+          261,
+          317
+        ],
+        [
+          260,
+          389
+        ],
+        [
+          307,
+          389
+        ],
+        [
+          308,
+          453
+        ],
+        [
+          187,
+          453
+        ]
+      ]
+    },
+    "rail_centerline_visuals_unpowered": {
+      "blue_south_arrival": [
+        "blue",
+        [
+          [
+            255,
+            520
+          ],
+          [
+            250,
+            502
+          ],
+          [
+            193,
+            512
+          ],
+          [
+            192,
+            474
+          ],
+          [
+            210,
+            461
+          ],
+          [
+            412,
+            462
+          ],
+          [
+            426,
+            474
+          ],
+          [
+            459,
+            509
+          ],
+          [
+            435,
+            527
+          ],
+          [
+            378,
+            530
+          ]
+        ]
+      ],
+      "east_inner_transfer": [
+        "purple",
+        [
+          [
+            750,
+            536
+          ],
+          [
+            730,
+            523
+          ],
+          [
+            730,
+            375
+          ],
+          [
+            729,
+            235
+          ],
+          [
+            728,
+            196
+          ],
+          [
+            718,
+            184
+          ],
+          [
+            569,
+            184
+          ],
+          [
+            540,
+            177
+          ]
+        ]
+      ],
+      "east_loop_visible": [
+        "orange",
+        [
+          [
+            550,
+            119
+          ],
+          [
+            580,
+            117
+          ],
+          [
+            608,
+            114
+          ],
+          [
+            633,
+            105
+          ],
+          [
+            691,
+            103
+          ],
+          [
+            713,
+            113
+          ],
+          [
+            725,
+            129
+          ],
+          [
+            722,
+            144
+          ],
+          [
+            708,
+            156
+          ],
+          [
+            672,
+            165
+          ],
+          [
+            625,
+            169
+          ],
+          [
+            584,
+            164
+          ],
+          [
+            567,
+            153
+          ],
+          [
+            553,
+            144
+          ],
+          [
+            541,
+            173
+          ]
+        ]
+      ],
+      "east_outer_transfer": [
+        "purple",
+        [
+          [
+            750,
+            532
+          ],
+          [
+            781,
+            512
+          ],
+          [
+            786,
+            481
+          ],
+          [
+            785,
+            237
+          ],
+          [
+            788,
+            127
+          ],
+          [
+            780,
+            113
+          ],
+          [
+            745,
+            111
+          ],
+          [
+            722,
+            111
+          ],
+          [
+            670,
+            112
+          ],
+          [
+            567,
+            112
+          ],
+          [
+            538,
+            122
+          ],
+          [
+            540,
+            171
+          ]
+        ]
+      ],
+      "east_secondary_service_visual": [
+        "inactive",
+        [
+          [
+            579,
+            379
+          ],
+          [
+            580,
+            442
+          ],
+          [
+            577,
+            505
+          ],
+          [
+            595,
+            524
+          ],
+          [
+            640,
+            526
+          ]
+        ]
+      ],
+      "first_active_green_yellow_alignment": [
+        "green",
+        [
+          [
+            291,
+            278
+          ],
+          [
+            323,
+            269
+          ],
+          [
+            328,
+            247
+          ],
+          [
+            573,
+            246
+          ],
+          [
+            579,
+            267
+          ],
+          [
+            578,
+            327
+          ],
+          [
+            584,
+            348
+          ],
+          [
+            611,
+            362
+          ],
+          [
+            698,
+            391
+          ],
+          [
+            709,
+            420
+          ],
+          [
+            708,
+            536
+          ],
+          [
+            679,
+            549
+          ],
+          [
+            639,
+            548
+          ]
+        ]
+      ],
+      "glass_short_bridge_west": [
+        "blue",
+        [
+          [
+            323,
+            525
+          ],
+          [
+            324,
+            453
+          ],
+          [
+            324,
+            407
+          ]
+        ]
+      ],
+      "inner_west_dock_return": [
+        "blue",
+        [
+          [
+            279,
+            404
+          ],
+          [
+            264,
+            392
+          ],
+          [
+            259,
+            333
+          ],
+          [
+            274,
+            323
+          ],
+          [
+            402,
+            323
+          ],
+          [
+            414,
+            337
+          ],
+          [
+            413,
+            400
+          ],
+          [
+            414,
+            459
+          ],
+          [
+            407,
+            481
+          ],
+          [
+            380,
+            517
+          ]
+        ]
+      ],
+      "interior_green_bend": [
+        "green",
+        [
+          [
+            327,
+            249
+          ],
+          [
+            335,
+            287
+          ],
+          [
+            429,
+            291
+          ],
+          [
+            446,
+            300
+          ],
+          [
+            450,
+            379
+          ],
+          [
+            459,
+            392
+          ],
+          [
+            501,
+            374
+          ],
+          [
+            555,
+            353
+          ],
+          [
+            584,
+            348
+          ]
+        ]
+      ],
+      "interior_light_grid_west_tail": [
+        "inactive",
+        [
+          [
+            217,
+            278
+          ],
+          [
+            205,
+            267
+          ],
+          [
+            205,
+            197
+          ],
+          [
+            219,
+            187
+          ],
+          [
+            314,
+            187
+          ],
+          [
+            324,
+            199
+          ],
+          [
+            325,
+            265
+          ],
+          [
+            308,
+            290
+          ],
+          [
+            246,
+            291
+          ],
+          [
+            218,
+            281
+          ]
+        ]
+      ],
+      "red_return_second_visible_west_rail": [
+        "red",
+        [
+          [
+            152,
+            531
+          ],
+          [
+            152,
+            488
+          ],
+          [
+            152,
+            179
+          ],
+          [
+            168,
+            164
+          ],
+          [
+            301,
+            165
+          ],
+          [
+            313,
+            155
+          ],
+          [
+            313,
+            118
+          ]
+        ]
+      ],
+      "red_west_return": [
+        "red",
+        [
+          [
+            119,
+            531
+          ],
+          [
+            95,
+            487
+          ],
+          [
+            95,
+            123
+          ],
+          [
+            109,
+            112
+          ],
+          [
+            305,
+            114
+          ],
+          [
+            332,
+            115
+          ],
+          [
+            365,
+            119
+          ],
+          [
+            369,
+            171
+          ]
+        ]
+      ]
+    },
+    "return_left_of_elesa_red": true,
+    "scenery_frame_outline": [
+      [
+        22,
+        24
+      ],
+      [
+        835,
+        24
+      ],
+      [
+        835,
+        648
+      ],
+      [
+        307,
+        648
+      ],
+      [
+        307,
+        618
+      ],
+      [
+        268,
+        618
+      ],
+      [
+        268,
+        605
+      ],
+      [
+        199,
+        605
+      ],
+      [
+        199,
+        579
+      ],
+      [
+        100,
+        579
+      ],
+      [
+        100,
+        635
+      ],
+      [
+        22,
+        635
+      ]
+    ],
+    "single_entrance_no_new_warp": true,
+    "southwest_entry_throat": [
+      250,
+      610
+    ],
+    "under_track_scaffolding_not_walkable_declared": [
+      [
+        34,
+        103
+      ],
+      [
+        819,
+        106
+      ],
+      [
+        819,
+        631
+      ],
+      [
+        305,
+        631
+      ],
+      [
+        303,
+        599
+      ],
+      [
+        266,
+        598
+      ],
+      [
+        266,
+        584
+      ],
+      [
+        190,
+        584
+      ],
+      [
+        187,
+        554
+      ],
+      [
+        103,
+        551
+      ],
+      [
+        103,
+        627
+      ],
+      [
+        35,
+        627
+      ]
+    ],
+    "visible_guide_crop": [
+      252,
+      323,
+      660,
+      637
+    ],
+    "work_guide_crop": [
+      242,
+      312,
+      660,
+      642
+    ]
+  },
+  "mapid": 4039,
+  "new_passability": false,
+  "npc_count": 0,
+  "registry": {
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "evidence": "ur01:reference_only:734dfb5420753c7e7bb99a244b560c9d71a4d202",
+    "key": "unova:bw:nimbasa_gym",
+    "not_nimbasa_exterior_id": 4038,
+    "revision": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "separate_id_allocated": false,
+    "state": "reserved"
+  },
+  "source": {
+    "captures": [
+      {
+        "name": "scene-44.png",
+        "sha256": "e440bec37aea69ad0cf8d15b288c3f0db665ee6b284d7140484f5e2da6939f13",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch04_screen44.png"
+      },
+      {
+        "name": "scene-45.png",
+        "sha256": "8a4487109025be653f7fb3d5c3d7dba9b135b29c1bd3826495f8a81aea208f37",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch04_screen45.png"
+      },
+      {
+        "name": "scene-48.png",
+        "sha256": "5bda3d08eca2d6f554e7a942388e3784a541d0951d324b82f0b75ca698c48e0c",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch04_screen48.png"
+      },
+      {
+        "name": "scene-50.png",
+        "sha256": "3075fe78ca31df5bf9250c90d349702d957414b664297795dba0470c690f0cd3",
+        "url": "https://www.pokeballinsider.com/assets/pokeballinsider.com/images/black-white/walkthrough/ch04_screen50.png"
+      }
+    ],
+    "no_original_pixel_assembly": true,
+    "official_guide_page_image_sha256": "65f5abee45d736a5e6f6f59cd9d7a447f9e522c73fb67bbbf611c1d935fe12ce",
+    "official_guide_title": "The Official Pok\u00e9mon Strategy Guide: Black Version, White Version (Prima, 2011), p. 108",
+    "public_guide_url": "https://www.scribd.com/document/995493068/Prima-2011-Pokemon-Black-White",
+    "story_guide": "https://www.pokebip.com/page/jeux-video/pokemon-noir-blanc/soluce/partie4",
+    "version": "BW1, not Old Gym of B2W2 nor B2W2 fashion runway",
+    "white_ds_playthrough": "https://www.youtube.com/watch?v=o01VDxUL5F8",
+    "white_ds_storyboard_sha256": "b075b563d9ce3475824d467286295767bfbf128a02fff26a40a278c54cb254ef"
+  },
+  "state": "visual_not_mounted",
+  "switch_logic": false,
+  "warp_count": 0
+}
