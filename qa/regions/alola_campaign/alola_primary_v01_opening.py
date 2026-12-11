@@ -22,6 +22,7 @@ SPRITES = {
     "POKEMON_Meowth": "97060cda1dd0dda55c72cde6480562bf0fcb8a3eeaf5f1641fbce7a14f6b8528",
     "Object ball": "749ce201df023237c76a5a1621ff21aa474ae04f6f6cb50aa051e43afe10fc7d",
 }
+SPRITE_ALIASES={"NPC 28":"AlolaV01MomKanto","POKEMON_Meowth":"AlolaV01MeowthKanto","Object ball":"AlolaV01ItemBallKanto"}
 HOME_DOOR, HOME_ARRIVAL, ROUTE_DOOR, ROUTE_ARRIVAL = (11,14),(11,13),(42,36),(42,37)
 HOME_SPAWN=(17,4)
 DIRECTIONS={(1,0),(-1,0),(0,1),(0,-1)}
@@ -135,7 +136,7 @@ def promote(home_blob,route_blob,*,home_sheet,route_sheet,home_atlas,route_atlas
          text(route_sheet.attrs['@tileset_name']).endswith('Outside'),"wrong tileset roles")
     for spr, pin in SPRITES.items():
         need(spr in source_sprites and digest(source_sprites[spr])==pin, f"unauthenticated sprite {spr}")
-        need(mounted_names.get(spr)==spr, f"{spr}: install/remap contract not verified")
+        need(mounted_names.get(spr) in (spr,SPRITE_ALIASES[spr]), f"{spr}: install/remap contract not verified")
     home,route=loads(home_blob),loads(route_blob)
     for raw,shape,where,target,sheet in (
         (home,(22,16),HOME_DOOR,(ROUTE,*ROUTE_ARRIVAL,2),home_sheet),
@@ -161,7 +162,15 @@ def promote(home_blob,route_blob,*,home_sheet,route_sheet,home_atlas,route_atlas
     for e in act.values():
         x,y=e.attrs['@x'],e.attrs['@y']
         need(any((x+dx,y+dy) in seen for dx,dy in DIRECTIONS),"unreachable house interaction")
-    add_new(home,act)
+    def remap_sprites(events):
+        for event in events.values():
+            for page in event.attrs['@pages']:
+                g=page.attrs['@graphic'].attrs
+                name=text(g['@character_name'])
+                if name:
+                    g['@character_name']=mounted_names[name].encode('ascii')
+        return events
+    add_new(home,remap_sprites(act))
     route_floor=dry(route,route_sheet)
     base=connected(ROUTE_ARRIVAL,route_floor)
     item_cells={xy for _,xy in ITEMS.values()}
@@ -170,5 +179,5 @@ def promote(home_blob,route_blob,*,home_sheet,route_sheet,home_atlas,route_atlas
     remained=connected(ROUTE_ARRIVAL,route_floor-item_cells)
     need(guarded<=remained and all(any((x+dx,y+dy) in remained for dx,dy in DIRECTIONS)
         for x,y in item_cells),"an item blocks travel or cannot be reached")
-    add_new(route,{i:ball_event(i,item,xy) for i,(item,xy) in ITEMS.items()})
+    add_new(route,remap_sprites({i:ball_event(i,item,xy) for i,(item,xy) in ITEMS.items()}))
     return {HOME:serialize(home,extra_classes=CLASSES),ROUTE:serialize(route,extra_classes=CLASSES)}

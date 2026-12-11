@@ -1,0 +1,149 @@
+"""Exercise persisted native home transfers on the approved Route 1B terrain."""
+from collections import deque
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+
+from alola_home_native import boot, inject, require, sha, snap, validate_palette
+from alola_home_compile import compile_source
+from alola_home_layout import PATH
+from alola_route01_primary_home import wire_home
+from alola_route01_primary_starter import wire_starter, path
+from alola_route01_primary_hau import wire_hau
+from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
+from alola_route_outskirts_compose import school
+from alola_route01_primary import engine_bytes
+from al00_baseline import LAB, ROOT, check
+from server.ruby_marshal import RubyObject, loads
+from stage import serialize
+
+CASE="ALOLA_PRIMARY_V01_HOME_ROUTE_CONTENT_NATIVE_OK"
+BASE="ALOLA_PRIMARY_V01_STOCK_OK"
+
+
+def route_bytes(game):
+    from hashlib import sha256
+    data = game / "Data"
+    midi = loads((data / "Map276.rxdata").read_bytes())
+    slot = midi.attrs["@tileset_id"]
+    sheet = loads((data / "Tilesets.rxdata").read_bytes())[slot]
+    name = sheet.attrs["@tileset_name"].decode("ascii")
+    sea = sheet.attrs["@autotile_names"][0].decode("ascii")
+    require(re.fullmatch(r"(?:[A-Za-z0-9]+_)*Outside", name) and
+            re.fullmatch(r"(?:[A-Za-z0-9]+_)*Sea", sea), "wrong staged palette names")
+    require(sha256((game / "Graphics/Autotiles" / (sea+".png")).read_bytes()).hexdigest() ==
+            "abedadfe35d9d8bea6b3f46a076297c9b42ebd5a68fcc28703b13397d3478da0",
+            "changed Sea autotile")
+    return engine_bytes(sheet, (game / "Graphics/Tilesets" / (name+".png")).read_bytes(),
+                        (slot, school.map_bytes))
+
+
+def main():
+    require(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
+            os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
+            os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
+            os.getenv("GITHUB_REF")=="refs/heads/qa/alola-mapas-principais-v01",
+            "runner/branch only; no personal data")
+    read_json=lambda p:json.loads(p.read_text(encoding="utf8"))
+    check(read_json(LAB/"alola_lab_candidate.json"),read_json(LAB/"extended_registry.json"))
+    runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    legacy=(ROOT/"alola-native-harness").resolve(strict=True)
+    source=(legacy/".blue-work/frlg-source/Essentials FRLG").resolve(strict=True)
+    require(legacy.parent==ROOT and source.is_relative_to(legacy),"bad checkout/source")
+    game=runner/"blue-alola-primary-home-runtime"
+    profile=runner/"blue-alola-primary-home-profile"
+    original=legacy/".blue-work/kanto-mapid-reindexed-178"
+    receipt=runner/"blue-alola-primary-v01-native.json"
+    require(not game.exists() and not profile.exists() and not receipt.exists(),"scratch already used")
+    original_data=original/"Data"
+    original_hash=snap(original_data)
+    protected={n:sha(original_data/n) for n in ("MapInfos.rxdata","Tilesets.rxdata","Scripts.rxdata")}
+    require(len(original_hash)==385 and "map278.rxdata" in original_hash,"baseline mismatch")
+    shutil.copytree(original,game)
+    data=game/"Data"
+    for d in ("appdata","local","home","saves"):
+        (profile/d).mkdir(parents=True)
+    for renderer in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+        src=runner/"blue-alola-home6027-mesa/x64"/renderer
+        if src.is_file():
+            shutil.copy2(src,game/renderer)
+    require((game/"opengl32.dll").is_file(),"no checked Windows renderer")
+    shutil.copy2(Path(__file__).with_suffix(".rb"),data/"alola_home_native.rb")
+    shutil.copy2(legacy/"qa/mapid_lab/alola_seam_iki_diagnose.rb",data/"alola_seam_iki_diagnose.rb")
+    scripts=data/"Scripts.rxdata"
+    scripts.write_bytes(inject(scripts.read_bytes()))
+    nonce=secrets.token_hex(12)
+    env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET"))}
+    env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),USERPROFILE=str(profile/"home"),
+               BLUE_ALOLA_HOME6027_PROFILE=str(profile),BLUE_ALOLA_HOME6027_NONCE=nonce,
+               GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
+    boot(game,profile,"baseline",f"{nonce},{BASE},278",env,2)
+    stock=snap(data)
+    infos=data/"MapInfos.rxdata"
+    old=loads(infos.read_bytes())
+    original_palette=sha(data/"Tilesets.rxdata")
+    require(set(stock)==set(original_hash) and len(old)==385 and not ({6010,6027}&set(old)),
+            "an existing owner would be replaced")
+    require(276 in old and not ({6010,6030,6000,6027,6028}&set(old)),
+            "existing IDs would be overwritten or an external exit was found")
+    room=read_json(PATH)
+    require(room["anchor"]["front_door_approach"] == [11,14] and
+            room["grid"][13][11] == "." and room["grid"][15][11] == "#",
+            "starter home layout changed")
+    home_slot=validate_palette(data,source)
+    home=compile_source(source,room,home_slot,return_bytes=True)
+    base_maps=wire_home(home,route_bytes(game))
+    tiles=loads((data/"Tilesets.rxdata").read_bytes())
+    route_slot=loads(base_maps[6010]).attrs["@tileset_id"]
+    base_maps[6010]=wire_hau(wire_starter(base_maps[6010]),tiles[route_slot])
+    base_event_fingerprints={m:loads(b).attrs["@events"] for m,b in base_maps.items()}
+    def atlas(slot):
+        return (game/"Graphics/Tilesets"/(tiles[slot].attrs["@tileset_name"].decode("ascii")+".png")).read_bytes()
+    sprites={}
+    for name in SPRITES:
+        stock_sprite=source/"Graphics/Characters"/(name+".png")
+        sprite=stock_sprite.read_bytes()
+        import hashlib
+        require(hashlib.sha256(sprite).hexdigest()==SPRITES[name],"Kanto sprite source differs")
+        dst=game/"Graphics/Characters"/(SPRITE_ALIASES[name]+".png")
+        with dst.open("xb") as f:f.write(sprite)
+        sprites[name]=sprite
+    payloads=promote(base_maps[6027],base_maps[6010],home_sheet=tiles[home_slot],
+        route_sheet=tiles[route_slot],home_atlas=atlas(home_slot),route_atlas=atlas(route_slot),
+        source_sprites=sprites,mounted_names=SPRITE_ALIASES)
+    for m,v in base_event_fingerprints.items():
+        assert all(loads(payloads[m]).attrs["@events"][i]==ev for i,ev in v.items())
+    floor=dry(loads(payloads[6027]),tiles[home_slot])-{(7,10),(17,12),(11,14)}
+    steps=path(HOME_SPAWN,HOME_ARRIVAL,floor)
+    (data/"alola-primary-v01-home-walk.txt").write_text("\n".join(" ".join(map(str,d)) for d in steps)+"\n",encoding="ascii")
+    index=dict(old)
+    issued={}
+    for offset,(mid,blob) in enumerate(sorted(payloads.items()),1):
+        result=data/f"Map{mid:03}.rxdata"
+        with result.open("xb") as out:
+            out.write(blob)
+        issued[result.name.casefold()]=sha(result)
+        index[mid]=RubyObject("RPG::MapInfo",{"@name":f"[Alola QA] {mid}".encode("ascii"),
+          "@parent_id":0,"@order":max(v.attrs["@order"] for v in old.values())+offset,
+          "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+    infos.write_bytes(serialize(index))
+    require(loads(infos.read_bytes())==index,"baseline MapInfos changed")
+    boot(game,profile,"seam",f"{nonce},{CASE},6027,6010,2,{len(steps)}",env,1)
+    require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
+            and sha(data/"Tilesets.rxdata")==original_palette and not any((profile/"saves").iterdir()),
+            "maps, palette or saves changed unexpectedly after native test")
+    require(snap(original_data)==original_hash and
+            all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
+    receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
+        "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":False,"route_door":[42,36],"route_arrival":[42,37],
+        "preserved":True,"save_files":0,"installed":False,"other_exits_opened":False},
+        sort_keys=True)+"\n",encoding="utf8")
+    print(receipt.read_text(encoding="utf8"))
+    print(CASE)
+
+
+if __name__=="__main__":
+    main()
