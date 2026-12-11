@@ -39,7 +39,9 @@ def probe_r06_seam_from_native_r05(game, recipe, scratch, head):
          os.getenv("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.getenv("GITHUB_REPOSITORY")=="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal" and
          os.getenv("GITHUB_REF")=="refs/heads/qa/mapid-windows-kalos-r05-source" and
-         os.getenv("GITHUB_WORKFLOW")=="MapID Windows Kalos - fronteira real R05 para R06" and
+         (os.getenv("GITHUB_WORKFLOW")=="MapID Windows Kalos - fronteira real R05 para R06" or
+          (os.getenv("GITHUB_WORKFLOW")=="MapID Windows Kalos - caminhada R06 descartável" and
+           os.getenv("BLUE_MAPID_R06_WALK")=="1")) and
          os.getenv("GITHUB_SHA")==head and
          scratch==recipe.parent/"scratch" and
          game.resolve(strict=True).is_relative_to((recipe/".blue-work").resolve(strict=True)) and
@@ -172,8 +174,23 @@ def native(scratch,game,recipe,seven,head,physical,legacy,modified,art,expected_
         prepare(scratch,game,recipe,head)
         from qa.mapid_lab.kalos_windows_r05_native_compile import compile_only
         compile_only(scratch,game,recipe,mesa,head,keep_ready=True)
-        if os.getenv("BLUE_MAPID_R06_PREIMAGE_ONLY")=="1":
+        r06=os.getenv("BLUE_MAPID_R06_WALK")=="1"
+        if r06 or os.getenv("BLUE_MAPID_R06_PREIMAGE_ONLY")=="1":
             probe_r06_seam_from_native_r05(game,recipe,scratch,head)
+            if not r06:
+                return
+        if r06:
+            from qa.mapid_lab.kalos_windows_r06_mount_scope import mounted
+            provider=Path(os.environ["RUNNER_TEMP"])/( "kalos-r06-provider-"+os.environ["GITHUB_RUN_ID"]+".rb")
+            with mounted(scratch,game,recipe,provider,head):
+                short=all_parents(recipe.parent/"run")
+                need(not os.path.lexists(short),"Old R06 short native root exists")
+                os.rename(game,short)
+                try:
+                    run(scratch,short,recipe,mesa,head,topology)
+                finally:
+                    os.rename(short,game)
+            print("MAPID_WINDOWS_KALOS_R06_NATIVE_QA_ROLLBACK_OK",flush=True)
             return
         short=all_parents(recipe.parent/"run")
         need(not os.path.lexists(short),"Old short native walk root exists")
