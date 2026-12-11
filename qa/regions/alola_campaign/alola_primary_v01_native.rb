@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[hau_v01 hau_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_hau_native"
+      return AlolaPrimaryV01HauProbe.run(phase,nonce,saves,profile)
+    end
     if phase == "transit"
       require_relative "alola_primary_v01_iki_mahalo_native"
       return AlolaPrimaryV01IkiProbe.run(nonce,profile)

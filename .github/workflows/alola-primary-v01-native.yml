@@ -9,6 +9,7 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_native_zones.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_field_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_iki*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hau_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/map6000_usum_v01.json'
       - 'qa/regions/alola_campaign/primary_v01/map6028_usum_v01.json'
       - 'qa/regions/alola_campaign/primary_v01/map6010_grass_certificate.csv'
@@ -104,6 +105,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Guarda de Iki e Mahalo inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_mahalo_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha de Iki e Mahalo inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hau_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha de Hau inválida.' }
           python -B qa/regions/alola_campaign/alola_primary_v01_native.py
           if ($LASTEXITCODE -ne 0) { throw 'Falha na travessia, coleta ou reabertura no motor.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

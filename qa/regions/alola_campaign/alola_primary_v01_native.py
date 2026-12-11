@@ -6,12 +6,13 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import subprocess
 
 from alola_home_native import boot, inject, require, sha, snap, validate_palette
 from alola_home_compile import compile_source
 from alola_home_layout import PATH
 from alola_route01_primary_home import wire_home
-from alola_route01_primary_starter import wire_starter, path
+from alola_route01_primary_starter import wire_starter, path, route_floor
 from alola_route01_primary_hau import wire_hau
 from alola_primary_v01_zones import game_table, native_cells, grass_cells
 from alola_primary_v01_iki_mahalo import wire as wire_iki_mahalo
@@ -208,12 +209,64 @@ def main():
             "transit altered original maps or metadata")
     require({p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
             "transit rewrote the opening scratch save")
+    # Exercise real Hau after the map-only round passes. This branch never
+    # installs the scaler adapter outside the disposable GitHub runner.
+    probe=legacy/"qa/mapid_lab/alola_hau_scaler_source_probe.rb"
+    probe_blob=probe.read_bytes().replace(b"\r\n",b"\n")
+    require(sha1(f"blob {len(probe_blob)}\0".encode("ascii")+probe_blob).hexdigest()==
+            "3d468a0c3afb1f27fcf3b9e32cb022487da8d1fc","pinned AP06 source probe differs")
+    for rel,n,want in (
+          ("Graphics/Characters/NPC_USUM_Hau.png",7731,"2b75a16b324c7c8b71e94c412dad19d780407381"),
+          ("Graphics/Trainers/ALOLAN_USUM_HAU.png",2419,"a0f2c19bef92e3d910dce4d18ea0640d123beb2e")):
+        raw=(game/rel).read_bytes()
+        require(len(raw)==n and sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()==want,
+                "native Hau art differs: "+rel)
+    modified={}
+    for role,name in (("campaign","Campaign.rb"),("story","Story.rb")):
+        rel=Path("Plugins/ZZZZ Blue Story and Presentation")/name
+        local=game/rel
+        before=local.read_bytes()
+        baseline=(original/rel).read_bytes()
+        require(before==baseline,"unexpected scaler modification before Hau QA: "+name)
+        call=f"STDOUT.binmode; STDOUT.write AlolaHauScalerSourceProbe.preview(:{role},STDIN.binmode.read)"
+        patch=subprocess.run(["ruby","-r",str(probe),"-e",call],
+                             input=baseline.replace(b"\r\n",b"\n"),capture_output=True)
+        require(patch.returncode==0 and len(patch.stdout)>len(baseline.replace(b"\r\n",b"\n")),
+                "pinned Hau scaler patch did not apply: "+patch.stderr.decode("utf8","replace")[-2000:])
+        modified[local]=before
+        local.write_bytes(patch.stdout)
+    shutil.copy2(Path(__file__).with_name("alola_primary_v01_hau_native.rb"),data/"alola_primary_v01_hau_native.rb")
+    route_hau=path((9,10),(8,4),route_floor(tiles[route_slot])-{(10,10),(14,10),(14,8),(9,5),(8,3),(42,36)})
+    (data/"alola-primary-v01-hau-to-iki.csv").write_text(
+        "\n".join(",".join(map(str,row)) for row in route_hau)+"\n",encoding="ascii")
+    hau=runner/"blue-alola-primary-hau-profile"
+    for d in ("appdata","local","home","saves"):
+        (hau/d).mkdir(parents=True)
+    hau_env=dict(env,APPDATA=str(hau/"appdata"),LOCALAPPDATA=str(hau/"local"),
+                 USERPROFILE=str(hau/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hau))
+    hau_marker="ALOLA_PRIMARY_V01_HAU_NATIVE_RETRY_AND_WIN_OK"
+    cold_hau="ALOLA_PRIMARY_V01_HAU_NATIVE_REOPEN_OK"
+    try:
+        boot(game,hau,"hau_v01",f"{nonce},{hau_marker},ROWLET",hau_env,1,timeout=210)
+        hau_slot=list((hau/"saves").iterdir())
+        require(len(hau_slot)==1 and hau_slot[0].is_file(),"expected one isolated Hau slot")
+        hau_hash=sha(hau_slot[0])
+        boot(game,hau,"hau_v01_cold",f"{nonce},{cold_hau},ROWLET",hau_env,1)
+        require(list((hau/"saves").iterdir())==hau_slot and sha(hau_slot[0])==hau_hash,
+                "Hau save was rewritten on reopen")
+    finally:
+        for f,raw in modified.items():
+            f.write_bytes(raw)
+    require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
+            and sha(data/"Tilesets.rxdata")==original_palette
+            and {p.name:sha(p) for p in (profile/"saves").iterdir() if p.is_file()}==after_grant,
+            "Hau replay altered map assets or the opening save")
     require(snap(original_data)==original_hash and
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
-        "iki_gate_denials":2,"hau_receipt_fixture":True,"ruins_opened":False,
+        "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -221,6 +274,8 @@ def main():
     print("ALOLA_PRIMARY_V01_NATIVE_ZONES_TWO_TABLES_OK")
     print("ALOLA_PRIMARY_V01_WILD_FIELD_CAPTURE_OK")
     print(transit_marker)
+    print(hau_marker)
+    print(cold_hau)
 
 
 if __name__=="__main__":
