@@ -23,7 +23,7 @@ def validate(v,maps):
     crop = o['bw1_port_crops_exact_pixels_match']
     assert set(crop) == {'b2f','north_east','south_west','south_east','inside_steps'}
     g = v['reference_coordinate_space']
-    assert len(g['shell']) == 40 and len(g['floor_regions']) == 7 and len(g['raised_rock']) == 12
+    assert len(g['shell']) == 40 and len(g['floor_regions']) == 7 and len(g['raised_rock']) == 13
     assert len(g['fixed_charged_crystals']) == len(g['floating_crystals_visual']) == 5
     a=v['visual_anchors']
     steps=g['external_floor_steps']
