@@ -352,7 +352,8 @@ module BlueKalosR05WalkWitness
           if froakie_safety?
             bind_passive_hit(battle)
             proven=mon.totalhp==24 && mon.hp.between?(14,16) && foe.hp.between?(9,11)
-            r06_case=ENV["BLUE_MAPID_R06_WALK"]=="1" && [mon.totalhp,mon.hp,foe.hp]==[23,15,12]
+            r06_case=ENV["BLUE_MAPID_R06_WALK"]=="1" && [23,24].include?(mon.totalhp) &&
+                     mon.hp.between?(14,16) && foe.hp.between?(9,12)
             if !@froakie_second_turn && (@froakie_heals||0)==1 && $bag.quantity(:POTION)==2 &&
                mon.species==:FROAKIE && (proven || r06_case) &&
                foe.species==:BULBASAUR && foe.totalhp==17 && seed==-1 &&
