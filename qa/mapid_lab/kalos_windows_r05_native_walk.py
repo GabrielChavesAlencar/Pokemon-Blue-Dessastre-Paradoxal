@@ -1,5 +1,6 @@
 """Play the authenticated next Kalos segment with the existing keyboard driver."""
 from pathlib import Path
+import json
 import os
 import time
 
