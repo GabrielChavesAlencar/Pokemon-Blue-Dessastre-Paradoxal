@@ -21,6 +21,7 @@ VIOLA="Data/blue-kalos-r04-owned-viola.rb"
 R05_WITNESS="Data/blue-kalos-r05-owned-walk.rb"
 PASSIVE_HIT="Data/blue-kalos-r05-passive-hit.rb"
 R05_PROVIDER="Data/blue-mapid-kalos-r05-stage/KalosCamphrier.rb"
+R06_WITNESS="Data/blue-mapid-kalos-r06-walk-witness.rb"
 DGL="b000e06575f6aeef1b8a21ed9291b5ed57658fbb"
 
 
@@ -66,6 +67,11 @@ def write_attested_manifest(game):
       "Data/Map5022.rxdata","Data/Map5071.rxdata","Data/Map5110.rxdata","Data/blue-kalos-post-viola-ready.txt"])
     known={"Data/trainer_types.dat":"c1bdfc1e46b991d2304d889ff28d2ffd04aa3297777eca3cff667a4592d239af",
            "Data/trainers.dat":"be0698519ec672aeedd5166a2f546c6aee87758cb11b322eee40a11f2d15defc"}
+    if os.getenv("BLUE_MAPID_R06_WALK")=="1":
+        from qa.mapid_lab.kalos_windows_r06_mount_scope import CANDIDATE, PROVIDER_SHA
+        known.update(CANDIDATE)
+        known[R05_PROVIDER]=PROVIDER_SHA
+        required=sorted(set(required)|set(known))
     proven={rel:sha256(all_parents(game/rel).read_bytes()).hexdigest() for rel in required}
     need(all(proven[rel]==s for rel,s in known.items()),
          "Native trainer table differs from compile-only proof; refuse game boot")
@@ -93,6 +99,7 @@ def inject(raw):
       load "{R05_PROVIDER}"
       load "{PASSIVE_HIT}" if ENV["BLUE_KALOS_FROAKIE_SECOND_POTION"] == "1"
       load "{R05_WITNESS}"
+      load "{R06_WITNESS}" if ENV["BLUE_MAPID_R06_WALK"] == "1"
       BlueKalosNativeWalk.install
     rescue LoadError, SyntaxError, StandardError => e
       File.binwrite(File.join(ENV.fetch("BLUE_KALOS_WALK_PROOF"),"error.txt"),e.full_message)
@@ -133,6 +140,10 @@ def run(scratch,game,recipe,mesa,head,config):
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsViolaAuthoredTeam.rb").read_bytes())
         with plain(game/R05_WITNESS).open("xb") as f:
             f.write(plain(recipe/"qa/mapid_lab/KalosWindowsR05WalkWitness.rb").read_bytes())
+        if os.getenv("BLUE_MAPID_R06_WALK")=="1":
+            with plain(game/R06_WITNESS).open("xb") as f:
+                changes.append(game/R06_WITNESS)
+                f.write(plain(recipe/"qa/mapid_lab/KalosWindowsR06WalkWitness.rb").read_bytes())
         if passive:
             raw=plain(recipe/"qa/mapid_lab/KalosPassiveNativeHit.rb").read_bytes().replace(b"\r\n",b"\n")
             need(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()=="ad4abbdccf393aa0493fa278cb70badc3823f8dc",
