@@ -4,9 +4,9 @@ module BlueKalosWindowsOwnedCheckpoint
   FILE_A="File A".freeze
 
   def qa_owned_checkpoint_context?
+    return false unless @marks["sycamore_real_win"] && @marks["sycamore_new_party_member"]
     f=BlueKalosOpening.flags
     $game_map && $game_player && $player && pos==POINT &&
-      @marks["sycamore_real_win"] && @marks["sycamore_new_party_member"] &&
       f && f["sycamore_won"]==true && f["sycamore_partner"]=="BULBASAUR" &&
       !f.key?("shabboneau_briefed") && BlueKalosCamphrier.r05_open? &&
       !BlueKalosCamphrier.r06_open? && $player.party.map(&:species)==[:FROAKIE,:BULBASAUR]
