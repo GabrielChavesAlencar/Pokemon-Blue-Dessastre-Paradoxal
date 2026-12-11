@@ -130,3 +130,7 @@ jobs:
       - name: Provar Cut somente no ator e na planta autenticados
         shell: bash
         run: ruby qa/mapid_lab/kalos_parfum_cut_relocation_contract.rb
+
+      - name: Provar as páginas RGSS candidatas da ponte sem ativar a Rota 7
+        shell: bash
+        run: python3 -B -u qa/mapid_lab/kalos_r07_bridge_packet_contract.py
