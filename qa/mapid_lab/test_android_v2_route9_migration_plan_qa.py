@@ -34,7 +34,7 @@ def index(ids, route, center):
 def raw_route(tileset=2049, event=(20,23)):
     ruby_event = RubyObject("RPG::Event", {"@id":2, "@x":event[0], "@y":event[1]})
     return serialize(RubyObject("RPG::Map", {"@width":72, "@height":75,
-                         "@tileset_id":tileset, "@events":{2:ruby_event}}))
+                         "@tileset_id":tileset, "@events":{2:ruby_event}}), {"RPG::Event"})
 
 
 def raw_center(tileset=2050, width=18):
