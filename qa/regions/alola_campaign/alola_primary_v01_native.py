@@ -190,8 +190,17 @@ def main():
         "\n".join(",".join(map(str,row)) for row in itinerary)+"\n",encoding="ascii")
     for n in ("alola_primary_v01_iki_mahalo_native.rb","alola_primary_v01_iki_transit.rb",
               "alola_route01_primary_iki_event.rb","alola_route01_primary_hau_event.rb",
-              "alola_first_hau_gate.rb","alola_hau_scaler_exemption.rb"):
-        shutil.copy2(Path(__file__).with_name(n),data/n)
+              "alola_first_hau_gate.rb"):
+        src=Path(__file__).with_name(n)
+        require(src.is_file(),f"missing transit dependency: {n}")
+        shutil.copy2(src,data/n)
+    # The prior Hau test also loads this AP06 dependency from its pinned
+    # checkout, not from qa/regions/alola_campaign.
+    from hashlib import sha1
+    hau_helper=(legacy/"qa/mapid_lab/alola_hau_scaler_exemption.rb").read_bytes().replace(b"\r\n",b"\n")
+    require(sha1(f"blob {len(hau_helper)}\0".encode("ascii")+hau_helper).hexdigest()==
+            "35c4af71476210fc28d67791a0d1c80b90eca29f","pinned Hau dependency differs")
+    (data/"alola_hau_scaler_exemption.rb").write_bytes(hau_helper)
     transit_marker="ALOLA_PRIMARY_V01_IKI_MAHALO_TRANSIT_NATIVE_OK"
     boot(game,profile,"transit",f"{nonce},{transit_marker},6,2",env,1)
     require(snap(data)=={**stock,**issued} and loads(infos.read_bytes())==index
