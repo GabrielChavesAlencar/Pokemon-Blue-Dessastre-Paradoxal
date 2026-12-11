@@ -19,6 +19,7 @@ module BlueAlolaPrimaryV01Lab
   ENTRY_NAME="Alola V01: laboratório de Kukui"
   EXIT_NAME="Alola V01: saída do laboratório"
   KUKUI_NAME="Alola V01: Kukui e Rotom"
+  DOOR_MARKER="AlolaV01KukuiKanto"
   ENTRY_SCRIPT="BlueAlolaPrimaryV01Lab.entering?"
   KUKUI_SCRIPT="BlueAlolaPrimaryV01Lab.kukui"
   LINES=["Kukui: Rotom, pode ajudar este Treinador com o Pokédex?",
@@ -52,7 +53,8 @@ module BlueAlolaPrimaryV01Lab
       door,kukui=data.events.values_at(1,2)
       p=door.pages.first
       q=kukui.pages.first
-      [door.x,door.y,door.name,p.trigger]==[10,14,EXIT_NAME,0] &&
+      [door.x,door.y,door.name,p.trigger,p.graphic.character_name,p.graphic.opacity]==
+        [10,14,EXIT_NAME,0,DOOR_MARKER,0] &&
         exact_commands?(p.list,[201,0],[[0,*OUT,2,0],[]]) &&
         [kukui.x,kukui.y,kukui.name,q.trigger,q.graphic.character_name]==[10,5,KUKUI_NAME,0,"AlolaV01KukuiKanto"] &&
         exact_commands?(q.list,[355,0],[[KUKUI_SCRIPT],[]])
@@ -89,8 +91,8 @@ module BlueAlolaPrimaryV01Lab
       @outcome=:unavailable
       return false unless A.position==OUT && [$game_map.width,$game_map.height]==[68,65] &&
         $game_player.direction==8
-      e=actor?(6,ENTRY_NAME,53,54,"")
-      return false unless e && exact_commands?(e.list,[111,201,412,0],[[12,ENTRY_SCRIPT],[0,*INSIDE,8,0],[],[]])
+      e=actor?(6,ENTRY_NAME,53,54,DOOR_MARKER)
+      return false unless e && e.opacity==0 && exact_commands?(e.list,[111,201,412,0],[[12,ENTRY_SCRIPT],[0,*INSIDE,8,0],[],[]])
       input=context
       unless input && P.expected(**input)
         @outcome=:locked

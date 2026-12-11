@@ -25,11 +25,14 @@ ROUTE_EVENT=6
 GUIDE_EVENT=7
 GUIDE_ACTION=b"BlueAlolaPrimaryV01Lab.guide"
 LAB_HASH="b2fab62b8b18dcc4a02fc71f194d51dfb2995954856de887d53fd707b0c065b8"
+DOOR_MARKER="AlolaV01KukuiKanto"  # Transparent: only used by Game_Event to route Action.
 ATLAS_HASH="4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440"
 DOOR_CONDITION=b"BlueAlolaPrimaryV01Lab.entering?"
 ACTOR_ACTION=b"BlueAlolaPrimaryV01Lab.kukui"
 
 def verified_interior(raw, mid, registry, atlas, sheet):
+    # Git for Windows may check out the approved JSON with CRLF.
+    raw=raw.replace(b"\r\n",b"\n")
     need(sha256(raw).hexdigest()==LAB_HASH and mid==LAB, "unapproved laboratory matrix")
     owners=registry["maps"]
     key="alola:usum:professor_lab"
@@ -78,7 +81,8 @@ def wire_lab(route_blob, approved, registry, outside_sheet, inside_sheet, inside
          25<=len(back)<=35 and 70<=len(iki_home)<=100,"lab walk from the house drifted")
     entry=ev(ROUTE_EVENT,"Alola V01: laboratório de Kukui",OUTSIDE_DOOR,
        [command(111,12,DOOR_CONDITION),command(201,0,LAB,*LAB_ENTRY,8,0,indent=1),
-        command(412),command(0)])
+        command(412),command(0)],DOOR_MARKER)
+    entry.attrs["@pages"][0].attrs["@graphic"].attrs["@opacity"]=0
     guide=ev(GUIDE_EVENT,"Alola V01: Lillie nos Arredores",GUIDE,
         [command(355,GUIDE_ACTION),command(0)],"AlolaV01LillieKanto")
     guide.attrs["@pages"][0].attrs["@graphic"].attrs["@direction"]=4
@@ -95,7 +99,8 @@ def wire_lab(route_blob, approved, registry, outside_sheet, inside_sheet, inside
     exit_walk=path(LAB_APPROACH,LAB_EXIT_STAND,room-{LAB_DOOR,LAB_ACTOR})
     need((len(talk),len(exit_walk))==(6,7),"Kukui floor or approach changed")
     exit_ev=ev(1,"Alola V01: saída do laboratório",LAB_DOOR,
-           [command(201,0,ROUTE,*OUTSIDE_STAND,2,0),command(0)])
+           [command(201,0,ROUTE,*OUTSIDE_STAND,2,0),command(0)],DOOR_MARKER)
+    exit_ev.attrs["@pages"][0].attrs["@graphic"].attrs["@opacity"]=0
     kukui=ev(2,"Alola V01: Kukui e Rotom",LAB_ACTOR,[command(355,ACTOR_ACTION),command(0)],"AlolaV01KukuiKanto")
     kukui.attrs["@pages"][0].attrs["@graphic"].attrs["@direction"]=2
     add_new(lab,{1:exit_ev,2:kukui})
