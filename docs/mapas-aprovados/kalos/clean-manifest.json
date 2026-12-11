@@ -1,5 +1,5 @@
 {
-  "scope": "Kalos: 13 PNGs originais identificados por bytes + 8 PNGs reexportados após igualdade RGB independente (7 rotas; a Rota 7 tem 2 setores). Nada integrado ao jogo.",
+  "scope": "Kalos: 47 cenas com arte-mestre comprovada. Entradas anteriores preservadas; as artes-mestre adicionais estão em recuperacoes_de_mestre. Nenhum mapa integrado.",
   "entries": [
     {
       "name": "liga-az-v1",
@@ -407,5 +407,676 @@
       "sector": null,
       "format_note": "PNG novo, pixels RGB idênticos ao hash de aprovação remoto; somente desenho limpo."
     }
-  ]
+  ],
+  "recuperacoes_de_mestre": [
+    {
+      "group": "rotas",
+      "order": 2,
+      "slug": "r02",
+      "revision": 3,
+      "title": "Rota 2",
+      "asset": "recuperados/rotas/r02-v3.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        736,
+        800
+      ],
+      "bytes": 37198,
+      "sha256": "3ddac8cf52686170dee76175b33744123df283fc838df8f292730efd66957b68",
+      "git_blob_sha1": "cc18ce59e290576094216e7a44bbaba8ba87be48",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4436fa1cb976b154fbfe8b9b5e5e2891b6d6d8b3/qa/mapid_lab/kalos_r02_authored_kanto.py"
+      ],
+      "approved_comparison_sha256": "665c85f55c3b2b20ff6e38ed7dcc4cfb011cbf876f0667fd98bb982e5ab221fe",
+      "approved_panel_crop_xyxy": [
+        20,
+        117,
+        756,
+        917
+      ],
+      "pixel_sha256_rgb": "731e9351f9838f1257785e3a490fc2d85e06a686d9779f2b2aeef1ba78bfb2c3"
+    },
+    {
+      "group": "rotas",
+      "order": 9,
+      "slug": "r09",
+      "revision": 1,
+      "title": "Rota 9",
+      "asset": "recuperados/rotas/r09-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        4800,
+        1600
+      ],
+      "bytes": 344988,
+      "sha256": "5c33dec29c6e2bb3876f5c8979703a8ebad8c13a1e9e9a643ee986ae23966974",
+      "git_blob_sha1": "940bdda05620d6597c4084bd32012693f0db696d",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/kalos_r09_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/93ccdb65a87b47e52aededecfa2df68fa871fe3f/qa/mapid_lab/r09-kit-derivado-kanto.png.part2"
+      ],
+      "approved_comparison_sha256": "0a198a98291217df2b72178af94c6dc3c9793bd2334506019ca85452d9695d1f",
+      "pixel_sha256_rgb": "9e3c230d677fdee84627ff0a36b8a34ad65e6e1abce6c9033ad8afdce91b4605"
+    },
+    {
+      "group": "rotas",
+      "order": 10,
+      "slug": "r10",
+      "revision": 1,
+      "title": "Rota 10",
+      "asset": "recuperados/rotas/r10-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        1984,
+        3392
+      ],
+      "bytes": 327031,
+      "sha256": "c3ef1e2fbb9e8ef16abf97df84d75eb6ecbaa02c1c051fa940701bec0686a9a1",
+      "git_blob_sha1": "249c969cf5b9d850cc57b8eed93152141a73341d",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b4c27962d9948eb6da14caa0420449b23bbdb7fe/qa/mapid_lab/kalos_r10_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b4c27962d9948eb6da14caa0420449b23bbdb7fe/qa/mapid_lab/r10-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b4c27962d9948eb6da14caa0420449b23bbdb7fe/qa/mapid_lab/r10-kit-derivado-kanto.png.b64"
+      ],
+      "approved_comparison_sha256": "46b6901a639ea0386b4c508bd35085aba9e8362ca6268251b4a93bf25f704082",
+      "pixel_sha256_rgb": "0151a98f652bdead62dbef123996a29034868361668fe8139ac34a1061d3ff17"
+    },
+    {
+      "group": "rotas",
+      "order": 11,
+      "slug": "r11",
+      "revision": 1,
+      "title": "Rota 11",
+      "asset": "recuperados/rotas/r11-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2656,
+        1536
+      ],
+      "bytes": 266117,
+      "sha256": "2b1c812c4fb849eaf157aa2a4d0db4cdeae4e2319cb095940487b6d6a5ea7de0",
+      "git_blob_sha1": "4c702a65d7e9665092f5d609ec7eea11eecba946",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/kalos_r11_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4b11d804debe5ee6a18e04faf9fe4325ca45413/qa/mapid_lab/r11-kit-derivado-kanto.png.part1"
+      ],
+      "approved_comparison_sha256": "cd61aba3020f8197a1346cdc60bdbe8b69d29840bd7d3cde68d9cde77f4070a0",
+      "pixel_sha256_rgb": "5b3cb527f2685b5c53f5d3e54d13aa6b53085008d531fb5a4dd1ce1b7f4d98f0"
+    },
+    {
+      "group": "rotas",
+      "order": 12,
+      "slug": "r12",
+      "revision": 1,
+      "title": "Rota 12",
+      "asset": "recuperados/rotas/r12-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2592,
+        1600
+      ],
+      "bytes": 176917,
+      "sha256": "9b3c424815a33dba05b6c82018d89fbe030f4584a224292edea003420fe21dd4",
+      "git_blob_sha1": "3f62a0c0ae074eac3993bb98ce787625ad2c7722",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00b553b4fcf0c95b144d368f4fea580d5fd47456/qa/mapid_lab/kalos_r12_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00b553b4fcf0c95b144d368f4fea580d5fd47456/qa/mapid_lab/r12-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00b553b4fcf0c95b144d368f4fea580d5fd47456/qa/mapid_lab/r12-kit-derivado-kanto.png.b64"
+      ],
+      "approved_comparison_sha256": "de08e30a0e170a7b4087ba1cf8c1def6b16f12f35e0155fda53779f2dc62532d",
+      "pixel_sha256_rgb": "59d89354edd6de4ba0fe2919aeb04a56e3cf3e29991efd57de5b56f5a6b8be4b"
+    },
+    {
+      "group": "rotas",
+      "order": 13,
+      "slug": "r13",
+      "revision": 1,
+      "title": "Rota 13",
+      "asset": "recuperados/rotas/r13-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        4160,
+        2752
+      ],
+      "bytes": 632871,
+      "sha256": "a2cf57f0f1079141a1637a8f1e392b1e758ebcfe870b59f63874f30466d12572",
+      "git_blob_sha1": "223af45c781c23036d1d84dcaf073cb019db5404",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/kalos_r13_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/r13-cells.json.b64",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/r13-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/r13-kit-derivado-kanto.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c08316992318a0f9ab0543a6a5543bc785f4f69e/qa/mapid_lab/r13-kit-derivado-kanto.png.part2"
+      ],
+      "approved_comparison_sha256": "64e3ca44fa36b0de55bc4eac5d2890b8a562de1ca603a5099335ead3d54b87da",
+      "pixel_sha256_rgb": "f948f4e8dc57880b372cfedd152ae3637c1b2f41caa5aa506258858e4670374d"
+    },
+    {
+      "group": "rotas",
+      "order": 14,
+      "slug": "r14",
+      "revision": 1,
+      "title": "Rota 14",
+      "asset": "recuperados/rotas/r14-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2464,
+        4928
+      ],
+      "bytes": 603020,
+      "sha256": "2547fe475d0f14c609f87ab942038fc2521e100cb4155c856d14c7c2db7f4a18",
+      "git_blob_sha1": "a3c25f7cf1cb60f69cd17e48d21a59433ef581d6",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/kalos_r14_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3e5b8f84a3bc1985db60b43958a5bedf5cb43044/qa/mapid_lab/r14-kit-derivado-kanto.png.part2"
+      ],
+      "approved_comparison_sha256": "1ad4e41eb7e6a998a796f758eef9f6da255684fc992c0e20d2d1a1c3e643fb65",
+      "pixel_sha256_rgb": "45265168508c4d2d349915c9d0f5235ff98d5128f084a9c4c1411f42cacc84e5"
+    },
+    {
+      "group": "rotas",
+      "order": 15,
+      "slug": "r15",
+      "revision": 1,
+      "title": "Rota 15",
+      "asset": "recuperados/rotas/r15-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2592,
+        1728
+      ],
+      "bytes": 267322,
+      "sha256": "3b1443352d83db9a602c202204d55357d4b32dee780e1ea51202542c88854111",
+      "git_blob_sha1": "7610ae632776901c26158655155b9959f496a792",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f99b78b0c90515369414063b587c7007d33d93a9/qa/mapid_lab/kalos_r15_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f99b78b0c90515369414063b587c7007d33d93a9/qa/mapid_lab/r15-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f99b78b0c90515369414063b587c7007d33d93a9/qa/mapid_lab/r15-kit-derivado-kanto.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f99b78b0c90515369414063b587c7007d33d93a9/qa/mapid_lab/r15-kit-derivado-kanto.png.part1"
+      ],
+      "approved_comparison_sha256": "029c5fed01ac4e57bc0234fdb16a4754c10eb9a9b85302e552189c6908d6ea1b",
+      "pixel_sha256_rgb": "124bacfc10a1ff8acc5feffe03494b0f8e81f9d44b4903011056522955158ef9"
+    },
+    {
+      "group": "rotas",
+      "order": 16,
+      "slug": "r16",
+      "revision": 1,
+      "title": "Rota 16",
+      "asset": "recuperados/rotas/r16-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2656,
+        1728
+      ],
+      "bytes": 282113,
+      "sha256": "458b9a70dbf7407a19211a83103b92606ef4c0ed0560dc1bdfaa24c22eaa64d4",
+      "git_blob_sha1": "f4999e67f043aa4be191880721a9991d9919d409",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/kalos_r16_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/00ca1839e1441cd01f726dd9a997700b43b1c76b/qa/mapid_lab/r16-kit.png.part2"
+      ],
+      "approved_comparison_sha256": "ddab115e2c38091208e1759014cc57841be30adee40b8311eb4786236ac27ca0",
+      "pixel_sha256_rgb": "112c85240f618bb0348fbfdacedd204adeb52fd3fd0485dc099114af19a2658e"
+    },
+    {
+      "group": "rotas",
+      "order": 17,
+      "slug": "r17",
+      "revision": 1,
+      "title": "Rota 17",
+      "asset": "recuperados/rotas/r17-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2944,
+        2304
+      ],
+      "bytes": 675117,
+      "sha256": "fe0d5e3a6bf532c676b5a6e4d28952e346210ebf9fc2c454b796972ae1d1303d",
+      "git_blob_sha1": "d873ca2d9cc8c3d2c1a41594ec6619e259dd738e",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/kalos_r17_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part2",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b3a92154e0ff5859b86a7aac804d919a166c5bc7/qa/mapid_lab/r17-kit.png.part3"
+      ],
+      "approved_comparison_sha256": "5343100662ce4a3a40eb4ba24beaf3a2fa8f3f4e3b9e68ea6e1a498cce751bd6",
+      "pixel_sha256_rgb": "d791d8a35b0519064a2abaf493353cb2c164d130dcc972a4a244aa675ef02c5f"
+    },
+    {
+      "group": "rotas",
+      "order": 18,
+      "slug": "r18",
+      "revision": 1,
+      "title": "Rota 18",
+      "asset": "recuperados/rotas/r18-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2944,
+        2624
+      ],
+      "bytes": 439979,
+      "sha256": "4ef0ede32252ea22d4fe51ccc33615a7e6fe6533640e5accae2d093abd03ff4a",
+      "git_blob_sha1": "109cc4bbcb45641a64925343d01343cccf601a1d",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/kalos_r18_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/585b611aa136d3ea570532e7cc467096eafcf111/qa/mapid_lab/r18-kit.png.part2"
+      ],
+      "approved_comparison_sha256": "c1859767dc487f41365e4473c36c8df3112950ff4f4ca99cadb91ab3fc1e042a",
+      "pixel_sha256_rgb": "2e5b01f8f634b52a82ccf75abe8d0d970dd36817e725fc597fc0a3089bdc4ee8"
+    },
+    {
+      "group": "rotas",
+      "order": 19,
+      "slug": "r19",
+      "revision": 1,
+      "title": "Rota 19",
+      "asset": "recuperados/rotas/r19-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2656,
+        2176
+      ],
+      "bytes": 328430,
+      "sha256": "938a796f397c8453438a67ed5f037560bf7a23cd65a549dd1d75b14dc187ec30",
+      "git_blob_sha1": "e22acfca5711192ffc721c2f399d8f780b50808f",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/kalos_r19_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/222e00ff6982d143f274771d5949e4fa0f760d4a/qa/mapid_lab/r19-kit.png.part1"
+      ],
+      "approved_comparison_sha256": "8d128fec7d83cbf86356a59ddb97e5bcdd7b115fd3c6ef419c93ba3febb855e7",
+      "pixel_sha256_rgb": "1e7a81daa0de304485c2845a2a9db2e9ded257cc8ddaf746fcb45a270367c140"
+    },
+    {
+      "group": "rotas",
+      "order": 20,
+      "slug": "r20",
+      "revision": 1,
+      "title": "Rota 20",
+      "asset": "recuperados/rotas/r20-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        5408,
+        4320
+      ],
+      "bytes": 564484,
+      "sha256": "0063f873f7e29b7669cb8d8dd6ed4e4c29749127b624f06c358b75a8f1ed2722",
+      "git_blob_sha1": "7fb8392083e858760569fdc1c072f0d53d09b037",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/kalos_r20_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/67bbd01a25c52fdd3de0aa10e03a1312efdd380f/qa/mapid_lab/r20-kit.png.part0"
+      ],
+      "approved_comparison_sha256": "ea7d6fa905e0913cefadc138472af8174f472ca51390239a0a9b09e85b54a292",
+      "pixel_sha256_rgb": "be69fc83bce9a4b45e15d0812882fbcda99bf9aab095b7786b4b398f02f5ae0c"
+    },
+    {
+      "group": "rotas",
+      "order": 21,
+      "slug": "r21",
+      "revision": 1,
+      "title": "Rota 21",
+      "asset": "recuperados/rotas/r21-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2656,
+        2400
+      ],
+      "bytes": 306572,
+      "sha256": "dd2a80740795821365c025fe5e802a62e2a56fd1429e72ca3854796eacdc710c",
+      "git_blob_sha1": "a7b3bf957ec928d9f4c96e40cc1d76fcba36af5d",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/kalos_r21_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-cells.json.part1",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/baf19bec56f55b6e0d8b28e6012a6200cab6229f/qa/mapid_lab/r21-kit.png.part1"
+      ],
+      "approved_comparison_sha256": "c603f15290a0e7325fdd96d3b3335ae1eaac667a4ced990b06654d50555d0985",
+      "pixel_sha256_rgb": "c28630da58ecbc2938a932331ab5f3a72a004bd1914663d402ab0d7dd8f8e4ef"
+    },
+    {
+      "group": "rotas",
+      "order": 22,
+      "slug": "r22",
+      "revision": 1,
+      "title": "Rota 22",
+      "asset": "recuperados/rotas/r22-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2624,
+        2304
+      ],
+      "bytes": 272582,
+      "sha256": "a796e0feddbc9cc11536517f52dc05bb26606f275ebdb70f722200a3d2953bbd",
+      "git_blob_sha1": "dbcb683ebc3fa765e405628b177887bad311a549",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/kalos_r22_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-cells.json.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-kit.png.part0",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/737e10ab284400cbe41c1f8e076174e4a59e2606/qa/mapid_lab/r22-kit.png.part1"
+      ],
+      "approved_comparison_sha256": "a25b0a5484da8ee75acaae065105701769690d723ebb8e9996e60c261e7df9ee",
+      "pixel_sha256_rgb": "647885d39fc4a9ed2e4ab5f2ce0a3397b2907e8dbaa294f0f0148b2070baf54f"
+    },
+    {
+      "group": "outros exteriores",
+      "order": 1,
+      "slug": "vaniville",
+      "revision": 1,
+      "title": "Vaniville",
+      "asset": "recuperados/ext-a/vaniville-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2208,
+        1696
+      ],
+      "bytes": 152547,
+      "sha256": "e806c896ae52698244ea67c00cf45de512a7d96f0f3f7f159e9ae6e2408e900f",
+      "git_blob_sha1": "7d93352fe856816f5d882f2896354a5e8718451f",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/bfa0e482578593f8d9d3705f57ae60d2b8996a91"
+      ],
+      "approved_comparison_sha256": "0c0a6e6761bf22c634b38f72722e93590ba05167bb6a554761dbe34c968f5a2a",
+      "pixel_sha256_rgb": "d33f5bf943121be4ec4e99717823c17cdfd8188abaecb73583c72718521ef27e",
+      "approving_contract_sha256": "fff31292aeef0296435c04cdec3cb68b81dfe48384e7042c3d603fa6c27d3672"
+    },
+    {
+      "group": "outros exteriores",
+      "order": 2,
+      "slug": "aquacorde",
+      "revision": 1,
+      "title": "Aquacorde",
+      "asset": "recuperados/ext-a/aquacorde-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        3168,
+        5088
+      ],
+      "bytes": 596169,
+      "sha256": "3f8caac958f97100e925436a9a5d959b95e0fa9feaee3c09923b38182b1a7a4f",
+      "git_blob_sha1": "e737341c495ab753283190eb860ae04477aa8af8",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/15e57cfe27c496ec806ff3f9baba73105e9705aa"
+      ],
+      "approved_comparison_sha256": "18b0688b7e0fdcc528966b2839014073facda94f472751a8eaa08238e64d7ffa",
+      "pixel_sha256_rgb": "7905e48a3c6e7fa6176046385811df2364a736a2160b64436975ff8dcbe648ef",
+      "approving_contract_sha256": "3a57348b02e3fee6099fb7a20d1c0320133d0fb6618822f50a3f3fa87d1b639c"
+    },
+    {
+      "group": "outros exteriores",
+      "order": 3,
+      "slug": "floresta",
+      "revision": 1,
+      "title": "Floresta de Santalune",
+      "asset": "recuperados/ext-a/floresta-v1.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        2720,
+        2624
+      ],
+      "bytes": 557111,
+      "sha256": "74a6484451c7dc6f880ace5edb888badc07eb9f9db3717b7c297ea3be499bf6c",
+      "git_blob_sha1": "93f43c67229f969b852cbfd6ff385ed098ec48f4",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/34c6ac1f3bccca0f80b79614c6df50a230119425"
+      ],
+      "approved_comparison_sha256": "d81cf3471f3f9950a1e121bce469f5a983a37431f67f6f3cbbc72d3bd38780e9",
+      "pixel_sha256_rgb": "74b18be6a175090b7843e1dd0b48d38477df55d0eabefd216a159016c71b6591",
+      "approving_contract_sha256": "ade9002fee26df4a147c94b8e30fd59b94c0b46fa909e6741e53fc96651b4ce4"
+    },
+    {
+      "group": "outros exteriores",
+      "order": 6,
+      "slug": "camphrier",
+      "revision": 1,
+      "title": "Camphrier",
+      "asset": "recuperados/ext-a/camphrier-v1.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        1872,
+        2640
+      ],
+      "bytes": 351300,
+      "sha256": "9ca31dbe20615f421986d8f70ad845f90b5abbc8437d486aab6144db3d46b84b",
+      "git_blob_sha1": "541420989803c072bcb59e81f0fd7bec599f5520",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/f1fabe6fc4f4189b12f67f9eb4aa427dd7b72f8d"
+      ]
+    },
+    {
+      "group": "outros exteriores",
+      "order": 8,
+      "slug": "parfum",
+      "revision": 1,
+      "title": "Jardim Parfum",
+      "asset": "recuperados/ext-a/parfum-v1.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        1458,
+        1944
+      ],
+      "bytes": 232836,
+      "sha256": "a181155ddb88420e9313b1aec652807facf1b6f4312c61142370b3c037213d90",
+      "git_blob_sha1": "ef8cf19c745cd0b899bfff7efedfd1a79883c847",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/commit/063b6d896abc59146062bca3f81953cb8f157dd5"
+      ]
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 1,
+      "slug": "vaniville-quarto",
+      "revision": 1,
+      "title": "Quarto de Vaniville",
+      "asset": "recuperados/quarto/quarto-vaniville-v1-calem.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        288,
+        192
+      ],
+      "bytes": 5424,
+      "sha256": "7a7b3527c514520d5b9ef1ec6f34ed033f0407c1a7446dad01a2820749ea3a0b",
+      "git_blob_sha1": "f475c76df1f2d0e579cbb84f274d4cb365cf3436",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9249520d614bf6a613aa1ee91a733742538d7cba/qa/mapid_lab/kalos_vaniville_quarto_v1_approved.py"
+      ],
+      "approved_comparison_sha256": "26fdac129626586808465f0f21c9907a074b22a63faa109ff11b96067f7c9432",
+      "forward_proof": {
+        "scale": "nearest 1.5x",
+        "xyxy": [
+          939,
+          174,
+          1371,
+          462
+        ]
+      },
+      "pixel_sha256_rgb": "8b10548c84440f9803f67114474b59f5ed95dcf1e0d72a9c5f850201bea5076f"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 1,
+      "slug": "vaniville-quarto",
+      "revision": 1,
+      "title": "Quarto de Vaniville",
+      "asset": "recuperados/quarto/quarto-vaniville-v1-serena.png",
+      "proof": "mestre_png_confirmado_por_rgb",
+      "dimensions": [
+        288,
+        192
+      ],
+      "bytes": 6396,
+      "sha256": "82c008e885a73ebd0d69528d1868c7325f07f1b5573a55d970d923df4d2a1de2",
+      "git_blob_sha1": "e970740755b7a311e16d295dd9f9e290fb97340c",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9249520d614bf6a613aa1ee91a733742538d7cba/qa/mapid_lab/kalos_vaniville_quarto_v1_approved.py"
+      ],
+      "approved_comparison_sha256": "26fdac129626586808465f0f21c9907a074b22a63faa109ff11b96067f7c9432",
+      "forward_proof": {
+        "scale": "nearest 1.5x",
+        "xyxy": [
+          939,
+          576,
+          1371,
+          864
+        ]
+      },
+      "pixel_sha256_rgb": "f7908657d45a595f994c19408047cdbf7b8dfad4eabc0304329902ca57393e95"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 10,
+      "slug": "ambrette-aquarium",
+      "revision": 1,
+      "title": "Aquário de Ambrette",
+      "asset": "recuperados/quarto/aquario-de-ambrette-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        672,
+        480
+      ],
+      "bytes": 20075,
+      "sha256": "66427331b2eefdf0f8dd7aab8ba9eb073450becd292daf2ba65a648683034241",
+      "git_blob_sha1": "85499643a1e153397f7708b5685f2b1fce06ace8",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/.github/workflows/mapid-kalos-ambrette-aquarium-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/qa/mapid_lab/ambrette-aquarium-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/302f380abd543eb1fe894c8f8b8d3898c9fc54a3/qa/mapid_lab/kalos_ambrette_aquarium_v1_approved.py"
+      ],
+      "approved_comparison_sha256": "b38b87d562d43bef4d1fed3b5c16a25185afc837c6dd5528d88493366b36da1d"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 7,
+      "slug": "ambrette-fossil-lab",
+      "revision": 1,
+      "title": "Laboratório de Fósseis",
+      "asset": "recuperados/quarto/laboratorio-de-fosseis-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        544,
+        416
+      ],
+      "bytes": 10830,
+      "sha256": "95665e1b87a4b8576317fea7f3f8085d055c1e2648eb20fc88837c6978a9ed04",
+      "git_blob_sha1": "2391110cd51983278c2cf64a80e9818678fd945c",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/.github/workflows/mapid-kalos-ambrette-fossil-lab-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/qa/mapid_lab/ambrette-fossil-lab-v1-geometry.json",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d426be4d7b22c0cf911a7599b32e68fa348cc450/qa/mapid_lab/kalos_ambrette_fossil_lab_v1_approved.py"
+      ],
+      "approved_comparison_sha256": "6b0e1f97dd4dc153decb080e100ecbee1d45fb3f8a4cba9645c1b788bb1909ae"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 5,
+      "slug": "shabboneau",
+      "revision": 1,
+      "title": "Castelo Shabboneau",
+      "asset": "recuperados/quarto/shabboneau-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        608,
+        416
+      ],
+      "bytes": 13505,
+      "sha256": "4de02368372719c7e825d852ea43bce4b192c653077cf7bd6e4cca5b023239b5",
+      "git_blob_sha1": "a0465f354893c2f16cf2917756c0a5993292009b",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/.github/workflows/mapid-kalos-shabboneau-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/qa/mapid_lab/kalos_shabboneau_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a1237576012ceb140e85c3b93a24478dcd109fe5/qa/mapid_lab/shabboneau-v1-geometry.json"
+      ],
+      "approved_comparison_sha256": "492ddb72bbb1fa8566513e87da83c416f9cb3eb5000b3fd72b7b7ef862cfc200"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 2,
+      "slug": "vaniville-terreo",
+      "revision": 1,
+      "title": "Térreo de Vaniville",
+      "asset": "recuperados/quarto/vaniville-terreo-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        352,
+        224
+      ],
+      "bytes": 7202,
+      "sha256": "77691af8116224b2e07da17a573a3450533d6eb70b03e72036c41a09f70ef026",
+      "git_blob_sha1": "4cb119b3e2230e33fc8690f8c3e74923a5992f67",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/.github/workflows/mapid-kalos-vaniville-terreo-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/qa/mapid_lab/kalos_vaniville_terreo_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/24860346b2fc1e28df3924f13eea801d1d9643d2/qa/mapid_lab/vaniville-terreo-v1-geometry.json"
+      ],
+      "approved_comparison_sha256": "b4ebff381eeb4e8bfecd950a41f39c7fd1eb9c7697081016ce5a38877c687e96"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 3,
+      "slug": "santalune-gym",
+      "revision": 1,
+      "title": "Ginásio de Santalune",
+      "asset": "recuperados/quarto/santalune-gym-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        736,
+        640
+      ],
+      "bytes": 122421,
+      "sha256": "0a472705c977175d3bedd9d795affeb82e819b6497694fbed1a4a3a3c93e4aa2",
+      "git_blob_sha1": "4397e2bb7556c713b0795b33b662256739d7e8fe",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/.github/workflows/mapid-kalos-santalune-gym-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/qa/mapid_lab/kalos_santalune_gym_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/96caa17a613d880ece7744c837112c4a2177c42d/qa/mapid_lab/santalune-gym-v1-geometry.json"
+      ],
+      "approved_comparison_sha256": "93cd613f34be523cf1267010cee2f73a9b9e04effc504ba71cb88ed74c5994cf"
+    },
+    {
+      "group": "cenas do lote de interiores",
+      "order": 4,
+      "slug": "sycamore-lab",
+      "revision": 1,
+      "title": "Laboratório de Sycamore",
+      "asset": "recuperados/quarto/sycamore-lab-v1-mestre.png",
+      "proof": "mestre_png_confirmado_por_bytes",
+      "dimensions": [
+        672,
+        544
+      ],
+      "bytes": 16620,
+      "sha256": "aaa91e18b69bc9550fe11036f3a6553a0258fbf84a0246aa7f692d2fb30fa2f3",
+      "git_blob_sha1": "05cd3d918765d52e84460a06b3e009c892a3d987",
+      "evidence": [
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/.github/workflows/mapid-kalos-sycamore-lab-approved-v1.yml",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/qa/mapid_lab/kalos_sycamore_lab_v1_approved.py",
+        "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/58fbcdacdfa0ccadb3275eb6ec3537fe1228c8d5/qa/mapid_lab/sycamore-lab-v1-geometry.json"
+      ],
+      "approved_comparison_sha256": "7dec38072e3280587c0b9e76f6885c4cb027df909d408c12240bec4652edd081"
+    }
+  ],
+  "recortes_de_previa_em_manifesto_separado": "recuperados/manifesto.json"
 }
