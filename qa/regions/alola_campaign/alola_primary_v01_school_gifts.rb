@@ -63,6 +63,10 @@ module BlueAlolaV01SchoolGifts
         return :unavailable
       end
       $PokemonGlobal.instance_variable_set(FIELD,ledger.merge(role=>receipt).freeze)
+      if role==:emily
+        delta=S.seal("alola:usum:school:emily_delta").merge("before"=>before.fetch(item,0),"after"=>after.fetch(item)).freeze
+        $PokemonGlobal.instance_variable_set(:@blue_alola_v01_school_emily_prize_delta,delta)
+      end
       pbMessage("Você recebeu #{n} × #{GameData::Item.get(item).name}.")
       :granted
     end

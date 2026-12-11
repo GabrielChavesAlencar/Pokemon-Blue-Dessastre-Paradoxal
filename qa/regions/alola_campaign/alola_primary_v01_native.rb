@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[school_exit_v01 school_exit_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_school_exit_native"
+      return AlolaPrimaryV01SchoolExitProbe.run(phase,nonce,saves,profile)
+    end
     if %w[school_story_v01 school_story_v01_cold].include?(phase)
       require_relative "alola_primary_v01_school_story_native"
       return AlolaPrimaryV01SchoolStoryProbe.run(phase,nonce,saves,profile)

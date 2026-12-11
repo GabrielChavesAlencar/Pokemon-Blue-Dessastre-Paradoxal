@@ -26,6 +26,7 @@ from alola_primary_v01_outskirts import wire_outskirts
 from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
 from alola_primary_v01_school_story_movement import proven_story_legs
+from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
 from alola_primary_v01_school_actors import add_student_content
 from alola_primary_v01_outskirts_center import center_palette_for_candidate
 from alola_primary_v01_outskirts_center import MAP as CENTER_MAP, temporary_reservation, wire_center
@@ -689,6 +690,44 @@ def main():
         boot(game,story,"school_story_v01_cold",f"{nonce},{story_cold},{SCHOOL_MAP},1",story_env,1)
         require(sha(story_file)==story_hash and sha(entry_file)==entry_hash and sha(school_file)==school_hash and
                 sha(center_file)==center_hash,"School story proof rewrote a past save")
+        from hashlib import sha1
+        tauros_source=game/"Graphics/Characters/Followers/TAUROS.png"
+        tauros=tauros_source.read_bytes()
+        require(len(tauros)==TAUROS_SIZE and sha1(f"blob {len(tauros)}\0".encode("ascii")+tauros).hexdigest()==TAUROS_GIT_BLOB,
+                "the exact pinned Decades normal Tauros field sprite is unavailable")
+        with (game/"Graphics/Characters/AlolaV01SchoolTauros.png").open("xb") as stream:
+            stream.write(tauros)
+        paths={6010:route_map,SCHOOL_MAP:school_path,SCHOOL_BUILDING:building_path}
+        blobs,leaves=exit_events(route_map.read_bytes(),school_path.read_bytes(),building_path.read_bytes(),
+                                tiles[route_slot],tiles[home_slot])
+        require(set(paths)==set(blobs) and all(sha(p)==issued[p.name.casefold()] for p in paths.values()),
+                "Departure phase would overwrite a foreign or unchecked map")
+        for mid,raw in blobs.items():
+            p=paths[mid]
+            p.write_bytes(raw)
+            issued[p.name.casefold()]=sha(p)
+        for tag,(mid,leg) in leaves.items():
+            (data/f"alola-primary-v01-school-exit-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,mid,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_school_exit.rb","alola_primary_v01_school_exit.rb","alola_primary_v01_school_exit_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        leaving=runner/"blue-alola-primary-school-exit-profile"
+        for d in ("appdata","local","home","saves"):
+            (leaving/d).mkdir(parents=True)
+        leaving_file=leaving/"saves"/story_file.name
+        shutil.copyfile(story_file,leaving_file)
+        require(sha(leaving_file)==story_hash,"School exit must start from real Emily story save")
+        leaving_env=dict(env,APPDATA=str(leaving/"appdata"),LOCALAPPDATA=str(leaving/"local"),
+                         USERPROFILE=str(leaving/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(leaving))
+        exit_mark="ALOLA_PRIMARY_V01_SCHOOL_DEPARTURE_NATIVE_OK"
+        exit_cold="ALOLA_PRIMARY_V01_SCHOOL_DEPARTURE_REOPEN_OK"
+        boot(game,leaving,"school_exit_v01",f"{nonce},{exit_mark},6010,1",leaving_env,1,timeout=225)
+        exit_hash=sha(leaving_file)
+        require(exit_hash!=story_hash and list((leaving/"saves").iterdir())==[leaving_file],
+                "School departure did not save only progress in the expected slot")
+        boot(game,leaving,"school_exit_v01_cold",f"{nonce},{exit_cold},6010,1",leaving_env,1)
+        require(sha(leaving_file)==exit_hash and sha(story_file)==story_hash and sha(entry_file)==entry_hash,
+                "School departure proof rewrote a prior save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -700,6 +739,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "school_exit_owned_story_cues":4,"tauros_clears_approach":True,"school_exit_cold_reopen":True,"hauoli_activated":False,
         "school_student_native_wins":5,"school_reward_transactions":True,"school_upper_unlock_after_students":True,"school_story_reopen":True,
         "school_building_entry_owned":True,"school_building_entry_cold_reopen":True,"school_native_wild_cells":len(school_grass),"school_upper_locked":True,
         "schoolyard_map_6030_approved":True,"schoolyard_native_roundtrip":True,"school_city_gate_preserved":True,"schoolyard_cold_reopen":True,
@@ -737,6 +777,8 @@ def main():
     print(entry_cold)
     print(story_mark)
     print(story_cold)
+    print(exit_mark)
+    print(exit_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
