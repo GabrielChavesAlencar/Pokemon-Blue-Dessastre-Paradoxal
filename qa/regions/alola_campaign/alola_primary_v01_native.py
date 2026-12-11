@@ -20,6 +20,7 @@ from alola_primary_v01_lillie import wire_lillie
 from alola_primary_v01_rescue import wire_rescue
 from alola_primary_v01_hala import wire_hala, wire_festival
 from alola_primary_v01_kukui import wire_kukui
+from alola_primary_v01_lab import wire_lab
 from alola_primary_v01_opening import promote, dry, HOME_SPAWN, HOME_ARRIVAL, SPRITES, SPRITE_ALIASES
 from alola_route_outskirts_compose import school
 from alola_route01_primary import engine_bytes
@@ -406,6 +407,55 @@ def main():
         require(sha(fest_file)==fest_hash and sha(tutor_file)==tutor_hash and sha(hala_file)==hala_hash and
                 sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
                 "festival replay changed a verified scratch save")
+        # Only after the native festival and post-reload witness are green.
+        lab_route,lab_map,lab_legs=wire_lab(route_map.read_bytes(),
+            Path(__file__).with_name("primary_v01").joinpath("map6031_usum_v01.json").read_bytes(),
+            read_json(LAB/"extended_registry.json"),tiles[route_slot],tiles[home_slot],atlas(home_slot))
+        require(sha(route_map)==issued[route_map.name.casefold()] and 6031 not in index,
+                "lab would overwrite previous maps or owner")
+        route_map.write_bytes(lab_route)
+        issued[route_map.name.casefold()]=sha(route_map)
+        lab_path=data/"Map6031.rxdata"
+        with lab_path.open("xb") as out:
+            out.write(lab_map)
+        issued[lab_path.name.casefold()]=sha(lab_path)
+        index[6031]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] 6031 Laboratorio de Kukui","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        # Walk from the actual festival save to the Iki seam first.
+        crossing=next(i for i,row in enumerate(tutor_walk) if row[1]==6010)
+        require(tutor_walk[crossing]==[2,6010,8,4,2],"lab itinerary lost the Iki border")
+        for tag,leg in lab_legs.items():
+            inside=tag in {"to-kukui","to-exit"}
+            walk=[[d,6031 if inside else 6010,x,y,0] for d,x,y in leg]
+            if tag=="iki-to-home":
+                walk=tutor_walk[:crossing+1]+walk
+            require(len(walk)<=145,"lab leg exceeds its physical proof window")
+            (data/f"alola-primary-v01-lab-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in walk)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_lab_native.rb","alola_primary_v01_lab_runtime.rb",
+                    "alola_route01_primary_lab_admission.rb","alola_route01_primary_rotom_dex.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        lab=runner/"blue-alola-primary-lab-profile"
+        for d in ("appdata","local","home","saves"):
+            (lab/d).mkdir(parents=True)
+        lab_file=lab/"saves"/fest_file.name
+        shutil.copyfile(fest_file,lab_file)
+        require(sha(lab_file)==fest_hash,"lab did not start from authentic festival save")
+        lab_env=dict(env,APPDATA=str(lab/"appdata"),LOCALAPPDATA=str(lab/"local"),
+                     USERPROFILE=str(lab/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(lab))
+        lab_mark="ALOLA_PRIMARY_V01_APPROVED_LAB_NATIVE_OK"
+        lab_cold="ALOLA_PRIMARY_V01_ROTOM_DEX_REOPEN_OK"
+        boot(game,lab,"lab_v01",f"{nonce},{lab_mark},6031,1",lab_env,1,timeout=235)
+        lab_hash=sha(lab_file)
+        require(lab_hash!=fest_hash and list((lab/"saves").iterdir())==[lab_file],"lab slot did not persist")
+        boot(game,lab,"lab_v01_cold",f"{nonce},{lab_cold},6010,1",lab_env,1)
+        require(sha(lab_file)==lab_hash and sha(fest_file)==fest_hash and
+                sha(tutor_file)==tutor_hash and sha(hala_file)==hala_hash and
+                sha(rescue_file)==stone_hash and sha(hau_slot[0])==hau_hash,
+                "lab phase rewrote a protected save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -419,7 +469,7 @@ def main():
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
         "iki_mahalo_transfers":6,"iki_mahalo_physical_steps":len(itinerary),
         "iki_gate_denials":2,"hau_receipt_fixture":True,"hau_real_win":True,"hau_loss_retry":True,"hau_cold_reopen":True,
-        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
+        "lillie_heal":True,"spearow_native_battles":2,"spearow_rescue_open":True,"nebby_reward_delivered":True,"nebby_rescue_cues":6,"sparkling_stone_unique":True,"stone_cold_reopen":True,"hala_handoff":True,"iki_native_pokedex":True,"iki_native_pokedex_cold_reopen":True,"festival_invitation":True,"hala_cold_reopen":True,"lab_map_6031_approved":True,"lab_lillie_guide":True,"lab_rotom_reopen":True,"lab_transfer_roundtrip":True,"tutorial_before_festival":True,"festival_loss_retry":True,"festival_ring_unique":True,"festival_cold_reopen":True,"kukui_tutorial_caught_demo":True,"kukui_tutorial_pokeballs":10,"kukui_tutorial_potions":5,"kukui_tutorial_cold_reopen":True,"ruins_opened":False,
         "preserved":True,"save_files":1,"installed":False,"other_exits_opened":False},
         sort_keys=True)+"\n",encoding="utf8")
     print(receipt.read_text(encoding="utf8"))
@@ -437,6 +487,8 @@ def main():
     print("ALOLA_PRIMARY_V01_IKI_NATIVE_POKEDEX_REOPEN_OK")
     print(fest_mark)
     print(fest_cold)
+    print(lab_mark)
+    print(lab_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

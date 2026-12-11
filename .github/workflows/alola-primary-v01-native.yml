@@ -14,6 +14,8 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_lillie*'
       - 'qa/regions/alola_campaign/alola_primary_v01_rescue.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_hala*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_lab*'
+      - 'qa/regions/alola_campaign/primary_v01/map6031_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_kukui*'
       - 'qa/regions/alola_campaign/alola_primary_v01_festival*'
       - 'qa/regions/alola_campaign/alola_route01_primary_festival*'
@@ -127,6 +129,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Evento do festival inválido.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_tutorial.rb
           if ($LASTEXITCODE -ne 0) { throw 'Cena de Kukui inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lab_runtime.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Evento do laboratório inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lab_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha do laboratório inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha de Kukui inválida.' }
           python -B qa/regions/alola_campaign/alola_primary_v01_native.py
