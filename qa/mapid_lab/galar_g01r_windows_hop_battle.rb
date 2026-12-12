@@ -340,9 +340,11 @@ module BlueGalarG01R
               return true if key==actual
             end
           end
-        elsif key==Input::USE && p.engine_starts.to_i>0 && p.engine_end.nil? && ["pbDisplayMessage","pbDisplay","pbDisplayPausedMessage",
-            "pbShowCommands","pbMessageDisplay"].include?(method) &&
+        elsif key==Input::USE && p.engine_starts.to_i>0 && p.engine_end.nil? &&
+            (["pbDisplayMessage","pbDisplay","pbDisplayPausedMessage","pbShowCommands","pbMessageDisplay"].include?(method) ||
+             (method=="pbTopRightWindow" && caller_locations(1,16).any?{|loc|loc.base_label=="pbLevelUp"})) &&
             System.uptime-p.battle_messages.last.to_f>0.18
+          p.checkpoint("confirmed-native-level-up-window") if method=="pbTopRightWindow"
           p.battle_messages<<System.uptime
           return true
         end
