@@ -85,10 +85,12 @@ class Factory
   def pbAutoplayOnTransition;end
 end
 module MapFactoryHelper
+  @@MapConnections=nil
   class << self
-    attr_accessor :maps,:connections
-    def eachConnectionForMap(mid)
-      connections.each { |row| yield row if row[0]==mid || row[3]==mid }
+    attr_accessor :maps,:root
+    def load_data(rel)
+      raise "unexpected reference-engine path" unless rel=="Data/map_connections.dat"
+      Marshal.load(File.binread(File.join(root,rel)))
     end
     def getMapDims(mid)
       map=maps.fetch(mid)
@@ -108,8 +110,11 @@ def wire(files,header)
   bind(Probe,read_locked(File.join(dir,"004_Game_Map.rb"),"ed9a3244492927e8fdb5e23633671911521b4479"),
        %w[valid? validLax? passable? playerPassable? terrain_tag])
   bind(Game_Player,read_locked(File.join(dir,"008_Game_Player.rb"),"6cb5dbada984a0d96d03d8deb0d0f283375c156f"),%w[passable?])
-  bind(Factory,read_locked(File.join(dir,"005_Game_MapFactory.rb"),"f30f290c14ce92da35c77ee84202d14f127aa8e6"),
-       %w[getNewMap isPassableFromEdge? isPassable? setCurrentMap])
+  source=read_locked(File.join(dir,"005_Game_MapFactory.rb"),"f30f290c14ce92da35c77ee84202d14f127aa8e6")
+  bind(Factory,source,%w[getNewMap isPassableFromEdge? isPassable? setCurrentMap])
+  helpers=%w[getMapConnections eachConnectionForMap getMapEdge]
+  bind(MapFactoryHelper,source,helpers)
+  MapFactoryHelper.send(:module_function,*helpers)
   roles=Marshal.load(File.binread(File.join(files,"Data","Tilesets.rxdata")))
   check(roles.size==3 && roles[0].nil?,"unexpected shared tileset catalog")
   maps={}
@@ -122,9 +127,13 @@ def wire(files,header)
     maps[mid]=Probe.new(raw,role)
     maps[mid].map_id=mid
   end
-  conn=Marshal.load(File.binread(File.join(files,"Data","MapConnections.rxdata")))
-  check(conn==[[7000,32,0,7011,14,26]],"native MapConnections changed")
-  MapFactoryHelper.maps,MapFactoryHelper.connections=maps,conn
+  conn=Marshal.load(File.binread(File.join(files,"Data","map_connections.dat")))
+  check(conn==[[7000,"N",32,7011,"S",14]],"native map_connections.dat compass row changed")
+  MapFactoryHelper.maps,MapFactoryHelper.root=maps,files
+  expected=[[7000,32,0,7011,14,26]]
+  grouped=MapFactoryHelper.getMapConnections
+  check(grouped[7000]==expected && grouped[7011]==expected,"native connection loader did not normalize the cap");
+
   maps
 end
 DIRS={2=>[0,1,8],4=>[-1,0,6],6=>[1,0,4],8=>[0,-1,2]}.freeze

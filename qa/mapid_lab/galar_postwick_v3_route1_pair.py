@@ -76,6 +76,7 @@ TREES=[(43,43),(245,38),(326,51),(392,38),(583,34),(648,38),(721,54),(790,44),
        (39,214),(35,255),(57,338),(38,386),(89,378),
        (210,513),(345,502),(422,481),(491,512),(582,509),(658,519),(700,505),
        (608,378),(660,382),(729,410),(766,392),(775,448),(756,487)]
+WIRE_SEAMS=[[7000,b"N",32,7011,b"S",14]]
 SEAMS=[[7000,32,0,7011,14,26]]
 # Each egress uses a separate role table. Only Postwick north / Route 1 south
 # are paired here. The Weald and the absent Wedgehurst remain sealed.
@@ -274,14 +275,14 @@ def stage(art,archive,out):
     actual=gon.loads(roles)
     check([r.attrs["@id"] for r in actual[1:]]==[1,2] and
           [r.attrs["@tileset_name"].decode() for r in actual[1:]]==[name for name,_ in atlases],"wrong roles roundtrip")
-    conn=gon.serialize(SEAMS)
-    check(gon.loads(conn)==SEAMS,"wrong MapConnections payload")
+    conn=gon.serialize(WIRE_SEAMS)
+    check(gon.loads(conn)==WIRE_SEAMS,"wrong MapConnections payload")
     check(not out.exists() and out.parent.is_dir() and not out.resolve().is_relative_to(gon.ROOT),"need new runner scratch")
     (out/"Data").mkdir(parents=True)
     gfx=out/"Graphics"/"Tilesets"; gfx.mkdir(parents=True)
     for mid,raw in zip(IDS,maps):(out/"Data"/f"Map{mid}.rxdata").write_bytes(raw)
     (out/"Data"/"Tilesets.rxdata").write_bytes(roles)
-    (out/"Data"/"MapConnections.rxdata").write_bytes(conn)
+    (out/"Data"/"map_connections.dat").write_bytes(conn)
     for name,atlas in atlases:(gfx/f"{name}.png").write_bytes(r01.png(atlas))
     report={"schema":"galar-g01k-postwick-route1-pair-wire","native_game":False,"mounted":False,
             "maps":list(IDS),"postwick_footprints_from":approved.PINS[7000][1],
@@ -289,7 +290,7 @@ def stage(art,archive,out):
             "route1_exact_approved_render_sha256":r01.APPROVED_RGBA_NATIVE,
             "matched_visible_facade_pixels":match,"whole_trees":40,
             "map_sha256":{mid:sha(raw) for mid,raw in zip(IDS,maps)},
-            "role_sha256":sha(roles),"connections_sha256":sha(conn),
+            "role_sha256":sha(roles),"connections_sha256":sha(conn),"connections_path":"Data/map_connections.dat",
             "caps":{"postwick":[32,0],"route1_south":[14,25],"weald_sealed":[0,30],"wedgehurst_sealed":[17,0]},
             "actual_peers":2,"event_count":0,"saves_changed":0,
             "hops_yard_standing":[42,16],"hero_door_threshold_px":HERO_DOOR_PX,"hop_door_threshold_px":HOP_DOOR_PX}
