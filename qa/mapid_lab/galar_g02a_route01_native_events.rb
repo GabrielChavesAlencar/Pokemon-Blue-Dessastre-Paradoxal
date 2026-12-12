@@ -16,6 +16,8 @@ module BlueGalarRoute01NativePages
   WOOL="Followers/WOOLOO".freeze
   CROP_OCCLUDED=[[18,18],[21,17],[22,17],[23,16]].map(&:freeze).freeze
   ALL_IDS=(BINDINGS.values.map{|b|b[:id]}+FLOCK.keys).freeze
+  PAGE_CLASSES=%w[RPG::Event RPG::Event::Page RPG::Event::Page::Condition RPG::Event::Page::Graphic
+                  RPG::EventCommand RPG::MoveRoute RPG::MoveCommand].freeze
 
   def prepare!(raw,role,expected_role_slot:,verify_preimage:)
     raise "repeated or unauthenticated Route 1 build" if @plane || !verify_preimage.is_a?(Proc) ||
@@ -40,6 +42,7 @@ module BlueGalarRoute01NativePages
     end
     @plane=Marshal.dump(out.data).freeze
     @pages=out.events.transform_values{|e|Marshal.dump(e).freeze}.freeze
+    @canonical_events=out.events.transform_values{|e|event_signature(e)}.freeze
     raise "event overlay changed reviewed tiles or encounter list" unless @plane==Marshal.dump(raw.data) &&
       out.encounter_list.empty? && out.events.keys.sort==ALL_IDS.sort
     out
@@ -68,14 +71,19 @@ module BlueGalarRoute01NativePages
   def authentic_runtime?(m)
     return false unless m && m.map_id==MAP && [m.width,m.height]==SIZE && m.events.keys.sort==ALL_IDS.sort &&
       Marshal.dump(m.data)==@plane && @pages
-    m.events.all?{|id,event|Marshal.dump(event.instance_variable_get(:@event))==@pages[id]}
+    m.events.all? do |id,event|
+      current=event.instance_variable_get(:@event)
+      @canonical_events[id] && event_signature(current)==@canonical_events[id]
+    end
   end
   # Read-only diagnostics. Do not rewrite the trusted map or the save state.
   def report_authenticity(m)
     {id:m.map_id,dims:[m.width,m.height],expected:ALL_IDS.sort,actual:m.events.keys.sort,
      plane:Marshal.dump(m.data)==@plane,
      page_bytes:m.events.transform_values{|e|Marshal.dump(e.instance_variable_get(:@event))}.
-       to_h{|id,bytes|[id,@pages && @pages[id]==bytes]},live:!!@live}
+       to_h{|id,bytes|[id,@pages && @pages[id]==bytes]},
+     canonical_diff:m.events.to_h{|id,e|[id,signature_diff(@canonical_events[id],
+                       event_signature(e.instance_variable_get(:@event)),id.to_s)]},live:!!@live}
   end
   def refresh!
     return false unless active_map? && authentic_runtime?($game_map) && $game_self_switches
@@ -108,6 +116,43 @@ module BlueGalarRoute01NativePages
   end
 
   private
+
+  def event_signature(value,depth=0)
+    raise "unexpected nested RPG event page structure" if depth>16
+    case value
+    when NilClass,TrueClass,FalseClass,Integer,Symbol
+      [value.class.name,value].freeze
+    when String
+      ["String.bytes",value.b.dup.freeze].freeze
+    when Array
+      ["Array",value.map{|x|event_signature(x,depth+1)}.freeze].freeze
+    else
+      name=value.class.name
+      raise "unverified RPG Event page data class #{name}" unless PAGE_CLASSES.include?(name)
+      [name,value.instance_variables.sort.to_h{|field|[field,event_signature(value.instance_variable_get(field),depth+1)]}.freeze].freeze
+    end
+  end
+  def signature_diff(want,have,path)
+    return nil if want==have
+    return [path,want && want[0],have && have[0]] unless want && have && want[0]==have[0]
+    left,right=want[1],have[1]
+    if left.is_a?(Hash) && right.is_a?(Hash)
+      if left.keys!=right.keys
+        return [path, left.keys-right.keys,right.keys-left.keys]
+      end
+      left.each_key do |key|
+        result=signature_diff(left[key],right[key],"#{path}.#{key}")
+        return result if result
+      end
+    elsif left.is_a?(Array) && right.is_a?(Array)
+      return [path,left.size,right.size] unless left.size==right.size
+      left.each_index do |index|
+        result=signature_diff(left[index],right[index],"#{path}[#{index}]")
+        return result if result
+      end
+    end
+    [path,"expected=#{left.inspect[0,90]}","actual=#{right.inspect[0,90]}"]
+  end
 
   def dry_cell?(raw,role,x,y)
     ids=(0...raw.data.zsize).map{|z|raw.data[x,y,z]}.reject(&:zero?)

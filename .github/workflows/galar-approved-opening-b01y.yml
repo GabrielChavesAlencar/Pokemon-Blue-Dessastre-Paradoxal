@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/galar-approved-opening-b01y.yml'
       - 'qa/mapid_lab/galar_g01y_windows_route01_native.*'
+      - 'qa/mapid_lab/galar_g02a_route01_native_events.rb'
 permissions:
   contents: read
   actions: read
