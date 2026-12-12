@@ -31,6 +31,12 @@ module AlolaPrimaryV01VerdantGalleryProbe
   def self.leave
     Y.action(1,2,C,P,8)
   end
+  def self.party_signature
+    $player.party.map { |m|
+      [m.personalID,m.species,m.form,m.level,m.exp,m.hp,m.totalhp,m.status,m.item_id,
+       m.moves.map { |move| [move.id,move.pp] }]
+    }
+  end
   def self.run(phase,nonce,saves,profile)
     AlolaPrimaryV01LillieProbe.ensure_stone_catalog
     slot=File.expand_path(SaveData.get_full_path("File A"))
@@ -47,7 +53,7 @@ module AlolaPrimaryV01VerdantGalleryProbe
     $player.autosave_steps=0
     $game_system.encounter_disabled=true
     items=INV.inventory
-    party=Marshal.dump($player.party)
+    party=party_signature
     if phase=="verdant_gallery_v01"
       A.need(A.position==R::NORTH && $game_map.events.keys.sort==[1,20,21,22,23,24,25],"wrong gallery approach fixture")
       H.scene(fence) do
@@ -67,9 +73,13 @@ module AlolaPrimaryV01VerdantGalleryProbe
         leave
         enter
       end
-      A.need(A.position==C && G.ready? && INV.inventory==items && Marshal.dump($player.party)==party &&
-        Dir.empty?(fence) && File.binread(slot)==bytes && Game.save("File A",safe:true),
-        "gallery failed native round trip or mutated an unrelated save")
+      A.need(A.position==C && G.ready?,"gallery ended outside its approved arrival or lost story")
+      A.need(INV.inventory==items,"gallery unexpectedly changed inventory")
+      # Walking can legitimately update happiness; assert combat state, not deep
+      # serialized cache/step fields of the same unmodified roster.
+      A.need(party_signature==party,"gallery unexpectedly changed team identity or combat state")
+      A.need(Dir.empty?(fence) && File.binread(slot)==bytes,"gallery wrote the fixture before explicit save")
+      A.need(Game.save("File A",safe:true),"gallery explicit save failed")
       marker=MARK
     else
       A.need(phase=="verdant_gallery_v01_cold" && A.position==C && $game_player.direction==8,"reopen not inside approved gallery")
@@ -78,8 +88,9 @@ module AlolaPrimaryV01VerdantGalleryProbe
         enter
         leave
       end
-      A.need(A.position==P && G.ready? && INV.inventory==items && Marshal.dump($player.party)==party &&
-        Dir.empty?(fence) && File.binread(slot)==bytes,"gallery cold transfers changed another map, party, items or save")
+      A.need(A.position==P && G.ready?,"gallery cold transfer ended outside its approved return or lost story")
+      A.need(INV.inventory==items && party_signature==party,"gallery cold revisit changed inventory or combat state")
+      A.need(Dir.empty?(fence) && File.binread(slot)==bytes,"gallery cold transfer wrote the read-only fixture")
       marker=COLD
     end
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,marker,6011,1].join(","))
