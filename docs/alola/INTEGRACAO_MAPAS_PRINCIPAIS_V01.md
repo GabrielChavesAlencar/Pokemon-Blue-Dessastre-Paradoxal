@@ -185,3 +185,9 @@ Candidata em QA baseada na [cronologia de Ultra Sun/Ultra Moon](https://www.sere
 ### Verdant Cavern: entrada QA da galeria aprovada
 
 Candidata apenas para testar a geometria antes da prova de Ilima. Usa a [matriz aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ff1b388dd3d7870a96fe30ce67738455e38c780/docs/alola/interiores-lote-v01/06-verdant-cavern.json), sem editar tiles ou reutilizar a geometria provisória 44×58. MapID 6032 único, setor galeria 36×29. Ainda não inclui aceite de Ilima, batalhas, saída bloqueada durante o desafio, câmara do Totem, captura ou liberação da Rota 3. O acesso por enquanto serve exclusivamente ao ensaio físico em QA. O Centro da Rota 2 tem fluxo separado; não usar o MapID do Centro dos Arredores.
+
+[Validação de código #48984939970](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48984939970) e [Game.exe #48984940073](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48984940073) passaram. A galeria permite ida, retorno pela Rota 2 e reabertura do save descartável, mantendo o Totem fechado. Quatorze de 104 áreas têm evidência no motor; nada foi distribuído na campanha.
+
+### Rota 2: Hau em frente ao Centro Pokémon
+
+Conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-2#route-2-pokemon-center), Hau entrega três Revives e apresenta o Roto Loto na aproximação do Centro. Ator QA 26 em (33,5), interação a partir de (33,6), após a cena da Ultra Recon Squad. O caminho seco de seis passos a partir do retorno de Verdant foi conferido offline com o Outside usado pelo jogo. A recompensa é independente dos Revives de Lillie, deve ficar pendente com a bolsa cheia e não se repetir após reabrir. A etapa ainda não ativa o minijogo do Roto Loto nem seus poderes, não abre o interior nem a Rota 3 e não cria um MapID. Validação no motor a confirmar.

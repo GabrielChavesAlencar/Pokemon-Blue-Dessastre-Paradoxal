@@ -33,6 +33,7 @@ from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berr
 from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
+from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1271,6 +1272,37 @@ def main():
                 sha(berry_save)==berry_sha and sha(proof_save)==proof_sha,"gallery changed predecessor or cold save")
         print(cave_mark,flush=True)
         print(cave_cold,flush=True)
+        # Mount only Hau's exterior story gift; the Center and Route 3 stay closed.
+        require(sha(route2_path)==issued[route2_path.name.casefold()] and
+                (game/"Graphics/Characters/NPC_USUM_Hau.png").is_file(),
+                "Route 2 Hau requires the accepted gallery and pinned sprite")
+        route_new,hau_leg=mount_center_hau(route2_path.read_bytes(),tiles[route_slot])
+        route2_path.write_bytes(route_new)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        (data/"alola-primary-v01-route2-center-hau.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in hau_leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route2_center_hau.rb","alola_primary_v01_route2_center_hau_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        center_hau=runner/"blue-alola-primary-route2-center-hau-profile"
+        for d in ("appdata","local","home","saves"):
+            (center_hau/d).mkdir(parents=True)
+        center_hau_save=center_hau/"saves"/cave_save.name
+        shutil.copyfile(cave_save,center_hau_save)
+        require(sha(center_hau_save)==cave_sha,"Hau scene must start from proven gallery save")
+        center_hau_env=dict(env,APPDATA=str(center_hau/"appdata"),LOCALAPPDATA=str(center_hau/"local"),
+                           USERPROFILE=str(center_hau/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(center_hau))
+        hau_mark="ALOLA_PRIMARY_V01_ROUTE2_CENTER_HAU_NATIVE_OK"
+        hau_cold="ALOLA_PRIMARY_V01_ROUTE2_CENTER_HAU_REOPEN_OK"
+        boot(game,center_hau,"route2_center_hau_v01",f"{nonce},{hau_mark},{route2_id},1",center_hau_env,1,timeout=260)
+        center_hau_sha=sha(center_hau_save)
+        require(center_hau_sha!=cave_sha and list((center_hau/"saves").iterdir())==[center_hau_save],
+                "Hau did not write only his isolated save")
+        boot(game,center_hau,"route2_center_hau_v01_cold",f"{nonce},{hau_cold},{route2_id},1",center_hau_env,1,timeout=200)
+        require(sha(center_hau_save)==center_hau_sha and sha(cave_save)==cave_sha and
+                sha(recon_save)==recon_sha and not (data/"Map6012.rxdata").exists(),
+                "Hau scene changed predecessor, cold save or Route 3")
+        print(hau_mark,flush=True)
+        print(hau_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1282,6 +1314,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
         "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":False,
         "route2_recon_native_dialogue":True,"route2_recon_cold":True,"route2_recon_battles":0,
         "berry_fields_surface_pickups":4,"berry_fields_surface_sticker":True,"berry_fields_surface_cold":True,
