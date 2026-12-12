@@ -14,7 +14,7 @@ module AlolaPrimaryV01Route2LandProbe
   TRACE="Data/alola-primary-v01-route2-land-trace.txt"
 
   def self.trace(step)
-    File.open(TRACE,"ab") { |f| f.puts(step) }
+    File.open(TRACE,"ab") { |f| f.puts("%.3fs %s" % [System.uptime,step]) }
   end
 
   def self.assert_denied

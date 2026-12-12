@@ -960,7 +960,9 @@ def main():
                       USERPROFILE=str(land/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(land))
         land_mark="ALOLA_PRIMARY_V01_ROUTE2_SIX_USUM_LAND_TABLES_NATIVE_OK"
         try:
-            boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=235)
+            # This phase generates 1,080 native Pokémon; runner speeds vary.
+            # Keep every assertion and leave time to report a failed sample.
+            boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=390)
         except Exception:
             for diagnostic in (data/"alola-primary-v01-route2-land-trace.txt",
                                data/"alola-home6027-error.txt",
