@@ -30,6 +30,7 @@ from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_big_wave_skull import mount as mount_big_wave_skull
 from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berry_fields
+from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1167,6 +1168,34 @@ def main():
                 sha(ambush_save)==ambush_sha and sha(route2_save)==route2_sha,"Fields changed a predecessor save")
         print(berry_mark,flush=True)
         print(berry_cold,flush=True)
+        # Retain the original elder/portal regressions, then add only surface objects.
+        require(sha(farm_path)==issued[farm_path.name.casefold()], "Fields geometry changed before surface items")
+        stage, surface_legs=mount_berry_items(farm_path.read_bytes(),tiles[route_slot])
+        farm_path.write_bytes(stage)
+        issued[farm_path.name.casefold()]=sha(farm_path)
+        for tag,leg in surface_legs.items():
+            (data/f"alola-primary-v01-berry-fields-items-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,BERRY_MAP,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_berry_fields_items.rb","alola_primary_v01_berry_fields_items_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        proof=runner/"blue-alola-primary-berry-fields-items-profile"
+        for d in ("appdata","local","home","saves"):
+            (proof/d).mkdir(parents=True)
+        proof_save=proof/"saves"/berry_save.name
+        shutil.copyfile(berry_save,proof_save)
+        require(sha(proof_save)==berry_sha,"surface items require the authenticated elder save")
+        item_env=dict(env,APPDATA=str(proof/"appdata"),LOCALAPPDATA=str(proof/"local"),
+                      USERPROFILE=str(proof/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(proof))
+        item_mark="ALOLA_PRIMARY_V01_BERRY_FIELDS_PICKUPS_NATIVE_OK"
+        item_cold="ALOLA_PRIMARY_V01_BERRY_FIELDS_PICKUPS_REOPEN_OK"
+        boot(game,proof,"berry_fields_items_v01",f"{nonce},{item_mark},{route2_id},1",item_env,1,timeout=350)
+        proof_sha=sha(proof_save)
+        require(proof_sha!=berry_sha and list((proof/"saves").iterdir())==[proof_save],"surface items did not persist in their own slot")
+        boot(game,proof,"berry_fields_items_v01_cold",f"{nonce},{item_cold},{route2_id},1",item_env,1,timeout=310)
+        require(sha(proof_save)==proof_sha and sha(berry_save)==berry_sha and sha(skull_save)==skull_sha,
+                "surface items changed an earlier save or its read-only cold slot")
+        print(item_mark,flush=True)
+        print(item_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1178,6 +1207,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "berry_fields_surface_pickups":4,"berry_fields_surface_sticker":True,"berry_fields_surface_cold":True,
         "berry_fields_native":True,"berry_fields_cold":True,"berry_fields_oran_sitrus_once":True,
         "big_wave_skull_native":True,"big_wave_skull_cold":True,"big_wave_fresh_water_once":True,
         "route2_beach_native_roundtrip":True,"route2_beach_cold_return":True,

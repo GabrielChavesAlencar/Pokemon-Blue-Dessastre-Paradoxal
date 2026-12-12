@@ -167,3 +167,9 @@ Candidata de QA posterior à prova de geometria: dois recrutas e um atendente, p
 ### Campos de Frutas: passagem, Delibird e idoso
 
 Candidata em QA usando a [matriz aprovada de cinco canteiros](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a274e07c7cf61814e9e2b45ac2852445966ba8fe/docs/alola/berry-fields-v01/map6034_usum_v01.json). A porta entre os Campos e a Rota 2 exige o resultado oficial da praia. O idoso oferece Oran Berry uma vez e Sitrus Berry ao mostrar Persim Berry, sem consumir esta última, conforme [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-2#berry-fields). O interior e os outros itens dos Campos continuam pendentes. Prova do motor ainda em andamento, sem publicação.
+
+[Game.exe #48966313079](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48966313079) confirmou a entrada bloqueada sem o resultado da praia, ida e volta, Oran/Sitrus únicas, Persim não consumida e reabertura. O código passou no [#48966313075](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48966313075). Treze das 104 áreas têm prova parcial ou completa; nada distribuído.
+
+### Campos de Frutas: itens e adesivo exteriores
+
+Candidata baseada no [detonado de Ultra Sun/Ultra Moon](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Berry_Fields): Silver Powder atrás da casa, Big Mushroom no sudoeste, Paralyze Heal e Repel ocultos nos marcos do canteiro e registro separado do adesivo na parede sul. O interior não foi montado. A conferência offline montou as páginas sem alterar os três eventos anteriores, a casa, os cinco canteiros ou os tiles e encontrou caminhos secos aos cinco pontos. Prova do motor ainda não confirmada. Sem publicação.
