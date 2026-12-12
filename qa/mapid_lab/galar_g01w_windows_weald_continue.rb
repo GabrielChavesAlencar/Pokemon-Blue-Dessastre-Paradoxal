@@ -109,7 +109,9 @@ module BlueGalarG01W
   module InputTap
     def trigger?(key,*args)
       ctx=BlueGalarG01W
-      if ctx.input && [caller_locations(1,1).first.base_label,key]==ctx.input
+      calling=ctx.input && caller_locations(1,12).find{|frame|frame.base_label!="trigger?"}
+      if calling && calling.path=="[Auto Multi Save] Auto Multi Save.rb" &&
+         [calling.base_label,key]==ctx.input
         ctx.press<<key
         ctx.progress("native-input-#{ctx.press.length}-#{key}")
         ctx.input=nil
@@ -265,7 +267,6 @@ module BlueGalarG01LWindows
     SaveData.const_set(:SAVE_DIR,@saves.freeze)
     native=w.watch_stock
     SaveData.singleton_class.prepend(w::FilesTap)
-    Input.singleton_class.prepend(w::InputTap)
     Game.singleton_class.prepend(w::GameTap)
     PokemonLoad_Scene.prepend(w::TitleTap)
     $DEBUG=false
@@ -283,6 +284,9 @@ module BlueGalarG01LWindows
       make_weald_action(town,:postwick)
       make_weald_action(forest,:weald)
       town,home,forest=g01u_stage_blueprint(town,home,forest,load_data("Data/Tilesets.rxdata"))
+      # Authored CueTap/forest button modules were just prepended. Install
+      # this one-shot only now so the observed parent is the stock chooser.
+      Input.singleton_class.prepend(w::InputTap)
       [town,home,station,forest].zip(files).each{|m,f|save_data(m,f)}
       MapFactoryHelper.clear
       w.progress("authored-maps-and-receipt-reader-mounted")

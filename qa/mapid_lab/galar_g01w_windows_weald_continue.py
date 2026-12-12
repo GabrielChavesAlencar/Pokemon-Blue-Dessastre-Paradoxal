@@ -86,7 +86,9 @@ def resume(game,profile,compile_pid,warm_pid,exe):
                 checkpoints=profile/(mode+"-frames.txt")
                 if checkpoints.is_file():
                     observed=v.prior.regular(checkpoints,profile,40_000)
-                    print("G01W bounded cold diagnosis",mode,observed.read_text(encoding="utf-8",errors="replace")[-6000:],flush=True)
+                    log=observed.read_text(encoding="utf-8",errors="replace")
+                    compact=log if len(log)<6000 else log[:1800]+"\n[... repeats ...]\n"+log[-4000:]
+                    print("G01W bounded cold diagnosis",mode,compact,flush=True)
                 else:
                     print("G01W cold runtime did not reach its observer",mode,flush=True)
                 raise
