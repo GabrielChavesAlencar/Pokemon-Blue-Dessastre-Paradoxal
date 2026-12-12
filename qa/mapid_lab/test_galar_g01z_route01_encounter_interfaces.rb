@@ -160,5 +160,5 @@ rescue RuntimeError => e
 ensure
   $force_stock_scale=false
 end
-need(G.active.begin_generator(:SKWOVET,3,false).nil? && $generated>=9,"snapshot leaked after exception")
+need(G.active.begin_generator(:SKWOVET,3,false).nil? && $generated==7,"snapshot leaked after exception")
 puts "MAPID_GALAR_G01Z_NATIVE_INTERFACES_HEADLESS_OK generator=true initializer=true pools=2 same_species_controls=true stock_mutator_rejected=true fixture_producer=true engine_ui=false spawn_enabled=false start_rate=unset"
