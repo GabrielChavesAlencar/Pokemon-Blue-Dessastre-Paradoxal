@@ -56,9 +56,10 @@ module BlueAlolaV01VerdantOffer
       m=load_data("Data/Map6032.rxdata")
       e=m.events[1]
       p=e && e.pages[0]
-      den=m.events[2]
-      known=(m.events.keys==[1] || (m.events.keys.sort==[1,2] &&
-        defined?(BlueAlolaV01VerdantFirstDen) && BlueAlolaV01VerdantFirstDen.exact_page?(den)))
+      ids=m.events.keys.sort
+      first=defined?(BlueAlolaV01VerdantFirstDen) && BlueAlolaV01VerdantFirstDen.exact_page?(m.events[2])
+      second=defined?(BlueAlolaV01VerdantSecondDen) && BlueAlolaV01VerdantSecondDen.exact_page?(m.events[3])
+      known=(ids==[1] || (ids==[1,2] && first) || (ids==[1,2,3] && first && second))
       [m.width,m.height]==[36,29] && known && m.encounter_list.empty? &&
         e && [e.x,e.y]==[15,28] &&
         L.exact_commands?(p.list,[111,201,412,0],[[12,"BlueAlolaV01VerdantOffer.can_return?"],[0,6011,*G::R_STAND,8,0],[],[]])

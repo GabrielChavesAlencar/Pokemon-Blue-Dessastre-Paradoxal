@@ -203,3 +203,9 @@ Candidata conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ul
 ### Verdant: primeira toca e batalha de prova
 
 O marcador existente (7,8) recebe uma ação a partir de (7,9), depois do aceite de Ilima. Yungoos nível 11 em Ultra Sun e Rattata de Alola nível 11 em Ultra Moon; sem captura ou fuga. O ensaio nativo planejado cobre Ultra Sun: derrota, revanche, vitória única, sem repetição após reabrir e sem acesso à câmara do Totem ou à Rota 3. Ultra Moon está programada; não está comprovada separadamente.
+
+[Game.exe #49003474462](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49003474462) confirmou a reabertura da cena anterior do Recon e as duas lutas nativas da primeira toca em Ultra Sun, incluindo a vitória que permanece depois de reabrir. [Código #49003474538](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49003474538) passou.
+
+### Verdant: segunda toca ativada por aproximação
+
+O segundo marcador da planta (23,5) não possui ação de batalha. Em QA, caminhar do sul para (23,6) dispara a batalha somente se a primeira vitória já estiver registrada. São conservadas as variantes de edição e as restrições de captura/fuga da prova. Estão previstos testes no motor de sequência, derrota, revanche e persistência. A ponte, Team Skull, última toca, câmara e Rota 3 ainda não foram ativados nesta rodada. Nada publicado.
