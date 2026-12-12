@@ -19,6 +19,7 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_route2_land*.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/route2_usum_v01.json'
@@ -158,6 +159,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_land.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Tabela selvagem da Rota 2 inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_land_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha dos selvagens da Rota 2 inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha da transição da Rota 2 inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_north.rb

@@ -947,6 +947,20 @@ def main():
         boot(game,route2,"route2_seam_v01_cold",f"{nonce},{route2_cold},{HAUOLI},1",route2_env,1)
         require(sha(route2_save)==route2_sha and sha(north_save)==north_hash and sha(battle_save)==battle_hash,
                 "Route2 wrote into an earlier proof")
+        for src in ("alola_primary_v01_route2_land.rb","alola_primary_v01_route2_land_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        land=runner/"blue-alola-primary-route2-land-profile"
+        for d in ("appdata","local","home","saves"):
+            (land/d).mkdir(parents=True)
+        land_save=land/"saves"/route2_save.name
+        shutil.copyfile(route2_save,land_save)
+        require(sha(land_save)==route2_sha,"Route2 Land requires the real physical entry save")
+        land_env=dict(env,APPDATA=str(land/"appdata"),LOCALAPPDATA=str(land/"local"),
+                      USERPROFILE=str(land/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(land))
+        land_mark="ALOLA_PRIMARY_V01_ROUTE2_SIX_USUM_LAND_TABLES_NATIVE_OK"
+        boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=235)
+        require(sha(land_save)==route2_sha and sha(route2_save)==route2_sha and sha(north_save)==north_hash,
+                "Route2 Land modified one of the read-only fixtures")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -958,6 +972,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "route2_native_land_tables":6,"route2_native_land_cells":15,"route2_native_wild_generated":1080,
         "approved_route2_native_grass_census":26,"approved_route2_roundtrip":True,"approved_route2_cold_return":True,"route2_adjacent_exits_sealed":True,
         "hauoli_north_revives_once":True,"hauoli_north_full_bag_retry":True,"hauoli_north_tauros_moved":True,"hauoli_north_cold_reopen":True,
         "hauoli_malasada_grunt_retry":True,"hauoli_ilima_heal_once":True,"hauoli_malasada_native_wins":2,"hauoli_malasada_battles_cold_reopen":True,
@@ -1015,6 +1030,7 @@ def main():
     print(north_cold)
     print(route2_mark)
     print(route2_cold)
+    print(land_mark)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

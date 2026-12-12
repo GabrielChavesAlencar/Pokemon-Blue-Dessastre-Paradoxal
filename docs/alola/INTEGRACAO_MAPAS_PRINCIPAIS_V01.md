@@ -131,3 +131,9 @@ A próxima rodada usa o save descartável das batalhas nativas. Lillie encontra 
 ### Rota 2 candidatada como mapa principal de Alola (Map6011)
 
 Usa a [matriz v01 aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/62b134e0dd52f92fa0ce39bc4316b7f5435a2ce1/docs/alola/rota-02-v01/map6011_usum_v01.json) USUM e o dono reservado no registro central. A guarda do norte de Hau’oli (11,0) vira a transferência após Ilima, Lillie, Hala e Tauros; a chegada na Rota 2 fica em (13,34) com saída para Hau’oli pela borda sul. O teste nega a transferência sem o recibo, verifica os dois sentidos e o retorno após reabrir. O censo nativo deve confirmar os 26 tiles com grama do desenho, sem ativar encontros por enquanto. Praia, cemitério, Campos de Frutas, Verdant Cavern e Rota 3 continuam selados. Em teste: nenhuma nova publicação.
+
+[Game.exe #48924645152](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48924645152) comprovou o bloqueio sem Tauros, a ida e volta Hau’oli ↔ Rota 2, o retorno a Hau’oli após reabrir e o censo de 26 tiles de grama no motor. Os acessos laterais permanecem fechados. O contador de passos foi reiniciado somente entre percursos do perfil descartável, preservando o autosave e o balanceamento de Blue. Onze das 104 entradas têm teste nativo parcial ou completo, sem distribuição.
+
+### Rota 2: selvagens comuns de dia e de noite
+
+Candidata com seis tabelas diurnas/noturnas em três zonas da [referência de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Route_2), com 15 tiles acessíveis e 11 inativos. A prova parte do save de travessia e verifica geração, formas e nível de origem separado do balanceamento nativo. Não traz captura jogada, Ekans roteirizado, Crabrawler de pilha, Island Scan ou acesso aos mapas laterais. Ainda em teste.
