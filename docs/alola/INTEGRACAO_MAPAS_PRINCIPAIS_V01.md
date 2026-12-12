@@ -191,3 +191,9 @@ Candidata apenas para testar a geometria antes da prova de Ilima. Usa a [matriz 
 ### Rota 2: Hau em frente ao Centro Pokémon
 
 Conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-2#route-2-pokemon-center), Hau entrega três Revives e apresenta o Roto Loto na aproximação do Centro. Ator QA 26 em (33,5), interação a partir de (33,6), após a cena da Ultra Recon Squad. O caminho seco de seis passos a partir do retorno de Verdant foi conferido offline com o Outside usado pelo jogo. A recompensa é independente dos Revives de Lillie, deve ficar pendente com a bolsa cheia e não se repetir após reabrir. A etapa ainda não ativa o minijogo do Roto Loto nem seus poderes, não abre o interior nem a Rota 3 e não cria um MapID. Validação no motor a confirmar.
+
+[Game.exe #48989542447](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48989542447) confirmou o diálogo, o presente único de três Revives, a bolsa cheia e a persistência após reabrir. [Código #48989542413](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48989542413) passou. A Rota 2 já compõe a contagem e nada foi distribuído.
+
+### Verdant: oferta de Ilima e bloqueio de entrada/saída
+
+Candidata conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/verdant-cavern). Ilima permanece na Rota 2 junto à entrada. Recusar mantém entrada fechada; aceitar registra a escolha e permite a passagem para a galeria já provada. A saída continua fechada durante a prova, inclusive após reabrir o save de teste. Só os dois condicionais de passagem validados são trocados, sem alterar a geometria, a câmara do Totem, as batalhas, os encontros ou a Rota 3. Ainda não distribuído nem confirmado no Game.exe.

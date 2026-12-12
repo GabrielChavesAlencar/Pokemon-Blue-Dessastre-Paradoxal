@@ -34,6 +34,7 @@ from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
+from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1303,6 +1304,37 @@ def main():
                 "Hau scene changed predecessor, cold save or Route 3")
         print(hau_mark,flush=True)
         print(hau_cold,flush=True)
+        require(sha(route2_path)==issued[route2_path.name.casefold()] and
+                sha(cave_path)==issued[cave_path.name.casefold()], "Ilima expects the proved gallery and exterior")
+        route_trial,cave_trial,ilima_leg=mount_verdant_offer(route2_path.read_bytes(),cave_path.read_bytes(),
+                                                               tiles[route_slot],cave_sheet)
+        for target,blob in ((route2_path,route_trial),(cave_path,cave_trial)):
+            target.write_bytes(blob)
+            issued[target.name.casefold()]=sha(target)
+        (data/"alola-primary-v01-verdant-offer.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in ilima_leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_verdant_offer.rb","alola_primary_v01_verdant_offer_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        offer=runner/"blue-alola-primary-verdant-offer-profile"
+        for d in ("appdata","local","home","saves"):
+            (offer/d).mkdir(parents=True)
+        offer_save=offer/"saves"/center_hau_save.name
+        shutil.copyfile(center_hau_save,offer_save)
+        require(sha(offer_save)==center_hau_sha,"Ilima requires Hau's proven save")
+        offer_env=dict(env,APPDATA=str(offer/"appdata"),LOCALAPPDATA=str(offer/"local"),
+                       USERPROFILE=str(offer/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(offer))
+        offer_mark="ALOLA_PRIMARY_V01_VERDANT_OFFER_NATIVE_OK"
+        offer_cold="ALOLA_PRIMARY_V01_VERDANT_OFFER_REOPEN_OK"
+        boot(game,offer,"verdant_offer_v01",f"{nonce},{offer_mark},{VERDANT},1",offer_env,1,timeout=260)
+        offer_sha=sha(offer_save)
+        require(offer_sha!=center_hau_sha and list((offer/"saves").iterdir())==[offer_save],
+                "Ilima did not write the isolated trial save")
+        boot(game,offer,"verdant_offer_v01_cold",f"{nonce},{offer_cold},{VERDANT},1",offer_env,1,timeout=200)
+        require(sha(offer_save)==offer_sha and sha(center_hau_save)==center_hau_sha and
+                sha(cave_save)==cave_sha and not (data/"Map6012.rxdata").exists(),
+                "Ilima changed earlier saves, cold witness or Route 3")
+        print(offer_mark,flush=True)
+        print(offer_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1314,6 +1346,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
         "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":False,
         "route2_recon_native_dialogue":True,"route2_recon_cold":True,"route2_recon_battles":0,
