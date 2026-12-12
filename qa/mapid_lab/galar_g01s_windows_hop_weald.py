@@ -1,0 +1,304 @@
+"""G01S: genuine native first Hop result opens only the approved dry forest pair."""
+import importlib
+import importlib.util
+from hashlib import sha1
+import json
+import os
+import re
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+
+import galar_g01l_windows_native as prior
+import galar_g01m_windows_opening_trio as tri
+from galar_postwick_pilot import ROOT,check,loads,obj,serialize
+import galar_g01o_windows_home as home_runner
+
+PREVIOUS="17c272921c58297ca0eb436dac7e5776fac0a7d4"
+MARKER="MAPID_GALAR_G01S_NATIVE_HOP_TO_WEALD_ROUNDTRIP_OK"
+NO_WIN="MAPID_GALAR_G01S_NATIVE_HOP_LOSS_TO_WEALD_ROUNDTRIP_OK"
+REVISION="4e56a332e4a776ded829af6552e60165cae95459"
+HOP_HEAD="6b132ca1fffacafd3edb041b058cf13b5db476b8"
+FOREST_ACTIONS=[[7000,7022,48,66],[7022,7000,1,30]]
+DETACHED_MAP="195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261"
+
+LEON_BLOB="28c1a7c27da23f9b7ce4a81905e68ec5b6f83401"
+VARIANTS=("hop_scorbunny",)
+
+def blob(data):
+    return sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+
+def pinned(path, expected):
+    original=path.read_bytes()
+    check(blob(original)==expected, "Pinned source bytes changed for "+path.name)
+    return original
+
+def module_at(path,sha,alias):
+    pinned(path,sha)
+    spec=importlib.util.spec_from_file_location(alias,path)
+    check(spec is not None and spec.loader is not None, "missing explicit forest module")
+    mod=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def assemble_runtime(probe):
+    # Replay immutable G01R actions/real emulator input. Add new test-only
+    # checkpoints at verbatim anchors; never replace the Door implementation.
+    text=pinned(ROOT/"qa/mapid_lab/galar_g01r_windows_hop_battle.rb",
+                "94aa1186a4c6bde26cb22ce3f4f509df4af7d3c6").decode("utf8")
+    def put(a,b):
+        nonlocal text
+        check(text.count(a)==1,"The exact G01R rehearsal anchor diverged")
+        text=text.replace(a,b)
+    put("MAPID_GALAR_G01R_NATIVE_FIRST_HOP_BATTLE_WON",MARKER)
+    put("MAPID_GALAR_G01R_NATIVE_FIRST_HOP_NO_WIN",NO_WIN)
+    put('    marker=BlueRegionStart::GALAR_OPENING_READY\n',
+        '    forest_path="Data/Map7022.rxdata"\n    marker=BlueRegionStart::GALAR_OPENING_READY\n')
+    put('originals=[data,town_path,inside_path,station_path]','originals=[data,town_path,inside_path,station_path,forest_path]')
+    put('[7012,7022,7023,7024].none?','[7012,7023,7024].none?')
+    put('      add_hop(town)\n      save_data(town,town_path)',
+        '      add_hop(town)\n      forest=load_data(forest_path)\n'
+        '      need(maps.key?(7022) && forest.events.empty? && forest.encounter_list.empty? &&\n'
+        '           roles[forest.tileset_id].tileset_name=="QA_Galar_Weald_7022_V2" &&\n'
+        '           defined?(BlueGalarWealdDoor),"approved forest map or production policy missing")\n'
+        '      make_weald_action(town,:postwick)\n      make_weald_action(forest,:weald)\n'
+        '      save_data(forest,forest_path)\n      save_data(town,town_path)')
+    put('      p.checkpoint("native-Hop-early-rejected")','      g01s_before_hop_assertion("before-starter")\n'
+        '      p.checkpoint("native-Hop-early-rejected")')
+    put('      p.checkpoint("actual-Hop-decline-before-battle")',
+        '      g01s_before_hop_assertion("after-starter-before-battle")\n'
+        '      before_forest=@moves\n      p.checkpoint("actual-Hop-decline-before-battle")')
+    put('[7022,7023,7024].none?{|id|maps.key?(id)}','[7023,7024].none?{|id|maps.key?(id)}')
+    put('      frames=Graphics.frame_count-frame\n      need(@crossings==',
+        '      forest_moves=g01s_native_weald_after_hop(receipt)\n'
+        '      frames=Graphics.frame_count-frame\n      need(@crossings==')
+    put('\\\"physical_moves_before_battle\\\":#{@moves}', '\\\"physical_moves_before_battle\\\":#{before_forest}')
+    put('        "\\\"proved_q_title\\\":true,',
+        '        "\\\"weald_production_denials\\\":2,\\\"forest_dry_moves\\\":#{forest_moves},"+\n'
+        '        "\\\"weald_transfer_pair\\\":[[7000,7022,48,66],[7022,7000,1,30]],"+\n'
+        '        "\\\"weald_used_real_receipt\\\":true,\\\"weald_qa_override\\\":false,"+\n'
+        '        "\\\"proved_q_title\\\":true,')
+    return text.encode("utf8")+b"\n"+probe.read_bytes()
+
+def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detached,report):
+    runner=prior.runner_guard(report)
+    base=base.resolve(strict=True)
+    check(base==ROOT/"game" and subprocess.check_output(
+        ["git","-C",str(base),"rev-parse","HEAD"],text=True).strip()==prior.BASE_HEAD,"wrong pinned Windows base")
+    archive=prior.regular(archive,runner,600_000_000)
+    l=json.loads(prior.regular(last,runner,16_000).read_bytes())
+    check(l.get("commit")==PREVIOUS and l.get("marker")=="MAPID_GALAR_G01Q_NATIVE_SHARED_TITLE_GALAR_OK" and
+          l.get("native_game_exe") is True and l.get("actual_title_and_region_menus") is True and
+          l.get("positive_native_start")==[7021,7,7] and l.get("same_save_namespace") is True and
+          l.get("saves_created")==0 and l.get("base_restored") is True and l.get("installer") is False,
+          "exact G01Q native shared title proof differs")
+    sprite=prior.regular(base/"Graphics"/"Characters"/"NPC_SWSH_Leon.png",base,500_000)
+    check(subprocess.check_output(["git","-C",str(base),"hash-object",str(sprite)],text=True).strip()==LEON_BLOB,
+          "native donor Leon sprite provenance differs")
+    mesa=mesa.resolve(strict=True)
+    check(mesa.parent==runner and mesa.name=="blue-galar-l-mesa","unverified renderer input")
+    layer_backend=prior.windows_backend(archive)
+    check(weald_src.resolve(strict=True)==ROOT/"approved_weald_source" and subprocess.check_output(
+          ["git","-C",str(weald_src),"rev-parse","HEAD"],text=True).strip()==REVISION,
+          "forest source checkout is not the exact native dry proof")
+    root_weald=weald_src/"qa/mapid_lab"
+    h=json.loads(prior.regular(hop_json,runner,16_000).read_bytes())
+    w=json.loads(prior.regular(forest_json,runner,16_000).read_bytes())
+    d=json.loads(prior.regular(detached,runner,16_000).read_bytes())
+    check(h.get("commit")==HOP_HEAD and h.get("native_game_exe") is True and
+          h.get("marker")=="MAPID_GALAR_G01R_NATIVE_FIRST_HOP_BATTLE_WON" and
+          h.get("tested_native_wins")==1 and h.get("tested_native_losses",h.get("native_losses_tested"))==1 and
+          h.get("base_restored") is True and h.get("weald_mounted") is False,
+          "exact Hop proof prerequisites disagree")
+    check(w.get("commit")==REVISION and w.get("native_game_exe") is True and
+          w.get("actions")==FOREST_ACTIONS and w.get("detached_map_sha256")==DETACHED_MAP and
+          w.get("native_story_activation") is False and w.get("qa_readiness_override") is True and
+          w.get("base_data_restored") is True,
+          "exact forest dry proof prerequisites disagree")
+    check(d.get("map_sha256")==DETACHED_MAP and d.get("dry_cells")==374 and
+          d.get("native_game") is False and d.get("events")==d.get("encounters")==0,
+          "exact detached Weald staging proof disagrees")
+    check("galar_route01_v3_stage" not in sys.modules,"forest Windows adapter already loaded")
+    try:
+        sys.modules["galar_route01_v3_stage"]=layer_backend.prior
+        stage_forest=module_at(root_weald/"galar_weald_v2_stage.py",
+                              "0c53410314205b5445f42e290167470ab303d6f9","g01s_pinned_weald_stage")
+    finally:
+        del sys.modules["galar_route01_v3_stage"]
+    mount_forest=module_at(root_weald/"galar_weald_v2_windows.py",
+                          "05861248f67541e0c3a0fc4e585872b767ea57a6","g01s_pinned_weald_windows")
+    forest_stage=runner/"blue-galar-s-forest"
+    stage_forest.stage(art,archive,forest_stage)
+    rebuild=json.loads((forest_stage/"receipt.json").read_bytes())
+    check(all(d[k]==rebuild[k] for k in ("map_sha256","roles_sha256","atlas_sha256","layer_sha256","contacts")),
+          "G01S forest bytes differ from the exact already-green dry specimen")
+    triple=importlib.import_module("galar_wedgehurst_v1_opening_trio")
+    housing=importlib.import_module("galar_g01o_postwick_home")
+    stage=runner/"blue-galar-r-staging"
+    triple.stage(art,archive,stage)
+    wire=json.loads((stage/"three-wire-receipt.json").read_bytes())
+    check(wire["maps"]==list(tri.IDS) and wire["events"]==0,"the three-map corridor changed")
+    recipe=housing.stage(interior,archive,stage)
+    post=json.loads((stage/"fixture-input.json").read_bytes())["masks"][0]
+    fixture=json.loads((stage/"fixture-input.json").read_bytes())
+    station=fixture["masks"][2]
+    check(post[18][9]!=15 and post[17][9]==15 and post[18][9]&8 and
+          post[16][42]!=15 and post[15][42]!=15 and not post[16][42]&8 and
+          post[16][41]!=15 and not post[16][42]&2 and not post[16][41]&4 and
+          station[42][14]!=15 and station[41][14]!=15 and not station[42][14]&8,
+          "authored frontage or Leon dry contact cells changed")
+    game=runner/"blue-galar-r-candidate"
+    profile=runner/"blue-galar-l-profile"
+    check(not game.exists() and not profile.exists(),"candidate paths already used")
+    baseline=prior.snapshot(base)
+    shutil.copytree(base,game,ignore=shutil.ignore_patterns(".git"))
+    profile.mkdir()
+    for n in ("appdata","local","home","saves"):(profile/n).mkdir()
+    prior.no_saves(game,profile)
+    hooks=game/"Data"/"galar_g01l_proof.rb"
+    scripts=game/"Data"/"Scripts.rxdata"
+    old_scripts=scripts.read_bytes()
+    check(not hooks.exists(),"unexpected native observer already present")
+    core=ROOT/"scripts"/"regions"/"GalarApprovedOpening.rb"
+    plugin=game/"Plugins"/"ZZZZ Blue Story and Presentation"
+    check(core.is_file() and core.stat().st_size<20_000 and plugin.is_dir(),"installed shared plugin/core absent")
+    for name in ("TitleKanto.rb","RegionStart.rb","Campaign.rb","Story.rb"):
+        check((plugin/name).read_bytes()==(ROOT/"scripts"/"battle_polish"/name).read_bytes(),
+              "prepared shared plugin did not install exact branch source for "+name)
+    # No assets written back to GitHub. These PBS files and original,
+    # neutral QA sprites exist only in the isolated native candidate.
+    asset=importlib.import_module("galar_g01r_hop_standin")
+    char,front=asset.render()
+    project_pbs=ROOT/"qa"/"mapid_lab"/"galar_g01r_pbs"
+    additions={
+        plugin/"GalarWealdDoor.rb":pinned(weald_src/"scripts/regions/GalarWealdDoor.rb",
+            "bbd3a4c1e653aeb87661f25a191126a8b831147e"),
+        plugin/"GalarApprovedOpening.rb":core.read_bytes(),
+        plugin/"GalarFirstHopBattle.rb":(ROOT/"scripts"/"regions"/"GalarFirstHopBattle.rb").read_bytes(),
+        game/"Graphics"/"Characters"/"trainer_BLUE_GALAR_HOP_QA.png":char,
+        game/"Graphics"/"Trainers"/"BLUE_GALAR_HOP_QA.png":front,
+        **{game/"PBS"/name:(project_pbs/name).read_bytes()
+              for name in ("trainer_types_galar_first_hop.txt","trainers_galar_first_hop.txt")}
+    }
+    for dest,blob in additions.items():
+        with dest.open("xb") as f:f.write(blob)
+    hooks.write_bytes(Path(prior.__file__).with_suffix(".rb").read_bytes()+b"\n"+
+                      assemble_runtime(Path(__file__).with_suffix(".rb")))
+    subprocess.run(["ruby","-c",str(hooks)],check=True,timeout=30)
+    scripts.write_bytes(prior.inject(old_scripts))
+    for f in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
+        library=mesa/"x64"/f
+        if library.is_file():shutil.copy2(library,game/f)
+    check((game/"opengl32.dll").is_file(),"pinned Mesa failed to stage")
+    token=secrets.token_hex(12)
+    cp,n,compiled=prior.exe(game,profile,"compile","compiled.json",token,2)
+    check(compiled.get("no_peer_maps") is True and (game/"Data"/"PluginScripts.rxdata").is_file(),"missing native compilation")
+    before=prior.snapshot(game)
+    trace=game/"Data"/"blue-radical-ai.log"
+    policy=game/"Plugins"/"ZZZZZ Blue Radical AI"/"Policy.rb"
+    check(trace not in before and policy.read_bytes()==
+          (ROOT/"scripts"/"radical_ai"/"Policy.rb").read_bytes() and
+          b"LOG = 'Data/blue-radical-ai.log'" in policy.read_bytes(),
+          "unexpected pre-existing battle trace or unverified trace writer")
+    controls,files,tri_expected=tri.mount(game,stage,wire)
+    forest_controls,forest_files,forest_expected=mount_forest.mount_weald(game,forest_stage,rebuild)
+    check(forest_controls.keys()<=controls.keys(),"forest touched a new shared catalog")
+    files.update(forest_files)
+    tri_expected.update(forest_expected)
+    hm_controls,hm_files,hm_expected,home=home_runner.mount_home(game,recipe)
+    genuine=[]
+    try:
+        for attempt in range(1,4):
+            # Never retry from the same save or battle state. Every attempt
+            # uses a new native process, profile and true title New Game.
+            variant=runner/f"blue-galar-r-variant-{attempt}"/"blue-galar-l-profile"
+            variant.mkdir(parents=True)
+            for dirname in ("appdata","local","home","saves"):(variant/dirname).mkdir()
+            prior.no_saves(game,variant)
+            try:
+                pid,_,r=prior.exe(game,variant,VARIANTS[0],"hop.json",secrets.token_hex(12),1)
+            except Exception:
+                for name in ("title-checkpoints.txt","home-checkpoints.txt"):
+                    points=variant/name
+                    message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
+                    print("G01R native checkpoints",name,message,flush=True)
+                raise
+            is_win=r.get("engine_decision")==1
+            check(pid!=cp and r.get("engine_decision") in (1,2,5) and
+                  r.get("marker")== (MARKER if is_win else NO_WIN) and
+                  r.get("first_foe")==["WOOLOO",3] and r.get("second_foe")==["GROOKEY",5] and
+                  r.get("player_starter")=="SCORBUNNY" and r.get("trainer_battle_won") is is_win and
+                  r.get("reward")== (400 if is_win else 0) and
+                  r.get("real_move_acceptances",0)>1 and r.get("real_fight_commands",0)>1 and
+                  r.get("created_saves")==0 and r.get("weald_completed") is False and
+                  r.get("weald_production_denials")==2 and r.get("forest_dry_moves",0)>=156 and
+                  r.get("weald_transfer_pair")==FOREST_ACTIONS and r.get("weald_used_real_receipt") is True and
+                  r.get("weald_qa_override") is False and
+                  all(r.get(k) is True for k in ("proved_q_title","same_individual",
+                         "declined","early_refused","duplicate_refused","returned_without_blackout")),
+                  "actual battle/party proof differed")
+            witness={k:r[k] for k in ("engine_decision","first_foe","second_foe","reward","money_delta",
+                         "real_fight_commands","real_move_acceptances","same_individual","duplicate_refused",
+                         "created_saves","weald_completed","returned_without_blackout",
+                         "weald_transfer_pair","weald_production_denials","forest_dry_moves","weald_qa_override")}
+            genuine.append(witness)
+            print("G01R verified battle fields before scratch cleanup:",json.dumps(witness),flush=True)
+            prior.no_saves(game,variant)
+            if is_win:break
+        check(genuine[-1]["engine_decision"]==1,
+              "three distinct native first Hop trials resolved but none produced a win")
+        check(not (game/"Data"/"blue-galar-opening-qa-ready.txt").exists() and all(
+             k.read_bytes()==v for k,v in {**files,**hm_files,**tri_expected,**hm_expected}.items()),
+              "battle permanently changed staged maps or title proof")
+        check(all(prior.sha(q)==d for q,d in before.items() if q not in controls and q not in hm_controls),
+              "battle changed protected Data or graphic catalogs")
+    finally:
+        for p in (*files,*hm_files):p.unlink(missing_ok=True)
+        for p,data in {**hm_controls,**controls}.items():p.write_bytes(data)
+    def assert_same_snapshot(root, expected, label):
+        current=prior.snapshot(root)
+        keys=expected.keys()|current.keys()
+        differences={kind:sorted(p.relative_to(root).as_posix() for p in keys if predicate(p))
+                     for kind,predicate in (
+                        ("removed",lambda p:p not in current),
+                        ("added",lambda p:p not in expected),
+                        ("changed",lambda p:p in expected and p in current and expected[p]!=current[p]))}
+        check(current==expected,label+" exact unmount snapshot differs: "+json.dumps(differences))
+    assert_same_snapshot(base,baseline,"untouched source checkout")
+    if trace.exists() or trace.is_symlink():
+        verified=prior.regular(trace,game,2_001_000)
+        check(verified==trace and trace not in before,"refusing to remove any pre-existing data")
+        rows=verified.read_text(encoding="utf-8").splitlines()
+        check(rows and all(len(row.split(" | ",2))==3 and re.fullmatch(
+              r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{4}",row.split(" | ",2)[0]) for row in rows),
+              "new AI trace does not match the authenticated text writer")
+        verified.unlink()
+        print(f"Removed only the freshly generated native AI trace ({len(rows)} records)",flush=True)
+    assert_same_snapshot(game,before,"temporary candidate")
+    scripts.write_bytes(old_scripts);hooks.unlink()
+    for f in additions:f.unlink()
+    public={"schema":"galar-g01s-native-hop-guarded-weald-roundtrip-v1","commit":os.environ["GITHUB_SHA"],
+            "hop_predecessor_run":49016151621,"weald_dry_predecessor_run":49015839018,
+            "weald_detached_map_sha256":DETACHED_MAP,
+            "marker":MARKER,"predecessor_run":49009988505,"native_game_exe":True,
+            "original_art_authentication":False,"hop_sprite":"original generic temporary QA stand-in",
+            "all_pbs_variants_use_native_compiler":True,"tested_native_wins":1,
+            "native_trials":genuine,"native_losses_tested":sum(x["engine_decision"]==2 for x in genuine),
+            "native_draws_tested":sum(x["engine_decision"]==5 for x in genuine),
+            "native_loss_prize_parity_with_SwSh_tested":False,
+            "native_loss_no_blackout_rule_configured":True,"native_exp_engine":True,"exp_parity_with_SwSh_tested":False,
+            "weald_mounted":True,"stock_title":True,"installer":False,"base_restored":True,
+            "initial_weald_story_emitter":False,"gifts":False,"encounters":False,"cold_continue":False,
+            **{k:v for k,v in r.items() if k not in ("mode","nonce","marker")}}
+    report.write_text(json.dumps(public,indent=2)+"\n",encoding="utf8")
+    print(MARKER,f"scorbunny_vs_wooloo3_grookey5=true real_move_acceptances={r['real_move_acceptances']} "
+          f"moves_before_battle={r['physical_moves_before_battle']} reward=400 " 
+          f"forest_dry_steps={r['forest_dry_moves']} real_gate_denials=2 pair=true native_win=1 saves=0 story=false "
+          "hop_sprite=original_QA_stand_in installer=false",flush=True)
+
+if __name__=="__main__":
+    if len(sys.argv)!=12:
+        raise SystemExit("usage: galar_g01s_windows_hop_weald.py BASE ART HOME WEALD_SOURCE RAR MESA Q_JSON R_JSON W_JSON STAGE_JSON OUT")
+    run(*map(Path,sys.argv[1:]))
