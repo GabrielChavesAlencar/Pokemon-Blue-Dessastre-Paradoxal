@@ -117,6 +117,10 @@ def run(base,art,interior,archive,mesa,last,report):
               all(r.get(k) is True for k in ("proved_q_title","same_individual","trainer_battle_won",
                      "declined","early_refused","duplicate_refused")),
               "actual battle/party proof differed")
+        print("G01R verified battle fields before scratch cleanup:",
+              json.dumps({k:r[k] for k in ("engine_decision","first_foe","second_foe","reward","real_fight_commands",
+                  "real_move_acceptances","same_individual","duplicate_refused","created_saves","weald_completed")}),
+              flush=True)
         prior.no_saves(game,variant)
         check(not (game/"Data"/"blue-galar-opening-qa-ready.txt").exists() and all(
              k.read_bytes()==v for k,v in {**files,**hm_files,**tri_expected,**hm_expected}.items()),
@@ -126,7 +130,17 @@ def run(base,art,interior,archive,mesa,last,report):
     finally:
         for p in (*files,*hm_files):p.unlink(missing_ok=True)
         for p,data in {**hm_controls,**controls}.items():p.write_bytes(data)
-    check(prior.snapshot(game)==before and prior.snapshot(base)==baseline,"baseline didn't restore")
+    def assert_same_snapshot(root, expected, label):
+        current=prior.snapshot(root)
+        keys=expected.keys()|current.keys()
+        differences={kind:sorted(p.relative_to(root).as_posix() for p in keys if predicate(p))
+                     for kind,predicate in (
+                        ("removed",lambda p:p not in current),
+                        ("added",lambda p:p not in expected),
+                        ("changed",lambda p:p in expected and p in current and expected[p]!=current[p]))}
+        check(current==expected,label+" exact unmount snapshot differs: "+json.dumps(differences))
+    assert_same_snapshot(base,baseline,"untouched source checkout")
+    assert_same_snapshot(game,before,"temporary candidate")
     scripts.write_bytes(old_scripts);hooks.unlink()
     for f in additions:f.unlink()
     public={"schema":"galar-g01r-actual-windows-first-hop-battle","commit":os.environ["GITHUB_SHA"],
