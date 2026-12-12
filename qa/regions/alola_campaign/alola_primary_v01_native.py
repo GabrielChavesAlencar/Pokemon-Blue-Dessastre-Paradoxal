@@ -29,6 +29,7 @@ from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_hauoli_north import mount_north
+from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
@@ -906,6 +907,46 @@ def main():
         boot(game,north,"hauoli_north_v01_cold",f"{nonce},{north_cold},{HAUOLI},1",north_env,1)
         require(sha(north_save)==north_hash and sha(battle_save)==battle_hash and sha(commercial_save)==commercial_hash,
                 "Hauoli north wrote an earlier save")
+        require(sha(hauoli_path)==issued[hauoli_path.name.casefold()],
+                "Route2 connector out of date with actual Hauoli candidate")
+        route2_id=6011
+        matrix=Path(__file__).with_name("primary_v01").joinpath("route2_usum_v01.json").read_bytes()
+        city_after,route2_blob,route2_legs=mount_route02(hauoli_path.read_bytes(),matrix,reg,
+            tiles[route_slot],atlas(route_slot),index,snap(data))
+        hauoli_path.write_bytes(city_after)
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        route2_path=data/f"Map{route2_id}.rxdata"
+        with route2_path.open("xb") as stream:
+            stream.write(route2_blob)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        index[route2_id]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Rota 2","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in route2_legs.items():
+            require(0<len(leg)<=64,"unchecked Route2 approach")
+            (data/f"alola-primary-v01-route2-seam-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,route2_id,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        src="alola_primary_v01_route2_seam_native.rb"
+        shutil.copy2(Path(__file__).with_name(src),data/src)
+        route2=runner/"blue-alola-primary-route2-seam-profile"
+        for d in ("appdata","local","home","saves"):
+            (route2/d).mkdir(parents=True)
+        route2_save=route2/"saves"/north_save.name
+        shutil.copyfile(north_save,route2_save)
+        require(sha(route2_save)==north_hash,"Route2 must start from verified Tauros gate save")
+        route2_env=dict(env,APPDATA=str(route2/"appdata"),LOCALAPPDATA=str(route2/"local"),
+                        USERPROFILE=str(route2/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route2))
+        route2_mark="ALOLA_PRIMARY_V01_APPROVED_ROUTE2_ROUNDTRIP_NATIVE_OK"
+        route2_cold="ALOLA_PRIMARY_V01_APPROVED_ROUTE2_REOPEN_OK"
+        boot(game,route2,"route2_seam_v01",f"{nonce},{route2_mark},{route2_id},1",route2_env,1,timeout=290)
+        route2_sha=sha(route2_save)
+        require(route2_sha!=north_hash and list((route2/"saves").iterdir())==[route2_save],
+                "Route2 did not save exactly in its own fixture")
+        boot(game,route2,"route2_seam_v01_cold",f"{nonce},{route2_cold},{HAUOLI},1",route2_env,1)
+        require(sha(route2_save)==route2_sha and sha(north_save)==north_hash and sha(battle_save)==battle_hash,
+                "Route2 wrote into an earlier proof")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -917,6 +958,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "approved_route2_native_grass_census":26,"approved_route2_roundtrip":True,"approved_route2_cold_return":True,"route2_adjacent_exits_sealed":True,
         "hauoli_north_revives_once":True,"hauoli_north_full_bag_retry":True,"hauoli_north_tauros_moved":True,"hauoli_north_cold_reopen":True,
         "hauoli_malasada_grunt_retry":True,"hauoli_ilima_heal_once":True,"hauoli_malasada_native_wins":2,"hauoli_malasada_battles_cold_reopen":True,
         "hauoli_commercial_sticker_once":True,"hauoli_malasada_intro":True,"hauoli_commercial_cold_reopen":True,
@@ -971,6 +1013,8 @@ def main():
     print(battle_cold)
     print(north_mark)
     print(north_cold)
+    print(route2_mark)
+    print(route2_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

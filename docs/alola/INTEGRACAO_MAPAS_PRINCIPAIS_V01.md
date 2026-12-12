@@ -125,3 +125,9 @@ Candidata no Map6001, a partir do save real da etapa anterior: recruta da Team S
 ### Saída norte, Lillie e segundo Tauros
 
 A próxima rodada usa o save descartável das batalhas nativas. Lillie encontra o jogador após Ilima e entrega 3 Revives, com direito a tentar de novo se a bolsa estiver cheia; isso não deve travar a história. Hala vem antes da tentativa com Tauros, e a escolha dos chifres precisa liberar fisicamente o caminho. A prova mantém o Map6011 ausente: chega-se ao limite norte, mas não se cruza ainda. Fonte: [roteiro de Ultra Sun na saída de Hau’oli](https://gamefaqs.gamespot.com/3ds/210930-pokemon-ultra-sun/faqs/75677/hauoli-city-marina). Ainda não é publicação nem validação nativa desta cena.
+
+[Game.exe #48919109051](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48919109051) comprovou a entrega única dos 3 Revives (mantida após bolsa cheia e reabertura), a escolha correta e a saída física de Tauros. O limite norte permaneceu bloqueado sem instalar a Rota 2. O bloqueio usa um evento local invisível em (11,0), pois a passabilidade direcional do motor nessa borda não coincide com o cálculo visual.
+
+### Rota 2 candidatada como mapa principal de Alola (Map6011)
+
+Usa a [matriz v01 aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/62b134e0dd52f92fa0ce39bc4316b7f5435a2ce1/docs/alola/rota-02-v01/map6011_usum_v01.json) USUM e o dono reservado no registro central. A guarda do norte de Hau’oli (11,0) vira a transferência após Ilima, Lillie, Hala e Tauros; a chegada na Rota 2 fica em (13,34) com saída para Hau’oli pela borda sul. O teste nega a transferência sem o recibo, verifica os dois sentidos e o retorno após reabrir. O censo nativo deve confirmar os 26 tiles com grama do desenho, sem ativar encontros por enquanto. Praia, cemitério, Campos de Frutas, Verdant Cavern e Rota 3 continuam selados. Em teste: nenhuma nova publicação.
