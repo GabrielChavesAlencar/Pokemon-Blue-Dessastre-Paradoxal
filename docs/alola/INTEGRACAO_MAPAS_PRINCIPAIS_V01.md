@@ -173,3 +173,9 @@ Candidata em QA usando a [matriz aprovada de cinco canteiros](https://github.com
 ### Campos de Frutas: itens e adesivo exteriores
 
 Candidata baseada no [detonado de Ultra Sun/Ultra Moon](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Berry_Fields): Silver Powder atrás da casa, Big Mushroom no sudoeste, Paralyze Heal e Repel ocultos nos marcos do canteiro e registro separado do adesivo na parede sul. O interior não foi montado. A conferência offline montou as páginas sem alterar os três eventos anteriores, a casa, os cinco canteiros ou os tiles e encontrou caminhos secos aos cinco pontos. Prova do motor ainda não confirmada. Sem publicação.
+
+[Game.exe #48970117885](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48970117885) confirmou as quatro coletas, bolsa cheia, adesivo único e reabertura. A área já estava na contagem. A casa continua fechada; catálogo global de adesivos não é parte desta prova.
+
+### Rota 2 norte: primeira cena da Ultra Recon Squad na rota
+
+Candidata em QA baseada na [cronologia de Ultra Sun/Ultra Moon](https://www.serebii.net/ultrasunultramoon/ultrareconsquad.shtml). Caminhar até a faixa norte depois da vitória na praia inicia só a conversa (Dulse e Zossie em Ultra Sun; Phyco e Soliera em Ultra Moon). A visita aos Campos de Frutas não é necessária. Sprites provisórios de Kanto; a primeira batalha da equipe fica para Seaward Cave. O teste nativo usa a edição do save autenticado e exige reabertura sem repetir a cena ou liberar Verdant/Rota 3. Sem publicação.

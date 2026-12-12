@@ -31,6 +31,7 @@ from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_big_wave_skull import mount as mount_big_wave_skull
 from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berry_fields
 from alola_primary_v01_berry_fields_items import mount as mount_berry_items
+from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1196,6 +1197,38 @@ def main():
                 "surface items changed an earlier save or its read-only cold slot")
         print(item_mark,flush=True)
         print(item_cold,flush=True)
+        # Northern story starts from the authenticated Skull save; the Fields
+        # visit and all its optional pickups must not be prerequisites.
+        require(sha(route2_path)==issued[route2_path.name.casefold()],"Route 2 changed before Recon")
+        for sprite in ("AlolaV01KukuiKanto","AlolaV01LillieKanto"):
+            require((game/"Graphics/Characters"/(sprite+".png")).is_file(),"missing approved Kanto fallback actor")
+        recon_blob,recon_legs=mount_recon(route2_path.read_bytes(),tiles[route_slot])
+        route2_path.write_bytes(recon_blob)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        for tag,leg in recon_legs.items():
+            (data/f"alola-primary-v01-route2-recon-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,route2_id,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route2_recon.rb","alola_primary_v01_route2_recon_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        recon=runner/"blue-alola-primary-route2-recon-profile"
+        for d in ("appdata","local","home","saves"):
+            (recon/d).mkdir(parents=True)
+        recon_save=recon/"saves"/skull_save.name
+        shutil.copyfile(skull_save,recon_save)
+        require(sha(recon_save)==skull_sha,"Recon must begin from an authentic Skull victory")
+        recon_env=dict(env,APPDATA=str(recon/"appdata"),LOCALAPPDATA=str(recon/"local"),
+                       USERPROFILE=str(recon/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(recon))
+        recon_mark="ALOLA_PRIMARY_V01_ROUTE2_RECON_DIALOGUE_NATIVE_OK"
+        recon_cold="ALOLA_PRIMARY_V01_ROUTE2_RECON_REOPEN_OK"
+        boot(game,recon,"route2_recon_v01",f"{nonce},{recon_mark},{route2_id},1",recon_env,1,timeout=235)
+        recon_sha=sha(recon_save)
+        require(recon_sha!=skull_sha and list((recon/"saves").iterdir())==[recon_save],
+                "Recon did not persist a new checkpoint")
+        boot(game,recon,"route2_recon_v01_cold",f"{nonce},{recon_cold},{route2_id},1",recon_env,1,timeout=220)
+        require(sha(recon_save)==recon_sha and sha(skull_save)==skull_sha and
+                sha(berry_save)==berry_sha and sha(proof_save)==proof_sha,"Recon mutated an earlier or cold save")
+        print(recon_mark,flush=True)
+        print(recon_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1207,6 +1240,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "route2_recon_native_dialogue":True,"route2_recon_cold":True,"route2_recon_battles":0,
         "berry_fields_surface_pickups":4,"berry_fields_surface_sticker":True,"berry_fields_surface_cold":True,
         "berry_fields_native":True,"berry_fields_cold":True,"berry_fields_oran_sitrus_once":True,
         "big_wave_skull_native":True,"big_wave_skull_cold":True,"big_wave_fresh_water_once":True,
