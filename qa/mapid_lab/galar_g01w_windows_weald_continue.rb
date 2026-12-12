@@ -5,7 +5,7 @@ module BlueGalarG01W
   EARLY="Auto 1".freeze
   ALLOWED=["File A.rxdata","Auto 1.rxdata","Auto 2.rxdata","Auto 3.rxdata"].freeze
   class << self
-    attr_accessor :phase,:root,:press,:input,:writes,:loads,:owner,:personal,:decision,:title,:slots,:had,:autos,:early_party,:early_hop
+    attr_accessor :phase,:root,:press,:input,:writes,:loads,:owner,:personal,:decision,:title,:slots,:had,:autos,:early_party,:early_hop,:trace,:deadline,:next_sample
   end
   extend self
 
@@ -26,6 +26,24 @@ module BlueGalarG01W
     seen==ALLOWED.drop(1).take(seen.size) && seen==autos.map{|r|r[0]}
   end
   def early_map?(id); [7000,7011,7001,7021,7022].include?(id); end
+  def progress(tag)
+    return unless phase==:cold && trace
+    File.open(trace,"ab"){|f|f.write(tag+"\n")}
+  end
+  module FrameTrace
+    def update(*args)
+      w=BlueGalarG01W
+      if w.phase==:cold
+        t=System.uptime
+        if t>=w.next_sample
+          w.progress("native-frame "+caller_locations(1,10).map{|f|"#{f.base_label}@#{f.path}:#{f.lineno}"}.join(">"))
+          w.next_sample=t+5
+        end
+        raise "G01W native cold frame deadline" if t>w.deadline
+      end
+      super
+    end
+  end
   def watch_stock
     aut=EventHandlers.class_variable_get(:@@events).fetch(:on_player_step_taken)
     proc=aut.instance_variable_get(:@callbacks).fetch(:auto_save)
@@ -93,6 +111,7 @@ module BlueGalarG01W
       ctx=BlueGalarG01W
       if ctx.input && [caller_locations(1,1).first.base_label,key]==ctx.input
         ctx.press<<key
+        ctx.progress("native-input-#{ctx.press.length}-#{key}")
         ctx.input=nil
         return true
       end
@@ -125,7 +144,10 @@ module BlueGalarG01W
            (p_id<0 ? player.party.empty? : player.party.size==1 && player.party.first.personalID==p_id) &&
            w.title==w.slots.last && w.press.last==Input::USE,"cold loader received the wrong native profile")
       w.loads+=1
-      super
+      w.progress("stock-game-load-enter")
+      result=super
+      w.progress("stock-game-load-return")
+      result
     end
   end
   module TitleTap
@@ -137,7 +159,10 @@ module BlueGalarG01W
            (expect==w::A ? map_id==7021 : w.early_map?(map_id)),"stock title displayed an unauthenticated Continue card")
       w.title=expect
       w.had<<[expect,map_id]
-      super
+      w.progress("title-card-#{expect}-#{map_id}-enter")
+      result=super
+      w.progress("title-card-#{expect}-#{map_id}-rendered")
+      result
     end
     def pbChoose(commands,continue_idx)
       w=BlueGalarG01W
@@ -146,7 +171,9 @@ module BlueGalarG01W
            win.index==continue_idx && w.press.size==w.had.size-1,"stock chooser did not rest on Continue")
       nav=w.had.size<w.slots.size
       w.input=["pbChoose",nav ? Input::LEFT : Input::USE]
+      w.progress("stock-title-chooser-enter-#{w.title}")
       result=super
+      w.progress("stock-title-chooser-return-#{result}")
       w.ok(result==(nav ? -3 : continue_idx) && w.press.size==w.had.size,
            "native Continue card selection did not take effect")
       result
@@ -219,6 +246,12 @@ module BlueGalarG01LWindows
     end
     w.owner,w.personal,w.decision,before,after,auto_count,w.early_party,w.early_hop,*early_position=*expected
     w.root,w.phase,w.writes,w.press,w.loads,w.had,w.title=@saves,:cold,[],[],0,[],nil
+    w.trace=File.join(@profile,mode+"-frames.txt")
+    need(!File.exist?(w.trace),"cold checkpoint path was not fresh")
+    w.deadline=System.uptime+100
+    w.next_sample=0
+    w.progress("cold-observer-enter")
+    Graphics.singleton_class.prepend(w::FrameTrace)
     alternate=mode=="weald_alt_slot"
     autos=w::ALLOWED.drop(1).take(auto_count)
     w.slots=alternate ? [w::A,*autos.reverse.map{|f|File.basename(f,".rxdata")}] : [w::A]
@@ -252,9 +285,12 @@ module BlueGalarG01LWindows
       town,home,forest=g01u_stage_blueprint(town,home,forest,load_data("Data/Tilesets.rxdata"))
       [town,home,station,forest].zip(files).each{|m,f|save_data(m,f)}
       MapFactoryHelper.clear
+      w.progress("authored-maps-and-receipt-reader-mounted")
       Game.set_up_system
+      w.progress("stock-system-ready")
       Graphics.update
       PokemonLoadScreen.new(PokemonLoad_Scene.new).pbStartLoadScreen
+      w.progress("native-continue-menu-return")
       p=$player
       starter=BlueGalarApprovedOpening.starter_receipt
       hop=BlueGalarFirstHopBattle.completion_receipt
@@ -293,7 +329,9 @@ module BlueGalarG01LWindows
              "cold File A lost position, Weald rescue, Mom grant or exact bag count")
         need(c.read_weald(Object.new).nil? && c.read_mom(Object.new).nil?,
              "chapter reader admitted unrelated metadata")
+        w.progress("mother-repeat-action-enter")
         g01u_event(:mom,false)
+        w.progress("mother-repeat-action-return")
         need(pos==w::ANCHOR && $bag.quantity(:POKEBALL)==after && c.read_mom($PokemonGlobal)==mother_token &&
              c.read_weald($PokemonGlobal)==rescue_token,"cold Mom incorrectly granted a second gift")
         BlueGalarG01R.checkpoint("g01w-real-File-A-Continue-stable-and-Mom-repeat-denied")
@@ -301,6 +339,7 @@ module BlueGalarG01LWindows
       need(w.writes.empty? && w.watch_stock.equal?(native) &&
            w.names==autos+["File A.rxdata"],"cold stock Continue wrote or moved a verified slot")
       ball_count=$bag.quantity(:POKEBALL)
+      w.progress("cold-receipt-checked-writing")
       File.binwrite(File.join(@profile,mode+".json"),
         "{\"nonce\":\"#{nonce}\",\"mode\":\"#{mode}\",\"same_owner\":true,\"same_individual\":#{p_id>=0},\"hop_present_as_saved\":#{result>=0},"+
         "\"stock_title_loads\":1,\"use_inputs\":1,\"left_inputs\":#{alternate ? auto_count : 0},\"writes\":0,"+

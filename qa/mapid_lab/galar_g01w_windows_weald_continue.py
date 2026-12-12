@@ -76,10 +76,20 @@ def resume(game,profile,compile_pid,warm_pid,exe):
     expected.update({f"BLUE_GALAR_W_EARLY_{key}":str(x) for key,x in zip(("MAP","X","Y"),proof["early_position"])})
     check(all(re.fullmatch(r"(?:-1|[0-9]{1,12})",val) for val in expected.values()),"invalid temporary identity")
     pids={compile_pid,warm_pid}
+    print("G01W native warm Save verified exact bytes (no user files):",proof["native_autosaves"],"stock auto, 2 native File A writes",flush=True)
     public=[]
     try:
         for mode,complete in (("weald_continue",True),("weald_alt_slot",False)):
-            pid,_,r=exe(game,profile,mode,mode+".json",secrets.token_hex(12),1,expected)
+            try:
+                pid,_,r=exe(game,profile,mode,mode+".json",secrets.token_hex(12),1,expected)
+            except Exception:
+                checkpoints=profile/(mode+"-frames.txt")
+                if checkpoints.is_file():
+                    observed=v.prior.regular(checkpoints,profile,40_000)
+                    print("G01W bounded cold diagnosis",mode,observed.read_text(encoding="utf-8",errors="replace")[-6000:],flush=True)
+                else:
+                    print("G01W cold runtime did not reach its observer",mode,flush=True)
+                raise
             check(pid not in pids and all(r[key] is True for key in ("same_owner","autosave_untouched")) and
                   (r["same_individual"] is (complete or proof["early_personal"]>=0)) and
                   (r["hop_present_as_saved"] is (complete or proof["early_hop"]>=0)) and
@@ -116,6 +126,7 @@ def overlay_v_host(source):
        ("def chapter_exe(game,profile,mode,out,token,attempts):",
         "def chapter_exe(game,profile,mode,out,token,attempts,extra=None):"),
        ("    for i in range(1,attempts+1):", "    safe.update(extra or {})\n    for i in range(1,attempts+1):"),
+       ("proc.wait(timeout=460)", "proc.wait(timeout=125 if mode.startswith(\"weald_\") else 460)"),
        ('r.get("created_saves")==0 and r.get("weald_completed") is True',
         'r.get("created_saves") in (2,3,4) and r.get("weald_completed") is True'),
        ('            prior.no_saves(game,variant)\n            check(not any', 
