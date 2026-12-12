@@ -1,0 +1,250 @@
+# G01I contract tests. ALL room event IDs/coordinates and the Center identity
+# below are fake test placements. Only the sealed exterior caps are provenance.
+require "open3"
+require "base64"
+require_relative "../../scripts/regions/GalarApprovedOpening"
+require_relative "../../scripts/regions/GalarWedgehurstChapter"
+I=BlueGalarWedgehurstChapter
+B=BlueGalarApprovedOpening
+SH="f"*64
+MAPS={
+  r01:{id:7011,size:[30,26],sha256:"a"*64},
+  town:{id:7001,size:[56,47],sha256:"b"*64},
+  lab:{id:7024,size:[12,16],sha256:"c"*64},
+  center:{id:7998,size:[12,16],sha256:"d"*64},
+  r02:{id:7012,size:[52,42],sha256:"e"*64},
+  magnolia:{id:7025,size:[12,16],sha256:"f"*64}
+}.freeze
+def c(id,x,y,sx,sy,f); {id:id,xy:[x,y],approach:[sx,sy],facing:f}; end
+def edge(bind,to)
+  {depart:bind[:approach],arrive:to,facing:bind[:facing],contact:bind}
+end
+EDGES = {
+ from_route1:{depart:[17,-1],arrive:[16,46],facing:8,contact:nil},
+ back_route1:{depart:[16,47],arrive:[17,0],facing:2,contact:nil},
+ to_lab:edge(c(11,10,10,10,11,8),[3,8]),
+ from_lab:edge(c(12,3,9,3,8,2),[10,11]),
+ to_center:edge(c(13,7,7,7,8,8),[8,10]),
+ from_center:edge(c(14,8,11,8,10,2),[7,8]),
+ to_route2:edge(c(15,55,5,54,5,6),[8,40]),
+ from_route2:edge(c(16,8,41,8,40,2),[54,5]),
+ to_magnolia:edge(c(17,42,11,42,12,8),[6,9]),
+ from_magnolia:edge(c(18,6,10,6,9,2),[42,12])
+}.freeze
+ACTORS = {sonia:c(81,2,2,2,3,8),hop:c(82,4,4,4,5,8)}.freeze
+E=Struct.new(:name,:map_id,:x,:y,:trigger,:list)
+M=Struct.new(:map_id,:width,:height,:events,:sha)
+P=Struct.new(:x,:y,:direction)
+T=Struct.new(:id,:pokedex,:has_pokedex)
+G=Struct.new(:map_interpreter)
+class Interpreter
+  def initialize(ev,exact)
+    @event=ev
+    @list=exact ? ev.list : ev.list.dup
+  end
+  def running?;true;end
+  def get_self;@event;end
+end
+class Dex
+  attr_reader :seen,:owned,:journal
+  attr_accessor :bad
+  def initialize(had=false)
+    @flags=[true,false,had,false]
+    @seen={ROOKIDEE:true}
+    @owned={GROOKEY:true}
+    @journal=[]
+  end
+  def dexes_count;@flags.length;end
+  def unlocked?(i);@flags[i]==true; end
+  def unlock(i)
+    # Essentials's outside-range fallback can unlock the National Dex.
+    @journal<<[:unlock,i]
+    i=@flags.length-1 if i<0 || i>=@flags.length
+    @flags[i]=true
+    if @bad==:changes_national && i==1;@flags[-1]=true;end
+  end
+  def lock(i)
+    @journal<<[:lock,i]
+    @flags[i]=false
+  end
+  def flags;@flags.dup;end
+end
+def check(yes,info);raise info unless yes;end
+def bad(why,type=ArgumentError)
+  begin
+    yield
+  rescue type
+    return
+  end
+  raise "unexpected: #{why}"
+end
+def event(role,bind,name)
+  m=$fixture_maps.fetch(role)
+  m.events[bind[:id]]=E.new(name,m.map_id,*bind[:xy],0,[Object.new,Object.new])
+end
+def fixtures
+  $fixture_maps=MAPS.to_h { |k,s| [k,M.new(s[:id],*s[:size],{},s[:sha256])] }
+  EDGES.each do |name,s|
+    role=I::TRANSITIONS.fetch(name)[0]
+    event(role,s[:contact],"GALAR_G01I_#{name.to_s.upcase}") if s[:contact]
+  end
+  ACTORS.each do |name,s|
+    role,n=I::ACTORS.fetch(name);event(role,s,n)
+  end
+  $game_map=$fixture_maps[:r01]
+end
+def make(idx:1,manifest:EDGES,art:true,dex_ok:true)
+  I.const_get(:Contract).new(maps:MAPS,transitions:manifest,actors:ACTORS,dex_index:idx,dex_sha256:SH,
+    attest_map: proc { |map,role,sha| art && map.equal?($fixture_maps[role]) && sha==map.sha },
+    attest_dex: proc { |role,j,sha| dex_ok && role==:galar && j==idx && sha==SH },
+    read_weald: proc { |meta| meta.instance_variable_get(:@fixture_weald) })
+end
+def new_slot(had:false)
+  $player=T.new(5420,Dex.new(had),had)
+  $PokemonGlobal=Object.new
+  fixtures
+end
+def select(role,bind,exact:true)
+  $game_map=$fixture_maps.fetch(role)
+  $game_player=P.new(*bind[:approach],bind[:facing])
+  i=Interpreter.new($game_map.events.fetch(bind[:id]),exact)
+  $game_system=G.new(i)
+  i
+end
+def departing(c,key,lookalike:false)
+  from,to,_,_,kind=I::TRANSITIONS.fetch(key)
+  e=EDGES.fetch(key)
+  if kind==:border
+    $game_map=$fixture_maps.fetch(from)
+    $game_player=P.new(*e[:depart],e[:facing])
+    i=nil
+  else
+    i=select(from,e[:contact],exact:!lookalike)
+  end
+  c.depart!(key,$fixture_maps.fetch(to),i)
+end
+def landing(c,key,arrive:nil,clone:false)
+  from,to,_,_,_=I::TRANSITIONS.fetch(key)
+  $game_map=$fixture_maps.fetch(to)
+  $game_map=$game_map.dup if clone
+  $game_player=P.new(*(arrive || EDGES.fetch(key)[:arrive]),2)
+  c.arrived!(MAPS.fetch(from)[:id])
+end
+def crossing(c,key,stage)
+  check(departing(c,key),"failed departure: #{key}")
+  check(landing(c,key),"failed arrival: #{key}")
+  check(c.stage == stage,"outside stage #{stage} after #{key}")
+end
+def mark_starter!
+  $PokemonGlobal.instance_variable_set(B::STATE_IVAR,{schema:1,phase: :granted,owner_id:$player.id,
+    starter:{slot:B::SLOT,species: :GROOKEY,level:5,personal_id:341,owner_id:$player.id}})
+end
+def mark_weald!(id=341,checkpoint=I::WEALD)
+  $PokemonGlobal.instance_variable_set(:@fixture_weald,{schema:1,milestone:checkpoint,
+    owner_id:$player.id,starter_personal_id:id})
+end
+def sonia(c,exact:true)
+  c.sonia!(select(:lab,ACTORS[:sonia],exact:exact))
+end
+def hop(c,&block)
+  c.hop_center!(select(:center,ACTORS[:hop]),&block)
+end
+def to_sonia(c)
+  mark_starter!
+  mark_weald!
+  crossing(c,:from_route1,:arrived_wedgehurst)
+  crossing(c,:to_lab,:entered_lab)
+end
+def to_end(c,decision)
+  crossing(c,:from_lab,:exited_lab)
+  crossing(c,:to_center,:entered_center)
+  check(hop(c){nil}==:interrupted && c.stage==:entered_center,"uncompleted center scene unlocked R02")
+  crossing(c,:from_center,:entered_center)
+  check(!departing(c,:to_route2),"left unfinished Center then entered R02")
+  crossing(c,:to_center,:entered_center)
+  check(hop(c){decision}==:resolved && c.stage==:hop_resolved && !c.route2_ready?,"Hop opt-out gates incorrectly")
+  check(hop(c){raise "tour repeated"}==:already_resolved,"tour ran twice")
+  crossing(c,:from_center,:exited_center)
+  check(c.route2_ready?,"R02 not unlocked")
+  check(!departing(c,:to_route2,lookalike:true),"forged threshold event")
+  crossing(c,:to_route2,:entered_route2)
+  crossing(c,:from_route2,:entered_route2)
+  crossing(c,:to_route2,:entered_route2)
+  crossing(c,:to_magnolia,:arrived_magnolia)
+  crossing(c,:from_magnolia,:arrived_magnolia)
+  crossing(c,:from_route2,:arrived_magnolia)
+  crossing(c,:back_route1,:arrived_magnolia)
+  crossing(c,:from_route1,:arrived_magnolia)
+end
+if ARGV.first=="cold"
+  $player,$PokemonGlobal=Marshal.load(Base64.strict_decode64(ARGV.fetch(1)))
+  fixtures
+  c=make
+  expected=ARGV.fetch(2).to_sym
+  check(c.stage==expected && $player.pokedex.seen[:ROOKIDEE] && $player.pokedex.owned[:GROOKEY],"cold record contents")
+  check(sonia(c)==:already_registered && $player.pokedex.flags[-1]==false,"repeated Sonia in cold read")
+  if expected==:arrived_magnolia
+    check(c.route2_ready? && hop(c){raise "replayed"}==:already_resolved,"cold optional scene or travel")
+  else
+    check(!c.route2_ready? && !departing(c,:to_route2),"cold Dex treated as finished center")
+  end
+  puts "MAPID_GALAR_G01I_COLD_FIXTURE_OK stage=#{expected}"
+  exit
+end
+def cold!(stage)
+  payload=Base64.strict_encode64(Marshal.dump([$player,$PokemonGlobal]))
+  out,status=Open3.capture2e(RbConfig.ruby,__FILE__,"cold",payload,stage.to_s)
+  raise out unless status.success?
+  print out
+end
+
+check(I.active.nil? && I::REVISIONS.empty?,"an installer was accidentally activated")
+bad("missing live revision"){I.configure!("1"*64)}
+bad("orthogonal transfer modeled as continuation without event") do
+  make(manifest:EDGES.merge(to_route2:{depart:[56,5],arrive:[8,41],facing:6,contact:nil}))
+end
+bad("stale reverse arrival") do
+  make(manifest:EDGES.merge(from_lab:EDGES[:from_lab].merge(arrive:[5,5])))
+end
+new_slot
+c=make
+check(c.digest==make.digest,"manifest not deterministic")
+check(!departing(c,:from_route1),"fresh game has no authenticated post-Weald origin")
+mark_starter!
+check(!departing(c,:from_route1),"starter alone is not Weald")
+mark_weald!(923)
+check(!departing(c,:from_route1),"other starter from another save")
+mark_weald!(341,"touched_weald")
+check(!departing(c,:from_route1),"entered Weald ≠ finished it")
+mark_weald!
+check(!landing(c,:from_route1) && c.stage==:awaiting_route1,"direct teleport accepted")
+check(departing(c,:from_route1) && !landing(c,:from_route1,clone:true),"lookalike loaded map accepted")
+check(departing(c,:from_route1) && !landing(c,:from_route1,arrive:[16,45]),"wrong cap accepted")
+check(!landing(c,:from_route1) && c.stage==:awaiting_route1,"one-use handoff reusable")
+crossing(c,:from_route1,:arrived_wedgehurst)
+check(sonia(c)==:not_ready && $player.pokedex.journal.empty?,"Sonia before actual lab contact")
+check(!departing(c,:to_route2),"early lab/center gates bypassed")
+crossing(c,:to_lab,:entered_lab)
+check(sonia(c,exact:false)==:wrong_scene,"non-native list")
+check(sonia(make(idx:3))==:bad_dex && sonia(make(idx:10))==:bad_dex,"National fallback not held")
+check(sonia(make(dex_ok:false))==:bad_dex && $player.pokedex.journal.empty?,"unapproved regional Dex")
+$player.pokedex.bad=:changes_national
+bad("corrupt adapter changed National",RuntimeError){sonia(c)}
+check($player.pokedex.flags==[true,false,false,false] && !$player.has_pokedex && c.stage==:entered_lab,"native flags not restored")
+$player.pokedex.bad=nil
+check(sonia(c)==:registered && c.stage==:received_dex,"Sonia grant missing")
+check($player.has_pokedex && $player.pokedex.flags==[true,true,false,false] &&
+      $player.pokedex.seen[:ROOKIDEE] && $player.pokedex.owned[:GROOKEY],"regional Dex clobbered history")
+before=$player.pokedex.journal.dup
+check(sonia(c)==:already_registered && before==$player.pokedex.journal,"repeat grant")
+cold!(:received_dex)
+check(!departing(c,:to_magnolia),"R02 skipped by teleport to Magnolia")
+to_end(c,:declined)
+cold!(:arrived_magnolia)
+
+new_slot(had:true)
+c=make
+to_sonia(c)
+check(sonia(c)==:registered && $player.has_pokedex && $player.pokedex.flags==[true,true,true,false],"pre-existing Dex ignored")
+to_end(c,:explained)
+puts "MAPID_GALAR_G01I_WEDGEHURST_CHAPTER_CONTRACT_OK cold_fixture_reads=2 regional_dex=1 national_unlocked=0 center_paths=2 mounted_events=0 native=false"
