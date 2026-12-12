@@ -1,0 +1,58 @@
+name: Galar - Approved Weald V2 detached staging
+on:
+  push:
+    branches: [qa/galar-weald-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_weald_v2_stage.py
+      - .github/workflows/galar-weald-v2-stage.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-weald-approved-v2
+  cancel-in-progress: false
+jobs:
+  stage-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-weald-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Authenticate the approved V2 comparator and Postwick entrance geometry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.json
+      - name: Stage the authoring recipe with verified donor, no party or story side effects
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/weald-v2-deps"
+          py="$RUNNER_TEMP/weald-v2-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/galar-weald-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_weald_v2_stage.py \
+            approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$archive" "$RUNNER_TEMP/galar-weald-v2-stage"
+      - name: Publish only the detached proof receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-weald-v2-stage-receipt
+          path: ${{ runner.temp }}/galar-weald-v2-stage/receipt.json
+          if-no-files-found: error
+          retention-days: 7
