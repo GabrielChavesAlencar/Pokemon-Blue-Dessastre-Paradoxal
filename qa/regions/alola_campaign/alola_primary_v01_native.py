@@ -37,6 +37,7 @@ from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
 from alola_primary_v01_verdant_first_den import mount as mount_first_den
 from alola_primary_v01_verdant_second_den import mount as mount_second_den
+from alola_primary_v01_verdant_skull import mount as mount_verdant_skull
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
@@ -1451,6 +1452,34 @@ def main():
                 "bridge runtime changed an earlier save, terrain or Route 3")
         print(runtime_mark,flush=True)
         print(runtime_cold,flush=True)
+        for name in ("alola_primary_v01_verdant_skull.rb","alola_primary_v01_verdant_skull_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Characters/AlolaV01SkullGrunt.png").is_file(),
+                "missing pinned Skull character graphic")
+        skull_blob=mount_verdant_skull(cave_path.read_bytes(),cave_sheet)
+        cave_path.write_bytes(skull_blob)
+        skull_map_sha=sha(cave_path)
+        issued[cave_path.name.casefold()]=skull_map_sha
+        verdant_skull=runner/"blue-alola-primary-verdant-skull-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (verdant_skull/subdir).mkdir(parents=True)
+        skull_save=verdant_skull/"saves"/bridge_save.name
+        shutil.copyfile(bridge_save,skull_save)
+        require(sha(skull_save)==bridge_sha,"Verdant Skull requires the real west-bank trial save")
+        skull_env=dict(env,APPDATA=str(verdant_skull/"appdata"),LOCALAPPDATA=str(verdant_skull/"local"),
+                       USERPROFILE=str(verdant_skull/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(verdant_skull))
+        skull_mark="ALOLA_PRIMARY_V01_VERDANT_SKULL_NATIVE_OK"
+        skull_cold="ALOLA_PRIMARY_V01_VERDANT_SKULL_REOPEN_OK"
+        boot(game,verdant_skull,"verdant_skull_v01",f"{nonce},{skull_mark},{VERDANT},1",skull_env,1,timeout=355)
+        skull_sha=sha(skull_save)
+        require(skull_sha!=bridge_sha and list((verdant_skull/"saves").iterdir())==[skull_save],
+                "Verdant Skull victory did not create its own verified save")
+        boot(game,verdant_skull,"verdant_skull_v01_cold",f"{nonce},{skull_cold},{VERDANT},1",skull_env,1,timeout=255)
+        require(sha(skull_save)==skull_sha and sha(runtime_save)==runtime_sha and sha(bridge_save)==bridge_sha and
+                sha(second_save)==second_sha and sha(cave_path)==skull_map_sha and not (data/"Map6012.rxdata").exists(),
+                "Verdant Skull changed a previous save, map or the Route 3 lock")
+        print(skull_mark,flush=True)
+        print(skull_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1462,6 +1491,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_skull_native_battles":2,"verdant_skull_cold":True,"verdant_skull_double_crossing":True,
         "verdant_bridge_runtime_both_directions":True,"verdant_bridge_midspan_cold":True,
         "verdant_bridge_deck_width":14,"verdant_bridge_both_directions":True,"verdant_bridge_census":bridge_census,
         "verdant_second_den_native_battles":2,"verdant_second_den_cold":True,

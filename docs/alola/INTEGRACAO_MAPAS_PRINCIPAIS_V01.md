@@ -221,3 +221,10 @@ Ensaio de base antes da cena do Team Skull. O desenho tem 14 tiles de ponte na l
 ### Verdant: travessia com altura e laterais restritas
 
 Candidata QA: o módulo só opera na galeria 6032 com os 14 tiles provados. Entrar por uma das duas margens sobe à altura de ponte; no tabuleiro só se anda para oeste ou leste e não se entra pela lateral. Ao chegar em terra, altura volta a zero. O ensaio caminha sem chamar manualmente as funções de altura; tenta sair pelos lados, salva no meio da ponte e verifica altura e chegada em terra depois de reabrir. Nenhuma edição de tiles, mapa ou batalha de Team Skull. Ainda sem prova de motor para esta candidata ou publicação na campanha.
+
+
+### Verdant Cavern: ponte comprovada e recrutas da Equipe Skull
+
+A ponte passou no [Game.exe #49017232742](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49017232742) e na [validação de fonte #49017232771](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49017232771): 14 células, dois sentidos, laterais bloqueadas e reabertura de um save de QA a meio caminho.
+
+O próximo candidato coloca dois recrutas nos pontos secos (20,14) e (21,14) da galeria 6032. O combate é com Drowzee macho, Lv.11 de origem, sem item, não o Drowzee Lv.9 de Big Wave Beach. Após as duas vitórias nos esconderijos, a cena acontece na segunda travessia para leste, como no [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/verdant-cavern). Os desvios pelas tocas vazias do original não estão reproduzidos nesta etapa. O teste de compilação local conservou a matriz, os três eventos anteriores e a circulação ao redor dos NPCs. A derrota, revanche pela tecla de ação, pagamento nativo único e reabertura ainda aguardam Game.exe. Último esconderijo, câmara do Totem e Rota 3 continuam fechados; nenhum MapID novo ou alteração em campanha publicada.
