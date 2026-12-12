@@ -167,6 +167,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g01w-windows-native-weald-continue
-          path: ${{ runner.temp }}/blue-galar-v-proof.json
+          path: ${{ runner.temp }}/blue-galar-w-proof.json
           if-no-files-found: error
           retention-days: 7
