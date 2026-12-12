@@ -58,12 +58,35 @@ def chapter_for_native_frames(source):
     end'''
     check(text.count(old)==1 and "def play_chase(interpreter,actor,ix)" in text,
           "pinned authored chase source changed")
-    return text.replace(old,new).encode("utf8")
+    text=text.replace(old,new)
+    # Exact stock PokemonMapFactory#setup allocates its target object, emits
+    # on_leave_map, then calls Game_Map#setup(id) and only then on_enter_map.
+    edits={
+       "d[1]==id && map && map.map_id==id && $game_map.equal?(p[:src])":
+          "d[1]==id && map.is_a?(Game_Map) && [0,id].include?(map.map_id) && " +
+          "$map_factory.maps.include?(map) && !map.equal?(p[:src]) && $game_map.equal?(p[:src])",
+       "p[:target].equal?($game_map) && current_context?(p[:context])":
+          "p[:target].equal?($game_map) && map_ok?(DEST.fetch(p[:kind])[1]) && current_context?(p[:context])"
+    }
+    for old,new in edits.items():
+        check(text.count(old)==1,"pinned authored transfer attestation changed")
+        text=text.replace(old,new)
+    return text.encode("utf8")
 
 def blueprint_for_bundled_mkxp(source):
-    old=b"Digest::SHA1.hexdigest("
-    check(source.count(old)==1,"pinned cast digest hook changed")
-    return source.replace(old,b"BlueGalarG01U.sha1_hexdigest(")
+    edits={
+        b"Pathname.new(root).realpath":b"File.realpath(root)",
+        b"p=base.join(rel)":b"p=File.join(base,rel)",
+        b"p.file? && !p.symlink? && p.realpath.to_s.start_with?(base.to_s+File::SEPARATOR)":
+            b"File.file?(p) && !File.symlink?(p) && File.realpath(p).start_with?(base+File::SEPARATOR)",
+        b"p.size.between?(12,500_000)":b"File.size(p).between?(12,500_000)",
+        b"data=p.binread":b"data=File.binread(p)",
+        b"Digest::SHA1.hexdigest(":b"BlueGalarG01U.sha1_hexdigest("
+    }
+    for old,new in edits.items():
+        check(source.count(old)==1,"pinned cast file/digest hook changed")
+        source=source.replace(old,new)
+    return source
 
 def module_at(path,sha,alias):
     pinned(path,sha)
@@ -365,6 +388,7 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     public={"schema":"galar-g01u-authored-chapter-native-chase-v1","commit":os.environ["GITHUB_SHA"],
             "chapter_contract_run":49019183120,"battle_adapter_contract_run":49018256547,
             "campaign_port_bounded_authored_wooloo_route_wait":True,
+            "native_transfer_callback_arrival_attests_initialized_map":True,
             "chapter_completed":False,"wild_battles_native_tested":0,"fog_native_tested":False,
             "leon_rescue_native_tested":False,"mother_gift_native_tested":False,"blackout_destination_native_tested":False,
             "hop_predecessor_run":49016151621,"weald_dry_predecessor_run":49015839018,
