@@ -28,6 +28,7 @@ from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_inte
 from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
+from alola_primary_v01_big_wave_skull import mount as mount_big_wave_skull
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1086,6 +1087,38 @@ def main():
                 sha(route2_save)==route2_sha and sha(north_save)==north_hash and
                 (game/"Graphics/Characters"/(crab_alias+".png")).read_bytes()==crab_png,
                 "Beach round trip altered a predecessor or the original Crabrawler sprite")
+        # Keep the already-proven physical beach phases intact, then mount the story pages.
+        require(sha(beach_path)==issued[beach_path.name.casefold()], "Big Wave map changed before story mount")
+        for sprite in ("NPC 28","AlolaV01SkullGrunt"):
+            require((game/"Graphics/Characters"/(sprite+".png")).is_file(), "missing proven Big Wave actor sprite")
+        story_candidate, story_legs=mount_big_wave_skull(route2_path.read_bytes(),beach_path.read_bytes(),
+            tiles[route_slot],"NPC 28","AlolaV01SkullGrunt")
+        beach_path.write_bytes(story_candidate)
+        issued[beach_path.name.casefold()]=sha(beach_path)
+        for tag,leg in story_legs.items():
+            map_id=route2_id if tag.startswith("route-") else beach_id
+            (data/f"alola-primary-v01-big-wave-skull-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,map_id,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_big_wave_skull.rb","alola_primary_v01_big_wave_skull_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        skull=runner/"blue-alola-primary-big-wave-skull-profile"
+        for d in ("appdata","local","home","saves"):
+            (skull/d).mkdir(parents=True)
+        skull_save=skull/"saves"/beach_save.name
+        shutil.copyfile(beach_save,skull_save)
+        require(sha(skull_save)==beach_sha,"Big Wave story requires verified arrival")
+        skull_env=dict(env,APPDATA=str(skull/"appdata"),LOCALAPPDATA=str(skull/"local"),
+                       USERPROFILE=str(skull/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(skull))
+        skull_mark="ALOLA_PRIMARY_V01_BIG_WAVE_SKULL_NATIVE_OK"
+        skull_cold="ALOLA_PRIMARY_V01_BIG_WAVE_SKULL_REOPEN_OK"
+        boot(game,skull,"big_wave_skull_v01",f"{nonce},{skull_mark},{route2_id},1",skull_env,1,timeout=400)
+        skull_sha=sha(skull_save)
+        require(skull_sha!=beach_sha and list((skull/"saves").iterdir())==[skull_save],
+                "Big Wave story could not persist in the isolated slot")
+        boot(game,skull,"big_wave_skull_v01_cold",f"{nonce},{skull_cold},{route2_id},1",skull_env,1,timeout=240)
+        require(sha(skull_save)==skull_sha and sha(beach_save)==beach_sha and sha(ambush_save)==ambush_sha and
+                sha(route2_save)==route2_sha and sha(north_save)==north_hash,
+                "Big Wave story mutated a prior harness save or its cold save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1097,6 +1130,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "big_wave_skull_native":True,"big_wave_skull_cold":True,"big_wave_fresh_water_once":True,
         "route2_beach_native_roundtrip":True,"route2_beach_cold_return":True,
         "route2_crab_native_cut":True,"route2_crab_sprite_source":stock_crab.stem,
         "route2_native_ekans_ambush":True,"route2_native_ekans_ambush_cold":True,

@@ -155,3 +155,9 @@ Candidata distinta das tabelas comuns. A primeira entrada a pé na grama sul dis
 ### Rota 2: Crabrawler e ligação com a Praia Big Wave
 
 Candidata em QA com a [matriz de Big Wave Beach aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f7f5ab54eaaa35393007615a3fa363d655097898/docs/alola/big-wave-beach-v01/map6035_usum_v01.json), MapID 6035, e encaixe 6011↔6035. O Crabrawler fica no ponto estreito do caminho ao norte. O teste de colisão pergunta ao motor se há desvios, percorre a praia até os quiosques e o acesso de Sandy Cave ainda selado, e confere o retorno após reabrir. Nesta rodada não há confronto com os recrutas, entrega de Fresh Water, destrave do norte ou Mantine Surf. Ainda não é parte distribuída da campanha.
+
+[Game.exe #48955376098](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48955376098) comprovou ida e volta, reabertura e bloqueio do norte sem desvio, com sprite nativo de Crabrawler e Sandy Cave não ativada neste candidato. Doze das 104 entradas têm prova nativa parcial ou completa. Não houve distribuição.
+
+### Praia Big Wave: Team Skull e Fresh Water
+
+Candidata de QA posterior à prova de geometria: dois recrutas e um atendente, primeiro retorno interceptado por batalha contra Drowzee, desbloqueio do retorno e do norte somente após vitória nativa, recompensa única que pode ficar pendente se a bolsa estiver cheia. A prova em Game.exe deve demonstrar derrota e revanche, travessia do antigo bloqueio, entrega e reabertura. Mantine Surf e Sandy Cave não são ativados por esta mudança.

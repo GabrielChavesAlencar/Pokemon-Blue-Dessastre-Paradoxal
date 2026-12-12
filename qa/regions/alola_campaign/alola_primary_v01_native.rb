@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[big_wave_skull_v01 big_wave_skull_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_big_wave_skull_native"
+      return AlolaPrimaryV01BigWaveSkullProbe.run(phase,nonce,saves,profile)
+    end
     if %w[route2_beach_v01 route2_beach_v01_cold].include?(phase)
       require_relative "alola_primary_v01_route2_beach_native"
       return AlolaPrimaryV01Route2BeachProbe.run(phase,nonce,saves,profile)
