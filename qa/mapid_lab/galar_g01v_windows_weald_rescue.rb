@@ -205,13 +205,22 @@ module BlueGalarG01LWindows
            "wrong exact native encounter, or not a genuine stock Flee")
     elsif key==:fog
       proof=p.records.last
-      need(p.records.size==uses+1 && proof==[:fog,[:ZACIAN,5],0,[3,0,0,0],3,true] && p.foe_sprite_hidden &&
-           exp==learned.exp && pp==learned.moves.map{|m|[m.id,m.pp]} &&
-           owned==[learned.hp,learned.totalhp,$player.party.size,$player.money] &&
-           native_stats==[$stats.wild_battles_won,$stats.wild_battles_lost,$stats.blacked_out_count] &&
-           dex==[[:ZACIAN,:ZAMAZENTA].map{|species|$player.pokedex.seen?(species)},
-                 [:ZACIAN,:ZAMAZENTA].map{|species|$player.pokedex.owned?(species)}],
-           "real fog Fight/abort unexpectedly changed real party, wallet, Pokédex or stats")
+      dx=[[:ZACIAN,:ZAMAZENTA].map{|species|$player.pokedex.seen?(species)},
+          [:ZACIAN,:ZAMAZENTA].map{|species|$player.pokedex.owned?(species)}]
+      checks={
+        actual_fog_battle:p.records.size==uses+1 && proof[0]==:fog && proof[1]==[:ZACIAN,5],
+        native_abort:proof[2]==0 && proof[5]==true,
+        native_menu_sequence:proof[3]==[3,0,0,0],
+        three_accepted_moves:proof[4]==3,
+        enemy_hud_hidden:p.foe_sprite_hidden,
+        unchanged_exp:exp==learned.exp,
+        unchanged_pp:pp==learned.moves.map{|m|[m.id,m.pp]},
+        unchanged_hp_party_wallet:owned==[learned.hp,learned.totalhp,$player.party.size,$player.money],
+        unchanged_wild_stats:native_stats==[$stats.wild_battles_won,$stats.wild_battles_lost,$stats.blacked_out_count],
+        unchanged_legend_dex:dex==dx
+      }
+      BlueGalarG01R.checkpoint("g01v-native-fog-proof #{proof.inspect} checks=#{checks.inspect} dex_before=#{dex.inspect} dex_after=#{dx.inspect}")
+      need(checks.values.all?,"native fog postconditions failed: #{checks.reject{|_,ok|ok}.keys.join(', ')}")
     else
       need(p.records.size==uses,"ambient forest cue launched an unintended battle")
     end
