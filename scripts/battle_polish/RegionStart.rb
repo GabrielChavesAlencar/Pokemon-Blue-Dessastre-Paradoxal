@@ -452,12 +452,93 @@ module BlueRegionStart
     sinnoh_shared_points&.first
   end
 
+  # G01Q opening scope, not full Galar or an installer ready flag. Only the
+  # separately staged, verified candidate writes this manifest. No existing
+  # copy is opted in by this source change.
+  GALAR_OPENING_READY = "Data/blue-galar-opening-qa-ready.txt".freeze
+  GALAR_OPENING_PREDECESSOR = "0a3b5d9b8bd89eef6d5e2f3118a6621ff9f10f61".freeze
+  GALAR_OPENING_POINT = [7021,7,7].freeze
+  GALAR_OPENING_ROLES = {
+    7021=>[39,14,"QA_Galar_Home_7021"].freeze,
+    7000=>[51,33,"QA_Galar_Peer_7000"].freeze,
+    7011=>[30,26,"QA_Galar_Peer_7011"].freeze,
+    7001=>[56,47,"QA_Galar_Peer_7001"].freeze
+  }.freeze
+  GALAR_OPENING_FILES = (%w[Data/MapInfos.rxdata Data/Tilesets.rxdata Data/map_connections.dat
+                            Graphics/Characters/NPC_SWSH_Leon.png] +
+    GALAR_OPENING_ROLES.keys.map { |id| "Data/Map#{id}.rxdata" } +
+    GALAR_OPENING_ROLES.values.map { |_,_,role| "Graphics/Tilesets/#{role}.png" }).sort.freeze
+
+  def self.galar_spawn
+    return nil unless defined?(Zlib) && Zlib.respond_to?(:crc32) &&
+                      defined?(BlueGalarApprovedOpening) &&
+                      BlueGalarApprovedOpening.respond_to?(:start_prologue!) &&
+                      defined?(BlueRegions) && BlueRegions.known?("GALAR") &&
+                      !%w[Kanto Johto Hoenn Sinnoh].any? { |n| File.exist?("#{n} pilot.json") } &&
+                      !File.exist?("sinnoh-experimental-qa.json") &&
+                      File.file?(GALAR_OPENING_READY) && !File.symlink?(GALAR_OPENING_READY)
+    source = File.binread(GALAR_OPENING_READY,4097)
+    return nil if source.bytesize > 4096
+    version,head,point,*rows = source.lines.map(&:chomp)
+    return nil unless version=="BLUE_GALAR_OPENING_SHARED_QA_V1" && head==GALAR_OPENING_PREDECESSOR &&
+                      point=="7021,7,7" && rows.length==GALAR_OPENING_FILES.length
+    rows.zip(GALAR_OPENING_FILES).each do |row,path|
+      got, count, crc = row.split("|",-1)
+      return nil unless got==path && row==[got,count,crc].join("|") &&
+        count&.match?(/\A[1-9][0-9]{0,6}\z/) && crc&.match?(/\A[0-9a-f]{8}\z/) &&
+        File.file?(path) && !File.symlink?(path) && File.size(path)==count.to_i &&
+        Zlib.crc32(File.binread(path,count.to_i+1))==crc.to_i(16)
+    end
+    infos = load_data("Data/MapInfos.rxdata")
+    roles = load_data("Data/Tilesets.rxdata")
+    graph = load_data("Data/map_connections.dat")
+    return nil unless graph.select { |row| (row.values_at(0,3) & GALAR_OPENING_ROLES.keys).any? } ==
+      [[7000,"N",32,7011,"S",14],[7011,"N",17,7001,"S",16]]
+    GALAR_OPENING_ROLES.each do |id, spec|
+      map = load_data("Data/Map#{id}.rxdata")
+      role = roles[map.tileset_id]
+      return nil unless infos[id] && role && role.tileset_name==spec[2] &&
+                         [map.width,map.height]==spec[0,2] && map.encounter_list.empty?
+      expected = case id
+                 when 7000 then [1,2]
+                 when 7001 then [2]
+                 when 7021 then [1]
+                 else []
+                 end
+      return nil unless map.events.keys.sort==expected
+      if id==7001 || id==7000
+        actor=map.events[2]
+        label = id==7001 ? :meeting : :yard
+        xy = id==7001 ? [14,41] : [42,15]
+        page=actor.pages.first
+        return nil unless actor.name==BlueGalarApprovedOpening::ACTOR_NAMES.fetch(label) &&
+          [actor.x,actor.y]==xy && actor.pages.length==1 && page.trigger==0 &&
+          page.graphic.character_name=="NPC_SWSH_Leon" && page.list.map(&:code)==[355,0]
+      end
+      if id==7021 || id==7000
+        door=map.events[1]
+        coords = id==7021 ? [14,13] : [9,17]
+        to = id==7021 ? [0,7000,9,18,2,0] : [0,7021,14,12,8,0]
+        page=door.pages.first
+        return nil unless [door.x,door.y]==coords && door.pages.length==1 &&
+          page.trigger==0 && page.list.map(&:code)==[201,0] && page.list[0].parameters==to
+      end
+      if id==7021
+        return nil if (role.passages[map.data[7,7,0]] & 15)==15
+      end
+    end
+    GALAR_OPENING_POINT.dup
+  rescue LoadError, StandardError
+    nil
+  end
+
   def self.request_initial(region)
-    return false unless %w[DECADES KANTO JOHTO HOENN SINNOH].include?(region)
+    return false unless %w[DECADES KANTO JOHTO HOENN SINNOH GALAR].include?(region)
     return false if region == "KANTO" && !kanto_integrated?
     return false if region == "HOENN" && !hoenn_integrated?
     return false if region == "JOHTO" && !johto_spawn
     return false if region == "SINNOH" && !sinnoh_spawn
+    return false if region == "GALAR" && !galar_spawn
     @requested_initial = region
     @title_region_chosen = true
     true
@@ -479,6 +560,7 @@ module BlueRegionStart
     return "HOENN" if @requested_initial == "HOENN" && hoenn_integrated?
     return "JOHTO" if @requested_initial == "JOHTO" && johto_spawn
     return "SINNOH" if @requested_initial == "SINNOH" && sinnoh_spawn
+    return "GALAR" if @requested_initial == "GALAR"
     "DECADES"
   end
 
@@ -547,7 +629,9 @@ module BlueRegionStart
             when "JOHTO" then johto_spawn
             when "HOENN" then hoenn_spawn
             when "SINNOH" then sinnoh_spawn
+            when "GALAR" then galar_spawn
             end
+    raise "Galar opening readiness disappeared during New Game" if region == "GALAR" && !spawn
     region = "DECADES" unless region == "DECADES" || spawn
     if region == "DECADES"
       # New Game's REGION choice is the only setup menu. Keep Decades' native
@@ -599,6 +683,19 @@ module BlueRegionStart
     $data_system.start_map_id, $data_system.start_x, $data_system.start_y = spawn
   end
 
+  def self.begin_galar_opening!
+    opening = BlueGalarApprovedOpening
+    # Keep one binding set for this runtime, but create progress for the fresh
+    # player only now. The immutable bindings apply to this exact QA topology.
+    unless @galar_opening_bound
+      opening.attach!(
+        meeting: {map:7001,id:2,xy:[14,41],approach:[14,42],direction:8},
+        yard:    {map:7000,id:2,xy:[42,15],approach:[42,16],direction:8})
+      @galar_opening_bound = true
+    end
+    opening.start_prologue!
+  end
+
   def self.with_new_game
     # A loaded save calls Game.load, not Game.start_new. This scope prevents any
     # new region prompts during startup, save migration or load.
@@ -606,8 +703,17 @@ module BlueRegionStart
     if $data_system
       original = [$data_system.start_map_id, $data_system.start_x, $data_system.start_y]
     end
+    if @requested_initial == "GALAR" && !galar_spawn
+      raise "Galar opening readiness disappeared before New Game"
+    end
     @new_game = true
-    yield
+    result = yield
+    if @requested_initial == "GALAR"
+      raise "Galar New Game did not enter the exact verified opening" unless
+        $game_map && $game_player && [$game_map.map_id,$game_player.x,$game_player.y]==GALAR_OPENING_POINT &&
+        begin_galar_opening!
+    end
+    result
   ensure
     if original && $data_system
       $data_system.start_map_id, $data_system.start_x, $data_system.start_y = original

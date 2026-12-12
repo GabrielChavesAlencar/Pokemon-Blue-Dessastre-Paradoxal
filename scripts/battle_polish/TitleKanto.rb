@@ -510,7 +510,7 @@ module BlueKantoTitle
     ["Unova (indisponível)", :unavailable],
     ["Kalos (indisponível)", :unavailable],
     ["Alola (indisponível)", :unavailable],
-    ["Galar (indisponível)", :unavailable],
+    ["Galar (indisponível)", :galar],
     ["Paldea (indisponível)", :unavailable],
     ["Hisui (indisponível)", :unavailable],
     ["Voltar ao menu", :cancel]
@@ -526,6 +526,7 @@ module BlueKantoTitle
     johto_release = johto && BlueRegionStart.respond_to?(:johto_install_proof) &&
                     BlueRegionStart.johto_install_proof
     sinnoh = defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:sinnoh_spawn) && BlueRegionStart.sinnoh_spawn
+    galar = defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:galar_spawn) && BlueRegionStart.galar_spawn
     START_REGIONS.map do |name, region|
       label = if region == :johto && johto
                 # Same main game and shared save as Kanto/Hoenn.
@@ -538,6 +539,8 @@ module BlueKantoTitle
                 "Hoenn"
               elsif region == :sinnoh && sinnoh
                 "Sinnoh"
+              elsif region == :galar && galar
+                "Galar"
               else
                 name
               end
@@ -593,6 +596,14 @@ module BlueKantoTitle
           return :integrated
         end
         pbMessage(_INTL("Para instalar Sinnoh neste jogo, coloque os dois ZIPs de origem junto ao Blue-Story.exe e abra o inicializador novamente."))
+      when :galar
+        # This is an entry in the shared title, never a substitute launcher
+        # or a fallback to Decades. Only the staged native opening can opt in.
+        if defined?(BlueRegionStart) && BlueRegionStart.respond_to?(:request_initial) &&
+           BlueRegionStart.request_initial("GALAR")
+          return :integrated
+        end
+        pbMessage(_INTL("Galar ainda não tem a abertura verificada nesta instalação. Nenhum save foi alterado."))
       when :cancel then return :cancel
       when :unavailable
         pbMessage(_INTL("Essa região ainda não tem uma campanha jogável instalada. Nenhum save foi alterado."))
