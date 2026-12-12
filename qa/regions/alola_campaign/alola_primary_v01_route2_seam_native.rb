@@ -57,6 +57,11 @@ module AlolaPrimaryV01Route02SeamProbe
         A.need(observed==GRASS,"Route2 native terrain census differs: missing=#{GRASS-observed}, extra=#{observed-GRASS}")
 
         %w[beach cemetery berries verdant route3].each do |site|
+          # Each outward-and-return proof starts from a disposable counter.
+          # Pinned Auto Multi Save triggers at 300 cumulative steps; this
+          # sequence walks over 300 in total, with at most 112 per round trip.
+          # Keep the original callback and deny any unapproved writes.
+          $player.autosave_steps=0
           walk(site)
           A.need(A.position[0]==6011 && $game_map.events.keys==[1],"Route2 side exit unexpectedly active")
           walk(site+"-back")
