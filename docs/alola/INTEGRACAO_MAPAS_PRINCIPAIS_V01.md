@@ -209,3 +209,9 @@ O marcador existente (7,8) recebe uma ação a partir de (7,9), depois do aceite
 ### Verdant: segunda toca ativada por aproximação
 
 O segundo marcador da planta (23,5) não possui ação de batalha. Em QA, caminhar do sul para (23,6) dispara a batalha somente se a primeira vitória já estiver registrada. São conservadas as variantes de edição e as restrições de captura/fuga da prova. Estão previstos testes no motor de sequência, derrota, revanche e persistência. A ponte, Team Skull, última toca, câmara e Rota 3 ainda não foram ativados nesta rodada. Nada publicado.
+
+[Game.exe #49008206399](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49008206399) confirmou a ordem, a caminhada, a revanche e a reabertura em Ultra Sun. [Código #49008206508](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49008206508) passou. Ultra Moon continua programada, não validada separadamente.
+
+### Verdant: medição nativa da ponte
+
+Ensaio de base antes da cena do Team Skull. O desenho tem 14 tiles de ponte na linha 15 (x=6–19), entre (5,15) e (20,15). O ensaio preserva todos os tiles, usa as funções nativas de altura apenas no teste, mede se a entrada é passável sem altura e quais saídas laterais o motor permite, e atravessa nas duas direções com altura ativa. Salva somente na margem descartável, confirma reabertura com altura zerada e não ativa Team Skull, Totem ou Rota 3. Não equivale à ponte final na campanha.

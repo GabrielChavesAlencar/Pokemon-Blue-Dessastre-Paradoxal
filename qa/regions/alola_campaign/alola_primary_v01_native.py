@@ -37,6 +37,7 @@ from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
 from alola_primary_v01_verdant_first_den import mount as mount_first_den
 from alola_primary_v01_verdant_second_den import mount as mount_second_den
+from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1391,6 +1392,43 @@ def main():
                 not (data/"Map6012.rxdata").exists(),"second den changed an earlier save or opened Route 3")
         print(second_mark,flush=True)
         print(second_cold,flush=True)
+        require(sha(cave_path)==issued[cave_path.name.casefold()],"bridge census expects the proved gallery")
+        bridge_map_sha=sha(cave_path)
+        bridge_leg=walk_verdant_bridge(cave_path.read_bytes(),cave_sheet)
+        (data/"alola-primary-v01-verdant-bridge.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in bridge_leg)+"\n",encoding="ascii")
+        name="alola_primary_v01_verdant_bridge_native.rb"
+        shutil.copy2(Path(__file__).with_name(name),data/name)
+        bridge=runner/"blue-alola-primary-verdant-bridge-profile"
+        for d in ("appdata","local","home","saves"):
+            (bridge/d).mkdir(parents=True)
+        bridge_save=bridge/"saves"/second_save.name
+        shutil.copyfile(second_save,bridge_save)
+        require(sha(bridge_save)==second_sha,"bridge survey requires the proved second victory")
+        bridge_env=dict(env,APPDATA=str(bridge/"appdata"),LOCALAPPDATA=str(bridge/"local"),
+                        USERPROFILE=str(bridge/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(bridge))
+        bridge_mark="ALOLA_PRIMARY_V01_VERDANT_BRIDGE_NATIVE_CENSUS_OK"
+        bridge_cold="ALOLA_PRIMARY_V01_VERDANT_BRIDGE_REOPEN_OK"
+        boot(game,bridge,"verdant_bridge_v01",f"{nonce},{bridge_mark},{VERDANT},1",bridge_env,1,timeout=270)
+        bridge_sha=sha(bridge_save)
+        require(bridge_sha!=second_sha and list((bridge/"saves").iterdir())==[bridge_save],
+                "bridge survey did not isolate its checkpoint")
+        boot(game,bridge,"verdant_bridge_v01_cold",f"{nonce},{bridge_cold},{VERDANT},1",bridge_env,1,timeout=225)
+        require(sha(bridge_save)==bridge_sha and sha(second_save)==second_sha and sha(cave_path)==bridge_map_sha and
+                not (data/"Map6012.rxdata").exists(),"bridge survey changed an earlier save, terrain or Route 3")
+        bridge_census={}
+        for phase,side,xs in (("verdant_bridge_v01",20,range(19,5,-1)),("verdant_bridge_v01_cold",5,range(6,20))):
+            rows=[line.split(",") for line in
+                  (data/f"alola-primary-v01-{phase}-census.csv").read_text(encoding="ascii").splitlines()]
+            bank,*deck=rows
+            require(len(bank)==4 and bank[:3]==["bank",str(side),"0"] and bank[3] in ("0","1") and
+                    len(deck)==14 and all(len(row)==5 and row[:3]==["deck",str(x),"2"] and
+                    set(row[3:])<={"0","1"} for x,row in zip(xs,deck)),"invalid native bridge census")
+            bridge_census[str(side)]={"step_onto_bridge_at_height_zero":bool(int(bank[3])),
+                "north_exit_x":[int(row[1]) for row in deck if row[3]=="1"],
+                "south_exit_x":[int(row[1]) for row in deck if row[4]=="1"]}
+        print(bridge_mark,flush=True)
+        print(bridge_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1402,6 +1440,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_bridge_deck_width":14,"verdant_bridge_both_directions":True,"verdant_bridge_census":bridge_census,
         "verdant_second_den_native_battles":2,"verdant_second_den_cold":True,
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
