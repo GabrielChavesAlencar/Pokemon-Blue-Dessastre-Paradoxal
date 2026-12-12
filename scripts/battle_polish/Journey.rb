@@ -99,7 +99,8 @@ module BlueJourney
   end
   module WildTeams
     def initialize(*args)
-      if BlueCampaign.active? && (args[4].nil? || Array(args[4]).empty?)
+      authored_weald=defined?(BlueGalarWealdNativeRecovery) && BlueGalarWealdNativeRecovery.authored_party?(args[2])
+      if BlueCampaign.active? && !authored_weald && (args[4].nil? || Array(args[4]).empty?)
         args[2]=Array(args[2]).map do |source|
           mon=BlueStory.enabled? && BlueStory.cap ? BlueStory.adjust(source,BlueStory.cap) : Marshal.load(Marshal.dump(source))
           mon.level=BlueCampaign.wild_level;mon.reset_moves;mon.calc_stats;mon.heal

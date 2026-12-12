@@ -112,19 +112,26 @@ def battle_adapter_scoped_home(source):
     text=source.decode("utf8")
     moves='    setBattleRule(*WILD_RULES)\n'
     original='    result=WildBattle.start_core(species,level)'
-    secured='''    result=BlueGalarWealdNativeRecovery.with_safe_home(interpreter,ctx) do
-      # Native WildBattle accepts an ordinary Pokemon instance directly.
-      # Only this authored fixed-level event bypasses random wild scaling;
-      # the stock battle, Flee, end callbacks and safe recovery still run.
-      foe=Pokemon.new(species,level)
-      raise "authored wild constructor altered its fixed roster" unless foe.species==species && foe.level==level
+    secured='''    # Native WildBattle accepts a real Pokemon with exact scripted level.
+    foe=Pokemon.new(species,level)
+    raise "authored wild constructor altered its fixed roster" unless foe.species==species && foe.level==level
+    result=BlueGalarWealdNativeRecovery.with_safe_home(interpreter,ctx,foe) do
+      raise "bad instance scope for authored wild opponent" unless
+        BlueGalarWealdNativeRecovery.authored_party?([foe]) &&
+        !BlueGalarWealdNativeRecovery.authored_party?([foe.clone])
       setBattleRule(*WILD_RULES)
       WildBattle.start_core(foe)
     end
     return :unsafe_home if result==:unsafe_home'''
     check(text.count(moves)==text.count(original)==1,
           "pinned ordinary wild native call changed")
-    return text.replace(moves,"").replace(original,secured).encode("utf8")
+    text=text.replace(moves,"").replace(original,secured)
+    fog_constructor="    battle=Battle.new(scene,[starter],[foe],[ctx[0]],nil)"
+    check(text.count(fog_constructor)==1,"pinned native fog battle constructor changed")
+    return text.replace(fog_constructor,'''    battle=BlueGalarWealdNativeRecovery.with_fog_appearance(interpreter,ctx,foe) do
+      Battle.new(scene,[starter],[foe],[ctx[0]],nil)
+    end
+    return :not_ready unless battle''').encode("utf8")
 
 def full_native_chase(probe):
     raw=pinned(ROOT/"qa/mapid_lab/galar_g01u_windows_weald_chapter.rb",U_CHASE_SHA).decode("utf8")
@@ -339,7 +346,7 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     for asset,digest in cast_assets.items():
         src=prior.regular(game/asset,game,500_000)
         pinned(src,digest)
-    for name in ("TitleKanto.rb","RegionStart.rb","Campaign.rb","Story.rb"):
+    for name in ("TitleKanto.rb","RegionStart.rb","Campaign.rb","Story.rb","Journey.rb"):
         check((plugin/name).read_bytes()==(ROOT/"scripts"/"battle_polish"/name).read_bytes(),
               "prepared shared plugin did not install exact branch source for "+name)
     # No assets written back to GitHub. These PBS files and original,
@@ -490,6 +497,7 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
             "leon_rescue_native_tested":True,"mother_gift_native_tested":True,
             "mother_balls_once":5,"blackout_destination_native_tested":False,
             "safe_native_galar_home_preflight":[7021,7,7,2],
+            "native_same_species_generic_journey_scaling_preserved":True,
             "hop_predecessor_run":49016151621,"weald_dry_predecessor_run":49015839018,
             "weald_detached_map_sha256":DETACHED_MAP,"exact_four_forest_stage_identities":True,
             "same_compressed_png_as_detached":same_png_encoding,

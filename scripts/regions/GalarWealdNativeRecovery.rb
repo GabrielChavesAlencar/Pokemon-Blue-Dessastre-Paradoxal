@@ -13,10 +13,13 @@ module BlueGalarWealdNativeRecovery
     Object.prepend(ScopedStartOver)
   end
 
-  def with_safe_home(interpreter,context)
-    return :unsafe_home unless @verified_home && @verified_home.call==true && !@active &&
+  def with_safe_home(interpreter,context,opponent)
+    return :unsafe_home unless @verified_home && @verified_home.call==true && !@active && !@fog &&
       contact?(interpreter,context)
-    scope={interpreter:interpreter,identity:context,observed:false}
+    event_id=interpreter.get_self.id
+    authored=BlueGalarWealdBattleRuntime::E.values.find{|row|row[0]==event_id}
+    return :unsafe_home unless authored && [opponent.species,opponent.level]==authored[3,2]
+    scope={interpreter:interpreter,identity:context,opponent:opponent,observed:false}
     @active=scope
     result=yield
     return :unsafe_home if [2,5].include?(result) && !scope[:observed]
@@ -25,7 +28,27 @@ module BlueGalarWealdNativeRecovery
     @active=nil if scope && @active.equal?(scope)
   end
 
-  def contact?(interpreter,context)
+  def with_fog_appearance(interpreter,context,opponent)
+    return nil if @fog || @active || !@verified_home || !contact?(interpreter,context,:fog)
+    return nil unless BlueGalarWealdBattleRuntime::HERO.include?(opponent.species) &&
+      opponent.level==5 && opponent.name=="???"
+    scope={interpreter:interpreter,identity:context,opponent:opponent}.freeze
+    @fog=scope
+    yield
+  ensure
+    @fog=nil if scope && @fog.equal?(scope)
+  end
+
+  # Only the exact live object compiled following a true contact can be
+  # exempted from Journey's generic wild rebuild. No named-species exemption.
+  def authored_party?(foes)
+    scope=@active || @fog
+    party=Array(foes)
+    !!(scope && party.length==1 && party[0].equal?(scope[:opponent]) &&
+       contact?(scope[:interpreter],scope[:identity],@fog ? :fog : :wild))
+  end
+
+  def contact?(interpreter,context,mode=:wild)
     owner,meta,temp,starter,mon=*context
     return false unless owner.equal?($player) && meta.equal?($PokemonGlobal) && temp.equal?($game_temp) &&
       $game_map && $game_map.map_id==MID && $game_system.map_interpreter.equal?(interpreter) &&
@@ -35,7 +58,8 @@ module BlueGalarWealdNativeRecovery
       BlueGalarApprovedOpening.starter_receipt==starter
     front=interpreter.get_self
     return false unless front && front.trigger==1 && [$game_player.x,$game_player.y]==[front.x,front.y]
-    BlueGalarWealdBattleRuntime::E.any?{|key,data|key!=:fog && front.id==data[0] && front.name==data[1] &&
+    BlueGalarWealdBattleRuntime::E.any?{|key,data|(mode==:fog ? key==:fog : key!=:fog) &&
+                                                  front.id==data[0] && front.name==data[1] &&
                                                   [front.x,front.y]==data[2] && $game_map.events[front.id].equal?(front)}
   end
 

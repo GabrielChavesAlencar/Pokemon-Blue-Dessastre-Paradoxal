@@ -233,6 +233,21 @@ module BlueGalarG01LWindows
     need(BlueGalarWealdNativeRecovery.safe_home?,"authored native fallback not validated before first wild encounter")
     center=BlueGalarWealdNativeRecovery::KEYS.map{|k|$PokemonGlobal.public_send(k)}
     stock_home=GameData::Metadata.get.home.dup.freeze
+    # Same species, elsewhere in the real runtime with no bound authored
+    # event. Build a normal stock battle but never start it or send out foes.
+    # Use an initial Lv distinct from the live generic Journey scale so silence
+    # cannot pass the regression if the true first Skwovet starts at Lv2.
+    expected_wild=BlueCampaign.wild_level
+    negative_level=expected_wild==2 ? 3 : 2
+    outside=Pokemon.new(:SKWOVET,negative_level)
+    guard_spoof=BlueGalarWealdNativeRecovery.authored_party?([outside])
+    negative=Battle.new(BattleCreationHelperMethods.create_battle_scene,
+                        [Marshal.load(Marshal.dump($player.party.first))],[outside],[$player],nil)
+    rebuilt=negative.instance_variable_get(:@party2).first
+    need(BlueCampaign.active? && !guard_spoof && !rebuilt.equal?(outside) &&
+         rebuilt.species==:SKWOVET && rebuilt.level==expected_wild && outside.level==negative_level &&
+         p.started==0 && p.records.empty?, "Journey lost its stock scaling outside the authored scopes")
+    BlueGalarG01R.checkpoint("g01v-native-Journey-negated-same-species-ordinary-scale-#{expected_wild}")
     c::BEATS.take(7).each do |key|
       spot=c::CONTACT.fetch(key)[4]
       g01v_trail_to(*spot)
