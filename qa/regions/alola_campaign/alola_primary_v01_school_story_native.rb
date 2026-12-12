@@ -97,7 +97,7 @@ module AlolaPrimaryV01SchoolStoryProbe
     before=[source_teams.size,native_teams.size]
     at=[map,*xy]
     AlolaPrimaryV01SchoolyardProbe.action(id,face,at,at,face,timeout:(will_fight ? 95 : 25))
-    A.need(S.outcome==result,"#{role} returned #{S.outcome.inspect}, expected #{result}")
+    A.need(S.outcome==result,"#{role} returned #{S.outcome.inspect}, expected #{result}; native=#{native_teams.last.inspect}; party=#{ $player.party.map { |mon| [mon.species,mon.level,mon.hp,mon.totalhp] }.inspect }")
     bump=will_fight ? 1 : 0
     A.need([source_teams.size,native_teams.size]==before.map { |n| n+bump },
       "School battle wasn't run exactly once or should not have started")
@@ -117,10 +117,10 @@ module AlolaPrimaryV01SchoolStoryProbe
   EMILY=[B,13,24].freeze
   HOST=[6030,26,24].freeze
 
-  def self.fixture_move(symbol,weak:false)
+  def self.fixture_move(symbol,weak:false,win_level:14)
     mon=$player.party.first
     A.need(mon && !$player.party.empty? && GameData::Move.exists?(symbol),"invalid scratch battle setup")
-    mon.level=weak ? 1 : 14
+    mon.level=weak ? 1 : win_level
     mon.calc_stats
     mon.moves=[Pokemon::Move.new(symbol)]
     mon.heal
@@ -178,7 +178,9 @@ module AlolaPrimaryV01SchoolStoryProbe
         fixture_move(:GROWL,weak:true)
         try_battle(:hiromi,:retry)
         A.need(status==[] && !S.announced?,"loss created School progress")
-        fixture_move(:ENERGYBALL)
+        # On the throwaway roster only: avoid a missed attack and loss due to RNG.
+        # The deliberately weak loss above and the authentic Bonsly stay unchanged.
+        fixture_move(:AURASPHERE,win_level:24)
         try_battle(:hiromi,:won)
         try_battle(:hiromi,:already_won)
         walk("hiromi-joey")
