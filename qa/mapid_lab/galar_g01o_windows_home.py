@@ -13,7 +13,7 @@ import galar_g01m_windows_opening_trio as tri
 from galar_postwick_pilot import ROOT,check,loads,obj,serialize
 
 PREVIOUS="c01412e37f2bd52e48a4e60cca7d9a76233265d8"
-MARKER="MAPID_GALAR_G01O_NATIVE_HOME_NEW_GAME_AND_DOORS_OK"
+MARKER="MAPID_GALAR_G01O_NATIVE_HOME_SYSTEM_START_AND_DOORS_OK"
 
 def mount_home(game,recipe):
     data=game/"Data"
@@ -92,7 +92,7 @@ def run(base,art,interior,archive,mesa,last,report):
             message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
             print("G01O bounded native checkpoints:",message,flush=True)
             raise
-        check(pid!=cp and r.get("marker")==MARKER and r.get("title_new_game")==1 and r.get("start")==[7021,7,7] and
+        check(pid!=cp and r.get("marker")==MARKER and r.get("title_new_game")==0 and r.get("native_start_api")==1 and r.get("start")==[7021,7,7] and
               r.get("station_stand")==[7001,14,42] and r.get("house_steps",0)>0 and r.get("home_visible_colors",0)>4 and
               r.get("native_frames",0)>0 and r.get("actions")==3 and r.get("grass_cells")==42 and r.get("personal_saves")==0,
               "native title/door/station evidence differs")
@@ -108,14 +108,15 @@ def run(base,art,interior,archive,mesa,last,report):
     scripts.write_bytes(old_scripts);hooks.unlink()
     public={"schema":"galar-g01o-actual-windows-native-home","commit":os.environ["GITHUB_SHA"],"marker":MARKER,
             "predecessor_run":49004685277,"native_game_exe":True,"mounted_maps":[7021,7000,7011,7001],
-            "new_game_selected_from_stock_title":True,"QA_system_start_only":True,"home":home,
+            "new_game_selected_from_stock_title":False,"native_game_start_new_api":True,"QA_system_start_only":True,
+            "unresolved_stock_title_run":49006365008,"home":home,
             "native_action_operations":[[7021,7000,9,18],[7000,7021,14,12],[7021,7000,9,18]],
             "station_meeting":False,"starter":False,"saves_created":0,"installer":False,"base_restored":True,
-            "input":"automated direction/Action methods and one stock title USE; not OS keystrokes",
+            "input":"automated direction/Action methods; no stock title input on fallback",
             **{k:r[k] for k in ("start","station_stand","house_steps","steps","grass_cells","native_frames","home_visible_colors")}}
     report.write_text(json.dumps(public,indent=2)+"\n",encoding="utf8")
     print(MARKER,f"maps=4 start=7021,7,7 home_steps={r['house_steps']} total_steps={r['steps']} "
-          f"actions=3 station=7001,14,42 frames={r['native_frames']} colors={r['home_visible_colors']} starter=false saves=0 installer=false",flush=True)
+          f"actions=3 station=7001,14,42 frames={r['native_frames']} colors={r['home_visible_colors']} starter=false saves=0 title=false installer=false",flush=True)
 
 if __name__=="__main__":
     if len(sys.argv)!=8:

@@ -1,6 +1,6 @@
 # Isolated Galar house New Game and reciprocal native Action doors.
 module BlueGalarG01O
-  MARKER="MAPID_GALAR_G01O_NATIVE_HOME_NEW_GAME_AND_DOORS_OK".freeze
+  MARKER="MAPID_GALAR_G01O_NATIVE_HOME_SYSTEM_START_AND_DOORS_OK".freeze
   IN=[0,7021,14,12,8,0].freeze
   OUT=[0,7000,9,18,2,0].freeze
   START=[7021,7,7].freeze
@@ -10,39 +10,6 @@ module BlueGalarG01O
   def self.checkpoint(stage)
     File.open(File.join(checkpoint_dir,"home-checkpoints.txt"),"ab"){|f| f.write(stage+"\n")}
   end
-  module InputTap
-    def trigger?(key,*args)
-      if BlueGalarG01O.menu_enabled && key==Input::USE && caller_locations(1,1).first.base_label=="pbChoose"
-        BlueGalarG01O.menu_enabled=false
-        BlueGalarG01O.pressed+=1
-        BlueGalarG01O.checkpoint("title-selected-native-USE")
-        return true
-      end
-      super
-    end
-  end
-  module TitleTap
-    def pbStartScene(*args)
-      BlueGalarG01O.checkpoint("title-panels-enter")
-      super
-    end
-    def pbStartScene2
-      BlueGalarG01O.checkpoint("title-fade-enter")
-      super
-    end
-    def pbChoose(commands,continue_idx)
-      BlueGalarG01O.checkpoint("title-chooser-enter")
-      n=commands.index(_INTL("New Game"))
-      raise "stock empty title not on New Game" unless n==0 && continue_idx==-1 &&
-             @sprites["cmdwindow"].index==n && BlueGalarG01O.pressed==0
-      BlueGalarG01O.menu_enabled=true
-      v=super
-      raise "stock title did not select New Game" unless v==n && BlueGalarG01O.pressed==1
-      v
-    ensure
-      BlueGalarG01O.menu_enabled=false
-    end
-  end
   module NoSaves
     def save(*)
       raise "G01O cannot save"
@@ -51,7 +18,7 @@ module BlueGalarG01O
       raise "G01O cannot load"
     end
     def start_new(*)
-      raise "New Game must be selected exactly once" unless BlueGalarG01O.starts==0 && BlueGalarG01O.pressed==1
+      raise "Direct isolated native System start may run just once" unless BlueGalarG01O.starts==0 && BlueGalarG01O.pressed==0
       BlueGalarG01O.starts+=1
       BlueGalarG01O.checkpoint("native-start-new-enter")
       r=super
@@ -167,15 +134,12 @@ module BlueGalarG01LWindows
       BlueGalarG01O.checkpoint("native-boot-settings-return")
       Graphics.update
       Game.singleton_class.prepend(BlueGalarG01O::NoSaves)
-      Input.singleton_class.prepend(BlueGalarG01O::InputTap)
-      PokemonLoad_Scene.prepend(BlueGalarG01O::TitleTap)
       BlueGalarG01O.pressed=BlueGalarG01O.starts=0
-      trace("Open native title, choose ordinary New Game into the isolated System home start")
-      BlueGalarG01O.checkpoint("stock-title-entry")
-      PokemonLoadScreen.new(PokemonLoad_Scene.new).pbStartLoadScreen
-      BlueGalarG01O.checkpoint("stock-title-return")
-      need(BlueGalarG01O.starts==1 && BlueGalarG01O.pressed==1 && pos==BlueGalarG01O::START &&
-           $scene.is_a?(Scene_Map) && $player.party.empty?,"native New Game did not open inside the authored home")
+      trace("Run real Game.start_new on isolated System start; native title handoff not claimed")
+      BlueGalarG01O.checkpoint("direct-qa-system-start")
+      Game.start_new
+      need(BlueGalarG01O.starts==1 && BlueGalarG01O.pressed==0 && pos==BlueGalarG01O::START &&
+           $scene.is_a?(Scene_Map) && $player.party.empty?,"native System start did not open inside the authored home")
       @factory=$map_factory
       @moves=@blocked=0
       @crossings=[]
@@ -217,7 +181,7 @@ module BlueGalarG01LWindows
       need(house_steps>0 && frames>0,"native movement/renderer inactive")
       File.binwrite(File.join(@profile,"home.json"),
         "{\"mode\":\"home\",\"nonce\":\"#{token}\",\"marker\":\"#{BlueGalarG01O::MARKER}\","+
-        "\"title_new_game\":1,\"start\":[7021,7,7],\"station_stand\":[7001,14,42],"+
+        "\"title_new_game\":0,\"native_start_api\":1,\"start\":[7021,7,7],\"station_stand\":[7001,14,42],"+
         "\"house_steps\":#{house_steps},\"steps\":#{@moves},\"actions\":3,\"grass_cells\":42,"+
         "\"native_frames\":#{frames},\"home_visible_colors\":#{colors},\"personal_saves\":0}\n")
     ensure

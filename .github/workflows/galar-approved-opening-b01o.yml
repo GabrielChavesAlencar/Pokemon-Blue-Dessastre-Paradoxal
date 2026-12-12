@@ -1,4 +1,4 @@
-name: "Galar G01O - actual Game.exe New Game and Postwick home"
+name: "Galar G01O - actual Game.exe home System start and thresholds"
 on:
   push:
     branches: [qa/galar-approved-campaign-20261212]
@@ -92,7 +92,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Select native New Game inside Postwick home and cross both thresholds
+      - name: Start native Game.exe in isolated home System slot and cross both thresholds
         run: |
           ruby -c qa/mapid_lab/galar_g01o_windows_home.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }
