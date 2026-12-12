@@ -61,9 +61,11 @@ module BlueAlolaV01VerdantOffer
       second=defined?(BlueAlolaV01VerdantSecondDen) && BlueAlolaV01VerdantSecondDen.exact_page?(m.events[3])
       skull=defined?(BlueAlolaV01VerdantSkull) && [4,5].all? { |id| BlueAlolaV01VerdantSkull.exact_page?(m.events[id],id) }
       final=defined?(BlueAlolaV01VerdantFinalDen) && BlueAlolaV01VerdantFinalDen.exact_page?(m.events[6])
+      chamber=defined?(BlueAlolaV01VerdantChamber) && BlueAlolaV01VerdantChamber.gallery_page?(m.events[7])
       known=(ids==[1] || (ids==[1,2] && first) || (ids==[1,2,3] && first && second) ||
         (ids==[1,2,3,4,5] && first && second && skull) ||
-        (ids==[1,2,3,4,5,6] && first && second && skull && final))
+        (ids==[1,2,3,4,5,6] && first && second && skull && final) ||
+        (ids==[1,2,3,4,5,6,7] && first && second && skull && final && chamber))
       [m.width,m.height]==[36,29] && known && m.encounter_list.empty? &&
         e && [e.x,e.y]==[15,28] &&
         L.exact_commands?(p.list,[111,201,412,0],[[12,"BlueAlolaV01VerdantOffer.can_return?"],[0,6011,*G::R_STAND,8,0],[],[]])

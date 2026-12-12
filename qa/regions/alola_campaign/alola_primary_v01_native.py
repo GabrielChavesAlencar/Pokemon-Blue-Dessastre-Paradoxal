@@ -39,6 +39,8 @@ from alola_primary_v01_verdant_first_den import mount as mount_first_den
 from alola_primary_v01_verdant_second_den import mount as mount_second_den
 from alola_primary_v01_verdant_skull import mount as mount_verdant_skull
 from alola_primary_v01_verdant_final_den import mount as mount_verdant_final_den
+from alola_primary_v01_verdant_chamber import MAP as CHAMBER, mount as mount_verdant_chamber, reserve_room
+from alola_primary_v01_hauoli_bureau import KEY as BUREAU_KEY, CENTER_KEY, SCHOOL_KEY
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
@@ -1508,6 +1510,46 @@ def main():
                 "final den wrote earlier saves, terrain, or unlocked Route 3")
         print(final_mark,flush=True)
         print(final_cold,flush=True)
+        chamber_claim=reserve_room(reg,index,snap(data),
+            ((CENTER_KEY,center_claim),(SCHOOL_KEY,interior_claim),(BUREAU_KEY,bureau_claim)))
+        gallery_blob,chamber_blob,chamber_legs=mount_verdant_chamber(
+            cave_path.read_bytes(),approved.read_bytes(),cave_sheet,chamber_claim)
+        cave_path.write_bytes(gallery_blob)
+        issued[cave_path.name.casefold()]=sha(cave_path)
+        chamber_path=data/f"Map{CHAMBER}.rxdata"
+        with chamber_path.open("xb") as stream:
+            stream.write(chamber_blob)
+        issued[chamber_path.name.casefold()]=sha(chamber_path)
+        index[CHAMBER]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Verdant - Camara do Totem","@parent_id":VERDANT,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in chamber_legs.items():
+            mid=VERDANT if tag=="gallery" else CHAMBER
+            (data/f"alola-primary-v01-verdant-chamber-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(dir,mid,x,y))) for dir,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_verdant_chamber.rb","alola_primary_v01_verdant_chamber_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        chamber=runner/"blue-alola-primary-verdant-chamber-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (chamber/subdir).mkdir(parents=True)
+        chamber_save=chamber/"saves"/final_save.name
+        shutil.copyfile(final_save,chamber_save)
+        require(sha(chamber_save)==final_sha,"refuse chamber stage without the engine final-den receipt")
+        chamber_env=dict(env,APPDATA=str(chamber/"appdata"),LOCALAPPDATA=str(chamber/"local"),
+                         USERPROFILE=str(chamber/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(chamber))
+        chamber_mark="ALOLA_PRIMARY_V01_VERDANT_CHAMBER_ROUNDTRIP_OK"
+        chamber_cold="ALOLA_PRIMARY_V01_VERDANT_CHAMBER_REOPEN_OK"
+        boot(game,chamber,"verdant_chamber_v01",f"{nonce},{chamber_mark},{CHAMBER},1",chamber_env,1,timeout=260)
+        chamber_sha=sha(chamber_save)
+        require(chamber_sha!=final_sha and list((chamber/"saves").iterdir())==[chamber_save],"chamber save not isolated")
+        boot(game,chamber,"verdant_chamber_v01_cold",f"{nonce},{chamber_cold},{CHAMBER},1",chamber_env,1,timeout=235)
+        require(sha(chamber_save)==chamber_sha and sha(final_save)==final_sha and sha(skull_save)==skull_sha and
+                sha(chamber_path)==issued[chamber_path.name.casefold()] and sha(cave_path)==issued[cave_path.name.casefold()] and
+                not (data/"Map6012.rxdata").exists(),"chamber roundtrip wrote progress outside its own QA save")
+        print(chamber_mark,flush=True)
+        print(chamber_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1519,6 +1561,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_chamber_roundtrip":True,"verdant_chamber_cold":True,"verdant_chamber_candidate_id":CHAMBER,
         "verdant_final_den_native_battles":2,"verdant_final_den_cold":True,"verdant_final_den_native_edition":"ULTRA_SUN",
         "verdant_skull_native_battles":2,"verdant_skull_cold":True,"verdant_skull_double_crossing":True,
         "verdant_bridge_runtime_both_directions":True,"verdant_bridge_midspan_cold":True,

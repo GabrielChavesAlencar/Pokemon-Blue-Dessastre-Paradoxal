@@ -55,7 +55,8 @@ module BlueAlolaV01VerdantSkull
     def stage?
       return false unless B.gallery? && !$PokemonGlobal.surfing && @catalog_ok
       ids=$game_map.events.keys.sort
-      return false unless ids==[1,2,3,4,5] || (ids==[1,2,3,4,5,6] && @final_catalog_ok)
+      return false unless ids==[1,2,3,4,5] || (ids==[1,2,3,4,5,6] && @final_catalog_ok) ||
+        (ids==[1,2,3,4,5,6,7] && @final_catalog_ok && @chamber_catalog_ok)
       ACTORS.all? { |id,(name,x,y,_)| e=$game_map.events[id]; e && [e.name,e.x,e.y]==[name,x,y] }
     end
 
@@ -78,6 +79,7 @@ module BlueAlolaV01VerdantSkull
       m=load_data("Data/Map6032.rxdata")
       @catalog_ok=ACTORS.keys.all? { |id| exact_page?(m.events[id],id) }
       @final_catalog_ok=defined?(BlueAlolaV01VerdantFinalDen) && BlueAlolaV01VerdantFinalDen.exact_page?(m.events[6])
+      @chamber_catalog_ok=defined?(BlueAlolaV01VerdantChamber) && BlueAlolaV01VerdantChamber.gallery_page?(m.events[7])
       @last=A.position
       EventHandlers.add(:on_enter_map,ENTER,proc { |_| @last=A.position })
       EventHandlers.add(:on_player_step_taken_can_transfer,STEP,proc do |handled|
