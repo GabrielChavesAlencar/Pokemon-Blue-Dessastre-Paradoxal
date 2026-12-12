@@ -10,7 +10,7 @@ from scripts.official_rules.prepare_restore import Marshal
 BLOB="0b86c9e18e2cfbda692d6d1ce3c3e5bf178f6c35"
 def section(raw,name):
     rows=Marshal(raw).read()
-    hits=[zlib.decompress(blob).decode("utf8") for _,tag,blob in rows if tag==name.encode()]
+    hits=[zlib.decompress(blob).decode("utf8").replace("\r\n","\n") for _,tag,blob in rows if tag==name.encode()]
     if len(hits)!=1: raise ValueError(name)
     return hits[0]
 
