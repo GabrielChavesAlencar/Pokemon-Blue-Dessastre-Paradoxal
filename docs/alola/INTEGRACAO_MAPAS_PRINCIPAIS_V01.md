@@ -197,3 +197,9 @@ Conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/a
 ### Verdant: oferta de Ilima e bloqueio de entrada/saída
 
 Candidata conforme o [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/verdant-cavern). Ilima permanece na Rota 2 junto à entrada. Recusar mantém entrada fechada; aceitar registra a escolha e permite a passagem para a galeria já provada. A saída continua fechada durante a prova, inclusive após reabrir o save de teste. Só os dois condicionais de passagem validados são trocados, sem alterar a geometria, a câmara do Totem, as batalhas, os encontros ou a Rota 3. Ainda não distribuído nem confirmado no Game.exe.
+
+[Game.exe #48994318995](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48994318995) confirmou recusa, aceite único, entrada, saída bloqueada e permanência do bloqueio ao carregar. [Código #48994319027](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48994319027) passou. Sem área nova nem publicação.
+
+### Verdant: primeira toca e batalha de prova
+
+O marcador existente (7,8) recebe uma ação a partir de (7,9), depois do aceite de Ilima. Yungoos nível 11 em Ultra Sun e Rattata de Alola nível 11 em Ultra Moon; sem captura ou fuga. O ensaio nativo planejado cobre Ultra Sun: derrota, revanche, vitória única, sem repetição após reabrir e sem acesso à câmara do Totem ou à Rota 3. Ultra Moon está programada; não está comprovada separadamente.

@@ -35,6 +35,7 @@ from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
+from alola_primary_v01_verdant_first_den import mount as mount_first_den
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1335,6 +1336,33 @@ def main():
                 "Ilima changed earlier saves, cold witness or Route 3")
         print(offer_mark,flush=True)
         print(offer_cold,flush=True)
+        require(sha(cave_path)==issued[cave_path.name.casefold()],"first den expects the accepted gallery")
+        first_blob,first_leg=mount_first_den(cave_path.read_bytes(),cave_sheet)
+        cave_path.write_bytes(first_blob)
+        issued[cave_path.name.casefold()]=sha(cave_path)
+        (data/"alola-primary-v01-verdant-first-den.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in first_leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_verdant_first_den.rb","alola_primary_v01_verdant_first_den_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        first_den=runner/"blue-alola-primary-verdant-first-den-profile"
+        for d in ("appdata","local","home","saves"):
+            (first_den/d).mkdir(parents=True)
+        first_den_save=first_den/"saves"/offer_save.name
+        shutil.copyfile(offer_save,first_den_save)
+        require(sha(first_den_save)==offer_sha,"first den requires Ilima's genuine accepted QA save")
+        den_env=dict(env,APPDATA=str(first_den/"appdata"),LOCALAPPDATA=str(first_den/"local"),
+                     USERPROFILE=str(first_den/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(first_den))
+        den_mark="ALOLA_PRIMARY_V01_VERDANT_FIRST_DEN_NATIVE_OK"
+        den_cold="ALOLA_PRIMARY_V01_VERDANT_FIRST_DEN_REOPEN_OK"
+        boot(game,first_den,"verdant_first_den_v01",f"{nonce},{den_mark},{VERDANT},1",den_env,1,timeout=310)
+        den_sha=sha(first_den_save)
+        require(den_sha!=offer_sha and list((first_den/"saves").iterdir())==[first_den_save],
+                "first den could not write its own isolated save")
+        boot(game,first_den,"verdant_first_den_v01_cold",f"{nonce},{den_cold},{VERDANT},1",den_env,1,timeout=200)
+        require(sha(first_den_save)==den_sha and sha(offer_save)==offer_sha and sha(cave_save)==cave_sha and
+                not (data/"Map6012.rxdata").exists(),"first den altered earlier saves, cold witness or Route 3")
+        print(den_mark,flush=True)
+        print(den_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1346,6 +1374,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
         "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":False,
