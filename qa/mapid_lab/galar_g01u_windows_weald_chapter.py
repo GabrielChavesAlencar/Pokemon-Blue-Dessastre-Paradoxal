@@ -122,8 +122,14 @@ def assemble_runtime(probe):
         '           defined?(BlueGalarWealdDoor),"approved forest map or production policy missing")\n'
         '      make_weald_action(town,:postwick)\n      make_weald_action(forest,:weald)\n'
         '      town,inside,forest=g01u_stage_blueprint(town,inside,forest,roles)\n'
+        '      BlueGalarG01R.checkpoint("authentic-native-cast-and-chapter-blueprint-staged")\n'
         '      save_data(inside,inside_path)\n      save_data(forest,forest_path)\n      save_data(town,town_path)')
-    put('      colors=native_colors\n      walk(14,12)', '      colors=native_colors\n      g01u_early_mom\n      walk(14,12)')
+    put('      door_action(2,[14,13],p::OUT,[7000,9,18])\n      walk(42,16)',
+        '      door_action(2,[14,13],p::OUT,[7000,9,18])\n'
+        '      door_action(8,[9,17],p::IN,[7021,14,12])\n'
+        '      g01u_early_mom\n'
+        '      door_action(2,[14,13],p::OUT,[7000,9,18])\n'
+        '      walk(42,16)')
     put('      p.checkpoint("native-Hop-early-rejected")','      g01u_pre_hop_wooloo_denial\n'
         '      p.checkpoint("native-Hop-early-rejected")')
     put('      p.checkpoint("actual-Hop-decline-before-battle")',
