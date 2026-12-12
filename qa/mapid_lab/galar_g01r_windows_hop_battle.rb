@@ -223,10 +223,48 @@ module BlueGalarG01R
   end
   class << self
     attr_accessor :target_window,:battle_scene,:fight_target,:battle_ops,:fight_moves,:engine_starts,
-                  :engine_end,:battle_mode,:battle_deadline,:engine_roster,:engine_faints,:battle_messages
+                  :engine_end,:battle_mode,:battle_deadline,:engine_roster,:engine_faints,:battle_messages,
+                  :native_trace_seen,:next_heartbeat
   end
   HOP={map:7000,id:3,xy:[41,16],approach:[42,16],direction:4}.freeze
   HOP_CHAR="trainer_BLUE_GALAR_HOP_QA".freeze
+
+  # Runner-only breadcrumbs. Instrument real engine calls without changing their return,
+  # RNG, pending result, hit points, animations or character assets.
+  ENGINE_STAGES=%i[pbEnsureParticipants pbStartBattleCore pbSetUpSides create_ai_objects
+                   pbStartBattle pbInitSprites pbStartBattleSendOut pbTrainerSendOut
+                   pbBeginCommandPhase pbCommandMenu pbCommandMenuEx pbFightMenu pbDisplay
+                   pbDisplayPausedMessage pbDisplayMessage pbShowCommands pbLevelUp
+                   pbLearnMove pbEndOfBattle pbGainMoney].freeze
+
+  def self.trace_native
+    self.native_trace_seen={}
+    TracePoint.new(:call,:raise) do |trace|
+      method=trace.method_id
+      raised=trace.event==:raise
+      next unless raised || ENGINE_STAGES.include?(method)
+      source=File.basename(trace.path.to_s)
+      err=trace.raised_exception if raised
+      key=raised ? [source,trace.lineno,err.class.to_s] : [method,source,trace.lineno]
+      next if native_trace_seen.key?(key) || native_trace_seen.size>=65
+      native_trace_seen[key]=true
+      summary=raised ? err.class.to_s+" "+err.message.to_s.lines.first.to_s.strip : method.to_s
+      checkpoint(("engine-observer #{source}:#{trace.lineno} #{summary}").encode("ASCII",invalid: :replace,undef: :replace)[0,450])
+    end
+  end
+
+  module GraphicsWatchTap
+    def update(*args)
+      p=BlueGalarG01R
+      if p.battle_mode && p.engine_starts.to_i>0 && System.uptime>=p.next_heartbeat
+        p.next_heartbeat=System.uptime+12
+        path=caller_locations(1,7).map(&:base_label).join(">")
+        p.checkpoint("engine-alive #{path} commands=#{p.battle_ops} moves=#{p.fight_moves.size} messages=#{p.battle_messages.size}")
+        raise "real Hop native graphics polling timed out at #{path}" if System.uptime>p.battle_deadline
+      end
+      super
+    end
+  end
 
   module EngineBattleTap
     def pbStartBattle(*args)
@@ -235,11 +273,14 @@ module BlueGalarG01R
       p.engine_starts+=1
       p.engine_roster=@party2.map{|m|[m.species,m.level,m.moves.map(&:id),m.ability_id]}
       p.checkpoint("actual-Battle-engine-enter")
-      result=super
+      result=p.trace_native.enable { super }
       p.engine_end=result
       p.engine_faints=@party2.map(&:fainted?)
       p.checkpoint("actual-Battle-engine-outcome-#{result}")
       result
+    rescue StandardError => e
+      p.checkpoint(("actual-Battle-engine-exception "+e.full_message).encode("ASCII",invalid: :replace,undef: :replace)[0,1700]) if p&.battle_mode
+      raise
     end
   end
   module RealBattleMenus
@@ -282,7 +323,7 @@ module BlueGalarG01R
     def trigger?(key,*args)
       p=BlueGalarG01R
       if p.battle_mode
-        method=caller_locations(1,1).first.base_label
+        method=caller_locations(1,10).find{|loc|loc.base_label!="trigger?"}&.base_label
         if p.target_window && p.battle_scene
           is_cmd=p.target_window==:command && method=="pbCommandMenuEx"
           is_move=p.target_window==:move && method=="pbFightMenu"
@@ -598,6 +639,7 @@ module BlueGalarG01LWindows
       Battle.prepend(p::EngineBattleTap)
       Battle::Scene.prepend(p::RealBattleMenus)
       Input.singleton_class.prepend(p::RealBattleInput)
+      Graphics.singleton_class.prepend(p::GraphicsWatchTap)
       @factory=$map_factory
       @moves=@blocked=0
       @crossings=[]
@@ -667,7 +709,8 @@ module BlueGalarG01LWindows
       p.battle_ops=0
       p.fight_moves=[]
       p.battle_messages=[]
-      p.battle_deadline=System.uptime+125
+      p.battle_deadline=System.uptime+100
+      p.next_heartbeat=System.uptime
       p.battle_mode=true
       begin
         need(hop_action==:completed && p.selection.empty?,"native Hop Action did not complete an actual battle")
