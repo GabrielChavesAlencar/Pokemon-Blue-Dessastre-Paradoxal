@@ -26,7 +26,7 @@ MIDDLE={(14,17):8,(14,15):2}
 OCCLUDED={(18,18),(21,17),(22,17),(23,16)}
 SOUTH,NORTH=(14,24),(17,1)
 P={"Object ball": "75bea291f75b6ce2ba9c03fd93cc9c060a9b9e7b",
-   "Followers/WOOLOO": "a843ab0798b301cef7be61722199cd371f8752c5f"}
+   "Followers/WOOLOO": "a84305320f8b42240387b7cb2b1a2a10d86ea58f"}
 DIR={2:(0,1),4:(-1,0),6:(1,0),8:(0,-1)}
 
 def need(ok,why):
@@ -104,7 +104,7 @@ def run(art,original,stock,out):
       "middle_contact_by_facing":[[p,d] for p,d in sorted(MIDDLE.items())],
       "initial_and_after_sonia_dry_steps":26,"detour_each_way_while_flock":42,"detour_each_way_with_both_items_solid":44,
       "item_approaches_from_south_steps":{"south_potion":12,"east_paralyze_heal":24},
-      "item_bindings":DB,"covered_centers_excluded":sorted(covered),"grass_candidate_cells":len(grass),
+      "item_bindings":DB,"stock_sprite_blob_ids":P,"covered_centers_excluded":sorted(covered),"grass_candidate_cells":len(grass),
       "sonia_actor_candidate": [7024,15,8],"sonia_stand_candidate":[7024,15,9,8],
       "wedgehurst_identity":7001,"history_gate":"galar.story.post-weald-mom-balls.v1",
       "guarded_pickup_reader_returns":"galar.story.initial-weald-return.v1","native_slots_tested":0,
