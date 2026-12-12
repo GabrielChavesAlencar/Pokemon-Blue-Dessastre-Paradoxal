@@ -33,6 +33,7 @@ module AlolaPrimaryV01Route2LandProbe
       "Route2 Land phase must use real seam receipt and no adjacent trial")
     X.install!
     count=0
+    projections={}
     AlolaPrimaryV01HauProbe.scene(box) do
       $player.autosave_steps=0
       $game_system.encounter_disabled=false
@@ -58,14 +59,23 @@ module AlolaPrimaryV01Route2LandProbe
           expected=rows.map { |species,form,_| [species,form] }.sort
           seen=[]
           A.need($PokemonEncounters.encounter_type==:Land,"Route2 engine picked the wrong terrain type")
-          native=BlueCampaign.wild_level
+          highest=$player.party.reject(&:egg?).map(&:level).max || 1
+          native=[[highest*45/100,1].max,GameData::GrowthRate.max_level].min
+          A.need(BlueCampaign.active? && BlueCampaign.wild_level==native,"45% wild balance formula changed")
           180.times do
             spec,level=$PokemonEncounters.choose_wild_pokemon(:Land)
             record=GameData::Species.get(spec)
             pair=[record.species,record.form]
             A.need(expected.include?(pair) && level.between?(lo,hi),"wrong source slot for #{zone}, night #{night}")
+            # Validate the exact USUM form before Blue's existing story cap.
+            # Native Journey.rb can substitute above-cap species, then
+            # generated levels follow the separate 45% party rule.
+            balanced=BlueStory.enabled? && BlueStory.cap ? BlueStory.replacement(record,BlueStory.cap) : record
+            want=[balanced.species,balanced.form,native]
             mon=pbGenerateWildPokemon(spec,level)
-            A.need([mon.species,mon.form,mon.level]==[*pair,native],"native Route2 generation changed species, form or balance")
+            actual=[mon.species,mon.form,mon.level]
+            A.need(actual==want,"Route2 #{zone}, night=#{night}, slot=#{[*pair,level].inspect}, native=#{actual.inspect}, expected=#{want.inspect}")
+            projections[pair]=want[0,2] if pair!=want[0,2]
             seen << pair
             count+=1
           end
@@ -77,6 +87,7 @@ module AlolaPrimaryV01Route2LandProbe
     end
     A.need(count==1080 && File.binread(slot)==prior && Dir.empty?(box),"Route2 Land proof mutated a save or missed a stream")
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,6011,count].join(","))
+    puts "ALOLA_PRIMARY_V01_ROUTE2_STOCK_SPECIES_PROJECTION #{projections.inspect}"
     puts MARK
   end
 end
