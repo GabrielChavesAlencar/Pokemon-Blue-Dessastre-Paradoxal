@@ -179,3 +179,9 @@ Candidata baseada no [detonado de Ultra Sun/Ultra Moon](https://bulbapedia.bulba
 ### Rota 2 norte: primeira cena da Ultra Recon Squad na rota
 
 Candidata em QA baseada na [cronologia de Ultra Sun/Ultra Moon](https://www.serebii.net/ultrasunultramoon/ultrareconsquad.shtml). Caminhar até a faixa norte depois da vitória na praia inicia só a conversa (Dulse e Zossie em Ultra Sun; Phyco e Soliera em Ultra Moon). A visita aos Campos de Frutas não é necessária. Sprites provisórios de Kanto; a primeira batalha da equipe fica para Seaward Cave. O teste nativo usa a edição do save autenticado e exige reabertura sem repetir a cena ou liberar Verdant/Rota 3. Sem publicação.
+
+[Game.exe #48976505339](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48976505339) comprovou a conversa nativa disparada por caminhada, a ausência de batalha, a persistência, os bloqueios e a reabertura. O caso nativo cobre o save Ultra Sun; os nomes de Ultra Moon estão definidos no código, mas não foram validados em uma campanha nativa separada. A medida permanece 13 áreas com prova parcial ou completa.
+
+### Verdant Cavern: entrada QA da galeria aprovada
+
+Candidata apenas para testar a geometria antes da prova de Ilima. Usa a [matriz aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ff1b388dd3d7870a96fe30ce67738455e38c780/docs/alola/interiores-lote-v01/06-verdant-cavern.json), sem editar tiles ou reutilizar a geometria provisória 44×58. MapID 6032 único, setor galeria 36×29. Ainda não inclui aceite de Ilima, batalhas, saída bloqueada durante o desafio, câmara do Totem, captura ou liberação da Rota 3. O acesso por enquanto serve exclusivamente ao ensaio físico em QA. O Centro da Rota 2 tem fluxo separado; não usar o MapID do Centro dos Arredores.
