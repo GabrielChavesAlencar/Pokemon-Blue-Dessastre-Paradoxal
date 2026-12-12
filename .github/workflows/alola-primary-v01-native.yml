@@ -19,6 +19,8 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/hauoli_city_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry_native.rb'
@@ -149,6 +151,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Eventos do comércio de Hauoli inválidos.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha do comércio de Hauoli inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb
           if ($LASTEXITCODE -ne 0) { throw 'Eventos do Centro Turístico inválidos.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb

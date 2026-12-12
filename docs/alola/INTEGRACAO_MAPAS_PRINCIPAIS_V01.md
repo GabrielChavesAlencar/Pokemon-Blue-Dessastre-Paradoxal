@@ -107,3 +107,9 @@ A rodada seguinte monta a arte aprovada de 86 × 51 tiles do Map6001 sob seu don
 ### Centro Turístico e primeiro registro do Poké Finder
 
 Em teste: saguão aprovado de 24 × 15 no perfil de QA, com ID 6096 somente na cópia descartável, a entrada depois da saudação de Lillie, visita com Hau e atendente. A adaptação do ponto do muro registra Pikachu como visto no Pokédex nativo após consentimento, sem captura e sem simular a interface de câmera do Nintendo 3DS. A prova deve recusar cadastro antes das cenas, verificar bolsa/Pokédex, impedir duplicidade ao reabrir e manter a Rota 2 fechada.
+
+[Game.exe #48901426241](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48901426241) confirmou as boas-vindas de Lillie, a visita com Hau ao Centro Turístico, o atendente e o registro de Pikachu como visto no Pokédex após consentimento, sem captura. Preservou o registro ao reabrir e a rota seguinte fechada. O 6096 é apenas candidato descartável, não registro permanente; a proposta histórica do Lab A de Aether também menciona esse ID, então a titularidade precisa ser reconciliada antes de empacotar ou criar saves duráveis. Dez das 104 entradas têm prova nativa parcial ou completa, sem publicação.
+
+### Comércio de Hau’oli: boutique, adesivo e Malasadas
+
+Em teste: Lillie na boutique após o Poké Finder, a introdução de Ilima aos adesivos, coleta local única pelo registro regional e chegada de Hau à loja de Malasadas. Não distribui itens de moda não verificados no catálogo, não altera arte nem abre a Rota 2. As batalhas de Team Skull e Ilima aguardam os marcadores desta rodada.
