@@ -11,12 +11,19 @@ module AlolaPrimaryV01Route2LandProbe
   NO_LAND=[[13,34],[23,28],*(S::GRASS-X::CELLS.keys)].map(&:freeze).freeze
   VISITS={south:[17,23],center_southwest:[23,7],north:[34,3]}.freeze
 
+  TRACE="Data/alola-primary-v01-route2-land-trace.txt"
+
+  def self.trace(step)
+    File.open(TRACE,"ab") { |f| f.puts(step) }
+  end
+
   def self.assert_denied
     A.need(!$PokemonEncounters.encounter_possible_here? && $PokemonEncounters.encounter_type.nil? &&
       $PokemonEncounters.choose_wild_pokemon(:Land).nil?,"uncertified Route2 cell provided a wild encounter")
   end
 
   def self.run(phase,nonce,saves,profile)
+    trace("entered #{phase}")
     AlolaPrimaryV01LillieProbe.ensure_stone_catalog
     slot=File.expand_path(SaveData.get_full_path("File A"))
     A.need(phase=="route2_land_v01" && File.dirname(slot).casecmp?(saves) &&
@@ -25,7 +32,9 @@ module AlolaPrimaryV01Route2LandProbe
     save=SaveData.read_from_file(slot)
     A.need(SaveData.valid?(save),"Route2 Land predecessor invalid")
     SaveData.mark_values_as_unloaded
+    trace("loading authenticated save")
     Game.load(save)
+    trace("save loaded")
     box=File.join(profile,phase+"-fence")
     Dir.mkdir(box)
     AlolaIkiSeamSaveBoundary.install!
@@ -39,6 +48,7 @@ module AlolaPrimaryV01Route2LandProbe
       $game_system.encounter_disabled=false
       # These relocate only inside the scratch terrain census. Physical entry
       # and side paths are separately proven by the authentic seam phase.
+      trace("starting approved terrain census")
       NO_LAND.each { |xy| $game_player.moveto(*xy); assert_denied }
       X::CELLS.each do |xy,zone|
         $game_player.moveto(*xy)
@@ -56,6 +66,7 @@ module AlolaPrimaryV01Route2LandProbe
         VISITS.each do |zone,xy|
           $game_player.moveto(*xy)
           lo,hi,rows=X::AUTHORED.fetch([zone,night ? :night : :day])
+          trace("sampling #{zone}, night=#{night}")
           expected=rows.map { |species,form,_| [species,form] }.sort
           seen=[]
           A.need($PokemonEncounters.encounter_type==:Land,"Route2 engine picked the wrong terrain type")
@@ -80,6 +91,7 @@ module AlolaPrimaryV01Route2LandProbe
             count+=1
           end
           A.need(seen.uniq.sort==expected,"one authored Route2 species was never generated")
+          trace("sampled #{zone}, night=#{night}; cumulative=#{count}")
         end
       end
       $game_player.moveto(*S::ROUTE[1..2])
@@ -89,5 +101,9 @@ module AlolaPrimaryV01Route2LandProbe
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARK,6011,count].join(","))
     puts "ALOLA_PRIMARY_V01_ROUTE2_STOCK_SPECIES_PROJECTION #{projections.inspect}"
     puts MARK
+  rescue StandardError => error
+    trace(error.full_message)
+    File.binwrite("Data/alola-home6027-error.txt",error.full_message)
+    exit! 1
   end
 end

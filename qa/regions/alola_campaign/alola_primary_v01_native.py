@@ -959,7 +959,15 @@ def main():
         land_env=dict(env,APPDATA=str(land/"appdata"),LOCALAPPDATA=str(land/"local"),
                       USERPROFILE=str(land/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(land))
         land_mark="ALOLA_PRIMARY_V01_ROUTE2_SIX_USUM_LAND_TABLES_NATIVE_OK"
-        boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=235)
+        try:
+            boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=235)
+        except Exception:
+            for diagnostic in (data/"alola-primary-v01-route2-land-trace.txt",
+                               data/"alola-home6027-error.txt",
+                               land/"route2_land_v01-0.log",game/"errorlog.txt"):
+                if diagnostic.is_file():
+                    print(diagnostic.name+":\n"+diagnostic.read_text(encoding="utf8",errors="replace")[-16000:],flush=True)
+            raise
         require(sha(land_save)==route2_sha and sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Route2 Land modified one of the read-only fixtures")
         approach=capture_approach(route2_path.read_bytes(),tiles[route_slot])
