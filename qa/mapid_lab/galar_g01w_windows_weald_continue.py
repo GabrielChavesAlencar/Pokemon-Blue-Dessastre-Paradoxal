@@ -31,7 +31,7 @@ def assemble_runtime(probe):
         ('      g01s_no_autosave_begin\n','      g01w_begin_walk\n'),
         ('      g01s_restore_autosave\n',''),
         ('    def save(*)\n      raise "shared title test forbids all saves"\n    end',
-         '    def save(*args,**opts)\n      return super if BlueGalarG01W.save_route?(caller_locations(1,40))\n      raise "unverified source for stock Save"\n    end'),
+         '    def save(*args,**opts)\n      return super if BlueGalarG01W.save_route?(caller_locations(1,40),args,opts)\n      raise "unverified source for stock Save"\n    end'),
         ('BlueGalarFirstHopBattle.completion_receipt==hop && Dir.empty?(@saves) &&',
          'BlueGalarFirstHopBattle.completion_receipt==hop && BlueGalarG01W.legal_warm_files? &&'),
         ('    BlueGalarG01R.checkpoint("g01v-native-rescue-and-one-five-ball-grant")',

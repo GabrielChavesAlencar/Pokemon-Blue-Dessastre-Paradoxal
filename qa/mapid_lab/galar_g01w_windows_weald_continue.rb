@@ -33,12 +33,31 @@ module BlueGalarG01W
        "stock autosave callback was modified")
     proc
   end
-  def save_route?(stack)
+  def save_route?(stack,args,options)
+    multi="[Auto Multi Save] Auto Multi Save.rb"
     case phase
-    when :walk then stack.any?{|loc|loc.base_label=="auto_save" && loc.path=="[Auto Multi Save] Auto Multi Save.rb"}
-    when :manual then position==ANCHOR && stack.any?{|loc|loc.base_label=="doSave" &&
-                                      loc.path=="[Auto Multi Save] Auto Multi Save.rb"}
-    else false
+    when :walk
+      stack.any?{|loc|loc.base_label=="auto_save" && loc.path==multi}
+    when :manual
+      backup="[Infinite Save Backups] Infinite Save Backups.rb"
+      method_source=PokemonSaveScreen.instance_method(:doSave).source_location
+      return false unless position==ANCHOR && options.empty? && method_source &&
+        method_source[0]==backup &&
+        stack.any?{|loc|loc.base_label=="doSave" && loc.path==backup &&
+                        loc.lineno.between?(method_source[1],method_source[1]+20)} &&
+        stack.any?{|loc|loc.base_label=="slotSelect" && loc.path==multi && loc.lineno==418}
+      subsequent=writes.count("File A.rxdata")
+      target=File.expand_path(SaveData.get_full_path(A))
+      return false unless File.dirname(target).casecmp?(root) && File.basename(target)=="File A.rxdata"
+      authorized=(subsequent==0 && args==[A] && legal_warm_files? && !File.exist?(target)) ||
+                 (subsequent==1 && args==[nil,true] && $player.save_slot==A &&
+                   names.last=="File A.rxdata" && File.file?(target))
+      if authorized
+        BlueGalarG01R.checkpoint("g01w-native-Infinite-Save-Backups-File-A-write-#{subsequent+1}")
+      end
+      authorized
+    else
+      false
     end
   end
   module FilesTap
