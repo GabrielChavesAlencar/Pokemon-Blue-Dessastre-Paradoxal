@@ -1,0 +1,45 @@
+name: Galar - Weald V2 detached event contract
+on:
+  push:
+    branches: [qa/galar-weald-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_weald_v2_story_contract.py
+      - qa/mapid_lab/test_galar_weald_v2_story_contract.py
+      - docs/galar/WEALD_V2_CONTRATO_NARRATIVO.md
+      - .github/workflows/galar-weald-v2-story-contract.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-weald-v2-story-contract
+  cancel-in-progress: false
+jobs:
+  story-fixtures-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-weald-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Authenticate the approved Weald V2 comparator
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
+      - name: Run detached source contract and exact approval geometry checks
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+          GALAR_WEALD_ART: approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3
+        run: |
+          python3 -m venv "$RUNNER_TEMP/weald-story-deps"
+          py="$RUNNER_TEMP/weald-story-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          test -f "$GALAR_WEALD_ART/22-slumbering-weald-v2.png"
+          "$py" qa/mapid_lab/test_galar_weald_v2_story_contract.py -v
+          echo "MAPID_GALAR_WEALD_V2_STORY_CONTRACT_OK fixture_only=true engine=false story_runtime=false installer=false"
