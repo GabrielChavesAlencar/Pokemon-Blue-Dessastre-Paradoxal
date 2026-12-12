@@ -33,6 +33,12 @@ def mount_north(city_blob,outside):
     add_new(city,{k:ev(k,"Alola V01: "+name,xy,[command(355,b"BlueAlolaV01HauoliNorth.interact"),command(0)],
                        sprite,repeats=(k!=13))
                   for k,(name,xy,_,sprite) in ROW.items()})
+    # The stock engine permits stepping onto this artwork tile in one direction.
+    # A local, invisible event with collision keeps the authored portal sealed
+    # until the next round explicitly replaces it with a Route2 transfer.
+    seal=ev(14,"Alola V01: limite norte selado",(11,0),[command(0)],"AlolaV01LillieKanto")
+    seal.attrs["@pages"][0].attrs["@graphic"].attrs["@opacity"]=0
+    add_new(city,{14:seal})
     out=serialize(city,extra_classes=CLASSES)
     check=loads(out)
     need(check==city and layout(check)==original and all(check.attrs["@events"][i]==v for i,v in before.items()),
