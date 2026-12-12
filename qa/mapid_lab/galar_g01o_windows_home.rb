@@ -5,20 +5,33 @@ module BlueGalarG01O
   OUT=[0,7000,9,18,2,0].freeze
   START=[7021,7,7].freeze
   class << self
-    attr_accessor :pressed,:starts,:menu_enabled
+    attr_accessor :pressed,:starts,:menu_enabled,:checkpoint_dir
+  end
+  def self.checkpoint(stage)
+    File.open(File.join(checkpoint_dir,"home-checkpoints.txt"),"ab"){|f| f.write(stage+"\n")}
   end
   module InputTap
     def trigger?(key,*args)
       if BlueGalarG01O.menu_enabled && key==Input::USE && caller_locations(1,1).first.base_label=="pbChoose"
         BlueGalarG01O.menu_enabled=false
         BlueGalarG01O.pressed+=1
+        BlueGalarG01O.checkpoint("title-selected-native-USE")
         return true
       end
       super
     end
   end
   module TitleTap
+    def pbStartScene(*args)
+      BlueGalarG01O.checkpoint("title-panels-enter")
+      super
+    end
+    def pbStartScene2
+      BlueGalarG01O.checkpoint("title-fade-enter")
+      super
+    end
     def pbChoose(commands,continue_idx)
+      BlueGalarG01O.checkpoint("title-chooser-enter")
       n=commands.index(_INTL("New Game"))
       raise "stock empty title not on New Game" unless n==0 && continue_idx==-1 &&
              @sprites["cmdwindow"].index==n && BlueGalarG01O.pressed==0
@@ -40,7 +53,10 @@ module BlueGalarG01O
     def start_new(*)
       raise "New Game must be selected exactly once" unless BlueGalarG01O.starts==0 && BlueGalarG01O.pressed==1
       BlueGalarG01O.starts+=1
-      super
+      BlueGalarG01O.checkpoint("native-start-new-enter")
+      r=super
+      BlueGalarG01O.checkpoint("native-start-new-return")
+      r
     end
   end
 end
@@ -62,6 +78,7 @@ module BlueGalarG01LWindows
     raw.events[e.id]=e
   end
   def self.door_action(direction,coords,command,landing)
+    BlueGalarG01O.checkpoint("threshold-#{pos.join('-')}-before-action")
     event=$game_map.events.fetch(1)
     now=pos
     dx,dy,_=VECS.fetch(direction)
@@ -82,7 +99,9 @@ module BlueGalarG01LWindows
       need(System.uptime<deadline,"native event transfer timed out")
     end
     need($game_temp.player_transferring,"native interpretration did not request a real transfer")
+    BlueGalarG01O.checkpoint("threshold-#{pos.join('-')}-engine-transfer")
     $scene.transfer_player
+    BlueGalarG01O.checkpoint("threshold-#{pos.join('-')}-new-map")
     i.update while i.running? && System.uptime<deadline
     need(idle? && pos==landing && $game_player.direction==command[4],"unexpected receiver after Action")
     @door_transfers << [now[0],*pos]
@@ -110,6 +129,8 @@ module BlueGalarG01LWindows
     token=ENV.fetch("BLUE_GALAR_L_NONCE")
     need(File.basename(@profile).casecmp?("blue-galar-l-profile") && File.dirname(@saves).casecmp?(@profile) &&
          Dir.empty?(@saves) && token.match?(/\A[0-9a-f]{24}\z/),"not an empty isolated Game.exe profile")
+    BlueGalarG01O.checkpoint_dir=@profile
+    BlueGalarG01O.checkpoint("native-entry")
     data="Data/System.rxdata"
     town_path="Data/Map7000.rxdata"
     inside_path="Data/Map7021.rxdata"
@@ -141,13 +162,18 @@ module BlueGalarG01LWindows
       $DEBUG=false
       MapFactoryHelper.clear
       need(Settings::LANGUAGES.length<=1,"stock language selection is interactive")
+      BlueGalarG01O.checkpoint("native-boot-settings-enter")
       Game.set_up_system
+      BlueGalarG01O.checkpoint("native-boot-settings-return")
+      Graphics.update
       Game.singleton_class.prepend(BlueGalarG01O::NoSaves)
       Input.singleton_class.prepend(BlueGalarG01O::InputTap)
       PokemonLoad_Scene.prepend(BlueGalarG01O::TitleTap)
       BlueGalarG01O.pressed=BlueGalarG01O.starts=0
       trace("Open native title, choose ordinary New Game into the isolated System home start")
+      BlueGalarG01O.checkpoint("stock-title-entry")
       PokemonLoadScreen.new(PokemonLoad_Scene.new).pbStartLoadScreen
+      BlueGalarG01O.checkpoint("stock-title-return")
       need(BlueGalarG01O.starts==1 && BlueGalarG01O.pressed==1 && pos==BlueGalarG01O::START &&
            $scene.is_a?(Scene_Map) && $player.party.empty?,"native New Game did not open inside the authored home")
       @factory=$map_factory
@@ -156,12 +182,17 @@ module BlueGalarG01LWindows
       @door_transfers=[]
       # The branch contains no live encounters yet; do not toggle storyline flags.
       frame=Graphics.frame_count
+      BlueGalarG01O.checkpoint("home-render-entry")
       $scene.send(:createSpritesets)
       Graphics.transition(0)
       Graphics.update
       colors=native_colors
+      BlueGalarG01O.checkpoint("home-visible")
       trace("Walk indoors through living, entrance, kitchen and bedroom; use south exit then return")
-      [[14,8],[24,7],[32,8],[14,12]].each{|x,y|walk(x,y)}
+      [[14,8],[24,7],[32,8],[14,12]].each do |x,y|
+        walk(x,y)
+        BlueGalarG01O.checkpoint("home-arrival-#{x}-#{y}")
+      end
       house_steps=@moves
       drive(2,nil,true)
       door_action(2,[14,13],BlueGalarG01O::OUT,[7000,9,18])
@@ -169,11 +200,14 @@ module BlueGalarG01LWindows
       door_action(8,[9,17],BlueGalarG01O::IN,[7021,14,12])
       door_action(2,[14,13],BlueGalarG01O::OUT,[7000,9,18])
       trace("Travel through the pre-starter approved dry road to the Station frontage")
+      BlueGalarG01O.checkpoint("first-station-path-start")
       walk(32,0)
       drive(8,[7011,14,25])
+      BlueGalarG01O.checkpoint("first-route-seam")
       need(verify_visible_and_terrain.size==42,"Route 1 grass role changed")
       walk(17,0)
       drive(8,[7001,16,46])
+      BlueGalarG01O.checkpoint("second-route-seam")
       walk(14,42)
       need(pos==[7001,14,42] && $player.party.empty? && Dir.empty?(@saves) && @blocked==2 &&
            @crossings==[[7000,7011,14,25],[7011,7001,16,46]] &&

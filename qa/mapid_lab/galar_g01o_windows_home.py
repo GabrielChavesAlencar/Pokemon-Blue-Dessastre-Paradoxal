@@ -85,7 +85,13 @@ def run(base,art,interior,archive,mesa,last,report):
     controls,files,tri_expected=tri.mount(game,stage,wire)
     hm_controls,hm_files,hm_expected,home=mount_home(game,recipe)
     try:
-        pid,_,r=prior.exe(game,profile,"home","home.json",token,1)
+        try:
+            pid,_,r=prior.exe(game,profile,"home","home.json",token,1)
+        except Exception as e:
+            points=profile/"home-checkpoints.txt"
+            message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
+            print("G01O bounded native checkpoints:",message,flush=True)
+            raise
         check(pid!=cp and r.get("marker")==MARKER and r.get("title_new_game")==1 and r.get("start")==[7021,7,7] and
               r.get("station_stand")==[7001,14,42] and r.get("house_steps",0)>0 and r.get("home_visible_colors",0)>4 and
               r.get("native_frames",0)>0 and r.get("actions")==3 and r.get("grass_cells")==42 and r.get("personal_saves")==0,
