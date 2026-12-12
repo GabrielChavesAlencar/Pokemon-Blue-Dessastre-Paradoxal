@@ -117,6 +117,35 @@ module AlolaPrimaryV01Route2AmbushProbe
     log("scripted Ekans native battle decision #{decision}")
   end
 
+  def self.step_into_ambush
+    A.need(A.position==ARRIVAL && N.idle? && !$game_player.through &&
+      $game_player.passable?(14,24,6),"native walk into Ekans grass was blocked")
+    began=System.uptime
+    $game_player.move_generic(6,true)
+    travel_due=began+12
+    settle_due=nil
+    stable=0
+    loop do
+      Graphics.update
+      Input.update
+      $scene.update
+      now=System.uptime
+      # Scene.update includes the real battle and Pokédex. The movement
+      # budget is separate from the clock for returning to an idle map.
+      if @result && !settle_due
+        settle_due=now+12
+        log("native battle returned to the map after #{(now-began).round(2)}s")
+      end
+      A.need(now<(settle_due || travel_due),
+        "Ekans step did not settle: pos=#{A.position.inspect}, battle=#{@result.inspect}, " +
+        "moving=#{$game_player.moving?}, jumping=#{$game_player.jumping?}, " +
+        "transfer=#{$game_temp.player_transferring}, interpreter=#{pbMapInterpreter.running?}, " +
+        "events=#{$game_map.events.values.select(&:starting).map(&:id).inspect}")
+      stable=(@result==4 && A.position==GRASS && N.idle?) ? stable+1 : 0
+      break if stable==3
+    end
+  end
+
   def self.walk_dry
     File.readlines("Data/alola-primary-v01-route2-field-approach.csv",chomp:true).each do |line|
       d,x,y=line.split(",").map { |v| Integer(v) }
@@ -161,7 +190,7 @@ module AlolaPrimaryV01Route2AmbushProbe
         A.need(A.position==ARRIVAL && @count.zero? && X.state==:pending,"ambush happened on dry land")
         $game_player.turn_generic(6)
         A.need(@count.zero? && X.state==:pending,"turning started the Ekans ambush")
-        N.step(6,GRASS)
+        step_into_ambush
       end
       A.need(@count==1 && @result==4 && A.position==GRASS && X.state==:done &&
         @foe && $player.party.map(&:personalID)==ids+[@foe.personalID] &&
