@@ -30,6 +30,7 @@ from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
+from alola_primary_v01_route2_field import capture_approach
 from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
@@ -961,6 +962,29 @@ def main():
         boot(game,land,"route2_land_v01",f"{nonce},{land_mark},{route2_id},1080",land_env,1,timeout=235)
         require(sha(land_save)==route2_sha and sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Route2 Land modified one of the read-only fixtures")
+        approach=capture_approach(route2_path.read_bytes(),tiles[route_slot])
+        (data/"alola-primary-v01-route2-field-approach.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in approach)+"\n",encoding="ascii")
+        src="alola_primary_v01_route2_field_native.rb"
+        shutil.copy2(Path(__file__).with_name(src),data/src)
+        field=runner/"blue-alola-primary-route2-field-profile"
+        for d in ("appdata","local","home","saves"):
+            (field/d).mkdir(parents=True)
+        field_save=field/"saves"/route2_save.name
+        shutil.copyfile(route2_save,field_save)
+        require(sha(field_save)==route2_sha,"Route2 capture requires the real physical entry save")
+        field_env=dict(env,APPDATA=str(field/"appdata"),LOCALAPPDATA=str(field/"local"),
+                       USERPROFILE=str(field/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(field))
+        field_mark="ALOLA_PRIMARY_V01_ROUTE2_STEP_CAPTURE_NATIVE_OK"
+        try:
+            boot(game,field,"route2_field_v01",f"{nonce},{field_mark},{route2_id},4",field_env,1,timeout=245)
+        finally:
+            field_trace=data/"alola-primary-v01-route2-field-trace.txt"
+            if field_trace.is_file():
+                print(field_trace.read_text(encoding="utf8",errors="replace")[-24000:],flush=True)
+        require(sha(field_save)==route2_sha and sha(land_save)==route2_sha and
+                sha(route2_save)==route2_sha and sha(north_save)==north_hash,
+                "Route2 capture modified a fixture")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -972,7 +996,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
-        "route2_native_land_tables":6,"route2_native_land_cells":15,"route2_native_wild_generated":1080,
+        "route2_native_field_step_capture":True,"route2_native_land_tables":6,"route2_native_land_cells":15,"route2_native_wild_generated":1080,
         "approved_route2_native_grass_census":26,"approved_route2_roundtrip":True,"approved_route2_cold_return":True,"route2_adjacent_exits_sealed":True,
         "hauoli_north_revives_once":True,"hauoli_north_full_bag_retry":True,"hauoli_north_tauros_moved":True,"hauoli_north_cold_reopen":True,
         "hauoli_malasada_grunt_retry":True,"hauoli_ilima_heal_once":True,"hauoli_malasada_native_wins":2,"hauoli_malasada_battles_cold_reopen":True,
@@ -1031,6 +1055,7 @@ def main():
     print(route2_mark)
     print(route2_cold)
     print(land_mark)
+    print(field_mark)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

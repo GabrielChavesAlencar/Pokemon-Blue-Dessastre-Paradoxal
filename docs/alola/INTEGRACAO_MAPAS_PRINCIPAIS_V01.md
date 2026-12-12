@@ -137,3 +137,9 @@ Usa a [matriz v01 aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue
 ### Rota 2: selvagens comuns de dia e de noite
 
 Candidata com seis tabelas diurnas/noturnas em três zonas da [referência de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Route_2), com 15 tiles acessíveis e 11 inativos. A prova parte do save de travessia e verifica geração, formas e nível de origem separado do balanceamento nativo. Não traz captura jogada, Ekans roteirizado, Crabrawler de pilha, Island Scan ou acesso aos mapas laterais. Ainda em teste.
+
+[Game.exe #48930616004](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48930616004) comprovou as seis tabelas em 15 tiles e 1.080 gerações nativas, com as espécies, formas e níveis de origem conferidos separadamente da projeção de força de Blue. [Verificação de código #48930616054](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48930616054) passou. Sem alteração de balanceamento nem novas saídas.
+
+### Rota 2: caminhada, batalha comum e captura
+
+Candidata de teste, sem mudar a arte ou as tabelas. Do save descartável obtido na entrada por Hau’oli, o jogo percorre 11 passos secos até a grama sul. A prova só passa se uma batalha comum nascer de um passo no terreno, a escolha de uma Quick Ball passar pelo menu e pela validação do motor, e o mesmo Pokémon capturado passar à equipe, consumindo a bola sem alterar o save original. Não representa a emboscada roteirizada de Ekans nem abre a praia. Ainda aguardando Game.exe e sem publicação na campanha principal.
