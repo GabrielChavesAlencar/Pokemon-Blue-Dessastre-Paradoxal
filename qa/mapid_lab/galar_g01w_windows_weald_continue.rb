@@ -5,7 +5,7 @@ module BlueGalarG01W
   EARLY="Auto 1".freeze
   ALLOWED=["File A.rxdata","Auto 1.rxdata","Auto 2.rxdata","Auto 3.rxdata"].freeze
   class << self
-    attr_accessor :phase,:root,:press,:input,:writes,:loads,:owner,:personal,:decision,:title,:slots,:had
+    attr_accessor :phase,:root,:press,:input,:writes,:loads,:owner,:personal,:decision,:title,:slots,:had,:autos,:early_party,:early_hop
   end
   extend self
 
@@ -22,8 +22,10 @@ module BlueGalarG01W
     trees
   end
   def legal_warm_files?
-    names.none?{|s|s=="File A.rxdata"}
+    seen=names
+    seen==ALLOWED.drop(1).take(seen.size) && seen==autos.map{|r|r[0]}
   end
+  def early_map?(id); [7000,7011,7001,7021,7022].include?(id); end
   def watch_stock
     aut=EventHandlers.class_variable_get(:@@events).fetch(:on_player_step_taken)
     proc=aut.instance_variable_get(:@callbacks).fetch(:auto_save)
@@ -53,6 +55,16 @@ module BlueGalarG01W
            "native write was not authorized for this slot/phase")
       result=super
       w.writes<<name
+      unless manual
+        at=w.position
+        s=BlueGalarApprovedOpening.starter_receipt
+        h=BlueGalarFirstHopBattle.completion_receipt
+        c=BlueGalarWealdChapter
+        w.ok(w.early_map?(at[0]) && name==w::ALLOWED[1+w.autos.size],"not a fresh native chronological autosave")
+        w.autos<<[name,at,$bag.quantity(:POKEBALL),$player.id,s ? s[:personal_id] : -1,
+            h ? h[:decision] : -1,!!c.read_weald($PokemonGlobal),!!c.read_mom($PokemonGlobal)]
+        BlueGalarG01R.checkpoint("g01w-stock-#{name}-at-#{at.join('-')}-starter=#{!!s}-hop=#{!!h}")
+      end
       w.ok(File.size(path)>0 && !File.symlink?(path),"stock native save did not materialize")
       result
     end
@@ -89,8 +101,9 @@ module BlueGalarG01W
       w=BlueGalarG01W
       player=data.is_a?(Hash) && data[:player]
       # This is an observer on actual stock load, not a save mutation or a seeded chapter.
+      p_id=(w.title==w::EARLY ? w.early_party : w.personal)
       w.ok(player && w.loads==0 && player.id==w.owner &&
-           player.party.size==1 && player.party.first.personalID==w.personal &&
+           (p_id<0 ? player.party.empty? : player.party.size==1 && player.party.first.personalID==p_id) &&
            w.title==w.slots.last && w.press.last==Input::USE,"cold loader received the wrong native profile")
       w.loads+=1
       super
@@ -102,7 +115,7 @@ module BlueGalarG01W
       expect=w.slots[w.had.length]
       w.ok(expect && show_continue && trainer && trainer.id==w.owner &&
            commands.any?{|x|x.include?(expect)} &&
-           (expect==w::A ? map_id==7021 : [7000,7022].include?(map_id)),"stock title displayed an unauthenticated Continue card")
+           (expect==w::A ? map_id==7021 : w.early_map?(map_id)),"stock title displayed an unauthenticated Continue card")
       w.title=expect
       w.had<<[expect,map_id]
       super
@@ -112,7 +125,7 @@ module BlueGalarG01W
       win=@sprites["cmdwindow"]
       w.ok(continue_idx>=0 && commands[continue_idx].include?(w.title) && win &&
            win.index==continue_idx && w.press.size==w.had.size-1,"stock chooser did not rest on Continue")
-      nav=w.slots.size==2 && w.had.size==1
+      nav=w.had.size<w.slots.size
       w.input=["pbChoose",nav ? Input::LEFT : Input::USE]
       result=super
       w.ok(result==(nav ? -3 : continue_idx) && w.press.size==w.had.size,
@@ -131,7 +144,7 @@ module BlueGalarG01LWindows
 
   def self.g01w_begin_walk
     w=BlueGalarG01W
-    w.root,w.phase,w.writes,w.press=@saves,:walk,[],[]
+    w.root,w.phase,w.writes,w.press,w.autos=@saves,:walk,[],[],[]
     @g01w_watch=w.watch_stock
     SaveData.singleton_class.prepend(w::FilesTap)
   end
@@ -143,26 +156,32 @@ module BlueGalarG01LWindows
     gift=c.read_mom($PokemonGlobal)
     starter=BlueGalarApprovedOpening.starter_receipt
     n=$bag.quantity(:POKEBALL)
+    auto=w.writes.dup
+    early=w.autos.first
     need(pos==w::ANCHOR && starter && hop && finish && gift &&
          finish.values_at(:owner_id,:starter_personal_id)==gift.values_at(:owner_id,:starter_personal_id) &&
          [starter[:owner_id],starter[:personal_id]]==finish.values_at(:owner_id,:starter_personal_id) &&
-         n==before+5 && w.names==["Auto 1.rxdata"] && w.writes==["Auto 1.rxdata"] &&
+         n==before+5 && auto.size.between?(1,3) && w.legal_warm_files? &&
+         early && early[0]=="Auto 1.rxdata" && early[2]==before && early[3]==starter[:owner_id] &&
+         [-1,starter[:personal_id]].include?(early[4]) && [-1,hop[:decision]].include?(early[5]) &&
+         !early[6] && !early[7] &&
          !$player.save_slot && w.watch_stock.equal?(@g01w_watch),
          "completed chapter or authentic pre-completion autosave missing")
     w.phase=:manual
     Input.singleton_class.prepend(w::InputTap)
     PokemonSaveScreen.prepend(w::PickerTap)
     need(PokemonSaveScreen.new(PokemonSave_Scene.new).pbSaveScreen &&
-         w.press==[Input::USE] && w.writes==["Auto 1.rxdata","File A.rxdata","File A.rxdata"] &&
-         w.names==["Auto 1.rxdata","File A.rxdata"] && $player.save_slot==w::A &&
+         w.press==[Input::USE] && w.writes==auto+["File A.rxdata","File A.rxdata"] &&
+         w.names==auto+["File A.rxdata"] && $player.save_slot==w::A &&
          w.watch_stock.equal?(@g01w_watch) && c.read_weald($PokemonGlobal)==finish && c.read_mom($PokemonGlobal)==gift,
          "stock manual menu did not complete its authentic same-slot writes")
     nonce=ENV.fetch("BLUE_GALAR_L_NONCE")
     File.binwrite(File.join(@profile,"weald-saved.json"),
       "{\"nonce\":\"#{nonce}\",\"owner\":#{starter[:owner_id]},\"personal\":#{starter[:personal_id]},"+
       "\"hop\":#{hop[:decision]},\"balls_before\":#{before},\"balls_after\":#{n},"+
-      "\"position\":[7021,24,7],\"native_autosaves\":1,\"native_manual_writes\":2,\"native_save_inputs\":1}\n")
-    BlueGalarG01R.checkpoint("g01w-stock-Auto-1-then-real-File-A-after-Mom")
+      "\"position\":[7021,24,7],\"native_autosaves\":#{auto.size},\"native_manual_writes\":2,\"native_save_inputs\":1,"+
+      "\"early_position\":#{early[1].inspect.gsub(' ','')},\"early_personal\":#{early[4]},\"early_hop\":#{early[5]}}\n")
+    BlueGalarG01R.checkpoint("g01w-stock-early-autos-then-real-File-A-after-Mom")
   ensure
     w.phase=nil if w
   end
@@ -174,17 +193,21 @@ module BlueGalarG01LWindows
     @profile=File.realpath(ENV.fetch("BLUE_GALAR_L_PROFILE"))
     @saves=File.realpath(File.join(@profile,"saves"))
     nonce=ENV.fetch("BLUE_GALAR_L_NONCE")
-    w.owner,w.personal,w.decision,before,after=*%w[OWNER PERSONAL HOP BALLS_BEFORE BALLS_AFTER].map do |key|
+    expected=%w[OWNER PERSONAL HOP BALLS_BEFORE BALLS_AFTER NATIVE_AUTOSAVES EARLY_PERSONAL EARLY_HOP EARLY_MAP EARLY_X EARLY_Y].map do |key|
       raw=ENV.fetch("BLUE_GALAR_W_"+key)
-      need(raw.match?(/\A[0-9]{1,12}\z/),"invalid cold profile expectation")
+      need(raw.match?(/\A(?:-1|[0-9]{1,12})\z/),"invalid cold profile expectation")
       Integer(raw)
     end
+    w.owner,w.personal,w.decision,before,after,auto_count,w.early_party,w.early_hop,*early_position=*expected
     w.root,w.phase,w.writes,w.press,w.loads,w.had,w.title=@saves,:cold,[],[],0,[],nil
     alternate=mode=="weald_alt_slot"
-    w.slots=alternate ? [w::A,w::EARLY] : [w::A]
+    autos=w::ALLOWED.drop(1).take(auto_count)
+    w.slots=alternate ? [w::A,*autos.reverse.map{|f|File.basename(f,".rxdata")}] : [w::A]
     need(File.basename(@profile).casecmp?("blue-galar-l-profile") && File.dirname(@saves).casecmp?(@profile) &&
          nonce.match?(/\A[0-9a-f]{24}\z/) && [1,2,5].include?(w.decision) && after==before+5 &&
-         w.names==["Auto 1.rxdata","File A.rxdata"],"wrong isolated native save roots")
+         auto_count.between?(1,3) && w.early_map?(early_position[0]) && early_position[1..].all?{|v|v.between?(0,120)} &&
+         [-1,w.personal].include?(w.early_party) && [-1,w.decision].include?(w.early_hop) &&
+         w.names==autos+["File A.rxdata"],"wrong isolated native save roots")
     BlueGalarG01R.checkpoint_dir=@profile
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,@saves.freeze)
@@ -216,11 +239,15 @@ module BlueGalarG01LWindows
       p=$player
       starter=BlueGalarApprovedOpening.starter_receipt
       hop=BlueGalarFirstHopBattle.completion_receipt
-      need(w.press==(alternate ? [Input::LEFT,Input::USE] : [Input::USE]) && w.loads==1 &&
-           $scene.is_a?(Scene_Map) && p.id==w.owner && p.party.size==1 &&
-           p.party.first.personalID==w.personal && p.party.first.owner.id==w.owner &&
-           starter && starter.values_at(:owner_id,:personal_id)==[w.owner,w.personal] &&
-           hop && hop.values_at(:owner_id,:starter_personal_id,:decision)==[w.owner,w.personal,w.decision],
+      p_id=alternate ? w.early_party : w.personal
+      result=alternate ? w.early_hop : w.decision
+      starter_ok=(p_id<0 ? starter.nil? && p.party.empty? :
+         p.party.size==1 && p.party.first.personalID==p_id && p.party.first.owner.id==w.owner &&
+         starter && starter.values_at(:owner_id,:personal_id)==[w.owner,p_id])
+      hop_ok=(result<0 ? hop.nil? :
+         hop && hop.values_at(:owner_id,:starter_personal_id,:decision)==[w.owner,p_id,result])
+      need(w.press==[Input::LEFT]*(alternate ? auto_count : 0)+[Input::USE] && w.loads==1 &&
+           $scene.is_a?(Scene_Map) && p.id==w.owner && starter_ok && hop_ok,
            "actual stock Continue did not load the same starter and Hop receipt")
       @factory=$map_factory
       @moves=@blocked=0
@@ -235,8 +262,8 @@ module BlueGalarG01LWindows
       mother_token=c.read_mom($PokemonGlobal)
       current=$bag.quantity(:POKEBALL)
       if alternate
-        need(w.had[0]==[w::A,7021] && w.had[1][0]==w::EARLY &&
-             $game_map.map_id==w.had[1][1] && current==before &&
+        need(w.had[0]==[w::A,7021] && w.had.last[0]==w::EARLY &&
+             $game_map.map_id==w.had.last[1] && pos==early_position && current==before &&
              rescue_token.nil? && mother_token.nil?,"earlier native slot received later chapter/reward")
         BlueGalarG01R.checkpoint("g01w-real-title-left-to-earlier-Auto-1-no-chapter-token")
       else
@@ -253,11 +280,11 @@ module BlueGalarG01LWindows
         BlueGalarG01R.checkpoint("g01w-real-File-A-Continue-stable-and-Mom-repeat-denied")
       end
       need(w.writes.empty? && w.watch_stock.equal?(native) &&
-           w.names==["Auto 1.rxdata","File A.rxdata"],"cold stock Continue wrote or moved a verified slot")
+           w.names==autos+["File A.rxdata"],"cold stock Continue wrote or moved a verified slot")
       ball_count=$bag.quantity(:POKEBALL)
       File.binwrite(File.join(@profile,mode+".json"),
-        "{\"nonce\":\"#{nonce}\",\"mode\":\"#{mode}\",\"same_owner\":true,\"same_individual\":true,"+
-        "\"stock_title_loads\":1,\"use_inputs\":1,\"left_inputs\":#{alternate ? 1 : 0},\"writes\":0,"+
+        "{\"nonce\":\"#{nonce}\",\"mode\":\"#{mode}\",\"same_owner\":true,\"same_individual\":#{p_id>=0},\"hop_present_as_saved\":#{result>=0},"+
+        "\"stock_title_loads\":1,\"use_inputs\":1,\"left_inputs\":#{alternate ? auto_count : 0},\"writes\":0,"+
         "\"chapter_return\":#{!rescue_token.nil?},\"mom_receipt\":#{!mother_token.nil?},\"balls\":#{ball_count},"+
         "\"duplicate_mom_denied\":#{!alternate},\"position\":#{pos.inspect.gsub(' ','')},\"autosave_untouched\":true}\n")
     ensure
