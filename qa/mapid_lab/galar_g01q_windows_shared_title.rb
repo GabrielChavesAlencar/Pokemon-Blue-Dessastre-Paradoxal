@@ -9,7 +9,7 @@ module BlueGalarTitleWitness
   }.freeze
   class << self
     attr_accessor :mode,:remaining,:inputs,:window,:window_update,:shifted,:notice,:notice_inputs,
-                  :notice_closed,:starts,:router,:deadline,:profile
+                  :notice_closed,:starts,:router,:deadline,:profile,:frame_base,:title_frames
   end
   def self.mark(x)
     File.open(File.join(profile,"title-checkpoints.txt"),"ab"){|f|f.write(x+"\n")}
@@ -127,6 +127,7 @@ module BlueGalarTitleWitness
       raise "unexpected New Game/fallback" unless q.mode=="title_galar" && q.remaining.empty? &&
         q.inputs==["new","galar"] && q.router==[:integrated] && q.starts==0 &&
         BlueRegionStart.instance_variable_get(:@requested_initial)=="GALAR"
+      q.title_frames=Graphics.frame_count-q.frame_base
       q.starts+=1
       q.mark("real-Game-start-new-enter")
       result=super
@@ -272,16 +273,20 @@ module BlueGalarG01LWindows
       Object.prepend(q::MessageTap)
       expected=q::PLANS.fetch(mode)
       q.deadline=System.uptime+65
-      frame=Graphics.frame_count
+      q.frame_base=Graphics.frame_count
       Graphics.update
       PokemonLoadScreen.new(PokemonLoad_Scene.new).pbStartLoadScreen
-      frames=Graphics.frame_count-frame
+      # SaveData.load_new_game_values natively sets Graphics.frame_count=0.
+      # Count the title at the real handoff, before that reset, not across it.
+      frames=q.starts==1 ? q.title_frames : Graphics.frame_count-q.frame_base
       need(q.remaining.empty? && q.inputs==expected && q.router==[mode=="title_galar" ? :integrated : :cancel],
            "native region picker returned a different interaction path")
-      need(frames>0 && namespace==[SaveData::SAVE_DIR,SaveData.get_full_path("File A")] && Dir.empty?(@saves) &&
-           point==[$data_system.start_map_id,$data_system.start_x,$data_system.start_y] &&
-           BlueRegionStart.instance_variable_get(:@requested_initial).nil?,
-           "native title changed saved namespace, stock System start or pending request")
+      need(frames>0,"native title did not render frames before leaving its menu sequence")
+      need(namespace==[SaveData::SAVE_DIR,SaveData.get_full_path("File A")] && Dir.empty?(@saves),
+           "native title changed the shared namespace or created a save")
+      need(point==[$data_system.start_map_id,$data_system.start_x,$data_system.start_y],
+           "native shared System point was not restored")
+      need(BlueRegionStart.instance_variable_get(:@requested_initial).nil?,"pending Galar choice leaked")
       if mode=="title_galar"
         need(q.starts==1 && pos==[7021,7,7] && $scene.is_a?(Scene_Map) && $player.party.empty? &&
           BlueRegions.snapshot.values_at("initial","current")==["GALAR","GALAR"] &&
@@ -292,6 +297,7 @@ module BlueGalarG01LWindows
         Graphics.update
         need(native_colors>4,"native title-selected house is not visible")
         $scene.send(:disposeSpritesets)
+        q.mark("stock-title-entered-visible-native-Galar-7021")
       else
         need(q.starts==0 && $scene.nil? && $player.equal?(old_player) && $PokemonGlobal.equal?(old_global) &&
              $player&.party.equal?(old_party) && $player&.party==old_party_items &&
