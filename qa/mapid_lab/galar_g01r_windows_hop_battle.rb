@@ -631,7 +631,9 @@ module BlueGalarG01LWindows
       add_hop(town)
       save_data(town,town_path)
       BlueGalarFirstHopBattle::TEAMS.each_value do |version,second|
-        need(BlueGalarFirstHopBattle.compiled_team(version,second),"native compiled Hop PBS variant mismatch")
+        authored=BlueGalarFirstHopBattle.compiled_team(version,second)
+        need(authored && authored.base_money==80 && !BlueGalarFirstHopBattle.authored_opponents?([authored]),
+             "native compiled Hop PBS variant/prize mismatch or tutorial scope leaked")
       end
       p.selection=nil
       p.uses=[]
@@ -733,6 +735,7 @@ module BlueGalarG01LWindows
         "unrelated_outcome_var_preserved"=>$game_variables[1]==pre_outcome
       }
       p.checkpoint("post-native-win "+invariants.map{|name,ok|name+"="+ (!!ok).to_s}.join(" "))
+      p.checkpoint("native engine foe roster #{p.engine_roster.inspect}")
       p.checkpoint("native win diagnostics earned=#{($player.money-pre_money)} count_delta=#{($stats.trainer_battles_won-pre_wins)} " +
                    "foes_fainted=#{p.engine_faints.inspect} same_outcome_1=#{$game_variables[1]==pre_outcome}")
       need(invariants.values.all?,"native Hop post-battle assertion failed: #{invariants.reject{|_k,ok|ok}.keys.join(', ')}")

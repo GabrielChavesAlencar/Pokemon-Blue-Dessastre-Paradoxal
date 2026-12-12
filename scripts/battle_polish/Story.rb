@@ -141,7 +141,8 @@ module BlueStory
   module Teams
     def initialize(*args)
       @blue_story_regional_exempt = BlueStory.regional_first_boss?(args[4])
-      @blue_story_cap=BlueStory.cap if BlueStory.enabled? && !@blue_story_regional_exempt
+      authored_galar_hop=defined?(BlueGalarFirstHopBattle) && BlueGalarFirstHopBattle.authored_opponents?(args[4])
+      @blue_story_cap=BlueStory.cap if BlueStory.enabled? && !@blue_story_regional_exempt && !authored_galar_hop
       if BlueStory.enabled? && args[4] && !Array(args[4]).empty?
         trainers=Array(args[4])
         if BlueStory.context

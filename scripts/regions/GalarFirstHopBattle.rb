@@ -31,6 +31,16 @@ module BlueGalarFirstHopBattle
     r.dup.freeze
   end
 
+  # Only the live, compiler-backed NPC instance for this exact native Action
+  # may retain its authored tutorial team through the shared campaign.
+  # Matching a trainer type/name or calling outside this event is insufficient.
+  def authored_opponents?(trainers)
+    return false unless @battle && $player.equal?(@battle[0]) &&
+      $PokemonGlobal.equal?(@battle[1]) && $player.party.first.equal?(@battle[2])
+    foes=Array(trainers)
+    foes.length==1 && foes.first.equal?(@battle[3]) && contact?(@battle[4])
+  end
+
   def challenge(interpreter)
     return :wrong_contact unless contact?(interpreter)
     return :already_battled if completion_receipt
@@ -46,10 +56,11 @@ module BlueGalarFirstHopBattle
       BlueGalarApprovedOpening.starter_receipt==base && BlueGalarApprovedOpening.starter_in_current_party?
     player,metadata,initial=$player,$PokemonGlobal,$player.party.first
     register_end_hook
-    @battle=[player,metadata,initial]
+    @battle=[player,metadata,initial,hop,interpreter].freeze
     @decision=nil
     # Passing the genuine PBS-derived NPCTrainer preserves this authored
-    # tutorial roster without changing any regional automatic scaling rules.
+    # tutorial roster through native loading. The shared Blue campaign also
+    # recognizes only this exact live Action's opponent instance.
     # Outcome variable zero requests no event-variable storage; the native
     # end-battle event records the outcome for this one scoped battle.
     setBattleRule("single","canLose","cannotRun","setStyle","outcomeVar",0)

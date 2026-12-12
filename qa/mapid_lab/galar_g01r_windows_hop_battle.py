@@ -66,7 +66,7 @@ def run(base,art,interior,archive,mesa,last,report):
     core=ROOT/"scripts"/"regions"/"GalarApprovedOpening.rb"
     plugin=game/"Plugins"/"ZZZZ Blue Story and Presentation"
     check(core.is_file() and core.stat().st_size<20_000 and plugin.is_dir(),"installed shared plugin/core absent")
-    for name in ("TitleKanto.rb","RegionStart.rb"):
+    for name in ("TitleKanto.rb","RegionStart.rb","Campaign.rb","Story.rb"):
         check((plugin/name).read_bytes()==(ROOT/"scripts"/"battle_polish"/name).read_bytes(),
               "prepared shared plugin did not install exact branch source for "+name)
     # No assets written back to GitHub. These PBS files and original,

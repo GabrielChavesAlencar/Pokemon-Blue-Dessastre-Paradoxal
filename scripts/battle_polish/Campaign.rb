@@ -134,7 +134,8 @@ module BlueCampaign
   end
   module Teams
     def initialize(*args)
-      if BlueCampaign.active? && args[4] && !Array(args[4]).empty?
+      authored_galar_hop=defined?(BlueGalarFirstHopBattle) && BlueGalarFirstHopBattle.authored_opponents?(args[4])
+      if BlueCampaign.active? && !authored_galar_hop && args[4] && !Array(args[4]).empty?
         level=BlueCampaign.trainer_level(Array(args[4]).first)
         trainers=Array(args[4]).map do |trainer|
           copy=trainer.clone
@@ -153,7 +154,7 @@ module BlueCampaign
       end
       super(*args)
       @blue_mechanics=BlueBattleOptions.snapshot(:campaign) if BlueCampaign.active?
-      BlueTrainerMoves.apply(self) if BlueCampaign.active? && trainerBattle?
+      BlueTrainerMoves.apply(self) if BlueCampaign.active? && trainerBattle? && !authored_galar_hop
     end
   end
   module Preparation
