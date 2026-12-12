@@ -1,0 +1,71 @@
+name: Galar G01J - approved Route 1 V3 RMXP staging
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_route01_v3_recipe.py'
+      - 'qa/mapid_lab/galar_route01_v3_stage.py'
+      - 'qa/mapid_lab/test_galar_route01_v3_essentials.rb'
+      - '.github/workflows/galar-approved-opening-b01j.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01j
+  cancel-in-progress: false
+jobs:
+  stage-route01:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Use the approved geometry and the original art for identity only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Load exact upstream movement method bodies
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: 44bb2d253f4129f9fe57c39555d38f83b8e74863
+          path: pinned_engine
+          persist-credentials: false
+          sparse-checkout: |
+            Data/Scripts/004_Game classes
+            Data/Scripts/010_Data/001_Hardcoded data
+      - name: Materialize and round-trip approved Map7011 in runner scratch
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/g01j-deps"
+          py="$RUNNER_TEMP/g01j-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/galar-g01j-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_route01_v3_stage.py \
+            approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$archive" "$RUNNER_TEMP/galar-g01j-stage"
+      - name: Exercise exact Essentials movement methods on the materialized files
+        run: |
+          ruby qa/mapid_lab/test_galar_route01_v3_essentials.rb "$RUNNER_TEMP/galar-g01j-stage" pinned_engine
+      - name: Only upload proof receipts, not the art or RMXP binary payload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-route01-v3-wire-and-engine-method-receipts
+          path: |
+            ${{ runner.temp }}/galar-g01j-stage/receipt.json
+            ${{ runner.temp }}/galar-g01j-stage/engine-method-receipt.json
+          if-no-files-found: error
+          retention-days: 7
