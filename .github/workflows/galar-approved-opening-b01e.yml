@@ -1,0 +1,57 @@
+name: Galar G01E - donor-only visual layer recovery
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_approved_opening_b01e_layers.py'
+      - '.github/workflows/galar-approved-opening-b01e.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01e-exact
+  cancel-in-progress: false
+jobs:
+  b01e-exact:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 16
+    steps:
+      - name: Keep pinned source blobs byte-exact on Windows
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load approved Galar artwork only from its fixed archive
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Recover exact visual layer candidates using the authenticated original atlas
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUTF8: '1'
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'frlg-source-galar-b01e.rar'
+          @'
+          import pathlib, sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          expected = "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683"
+          download_pinned(SOURCE_URL,pathlib.Path(sys.argv[1]),expected)
+          '@ | python - "$archive"
+          if ($LASTEXITCODE -ne 0) { throw 'Source intake script failed.' }
+          $docs = 'approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3'
+          $out = Join-Path $env:RUNNER_TEMP 'galar-b01e-exact-coverage.json'
+          python qa/mapid_lab/galar_approved_opening_b01e_layers.py "$docs" "$archive" "$out" "$env:WINDIR/System32/tar.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Approved Galar artifact identity or coverage preflight failed.' }
+      - name: Upload only the provenance receipt; no graphics or game files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01e-donor-only-visual-recipes
+          path: ${{ runner.temp }}/galar-b01e-exact-coverage.json
+          if-no-files-found: error
+          retention-days: 7
