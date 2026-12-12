@@ -172,11 +172,12 @@ module BlueGalarG01R
 
   def self.commands
     first=selection&.first
-    if first && first[0]==:choose
+    names=if first && first[0]==:choose
       BlueGalarApprovedOpening::MOVES.keys.map{|s|GameData::Species.get(s).name}+[_INTL("Agora não")]
     elsif first && first[0]==:confirm
       [_INTL("Yes"),_INTL("No")]
     end
+    names&.map{|s|defined?(BlueLocale) ? BlueLocale.translate(s) : s}
   end
 
   # The harness never assigns index or returns a fake menu answer. It moves the
@@ -211,7 +212,7 @@ module BlueGalarG01R
     def trigger?(key,*args)
       p=BlueGalarG01R
       if key==Input::USE && p.selection&.first && p.window &&
-         caller_locations(1,1).first.base_label=="pbShowCommands" &&
+         caller_locations(1,8).find{|loc| loc.base_label!="trigger?"}&.base_label=="pbShowCommands" &&
          p.window.index==p.selection.first[1]
         p.uses<<p.selection.shift
         p.window=nil
@@ -614,7 +615,7 @@ module BlueGalarG01LWindows
       need(actor_action(:yard,p::YARD)==:not_ready && $player.party.empty? && g.starter_receipt.nil? &&
            g.phase==:opening,"starter incorrectly granted before first station meeting")
       need(hop_action==:not_ready && BlueGalarFirstHopBattle.completion_receipt.nil?, "Hop battle opened early")
-      p.checkpoint("native-Hoop-early-rejected")
+      p.checkpoint("native-Hop-early-rejected")
       walk(32,0)
       drive(8,[7011,14,25])
       need(g.phase==:outbound && verify_visible_and_terrain.size==42,"first dry route didn't create correct opening phase")
