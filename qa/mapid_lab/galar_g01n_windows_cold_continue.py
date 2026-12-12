@@ -76,7 +76,7 @@ def run(base,art,archive,mesa,last,report):
         sp,_,saved=prior.exe(game,profile,"save","saved.json",token,1)
         owner=saved.get("owner")
         check(sp!=cp and saved.get("marker")==SAVE and saved.get("map")==ANCHOR and
-              saved.get("save_count")==1 and saved.get("menu_input")==1 and saved.get("visible_colors",0)>2 and
+              saved.get("save_count")==2 and saved.get("menu_input")==1 and saved.get("visible_colors",0)>2 and
               saved.get("steps")==64 and type(owner) is int and 0<=owner<=0xffffffff,"in-game Save screen evidence mismatched")
         slot=exact_slot(profile)
         digest=prior.sha(slot)
@@ -109,7 +109,8 @@ def run(base,art,archive,mesa,last,report):
             "native_layers_match":True,"save_bytes_unchanged_on_load":True,"qa_slot_deleted":True,
             "personal_save_access":False,"installer":False,"story_or_starter_tested":False,
             "base_restored":True,"clean_compile_attempts":n,"protected_base_files":len(baseline),
-            "save_screen_native_steps":saved["steps"],
+            "save_screen_native_steps":saved["steps"],"native_save_calls":saved["save_count"],
+            "first_save_stock_backup_reuses_same_slot":True,
             **{k:loaded[k] for k in ("map","returned_map","steps","grass_cells","native_frames","render_colors","load_calls","title_input","save_calls")}}
     report.write_text(json.dumps(public,indent=2)+"\n",encoding="utf8")
     print(MARKER,f"maps=3 first_process={sp} cold_process={rp} saved=7001,14,42 returned=7000,42,16 "

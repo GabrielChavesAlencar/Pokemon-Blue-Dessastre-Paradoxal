@@ -40,8 +40,21 @@ module BlueGalarColdContinue
   module GameTap
     def save(slot=nil,*args,**opts)
       ctx=BlueGalarColdContinue
-      ctx.ok(ctx.phase=="save" && slot==ctx::SLOT && !File.exist?(ctx.named_slot) &&
-             ctx.actual_position==ctx::ANCHOR && Dir.empty?(ctx.root),"unexpected native save write")
+      ctx.ok(ctx.phase=="save" && ctx.actual_position==ctx::ANCHOR,"unexpected native save phase/location")
+      target=ctx.named_slot
+      if ctx.save_calls==0
+        ctx.ok(slot==ctx::SLOT && args.empty? && opts.empty? &&
+               !File.exist?(target) && Dir.empty?(ctx.root),"first Save was not the empty QA slot")
+      elsif ctx.save_calls==1
+        # Pinned Infinite Save Backups calls Game.save(nil,true) even on the
+        # first-ever save. Auto Multi Save resolves nil to the now-current
+        # File A; preserve real behavior, but admit no alternate path or slot.
+        ctx.ok(slot.nil? && args==[true] && opts.empty? && $player.save_slot==ctx::SLOT &&
+               File.file?(target) && Dir.children(ctx.root)==["File A.rxdata"],
+               "native first-slot backup was not the certified same-slot write")
+      else
+        raise "unexpected third native save write"
+      end
       ctx.save_calls+=1
       super
     end
@@ -211,7 +224,7 @@ module BlueGalarG01LWindows
       snap=render_sample
       trace("Open the actual Save screen and accept the single-use File A without direct Game.save")
       screen=PokemonSaveScreen.new(PokemonSave_Scene.new)
-      need(screen.pbSaveScreen && c.press_count==1 && c.save_calls==1 && $player.save_slot=="File A",
+      need(screen.pbSaveScreen && c.press_count==1 && c.save_calls==2 && $player.save_slot=="File A",
            "actual Save UI did not commit one synthetic slot")
       file=c.named_slot
       need(File.file?(file) && File.size(file)>0 && Dir.children(@saves)==["File A.rxdata"],"wrong native save set")
