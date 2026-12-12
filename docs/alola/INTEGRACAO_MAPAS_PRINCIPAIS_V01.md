@@ -113,3 +113,9 @@ Em teste: saguão aprovado de 24 × 15 no perfil de QA, com ID 6096 somente na c
 ### Comércio de Hau’oli: boutique, adesivo e Malasadas
 
 Em teste: Lillie na boutique após o Poké Finder, a introdução de Ilima aos adesivos, coleta local única pelo registro regional e chegada de Hau à loja de Malasadas. Não distribui itens de moda não verificados no catálogo, não altera arte nem abre a Rota 2. As batalhas de Team Skull e Ilima aguardam os marcadores desta rodada.
+
+[Game.exe #48904767162](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48904767162) comprovou os diálogos da boutique e de Ilima, adesivo único liberado só após Ilima, encontro de Hau e persistência após reabrir. Ainda sem distribuição na campanha principal.
+
+### Batalhas perto da loja de Malasadas
+
+Candidata no Map6001, a partir do save real da etapa anterior: recruta da Team Skull (Zubat L9), cura única da equipe e desafio de Ilima (Yungoos L10, Smeargle L11 com ataque de acordo com o inicial), na ordem de [Ultra Sun/Ultra Moon](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2#VS_Team_Skull). A batalha de Hau com o segundo recruta é narrada; Ilima usa arte provisória em QA. O equilíbrio nativo de Blue é mantido. A prova exige abordagens físicas, recusa, derrota/revanche, vitórias sem repetição e reabertura. Ainda sem declarar vitória em Game.exe, sem novo MapID e sem abrir a Rota 2.

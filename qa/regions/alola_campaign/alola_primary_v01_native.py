@@ -27,6 +27,7 @@ from alola_primary_v01_schoolyard import SCHOOL as SCHOOL_MAP, compile_yard
 from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_interior, reserve_school
 from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_hauoli_commercial import mount_commercial
+from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
@@ -839,6 +840,43 @@ def main():
         boot(game,commercial,"hauoli_commercial_v01_cold",f"{nonce},{commercial_cold},{HAUOLI},1",commercial_env,1)
         require(sha(commercial_save)==commercial_hash and sha(bureau_save)==bureau_hash and sha(city_file)==city_hash,
                 "commercial story modified an earlier save")
+        battle_map,battle_legs=mount_battles(hauoli_path.read_bytes(),tiles[route_slot])
+        require(sha(hauoli_path)==issued[hauoli_path.name.casefold()] and 6011 not in index,
+                "Hauoli battle staging must preserve earlier candidate and keep Route2 sealed")
+        hauoli_path.write_bytes(battle_map)
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        for tag,leg in battle_legs.items():
+            require(0<len(leg)<=24,"unchecked physical battle approach")
+            (data/f"alola-primary-v01-hauoli-battles-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,HAUOLI,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_hauoli_battles.rb","alola_primary_v01_hauoli_battles_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        for original,destination,size,blob in (
+            ("Graphics/Characters/NPC_USUM_Skull_Grunt_Man.png","Graphics/Characters/AlolaV01SkullGrunt.png",7092,"1047f4da7bccdd7786f97953c24d0418733bcd11"),
+            ("Graphics/Trainers/YOUNGSTER.png","Graphics/Trainers/ALOLA_V01_ILIMA_QA.png",1847,"b430a0a4f6011a9a815b18c7c84d1407cc5b7617"),
+        ):
+            sprite=(game/original).read_bytes()
+            require(len(sprite)==size and sha1(f"blob {size}\0".encode("ascii")+sprite).hexdigest()==blob,
+                    f"Wrong pinned trainer sprite: {original}")
+            with (game/destination).open("xb") as out:
+                out.write(sprite)
+        battles=runner/"blue-alola-primary-hauoli-battles-profile"
+        for d in ("appdata","local","home","saves"):
+            (battles/d).mkdir(parents=True)
+        battle_save=battles/"saves"/commercial_save.name
+        shutil.copyfile(commercial_save,battle_save)
+        require(sha(battle_save)==commercial_hash,"battles must start from actual Malasada save")
+        battle_env=dict(env,APPDATA=str(battles/"appdata"),LOCALAPPDATA=str(battles/"local"),
+                        USERPROFILE=str(battles/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(battles))
+        battle_mark="ALOLA_PRIMARY_V01_HAUOLI_MALASADA_BATTLES_NATIVE_OK"
+        battle_cold="ALOLA_PRIMARY_V01_HAUOLI_MALASADA_BATTLES_REOPEN_OK"
+        boot(game,battles,"hauoli_battles_v01",f"{nonce},{battle_mark},{HAUOLI},1",battle_env,1,timeout=395)
+        battle_hash=sha(battle_save)
+        require(battle_hash!=commercial_hash and list((battles/"saves").iterdir())==[battle_save],
+                "Hauoli battles must persist exactly their own disposable save")
+        boot(game,battles,"hauoli_battles_v01_cold",f"{nonce},{battle_cold},{HAUOLI},1",battle_env,1)
+        require(sha(battle_save)==battle_hash and sha(commercial_save)==commercial_hash and sha(bureau_save)==bureau_hash,
+                "Hauoli battles wrote outside their disposable progression")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -850,6 +888,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "hauoli_malasada_grunt_retry":True,"hauoli_ilima_heal_once":True,"hauoli_malasada_native_wins":2,"hauoli_malasada_battles_cold_reopen":True,
         "hauoli_commercial_sticker_once":True,"hauoli_malasada_intro":True,"hauoli_commercial_cold_reopen":True,
         "hauoli_bureau_entry":True,"hauoli_pikachu_seen_not_captured":True,"hauoli_finder_cold_reopen":True,
         "school_exit_owned_story_cues":4,"tauros_clears_approach":True,"school_exit_cold_reopen":True,"hauoli_first_entry":True,"hauoli_cold_reopen":True,"route02_sealed":True,
@@ -898,6 +937,8 @@ def main():
     print(bureau_cold)
     print(commercial_mark)
     print(commercial_cold)
+    print(battle_mark)
+    print(battle_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

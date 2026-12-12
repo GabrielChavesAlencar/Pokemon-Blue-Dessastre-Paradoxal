@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[hauoli_battles_v01 hauoli_battles_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_hauoli_battles_native"
+      return AlolaPrimaryV01HauoliBattlesProbe.run(phase,nonce,saves,profile)
+    end
     if %w[hauoli_commercial_v01 hauoli_commercial_v01_cold].include?(phase)
       require_relative "alola_primary_v01_hauoli_commercial_native"
       return AlolaPrimaryV01HauoliCommercialProbe.run(phase,nonce,saves,profile)

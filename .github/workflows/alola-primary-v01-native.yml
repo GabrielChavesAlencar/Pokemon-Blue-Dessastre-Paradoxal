@@ -19,6 +19,8 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles.*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/hauoli_city_usum_v01.json'
@@ -55,7 +57,7 @@ jobs:
   home:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/alola-mapas-principais-v01'
     runs-on: windows-2022
-    timeout-minutes: 37
+    timeout-minutes: 43
     env:
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -151,6 +153,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_battles.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Eventos de batalha de Hauoli inválidos.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_battles_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha de batalhas de Hauoli inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.rb
           if ($LASTEXITCODE -ne 0) { throw 'Eventos do comércio de Hauoli inválidos.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial_native.rb
