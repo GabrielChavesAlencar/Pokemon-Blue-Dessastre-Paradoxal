@@ -209,7 +209,7 @@ def run(base,art,archive,mesa,predecessor,receipt):
           old.get("connections_path")=="Data/map_connections.dat" and old.get("mounted") is False and
           old.get("event_count")==0 and old.get("saves_changed")==0,"unexpected pinned structural receipt")
     pair=run/"blue-galar-l-pair"
-    windows_backend(archive).stage(art,pair)
+    windows_backend(archive).stage(art,archive,pair)
     new=json.loads((pair/"wire-receipt.json").read_bytes())
     control=("map_sha256","role_sha256","connections_sha256","postwick_recipe_assembled_render_sha256",
              "route1_exact_approved_render_sha256","matched_visible_facade_pixels","event_count","caps")
