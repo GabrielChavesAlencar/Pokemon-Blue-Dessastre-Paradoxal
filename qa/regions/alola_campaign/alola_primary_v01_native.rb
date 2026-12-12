@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[route2_ambush_v01 route2_ambush_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_route2_ambush_native"
+      return AlolaPrimaryV01Route2AmbushProbe.run(phase,nonce,saves,profile)
+    end
     if phase=="route2_field_v01"
       require_relative "alola_primary_v01_route2_field_native"
       return AlolaPrimaryV01Route2FieldProbe.prove(nonce,saves,profile)

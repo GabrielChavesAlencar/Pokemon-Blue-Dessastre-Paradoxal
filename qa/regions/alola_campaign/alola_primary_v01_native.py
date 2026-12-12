@@ -996,6 +996,31 @@ def main():
         require(sha(field_save)==route2_sha and sha(land_save)==route2_sha and
                 sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Route2 capture modified a fixture")
+        for src in ("alola_primary_v01_route2_ambush.rb","alola_primary_v01_route2_ambush_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        ambush=runner/"blue-alola-primary-route2-ambush-profile"
+        for d in ("appdata","local","home","saves"):
+            (ambush/d).mkdir(parents=True)
+        ambush_save=ambush/"saves"/route2_save.name
+        shutil.copyfile(route2_save,ambush_save)
+        require(sha(ambush_save)==route2_sha,"Route2 ambush requires verified entry save")
+        ambush_env=dict(env,APPDATA=str(ambush/"appdata"),LOCALAPPDATA=str(ambush/"local"),
+                        USERPROFILE=str(ambush/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(ambush))
+        ambush_mark="ALOLA_PRIMARY_V01_ROUTE2_NATIVE_EKANS_AMBUSH_OK"
+        ambush_cold="ALOLA_PRIMARY_V01_ROUTE2_EKANS_AMBUSH_COLD_OK"
+        try:
+            boot(game,ambush,"route2_ambush_v01",f"{nonce},{ambush_mark},{route2_id},1",ambush_env,1,timeout=245)
+            ambush_sha=sha(ambush_save)
+            require(ambush_sha!=route2_sha and list((ambush/"saves").iterdir())==[ambush_save],
+                    "native Ekans capture did not persist in its own profile")
+            boot(game,ambush,"route2_ambush_v01_cold",f"{nonce},{ambush_cold},{route2_id},1",ambush_env,1)
+        finally:
+            ambush_trace=data/"alola-primary-v01-route2-ambush-trace.txt"
+            if ambush_trace.is_file():
+                print(ambush_trace.read_text(encoding="utf8",errors="replace")[-12000:],flush=True)
+        require(sha(ambush_save)==ambush_sha and sha(field_save)==route2_sha and
+                sha(land_save)==route2_sha and sha(route2_save)==route2_sha and sha(north_save)==north_hash,
+                "Route2 scripted encounter wrote to a read-only fixture")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1007,6 +1032,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "route2_native_ekans_ambush":True,"route2_native_ekans_ambush_cold":True,
         "route2_native_field_step_capture":True,"route2_native_land_tables":6,"route2_native_land_cells":15,"route2_native_wild_generated":1080,
         "approved_route2_native_grass_census":26,"approved_route2_roundtrip":True,"approved_route2_cold_return":True,"route2_adjacent_exits_sealed":True,
         "hauoli_north_revives_once":True,"hauoli_north_full_bag_retry":True,"hauoli_north_tauros_moved":True,"hauoli_north_cold_reopen":True,
@@ -1067,6 +1093,8 @@ def main():
     print(route2_cold)
     print(land_mark)
     print(field_mark)
+    print(ambush_mark)
+    print(ambush_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)

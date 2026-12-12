@@ -22,6 +22,7 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_land*.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_field.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_field_native.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_route2_ambush*.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb'
       - 'qa/regions/alola_campaign/primary_v01/route2_usum_v01.json'
@@ -165,6 +166,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Tabela selvagem da Rota 2 inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_land_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha dos selvagens da Rota 2 inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_ambush.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Roteiro do Ekans inválido.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_ambush_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha do Ekans inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_field_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha da captura da Rota 2 inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb

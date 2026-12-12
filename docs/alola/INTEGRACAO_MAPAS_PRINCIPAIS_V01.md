@@ -143,3 +143,9 @@ Candidata com seis tabelas diurnas/noturnas em três zonas da [referência de US
 ### Rota 2: caminhada, batalha comum e captura
 
 Candidata de teste, sem mudar a arte ou as tabelas. Do save descartável obtido na entrada por Hau’oli, o jogo percorre 11 passos secos até a grama sul. A prova só passa se uma batalha comum nascer de um passo no terreno, a escolha de uma Quick Ball passar pelo menu e pela validação do motor, e o mesmo Pokémon capturado passar à equipe, consumindo a bola sem alterar o save original. Não representa a emboscada roteirizada de Ekans nem abre a praia. Ainda aguardando Game.exe e sem publicação na campanha principal.
+
+[Game.exe #48943179086](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48943179086) comprovou caminhada → batalha selvagem → consumo de Quick Ball → registro e tela nativa de Pokédex → Lillipup Lv. 8 adicionado à equipe, com o mesmo identificador individual e sem mudar o save-base. Slot autoral: Furfrou Lv. 7, projetado pelo balanceamento de Blue. O teste anterior só travava na confirmação da tela da Pokédex; o ajuste envia Voltar na tela verdadeira. O código passou no [#48943179115](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48943179115).
+
+### Rota 2: primeira emboscada roteirizada
+
+Candidata distinta das tabelas comuns. A primeira entrada a pé na grama sul dispara Ekans Lv. 10, com Intimidate, Leer, Wrap, Poison Sting, Bite e sem item, conforme o [detonado de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Route_2). Virar no caminho seco não inicia a cena, e o encontro não deve repetir após a resolução e a reabertura. O ajuste para manter o Pokémon fixo se limita ao encontro roteirizado; as tabelas comuns e o balanceamento global são preservados. Ainda aguardando Game.exe. A Praia Big Wave e a passagem do Crabrawler continuam fora desta rodada.
