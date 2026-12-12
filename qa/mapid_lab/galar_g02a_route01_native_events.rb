@@ -17,10 +17,11 @@ module BlueGalarRoute01NativePages
   CROP_OCCLUDED=[[18,18],[21,17],[22,17],[23,16]].map(&:freeze).freeze
   ALL_IDS=(BINDINGS.values.map{|b|b[:id]}+FLOCK.keys).freeze
 
-  def prepare!(raw,role,verify_preimage:)
+  def prepare!(raw,role,expected_role_slot:,verify_preimage:)
     raise "repeated or unauthenticated Route 1 build" if @plane || !verify_preimage.is_a?(Proc) ||
       !raw.is_a?(RPG::Map) || [raw.width,raw.height]!=SIZE || !raw.events.empty? ||
-      !raw.encounter_list.empty? || raw.tileset_id!=2 || role.tileset_name!="QA_Galar_Peer_7011" ||
+      !raw.encounter_list.empty? || !expected_role_slot.is_a?(Integer) ||
+      raw.tileset_id!=expected_role_slot || role.id!=expected_role_slot || role.tileset_name!="QA_Galar_Peer_7011" ||
       verify_preimage.call(raw,role,BASE_SHA256,ROLE_SHA256)!=true
     cell_sets=BINDINGS.values.flat_map{|b|b.values_at(:xy,:approach)}+FLOCK.values+STANDS.keys
     raise "Route 1 contact collides with an authored prop or tall grass" unless cell_sets.uniq==cell_sets &&

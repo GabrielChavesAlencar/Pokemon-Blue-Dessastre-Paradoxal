@@ -65,14 +65,17 @@ module BlueGalarG01Y
   end
 
   def prepare
-    ok(hashing_ok && sha256(File.binread("Data/Map7011.rxdata"))==BASE &&
+    ordinal=ENV.fetch("BLUE_GALAR_Y_ROLE_SLOT")
+    ok(ordinal.match?(/\A[0-9]{1,5}\z/),"invalid native role ordinal")
+    slot=Integer(ordinal)
+    ok(slot>2 && hashing_ok && sha256(File.binread("Data/Map7011.rxdata"))==ENV.fetch("BLUE_GALAR_Y_MOUNTED_BASE") &&
        sha256(File.binread("Data/Tilesets.rxdata"))==ENV.fetch("BLUE_GALAR_Y_TILE_CATALOG"),
        "native route base or exact role catalog bytes differ")
-    role=load_data("Data/Tilesets.rxdata").fetch(2)
+    role=load_data("Data/Tilesets.rxdata").fetch(slot)
     stock=load_data("Data/Map7011.rxdata")
-    ok(role.tileset_name==ROLE && stock.tileset_id==2 &&
+    ok(role.tileset_name==ROLE && stock.tileset_id==slot && role.id==slot &&
       BlueGalarRoute01NativePages::ROLE_SHA256==TILE_BYTES,"wrong authored native route role")
-    BlueGalarRoute01NativePages.prepare!(stock,role,verify_preimage:proc{|raw,g,m,t|
+    BlueGalarRoute01NativePages.prepare!(stock,role,expected_role_slot:slot,verify_preimage:proc{|raw,g,m,t|
       raw.equal?(stock) && g.equal?(role) && m==BASE && t==TILE_BYTES})
   end
   def seal

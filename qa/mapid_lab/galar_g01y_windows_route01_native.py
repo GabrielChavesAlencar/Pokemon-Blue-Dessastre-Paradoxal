@@ -79,7 +79,7 @@ def seal_map(raw,base):
     check(original.name==compiled.name=="RPG::Map" and a.keys()==b.keys() and
           all(serialize(b[k])==serialize(a[k]) for k in a if k!="@events") and
           not a["@events"] and not b["@encounter_list"] and
-          [b["@width"],b["@height"],b["@tileset_id"]]==[30,26,2] and
+          [b["@width"],b["@height"]]==[30,26] and b["@tileset_id"]==a["@tileset_id"] and
           set(b["@events"])==set(CELLS),"route seal changed approved map, atlas binding, or encounters")
     for number,event in b["@events"].items():
         row=event.attrs
@@ -127,14 +127,25 @@ def y_resume(game,profile,compile_pid,warm_pid,exe):
           "early 26-cell walk or true rescue file not observed")
     data=game/"Data"; route=data/"Map7011.rxdata"; original=route.read_bytes()
     roles=(data/"Tilesets.rxdata").read_bytes()
-    role=loads(roles)[2]
-    check(sha(original)==BASE and sha(serialize(role))==ROLE and
-          role.attrs["@tileset_name"]==b"QA_Galar_Peer_7011",
-          "native R01 no-event RGSS/role baseline was not the exact recipe")
+    logical_base=loads(original)
+    physical_slot=logical_base.attrs["@tileset_id"]
+    pinned_stock_count=len(loads((ROOT/"game/Data/Tilesets.rxdata").read_bytes()))
+    check(physical_slot==pinned_stock_count+1,"R01 was not the exact second appended opening role")
+    role=loads(roles)[physical_slot]
+    check(role.attrs["@id"]==physical_slot and role.attrs["@tileset_name"]==b"QA_Galar_Peer_7011",
+          "wrong native R01 catalog slot/name")
+    # tri.mount remaps only these ordinals when appending to the stock catalog.
+    # All normalized Map and Tileset structs must match the detached pinned bytes.
+    logical_base.attrs["@tileset_id"]=2
+    role.attrs["@id"]=2
+    check(sha(serialize(logical_base))==BASE and sha(serialize(role))==ROLE,
+          "normalized R01 geometry or role differs from the exact approved recipe")
     for graphic,digest in (("Object ball.png","75bea291f75b6ce2ba9c03fd93cc9c060a9b9e7b"),
                            ("Followers/WOOLOO.png","a84305320f8b42240387b7cb2b1a2a10d86ea58f")):
         v.pinned(v.prior.regular(game/"Graphics/Characters"/graphic,game,500_000),digest)
-    env={"BLUE_GALAR_Y_TILE_CATALOG":sha(roles)}
+    env={"BLUE_GALAR_Y_TILE_CATALOG":sha(roles),"BLUE_GALAR_Y_ROLE_SLOT":str(physical_slot),
+         "BLUE_GALAR_Y_MOUNTED_BASE":sha(original)}
+    print("G01Y native physical role slot and normalized pinned preimages agreed",physical_slot,flush=True)
     source=ROOT/"scripts/regions/GalarRoute01Pickups.rb"
     plain_src=profile/"g01y-pickups-plain.rb"
     armed_src=profile/"g01y-pickups-pinned.rb"
