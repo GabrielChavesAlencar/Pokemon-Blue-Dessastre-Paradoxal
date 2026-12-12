@@ -53,8 +53,8 @@ STONE = ((118,84),(1452,72),(1000,86),(307,134),(1096,142),(217,143),(338,256),
          (451,808),(1050,853),(1443,893),(466,1000),(1045,1048),(535,1139),(1432,1175),
          (561,1247),(586,1299),(823,1309),(1108,1482),(811,1397),(315,1466),(337,1528),
          (810,1662),(910,1653),(1384,1616),(1322,1696),(871,1764),(1060,1755),
-         (882,1840),(586,1803),(751,1822),(1263,1828),(336,1834),(988,1872),(864,1916),
-         (1090,1953),(268,1984),(1505,2027),(785,2080),(877,2128),(637,2068),(521,2035),
+         (882,1840),(629,1857),(751,1822),(1263,1828),(336,1834),(988,1872),(864,1916),
+         (1090,1953),(268,1984),(1505,2027),(750,2158),(877,2128),(637,2068),(521,2035),
          (321,2203),(773,2208),(873,2257),(1045,2231),(421,2274),(624,2262),(400,2129))
 DIRS = pair.MASK_STEPS
 
@@ -219,6 +219,10 @@ def stage(art, archive, out):
     check(POST_STAND in set(map(tuple,post)) and POST_CAP not in set(map(tuple,post)),
           "proposed Postwick pair conflicts with approved mount")
     layers = render(donor)
+    check(all(layers[2].getpixel((x*32+16,y*32+16))[3]==0 for x,y in dist),
+          "a re-authored prop covers a dry standing cell")
+    check(all((x,32) in dist for x in range(16,26))
+          and all((33,y) in dist for y in range(35,41)), "bridge centerline not detached-walkable")
     raw, tileset, packed = pair.materialize(layers,flags,set(),role,tables,1,NAME)
     dims,data = gon.table_values(gon.loads(raw).attrs["@data"])
     attrs = tileset.attrs
