@@ -73,14 +73,24 @@ def page_check(page,condition,graphic,command):
           "native sealed page defines an unexpected program")
 
 
-def seal_map(raw,base):
-    original,compiled=loads(base),loads(raw)
-    a,b=original.attrs,compiled.attrs
-    check(original.name==compiled.name=="RPG::Map" and a.keys()==b.keys() and
-          all(serialize(b[k])==serialize(a[k]) for k in a if k!="@events") and
-          not a["@events"] and not b["@encounter_list"] and
+def seal_map(raw,base,native_before):
+    original,unmodified,compiled=map(loads,(base,native_before,raw))
+    a,u,b=original.attrs,unmodified.attrs,compiled.attrs
+    for phase,left,right in (("mounted→native no events",a,u),("native no events→native five events",u,b)):
+        differ={k:(type(left.get(k)).__name__,type(right.get(k)).__name__)
+                for k in sorted(left.keys()|right.keys()) if k!="@events" and
+                  (k not in left or k not in right or left[k]!=right[k])}
+        print("G01Y serialized exact preimage comparison",phase,"diff",differ,
+              "left ids",sorted(left.get("@events",{})),"right ids",sorted(right.get("@events",{})),flush=True)
+        if "@data" in differ:
+            l=left["@data"]; r=right["@data"]
+            print("G01Y Table payload header and byte hashes",l.data[:20].hex(),r.data[:20].hex(),
+                  sha(l.data),sha(r.data),flush=True)
+        check(not differ,"native sealed route changed these named non-event fields: "+repr(differ))
+    check(original.name==unmodified.name==compiled.name=="RPG::Map" and
+          not a["@events"] and not u["@events"] and not b["@encounter_list"] and
           [b["@width"],b["@height"]]==[30,26] and b["@tileset_id"]==a["@tileset_id"] and
-          set(b["@events"])==set(CELLS),"route seal changed approved map, atlas binding, or encounters")
+          set(b["@events"])==set(CELLS),"native route seal changed map class, role, IDs or encounters")
     for number,event in b["@events"].items():
         row=event.attrs
         check(event.name=="RPG::Event" and row["@id"]==number and
@@ -111,20 +121,7 @@ def source_for_seal(path,pin=None):
     return source.encode("utf8")
 
 
-def y_resume(game,profile,compile_pid,warm_pid,exe):
-    slots=x.exact_files(game,profile)
-    before={s:sha(s.read_bytes()) for s in slots}
-    proof=json.loads(v.prior.regular(profile/"weald-saved.json",profile,2000).read_bytes())
-    warm=json.loads(v.prior.regular(profile/"hop.json",profile,14000).read_bytes())
-    check(len(set(before.values()))==len(slots) and
-          proof["nonce"]==warm["nonce"] and proof["hop"]==warm["engine_decision"] and
-          proof["position"]==[7000,1,30] and proof["balls_after"]==proof["balls_before"] and
-          (proof["native_autosaves"],proof["native_manual_writes"],proof["native_save_inputs"])==(len(slots)-1,2,1),
-          "G01Y requires the genuine saved pre-Mom slot, not a reconstructed receipt")
-    cp=(profile/"home-checkpoints.txt").read_text(encoding="ascii").splitlines()
-    check(cp.count("g01y-early-native-dry-26-no-actors")==1 and
-          cp.count("g01x-stock-real-File-A-after-Leon-before-Mom")==1,
-          "early 26-cell walk or true rescue file not observed")
+def y_prepare_seal(game,profile,compile_pid,exe):
     data=game/"Data"; route=data/"Map7011.rxdata"; original=route.read_bytes()
     roles=(data/"Tilesets.rxdata").read_bytes()
     logical_base=loads(original)
@@ -148,21 +145,57 @@ def y_resume(game,profile,compile_pid,warm_pid,exe):
     print("G01Y native physical role slot and normalized pinned preimages agreed",physical_slot,flush=True)
     source=ROOT/"scripts/regions/GalarRoute01Pickups.rb"
     plain_src=profile/"g01y-pickups-plain.rb"
-    armed_src=profile/"g01y-pickups-pinned.rb"
     rawfile=profile/"g01y-Map7011-candidate.rxdata"
-    check(not any(p.exists() for p in (plain_src,armed_src,rawfile)),"unexpected native Route 1 staging files")
+    roundtrip=profile/"g01y-Map7011-native-roundtrip.rxdata"
+    check(not any(p.exists() for p in (plain_src,rawfile,roundtrip)),"unexpected native Route 1 staging files")
     with plain_src.open("xb") as f:f.write(source_for_seal(source))
     try:
         seal_pid,_,native=exe(game,profile,"route_seal","route_seal.json",secrets.token_hex(12),1,env)
-        check(seal_pid not in (compile_pid,warm_pid) and native["map"]==7011 and
+        check(seal_pid!=compile_pid and native["map"]==7011 and
               native["events"]==sorted(CELLS),"native seal process/evidence not distinct")
         candidate=v.prior.regular(rawfile,profile,500_000)
-        revision=seal_map(candidate.read_bytes(),original)
+        raw=candidate.read_bytes()
+        before_native=v.prior.regular(roundtrip,profile,500_000).read_bytes()
+        revision=seal_map(raw,original,before_native)
         binding=sha(("\n".join(["7011",revision]+[",".join(map(str,row)) for row in SOURCE_IDS])).encode())
         check(native["native_sha256"]==revision and native["binding_sha"]==binding and
               route.read_bytes()==original,"native and independently inspected R01 digests differ")
-        with armed_src.open("xb") as f:f.write(source_for_seal(source,(revision,binding)))
-        env.update(BLUE_GALAR_Y_MAP=revision,BLUE_GALAR_Y_BIND=binding,BLUE_GALAR_Y_PICKUP_SRC=sha(armed_src.read_bytes()))
+        print("G01Y host independently locked native Map7011, role, 5 pages and binding",revision,binding,flush=True)
+        return {"raw":raw,"revision":revision,"binding":binding,"original":original,"roles":roles,
+                "armed":source_for_seal(source,(revision,binding)),"env":env,"pid":seal_pid}
+    finally:
+        check(route.read_bytes()==original and (data/"Tilesets.rxdata").read_bytes()==roles,
+              "independent sealer changed native map or role catalog")
+        for f in (plain_src,rawfile,roundtrip):
+            if f.is_file() and not f.is_symlink() and f.resolve().parent==profile:
+                f.unlink()
+        v.prior.no_saves(game,profile)
+
+
+def y_resume(game,profile,compile_pid,warm_pid,exe,staged):
+    slots=x.exact_files(game,profile)
+    before={s:sha(s.read_bytes()) for s in slots}
+    proof=json.loads(v.prior.regular(profile/"weald-saved.json",profile,2000).read_bytes())
+    warm=json.loads(v.prior.regular(profile/"hop.json",profile,14000).read_bytes())
+    check(len(set(before.values()))==len(slots) and
+          proof["nonce"]==warm["nonce"] and proof["hop"]==warm["engine_decision"] and
+          proof["position"]==[7000,1,30] and proof["balls_after"]==proof["balls_before"] and
+          (proof["native_autosaves"],proof["native_manual_writes"],proof["native_save_inputs"])==(len(slots)-1,2,1),
+          "G01Y requires the genuine saved pre-Mom slot, not a reconstructed receipt")
+    cp=(profile/"home-checkpoints.txt").read_text(encoding="ascii").splitlines()
+    check(cp.count("g01y-early-native-dry-26-no-actors")==1 and
+          cp.count("g01x-stock-real-File-A-after-Leon-before-Mom")==1,
+          "early 26-cell walk or true rescue file not observed")
+    data=game/"Data"; route=data/"Map7011.rxdata"
+    original,roles,revision,binding,seal_pid=(staged[k] for k in ("original","roles","revision","binding","pid"))
+    check(route.read_bytes()==original and (data/"Tilesets.rxdata").read_bytes()==roles,
+          "warm game altered sealed route preimage before cold play")
+    rawfile,armed_src=(profile/name for name in ("g01y-Map7011-candidate.rxdata","g01y-pickups-pinned.rb"))
+    env=dict(staged["env"],BLUE_GALAR_Y_MAP=revision,BLUE_GALAR_Y_BIND=binding,
+             BLUE_GALAR_Y_PICKUP_SRC=sha(staged["armed"]))
+    with rawfile.open("xb") as f:f.write(staged["raw"])
+    with armed_src.open("xb") as f:f.write(staged["armed"])
+    try:
         for f in ("owner","personal","hop","balls_before","balls_after","native_autosaves","early_personal","early_hop"):
             env["BLUE_GALAR_W_"+f.upper()]=str(proof[f])
         env.update({f"BLUE_GALAR_W_EARLY_{key}":str(val) for key,val in zip(("MAP","X","Y"),proof["early_position"])})
@@ -198,7 +231,7 @@ def y_resume(game,profile,compile_pid,warm_pid,exe):
         check(slots==x.exact_files(game,profile) and all(sha(p.read_bytes())==h for p,h in before.items()),
               "cold Route 1 changed disposable save files; refuse claimed cleanup")
         for file in slots:file.unlink()
-        for f in (plain_src,armed_src,rawfile):
+        for f in (armed_src,rawfile):
             if f.is_file() and not f.is_symlink() and f.resolve().parent==profile:
                 f.unlink()
         v.prior.no_saves(game,profile)
@@ -206,6 +239,9 @@ def y_resume(game,profile,compile_pid,warm_pid,exe):
 
 def overlay(src):
     s=old_overlay(src)
+    s=once(s,"    genuine=[]\n    try:", "    staged_route=y_prepare_seal(game,profile,cp,chapter_exe)\n    genuine=[]\n    try:")
+    s=once(s,"persistence=resume(game,variant,cp,pid,chapter_exe)",
+           "persistence=resume(game,variant,cp,pid,chapter_exe,staged_route)")
     s=once(s,'proc.wait(timeout=125 if mode.startswith("weald_") else 460)',
            'proc.wait(timeout=250 if mode.startswith("weald_") or mode=="route_seal" else 460)')
     s=once(s,'"schema":"galar-g01x-native-rescue-before-mom-gate-v1"',
@@ -232,6 +268,7 @@ def main(argv):
           "exact accepted G01X rescue-before-Mom proof differs")
     x.assemble_runtime=lambda _: assemble(Path(__file__).with_suffix(".rb"))
     x.resume=y_resume
+    v.y_prepare_seal=y_prepare_seal
     x.overlay_v_host=overlay
     x.MARKER=Y_MARKER
     x.main(argv)

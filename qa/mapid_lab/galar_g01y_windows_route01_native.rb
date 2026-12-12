@@ -85,6 +85,9 @@ module BlueGalarG01Y
     product=prepare
     path=File.join(profile,"g01y-Map7011-candidate.rxdata")
     ok(!File.exist?(path),"native route seal already exists")
+    roundtrip=File.join(profile,"g01y-Map7011-native-roundtrip.rxdata")
+    ok(!File.exist?(roundtrip),"native no-event round trip is not fresh")
+    File.binwrite(roundtrip,Marshal.dump(load_data("Data/Map7011.rxdata")))
     raw=Marshal.dump(product)
     File.binwrite(path,raw)
     token=ENV.fetch("BLUE_GALAR_L_NONCE")
@@ -179,6 +182,34 @@ module BlueGalarG01LWindows
     u.dialogue=false if u
   end
 
+  def self.g01y_pause_step_autosave
+    w=BlueGalarG01W
+    gate=BlueGalarRoute01PostWealdSourceGate
+    need(w.phase==:cold && w.root==@saves && SaveData::SAVE_DIR==@saves &&
+        w.names.include?("File A.rxdata") && $player.save_slot=="File A" && w.writes.empty? &&
+        pos==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour,
+        "late stock callback may only be paused in the verified disposable same-owner route phase")
+    slot=w.watch_stock
+    book=EventHandlers.class_variable_get(:@@events).fetch(:on_player_step_taken)
+    slots=book.instance_variable_get(:@callbacks)
+    before=w.names.to_h{|name|[name,BlueGalarG01Y.sha256(File.binread(File.join(@saves,name)))]}
+    need(EventHandlers.remove(:on_player_step_taken,:auto_save).equal?(slot) && !slots.key?(:auto_save),
+         "could not pause only verified disposable stock step callback")
+    BlueGalarG01R.checkpoint("g01y-late-disposable-route-stock-step-paused")
+    [slot,slots,before]
+  end
+  def self.g01y_restore_step_autosave(scope)
+    return unless scope
+    w=BlueGalarG01W
+    slot,slots,before=*scope
+    need(!slots.key?(:auto_save),"actual step autosave changed during isolated Route 1 probe")
+    EventHandlers.add(:on_player_step_taken,:auto_save,slot)
+    need(w.watch_stock.equal?(slot) && w.writes.empty? && w.names==before.keys &&
+         before.all?{|name,hash| BlueGalarG01Y.sha256(File.binread(File.join(@saves,name)))==hash},
+         "late probe changed stock callback or disposable File A bytes")
+    BlueGalarG01R.checkpoint("g01y-late-disposable-route-stock-step-restored")
+  end
+
   def self.g01y_late_route
     c=BlueGalarRoute01NativePages
     pickups=BlueGalarRoute01Pickups
@@ -186,14 +217,13 @@ module BlueGalarG01LWindows
     cold_save=BlueGalarG01W
     route="Data/Map7011.rxdata"
     original=File.binread(route)
-    started=false
+    scoped=nil
     home=pos
     need(home==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour &&
          c::BINDINGS.keys.none?{|key|pickups.picked_up?(key)}, "Route 1 activated from a fabricated or repeated receipt")
     cold_save.deadline=System.uptime+145
     digest=BlueGalarG01Y.mount
-    g01s_no_autosave_begin
-    started=true
+    scoped=g01y_pause_step_autosave
     walk(14,12)
     door_action(2,[14,13],BlueGalarG01R::OUT,[7000,9,18])
     walk(32,0)
@@ -255,13 +285,13 @@ module BlueGalarG01LWindows
     need(grants==[[:east_paralyze_heal,2],[:south_potion,1]] && c.authentic_runtime?($game_map) &&
          gate.wooloo_state($PokemonGlobal)==:detour && !BlueGalarRoute01PostWealdSourceGate.weald_after_mom(Object.new) &&
          cold_save.writes.empty?, "late Route 1 changed exact map, chapter, grants or saves")
-    g01s_restore_autosave
-    started=false
+    done,scoped=scoped,nil
+    g01y_restore_step_autosave(done)
     @g01y_digest=digest
     @g01y_grass_steps=grass_steps
     true
   ensure
-    g01s_restore_autosave if started
+    g01y_restore_step_autosave(scoped) if scoped
     File.binwrite(route,original) if route && original
   end
 end
