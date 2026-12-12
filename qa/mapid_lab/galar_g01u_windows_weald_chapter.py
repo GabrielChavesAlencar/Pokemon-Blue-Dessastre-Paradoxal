@@ -71,6 +71,12 @@ def chapter_for_native_frames(source):
     for old,new in edits.items():
         check(text.count(old)==1,"pinned authored transfer attestation changed")
         text=text.replace(old,new)
+    for line in ("Um som vindo de dentro da mata...",
+                 "O Wooloo passou pela cerca. Hop: Vamos atrás dele!",
+                 "Leon: Encontrei o Wooloo. Ele está são e salvo! Vamos voltar juntos."):
+        token='pbMessage(_INTL("'+line+'"))'
+        check(text.count(token)==1,"pinned authored chapter dialogue changed")
+        text=text.replace(token,token[:-1]+".dup)")
     return text.encode("utf8")
 
 def blueprint_for_bundled_mkxp(source):
@@ -86,6 +92,11 @@ def blueprint_for_bundled_mkxp(source):
     for old,new in edits.items():
         check(source.count(old)==1,"pinned cast file/digest hook changed")
         source=source.replace(old,new)
+    for line in ("Mãe: Leve estas cinco Poké Bolas na viagem.",
+                 "Sua mochila está cheia. Volte quando tiver espaço."):
+        token=('pbMessage(_INTL("'+line+'"))').encode("utf8")
+        check(source.count(token)==1,"pinned authored Mom dialogue changed")
+        source=source.replace(token,token[:-1]+b".dup)")
     return source
 
 def module_at(path,sha,alias):
@@ -322,8 +333,12 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
             except Exception:
                 for name in ("title-checkpoints.txt","home-checkpoints.txt"):
                     points=variant/name
-                    message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
-                    print("G01R native checkpoints",name,message,flush=True)
+                    message=points.read_text(encoding="ascii") if points.is_file() else "native probe not entered"
+                    flags=[row for row in message.splitlines() if row.startswith((
+                        "authentic-native-", "native-Weald-", "native-Wooloo-", "threshold-",
+                        "detached-stock-", "restored-stock-"))]
+                    print("G01U complete chapter checkpoints",name,", ".join(flags),flush=True)
+                    print("G01U native tail",name,message[-3500:],flush=True)
                 raise
             is_win=r.get("engine_decision")==1
             check(pid!=cp and r.get("engine_decision") in (1,2,5) and

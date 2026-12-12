@@ -142,6 +142,9 @@ module BlueGalarG01LWindows
     @actions=[]
     count=$bag.quantity(:POKEBALL)
     saved=pos
+    need($game_map.events.key?(7208) && native_colors>4,
+         "authored Mom absent or the physically reloaded house did not render")
+    BlueGalarG01R.checkpoint("native-Weald-authored-Mom-rendered-after-native-reentry")
     walk(24,7)
     g01u_event(:mom,false)
     need($bag.quantity(:POKEBALL)==count && c.read_mom($PokemonGlobal).nil? &&
