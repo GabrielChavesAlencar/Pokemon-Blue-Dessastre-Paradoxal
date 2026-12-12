@@ -59,6 +59,9 @@ module AlolaPrimaryV01BerryFieldsProbe
         walk("route-west-berry")
         honest=$PokemonGlobal.instance_variable_get(G::FIELD)
         $PokemonGlobal.instance_variable_set(G::FIELD,nil)
+        event=$game_map.events.fetch(22)
+        A.need([event.x,event.y,event.through,event.trigger]==[15,16,false,0],
+          "Berry Fields portal page mismatch: #{[event.x,event.y,event.through,event.trigger].inspect}")
         Y.action(22,6,R,R,6)
         $PokemonGlobal.instance_variable_set(G::FIELD,honest)
         enter

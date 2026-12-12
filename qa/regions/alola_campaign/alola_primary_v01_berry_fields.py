@@ -51,7 +51,6 @@ def mount(route_blob,art,registry,sheet,png,index,file_names,bird_alias):
          "Berry Fields seam or dry actor positions unverified")
     outbound=portal(IN,"Alola V01: Rota 2 para Campos de Frutas",R_EDGE,MAP,B_STAND,6,
                     "BlueAlolaV01BerryFields.can_enter?")
-    outbound.attrs["@pages"][0].attrs["@through"]=True
     add_new(route,{IN:outbound})
     add_new(farm,{
         OUT:portal(OUT,"Alola V01: Campos de Frutas para Rota 2",B_EDGE,6011,R_STAND,4,
@@ -66,6 +65,6 @@ def mount(route_blob,art,registry,sheet,png,index,file_names,bird_alias):
          "Berry Fields changed approved terrain or replaced earlier route events")
     legs={"entry-elder":path(B_STAND,O_STAND,bf-{O_TILE}),
           "elder-entry":path(O_STAND,B_STAND,bf-{O_TILE}),
-          "route-west-berry":path((1,19),R_STAND,rf),
-          "route-berry-west":path(R_STAND,(1,19),rf)}
+          "route-west-berry":path((1,19),R_STAND,rf-{R_EDGE}),
+          "route-berry-west":path(R_STAND,(1,19),rf-{R_EDGE})}
     return rb,fb,legs
