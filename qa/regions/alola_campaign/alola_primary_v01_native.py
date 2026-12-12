@@ -990,6 +990,9 @@ def main():
             field_trace=data/"alola-primary-v01-route2-field-trace.txt"
             if field_trace.is_file():
                 print(field_trace.read_text(encoding="utf8",errors="replace")[-24000:],flush=True)
+            field_log=field/"route2_field_v01-0.log"
+            if field_log.is_file():
+                print(field_log.read_text(encoding="utf8",errors="replace")[-8000:],flush=True)
         require(sha(field_save)==route2_sha and sha(land_save)==route2_sha and
                 sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Route2 capture modified a fixture")

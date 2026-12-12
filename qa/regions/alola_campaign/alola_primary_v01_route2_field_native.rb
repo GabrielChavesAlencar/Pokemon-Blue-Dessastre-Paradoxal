@@ -33,9 +33,17 @@ module AlolaPrimaryV01Route2FieldProbe
     def pbStartBattle(battle)
       AlolaPrimaryV01Route2FieldProbe.start_battle(battle)
       super
+    rescue StandardError => error
+      AlolaPrimaryV01Route2FieldProbe.fail_fast(error)
     end
 
-    def pbCommandMenu(*); 1; end
+    def pbCommandMenu(*)
+      witness=AlolaPrimaryV01Route2FieldProbe
+      witness.need($bag.quantity(witness::BALL).positive?, "native battle requested another command after the only Quick Ball")
+      1
+    rescue StandardError => error
+      AlolaPrimaryV01Route2FieldProbe.fail_fast(error)
+    end
     def pbDisplayConfirmMessage(*); false; end
     def pbDisplayPausedMessage(text,&animation); pbDisplayMessage(text,true,&animation); end
 
@@ -59,6 +67,8 @@ module AlolaPrimaryV01Route2FieldProbe
     def pbEndBattle(result)
       AlolaPrimaryV01Route2FieldProbe.end_battle(@battle,result)
       super
+    rescue StandardError => error
+      AlolaPrimaryV01Route2FieldProbe.fail_fast(error)
     end
   end
 
@@ -103,6 +113,7 @@ module AlolaPrimaryV01Route2FieldProbe
   end
 
   def self.end_battle(battle,result)
+    trace("native end candidate result=#{result.inspect} decision=#{battle.decision.inspect} throws=#{@throws}")
     need(@battle.equal?(battle) && result==4 && battle.decision==4 && @throws==1,
          "wild battle did not end with the native capture decision")
     trace("native battle decision #{result}")
@@ -173,10 +184,29 @@ module AlolaPrimaryV01Route2FieldProbe
       @can_encounter=true
       setBattleRule("single","noexp","nomoney","noanims","outcomevar",-1)
       $PokemonEncounters.reset_step_count
-      walk(6,15,24)
-      60.times do |i|
-        break if @outcome
-        walk(*(i.even? ? [6,16,24] : [4,15,24]))
+      probes=%i[pbBattleAnimation pbSceneStandby pbStartBattle pbDisplayMessage pbDisplayPausedMessage
+        pbDisplayConfirmMessage pbConfirmMessage pbMessageDisplay pbCommandMenu pbItemMenu triggerCanUseInBattle
+        pbRegisterItem pbConsumeItemInBag pbCommandPhaseLoop pbBeginAttackPhase pbAttackPhase pbAttackPhaseItems
+        pbCaptureCalc pbThrowPokeBall pbStorePokemon pbEndBattle pbRecordAndStoreCaughtPokemon pbNameEntry
+        pbShowPokedex pbPokedex pbCaughtPokemon pbRegisterCaught pbChooseNewEnemy pbCanRun? pbRun]
+      records=0
+      tracer=TracePoint.new(:call,:return,:raise) do |event|
+        next if records>=500
+        if event.event==:raise
+          records+=1
+          error=event.raised_exception
+          trace("#{error.class}: #{error.message} at #{event.path}:#{event.lineno}")
+        elsif probes.include?(event.method_id)
+          records+=1
+          trace("#{event.event} #{event.defined_class} #{event.method_id}")
+        end
+      end
+      tracer.enable do
+        walk(6,15,24)
+        60.times do |i|
+          break if @outcome
+          walk(*(i.even? ? [6,16,24] : [4,15,24]))
+        end
       end
     end
     caught=$player.party.last
