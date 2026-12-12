@@ -193,7 +193,17 @@ def main(argv):
     namespace=dict(vars(v),__file__=__file__,assemble_runtime=assemble_runtime,resume=resume,
                    W_MARKER=MARKER,W_RUN=W_RUN,W_ANCESTOR=W_ANCESTOR,ROUTE_SOURCE=ROUTE_SOURCE)
     exec(compile(code,str(V_PATH)+":G01X-exact-stage-overlay","exec"),namespace)
-    namespace["run"](*args)
+    # Reuse the exact hosted sandbox check with this new, isolated branch.
+    # Never alter GITHUB_REF or relax the Windows/repo/temporary-path gates.
+    inherited="refs/heads/qa/galar-approved-campaign-20261212"
+    exact="refs/heads/qa/galar-g01x-native-route01-20261212"
+    check(v.prior.BRANCH==inherited and os.getenv("GITHUB_REF")==exact,
+          "G01X dedicated tested reference differs")
+    v.prior.BRANCH=exact
+    try:
+        namespace["run"](*args)
+    finally:
+        v.prior.BRANCH=inherited
 
 
 if __name__=="__main__":
