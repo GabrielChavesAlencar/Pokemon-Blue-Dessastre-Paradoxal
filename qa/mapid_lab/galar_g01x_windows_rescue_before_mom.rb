@@ -312,6 +312,7 @@ module BlueGalarG01LWindows
       @factory=$map_factory
       @moves=@blocked=0
       @crossings=[]
+      @door_transfers=[]
       @actions=[]
       @denials=[]
       $scene.send(:createSpritesets)
@@ -332,7 +333,8 @@ module BlueGalarG01LWindows
       walk(9,18)
       door_action(8,[9,17],BlueGalarG01R::IN,[7021,14,12])
       walk(24,7)
-      need(pos==[7021,24,7] && $bag.quantity(:POKEBALL)==before && native_colors>4 &&
+      need(pos==[7021,24,7] && @door_transfers==[[7000,7021,14,12]] &&
+           $bag.quantity(:POKEBALL)==before && native_colors>4 &&
            c.read_mom($PokemonGlobal).nil? && gate.wooloo_state($PokemonGlobal)==:not_started,
            "native approach incorrectly advanced Mom or lost her rendered map")
       w.progress("native-first-cold-Mom-Action-enter")
