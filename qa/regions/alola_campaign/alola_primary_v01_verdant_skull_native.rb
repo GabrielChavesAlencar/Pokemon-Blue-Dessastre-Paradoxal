@@ -26,7 +26,7 @@ module AlolaPrimaryV01VerdantSkullProbe
       if K.active?
         m=foe.party.fetch(0)
         A.need(foe.trainer_type==K::TYPE && foe.party.one? &&
-          [m.species,m.level,m.gender,m.item_id]==[:DROWZEE,11,0,nil],"wrong authored Verdant Drowzee")
+          [m.species,m.level,m.gender,m.item_id,m.ability_id,m.moves.map(&:id)]==[:DROWZEE,11,0,nil,:INSOMNIA,[:POUND]],"wrong authored Verdant Drowzee")
         AlolaPrimaryV01VerdantSkullProbe.authored+=1
       end
       super
@@ -45,7 +45,8 @@ module AlolaPrimaryV01VerdantSkullProbe
   module Evidence
     def pbStartBattle(battle)
       foe=battle.pbParty(1).compact
-      A.need(foe.one? && foe.first.species==:DROWZEE && !battle.wildBattle?,
+      A.need(foe.one? && !battle.wildBattle? &&
+        [foe.first.species,foe.first.ability_id,foe.first.moves.map(&:id)]==[:DROWZEE,:INSOMNIA,[:POUND]],
         "Verdant never started a native trainer battle against Drowzee")
       AlolaPrimaryV01VerdantSkullProbe.native+=1
       puts "VERDANT_SKULL_NATIVE_DROWZEE_LEVEL=#{foe.first.level}"

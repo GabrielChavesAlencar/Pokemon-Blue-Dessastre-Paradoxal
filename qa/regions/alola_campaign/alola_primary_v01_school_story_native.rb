@@ -178,9 +178,14 @@ module AlolaPrimaryV01SchoolStoryProbe
         fixture_move(:GROWL,weak:true)
         try_battle(:hiromi,:retry)
         A.need(status==[] && !S.announced?,"loss created School progress")
-        # On the throwaway roster only: avoid a missed attack and loss due to RNG.
-        # The deliberately weak loss above and the authentic Bonsly stay unchanged.
-        fixture_move(:AURASPHERE,win_level:24)
+        # Keep the deliberate loss and native Bonsly unchanged. Strengthen only
+        # the throwaway rematch attacker; its original roster is restored before saving.
+        fixture_move(:AURASPHERE,win_level:35)
+        atk=$player.party.first
+        atk.iv[:SPECIAL_ATTACK]=31
+        atk.ev[:SPECIAL_ATTACK]=252
+        atk.calc_stats
+        atk.heal
         try_battle(:hiromi,:won)
         try_battle(:hiromi,:already_won)
         walk("hiromi-joey")

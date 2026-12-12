@@ -8,6 +8,8 @@ module BlueAlolaV01VerdantSkull
   S=BlueAlolaV01School
   A=BlueAlolaFirstHauPrimary
   TYPE=:ALOLAN_USUM_SKULL_GRUNT_MAN
+  MOVE=:POUND
+  ABILITY=:INSOMNIA
   SPRITE="AlolaV01SkullGrunt"
   FIELD=:@blue_alola_v01_verdant_skull
   KEY="alola:usum:verdant:team_skull"
@@ -125,9 +127,12 @@ module BlueAlolaV01VerdantSkull
       end
       return :unavailable if active? || !$player.able_party.any? || $DEBUG ||
         !$game_temp.battle_rules.empty? || BattleCreationHelperMethods.skip_battle?
-      return :missing_catalog unless GameData::TrainerType.exists?(TYPE) && GameData::Species.exists?(:DROWZEE)
+      return :missing_catalog unless GameData::TrainerType.exists?(TYPE) && GameData::Species.exists?(:DROWZEE) &&
+        GameData::Ability.exists?(ABILITY) && GameData::Move.exists?(MOVE)
       mon=Pokemon.new(:DROWZEE,11)
       mon.gender=0
+      mon.ability=ABILITY
+      mon.moves=[Pokemon::Move.new(MOVE)]
       mon.item=nil
       foe=NPCTrainer.new("Recruta",TYPE,4)
       foe.party=[mon]
