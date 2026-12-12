@@ -95,7 +95,7 @@ jobs:
         run: |
           ruby -c scripts/battle_polish/RegionStart.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid RegionStart' }
-          ruby tests/title_kanto_runtime.rb
+          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
           if ($LASTEXITCODE -ne 0) { throw 'Shared title source regressions failed' }
           ruby -c qa/mapid_lab/galar_g01q_windows_shared_title.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }

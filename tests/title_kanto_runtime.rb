@@ -34,12 +34,13 @@ $notices = 0
 # Isolated UI fixture: no game saves are created by the title picker.
 module BlueRegionStart
   class << self
-    attr_accessor :integrated, :johto_integrated, :sinnoh_integrated
+    attr_accessor :integrated, :johto_integrated, :sinnoh_integrated, :galar_verified
     attr_reader :requests
     def request_initial(region)
       return false if region == "KANTO" && !integrated
       return false if region == "JOHTO" && !johto_integrated
       return false if region == "SINNOH" && !sinnoh_integrated
+      return false if region == "GALAR" && !galar_verified
       (@requests ||= []) << region
       true
     end
@@ -47,6 +48,7 @@ module BlueRegionStart
     def johto_spawn; johto_integrated ? [674,6,7] : nil; end
     def johto_install_proof; nil; end
     def sinnoh_spawn; sinnoh_integrated ? [452,9,8] : nil; end
+    def galar_spawn; galar_verified ? [7021,7,7] : nil; end
   end
 end
 require File.expand_path(ARGV.fetch(0))
@@ -185,8 +187,23 @@ require_check($last_region_options[4] == "Sinnoh", "Installed Sinnoh label is in
 BlueRegionStart.sinnoh_integrated = false
 BlueKantoTitle.define_singleton_method(:launch_sinnoh, isolated_sinnoh_launch)
 BlueKantoTitle.define_singleton_method(:launch_johto) { false }
+# Galar is an opt-in on the actual shared menu; no fallback when absent.
+BlueRegionStart.galar_verified = false
+before_galar = BlueRegionStart.requests.dup
+$region_choices = [8,11]
+require_check(BlueKantoTitle.choose_start_region == :cancel && BlueRegionStart.requests == before_galar,
+              "Blocked Galar could initialize another region")
+require_check(BlueKantoTitle.start_region_names[8] == "Galar (indisponível)", "Galar ready display leaked")
+BlueRegionStart.galar_verified = true
+require_check(BlueKantoTitle.start_region_names[8] == "Galar", "Verified Galar missing from title")
+$region_choices = [8]
+require_check(BlueKantoTitle.choose_start_region == :integrated && BlueRegionStart.requests.last == "GALAR",
+              "Verified Galar not handed to original New Game")
+BlueRegionStart.galar_verified = false
+
 $region_choices = [5, 0]
 scene.queue = [1]
+
 require_check(scene.pbChoose(original, 0) == 1, "Future region silently started")
 $region_choices = [11]
 scene.queue = [1, 5]
