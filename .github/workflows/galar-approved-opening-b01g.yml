@@ -1,0 +1,42 @@
+name: Galar opening - Route 1 reference weights
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_approved_opening_b01g_weights.py'
+      - '.github/workflows/galar-approved-opening-b01g.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01g
+  cancel-in-progress: false
+jobs:
+  b01g-reference-weights:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Pull pinned data only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: kwsch/PKHeX
+          ref: 86d58edd5280da16f0bd7d2b9db105b36eadccb4
+          path: pkhex-snapshot
+          persist-credentials: false
+          sparse-checkout: |
+            PKHeX.Core/Resources/legality/wild/Gen8
+            PKHeX.Core/Resources/text/locations/gen8
+      - name: Check datamined weights against exact edition and method pools
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 qa/mapid_lab/galar_approved_opening_b01g_weights.py pkhex-snapshot "$RUNNER_TEMP/galar-route01-weights.json"
+      - name: Retain reference receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-route01-reference-weights
+          path: ${{ runner.temp }}/galar-route01-weights.json
+          if-no-files-found: error
+          retention-days: 7
