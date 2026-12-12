@@ -38,6 +38,7 @@ from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
 from alola_primary_v01_verdant_first_den import mount as mount_first_den
 from alola_primary_v01_verdant_second_den import mount as mount_second_den
 from alola_primary_v01_verdant_skull import mount as mount_verdant_skull
+from alola_primary_v01_verdant_final_den import mount as mount_verdant_final_den
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
@@ -1480,6 +1481,33 @@ def main():
                 "Verdant Skull changed a previous save, map or the Route 3 lock")
         print(skull_mark,flush=True)
         print(skull_cold,flush=True)
+        final_blob,final_leg=mount_verdant_final_den(cave_path.read_bytes(),cave_sheet)
+        cave_path.write_bytes(final_blob)
+        final_map_sha=sha(cave_path)
+        issued[cave_path.name.casefold()]=final_map_sha
+        for name in ("alola_primary_v01_verdant_final_den.rb","alola_primary_v01_verdant_final_den_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        (data/"alola-primary-v01-verdant-final-den.csv").write_text(
+            "\n".join(",".join(map(str,step)) for step in final_leg)+"\n",encoding="ascii")
+        final_den=runner/"blue-alola-primary-verdant-final-den-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (final_den/subdir).mkdir(parents=True)
+        final_save=final_den/"saves"/skull_save.name
+        shutil.copyfile(skull_save,final_save)
+        require(sha(final_save)==skull_sha,"final den must start from the saved native Skull victory")
+        final_env=dict(env,APPDATA=str(final_den/"appdata"),LOCALAPPDATA=str(final_den/"local"),
+                       USERPROFILE=str(final_den/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(final_den))
+        final_mark="ALOLA_PRIMARY_V01_VERDANT_FINAL_DEN_NATIVE_OK"
+        final_cold="ALOLA_PRIMARY_V01_VERDANT_FINAL_DEN_REOPEN_OK"
+        boot(game,final_den,"verdant_final_den_v01",f"{nonce},{final_mark},{VERDANT},1",final_env,1,timeout=350)
+        final_sha=sha(final_save)
+        require(final_sha!=skull_sha and list((final_den/"saves").iterdir())==[final_save],"final den save not isolated")
+        boot(game,final_den,"verdant_final_den_v01_cold",f"{nonce},{final_cold},{VERDANT},1",final_env,1,timeout=200)
+        require(sha(final_save)==final_sha and sha(skull_save)==skull_sha and sha(runtime_save)==runtime_sha and
+                sha(cave_path)==final_map_sha and not (data/"Map6012.rxdata").exists(),
+                "final den wrote earlier saves, terrain, or unlocked Route 3")
+        print(final_mark,flush=True)
+        print(final_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1491,6 +1519,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_final_den_native_battles":2,"verdant_final_den_cold":True,"verdant_final_den_native_edition":"ULTRA_SUN",
         "verdant_skull_native_battles":2,"verdant_skull_cold":True,"verdant_skull_double_crossing":True,
         "verdant_bridge_runtime_both_directions":True,"verdant_bridge_midspan_cold":True,
         "verdant_bridge_deck_width":14,"verdant_bridge_both_directions":True,"verdant_bridge_census":bridge_census,
