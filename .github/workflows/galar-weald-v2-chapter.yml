@@ -1,0 +1,41 @@
+name: Galar - Weald chapter blueprint fixtures
+on:
+  push:
+    branches: [qa/galar-weald-approved-20261212]
+    paths:
+      - scripts/regions/GalarWealdChapter.rb
+      - qa/mapid_lab/galar_weald_v2_event_blueprint.rb
+      - qa/mapid_lab/test_galar_weald_v2_chapter.rb
+      - .github/workflows/galar-weald-v2-chapter.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-weald-v2-chapter-fixtures
+  cancel-in-progress: false
+jobs:
+  headless-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-weald-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check only the four cast files from the already approved Decades donor
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: pinned_cast
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Graphics/Characters/NPC_SWSH_Leon.png
+            /Graphics/Characters/NPC_SWSH_Mom.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Audio/SE/Cries/WOOLOO.ogg
+      - name: Test blueprint and chapter order without a game mount
+        run: |
+          ruby -c scripts/regions/GalarWealdChapter.rb
+          ruby -c qa/mapid_lab/galar_weald_v2_event_blueprint.rb
+          ruby qa/mapid_lab/test_galar_weald_v2_chapter.rb scripts/regions/GalarWealdChapter.rb qa/mapid_lab/galar_weald_v2_event_blueprint.rb pinned_cast
