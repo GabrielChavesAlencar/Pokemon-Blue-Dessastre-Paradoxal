@@ -1,0 +1,264 @@
+# G01Y isolated engine-only digest/geometry/event witness; never loaded by install.
+module BlueGalarG01Y
+  extend self
+  MID=7011
+  ROLE="QA_Galar_Peer_7011".freeze
+  BASE="6b1aea56d138cc79dc30d2e4f5e50639ca12bc5fa1f247a45eac01e4c0144e07".freeze
+  TILE_BYTES="fdca4ef667c4db9cec85ea57a815d530b3404a1f44a34eee81f451d7c0f3360c".freeze
+  MASK=0xffffffff
+  K=%w[428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5
+    d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174
+    e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da
+    983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967
+    27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85
+    a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070
+    19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3
+    748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2].map{|x|x.to_i(16)}.freeze
+  INITIAL=%w[6a09e667 bb67ae85 3c6ef372 a54ff53a 510e527f 9b05688c 1f83d9ab 5be0cd19].map{|x|x.to_i(16)}.freeze
+
+  def rotate(x,n); ((x>>n)|(x<<(32-n)))&MASK; end
+  def sha256(raw)
+    data=raw.b+"\x80".b
+    data<<"\x00".b*((56-data.bytesize%64)%64)
+    length=raw.bytesize*8
+    data<<[length>>32,length&MASK].pack("N2")
+    acc=INITIAL.dup
+    data.unpack("N*").each_slice(16) do |buf|
+      16.upto(63) do |i|
+        x,y=buf[i-15],buf[i-2]
+        p=rotate(x,7)^rotate(x,18)^(x>>3)
+        q=rotate(y,17)^rotate(y,19)^(y>>10)
+        buf[i]=(buf[i-16]+p+buf[i-7]+q)&MASK
+      end
+      a,b,c,d,e,f,g,h=*acc
+      64.times do |i|
+        s=rotate(e,6)^rotate(e,11)^rotate(e,25)
+        t=(h+s+((e&f)^((~e)&g))+K[i]+buf[i])&MASK
+        u=rotate(a,2)^rotate(a,13)^rotate(a,22)
+        h,g,f,e,d,c,b,a=g,f,e,(d+t)&MASK,c,b,a,(t+u+((a&b)^(a&c)^(b&c)))&MASK
+      end
+      acc=acc.zip([a,b,c,d,e,f,g,h]).map{|x,y|(x+y)&MASK}
+    end
+    acc.map{|x|"%08x"%x}.join
+  end
+  def ok(v,message); raise message unless v; end
+  def hashing_ok
+    sha256("")=="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" &&
+      sha256("abc")=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  end
+  def profile
+    path=File.realpath(ENV.fetch("BLUE_GALAR_L_PROFILE"))
+    ok(File.basename(path).casecmp?("blue-galar-l-profile"),"wrong native QA runner profile")
+    path
+  end
+  def scoped_read(path)
+    f=File.realpath(File.join(profile,path))
+    ok(File.dirname(f).casecmp?(profile) && File.basename(f)==path && File.file?(f) &&
+       !File.symlink?(f),"native route input escaped its QA profile")
+    File.binread(f)
+  end
+  def binding_sha(revision)
+    rows=BlueGalarRoute01NativePages::BINDINGS.map do |key,row|
+      [key,row[:id],*row[:xy],*row[:approach],row[:direction]].join(",")
+    end
+    sha256(([MID,revision]+rows).join("\n"))
+  end
+
+  def prepare
+    ok(hashing_ok && sha256(File.binread("Data/Map7011.rxdata"))==BASE &&
+       sha256(File.binread("Data/Tilesets.rxdata"))==ENV.fetch("BLUE_GALAR_Y_TILE_CATALOG"),
+       "native route base or exact role catalog bytes differ")
+    role=load_data("Data/Tilesets.rxdata").fetch(2)
+    stock=load_data("Data/Map7011.rxdata")
+    ok(role.tileset_name==ROLE && stock.tileset_id==2 &&
+      BlueGalarRoute01NativePages::ROLE_SHA256==TILE_BYTES,"wrong authored native route role")
+    BlueGalarRoute01NativePages.prepare!(stock,role,verify_preimage:proc{|raw,g,m,t|
+      raw.equal?(stock) && g.equal?(role) && m==BASE && t==TILE_BYTES})
+  end
+  def seal
+    ok(ENV.fetch("BLUE_GALAR_L_MODE")=="route_seal","wrong native compiler scope")
+    Game.set_up_system
+    load(File.join(profile,"g01y-pickups-plain.rb"))
+    product=prepare
+    path=File.join(profile,"g01y-Map7011-candidate.rxdata")
+    ok(!File.exist?(path),"native route seal already exists")
+    raw=Marshal.dump(product)
+    File.binwrite(path,raw)
+    token=ENV.fetch("BLUE_GALAR_L_NONCE")
+    ok(token.match?(/\A[0-9a-f]{24}\z/),"invalid native seal token")
+    revision=sha256(raw)
+    File.binwrite(File.join(profile,"route_seal.json"),
+      "{\"mode\":\"route_seal\",\"nonce\":\"#{token}\",\"native_sha256\":\"#{revision}\","+
+      "\"binding_sha\":\"#{binding_sha(revision)}\",\"map\":7011,\"events\":[7261,7262,7263,7264,7265]}\n")
+  end
+  def mount
+    sealed=scoped_read("g01y-Map7011-candidate.rxdata")
+    revision=ENV.fetch("BLUE_GALAR_Y_MAP")
+    binding=ENV.fetch("BLUE_GALAR_Y_BIND")
+    pinned_source=scoped_read("g01y-pickups-pinned.rb")
+    ok(sha256(sealed)==revision && sha256(pinned_source)==ENV.fetch("BLUE_GALAR_Y_PICKUP_SRC") &&
+       binding_sha(revision)==binding,"independent native and host route seal differ")
+    load(File.join(profile,"g01y-pickups-pinned.rb"))
+    product=prepare
+    ok(Marshal.dump(product)==sealed,"route-cold recompile did not reproduce the independent native seal")
+    File.binwrite("Data/Map7011.rxdata",sealed)
+    BlueGalarRoute01NativePages.bind!(revision:revision,binding_sha256:binding,verify_mounted:proc{|mid,hash,plane,pages|
+      mid==MID && hash==revision && sha256(File.binread("Data/Map7011.rxdata"))==revision &&
+      Marshal.dump(product.data)==plane && product.events.transform_values{|e|Marshal.dump(e)}==pages})
+    revision
+  end
+end
+
+module BlueGalarG01LWindows
+  def self.g01y_path(target,grass:,blocked:[])
+    map=$game_map
+    start=pos.values_at(1,2)
+    queue=[start]
+    pre={start=>nil}
+    tiles_on_route=BlueGalarRoute01NativePages::CROP_OCCLUDED+blocked
+    until queue.empty? || pre.key?(target)
+      x,y=at=queue.shift
+      VECS.each do |dir,(dx,dy,reverse)|
+        nx,ny=cell=[x+dx,y+dy]
+        next if pre.key?(cell) || tiles_on_route.include?(cell) || !map.valid?(nx,ny)
+        next if !grass && map.terrain_tag(nx,ny).id==:TallGrass
+        next unless map.passable?(x,y,dir,$game_player) && map.passable?(nx,ny,reverse,$game_player)
+        pre[cell]=[at,dir]
+        queue<<cell
+      end
+    end
+    return unless pre.key?(target)
+    path=[]
+    cell=target
+    while pre[cell]
+      cell,dir=pre.fetch(cell)
+      path<<dir
+    end
+    path.reverse
+  end
+  def self.g01y_early_26
+    drive(8,[7011,14,24])
+    path=g01y_path([17,1],grass:false)
+    need($game_map.events.empty? && path && path.size==26 && g01y_path([17,1],grass:true).size<=26,
+         "early physical Route 1 approach is no longer the verified open 26-tile path")
+    path.each{|dir|drive(dir)}
+    need(pos==[7011,17,1],"native early Route 1 was not traversed")
+    drive(8,[7011,17,0])
+    BlueGalarG01R.checkpoint("g01y-early-native-dry-26-no-actors")
+  end
+
+  def self.g01y_action(id,stand,direction)
+    actor=$game_map.events.fetch(id)
+    need(pos==[7011,*stand] && idle? && actor.trigger==0 && !actor.over_trigger? &&
+         !actor.character_name.empty? && actor.list.map(&:code)==[355,0],
+         "wrong native Route 1 Action approach or exact event")
+    $game_player.turn_generic(direction)
+    need($game_player.check_event_trigger_there([0]) && actor.starting,
+         "genuine Route 1 Action did not select the candidate")
+    i=pbMapInterpreter
+    i.setup_starting_event
+    need(i.running? && actor.equal?(i.get_self),"Route 1 engine selected another Action")
+    u=BlueGalarG01U
+    u.dialogue=true
+    u.closed=0
+    deadline=System.uptime+12
+    while i.running?
+      Graphics.update
+      Input.update
+      i.update
+      need(System.uptime<deadline && !$game_temp.player_transferring,"Route 1 Action timed out or transferred")
+    end
+    $scene.updateMaps
+    $scene.updateSpritesets
+    Graphics.update
+    need(pos==[7011,*stand] && idle?,"native Route 1 pickup Action moved the avatar")
+  ensure
+    u.dialogue=false if u
+  end
+
+  def self.g01y_late_route
+    c=BlueGalarRoute01NativePages
+    pickups=BlueGalarRoute01Pickups
+    gate=BlueGalarRoute01PostWealdSourceGate
+    cold_save=BlueGalarG01W
+    route="Data/Map7011.rxdata"
+    original=File.binread(route)
+    started=false
+    home=pos
+    need(home==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour &&
+         c::BINDINGS.keys.none?{|key|pickups.picked_up?(key)}, "Route 1 activated from a fabricated or repeated receipt")
+    cold_save.deadline=System.uptime+145
+    digest=BlueGalarG01Y.mount
+    g01s_no_autosave_begin
+    started=true
+    walk(14,12)
+    door_action(2,[14,13],BlueGalarG01R::OUT,[7000,9,18])
+    walk(32,0)
+    drive(8,[7011,14,25])
+    $scene.updateMaps
+    $scene.updateSpritesets
+    Graphics.update
+    need(c.authentic_runtime?($game_map) && $game_map.events.size==5 &&
+         c::FLOCK.keys.all?{|id|$game_map.events[id].character_name==c::WOOL && !$game_map.events[id].through} &&
+         c::BINDINGS.values.all?{|b|$game_map.events[b[:id]].character_name==c::ICON} &&
+         verify_visible_and_terrain.size==42 && native_colors>4,
+         "late Route 1 loaded stale/unauthenticated actors or no approved native grass")
+    has_random=GameData::Encounter::DATA.values.any?{|rec|rec.map==7011}
+    need(!has_random,"late Route 1 must not activate unreviewed natural encounters")
+    drive(8,[7011,14,24])
+    blockers=c::FLOCK.values+c::BINDINGS.values.map{|b|b[:xy]}
+    bypass=g01y_path([17,1],grass:true,blocked:blockers)
+    need(bypass && bypass.size==44 && g01y_path([17,1],grass:false,blocked:blockers).nil?,
+         "the live Wooloo did not force the exact approved 44-step land detour")
+    grass_steps=0
+    bypass.each do |dir|
+      drive(dir)
+      grass_steps+=1 if $game_map.terrain_tag($game_player.x,$game_player.y).id==:TallGrass
+    end
+    need(grass_steps>0 && pos==[7011,17,1],"no physical grassy detour")
+    [[14,15],[14,17]].take(1).each do |stand|
+      path=g01y_path(stand,grass:true,blocked:blockers)
+      need(path,"no accessible authored central Wooloo stand")
+      path.each{|dir|drive(dir)}
+      g01y_action(7264,stand,c::STANDS.fetch(stand))
+      need(!$game_player.passable?(*stand,c::STANDS.fetch(stand)) &&
+           gate.wooloo_state($PokemonGlobal)==:detour,"native Wooloo no longer blocks the intended cell")
+    end
+    grants=[]
+    [:east_paralyze_heal,:south_potion].each do |key|
+      row=c::BINDINGS.fetch(key)
+      item,want=pickups::ITEM_SPECS.fetch(key).values_at(:item,:quantity)
+      path=g01y_path(row[:approach],grass:true,blocked:blockers)
+      need(path,"reviewed item approach unreachable")
+      path.each{|dir|drive(dir)}
+      before=$bag.quantity(item)
+      g01y_action(row[:id],row[:approach],row[:direction])
+      need($bag.quantity(item)==before+want && pickups.picked_up?(key) &&
+           $game_map.events[row[:id]].character_name=="" &&
+           $game_map.events[row[:id]].through,"native item gain/unique receipt/hidden page differs")
+      $game_player.turn_generic(row[:direction])
+      if $game_player.check_event_trigger_there([0])
+        i=pbMapInterpreter
+        i.setup_starting_event
+        need(!i.running? || (i.get_self.id==row[:id] && i.get_self.list.map(&:code)==[0]),
+             "second Action selected a productive event instead of the consumed page")
+        i.update if i.running?
+      end
+      need($bag.quantity(item)==before+want && pickups.picked_up?(key),"duplicate native item grant")
+      blockers.delete(row[:xy])
+      grants<<[key,want]
+    end
+    cold_save.progress("native-Route1-three-Wooloo-44-tall-grass-bypass-items-once")
+    need(grants==[[:east_paralyze_heal,2],[:south_potion,1]] && c.authentic_runtime?($game_map) &&
+         gate.wooloo_state($PokemonGlobal)==:detour && !BlueGalarRoute01PostWealdSourceGate.weald_after_mom(Object.new) &&
+         cold_save.writes.empty?, "late Route 1 changed exact map, chapter, grants or saves")
+    g01s_restore_autosave
+    started=false
+    @g01y_digest=digest
+    @g01y_grass_steps=grass_steps
+    true
+  ensure
+    g01s_restore_autosave if started
+    File.binwrite(route,original) if route && original
+  end
+end
