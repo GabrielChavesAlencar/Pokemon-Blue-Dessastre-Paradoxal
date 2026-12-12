@@ -1,0 +1,26 @@
+name: Galar G01I - Wedgehurst chapter contract
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'scripts/regions/GalarWedgehurstChapter.rb'
+      - 'qa/mapid_lab/test_galar_wedgehurst_chapter.rb'
+      - '.github/workflows/galar-approved-opening-b01i.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01i
+  cancel-in-progress: false
+jobs:
+  b01i-wedgehurst:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate lab and Center sequencing, Dex storage and paired travel
+        run: |
+          ruby -c scripts/regions/GalarWedgehurstChapter.rb
+          ruby qa/mapid_lab/test_galar_wedgehurst_chapter.rb
