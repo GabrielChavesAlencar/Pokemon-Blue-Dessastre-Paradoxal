@@ -149,3 +149,9 @@ Candidata de teste, sem mudar a arte ou as tabelas. Do save descartável obtido 
 ### Rota 2: primeira emboscada roteirizada
 
 Candidata distinta das tabelas comuns. A primeira entrada a pé na grama sul dispara Ekans Lv. 10, com Intimidate, Leer, Wrap, Poison Sting, Bite e sem item, conforme o [detonado de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_3#Route_2). Virar no caminho seco não inicia a cena, e o encontro não deve repetir após a resolução e a reabertura. O ajuste para manter o Pokémon fixo se limita ao encontro roteirizado; as tabelas comuns e o balanceamento global são preservados. Ainda aguardando Game.exe. A Praia Big Wave e a passagem do Crabrawler continuam fora desta rodada.
+
+[Game.exe #48952169860](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48952169860) confirmou a emboscada em campo, a captura e o estado persistente após reabrir e voltar à grama, sem repetir o evento.
+
+### Rota 2: Crabrawler e ligação com a Praia Big Wave
+
+Candidata em QA com a [matriz de Big Wave Beach aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f7f5ab54eaaa35393007615a3fa363d655097898/docs/alola/big-wave-beach-v01/map6035_usum_v01.json), MapID 6035, e encaixe 6011↔6035. O Crabrawler fica no ponto estreito do caminho ao norte. O teste de colisão pergunta ao motor se há desvios, percorre a praia até os quiosques e o acesso de Sandy Cave ainda selado, e confere o retorno após reabrir. Nesta rodada não há confronto com os recrutas, entrega de Fresh Water, destrave do norte ou Mantine Surf. Ainda não é parte distribuída da campanha.

@@ -31,6 +31,7 @@ from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
+from alola_primary_v01_route2_beach import mount as mount_big_wave
 from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
@@ -1023,6 +1024,68 @@ def main():
         require(sha(ambush_save)==ambush_sha and sha(field_save)==route2_sha and
                 sha(land_save)==route2_sha and sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Route2 scripted encounter wrote to a read-only fixture")
+        # Beach and its one Crabrawler blocker are a later isolated phase.
+        # Earlier regressions must still see Map6035 as absent.
+        beach_id=6035
+        beach_src=Path(__file__).with_name("primary_v01").joinpath("big_wave_beach_usum_v01.json")
+        followers=game/"Graphics/Characters/Followers"
+        stock_crab=next((followers/(n+".png") for n in ("CRABRAWLER","KRABBY")
+                         if (followers/(n+".png")).is_file()),None)
+        require(stock_crab is not None,"missing stock Crabrawler/Kanto fallback sprite")
+        crab_png=stock_crab.read_bytes()
+        require(len(crab_png)>=24 and crab_png.startswith(b"\x89PNG\r\n\x1a\n") and
+                crab_png[12:16]==b"IHDR" and all(
+                    4<=int.from_bytes(crab_png[v:v+4],"big")<=512
+                    and int.from_bytes(crab_png[v:v+4],"big")%4==0 for v in (16,20)),
+                "stock Crabrawler sprite is not an RMXP four-direction sheet")
+        crab_alias="AlolaV01Crabrawler"
+        with (game/"Graphics/Characters"/(crab_alias+".png")).open("xb") as stream:
+            stream.write(crab_png)
+        require(sha(route2_path)==issued[route2_path.name.casefold()],"Route2 changed before Beach mount")
+        route_candidate,beach_candidate,beach_legs=mount_big_wave(
+            route2_path.read_bytes(),beach_src.read_bytes(),reg,tiles[route_slot],atlas(route_slot),
+            index,snap(data),crab_alias)
+        route2_path.write_bytes(route_candidate)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        beach_path=data/f"Map{beach_id}.rxdata"
+        with beach_path.open("xb") as stream:
+            stream.write(beach_candidate)
+        issued[beach_path.name.casefold()]=sha(beach_path)
+        index[beach_id]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Praia Big Wave","@parent_id":0,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in beach_legs.items():
+            map_id=route2_id if tag.startswith("route-") else beach_id
+            (data/f"alola-primary-v01-route2-beach-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,map_id,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_route2_beach.rb","alola_primary_v01_route2_beach_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        beach=runner/"blue-alola-primary-route2-beach-profile"
+        for d in ("appdata","local","home","saves"):
+            (beach/d).mkdir(parents=True)
+        beach_save=beach/"saves"/ambush_save.name
+        shutil.copyfile(ambush_save,beach_save)
+        require(sha(beach_save)==ambush_sha,"Beach requires the authentic Ekans save")
+        beach_env=dict(env,APPDATA=str(beach/"appdata"),LOCALAPPDATA=str(beach/"local"),
+                        USERPROFILE=str(beach/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(beach))
+        beach_mark="ALOLA_PRIMARY_V01_CRAB_BEACH_NATIVE_ROUNDTRIP_OK"
+        beach_cold="ALOLA_PRIMARY_V01_CRAB_BEACH_REOPEN_OK"
+        try:
+            boot(game,beach,"route2_beach_v01",f"{nonce},{beach_mark},{route2_id},1",beach_env,1,timeout=265)
+            beach_sha=sha(beach_save)
+            require(beach_sha!=ambush_sha and list((beach/"saves").iterdir())==[beach_save],
+                    "Beach did not persist native return in its isolated slot")
+            boot(game,beach,"route2_beach_v01_cold",f"{nonce},{beach_cold},{route2_id},1",beach_env,1,timeout=235)
+        finally:
+            beach_trace=data/"alola-primary-v01-route2-beach-trace.txt"
+            if beach_trace.is_file():
+                print(beach_trace.read_text(encoding="utf8",errors="replace")[-16000:],flush=True)
+        require(sha(beach_save)==beach_sha and sha(ambush_save)==ambush_sha and
+                sha(route2_save)==route2_sha and sha(north_save)==north_hash and
+                (game/"Graphics/Characters"/(crab_alias+".png")).read_bytes()==crab_png,
+                "Beach round trip altered a predecessor or the original Crabrawler sprite")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1034,6 +1097,8 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "route2_beach_native_roundtrip":True,"route2_beach_cold_return":True,
+        "route2_crab_native_cut":True,"route2_crab_sprite_source":stock_crab.stem,
         "route2_native_ekans_ambush":True,"route2_native_ekans_ambush_cold":True,
         "route2_native_field_step_capture":True,"route2_native_land_tables":6,"route2_native_land_cells":15,"route2_native_wild_generated":1080,
         "approved_route2_native_grass_census":26,"approved_route2_roundtrip":True,"approved_route2_cold_return":True,"route2_adjacent_exits_sealed":True,
@@ -1097,6 +1162,8 @@ def main():
     print(field_mark)
     print(ambush_mark)
     print(ambush_cold)
+    print(beach_mark)
+    print(beach_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
