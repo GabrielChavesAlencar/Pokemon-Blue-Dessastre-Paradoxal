@@ -720,14 +720,22 @@ module BlueGalarG01LWindows
         p.battle_mode=false
       end
       receipt=BlueGalarFirstHopBattle.completion_receipt
-      need(p.engine_starts==1 && p.engine_end==1 && p.engine_faints==[true,true] &&
-        p.engine_roster==[BlueGalarFirstHopBattle::WOOL,BlueGalarFirstHopBattle::TEAMS.fetch(wanted)[1]] &&
-        p.battle_ops>=2 && p.fight_moves.length>=2 && p.battle_messages.length>0 &&
-        receipt && receipt[:decision]==1 && receipt[:owner_id]==$player.id &&
-        receipt[:starter_personal_id]==new_mon.personalID &&
-        $player.party.first.equal?(new_mon) && $stats.trainer_battles_won==pre_wins+1 &&
-        $player.money==pre_money+400 && $game_variables[1]==pre_outcome,
-        "native battle/result/roster/XP identity or exact prize differed")
+      invariants={
+        "exactly_one_engine_win"=>p.engine_starts==1 && p.engine_end==1,
+        "both_foes_fainted"=>p.engine_faints==[true,true],
+        "original_foe_rosters"=>p.engine_roster==[BlueGalarFirstHopBattle::WOOL,BlueGalarFirstHopBattle::TEAMS.fetch(wanted)[1]],
+        "native_input_counts"=>p.battle_ops>=2 && p.fight_moves.length>=2 && p.battle_messages.length>0,
+        "bound_native_receipt"=>receipt && receipt[:decision]==1 && receipt[:owner_id]==$player.id &&
+                                  receipt[:starter_personal_id]==new_mon.personalID,
+        "same_owned_individual"=>$player.party.first.equal?(new_mon),
+        "one_native_trainer_win"=>$stats.trainer_battles_won==pre_wins+1,
+        "exact_native_prize"=>$player.money==pre_money+400,
+        "unrelated_outcome_var_preserved"=>$game_variables[1]==pre_outcome
+      }
+      p.checkpoint("post-native-win "+invariants.map{|name,ok|name+"="+ (!!ok).to_s}.join(" "))
+      p.checkpoint("native win diagnostics earned=#{($player.money-pre_money)} count_delta=#{($stats.trainer_battles_won-pre_wins)} " +
+                   "foes_fainted=#{p.engine_faints.inspect} same_outcome_1=#{$game_variables[1]==pre_outcome}")
+      need(invariants.values.all?,"native Hop post-battle assertion failed: #{invariants.reject{|_k,ok|ok}.keys.join(', ')}")
       need(hop_action==:already_battled && p.engine_starts==1 &&
         BlueGalarFirstHopBattle.completion_receipt==receipt,"one Hop battle was counted twice")
       need(g.phase==:granted && $PokemonGlobal.instance_variables.none?{|k|k.to_s.match?(/weald/i)} &&
