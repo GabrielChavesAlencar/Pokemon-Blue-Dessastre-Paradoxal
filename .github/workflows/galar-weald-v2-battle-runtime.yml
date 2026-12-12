@@ -1,0 +1,39 @@
+name: Galar - Weald battle adapter headless QA
+on:
+  push:
+    branches: [qa/galar-weald-approved-20261212]
+    paths:
+      - scripts/regions/GalarWealdBattleRuntime.rb
+      - qa/mapid_lab/galar_weald_v2_battle_engine.py
+      - qa/mapid_lab/test_galar_weald_v2_battle_runtime.rb
+      - .github/workflows/galar-weald-v2-battle-runtime.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-weald-v2-battle-runtime
+  cancel-in-progress: false
+jobs:
+  headless-only:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-weald-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Extract relevant method bodies from the exact Decades engine
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          archive="$RUNNER_TEMP/decades-weald-battle-scripts.rxdata"
+          methods="$RUNNER_TEMP/weald-verified-engine.rb"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 \
+            'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata' \
+            --output "$archive"
+          python3 qa/mapid_lab/galar_weald_v2_battle_engine.py "$archive" "$methods"
+      - name: Exercise exact engine loop with detached scene and engine event bindings
+        run: |
+          ruby -c scripts/regions/GalarWealdBattleRuntime.rb
+          ruby -c qa/mapid_lab/test_galar_weald_v2_battle_runtime.rb
+          ruby qa/mapid_lab/test_galar_weald_v2_battle_runtime.rb "$RUNNER_TEMP/weald-verified-engine.rb" \
+            scripts/regions/GalarWealdBattleRuntime.rb
