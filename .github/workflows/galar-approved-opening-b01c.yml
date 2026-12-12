@@ -1,0 +1,58 @@
+name: Galar opening - native art coverage gate
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_approved_opening_b01c_art.py'
+      - '.github/workflows/galar-approved-opening-b01c.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01c-art
+  cancel-in-progress: false
+jobs:
+  b01c-art:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load approved Galar artwork only from its fixed archive
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Compare approved references with the authenticated original atlas if available
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUTF8: '1'
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'frlg-source-galar-b01c.rar'
+          @'
+          import pathlib, sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          expected = "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683"
+          try:
+              download_pinned(SOURCE_URL,pathlib.Path(sys.argv[1]),expected)
+          except Exception as e:
+              print("MAPID_GALAR_G01C_ORIGINAL_ATLAS_UNAVAILABLE reason=" + type(e).__name__)
+          '@ | python - "$archive"
+          if ($LASTEXITCODE -ne 0) { throw 'Source intake script failed.' }
+          $docs = 'approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3'
+          $out = Join-Path $env:RUNNER_TEMP 'galar-b01c-art-coverage.json'
+          $sourceArgs = @()
+          if (Test-Path -LiteralPath "$archive" -PathType Leaf) { $sourceArgs = @('--original-frlg-archive', "$archive", '--tar', "$env:WINDIR/System32/tar.exe") }
+          python qa/mapid_lab/galar_approved_opening_b01c_art.py "$docs" "$out" @sourceArgs
+          if ($LASTEXITCODE -ne 0) { throw 'Approved Galar artifact identity or coverage preflight failed.' }
+      - name: Upload only the provenance receipt; no graphics or game files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-approved-opening-b01c-art-provenance
+          path: ${{ runner.temp }}/galar-b01c-art-coverage.json
+          if-no-files-found: error
+          retention-days: 7
