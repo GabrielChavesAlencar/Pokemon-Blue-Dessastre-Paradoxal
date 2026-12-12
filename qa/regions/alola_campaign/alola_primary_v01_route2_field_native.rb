@@ -64,6 +64,12 @@ module AlolaPrimaryV01Route2FieldProbe
       AlolaPrimaryV01Route2FieldProbe.fail_fast(error)
     end
 
+    def pbShowPokedex(species)
+      AlolaPrimaryV01Route2FieldProbe.with_dex_entry(species) { super(species) }
+    rescue StandardError => error
+      AlolaPrimaryV01Route2FieldProbe.fail_fast(error)
+    end
+
     def pbEndBattle(result)
       AlolaPrimaryV01Route2FieldProbe.end_battle(@battle,result)
       super
@@ -77,6 +83,42 @@ module AlolaPrimaryV01Route2FieldProbe
       scene = super
       AlolaPrimaryV01Route2FieldProbe.active? ? scene.extend(SceneInput) : scene
     end
+  end
+
+  # A real catch may present the native Pokédex screen. Press Back once
+  # in its input loop, never in field movement or during the battle menus.
+  module DexBriefInput
+    def trigger?(button)
+      witness=AlolaPrimaryV01Route2FieldProbe
+      if button==Input::BACK && witness.native_dex_open? &&
+         caller_locations(1,10).any? { |loc| loc.base_label=="pbSceneBrief" }
+        return true if witness.dismiss_dex_once
+      end
+      super
+    end
+  end
+
+  def self.native_dex_open?
+    active? && @dex_open && !@dex_dismissed
+  end
+
+  def self.dismiss_dex_once
+    return false unless native_dex_open?
+    @dex_dismissed=true
+    trace("native capture Pokédex brief acknowledged")
+    true
+  end
+
+  def self.with_dex_entry(species)
+    need(!@dex_open && !@dex_dismissed && @dex_expected && @foe && species==@foe.species &&
+         @throws==1 && $player.has_pokedex && $player.owned?(species),
+         "native Pokédex opened before the caught Pokémon was registered")
+    @dex_open=true
+    trace("native capture Pokédex brief opened for #{species}")
+    yield
+    need(@dex_dismissed,"native caught Pokédex did not accept its normal Back input")
+  ensure
+    @dex_open=false
   end
 
   def self.active?; @active.equal?(true); end
@@ -104,6 +146,8 @@ module AlolaPrimaryV01Route2FieldProbe
          "field battle used a wrong route, encounter or battle type")
     trace("battle initialized #{p.species}/#{p.form}/#{p.level}")
     @battle,@foe=battle,p
+    @dex_expected=$player.has_pokedex && !$player.owned?(p.species) &&
+      $player.pokedex.species_in_unlocked_dex?(p.species)
   end
 
   def self.ball_used
@@ -161,6 +205,8 @@ module AlolaPrimaryV01Route2FieldProbe
     L.install!
     L.define_singleton_method(:night?) { false }
     BattleCreationHelperMethods.singleton_class.prepend(SceneAdapter)
+    Input.singleton_class.prepend(DexBriefInput)
+    @dex_open=@dex_dismissed=@dex_expected=false
     EventHandlers.add(:on_wild_species_chosen,:blue_alola_v01_route2_capture_witness,
       proc { |picked| AlolaPrimaryV01Route2FieldProbe.slot_chosen(picked) })
     AlolaIkiSeamSaveBoundary.install!
@@ -188,7 +234,7 @@ module AlolaPrimaryV01Route2FieldProbe
         pbDisplayConfirmMessage pbConfirmMessage pbMessageDisplay pbCommandMenu pbItemMenu triggerCanUseInBattle
         pbRegisterItem pbConsumeItemInBag pbCommandPhaseLoop pbBeginAttackPhase pbAttackPhase pbAttackPhaseItems
         pbCaptureCalc pbThrowPokeBall pbStorePokemon pbEndBattle pbRecordAndStoreCaughtPokemon pbNameEntry
-        pbShowPokedex pbPokedex pbCaughtPokemon pbRegisterCaught pbChooseNewEnemy pbCanRun? pbRun]
+        pbShowPokedex pbPokedex pbDexEntry pbSceneBrief pbCaughtPokemon pbRegisterCaught pbChooseNewEnemy pbCanRun? pbRun]
       records=0
       tracer=TracePoint.new(:call,:return,:raise) do |event|
         next if records>=500
@@ -212,6 +258,7 @@ module AlolaPrimaryV01Route2FieldProbe
     caught=$player.party.last
     need(@outcome==4 && @foe && $player.party.map(&:personalID)==initial+[@foe.personalID] &&
        caught.personalID==@foe.personalID && caught.poke_ball==BALL && $bag.quantity(BALL)==0 &&
+       $player.owned?(caught.species) && @dex_dismissed==!!@dex_expected &&
        Dir.empty?(box) && File.binread(slot)==before,"capture did not preserve authentic team, bag or save")
     File.binwrite("Data/alola-home6027-route2_field_v01.txt",[nonce,MARKER,6011,4].join(","))
     puts "ALOLA_PRIMARY_V01_ROUTE2_NATIVE_CAUGHT #{caught.species}/#{caught.form}/#{caught.level}"
