@@ -239,6 +239,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_second_den_native.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_bridge_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_bridge_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_bridge_runtime.rb
+          if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_bridge_runtime.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_bridge_runtime_native.rb
+          if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_bridge_runtime_native.rb" }
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha da Praia Big Wave inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_ambush.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_route2_ambush.rb" }

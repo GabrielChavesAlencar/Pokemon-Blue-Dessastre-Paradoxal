@@ -1429,6 +1429,28 @@ def main():
                 "south_exit_x":[int(row[1]) for row in deck if row[4]=="1"]}
         print(bridge_mark,flush=True)
         print(bridge_cold,flush=True)
+        for name in ("alola_primary_v01_verdant_bridge_runtime.rb","alola_primary_v01_verdant_bridge_runtime_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        bridge_runtime=runner/"blue-alola-primary-verdant-bridge-runtime-profile"
+        for d in ("appdata","local","home","saves"):
+            (bridge_runtime/d).mkdir(parents=True)
+        runtime_save=bridge_runtime/"saves"/bridge_save.name
+        shutil.copyfile(bridge_save,runtime_save)
+        require(sha(runtime_save)==bridge_sha,"bridge runtime requires verified bank save")
+        runtime_env=dict(env,APPDATA=str(bridge_runtime/"appdata"),LOCALAPPDATA=str(bridge_runtime/"local"),
+                         USERPROFILE=str(bridge_runtime/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(bridge_runtime))
+        runtime_mark="ALOLA_PRIMARY_V01_VERDANT_BRIDGE_RUNTIME_OK"
+        runtime_cold="ALOLA_PRIMARY_V01_VERDANT_BRIDGE_MIDSPAN_REOPEN_OK"
+        boot(game,bridge_runtime,"verdant_bridge_runtime_v01",f"{nonce},{runtime_mark},{VERDANT},1",runtime_env,1,timeout=285)
+        runtime_sha=sha(runtime_save)
+        require(runtime_sha!=bridge_sha and list((bridge_runtime/"saves").iterdir())==[runtime_save],
+                "bridge runtime could not isolate its midspan save")
+        boot(game,bridge_runtime,"verdant_bridge_runtime_v01_cold",f"{nonce},{runtime_cold},{VERDANT},1",runtime_env,1,timeout=235)
+        require(sha(runtime_save)==runtime_sha and sha(bridge_save)==bridge_sha and
+                sha(second_save)==second_sha and sha(cave_path)==bridge_map_sha and not (data/"Map6012.rxdata").exists(),
+                "bridge runtime changed an earlier save, terrain or Route 3")
+        print(runtime_mark,flush=True)
+        print(runtime_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1440,6 +1462,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "verdant_bridge_runtime_both_directions":True,"verdant_bridge_midspan_cold":True,
         "verdant_bridge_deck_width":14,"verdant_bridge_both_directions":True,"verdant_bridge_census":bridge_census,
         "verdant_second_den_native_battles":2,"verdant_second_den_cold":True,
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,

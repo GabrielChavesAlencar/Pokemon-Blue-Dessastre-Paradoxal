@@ -215,3 +215,9 @@ O segundo marcador da planta (23,5) não possui ação de batalha. Em QA, caminh
 ### Verdant: medição nativa da ponte
 
 Ensaio de base antes da cena do Team Skull. O desenho tem 14 tiles de ponte na linha 15 (x=6–19), entre (5,15) e (20,15). O ensaio preserva todos os tiles, usa as funções nativas de altura apenas no teste, mede se a entrada é passável sem altura e quais saídas laterais o motor permite, e atravessa nas duas direções com altura ativa. Salva somente na margem descartável, confirma reabertura com altura zerada e não ativa Team Skull, Totem ou Rota 3. Não equivale à ponte final na campanha.
+
+[Game.exe #49012991125](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49012991125) confirma 14 tiles percorridos nos dois sentidos com altura ativa. Com as regras originais, as duas margens permitiam entrar com altura zero; a lateral norte podia ser acessada em x=6/17/18/19 e a sul em x=6/18/19. Código [#49012991094](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49012991094) passou.
+
+### Verdant: travessia com altura e laterais restritas
+
+Candidata QA: o módulo só opera na galeria 6032 com os 14 tiles provados. Entrar por uma das duas margens sobe à altura de ponte; no tabuleiro só se anda para oeste ou leste e não se entra pela lateral. Ao chegar em terra, altura volta a zero. O ensaio caminha sem chamar manualmente as funções de altura; tenta sair pelos lados, salva no meio da ponte e verifica altura e chegada em terra depois de reabrir. Nenhuma edição de tiles, mapa ou batalha de Team Skull. Ainda sem prova de motor para esta candidata ou publicação na campanha.
