@@ -243,9 +243,9 @@ module BlueGalarG01LWindows
          c.read_weald($PokemonGlobal).nil? && c.read_mom($PokemonGlobal).nil?,
          "native silhouettes/actors appeared early or encounter sequence changed")
     g01u_event(:rescue,true)
-    rescue=c.read_weald($PokemonGlobal)
-    need(pos==[7000,1,30] && rescue && rescue[:owner_id]==hop[:owner_id] &&
-         rescue[:starter_personal_id]==hop[:starter_personal_id] && c.read_mom($PokemonGlobal).nil?,
+    rescue_receipt=c.read_weald($PokemonGlobal)
+    need(pos==[7000,1,30] && rescue_receipt && rescue_receipt[:owner_id]==hop[:owner_id] &&
+         rescue_receipt[:starter_personal_id]==hop[:starter_personal_id] && c.read_mom($PokemonGlobal).nil?,
          "native Leon return did not produce the same-owner rescue receipt")
     walk(9,18)
     door_action(8,[9,17],BlueGalarG01R::IN,[7021,14,12])
@@ -258,7 +258,7 @@ module BlueGalarG01LWindows
          "native Mom failed to give exactly the five balls")
     g01u_event(:mom,false)
     need($bag.quantity(:POKEBALL)==initial+5 && c.read_mom($PokemonGlobal)==gift &&
-         c.read_weald($PokemonGlobal)==rescue &&
+         c.read_weald($PokemonGlobal)==rescue_receipt &&
          BlueGalarFirstHopBattle.completion_receipt==hop && Dir.empty?(@saves) &&
          GameData::Metadata.get.home==stock_home &&
          BlueGalarWealdNativeRecovery::KEYS.map{|k|$PokemonGlobal.public_send(k)}==center &&

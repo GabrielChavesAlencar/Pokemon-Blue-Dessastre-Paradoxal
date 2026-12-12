@@ -37,6 +37,16 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Validate Ruby observer and unchanged shared title
+        run: |
+          ruby -c scripts/regions/GalarFirstHopBattle.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Hop event source' }
+          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Shared title source regressions failed' }
+          ruby -c scripts/regions/GalarWealdNativeRecovery.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid scoped stock recovery source' }
+          ruby -c qa/mapid_lab/galar_g01v_windows_weald_rescue.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }
       - name: Use approved geometry and locked validation pictures
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -151,14 +161,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
       - name: Play stock forest battles, the fog, the rescue and one native gift
         run: |
-          ruby -c scripts/regions/GalarFirstHopBattle.rb
-          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Hop event source' }
-          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
-          if ($LASTEXITCODE -ne 0) { throw 'Shared title source regressions failed' }
-          ruby -c scripts/regions/GalarWealdNativeRecovery.rb
-          if ($LASTEXITCODE -ne 0) { throw 'Invalid scoped stock recovery source' }
-          ruby -c qa/mapid_lab/galar_g01v_windows_weald_rescue.rb
-          if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }
           python qa/mapid_lab/galar_g01v_windows_weald_rescue.py game approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 approved_galar_home/docs/galar/interiores-v1 approved_weald_source "$env:RUNNER_TEMP/blue-galar-l-original.rar" "$env:RUNNER_TEMP/blue-galar-l-mesa" "$env:RUNNER_TEMP/galar-g01r-predecessor/blue-galar-q-proof.json" "$env:RUNNER_TEMP/galar-g01s-hop/blue-galar-r-proof.json" "$env:RUNNER_TEMP/galar-g01s-weald/galar-weald-native-receipt.json" "$env:RUNNER_TEMP/galar-g01s-detached/receipt.json" approved_weald_chapter approved_weald_battle "$env:RUNNER_TEMP/galar-g01v-u/blue-galar-u-proof.json" "$env:RUNNER_TEMP/blue-galar-v-proof.json"
           if ($LASTEXITCODE -ne 0) { throw 'No successful actual Game.exe proof' }
       - name: Upload only native receipt; no artwork, save or game binary
