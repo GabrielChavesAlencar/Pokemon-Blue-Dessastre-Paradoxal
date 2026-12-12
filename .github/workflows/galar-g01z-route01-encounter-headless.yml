@@ -1,0 +1,43 @@
+name: Galar G01Z - detached Route 1 native battle interfaces
+on:
+  push:
+    branches: [qa/galar-weald-approved-20261212]
+    paths:
+      - scripts/regions/GalarRoute01EncounterScope.rb
+      - qa/mapid_lab/galar_g01z_extract_encounter_interfaces.py
+      - qa/mapid_lab/test_galar_g01z_route01_encounter_interfaces.rb
+      - .github/workflows/galar-g01z-route01-encounter-headless.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g01z-headless-source
+  cancel-in-progress: false
+jobs:
+  exact-interface-fixtures:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-weald-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1b064022eda1279072feba06abc255a09dd02ed
+          path: pinned_galar_journey
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/battle_polish/Journey.rb
+          persist-credentials: false
+      - name: Authenticate and prepare only detached engine/Journey copies
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          curl -fsSL --max-time 60 --retry 2 -o "$RUNNER_TEMP/g01z-scripts.rxdata" \
+            'https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/Scripts.rxdata'
+          python3 qa/mapid_lab/galar_g01z_extract_encounter_interfaces.py "$RUNNER_TEMP/g01z-scripts.rxdata" \
+            pinned_galar_journey/scripts/battle_polish/Journey.rb "$RUNNER_TEMP/g01z-engine.rb" "$RUNNER_TEMP/g01z-journey.rb"
+      - name: Run original generator, native WildBattle conversion and Battle initializer with fixture producers
+        run: |
+          ruby -c scripts/regions/GalarRoute01EncounterScope.rb
+          ruby -c qa/mapid_lab/test_galar_g01z_route01_encounter_interfaces.rb
+          ruby qa/mapid_lab/test_galar_g01z_route01_encounter_interfaces.rb "$RUNNER_TEMP/g01z-engine.rb" "$RUNNER_TEMP/g01z-journey.rb"
