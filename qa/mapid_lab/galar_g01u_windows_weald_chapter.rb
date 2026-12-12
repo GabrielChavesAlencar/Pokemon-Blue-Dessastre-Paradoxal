@@ -2,7 +2,35 @@
 # native in/out. Deliberately no ordinary wild loss, fog appearance or rescue.
 module BlueGalarG01U
   class << self
-    attr_accessor :plane_hashes,:dialogue,:closed
+    attr_accessor :plane_bytes,:dialogue,:closed
+  end
+  # The bundled mkxp Ruby does not load every native Digest extension.
+  # SHA-1 here checks the same exact Git blob identity as the pinned source.
+  # It is not a global monkeypatch and is cross-checked against host hashlib.
+  def self.sha1_hexdigest(input)
+    return Digest::SHA1.hexdigest(input) if defined?(Digest::SHA1)
+    mask=0xffffffff
+    rotate=proc{|value,bits| ((value<<bits)|(value>>(32-bits)))&mask}
+    length=input.bytesize*8
+    data=input.b+"\x80".b
+    data << ("\0".b*((56-data.bytesize%64)%64))
+    data << [length>>32,length&mask].pack("N2")
+    h=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0]
+    data.unpack("N*").each_slice(16) do |w|
+      16.upto(79){|i|w[i]=rotate.call(w[i-3]^w[i-8]^w[i-14]^w[i-16],1)}
+      a,b,c,d,e=*h
+      80.times do |i|
+        f,k=case i
+            when 0..19 then [(b&c)|((~b)&d),0x5a827999]
+            when 20..39 then [b^c^d,0x6ed9eba1]
+            when 40..59 then [(b&c)|(b&d)|(c&d),0x8f1bbcdc]
+            else [b^c^d,0xca62c1d6]
+            end
+        a,b,c,d,e=(rotate.call(a,5)+f+e+k+w[i])&mask,a,rotate.call(b,30),c,d
+      end
+      h=h.zip([a,b,c,d,e]).map{|left,right|(left+right)&mask}
+    end
+    h.map{|x|"%08x"%x}.join
   end
   # Real USE reaches only the native text display loop for authored pursuit.
   module CueTap
@@ -30,9 +58,11 @@ module BlueGalarG01LWindows
     need(cohort.all?{|id,m| m.events.keys.sort==ep.fetch(id) && m.encounter_list.empty? &&
                             roles[m.tileset_id].tileset_name==expected.fetch(id)},
          "authored preimage, event or role differs")
-    u.plane_hashes=cohort.transform_values{|m|Digest::SHA256.hexdigest(Marshal.dump(m.data))}.freeze
+    need(u.sha1_hexdigest("abc")=="a9993e364706816aba3e25717850c26c9cd0d89d",
+         "bundled native Git SHA-1 crosscheck failed")
+    u.plane_bytes=cohort.transform_values{|m|Marshal.dump(m.data).freeze}.freeze
     plane_for=proc do |map,m,rev|
-      rev==c::REVISION && m && u.plane_hashes[map]==Digest::SHA256.hexdigest(Marshal.dump(m.data))
+      rev==c::REVISION && m && u.plane_bytes[map]==Marshal.dump(m.data)
     end
     passage=proc do |id,x,y|
       raw=cohort.fetch(id)

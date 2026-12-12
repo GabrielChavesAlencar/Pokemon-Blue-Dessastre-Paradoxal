@@ -37,6 +37,34 @@ def pinned(path, expected):
     check(blob(original)==expected, "Pinned source bytes changed for "+path.name)
     return original
 
+def chapter_for_native_frames(source):
+    # This one guarded port is derived from both pinned source files:
+    # Galar Weald Chapter and Decades Scripts.rxdata Overworld. The engine's
+    # `waitComplete` argument is ignored; force_move_route is asynchronous.
+    text=source.decode("utf8")
+    old="    pbMoveRoute(wooloo,[PBMoveRoute::LEFT,PBMoveRoute::LEFT,PBMoveRoute::LEFT],true)"
+    new='''    track=[PBMoveRoute::LEFT,PBMoveRoute::LEFT,PBMoveRoute::LEFT]
+    route=pbMoveRoute(wooloo,track,false)
+    return false unless route.is_a?(RPG::MoveRoute) && wooloo.move_route_forcing &&
+      route.list.map(&:code)==[PBMoveRoute::THROUGH_ON,*track,PBMoveRoute::THROUGH_OFF,0]
+    until_complete=System.uptime+5
+    last=wooloo.x
+    while wooloo.move_route_forcing || wooloo.moving?
+      return false unless System.uptime<until_complete && current_context?(c) &&
+        event_contact(interpreter,:chase).equal?(actor) &&
+        cast(7210,false).equal?(wooloo) && wooloo.y==29 && wooloo.x.between?(0,last)
+      last=wooloo.x
+      pbWait(0.02)
+    end'''
+    check(text.count(old)==1 and "def play_chase(interpreter,actor,ix)" in text,
+          "pinned authored chase source changed")
+    return text.replace(old,new).encode("utf8")
+
+def blueprint_for_bundled_mkxp(source):
+    old=b"Digest::SHA1.hexdigest("
+    check(source.count(old)==1,"pinned cast digest hook changed")
+    return source.replace(old,b"BlueGalarG01U.sha1_hexdigest(")
+
 def module_at(path,sha,alias):
     pinned(path,sha)
     spec=importlib.util.spec_from_file_location(alias,path)
@@ -191,6 +219,15 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     core=ROOT/"scripts"/"regions"/"GalarApprovedOpening.rb"
     plugin=game/"Plugins"/"ZZZZ Blue Story and Presentation"
     check(core.is_file() and core.stat().st_size<20_000 and plugin.is_dir(),"installed shared plugin/core absent")
+    cast_assets={
+        "Graphics/Characters/NPC_SWSH_Leon.png":"28c1a7c27da23f9b7ce4a81905e68ec5b6f83401",
+        "Graphics/Characters/NPC_SWSH_Mom.png":"c29e4c6823cf412416dbf2c3fa94281bdf575040",
+        "Graphics/Characters/Followers/WOOLOO.png":"a84305320f8b42240387b7cb2b1a2a10d86ea58f",
+        "Audio/SE/Cries/WOOLOO.ogg":"5f48e70dcbe943877eb3f9fd41f50ac975b17e21",
+    }
+    for asset,digest in cast_assets.items():
+        src=prior.regular(game/asset,game,500_000)
+        pinned(src,digest)
     for name in ("TitleKanto.rb","RegionStart.rb","Campaign.rb","Story.rb"):
         check((plugin/name).read_bytes()==(ROOT/"scripts"/"battle_polish"/name).read_bytes(),
               "prepared shared plugin did not install exact branch source for "+name)
@@ -200,11 +237,13 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     char,front=asset.render()
     project_pbs=ROOT/"qa"/"mapid_lab"/"galar_g01r_pbs"
     additions={
-        plugin/"GalarWealdChapter.rb":pinned(chapter_root/"scripts/regions/GalarWealdChapter.rb",
-            "d737b580fe6b2878330698d64adea75807120361"),
+        plugin/"GalarWealdChapter.rb":chapter_for_native_frames(
+            pinned(chapter_root/"scripts/regions/GalarWealdChapter.rb",
+              "d737b580fe6b2878330698d64adea75807120361")),
         plugin/"GalarWealdBattleRuntime.rb":compiled_battle,
-        plugin/"GalarWealdEventBlueprint.rb":pinned(chapter_root/"qa/mapid_lab/galar_weald_v2_event_blueprint.rb",
-            "3d7d959d8521fd6b2bd6e79955f0c37fc9ad9640"),
+        plugin/"GalarWealdEventBlueprint.rb":blueprint_for_bundled_mkxp(
+            pinned(chapter_root/"qa/mapid_lab/galar_weald_v2_event_blueprint.rb",
+            "3d7d959d8521fd6b2bd6e79955f0c37fc9ad9640")),
         plugin/"GalarWealdDoor.rb":pinned(weald_src/"scripts/regions/GalarWealdDoor.rb",
             "bbd3a4c1e653aeb87661f25a191126a8b831147e"),
         plugin/"GalarApprovedOpening.rb":core.read_bytes(),
@@ -320,10 +359,12 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
         verified.unlink()
         print(f"Removed only the freshly generated native AI trace ({len(rows)} records)",flush=True)
     assert_same_snapshot(game,before,"temporary candidate")
+    for asset,digest in cast_assets.items():pinned(game/asset,digest)
     scripts.write_bytes(old_scripts);hooks.unlink()
     for f in additions:f.unlink()
     public={"schema":"galar-g01u-authored-chapter-native-chase-v1","commit":os.environ["GITHUB_SHA"],
             "chapter_contract_run":49019183120,"battle_adapter_contract_run":49018256547,
+            "campaign_port_bounded_authored_wooloo_route_wait":True,
             "chapter_completed":False,"wild_battles_native_tested":0,"fog_native_tested":False,
             "leon_rescue_native_tested":False,"mother_gift_native_tested":False,"blackout_destination_native_tested":False,
             "hop_predecessor_run":49016151621,"weald_dry_predecessor_run":49015839018,
