@@ -217,7 +217,9 @@ module BlueGalarG01LWindows
         unchanged_pp:pp==learned.moves.map{|m|[m.id,m.pp]},
         unchanged_hp_party_wallet:owned==[learned.hp,learned.totalhp,$player.party.size,$player.money],
         unchanged_wild_stats:native_stats==[$stats.wild_battles_won,$stats.wild_battles_lost,$stats.blacked_out_count],
-        unchanged_legend_dex:dex==dx
+        unchanged_legend_dex:dex==dx,
+        scoped_native_noop_form:BlueGalarWealdNativeRecovery.fog_form_skips==1,
+        normal_dex_still_registers:[:SKWOVET,:ROOKIDEE].all?{|sp|$player.pokedex.seen?(sp)}
       }
       BlueGalarG01R.checkpoint("g01v-native-fog-proof #{proof.inspect} checks=#{checks.inspect} dex_before=#{dex.inspect} dex_after=#{dx.inspect}")
       need(checks.values.all?,"native fog postconditions failed: #{checks.reject{|_,ok|ok}.keys.join(', ')}")

@@ -39,6 +39,48 @@ module BlueGalarWealdNativeRecovery
     @fog=nil if scope && @fog.equal?(scope)
   end
 
+  # Stock Battle_Peers#pbOnStartingBattle reassigns form=0 for the itemless
+  # legendary. Pokemon#form= registers the Pokemon in the real Pokédex even
+  # when the form is unchanged. Avoid that no-op only on this battle's peer.
+  def during_fog_render(interpreter,context,opponent,battle)
+    raise "unscoped native apparition peer" unless !@active && !@fog && !@fog_peer && @verified_home &&
+      contact?(interpreter,context,:fog) && battle.is_a?(BlueGalarWealdBattleRuntime::FogTurns) &&
+      battle.pbParty(1).length==1 && battle.pbParty(1)[0].equal?(opponent) &&
+      BlueGalarWealdBattleRuntime::HERO.include?(opponent.species) &&
+      opponent.level==5 && opponent.name=="???" && opponent.form==0 && opponent.item.nil?
+    peer=battle.peer
+    raise "native starting-form callback missing" unless peer.respond_to?(:pbOnStartingBattle)
+    counter=0
+    guard=self
+    @fog_peer=scope=[battle,peer,interpreter,context,opponent].freeze
+    peer.singleton_class.prepend(Module.new do
+      define_method(:pbOnStartingBattle) do |current,pkmn,wild=false|
+        if guard.fog_noop_form?(scope,self,current,pkmn,wild)
+          counter+=1
+          MultipleForms.call("changePokemonOnStartingBattle",pkmn,current)
+        else
+          super(current,pkmn,wild)
+        end
+      end
+    end)
+    @fog_form_skips=0
+    yield
+  ensure
+    if scope && @fog_peer.equal?(scope)
+      @fog_peer=nil
+      @fog_form_skips=counter
+    end
+  end
+
+  def fog_form_skips; @fog_form_skips; end
+  def fog_noop_form?(scope,peer,battle,pkmn,wild)
+    return false unless @fog_peer.equal?(scope) && scope[0].equal?(battle) && scope[1].equal?(peer) &&
+      scope[4].equal?(pkmn) && wild==true && contact?(scope[2],scope[3],:fog) &&
+      pkmn.form==0 && pkmn.item.nil?
+    # Leave all other forms and different data to the pinned stock method.
+    MultipleForms.call("getFormOnStartingBattle",pkmn,wild)==0
+  end
+
   # Only the exact live object compiled following a true contact can be
   # exempted from Journey's generic wild rebuild. No named-species exemption.
   def authored_party?(foes)

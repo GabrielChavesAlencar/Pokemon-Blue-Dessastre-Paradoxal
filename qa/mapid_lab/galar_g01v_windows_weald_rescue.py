@@ -128,10 +128,15 @@ def battle_adapter_scoped_home(source):
     text=text.replace(moves,"").replace(original,secured)
     fog_constructor="    battle=Battle.new(scene,[starter],[foe],[ctx[0]],nil)"
     check(text.count(fog_constructor)==1,"pinned native fog battle constructor changed")
-    return text.replace(fog_constructor,'''    battle=BlueGalarWealdNativeRecovery.with_fog_appearance(interpreter,ctx,foe) do
+    text=text.replace(fog_constructor,'''    battle=BlueGalarWealdNativeRecovery.with_fog_appearance(interpreter,ctx,foe) do
       Battle.new(scene,[starter],[foe],[ctx[0]],nil)
     end
-    return :not_ready unless battle''').encode("utf8")
+    return :not_ready unless battle''')
+    fog_render="    pbFadeOutIn { pbSceneStandby { outcome=battle.pbStartBattle } }"
+    check(text.count(fog_render)==1,"pinned actual fog frame wrapper changed")
+    return text.replace(fog_render,'''    BlueGalarWealdNativeRecovery.during_fog_render(interpreter,ctx,foe,battle) do
+      pbFadeOutIn { pbSceneStandby { outcome=battle.pbStartBattle } }
+    end''').encode("utf8")
 
 def full_native_chase(probe):
     raw=pinned(ROOT/"qa/mapid_lab/galar_g01u_windows_weald_chapter.rb",U_CHASE_SHA).decode("utf8")
@@ -494,6 +499,7 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
             "chapter_completed":True,"wild_battles_native_tested":3,"wild_native_outcomes":["flee"]*3,
             "fog_native_tested":True,"fog_three_real_fight_and_stock_abort":True,
             "fog_run_rejected":True,"fog_registered_no_legendary":True,
+            "native_apparition_dex_fence_only":True,
             "leon_rescue_native_tested":True,"mother_gift_native_tested":True,
             "mother_balls_once":5,"blackout_destination_native_tested":False,
             "safe_native_galar_home_preflight":[7021,7,7,2],
