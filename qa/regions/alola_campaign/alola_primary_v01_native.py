@@ -29,6 +29,7 @@ from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
 from alola_primary_v01_big_wave_skull import mount as mount_big_wave_skull
+from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berry_fields
 from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_route2_seam import mount_route02
 from alola_primary_v01_route2_field import capture_approach
@@ -1119,6 +1120,53 @@ def main():
         require(sha(skull_save)==skull_sha and sha(beach_save)==beach_sha and sha(ambush_save)==ambush_sha and
                 sha(route2_save)==route2_sha and sha(north_save)==north_hash,
                 "Big Wave story mutated a prior harness save or its cold save")
+        # This branch mounts the independent Berry Fields map after the Skull proof.
+        berry_src=Path(__file__).with_name("primary_v01")/"berry_fields_usum_v01.json"
+        bird_alias="AlolaV01Delibird"
+        bird_png=(game/"Graphics/Characters/Followers/DELIBIRD.png").read_bytes()
+        require(len(bird_png)>=24 and bird_png.startswith(b"\x89PNG\r\n\x1a\n") and bird_png[12:16]==b"IHDR" and
+                all(4<=int.from_bytes(bird_png[i:i+4],"big")<=512 and int.from_bytes(bird_png[i:i+4],"big")%4==0
+                    for i in (16,20)), "native Delibird is not an RMXP direction sheet")
+        with (game/"Graphics/Characters"/(bird_alias+".png")).open("xb") as stream:
+            stream.write(bird_png)
+        require(sha(route2_path)==issued[route2_path.name.casefold()], "Route 2 changed before Fields mount")
+        route_next, farm, berry_legs=mount_berry_fields(route2_path.read_bytes(),berry_src.read_bytes(),
+            reg,tiles[route_slot],atlas(route_slot),index,snap(data),bird_alias)
+        route2_path.write_bytes(route_next)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        farm_path=data/f"Map{BERRY_MAP}.rxdata"
+        with farm_path.open("xb") as stream:
+            stream.write(farm)
+        issued[farm_path.name.casefold()]=sha(farm_path)
+        index[BERRY_MAP]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Campos de Frutas","@parent_id":0,
+            "@order":max(x.attrs["@order"] for x in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in berry_legs.items():
+            mid=route2_id if tag.startswith("route-") else BERRY_MAP
+            (data/f"alola-primary-v01-berry-fields-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,mid,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_berry_fields.rb","alola_primary_v01_berry_fields_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        berry=runner/"blue-alola-primary-berry-fields-profile"
+        for suffix in ("appdata","local","home","saves"):
+            (berry/suffix).mkdir(parents=True)
+        berry_save=berry/"saves"/skull_save.name
+        shutil.copyfile(skull_save,berry_save)
+        require(sha(berry_save)==skull_sha,"Fields requires the authenticated Beach story save")
+        berry_env=dict(env,APPDATA=str(berry/"appdata"),LOCALAPPDATA=str(berry/"local"),
+                       USERPROFILE=str(berry/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(berry))
+        berry_mark="ALOLA_PRIMARY_V01_BERRY_FIELDS_ELDER_NATIVE_OK"
+        berry_cold="ALOLA_PRIMARY_V01_BERRY_FIELDS_REOPEN_OK"
+        boot(game,berry,"berry_fields_v01",f"{nonce},{berry_mark},{route2_id},1",berry_env,1,timeout=240)
+        berry_sha=sha(berry_save)
+        require(berry_sha!=skull_sha and list((berry/"saves").iterdir())==[berry_save],"Fields did not persist in its own QA slot")
+        boot(game,berry,"berry_fields_v01_cold",f"{nonce},{berry_cold},{route2_id},1",berry_env,1,timeout=225)
+        require(sha(berry_save)==berry_sha and sha(skull_save)==skull_sha and sha(beach_save)==beach_sha and
+                sha(ambush_save)==ambush_sha and sha(route2_save)==route2_sha,"Fields changed a predecessor save")
+        print(berry_mark,flush=True)
+        print(berry_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1130,6 +1178,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "berry_fields_native":True,"berry_fields_cold":True,"berry_fields_oran_sitrus_once":True,
         "big_wave_skull_native":True,"big_wave_skull_cold":True,"big_wave_fresh_water_once":True,
         "route2_beach_native_roundtrip":True,"route2_beach_cold_return":True,
         "route2_crab_native_cut":True,"route2_crab_sprite_source":stock_crab.stem,

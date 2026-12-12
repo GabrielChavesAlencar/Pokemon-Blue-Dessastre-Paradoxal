@@ -161,3 +161,9 @@ Candidata em QA com a [matriz de Big Wave Beach aprovada](https://github.com/Gab
 ### Praia Big Wave: Team Skull e Fresh Water
 
 Candidata de QA posterior à prova de geometria: dois recrutas e um atendente, primeiro retorno interceptado por batalha contra Drowzee, desbloqueio do retorno e do norte somente após vitória nativa, recompensa única que pode ficar pendente se a bolsa estiver cheia. A prova em Game.exe deve demonstrar derrota e revanche, travessia do antigo bloqueio, entrega e reabertura. Mantine Surf e Sandy Cave não são ativados por esta mudança.
+
+[Game.exe #48959015933](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48959015933) confirmou perda, revanche contra Drowzee, travessia do norte após vitória, Fresh Water única e reabertura. O código passou no [#48959015948](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48959015948). Não foi uma nova área para a contagem.
+
+### Campos de Frutas: passagem, Delibird e idoso
+
+Candidata em QA usando a [matriz aprovada de cinco canteiros](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/a274e07c7cf61814e9e2b45ac2852445966ba8fe/docs/alola/berry-fields-v01/map6034_usum_v01.json). A porta entre os Campos e a Rota 2 exige o resultado oficial da praia. O idoso oferece Oran Berry uma vez e Sitrus Berry ao mostrar Persim Berry, sem consumir esta última, conforme [detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-2#berry-fields). O interior e os outros itens dos Campos continuam pendentes. Prova do motor ainda em andamento, sem publicação.

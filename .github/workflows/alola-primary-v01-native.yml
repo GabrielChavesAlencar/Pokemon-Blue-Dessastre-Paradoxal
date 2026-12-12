@@ -26,6 +26,8 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_beach.py'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_beach*.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_big_wave_skull*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_berry_fields*'
+      - 'qa/regions/alola_campaign/primary_v01/berry_fields_usum_v01.json'
       - 'qa/regions/alola_campaign/primary_v01/big_wave_beach_usum_v01.json'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb'
@@ -70,7 +72,7 @@ jobs:
   home:
     if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/alola-mapas-principais-v01'
     runs-on: windows-2022
-    timeout-minutes: 55
+    timeout-minutes: 61
     env:
       PYTHONUTF8: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -175,6 +177,8 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_beach_native.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_big_wave_skull.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_big_wave_skull_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_berry_fields.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_berry_fields_native.rb
           if ($LASTEXITCODE -ne 0) { throw 'Testemunha da Praia Big Wave inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route2_ambush.rb
           if ($LASTEXITCODE -ne 0) { throw 'Roteiro do Ekans inválido.' }
