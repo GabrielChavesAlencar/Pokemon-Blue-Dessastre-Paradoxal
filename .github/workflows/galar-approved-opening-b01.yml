@@ -1,0 +1,43 @@
+name: Galar approved art - opening structural proof
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_approved_opening_b01.py'
+      - '.github/workflows/galar-approved-opening-b01.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-structural
+  cancel-in-progress: false
+jobs:
+  b01-structural:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout the tested revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load only pinned exterior art and geometry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Build and verify isolated RMXP fixtures
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 qa/mapid_lab/galar_approved_opening_b01.py \
+            approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$RUNNER_TEMP/galar-b01-detached"
+      - name: Retain receipt only, not the provisional fixtures
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-approved-opening-b01-structural-proof
+          path: ${{ runner.temp }}/galar-b01-detached/receipt.json
+          if-no-files-found: error
+          retention-days: 7
