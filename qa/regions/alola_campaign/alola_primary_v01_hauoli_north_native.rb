@@ -32,6 +32,32 @@ module AlolaPrimaryV01HauoliNorthProbe
     A.position==AT && !$game_player.passable?(11,1,8) && !File.exist?("Data/Map6011.rxdata")
   end
 
+  # Preserve the starter's authentic starter/quest inventory in the full-bag
+  # branch. An empty replacement removes key items that authenticate arrival.
+  def self.with_full_revive_pocket
+    original=$bag
+    sizes=Settings::BAG_MAX_POCKET_SIZE
+    $bag=Marshal.load(Marshal.dump(original))
+    pocket=GameData::Item.get(R::GIFT).pocket
+    cap=Settings::BAG_MAX_PER_SLOT
+    missing=cap-$bag.quantity(R::GIFT)
+    A.need(missing>=0 && (missing.zero? || $bag.add(R::GIFT,missing)),"cannot fill cloned Revive stack")
+    slots=$bag.instance_variable_get(:@pockets).fetch(pocket)
+    A.need(slots.is_a?(Array) && !slots.empty? && $bag.quantity(R::GIFT)==cap,"fixture pocket structure changed")
+    limits=sizes.dup
+    limits[pocket-1]=slots.length
+    Settings.send(:remove_const,:BAG_MAX_POCKET_SIZE)
+    Settings.const_set(:BAG_MAX_POCKET_SIZE,limits.freeze)
+    A.need(R.state && !$bag.can_add?(R::GIFT,R::COUNT),"full pocket must retain all route ownership proofs")
+    yield cap
+  ensure
+    $bag=original
+    if sizes && Settings::BAG_MAX_POCKET_SIZE!=sizes
+      Settings.send(:remove_const,:BAG_MAX_POCKET_SIZE)
+      Settings.const_set(:BAG_MAX_POCKET_SIZE,sizes)
+    end
+  end
+
   def self.run(phase,nonce,saves,profile)
     AlolaPrimaryV01LillieProbe.ensure_stone_catalog
     slot=File.expand_path(SaveData.get_full_path("File A"))
@@ -62,15 +88,9 @@ module AlolaPrimaryV01HauoliNorthProbe
         act(11,:unavailable)
         A.need(lines.empty? && bag_before==B.inventory,"Lillie gift bypassed Ilima")
         $PokemonGlobal.instance_variable_set(field,honest)
-        scratch_original=$bag
-        begin
-          $bag=PokemonBag.new
-          N.with_full_pocket(R::GIFT) do |capacity|
-            act(11,:bag_full)
-            A.need($bag.quantity(R::GIFT)==capacity && !R.state["gift"],"full bag consumed the gift")
-          end
-        ensure
-          $bag=scratch_original
+        with_full_revive_pocket do |capacity|
+          act(11,:bag_full)
+          A.need($bag.quantity(R::GIFT)==capacity && !R.state["gift"],"full bag consumed the gift")
         end
         walk("lillie-tauros")
         act(13,:not_yet)
