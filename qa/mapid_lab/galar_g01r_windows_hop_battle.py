@@ -48,7 +48,7 @@ def run(base,art,interior,archive,mesa,last,report):
     station=fixture["masks"][2]
     check(post[18][9]!=15 and post[17][9]==15 and post[18][9]&8 and
           post[16][42]!=15 and post[15][42]!=15 and not post[16][42]&8 and
-          post[16][43]!=15 and not post[16][42]&4 and
+          post[16][41]!=15 and not post[16][42]&2 and not post[16][41]&4 and
           station[42][14]!=15 and station[41][14]!=15 and not station[42][14]&8,
           "authored frontage or Leon dry contact cells changed")
     game=runner/"blue-galar-r-candidate"

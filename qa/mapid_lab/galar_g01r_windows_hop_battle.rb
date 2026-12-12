@@ -224,7 +224,7 @@ module BlueGalarG01R
     attr_accessor :target_window,:battle_scene,:fight_target,:battle_ops,:fight_moves,:engine_starts,
                   :engine_end,:battle_mode,:battle_deadline,:engine_roster,:engine_faints,:battle_messages
   end
-  HOP={map:7000,id:3,xy:[43,16],approach:[42,16],direction:6}.freeze
+  HOP={map:7000,id:3,xy:[41,16],approach:[42,16],direction:4}.freeze
   HOP_CHAR="trainer_BLUE_GALAR_HOP_QA".freeze
 
   module EngineBattleTap
@@ -449,7 +449,7 @@ module BlueGalarG01LWindows
     page.trigger=0
     page.through=false
     page.graphic.character_name=p::HOP_CHAR
-    page.graphic.direction=4
+    page.graphic.direction=6
     page.list=[
       RPG::EventCommand.new(355,0,["BlueGalarG01R.capture(BlueGalarFirstHopBattle.challenge(self))"]),
       RPG::EventCommand.new(0,0,[])]

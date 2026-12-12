@@ -10,8 +10,8 @@ module BlueGalarFirstHopBattle
   MAP=7000
   EVENT=3
   STAND=[42,16].freeze
-  ACTOR=[43,16].freeze
-  DIRECTION=6
+  ACTOR=[41,16].freeze
+  DIRECTION=4
   KEY=:@blue_galar_first_hop_battle_v1
   MILESTONE="galar.story.first-hop-battle.v1".freeze
   WOOL=[:WOOLOO,3,[:TACKLE].freeze,:RUNAWAY].freeze
