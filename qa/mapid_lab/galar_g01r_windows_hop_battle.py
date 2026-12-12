@@ -2,6 +2,7 @@
 import importlib
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import shutil
@@ -95,6 +96,12 @@ def run(base,art,interior,archive,mesa,last,report):
     cp,n,compiled=prior.exe(game,profile,"compile","compiled.json",token,2)
     check(compiled.get("no_peer_maps") is True and (game/"Data"/"PluginScripts.rxdata").is_file(),"missing native compilation")
     before=prior.snapshot(game)
+    trace=game/"Data"/"blue-radical-ai.log"
+    policy=game/"Plugins"/"ZZZZZ Blue Radical AI"/"Policy.rb"
+    check(trace not in before and policy.read_bytes()==
+          (ROOT/"scripts"/"radical_ai"/"Policy.rb").read_bytes() and
+          b"LOG = 'Data/blue-radical-ai.log'" in policy.read_bytes(),
+          "unexpected pre-existing battle trace or unverified trace writer")
     controls,files,tri_expected=tri.mount(game,stage,wire)
     hm_controls,hm_files,hm_expected,home=home_runner.mount_home(game,recipe)
     variant=runner/"blue-galar-r-variant"/"blue-galar-l-profile"
@@ -140,6 +147,15 @@ def run(base,art,interior,archive,mesa,last,report):
                         ("changed",lambda p:p in expected and p in current and expected[p]!=current[p]))}
         check(current==expected,label+" exact unmount snapshot differs: "+json.dumps(differences))
     assert_same_snapshot(base,baseline,"untouched source checkout")
+    if trace.exists() or trace.is_symlink():
+        verified=prior.regular(trace,game,2_001_000)
+        check(verified==trace and trace not in before,"refusing to remove any pre-existing data")
+        rows=verified.read_text(encoding="utf-8").splitlines()
+        check(rows and all(len(row.split(" | ",2))==3 and re.fullmatch(
+              r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{4}",row.split(" | ",2)[0]) for row in rows),
+              "new AI trace does not match the authenticated text writer")
+        verified.unlink()
+        print(f"Removed only the freshly generated native AI trace ({len(rows)} records)",flush=True)
     assert_same_snapshot(game,before,"temporary candidate")
     scripts.write_bytes(old_scripts);hooks.unlink()
     for f in additions:f.unlink()
