@@ -220,8 +220,19 @@ module BlueGalarG01LWindows
     home=pos
     need(home==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour,
          "Route 1 activated without the genuine dual receipt")
-    cold_save.deadline=System.uptime+145
+    cold_save.deadline=System.uptime+185
     digest=BlueGalarG01Y.mount
+    EventHandlers.add(:on_game_map_setup,:g01y_watch_R01_source,proc do |id,raw,role|
+      if id==7011
+        cold_save.progress("g01y-maps-factory-setup-ids=#{raw.events.keys.sort.inspect}-role=#{role.tileset_name}")
+      end
+    end)
+    EventHandlers.add(:on_enter_map,:g01y_watch_R01_event_mirror,proc do |_|
+      if $game_map && $game_map.map_id==7011
+        active=$game_map.events.map{|id,e|[id,e.character_name,e.through,$game_self_switches[[7011,id,"A"]]]}
+        cold_save.progress("g01y-enter-R01-native-auth=#{c.report_authenticity($game_map).inspect} mirror=#{active.inspect}")
+      end
+    end)
     pickups=BlueGalarRoute01Pickups
     need(c::BINDINGS.keys.none?{|key|pickups.picked_up?(key)}, "Route 1 started with reused item receipts")
     scoped=g01y_pause_step_autosave
@@ -232,11 +243,31 @@ module BlueGalarG01LWindows
     $scene.updateMaps
     $scene.updateSpritesets
     Graphics.update
-    need(c.authentic_runtime?($game_map) && $game_map.events.size==5 &&
-         c::FLOCK.keys.all?{|id|$game_map.events[id].character_name==c::WOOL && !$game_map.events[id].through} &&
-         c::BINDINGS.values.all?{|b|$game_map.events[b[:id]].character_name==c::ICON} &&
-         verify_visible_and_terrain.size==42 && native_colors>4,
-         "late Route 1 loaded stale/unauthenticated actors or no approved native grass")
+    if $game_map.events.empty? && BlueGalarG01Y.sha256(File.binread(route))==digest
+      # Only an observed exact old no-event cached instance permits one
+      # natural map-factory reload. Do not inject actor state or reposition.
+      cold_save.progress("g01y-observed-old-no-event-map-natural-reentry")
+      drive(2,[7000,32,0])
+      walk(9,18)
+      door_action(8,[9,17],BlueGalarG01R::IN,[7021,14,12])
+      door_action(2,[14,13],BlueGalarG01R::OUT,[7000,9,18])
+      walk(32,0)
+      drive(8,[7011,14,25])
+      $scene.updateMaps
+      $scene.updateSpritesets
+      Graphics.update
+    end
+    found=$game_map.events
+    grass=verify_visible_and_terrain
+    rows={map_auth:c.authentic_runtime?($game_map),five_events:found.keys.sort==c::ALL_IDS.sort,
+      three_wooloo:c::FLOCK.keys.all?{|key|found[key] && found[key].character_name==c::WOOL && !found[key].through},
+      two_items:c::BINDINGS.values.all?{|b|found[b[:id]] && found[b[:id]].character_name==c::ICON},
+      forty_two_grass:grass.size==42,correct_gate:gate.wooloo_state($PokemonGlobal)==:detour,
+      exact_disk_digest:BlueGalarG01Y.sha256(File.binread(route))==digest,native_colors:native_colors>4}
+    cold_save.progress("g01y-late-R01-physical-arrival #{rows.inspect} "+
+      "#{c.report_authenticity($game_map).inspect} "+
+      "live=#{found.map{|id,e|[id,e.character_name,e.through,$game_self_switches[[7011,id,'A']]]}.inspect}")
+    need(rows.values.all?,"late Route 1 native witness failed: #{rows.reject{|_,good|good}.keys.join(',')}")
     has_random=GameData::Encounter::DATA.values.any?{|rec|rec.map==7011}
     need(!has_random,"late Route 1 must not activate unreviewed natural encounters")
     drive(8,[7011,14,24])

@@ -70,6 +70,13 @@ module BlueGalarRoute01NativePages
       Marshal.dump(m.data)==@plane && @pages
     m.events.all?{|id,event|Marshal.dump(event.instance_variable_get(:@event))==@pages[id]}
   end
+  # Read-only diagnostics. Do not rewrite the trusted map or the save state.
+  def report_authenticity(m)
+    {id:m.map_id,dims:[m.width,m.height],expected:ALL_IDS.sort,actual:m.events.keys.sort,
+     plane:Marshal.dump(m.data)==@plane,
+     page_bytes:m.events.transform_values{|e|Marshal.dump(e.instance_variable_get(:@event))}.
+       to_h{|id,bytes|[id,@pages && @pages[id]==bytes]},live:!!@live}
+  end
   def refresh!
     return false unless active_map? && authentic_runtime?($game_map) && $game_self_switches
     stage=BlueGalarRoute01PostWealdSourceGate.wooloo_state($PokemonGlobal)
