@@ -1,0 +1,113 @@
+name: "Galar G01R - actual Game.exe Postwick first Hop battle"
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - '.github/workflows/galar-approved-opening-b01r.yml'
+      - 'qa/mapid_lab/galar_g01r_windows_hop_battle.*'
+      - 'scripts/regions/GalarFirstHopBattle.rb'
+      - 'qa/mapid_lab/galar_g01r_hop_standin.py'
+      - 'qa/mapid_lab/galar_g01r_pbs/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: galar-approved-campaign-b01r
+  cancel-in-progress: false
+jobs:
+  seam-native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 32
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '4'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+      GIT_CONFIG_KEY_2: core.autocrlf
+      GIT_CONFIG_VALUE_2: 'false'
+      GIT_CONFIG_KEY_3: core.eol
+      GIT_CONFIG_VALUE_3: lf
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Use approved geometry and locked validation pictures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Use approved protagonist interior V1 reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_galar_home
+          persist-credentials: false
+          sparse-checkout: docs/galar/interiores-v1
+      - name: Confirm exact G01Q actual Game.exe run and retrieve only its JSON
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/49009988505" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.head_sha -ne '17c272921c58297ca0eb436dac7e5776fac0a7d4' -or $run.head_branch -ne 'qa/galar-approved-campaign-20261212' -or $run.repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.path -ne '.github/workflows/galar-approved-opening-b01q.yml') { throw 'G01Q predecessor does not match' }
+          $artifact = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/16632575442" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $artifact.expired -or $artifact.size_in_bytes -ne 674 -or $artifact.workflow_run.id -ne 49009988505 -or $artifact.digest -ne 'sha256:1ded8d35c5f408c8c0c9a2f96ae8d08871ed7ad096ddaf794fa130bfc6806fe3') { throw 'G01Q receipt artifact identity changed' }
+          gh run download 49009988505 --repo $env:GITHUB_REPOSITORY --name 'galar-g01q-windows-game-exe-shared-title' --dir "$env:RUNNER_TEMP/galar-g01r-predecessor"
+          if ($LASTEXITCODE -ne 0) { throw 'G01Q receipt unavailable' }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned Decades base without regional installs
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Scratch directories are not fresh' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT,Path('game'),skip_kanto=True,install_windows_editor=False,isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'Previously authorized Decades QA base failed' }
+      - name: Authenticate the donor RAR and exact rendering dependencies
+        run: |
+          python -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned render dependencies unavailable' }
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-l-original.rar'
+          @'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          '@ | python - "$archive"
+          if ($LASTEXITCODE -ne 0) { throw 'Original donor did not validate' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-l-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-galar-l-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Fight the first authored Hop battle through actual Windows battle menus
+        run: |
+          ruby -c scripts/regions/GalarFirstHopBattle.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Hop event source' }
+          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Shared title source regressions failed' }
+          ruby -c qa/mapid_lab/galar_g01r_windows_hop_battle.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }
+          python qa/mapid_lab/galar_g01r_windows_hop_battle.py game approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 approved_galar_home/docs/galar/interiores-v1 "$env:RUNNER_TEMP/blue-galar-l-original.rar" "$env:RUNNER_TEMP/blue-galar-l-mesa" "$env:RUNNER_TEMP/galar-g01r-predecessor/blue-galar-q-proof.json" "$env:RUNNER_TEMP/blue-galar-r-proof.json"
+          if ($LASTEXITCODE -ne 0) { throw 'No successful actual Game.exe proof' }
+      - name: Upload only native receipt; no artwork, save or game binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01r-windows-game-exe-hop
+          path: ${{ runner.temp }}/blue-galar-r-proof.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,6 @@
+# Original temporary QA stand-in; not authenticated original Hop art.
+[BLUE_GALAR_HOP_QA]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 80
+SkillLevel = 10

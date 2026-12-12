@@ -1,0 +1,31 @@
+# Postwick first Hop battle; no early rival, no Route 2 variant, no items.
+[BLUE_GALAR_HOP_QA,Hop,0]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,3
+    Moves = TACKLE
+    Ability = RUNAWAY
+    Gender = Male
+Pokemon = SOBBLE,5
+    Moves = POUND,GROWL
+    Ability = TORRENT
+    Gender = Male
+[BLUE_GALAR_HOP_QA,Hop,1]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,3
+    Moves = TACKLE
+    Ability = RUNAWAY
+    Gender = Male
+Pokemon = GROOKEY,5
+    Moves = SCRATCH,GROWL
+    Ability = OVERGROW
+    Gender = Male
+[BLUE_GALAR_HOP_QA,Hop,2]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,3
+    Moves = TACKLE
+    Ability = RUNAWAY
+    Gender = Male
+Pokemon = SCORBUNNY,5
+    Moves = TACKLE,GROWL
+    Ability = BLAZE
+    Gender = Male
