@@ -212,17 +212,18 @@ module BlueGalarG01LWindows
 
   def self.g01y_late_route
     c=BlueGalarRoute01NativePages
-    pickups=BlueGalarRoute01Pickups
     gate=BlueGalarRoute01PostWealdSourceGate
     cold_save=BlueGalarG01W
     route="Data/Map7011.rxdata"
     original=File.binread(route)
     scoped=nil
     home=pos
-    need(home==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour &&
-         c::BINDINGS.keys.none?{|key|pickups.picked_up?(key)}, "Route 1 activated from a fabricated or repeated receipt")
+    need(home==[7021,24,7] && gate.wooloo_state($PokemonGlobal)==:detour,
+         "Route 1 activated without the genuine dual receipt")
     cold_save.deadline=System.uptime+145
     digest=BlueGalarG01Y.mount
+    pickups=BlueGalarRoute01Pickups
+    need(c::BINDINGS.keys.none?{|key|pickups.picked_up?(key)}, "Route 1 started with reused item receipts")
     scoped=g01y_pause_step_autosave
     walk(14,12)
     door_action(2,[14,13],BlueGalarG01R::OUT,[7000,9,18])

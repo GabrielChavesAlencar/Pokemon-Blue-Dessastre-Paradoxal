@@ -18,6 +18,8 @@ G01X_BRANCH="refs/heads/qa/galar-g01x-native-route01-20261212"
 BASE="6b1aea56d138cc79dc30d2e4f5e50639ca12bc5fa1f247a45eac01e4c0144e07"
 ROLE="fdca4ef667c4db9cec85ea57a815d530b3404a1f44a34eee81f451d7c0f3360c"
 ITEMS="5aa8e54e8bbe1c6c928dab0f0b4073227ebc2ceb"
+SEALED_NATIVE="c06db2a3b17723c032914b04c1255d9109255b2483071b3e6ab62499bbb798b5"
+SEALED_BIND="bf931c3d1016cc23f8d144dd774df508d7fa6d95e8d2b108c36775ab50a49516"
 XB=Path(x.__file__).resolve()
 old_assemble=x.assemble_runtime
 old_overlay=x.overlay_v_host
@@ -158,7 +160,7 @@ def y_prepare_seal(game,profile,compile_pid,exe):
         before_native=v.prior.regular(roundtrip,profile,500_000).read_bytes()
         revision=seal_map(raw,original,before_native)
         binding=sha(("\n".join(["7011",revision]+[",".join(map(str,row)) for row in SOURCE_IDS])).encode())
-        check(native["native_sha256"]==revision and native["binding_sha"]==binding and
+        check(native["native_sha256"]==revision==SEALED_NATIVE and native["binding_sha"]==binding==SEALED_BIND and
               route.read_bytes()==original,"native and independently inspected R01 digests differ")
         print("G01Y host independently locked native Map7011, role, 5 pages and binding",revision,binding,flush=True)
         return {"raw":raw,"revision":revision,"binding":binding,"original":original,"roles":roles,
