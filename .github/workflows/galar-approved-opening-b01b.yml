@@ -1,0 +1,59 @@
+name: Galar opening - durable prologue contract
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'scripts/regions/GalarApprovedOpening.rb'
+      - 'qa/mapid_lab/test_galar_approved_opening.rb'
+      - '.github/workflows/galar-approved-opening-b01b.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-b01b
+  cancel-in-progress: false
+jobs:
+  b01b-prologue-contract:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout the tested revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load pinned scene premises
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Check approximate actor anchors against the approved footprints
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+          sys.path.insert(0, "qa/mapid_lab")
+          import galar_approved_opening_b01 as b
+          designs = b.geometry(pathlib.Path("approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3"))
+          paths, _ = b.terrain(designs)
+          # Candidate coordinates in the Ruby fixture, not a native door registration.
+          known = ((7001, "Estação", (14,41), (14,42), (6,34,16,7)),
+                   (7000, "Hop e Leon", (42,15), (42,16), (40,9,9,6)))
+          tests = pathlib.Path("qa/mapid_lab/test_galar_approved_opening.rb").read_text()
+          for mid, role, actor, standing, expected in known:
+              foot = [(x,y,w,h) for name,x,y,w,h,_ in designs[mid]["site_footprints"] if name == role]
+              assert foot == [expected], (mid, role, foot)
+              x,y,w,h = expected
+              assert x <= actor[0] < x+w and actor[1] == y+h and actor != standing
+              assert standing == (actor[0],actor[1]+1) and standing in paths[mid]
+              assert "map: %d,id:" % mid in tests and "xy: [%d,%d],approach: [%d,%d]" % (*actor,*standing) in tests
+          print("MAPID_GALAR_G01B_SCENE_ANCHORS_DRAFT_OK references=2 native_events=0")
+          PY
+      - name: Exercise the isolated storage and cold-read contract
+        run: |
+          ruby --version
+          ruby -c scripts/regions/GalarApprovedOpening.rb
+          ruby qa/mapid_lab/test_galar_approved_opening.rb
