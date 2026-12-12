@@ -132,8 +132,15 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     forest_stage=runner/"blue-galar-s-forest"
     stage_forest.stage(art,archive,forest_stage)
     rebuild=json.loads((forest_stage/"receipt.json").read_bytes())
-    check(all(d[k]==rebuild[k] for k in ("map_sha256","roles_sha256","atlas_sha256","layer_sha256","contacts")),
-          "G01S forest bytes differ from the exact already-green dry specimen")
+    # Follow the green native dry proof: require the serialized map/tileset,
+    # every decoded RGBA layer and exact contacts. PNG DEFLATE bytes can differ
+    # across hosts; the verified native mounter separately authenticates the
+    # local generated PNG against its own stage digest before Game.exe.
+    wrong=[k for k in ("map_sha256","roles_sha256","layer_sha256","contacts") if d[k]!=rebuild[k]]
+    check(not wrong,"G01S exact forest map/role/RGBA/contact mismatch: "+",".join(wrong))
+    same_png_encoding=d["atlas_sha256"]==rebuild["atlas_sha256"]
+    print("G01S forest staging hash parity: map/role/RGBA/contacts=true compressed_png="+
+          str(same_png_encoding).lower(),flush=True)
     triple=importlib.import_module("galar_wedgehurst_v1_opening_trio")
     housing=importlib.import_module("galar_g01o_postwick_home")
     stage=runner/"blue-galar-r-staging"
@@ -281,7 +288,8 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     for f in additions:f.unlink()
     public={"schema":"galar-g01s-native-hop-guarded-weald-roundtrip-v1","commit":os.environ["GITHUB_SHA"],
             "hop_predecessor_run":49016151621,"weald_dry_predecessor_run":49015839018,
-            "weald_detached_map_sha256":DETACHED_MAP,
+            "weald_detached_map_sha256":DETACHED_MAP,"exact_four_forest_stage_identities":True,
+            "same_compressed_png_as_detached":same_png_encoding,
             "marker":MARKER,"predecessor_run":49009988505,"native_game_exe":True,
             "original_art_authentication":False,"hop_sprite":"original generic temporary QA stand-in",
             "all_pbs_variants_use_native_compiler":True,"tested_native_wins":1,
