@@ -19,6 +19,8 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_north.*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_north_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles.*'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles_native.rb'
       - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.*'
@@ -153,6 +155,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_gifts.rb.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_school_wild.rb
           if ($LASTEXITCODE -ne 0) { throw 'Script escolar inválido: alola_primary_v01_school_wild.rb.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_north.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Saida norte de Hauoli inválida.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_north_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Testemunha da saida norte de Hauoli inválida.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_battles.rb
           if ($LASTEXITCODE -ne 0) { throw 'Eventos de batalha de Hauoli inválidos.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_hauoli_battles_native.rb

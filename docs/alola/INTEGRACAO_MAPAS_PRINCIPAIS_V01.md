@@ -119,3 +119,9 @@ Em teste: Lillie na boutique após o Poké Finder, a introdução de Ilima aos a
 ### Batalhas perto da loja de Malasadas
 
 Candidata no Map6001, a partir do save real da etapa anterior: recruta da Team Skull (Zubat L9), cura única da equipe e desafio de Ilima (Yungoos L10, Smeargle L11 com ataque de acordo com o inicial), na ordem de [Ultra Sun/Ultra Moon](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_2#VS_Team_Skull). A batalha de Hau com o segundo recruta é narrada; Ilima usa arte provisória em QA. O equilíbrio nativo de Blue é mantido. A prova exige abordagens físicas, recusa, derrota/revanche, vitórias sem repetição e reabertura. Ainda sem declarar vitória em Game.exe, sem novo MapID e sem abrir a Rota 2.
+
+[Game.exe #48910857478](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48910857478) comprovou derrota/revanche do recruta, vitórias sobre Team Skull e Ilima, cura de Ilima uma vez e reabertura sem repetir nem perder o adesivo. A checagem exige Pursuit no time autoral antes do motor, e Payback na projeção nativa observada neste fixture; o balanceamento de Blue não foi alterado.
+
+### Saída norte, Lillie e segundo Tauros
+
+A próxima rodada usa o save descartável das batalhas nativas. Lillie encontra o jogador após Ilima e entrega 3 Revives, com direito a tentar de novo se a bolsa estiver cheia; isso não deve travar a história. Hala vem antes da tentativa com Tauros, e a escolha dos chifres precisa liberar fisicamente o caminho. A prova mantém o Map6011 ausente: chega-se ao limite norte, mas não se cruza ainda. Fonte: [roteiro de Ultra Sun na saída de Hau’oli](https://gamefaqs.gamespot.com/3ds/210930-pokemon-ultra-sun/faqs/75677/hauoli-city-marina). Ainda não é publicação nem validação nativa desta cena.

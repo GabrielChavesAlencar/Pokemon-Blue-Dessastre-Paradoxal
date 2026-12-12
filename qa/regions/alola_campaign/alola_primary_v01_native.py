@@ -28,6 +28,7 @@ from alola_primary_v01_school_interior import MAP as SCHOOL_BUILDING, build_inte
 from alola_primary_v01_school_story_movement import proven_story_legs
 from alola_primary_v01_hauoli_commercial import mount_commercial
 from alola_primary_v01_hauoli_battles import mount_battles
+from alola_primary_v01_hauoli_north import mount_north
 from alola_primary_v01_hauoli_bureau import MAP as TOURIST_BUREAU, mount_bureau, reserve_bureau
 from alola_primary_v01_hauoli_entry import CITY as HAUOLI, mount_city
 from alola_primary_v01_school_exit import TAUROS_GIT_BLOB, TAUROS_SIZE, exit_events
@@ -877,6 +878,34 @@ def main():
         boot(game,battles,"hauoli_battles_v01_cold",f"{nonce},{battle_cold},{HAUOLI},1",battle_env,1)
         require(sha(battle_save)==battle_hash and sha(commercial_save)==commercial_hash and sha(bureau_save)==bureau_hash,
                 "Hauoli battles wrote outside their disposable progression")
+        north_map,north_legs=mount_north(hauoli_path.read_bytes(),tiles[route_slot])
+        require(sha(hauoli_path)==issued[hauoli_path.name.casefold()] and 6011 not in index,
+                "Hauoli north staging must preserve earlier city and seal Route2")
+        hauoli_path.write_bytes(north_map)
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        for tag,leg in north_legs.items():
+            require(0<len(leg)<=50,"unchecked Hauoli north approach")
+            (data/f"alola-primary-v01-hauoli-north-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(d,HAUOLI,x,y))) for d,x,y in leg)+"\n",encoding="ascii")
+        for src in ("alola_primary_v01_hauoli_north.rb","alola_primary_v01_hauoli_north_native.rb"):
+            shutil.copy2(Path(__file__).with_name(src),data/src)
+        north=runner/"blue-alola-primary-hauoli-north-profile"
+        for d in ("appdata","local","home","saves"):
+            (north/d).mkdir(parents=True)
+        north_save=north/"saves"/battle_save.name
+        shutil.copyfile(battle_save,north_save)
+        require(sha(north_save)==battle_hash,"Hauoli north must start from actual Ilima battle save")
+        north_env=dict(env,APPDATA=str(north/"appdata"),LOCALAPPDATA=str(north/"local"),
+                       USERPROFILE=str(north/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(north))
+        north_mark="ALOLA_PRIMARY_V01_HAUOLI_NORTH_REVIVES_TAUROS_NATIVE_OK"
+        north_cold="ALOLA_PRIMARY_V01_HAUOLI_NORTH_REOPEN_OK"
+        boot(game,north,"hauoli_north_v01",f"{nonce},{north_mark},{HAUOLI},1",north_env,1,timeout=220)
+        north_hash=sha(north_save)
+        require(north_hash!=battle_hash and list((north/"saves").iterdir())==[north_save],
+                "Hauoli north did not create exactly its own progression")
+        boot(game,north,"hauoli_north_v01_cold",f"{nonce},{north_cold},{HAUOLI},1",north_env,1)
+        require(sha(north_save)==north_hash and sha(battle_save)==battle_hash and sha(commercial_save)==commercial_hash,
+                "Hauoli north wrote an earlier save")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -888,6 +917,7 @@ def main():
             all(sha(original_data/k)==v for k,v in protected.items()),"original harness changed")
     receipt.write_text(json.dumps({"marker":CASE,"native_warps":2,"old_maps":len(stock),
         "persisted_door_events":2,"approved_home_steps":len(steps),"npc_and_prop_events":4,"route_pickup_events":2,"item_activation_exercised":True,"full_bag_fixture":True,"cold_reload":True,"native_land_terrain_cells":len(grass),"wild_battles_exercised":True,"wild_capture_count":1,"wild_capture_fixture_ball":"QUICKBALL","no_captures_on_path_or_before_starter":True,"bound_native_grass_cells":78,"native_generated_wild_pokemon":960,"active_candidate_tables":2,"route_door":[42,36],"route_arrival":[42,37],
+        "hauoli_north_revives_once":True,"hauoli_north_full_bag_retry":True,"hauoli_north_tauros_moved":True,"hauoli_north_cold_reopen":True,
         "hauoli_malasada_grunt_retry":True,"hauoli_ilima_heal_once":True,"hauoli_malasada_native_wins":2,"hauoli_malasada_battles_cold_reopen":True,
         "hauoli_commercial_sticker_once":True,"hauoli_malasada_intro":True,"hauoli_commercial_cold_reopen":True,
         "hauoli_bureau_entry":True,"hauoli_pikachu_seen_not_captured":True,"hauoli_finder_cold_reopen":True,
@@ -939,6 +969,8 @@ def main():
     print(commercial_cold)
     print(battle_mark)
     print(battle_cold)
+    print(north_mark)
+    print(north_cold)
     print("ALOLA_PRIMARY_V01_LOAN_TUTORIAL_FESTIVAL_ORDER_NATIVE_OK")
     print(kukui_mark)
     print(kukui_cold)
