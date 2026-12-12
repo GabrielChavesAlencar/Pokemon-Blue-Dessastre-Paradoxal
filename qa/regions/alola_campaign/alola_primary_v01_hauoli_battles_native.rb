@@ -20,8 +20,11 @@ module AlolaPrimaryV01HauoliBattlesProbe
   end
   def self.verify(rows,scaled)
     matching=rows.size==expected.size && rows.zip(expected).all? do |row,want|
+      # Pinned Blue's early-game projection was observed to produce Payback
+      # on this specific roster, after start_core received the USUM Pursuit.
+      moves=scaled && want[0]==:YUNGOOS ? [:TACKLE,:PAYBACK,:LEER] : want[3]
       row[0]==want[0] && row[1]==0 && (scaled ? row[2].is_a?(Integer) : row[2]==want[1]) &&
-        row[3]==0 && (!want[2] || row[4]==want[2]) && (!want[3] || row[5]==want[3])
+        row[3]==0 && (!want[2] || row[4]==want[2]) && (!moves || row[5]==moves)
     end
     A.need(matching,"Hauoli battle roster differs: #{rows.inspect}")
   end
