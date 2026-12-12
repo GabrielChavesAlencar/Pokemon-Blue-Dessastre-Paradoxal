@@ -1,0 +1,53 @@
+name: Galar G01D - Route 1 encounters structural plan
+on:
+  push:
+    branches: [qa/galar-approved-campaign-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_approved_opening_b01d_encounters.py'
+      - '.github/workflows/galar-approved-opening-b01d.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-approved-campaign-g01d
+  cancel-in-progress: false
+jobs:
+  b01d-reference:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-approved-campaign-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load approved exterior geometry
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Load pinned reference data, do not execute upstream tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: kwsch/PKHeX
+          ref: 86d58edd5280da16f0bd7d2b9db105b36eadccb4
+          path: pkhex_reference
+          persist-credentials: false
+          sparse-checkout: |
+            PKHeX.Core/Resources/legality/wild/Gen8
+            PKHeX.Core/Resources/text/locations/gen8
+      - name: Validate exact versions, methods, levels and starter-gated grass masks
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 qa/mapid_lab/galar_approved_opening_b01d_encounters.py \
+            approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 \
+            pkhex_reference "$RUNNER_TEMP/galar-g01d/receipt.json"
+      - name: Retain detached reference receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01d-route01-encounter-plan
+          path: ${{ runner.temp }}/galar-g01d/receipt.json
+          if-no-files-found: error
+          retention-days: 7
