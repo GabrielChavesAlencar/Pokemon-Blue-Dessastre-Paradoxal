@@ -58,6 +58,10 @@ def assemble_runtime(probe):
         '    forest_path="Data/Map7022.rxdata"\n    marker=BlueRegionStart::GALAR_OPENING_READY\n')
     put('originals=[data,town_path,inside_path,station_path]','originals=[data,town_path,inside_path,station_path,forest_path]')
     put('[7012,7022,7023,7024].none?','[7012,7023,7024].none?')
+    put('      p.checkpoint("actual-G01Q-title-home-opening")\n',
+        '      p.checkpoint("actual-G01Q-title-home-opening")\n      g01s_no_autosave_begin\n')
+    put('      originals.each{|p,b|File.binwrite(p,b)}',
+        '      originals.each{|p,b|File.binwrite(p,b)}\n      g01s_restore_autosave')
     put('      add_hop(town)\n      save_data(town,town_path)',
         '      add_hop(town)\n      forest=load_data(forest_path)\n'
         '      need(maps.key?(7022) && forest.events.empty? && forest.encounter_list.empty? &&\n'
@@ -161,6 +165,8 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
     check(not game.exists() and not profile.exists(),"candidate paths already used")
     baseline=prior.snapshot(base)
     shutil.copytree(base,game,ignore=shutil.ignore_patterns(".git"))
+    pinned(game/"Plugins/Auto Multi Save/Auto Multi Save.rb",
+           "a4ef19231e504157ce39ab3161a416bcb840d719")
     profile.mkdir()
     for n in ("appdata","local","home","saves"):(profile/n).mkdir()
     prior.no_saves(game,profile)
@@ -253,6 +259,16 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
             genuine.append(witness)
             print("G01R verified battle fields before scratch cleanup:",json.dumps(witness),flush=True)
             prior.no_saves(game,variant)
+            check(not any(p.is_file() and p.name in {"Auto 1.rxdata","Auto 2.rxdata","Auto 3.rxdata"}
+                          for root in (game,variant) for p in root.rglob("Auto *.rxdata")),
+                  "a stock autosave exists in the candidate")
+            points=(variant/"home-checkpoints.txt").read_text(encoding="ascii").splitlines()
+            check(points.count("detached-stock-step-autosave-in-disposable-process")==1 and
+                  points.count("restored-stock-step-autosave-in-disposable-process")==1 and
+                  points.index("detached-stock-step-autosave-in-disposable-process") <
+                  points.index("production-weald-native-out-and-back") <
+                  points.index("restored-stock-step-autosave-in-disposable-process"),
+                  "no disposable-only stock step autosave scope")
             if is_win:break
         check(genuine[-1]["engine_decision"]==1,
               "three distinct native first Hop trials resolved but none produced a win")
@@ -299,6 +315,7 @@ def run(base,art,interior,weald_src,archive,mesa,last,hop_json,forest_json,detac
             "native_loss_no_blackout_rule_configured":True,"native_exp_engine":True,"exp_parity_with_SwSh_tested":False,
             "weald_mounted":True,"stock_title":True,"installer":False,"base_restored":True,
             "initial_weald_story_emitter":False,"gifts":False,"encounters":False,"cold_continue":False,
+            "stock_step_autosave_scoped_off_and_restored":True,"native_autosave_write_tested":False,
             **{k:v for k,v in r.items() if k not in ("mode","nonce","marker")}}
     report.write_text(json.dumps(public,indent=2)+"\n",encoding="utf8")
     print(MARKER,f"scorbunny_vs_wooloo3_grookey5=true real_move_acceptances={r['real_move_acceptances']} "

@@ -61,6 +61,32 @@ module BlueGalarG01LWindows
     end
   end
 
+  def self.g01s_no_autosave_begin
+    need(Dir.empty?(@saves) && pos==[7021,7,7] && $player.party.empty? &&
+         SaveData::SAVE_DIR==@saves && !@g01s_saved_auto,"not the isolated pre-walk scope")
+    book=EventHandlers.class_variable_get(:@@events).fetch(:on_player_step_taken)
+    slots=book.instance_variable_get(:@callbacks)
+    proc=slots.fetch(:auto_save)
+    need(proc.is_a?(Proc) && proc.source_location==["[Auto Multi Save] Auto Multi Save.rb",37],
+         "step autosave slot is not the authenticated Decades handler")
+    @g01s_saved_auto=proc
+    need(EventHandlers.remove(:on_player_step_taken,:auto_save).equal?(proc) && !slots.key?(:auto_save),
+         "failed to detach only the isolated step autosave")
+    BlueGalarG01R.checkpoint("detached-stock-step-autosave-in-disposable-process")
+  end
+
+  def self.g01s_restore_autosave
+    return unless @g01s_saved_auto
+    book=EventHandlers.class_variable_get(:@@events).fetch(:on_player_step_taken)
+    slots=book.instance_variable_get(:@callbacks)
+    need(!slots.key?(:auto_save),"unexpected autosave mutation during this probe")
+    EventHandlers.add(:on_player_step_taken,:auto_save,@g01s_saved_auto)
+    need(slots[:auto_save].equal?(@g01s_saved_auto) && Dir.empty?(@saves),
+         "loss of original native autosave callback or a leaked save")
+    @g01s_saved_auto=nil
+    BlueGalarG01R.checkpoint("restored-stock-step-autosave-in-disposable-process")
+  end
+
   def self.g01s_before_hop_assertion(label)
     need(!BlueGalarWealdDoor.legitimate_visit?(:postwick) && !BlueGalarWealdDoor.allowed?(Object.new,:postwick),
          "accepting an early or unbound forest entrant")
