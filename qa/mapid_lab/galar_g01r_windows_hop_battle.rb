@@ -703,6 +703,7 @@ module BlueGalarG01LWindows
       p.menu_for([[:confirm,1]])
       pre_money=$player.money
       pre_wins=$stats.trainer_battles_won
+      pre_losses=$stats.trainer_battles_lost
       pre_outcome=$game_variables[1]
       need(hop_action==:declined && p.selection.empty? && BlueGalarFirstHopBattle.completion_receipt.nil? &&
            $stats.trainer_battles_won==pre_wins && new_mon.hp==new_mon.totalhp,
@@ -722,22 +723,29 @@ module BlueGalarG01LWindows
         p.battle_mode=false
       end
       receipt=BlueGalarFirstHopBattle.completion_receipt
+      decision=p.engine_end
+      win=decision==1
+      money_delta=$player.money-pre_money
+      # A natural defeat is valid progression in SwSh; stock Decades still
+      # deducts a level-dependent amount. Record that separately, not as fidelity.
+      expected_loss_spend=-[pre_money,8*new_mon.level].min
       invariants={
-        "exactly_one_engine_win"=>p.engine_starts==1 && p.engine_end==1,
-        "both_foes_fainted"=>p.engine_faints==[true,true],
+        "exactly_one_engine_resolution"=>p.engine_starts==1 && [1,2,5].include?(decision),
+        "expect_foes_fainted_on_win"=>!win || p.engine_faints==[true,true],
         "original_foe_rosters"=>p.engine_roster==[BlueGalarFirstHopBattle::WOOL,BlueGalarFirstHopBattle::TEAMS.fetch(wanted)[1]],
         "native_input_counts"=>p.battle_ops>=2 && p.fight_moves.length>=2 && p.battle_messages.length>0,
-        "bound_native_receipt"=>receipt && receipt[:decision]==1 && receipt[:owner_id]==$player.id &&
+        "bound_native_receipt"=>receipt && receipt[:decision]==decision && receipt[:owner_id]==$player.id &&
                                   receipt[:starter_personal_id]==new_mon.personalID,
         "same_owned_individual"=>$player.party.first.equal?(new_mon),
-        "one_native_trainer_win"=>$stats.trainer_battles_won==pre_wins+1,
-        "exact_native_prize"=>$player.money==pre_money+400,
+        "exact_native_stats"=>$stats.trainer_battles_won==pre_wins+(win ? 1 : 0) &&
+                             $stats.trainer_battles_lost==pre_losses+(win ? 0 : 1),
+        "actual_native_wallet"=>win ? money_delta==400 : [0,expected_loss_spend].include?(money_delta),
+        "same_location_able_no_blackout"=>pos==[7000,42,16] && new_mon.able?,
         "unrelated_outcome_var_preserved"=>$game_variables[1]==pre_outcome
       }
-      p.checkpoint("post-native-win "+invariants.map{|name,ok|name+"="+ (!!ok).to_s}.join(" "))
+      p.checkpoint("post-native-result "+invariants.map{|name,ok|name+"="+ (!!ok).to_s}.join(" "))
       p.checkpoint("native engine foe roster #{p.engine_roster.inspect}")
-      p.checkpoint("native win diagnostics earned=#{($player.money-pre_money)} count_delta=#{($stats.trainer_battles_won-pre_wins)} " +
-                   "foes_fainted=#{p.engine_faints.inspect} same_outcome_1=#{$game_variables[1]==pre_outcome}")
+      p.checkpoint("native result diagnostics decision=#{decision} money_delta=#{money_delta} foes_fainted=#{p.engine_faints.inspect}")
       need(invariants.values.all?,"native Hop post-battle assertion failed: #{invariants.reject{|_k,ok|ok}.keys.join(', ')}")
       need(hop_action==:already_battled && p.engine_starts==1 &&
         BlueGalarFirstHopBattle.completion_receipt==receipt,"one Hop battle was counted twice")
@@ -746,14 +754,14 @@ module BlueGalarG01LWindows
       frames=Graphics.frame_count-frame
       need(@crossings==[[7000,7011,14,25],[7011,7001,16,46],[7001,7011,17,0],[7011,7000,32,0]] &&
            frames>0 && $DEBUG==false,"native prologue or battle was not the real physical flow")
-      step_marker=BlueGalarG01R::MARKER
+      step_marker=win ? BlueGalarG01R::MARKER : "MAPID_GALAR_G01R_NATIVE_FIRST_HOP_NO_WIN"
       File.binwrite(File.join(@profile,"hop.json"),
         "{\"mode\":\"#{m}\",\"nonce\":\"#{token}\",\"marker\":\"#{step_marker}\","+
         "\"player_starter\":\"SCORBUNNY\",\"first_foe\":[\"WOOLOO\",3],\"second_foe\":[\"GROOKEY\",5],"+
         "\"real_fight_commands\":#{p.battle_ops},\"real_move_acceptances\":#{p.fight_moves.length},"+
         "\"physical_moves_before_battle\":#{@moves},\"native_frames\":#{frames},\"created_saves\":0,"+
-        "\"proved_q_title\":true,\"engine_decision\":1,\"same_individual\":true,\"trainer_battle_won\":true,"+
-        "\"reward\":400,\"declined\":true,\"early_refused\":true,\"duplicate_refused\":true,\"weald_completed\":false}\n")
+        "\"proved_q_title\":true,\"engine_decision\":#{decision},\"same_individual\":true,\"trainer_battle_won\":#{win},"+
+        "\"reward\":#{win ? money_delta : 0},\"money_delta\":#{money_delta},\"returned_without_blackout\":true,\"declined\":true,\"early_refused\":true,\"duplicate_refused\":true,\"weald_completed\":false}\n")
     ensure
       originals.each{|p,b|File.binwrite(p,b)}
       File.delete(marker) if File.file?(marker)

@@ -104,31 +104,43 @@ def run(base,art,interior,archive,mesa,last,report):
           "unexpected pre-existing battle trace or unverified trace writer")
     controls,files,tri_expected=tri.mount(game,stage,wire)
     hm_controls,hm_files,hm_expected,home=home_runner.mount_home(game,recipe)
-    variant=runner/"blue-galar-r-variant"/"blue-galar-l-profile"
-    variant.mkdir(parents=True)
-    for dirname in ("appdata","local","home","saves"):(variant/dirname).mkdir()
-    prior.no_saves(game,variant)
+    genuine=[]
     try:
-        try:
-            pid,_,r=prior.exe(game,variant,VARIANTS[0],"hop.json",token,1)
-        except Exception:
-            for name in ("title-checkpoints.txt","home-checkpoints.txt"):
-                points=variant/name
-                message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
-                print("G01R native checkpoints",name,message,flush=True)
-            raise
-        check(pid!=cp and r.get("marker")==MARKER and r.get("engine_decision")==1 and
-              r.get("first_foe")==["WOOLOO",3] and r.get("second_foe")==["GROOKEY",5] and
-              r.get("player_starter")=="SCORBUNNY" and r.get("reward")==400 and r.get("real_move_acceptances",0)>1 and
-              r.get("real_fight_commands",0)>1 and r.get("created_saves")==0 and r.get("weald_completed") is False and
-              all(r.get(k) is True for k in ("proved_q_title","same_individual","trainer_battle_won",
-                     "declined","early_refused","duplicate_refused")),
-              "actual battle/party proof differed")
-        print("G01R verified battle fields before scratch cleanup:",
-              json.dumps({k:r[k] for k in ("engine_decision","first_foe","second_foe","reward","real_fight_commands",
-                  "real_move_acceptances","same_individual","duplicate_refused","created_saves","weald_completed")}),
-              flush=True)
-        prior.no_saves(game,variant)
+        for attempt in range(1,4):
+            # Never retry from the same save or battle state. Every attempt
+            # uses a new native process, profile and true title New Game.
+            variant=runner/f"blue-galar-r-variant-{attempt}"/"blue-galar-l-profile"
+            variant.mkdir(parents=True)
+            for dirname in ("appdata","local","home","saves"):(variant/dirname).mkdir()
+            prior.no_saves(game,variant)
+            try:
+                pid,_,r=prior.exe(game,variant,VARIANTS[0],"hop.json",secrets.token_hex(12),1)
+            except Exception:
+                for name in ("title-checkpoints.txt","home-checkpoints.txt"):
+                    points=variant/name
+                    message=points.read_text(encoding="ascii")[-3500:] if points.is_file() else "native probe not entered"
+                    print("G01R native checkpoints",name,message,flush=True)
+                raise
+            is_win=r.get("engine_decision")==1
+            check(pid!=cp and r.get("engine_decision") in (1,2,5) and
+                  r.get("marker")== (MARKER if is_win else "MAPID_GALAR_G01R_NATIVE_FIRST_HOP_NO_WIN") and
+                  r.get("first_foe")==["WOOLOO",3] and r.get("second_foe")==["GROOKEY",5] and
+                  r.get("player_starter")=="SCORBUNNY" and r.get("trainer_battle_won") is is_win and
+                  r.get("reward")== (400 if is_win else 0) and
+                  r.get("real_move_acceptances",0)>1 and r.get("real_fight_commands",0)>1 and
+                  r.get("created_saves")==0 and r.get("weald_completed") is False and
+                  all(r.get(k) is True for k in ("proved_q_title","same_individual",
+                         "declined","early_refused","duplicate_refused","returned_without_blackout")),
+                  "actual battle/party proof differed")
+            witness={k:r[k] for k in ("engine_decision","first_foe","second_foe","reward","money_delta",
+                         "real_fight_commands","real_move_acceptances","same_individual","duplicate_refused",
+                         "created_saves","weald_completed","returned_without_blackout")}
+            genuine.append(witness)
+            print("G01R verified battle fields before scratch cleanup:",json.dumps(witness),flush=True)
+            prior.no_saves(game,variant)
+            if is_win:break
+        check(genuine[-1]["engine_decision"]==1,
+              "three distinct native first Hop trials resolved but none produced a win")
         check(not (game/"Data"/"blue-galar-opening-qa-ready.txt").exists() and all(
              k.read_bytes()==v for k,v in {**files,**hm_files,**tri_expected,**hm_expected}.items()),
               "battle permanently changed staged maps or title proof")
@@ -162,7 +174,10 @@ def run(base,art,interior,archive,mesa,last,report):
     public={"schema":"galar-g01r-actual-windows-first-hop-battle","commit":os.environ["GITHUB_SHA"],
             "marker":MARKER,"predecessor_run":49009988505,"native_game_exe":True,
             "original_art_authentication":False,"hop_sprite":"original generic temporary QA stand-in",
-            "all_pbs_variants_use_native_compiler":True,"tested_native_wins":1,"native_losses_tested":0,
+            "all_pbs_variants_use_native_compiler":True,"tested_native_wins":1,
+            "native_trials":genuine,"native_losses_tested":sum(x["engine_decision"]==2 for x in genuine),
+            "native_draws_tested":sum(x["engine_decision"]==5 for x in genuine),
+            "native_loss_prize_parity_with_SwSh_tested":False,
             "native_loss_no_blackout_rule_configured":True,"native_exp_engine":True,"exp_parity_with_SwSh_tested":False,
             "weald_mounted":False,"stock_title":True,"installer":False,"base_restored":True,
             **{k:v for k,v in r.items() if k not in ("mode","nonce","marker")}}
