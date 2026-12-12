@@ -113,8 +113,13 @@ def battle_adapter_scoped_home(source):
     moves='    setBattleRule(*WILD_RULES)\n'
     original='    result=WildBattle.start_core(species,level)'
     secured='''    result=BlueGalarWealdNativeRecovery.with_safe_home(interpreter,ctx) do
+      # Native WildBattle accepts an ordinary Pokemon instance directly.
+      # Only this authored fixed-level event bypasses random wild scaling;
+      # the stock battle, Flee, end callbacks and safe recovery still run.
+      foe=Pokemon.new(species,level)
+      raise "authored wild constructor altered its fixed roster" unless foe.species==species && foe.level==level
       setBattleRule(*WILD_RULES)
-      WildBattle.start_core(species,level)
+      WildBattle.start_core(foe)
     end
     return :unsafe_home if result==:unsafe_home'''
     check(text.count(moves)==text.count(original)==1,
