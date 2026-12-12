@@ -28,8 +28,14 @@ module BlueGalarG01LWindows
     local=[before[0],before[1]+dx,before[2]+dy]
     expected ||= local
     crossing=expected[0]!=before[0]
-    need(idle? && $game_map.valid?(local[1],local[2])!=crossing &&
-         $game_player.passable?(before[1],before[2],dir)==!blocked,"native input disagreed at #{before} dir=#{dir}")
+    in_map=$game_map.valid?(local[1],local[2])
+    permission=$game_player.passable?(before[1],before[2],dir)
+    # For a deliberately blocked input the local probe can be outside the map.
+    # The actual permission must still be false and subsequent position identical.
+    shape_ok=blocked ? !crossing : (in_map!=crossing)
+    need(idle? && shape_ok && permission==!blocked,
+         "native input disagreed at #{before} dir=#{dir} in_map=#{in_map} crossing=#{crossing} " +
+         "permission=#{permission} expected_blocked=#{blocked} idle=#{idle?}")
     # Seed advances only via Game_Player's real directional movement routine
     # and real Scene_Map frames; a move across the cap is not a QA teleport.
     $game_player.move_generic(dir,true)
