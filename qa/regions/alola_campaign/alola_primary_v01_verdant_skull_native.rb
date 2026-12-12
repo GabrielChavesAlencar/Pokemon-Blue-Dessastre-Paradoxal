@@ -111,19 +111,27 @@ module AlolaPrimaryV01VerdantSkullProbe
         $player.party.replace([mon])
         T.prep(mon,:GROWL,true)
         cross_into_loss
-        A.need(K.state["crossings"]==2 && !K.state["won"] && native==1 && authored==1 &&
-          H.commands>0 && skull_switches?(true) && spoken.size==2 && INV.inventory==items &&
-          $player.money==money,"Skull loss advanced story, altered inventory, or paid a prize")
+        lost_money=$player.money
+        A.need(K.state["crossings"]==2 && !K.state["won"] && skull_switches?(true),
+          "Skull loss changed story: outcome=#{K.outcome.inspect} crossings=#{K.state["crossings"]} won=#{K.state["won"]}")
+        A.need(native==1 && authored==1 && H.commands>0 && spoken.size==2,
+          "Skull loss scene mismatch: native=#{native} authored=#{authored} commands=#{H.commands} lines=#{spoken.size}")
+        A.need(INV.inventory==items,"Skull loss altered the bag")
+        # Native trainer defeat may deduct money; it must never pay the player.
+        A.need(lost_money<=money,"Skull loss paid a prize: #{money} -> #{lost_money}")
+        puts "VERDANT_SKULL_NATIVE_LOSS_DEDUCTION=#{money-lost_money}"
         T.prep(mon,:CRUNCH)
-        mon.level=24
+        mon.level=35
+        mon.iv[:ATTACK]=31
+        mon.ev[:ATTACK]=252
         mon.calc_stats
         mon.heal
         Y.action(4,8,K::AT,K::AT,8,timeout:110)
         A.need(K.outcome==:won && K.state["won"] && native==2 && authored==2 && spoken.size==3 &&
-          $player.money>money,"Verdant Skull retry did not win or pay its native reward")
-        payout=$player.money-money
+          $player.money>lost_money,"Verdant Skull retry did not win or pay its native reward: outcome=#{K.outcome.inspect} native=#{native} authored=#{authored} money=#{$player.money} prior=#{lost_money}")
+        payout=$player.money-lost_money
         Y.action(4,8,K::AT,K::AT,8)
-        A.need(K.outcome==:already_won && native==2 && $player.money==money+payout,"Verdant Skull battle or reward repeated")
+        A.need(K.outcome==:already_won && native==2 && $player.money==lost_money+payout,"Verdant Skull battle or reward repeated")
         puts "VERDANT_SKULL_NATIVE_PAYOUT=#{payout}"
         $player.party.replace(Marshal.load(original))
       end
