@@ -40,21 +40,21 @@ module BlueGalarG01W
       stack.any?{|loc|loc.base_label=="auto_save" && loc.path==multi}
     when :manual
       backup="[Infinite Save Backups] Infinite Save Backups.rb"
-      method_source=PokemonSaveScreen.instance_method(:doSave).source_location
-      return false unless position==ANCHOR && options.empty? && method_source &&
-        method_source[0]==backup &&
-        stack.any?{|loc|loc.base_label=="doSave" && loc.path==backup &&
-                        loc.lineno.between?(method_source[1],method_source[1]+20)} &&
-        stack.any?{|loc|loc.base_label=="slotSelect" && loc.path==multi && loc.lineno==418}
-      subsequent=writes.count("File A.rxdata")
+      next_write=writes.count("File A.rxdata")
+      frames=stack.map{|loc|[loc.path,loc.lineno]}
+      picker=frames.include?([multi,418])
+      primary=frames[0]==[multi,367] && frames[1]==[backup,50]
+      copy=frames[0]==[backup,52]
       target=File.expand_path(SaveData.get_full_path(A))
-      return false unless File.dirname(target).casecmp?(root) && File.basename(target)=="File A.rxdata"
-      authorized=(subsequent==0 && args==[A] && legal_warm_files? && !File.exist?(target)) ||
-                 (subsequent==1 && args==[nil,true] && $player.save_slot==A &&
-                   names.last=="File A.rxdata" && File.file?(target))
-      if authorized
-        BlueGalarG01R.checkpoint("g01w-native-Infinite-Save-Backups-File-A-write-#{subsequent+1}")
-      end
+      rows={
+        anchor:position==ANCHOR,empty_kwargs:options.empty?,native_picker_chain:picker,
+        isolated_file_a:File.dirname(target).casecmp?(root) && File.basename(target)=="File A.rxdata",
+        fits_exact_write:(next_write==0 && primary && args==[A] && !File.exist?(target) && legal_warm_files?) ||
+                        (next_write==1 && copy && args==[nil,true] && $player.save_slot==A &&
+                         names.last=="File A.rxdata" && File.file?(target))
+      }
+      authorized=rows.values.all?
+      BlueGalarG01R.checkpoint("g01w-native-File-A-call-#{next_write+1} #{rows.inspect} chain=#{frames.take(4).inspect}")
       authorized
     else
       false

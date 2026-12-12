@@ -111,6 +111,8 @@ def overlay_v_host(source):
     # accepted V6. Below are the limited harness changes needed for saving.
     run_and_exe=source[source.index("def chapter_exe("):source.index('if __name__=="__main__":')]
     edits=(
+       ('"g01v-native-", "g01v-wild-"))]',
+        '"g01v-native-", "g01v-wild-", "g01w-"))]'),
        ("def chapter_exe(game,profile,mode,out,token,attempts):",
         "def chapter_exe(game,profile,mode,out,token,attempts,extra=None):"),
        ("    for i in range(1,attempts+1):", "    safe.update(extra or {})\n    for i in range(1,attempts+1):"),
