@@ -81,6 +81,7 @@ from alola_primary_v01_aether_approach import mount as mount_aether_approach
 from alola_primary_v01_aether_house import mount as mount_aether_house
 from alola_primary_v01_aether_house_skull import mount as mount_aether_skull
 from alola_primary_v01_megamart_approach import mount as mount_megamart_approach
+from alola_primary_v01_megamart_trial import mount as mount_megamart_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3543,6 +3544,44 @@ def main():
                 "Megamart approach modified the Aether rescue proof")
         print(m_approach_mark,flush=True)
         print(m_approach_cold,flush=True)
+        megamart_exterior_path=data/"Map6066.rxdata"
+        mart_maps,mart_paths=mount_megamart_trial((maps_root/"megamart_interior_usum_v01.json").read_bytes(),
+            megamart_exterior_path.read_bytes(),reg,tiles[route_slot],tiles[mansion_slots[0]],index,snap(data))
+        megamart_exterior_path.write_bytes(mart_maps[6066])
+        issued[megamart_exterior_path.name.casefold()]=sha(megamart_exterior_path)
+        mart_path=data/"Map6104.rxdata"
+        with mart_path.open("xb") as out:
+            out.write(mart_maps[6104])
+        issued[mart_path.name.casefold()]=sha(mart_path)
+        index[6104]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Megamart interior","@parent_id":6066,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in mart_paths.items():
+            (data/f"alola-primary-v01-megamart-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_megamart_trial.rb","alola_primary_v01_megamart_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Characters/Followers/MIMIKYU.png").is_file(),"Mimikyu overworld sprite absent")
+        mart_photos=runner/"blue-alola-primary-megamart-photo-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (mart_photos/subdir).mkdir(parents=True)
+        mart_photos_save=mart_photos/"saves"/m_approach_save.name
+        shutil.copyfile(m_approach_save,mart_photos_save)
+        require(sha(mart_photos_save)==m_approach_sha,"Megamart photos need authentic exterior approach")
+        mart_photos_env=dict(env,APPDATA=str(mart_photos/"appdata"),LOCALAPPDATA=str(mart_photos/"local"),
+                            USERPROFILE=str(mart_photos/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(mart_photos))
+        mart_photos_mark="ALOLA_PRIMARY_V01_MEGAMART_PHOTOS_ILLUSION_NATIVE_OK"
+        mart_photos_cold="ALOLA_PRIMARY_V01_MEGAMART_PHOTOS_ILLUSION_REOPEN_OK"
+        boot(game,mart_photos,"megamart_photos_v01",f"{nonce},{mart_photos_mark},6104,8",mart_photos_env,1,timeout=530)
+        mart_photos_sha=sha(mart_photos_save)
+        require(mart_photos_sha!=m_approach_sha and list((mart_photos/"saves").iterdir())==[mart_photos_save],
+                "Megamart three photos or false Acerola not persisted")
+        boot(game,mart_photos,"megamart_photos_v01_cold",f"{nonce},{mart_photos_cold},6104,8",mart_photos_env,1,timeout=240)
+        require(sha(mart_photos_save)==mart_photos_sha and sha(m_approach_save)==m_approach_sha,
+                "Megamart photos altered exterior proof")
+        print(mart_photos_mark,flush=True)
+        print(mart_photos_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

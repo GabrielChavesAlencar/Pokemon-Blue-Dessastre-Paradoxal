@@ -1031,11 +1031,12 @@
       "group": "interiors",
       "label": "Thrifty Megamart abandonado",
       "owner_refs": [
-        6066
+        6066,
+        6104
       ],
       "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
       "art_path": "docs/alola/interiores-lote-v01/16-megamart-interior.json",
-      "game_status": "needs_canonical_binding"
+      "game_status": "qa_reserved_candidate"
     },
     {
       "key": "interiors-17",

@@ -467,3 +467,6 @@ A estreia da cena depende de Acerola, no interior, indicar a prova. O recruta de
 
 ### Rota 14 e pátio do Megamart (6023 e 6066, USUM)
 A vitória em defesa de Lillie libera a Rota 14 pelo sul de Tapu. Acerola explica o Poké Finder; o litoral oferece uma Max Potion e acesso pelas escadas até a fachada do Megamart. O setor marítimo permanece separado do caminho de terra, e a porta interna fica fechada até instalar a prova. Pendem Frillish, demais itens/treinadores e a validação nativa em lote.
+
+### Interior do Megamart abandonado (6104, filho QA de 6066)
+Salão e sala escura preservam o atlas Mansion interior. A adaptação 2D do Poké Finder exige a instalação anterior no Rotom Dex; cada uma das três fotos inicia o combate da área (Gastly, Haunter e Gengar Lv. 30 nessa ordem). A falsa Acerola abre a sala do fundo só depois da foto correta. O Totem Mimikyu e os prêmios serão implementados na próxima etapa; todo teste de motor fica para o lote combinado. [Detonado USUM, parte 18](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18).

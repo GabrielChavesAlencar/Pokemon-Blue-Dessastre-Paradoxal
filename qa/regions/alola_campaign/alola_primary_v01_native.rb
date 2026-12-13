@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[megamart_photos_v01 megamart_photos_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_megamart_trial_native"
+      return AlolaPrimaryV01MegamartTrialProbe.run(phase,nonce,saves,profile)
+    end
     if %w[megamart_approach_v01 megamart_approach_v01_cold].include?(phase)
       require_relative "alola_primary_v01_megamart_approach_native"
       return AlolaPrimaryV01MegamartApproachProbe.run(phase,nonce,saves,profile)
