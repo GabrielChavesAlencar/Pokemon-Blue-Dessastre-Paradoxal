@@ -518,3 +518,6 @@ O regresso com as anotações de Cosmog inicia três duplas: Hau contra Lileep/A
 
 ### Jardins de Aether Paradise (6091)
 O portão norte da recepção só conecta aos jardins após as três duplas. A arte exterior aprovada não foi redesenhada: jardim e plataforma sul continuam separados. O norte já tem encontro com Hau, retorno à recepção e dois Full Heal, um de cada lado. A mansão permanece fechada e a plataforma sul ainda não recebe acesso. [Referência visual arquivada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ff1b388dd3d7870a96fe30ce67738455e38c780/docs/alola/exteriores-lote-v01/23-aether-paradise.json).
+
+### Equipe Skull e Guzma diante da mansão
+Golbat e Raticate de Alola (Lv. 42) abrem a sequência; o terceiro recruta só avisa que Gladion perdeu. Aqui Guzma usa quatro Pokémon Lv. 45, incluindo Vikavolt, sem reutilizar o time de três da Shady House. A derrota permite revanche; apenas a vitória marca autorização da mansão, ainda sem montar seus interiores. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).

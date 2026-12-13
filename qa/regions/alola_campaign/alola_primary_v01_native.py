@@ -98,6 +98,7 @@ from alola_primary_v01_aether_rescue_labs import mount as mount_aether_rescue_la
 from alola_primary_v01_aether_lab_search import mount as mount_aether_lab_search
 from alola_primary_v01_aether_counterattack import mount as mount_aether_counterattack
 from alola_primary_v01_aether_garden import mount as mount_aether_garden
+from alola_primary_v01_aether_guzma import mount as mount_aether_guzma
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4111,6 +4112,32 @@ def main():
         require(sha(yard_save)==yard_sha and sha(waves_save)==waves_sha,"Aether gardens modified the 1F save")
         print(yard_mark,flush=True)
         print(yard_cold,flush=True)
+        garden_boss_blob,garden_boss_legs=mount_aether_guzma(yard_path.read_bytes(),tiles[route_slot])
+        yard_path.write_bytes(garden_boss_blob)
+        issued[yard_path.name.casefold()]=sha(yard_path)
+        for tag,leg in garden_boss_legs.items():
+            (data/f"alola-primary-v01-aether-guzma-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_guzma.rb","alola_primary_v01_aether_guzma_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether_boss_runner=runner/"blue-alola-primary-aether-guzma-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether_boss_runner/subdir).mkdir(parents=True)
+        aether_boss_save=aether_boss_runner/"saves"/yard_save.name
+        shutil.copyfile(yard_save,aether_boss_save)
+        require(sha(aether_boss_save)==yard_sha,"aether_guzma needs authentic previous checkpoint")
+        aether_boss_env=dict(env,APPDATA=str(aether_boss_runner/"appdata"),LOCALAPPDATA=str(aether_boss_runner/"local"),
+                        USERPROFILE=str(aether_boss_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether_boss_runner))
+        aether_boss_mark="ALOLA_PRIMARY_V01_AETHER_GUZMA_NATIVE_OK"
+        aether_boss_cold="ALOLA_PRIMARY_V01_AETHER_GUZMA_REOPEN_OK"
+        boot(game,aether_boss_runner,"aether_guzma_v01",f"{nonce},{aether_boss_mark},6091,8",aether_boss_env,1,timeout=520)
+        aether_boss_sha=sha(aether_boss_save)
+        require(aether_boss_sha!=yard_sha and list((aether_boss_runner/"saves").iterdir())==[aether_boss_save],
+                "aether_guzma did not produce a single checkpoint")
+        boot(game,aether_boss_runner,"aether_guzma_v01_cold",f"{nonce},{aether_boss_cold},6091,8",aether_boss_env,1,timeout=170)
+        require(sha(aether_boss_save)==aether_boss_sha and sha(yard_save)==yard_sha,"aether_guzma modified the earlier save")
+        print(aether_boss_mark,flush=True)
+        print(aether_boss_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
