@@ -1636,6 +1636,22 @@ def main():
                 "post-Recon changed predecessor saves, proved maps or the Route 3 gate")
         print(post_mark,flush=True)
         print(post_cold,flush=True)
+        for name in ("alola_primary_v01_verdant_wild.rb","alola_primary_v01_verdant_wild_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        wild=runner/"blue-alola-primary-verdant-wild-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (wild/subdir).mkdir(parents=True)
+        wild_save=wild/"saves"/post_save.name
+        shutil.copyfile(post_save,wild_save)
+        require(sha(wild_save)==post_sha,"cave encounters need the proved post-Recon return")
+        wild_env=dict(env,APPDATA=str(wild/"appdata"),LOCALAPPDATA=str(wild/"local"),
+                      USERPROFILE=str(wild/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(wild))
+        wild_mark="ALOLA_PRIMARY_V01_VERDANT_USUM_CAVE_TABLE_NATIVE_OK"
+        boot(game,wild,"verdant_wild_v01",f"{nonce},{wild_mark},{VERDANT},600",wild_env,1,timeout=300)
+        require(sha(wild_save)==post_sha and sha(post_save)==post_sha and sha(reward_save)==reward_sha and
+                sha(cave_path)==issued[cave_path.name.casefold()] and sha(chamber_path)==issued[chamber_path.name.casefold()] and
+                not (data/"Map6012.rxdata").exists(),"cave table wrote its proof save, changed the gallery or advanced Route 3")
+        print(wild_mark,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1656,6 +1672,8 @@ def main():
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
+        "verdant_wild_table_native":True,"verdant_wild_native_draws":600,"verdant_wild_source_range":[8,11],
+        "verdant_wild_source_weights":[35,35,30],"verdant_wild_route3_open":False,
         "verdant_post_recon_native":True,"verdant_post_recon_cold":True,
         "verdant_post_recon_battles":0,"verdant_post_recon_exit_to_route2":True,"verdant_post_recon_route3_open":False,
         "verdant_reward_native":True,"verdant_reward_cold":True,"verdant_reward_normalium":1,
