@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 23,
+    "code_started": 24,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -203,12 +203,13 @@
       "key": "exteriors-17",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Chegada e cancela física programadas; faltam batalha de Hau, serviços, recompensas e entrada do Rancho."
+      "review": "Cancela, Hau e prêmio Dire Hit programados; serviços, itens e Team Skull restantes."
     },
     {
       "key": "exteriors-18",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada, retorno e cadastro de Stoutland com Mallow programados; farejo, itens, treinadores e selvagens ainda pendentes."
     },
     {
       "key": "exteriors-19",

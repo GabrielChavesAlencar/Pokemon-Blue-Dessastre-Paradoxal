@@ -46,6 +46,7 @@ from alola_primary_v01_photo_club import mount as mount_photo_club, approaches a
 from alola_primary_v01_mantine_crossing import mount as mount_mantine, approaches as mantine_approaches
 from alola_primary_v01_heahea_story import mount as mount_heahea_story
 from alola_primary_v01_route4_corridor import mount as mount_route4_corridor
+from alola_primary_v01_paniola_story import mount as mount_paniola_story
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2212,6 +2213,44 @@ def main():
                 sha(base_city)==issued[base_city.name.casefold()],"Route 4 changed a previous save or geometry")
         print(route4_mark,flush=True)
         print(route4_cold,flush=True)
+        paniola_path=data/"Map6003.rxdata"
+        require(sha(paniola_path)==issued[paniola_path.name.casefold()],"Ranch requires the approved Paniola gate")
+        paniola_maps,paniola_legs=mount_paniola_story(paniola_path.read_bytes(),
+            (maps_root/"paniola_ranch_usum_v01.json").read_bytes(),reg,tiles[route_slot],index,snap(data))
+        paniola_path.write_bytes(paniola_maps[6003])
+        issued[paniola_path.name.casefold()]=sha(paniola_path)
+        ranch_path=data/"Map6043.rxdata"
+        with ranch_path.open("xb") as out:
+            out.write(paniola_maps[6043])
+        issued[ranch_path.name.casefold()]=sha(ranch_path)
+        index[6043]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Rancho Paniola","@parent_id":0,
+              "@order":max(m.attrs["@order"] for m in index.values())+1,
+              "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in paniola_legs.items():
+            (data/f"alola-primary-v01-paniola-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_paniola_story.rb","alola_primary_v01_paniola_story_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        paniola=runner/"blue-alola-primary-paniola-ranch-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (paniola/subdir).mkdir(parents=True)
+        paniola_save=paniola/"saves"/route4_save.name
+        shutil.copyfile(route4_save,paniola_save)
+        require(sha(paniola_save)==route4_sha,"Paniola Ranch needs the true Route 4 arrival")
+        paniola_env=dict(env,APPDATA=str(paniola/"appdata"),LOCALAPPDATA=str(paniola/"local"),
+                         USERPROFILE=str(paniola/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(paniola))
+        paniola_mark="ALOLA_PRIMARY_V01_PANIOLA_HAU_RANCH_NATIVE_OK"
+        paniola_cold="ALOLA_PRIMARY_V01_PANIOLA_HAU_RANCH_REOPEN_OK"
+        boot(game,paniola,"paniola_story_v01",f"{nonce},{paniola_mark},6043,3",paniola_env,1,timeout=285)
+        paniola_sha=sha(paniola_save)
+        require(paniola_sha!=route4_sha and list((paniola/"saves").iterdir())==[paniola_save],
+                "Stoutland registration was not saved")
+        boot(game,paniola,"paniola_story_v01_cold",f"{nonce},{paniola_cold},6043,3",paniola_env,1,timeout=205)
+        require(sha(paniola_save)==paniola_sha and sha(route4_save)==route4_sha and
+                sha(ranch_path)==issued[ranch_path.name.casefold()],"Paniola altered a previous save or art")
+        print(paniola_mark,flush=True)
+        print(paniola_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

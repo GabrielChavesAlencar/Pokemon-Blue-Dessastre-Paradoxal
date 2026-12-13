@@ -146,3 +146,15 @@ jobs:
           assert set(source(raw,reg)) == {6013,6042,6003}
           print("ALOLA_PRIMARY_V01_ROUTE4_AKALA_APPROVED_ART_OWNERS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_paniola_story.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_paniola_story_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_paniola_story import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          r=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          assert source((root/"paniola_ranch_usum_v01.json").read_bytes(),r)["map_id"]==6043
+          print("ALOLA_PRIMARY_V01_PANIOLA_RANCH_APPROVED_ART_OWNER_OK")
+          PY
