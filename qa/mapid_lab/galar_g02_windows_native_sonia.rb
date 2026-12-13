@@ -189,7 +189,15 @@ module BlueGalarG01LWindows
     need(c.stage==:exited_lab && !c.route2_ready? && c.hop_center!(nil)==:wrong_scene,"G02 released a later gate")
     walk(16,46)
     drive(2,[7011,17,0])
-    path=g01y_path(r01_pos[1,2],grass:true,blocked:blockers)
+    need(BlueGalarRoute01PostWealdSourceGate.wooloo_state($PokemonGlobal)==:released &&
+         native::FLOCK.keys.all? {|n| e=$game_map.events[n]
+           e && e.through && e.character_name.empty? && !$game_self_switches[[7011,n,"A"]]},
+         "G02 native Sonia grant did not clear the three actual Wooloo pages")
+    drive(2,[7011,17,1])
+    shortcut=g01y_path([14,24],grass:false,blocked:[])
+    need(shortcut && shortcut.size==26,"G02 native release did not reopen the original dry route")
+    shortcut.each{|dir|drive(dir)}
+    path=g01y_path(r01_pos[1,2],grass:true,blocked:[])
     need(path,"G02 no native return from Wedgehurst")
     path.each{|dir|drive(dir)}
     need(pos==r01_pos && owner.equal?($player) && w.writes.empty? && $bag.quantity(:POKEBALL)==ball_count,
