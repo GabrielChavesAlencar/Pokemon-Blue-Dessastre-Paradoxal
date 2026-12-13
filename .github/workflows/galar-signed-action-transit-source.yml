@@ -1,0 +1,26 @@
+name: "Galar - signed Action transfer observer source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-signed-action-transit-source.yml'
+      - 'scripts/regions/GalarNativeActionTransit.rb'
+      - 'tests/mapid_galar_native_action_transit_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check expected stock transit witness and deny mismatched arrivals
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarNativeActionTransit.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Action observer source' }
+          ruby tests/mapid_galar_native_action_transit_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Galar signed native Action receiver fixture failed' }

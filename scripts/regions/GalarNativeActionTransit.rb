@@ -1,0 +1,108 @@
+# Validate stock Command201 arrivals for signed Galar chapters without owning
+# the transfer, changing any map, or giving authority to a raw coordinate.
+module BlueGalarNativeActionTransit
+  SCOPES=[:ceremony,:first_mine].freeze
+  ALLOWED={
+    ceremony:{lobby_arena:[7101,7103],arena_lobby:[7103,7101]},
+    first_mine:{
+      motostoke_to_r03:[7002,7013],r03_to_motostoke:[7013,7002],
+      r03_to_mine:[7013,7026],mine_to_r03:[7026,7013],
+      mine_to_r04:[7026,7014],r04_to_mine:[7014,7026],
+      r04_to_turffield:[7014,7003],turffield_to_r04:[7003,7014]
+    }
+  }.transform_values{|rows|rows.transform_values(&:freeze).freeze}.freeze
+
+  def self.configure!(scope:,cohort:,verify:,accepted:)
+    @binding||={}
+    return false unless SCOPES.include?(scope) && !@binding.key?(scope) &&
+      cohort.is_a?(String) && cohort.match?(/\A[a-f0-9]{64}\z/) &&
+      verify.is_a?(Proc) && accepted.is_a?(Proc)
+    @binding[scope]={cohort:cohort.dup.freeze,verify:verify,accepted:accepted}.freeze
+    true
+  end
+
+  def self.install!
+    return false if @installed || !@binding || @binding.empty? ||
+      !defined?(Scene_Map) || !defined?(EventHandlers)
+    Scene_Map.prepend(SceneWitness)
+    EventHandlers.add(:on_leave_map,:blue_galar_signed_action_transit,proc{|mid,map|before_map(mid,map)})
+    @installed=true
+  end
+
+  def self.arm(scope,ticket)
+    return false unless @installed && !@pending && !@frame && ticket.is_a?(Hash) && ticket.frozen?
+    cfg=@binding[scope]
+    token=ticket[:key]||ticket[:token]
+    source=ticket[:source]
+    target=ticket[:target]
+    context=ticket[:identity]||ticket[:owner]
+    interpreter=ticket[:interpreter]
+    return false unless cfg && ALLOWED.fetch(scope).key?(token) &&
+      source && source.equal?($game_map) && target.is_a?(Array) && target.size==4 &&
+      target.all?{|v|v.is_a?(Integer)} && target[1]>=0 && target[2]>=0 &&
+      [2,4,6,8].include?(target[3]) && [source.map_id,target[0]]==ALLOWED.fetch(scope).fetch(token) &&
+      $scene && $map_factory && $game_player && $game_temp &&
+      !$game_temp.player_transferring && !$game_temp.in_battle &&
+      $game_system && interpreter && interpreter.equal?($game_system.map_interpreter) &&
+      interpreter.running? && cfg[:verify].call(:arm,ticket,context)==true
+    @pending={scope:scope,cfg:cfg,ticket:ticket,owner:context,scene:$scene,factory:$map_factory,
+              player:$game_player,source:source,target:target,interpreter:interpreter}.freeze
+    true
+  end
+
+  def self.before_scene(scene,g,factory)
+    planned,@pending=@pending,nil
+    return nil unless planned && !@frame && g && g.player_transferring &&
+      scene.equal?(planned[:scene]) && scene.equal?($scene) && factory.equal?(planned[:factory]) &&
+      $game_player.equal?(planned[:player]) && $game_map.equal?(planned[:source]) &&
+      $game_system && planned[:interpreter].equal?($game_system.map_interpreter) &&
+      planned[:interpreter].running? && planned[:target]==
+        [g.player_new_map_id,g.player_new_x,g.player_new_y,g.player_new_direction] &&
+      planned[:cfg][:verify].call(:depart,planned[:ticket],planned[:owner])==true
+    handle=Object.new
+    @frame={handle:handle,route:planned,arriving:nil,invalid:false}
+    handle
+  end
+
+  def self.before_map(mid,map)
+    f=@frame
+    return unless f
+    p=f[:route]
+    if f[:arriving] || !map || map.map_id!=0 || mid!=p[:target][0] ||
+       !$scene.equal?(p[:scene]) || !$map_factory.equal?(p[:factory]) || !$game_map.equal?(p[:source])
+      f[:invalid]=true
+    else
+      f[:arriving]=map
+    end
+  end
+
+  def self.after_scene(handle,scene,factory)
+    f=@frame
+    return false unless f && f[:handle].equal?(handle)
+    @frame=nil
+    p=f[:route]
+    return false unless !f[:invalid] && f[:arriving] && f[:arriving].equal?($game_map) &&
+      scene.equal?(p[:scene]) && scene.equal?($scene) && factory.equal?(p[:factory]) &&
+      $game_player.equal?(p[:player]) &&
+      [$game_map.map_id,$game_player.x,$game_player.y,$game_player.direction]==p[:target] &&
+      p[:cfg][:verify].call(:arrival,p[:ticket],p[:owner])==true
+    cue={scope:p[:scope],cohort:p[:cfg][:cohort],ticket:p[:ticket],owner:p[:owner],source:p[:source],
+         role:$game_map.map_id,at:p[:target].dup.freeze,native_map:$game_map}.freeze
+    p[:cfg][:accepted].call(cue)==true
+  end
+
+  def self.close(handle)
+    @frame=nil if @frame && @frame[:handle].equal?(handle)
+  end
+
+  module SceneWitness
+    def transfer_player(*args,&block)
+      handle=BlueGalarNativeActionTransit.before_scene(self,$game_temp,$map_factory)
+      result=super
+      BlueGalarNativeActionTransit.after_scene(handle,self,$map_factory) if handle
+      result
+    ensure
+      BlueGalarNativeActionTransit.close(handle) if handle
+    end
+  end
+end
