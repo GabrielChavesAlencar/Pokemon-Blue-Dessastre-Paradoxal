@@ -38,6 +38,9 @@ def assemble(path):
         '    g02_sonia_before_center\n    done,scoped=scoped,nil\n    g01y_restore_step_autosave(done)')
     raw=z.once(raw,'\\"qa_native_wild_battle\\":#{@g01zc_hidden==true},',
          '\\"qa_native_wild_battle\\":#{@g01zc_hidden==true},\\"sonia_native\\":#{@g02_sonia_native==true},')
+
+    opening="      need([town,home,station,forest].all?{|m|m.events.empty? && m.encounter_list.empty?},\n           \"unexpected cold map preimage\")\n      make_action(town,\"Postwick: porta da casa\",9,17,BlueGalarG01R::IN)\n      make_action(home,\"Casa de Postwick: saida sul\",14,13,BlueGalarG01R::OUT)\n      add_leon(station,:meeting,BlueGalarG01R::STATION)"
+    raw=z.once(raw,opening,opening+'\n      BlueGalarG02NativeSonia.seed_station!(station,@profile)')
     contract=BRIDGE_SRC.read_text(encoding="utf-8")
     contract=z.once(contract,"  REVISIONS = {}.freeze",
        '  REVISIONS = (ENV["BLUE_GALAR_G02_SIGNED_SCOPE"] ? {ENV.fetch("BLUE_GALAR_G02_SIGNED_SCOPE")=>true} : {}).freeze')
@@ -141,11 +144,12 @@ def construct(game,profile,staged):
                             sha((profile/"saves/File A.rxdata").read_bytes()))
     atlas=game/"Graphics/Tilesets"/f"{target_name}.png"
     sprite=game/"Graphics/Characters"/f"{pages.SPRITE}.png"
-    change={town:town_raw, roles:role_blob, index:serialize(rows),
+    change={roles:role_blob, index:serialize(rows),
         d/"regional_dexes.dat":(dexstage/"regional_dexes.candidate.dat").read_bytes()}
     sealed=("\n".join([manifest["maps"][k]["sha256"] for k in ("r01","town","lab")]+
             [manifest[k] for k in ("catalog_digest","regional_list_digest","stock_dex_digest","file_a_digest","contract_digest")])+"\n").encode()
-    add={lab:lab_bytes,atlas:(scratch/"laboratory/Graphics/Tilesets"/atlas.name).read_bytes(),
+    add={lab:lab_bytes,profile/"g02-town-template.rxdata":town_raw,
+         atlas:(scratch/"laboratory/Graphics/Tilesets"/atlas.name).read_bytes(),
          sprite:(scratch/sprite.name).read_bytes(),profile/"g02-manifest.sha":sealed}
     return change,add,manifest
 

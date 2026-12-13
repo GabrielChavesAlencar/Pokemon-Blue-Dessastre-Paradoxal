@@ -30,7 +30,8 @@ module BlueGalarG02NativeSonia
   def self.attest(map,role,sha)
     cfg=@maps.fetch(role)
     return false unless map && map.map_id==cfg.fetch(:id) && [map.width,map.height]==cfg.fetch(:size) && sha==cfg.fetch(:sha256)
-    return false unless BlueGalarG01Y.sha256(File.binread("Data/Map#{map.map_id}.rxdata"))==sha
+    physical=role==:town ? @town_runtime_sha : sha
+    return false unless physical && BlueGalarG01Y.sha256(File.binread("Data/Map#{map.map_id}.rxdata"))==physical
     return BlueGalarRoute01NativePages.authentic_runtime?(map) if role==:r01
     canonical=@verified.fetch(role)
     current=map.instance_variable_get(:@map)
@@ -67,6 +68,33 @@ module BlueGalarG02NativeSonia
     {depart:at,arrive:to,facing:face,contact:contact}
   end
 
+  # Keep the original Continue harness and Leon page untouched. Merge only
+  # the independently compiled 7241 door after the engine authored Leon and
+  # before its stock map factory can cache Wedgehurst.
+  def self.seed_station!(native,profile)
+    manifest=blob(File.join(profile,"g02-manifest.sha"),ENV.fetch("BLUE_GALAR_G02_MANIFEST"))
+    t=manifest.lines.map(&:strip)[1]
+    staged=Marshal.load(blob(File.join(profile,"g02-town-template.rxdata"),t))
+    raw_plain=proc do |m|
+      m.instance_variables.reject{|k|k==:@events}.sort.map{|k|[k,tree(m.instance_variable_get(k))]}
+    end
+    base=BlueGalarG01R::STATION
+    e=native.events[base[:id]]
+    raise "G02 authored town base changed before door merge" unless native.events.keys==[base[:id]] &&
+      staged.events.keys==[7241] && raw_plain.call(native)==raw_plain.call(staged) &&
+      e.id==base[:id] && [e.x,e.y]==base[:xy] &&
+      e.name==BlueGalarApprovedOpening::ACTOR_NAMES.fetch(:meeting) &&
+      e.pages.fetch(0).graphic.character_name==BlueGalarG01R::LEON
+    door=staged.events.fetch(7241)
+    raise "G02 sealed door is misplaced or not gated" unless [door.id,door.x,door.y,door.name]==
+      [7241,45,35,"GALAR_G01I_TO_LAB"] &&
+      door.pages.size==1 && door.pages.first.trigger==0 &&
+      door.pages.first.list.map(&:code)==[111,201,0,412,0]
+    native.events[7241]=door
+    @seeded_station=tree(native)
+    BlueGalarG01W.progress("g02-seeded-exact-town-door-after-native-Leon")
+  end
+
   def self.setup(profile)
     raise "G02 proof can run only in isolated hosted process" unless
       ENV.fetch("GITHUB_ACTIONS")=="true" && ENV.fetch("BLUE_GALAR_L_MODE")=="weald_continue" &&
@@ -84,14 +112,17 @@ module BlueGalarG02NativeSonia
       from_lab:bind_edge([14,16],[45,36],2,bind_contact(7242,[14,17],[14,16],2))}
     actors={sonia:bind_contact(7281,[15,8],[15,9],8)}
     @verified={}
-    @event_info={town:{7241=>[45,35,"GALAR_G01I_TO_LAB",""]},
+    @event_info={town:{7241=>[45,35,"GALAR_G01I_TO_LAB",""],
+                       BlueGalarG01R::STATION[:id]=>[*BlueGalarG01R::STATION[:xy],
+                         BlueGalarApprovedOpening::ACTOR_NAMES.fetch(:meeting),BlueGalarG01R::LEON]},
                  lab:{7242=>[14,17,"GALAR_G01I_FROM_LAB",""],
                       7281=>[15,8,"GALAR_G01I_SONIA","trainer_BLUE_GALAR_SONIA_QA"]}}
-    [:town,:lab].each do |role|
-      cfg=@maps.fetch(role)
-      raw=blob("Data/Map#{cfg.fetch(:id)}.rxdata",cfg.fetch(:sha256))
-      @verified[role]=tree(Marshal.load(raw))
-    end
+    town=File.binread("Data/Map7001.rxdata")
+    @verified[:town]=tree(Marshal.load(town))
+    raise "G02 native merged town changed after inherited compiler" unless
+      @seeded_station && @verified[:town]==@seeded_station
+    @town_runtime_sha=BlueGalarG01Y.sha256(town)
+    @verified[:lab]=tree(Marshal.load(blob("Data/Map7024.rxdata",m3)))
     original=pbLoadRegionalDexes
     owner,dex=$player,$player.pokedex
     verdict=BlueGalarSoniaDexSaveGuard.align!(owner,dex,original,
