@@ -254,10 +254,26 @@ module BlueGalarG01LWindows
   # It does not install a hook, populate encounters or consume encounter RNG.
   def self.g01zb_observe(player,map)
     result=[]
+    # The stock turn callback is a Proc defined in the Overworld script.
+    # Unlike the step call, its implicit receiver is not the player.
+    direction_depth=0
+    stock_battle=player.method(:pbBattleOnStepTaken)
+    battle_path=stock_battle.source_location.first
     tracer=TracePoint.new(:call,:return) do |tp|
       id=tp.method_id
+      if id==:trigger && tp.self.equal?(EventHandlers) &&
+         tp.binding.local_variable_defined?(:event) &&
+         tp.binding.local_variable_get(:event)==:on_player_change_direction &&
+         $game_player.equal?(player) && $game_map.equal?(map)
+        direction_depth+=tp.event==:call ? 1 : -1
+        result << [tp.event,:direction_dispatch,player.x,player.y]
+        next
+      end
       next unless [:update_event_triggering,:pbOnStepTaken,:pbBattleOnStepTaken].include?(id)
-      next unless tp.self.equal?(player) && $game_map.equal?(map)
+      next unless $game_player.equal?(player) && $game_map.equal?(map)
+      authenticated_turn=direction_depth>0 && id==:pbBattleOnStepTaken &&
+          tp.path==battle_path && tp.defined_class.equal?(stock_battle.owner)
+      next unless tp.self.equal?(player) || authenticated_turn
       result << [tp.event,id,player.x,player.y]
     end
     tracer.enable { yield }
@@ -290,10 +306,13 @@ module BlueGalarG01LWindows
          "native completed grass step did not reach the stock encounter check inside pbOnStepTaken")
     to=VECS.keys.find{|d|d!=p.direction}
     turn=g01zb_observe(p,m){p.turn_generic(to)}
+    opened=turn.index([:call,:direction_dispatch,nx,ny])
+    checked=turn.index(battle)
+    closed=turn.index([:return,:direction_dispatch,nx,ny])
     need(pos==[7011,nx,ny] && p.direction==to &&
-         turn.any?{|e|e==battle} &&
+         opened && checked && closed && opened<checked && checked<closed &&
          turn.none?{|e|e[0]==:call && e[1]==:pbOnStepTaken},
-         "stock in-place turn did not expose a separate non-step encounter check")
+         "stock direction dispatch did not expose a separate non-step check: #{turn.inspect}")
     @g01zb_step=true
     @g01zb_turn=true
     BlueGalarG01R.checkpoint("g01zb-native-grass-step-and-in-place-turn-distinct")
