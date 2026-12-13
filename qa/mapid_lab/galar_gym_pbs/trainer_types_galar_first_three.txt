@@ -1,0 +1,12 @@
+[BLUE_GALAR_MILO]
+Name = Líder de Ginásio
+Gender = Male
+BaseMoney = 160
+[BLUE_GALAR_NESSA]
+Name = Líder de Ginásio
+Gender = Female
+BaseMoney = 160
+[BLUE_GALAR_KABU]
+Name = Líder de Ginásio
+Gender = Male
+BaseMoney = 160

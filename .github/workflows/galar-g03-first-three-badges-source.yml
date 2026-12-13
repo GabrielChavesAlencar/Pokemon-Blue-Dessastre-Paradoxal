@@ -1,0 +1,32 @@
+name: "Galar G03 - first three gym source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g03-first-three-badges-source.yml'
+      - 'scripts/regions/GalarFirstThreeGyms.rb'
+      - 'qa/mapid_lab/galar_gym_pbs/**'
+      - 'tests/mapid_galar_g03_badges_fixture.rb'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g03-first-three-gyms-source
+  cancel-in-progress: false
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check signed source policy and trainer roster entries
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarFirstThreeGyms.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid first three gym source' }
+          ruby tests/mapid_galar_g03_badges_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Failed first three badge source fixture' }
+          ruby -I . -r scripts/regions/GalarFirstThreeGyms.rb -e "m=BlueGalarFirstThreeGyms; got=File.read('qa/mapid_lab/galar_gym_pbs/trainers_galar_first_three.txt').scan(/^Pokemon = ([A-Z]+),([0-9]+)$/).map{|id,n|[id.to_sym,n.to_i,0]}; abort unless got==m::ORDER.flat_map{|k|m::TEAMS[k]}"
+          if ($LASTEXITCODE -ne 0) { throw 'First three gym source roster mismatch' }

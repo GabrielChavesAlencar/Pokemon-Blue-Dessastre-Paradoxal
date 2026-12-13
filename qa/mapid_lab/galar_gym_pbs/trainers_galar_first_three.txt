@@ -1,0 +1,12 @@
+# Native reference species and levels. Moves/Dynamax not fabricated here.
+[BLUE_GALAR_MILO,Milo]
+Pokemon = GOSSIFLEUR,19
+Pokemon = ELDEGOSS,20
+[BLUE_GALAR_NESSA,Nessa]
+Pokemon = GOLDEEN,22
+Pokemon = ARROKUDA,23
+Pokemon = DREDNAW,24
+[BLUE_GALAR_KABU,Kabu]
+Pokemon = NINETALES,25
+Pokemon = ARCANINE,25
+Pokemon = CENTISKORCH,27
