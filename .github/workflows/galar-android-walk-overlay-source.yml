@@ -1,0 +1,87 @@
+name: Galar Android - verify the append-only walk overlay
+on:
+  push:
+    branches: ['qa/galar-android-walk-preview-20261213']
+    paths:
+      - '.github/workflows/galar-android-walk-overlay-source.yml'
+      - 'qa/mapid_lab/galar_android_walk_overlay.py'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-android-walk-preview-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.png
+      - name: Confirm append-only behavior against known stock source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: android_overlay_fixture
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/MapInfos.rxdata
+            /Data/Tilesets.rxdata
+            /Data/map_connections.dat
+            /PBS/map_connections.txt
+      - name: Build three map layers and verify a dry round trip
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_android_walk_preview.py approved_galar/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-android-walk-preview"
+          "$py" - "$RUNNER_TEMP/galar-walk-base-pin.json" <<'PY'
+          from hashlib import sha1,sha256
+          from pathlib import Path
+          import json,sys
+          stock={"Data/MapInfos.rxdata":"6901f5fa54bcb3ee7d4fe98d40b2912185501b30",
+             "Data/Tilesets.rxdata":"15ecd8990c28b95835d3dbb9a0e62eb25a0dd8cc",
+             "Data/map_connections.dat":"0ba94359df472e358cfe3fa92192fc82832db5b6",
+             "PBS/map_connections.txt":"291957728edfa9337e67b1c32dea53b68dac7a75"}
+          out={}
+          for k,expected in stock.items():
+              b=(Path("android_overlay_fixture")/k).read_bytes()
+              assert sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()==expected
+              out[k]=sha256(b).hexdigest()
+          Path(sys.argv[1]).write_text(json.dumps(out),encoding="utf8")
+          PY
+          "$py" qa/mapid_lab/galar_android_walk_overlay.py android_overlay_fixture "$RUNNER_TEMP/galar-android-walk-preview" "$RUNNER_TEMP/galar-android-walk-overlay" "$RUNNER_TEMP/galar-walk-base-pin.json"
+      - name: Publish passability and overlay hashes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-android-walk-overlay-receipt
+          path: |
+            ${{ runner.temp }}/galar-android-walk-preview/android-walk-receipt.json
+            ${{ runner.temp }}/galar-android-walk-overlay/overlay-receipt.json
+          if-no-files-found: error
+          retention-days: 7
