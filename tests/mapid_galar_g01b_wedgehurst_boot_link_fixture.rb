@@ -7,9 +7,13 @@ class PokemonMapFactory
   def setCurrentMap; end
 end
 module EventHandlers
-  def self.add(*);end
+  def self.add(*)
+    raise "injected observer install failure" if $observer_failure
+  end
 end
 dir=File.expand_path(ARGV.fetch(0))
+mode=ARGV.fetch(1,"success")
+$observer_failure=(mode=="observer_failure")
 require File.join(dir,"GalarWedgehurstChapter.rb")
 require File.join(dir,"GalarWedgehurstPreviewBinding.rb")
 p=File.binread(File.join(dir,"wedgehurst_manifest.json"))
@@ -24,9 +28,12 @@ checker=->(scope,role,id,sha) {
 }
 regional=->(role,dex,sha){[role,dex,sha]==[:galar,35,meta.fetch("dex_list_sha256")]}
 created=[]
-enc=->(chapter,route) {
+gates=[]
+enc=->(chapter,route,armed) {
+  gates<<armed
+  raise "publisher visible during boot" if armed.call || BlueGalarWedgehurstChapter.active
   created<<chapter
-  route[:id]==7011 && route[:sha256]==boot.fetch("expected_map_sha") &&
+  mode!="encounter_failure" && route[:id]==7011 && route[:sha256]==boot.fetch("expected_map_sha") &&
     chapter.digest==meta.fetch("chapter_readiness_digest")
 }
 call=->(blob,h){
@@ -38,7 +45,14 @@ ck(!call.call(p,"0"*64))
 evil=true
 ck(!call.call(p,pin)&&!BlueGalarWedgehurstChapter.active)
 evil=false
-ck(call.call(p,pin)&&created.size==1)
-ck(!call.call(p,pin)&&BlueGalarWedgehurstChapter.native_observers_installed?)
-ck(!created[0].route1_wild_ready?)
-puts "MAPID_GALAR_G01B_WEDGEHURST_CANDIDATE_BOOT_LINK_OK maps=6 dex_slot=35 terrain=42 native=false installer=false"
+if mode=="success"
+  ck(call.call(p,pin)&&created.size==1&&gates[0].call)
+  ck(!call.call(p,pin)&&BlueGalarWedgehurstChapter.native_observers_installed?)
+  ck(!created[0].route1_wild_ready?)
+  puts "MAPID_GALAR_G01B_WEDGEHURST_CANDIDATE_BOOT_LINK_OK maps=6 dex_slot=35 terrain=42 native=false installer=false"
+else
+  ck(!call.call(p,pin)&&BlueGalarWedgehurstChapter.active.nil?)
+  ck(!call.call(p,pin)&&BlueGalarWedgehurstChapter.active.nil?)
+  ck(mode=="encounter_failure" ? gates.size==1&&!gates[0].call : gates.empty?)
+  puts "MAPID_GALAR_G01B_BOOT_ABORT_INERT mode=#{mode} untouched_game=true"
+end

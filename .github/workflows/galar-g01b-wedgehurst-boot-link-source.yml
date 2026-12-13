@@ -6,6 +6,7 @@ on:
       - '.github/workflows/galar-g01b-wedgehurst-boot-link-source.yml'
       - 'qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py'
       - 'scripts/regions/GalarWedgehurstPreviewBinding.rb'
+      - 'scripts/regions/GalarWedgehurstChapter.rb'
       - 'tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb'
 permissions:
   contents: read
@@ -38,6 +39,8 @@ jobs:
           proof 49132521620 d42f7f4778cd8f00acaf454403c25c1f4698691d .github/workflows/galar-g01b-route1-catalog-delta-source.yml 16683726999 767 sha256:a3c419dcf33c7abe8f013ff70c4ac842f6164247f411a6729b0fab5b09ab2ad2 galar-g01b-route1-catalog-delta-receipt catalog
           python3 qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py "$pins/rooms/receipt.json" "$pins/route/receipt.json" "$pins/catalog/receipt.json" "$RUNNER_TEMP/galar-wedgehurst-boot"
           ruby tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb "$RUNNER_TEMP/galar-wedgehurst-boot"
+          ruby tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb "$RUNNER_TEMP/galar-wedgehurst-boot" encounter_failure
+          ruby tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb "$RUNNER_TEMP/galar-wedgehurst-boot" observer_failure
       - name: Upload only boot hashes and identities
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -39,13 +39,14 @@ module BlueGalarWedgehurstPreviewBinding
       row=maps[role]
       row&&row[:sha256]==map_sha&&verify_map.call(live,role,row[:id],map_sha)==true
     }
-    chapter=BlueGalarWedgehurstChapter.configure!(data["chapter_readiness_digest"],
+    bound=BlueGalarWedgehurstChapter.attach_prepared_preview!(data["chapter_readiness_digest"],
       maps:maps,transitions:ports,actors:actors,dex_index:35,dex_sha256:data["dex_list_sha256"],
-      attest_map:attest,attest_dex:verify_dex,read_weald:owner_weald)
-    return false unless chapter&&start_encounters.call(chapter,maps[:r01])==true
-    return false unless BlueGalarWedgehurstChapter.install_native_observers!
-    @attached=true
-  rescue JSON::ParserError,ArgumentError,KeyError
+      attest_map:attest,attest_dex:verify_dex,read_weald:owner_weald) do |chapter,armed|
+      start_encounters.call(chapter,maps[:r01],armed)==true
+    end
+    @attached = (bound==true)
+  rescue StandardError
+    # Do not break the stock title/menu on an isolated Galar boot failure.
     false
   end
 

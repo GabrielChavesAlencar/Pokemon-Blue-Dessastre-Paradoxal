@@ -36,12 +36,34 @@ module BlueGalarWedgehurstChapter
   ACTORS = {sonia: [:lab,"GALAR_G01I_SONIA".freeze].freeze, hop: [:center,"GALAR_G01I_HOP_CENTER".freeze].freeze}.freeze
   # Need real MapID, stable native pages, tested map SHA/role, certified safe arrival
   # cells, verified local regionaldex index and proper Weald completion emitter.
-  def self.configure!(manifest_sha256, **options)
+  def self.build_contract!(manifest_sha256, **options)
     raise ArgumentError, "no compiled revision enabled" unless REVISIONS.key?(manifest_sha256)
-    raise ArgumentError, "already configured" if @contract
-    candidate = Contract.new(**options)
-    raise ArgumentError, "binding disagrees with approved manifest" unless candidate.digest == manifest_sha256
+    value = Contract.new(**options)
+    raise ArgumentError, "binding disagrees with approved manifest" unless value.digest == manifest_sha256
+    value
+  end
+  private_class_method :build_contract!
+
+  def self.configure!(manifest_sha256, **options)
+    raise ArgumentError, "already configured" if @contract || @preview_attempted
+    @contract = build_contract!(manifest_sha256, **options)
+  end
+
+  # Engine bootstrap only, not a title-menu query and not a save initializer.
+  # A partially installed observer is inert because active remains nil. The
+  # encounter registrar must use its supplied gate before enabling producers.
+  def self.attach_prepared_preview!(manifest_sha256, **options)
+    return false if @contract || @preview_attempted || !block_given?
+    candidate = build_contract!(manifest_sha256, **options)
+    @preview_attempted = true
+    @preview_pending = candidate
+    return false unless install_native_observers!
+    armed = -> { @contract.equal?(candidate) && native_observers_installed? }
+    return false unless yield(candidate,armed)==true
     @contract = candidate
+    true
+  ensure
+    @preview_pending = nil if candidate && @preview_pending.equal?(candidate)
   end
 
   def self.active
@@ -81,7 +103,7 @@ module BlueGalarWedgehurstChapter
   end
 
   def self.install_native_observers!
-    return false unless @contract && defined?(Scene_Map) && defined?(PokemonMapFactory) && defined?(EventHandlers) &&
+    return false unless (@contract || @preview_pending) && defined?(Scene_Map) && defined?(PokemonMapFactory) && defined?(EventHandlers) &&
       Scene_Map.method_defined?(:transfer_player) && PokemonMapFactory.method_defined?(:setCurrentMap)
     return true if @native_observers
     Scene_Map.prepend(NativeDoorScene)
