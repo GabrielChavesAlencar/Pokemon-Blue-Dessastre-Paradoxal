@@ -75,6 +75,7 @@ from alola_primary_v01_sophocles_trial import mount as mount_sophocles_trial
 from alola_primary_v01_malie_guzma import mount as mount_malie_guzma
 from alola_primary_v01_route11 import mount as mount_route11
 from alola_primary_v01_mudsdale import mount as mount_mudsdale
+from alola_primary_v01_route13 import mount as mount_route13
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3324,6 +3325,42 @@ def main():
                 "Mudsdale changed prior Route 11 proof")
         print(twelve_mark,flush=True)
         print(twelve_cold,flush=True)
+        thirteen_maps,thirteen_paths=mount_route13((maps_root/"route13_usum_v01.json").read_bytes(),
+            twelve_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        twelve_path.write_bytes(thirteen_maps[6021])
+        issued[twelve_path.name.casefold()]=sha(twelve_path)
+        thirteen_path=data/"Map6022.rxdata"
+        with thirteen_path.open("xb") as out:
+            out.write(thirteen_maps[6022])
+        issued[thirteen_path.name.casefold()]=sha(thirteen_path)
+        index[6022]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Rota 13","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in thirteen_paths.items():
+            (data/f"alola-primary-v01-route13-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route13.rb","alola_primary_v01_route13_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        thirteen=runner/"blue-alola-primary-route13-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (thirteen/subdir).mkdir(parents=True)
+        thirteen_save=thirteen/"saves"/twelve_save.name
+        shutil.copyfile(twelve_save,thirteen_save)
+        require(sha(thirteen_save)==twelve_sha,"Route 13 needs authentic Hapu and Mudsdale")
+        thirteen_env=dict(env,APPDATA=str(thirteen/"appdata"),LOCALAPPDATA=str(thirteen/"local"),
+                          USERPROFILE=str(thirteen/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(thirteen))
+        thirteen_mark="ALOLA_PRIMARY_V01_ROUTE13_GLADION_HAU_NATIVE_OK"
+        thirteen_cold="ALOLA_PRIMARY_V01_ROUTE13_GLADION_HAU_REOPEN_OK"
+        boot(game,thirteen,"route13_v01",f"{nonce},{thirteen_mark},6022,7",thirteen_env,1,timeout=420)
+        thirteen_sha=sha(thirteen_save)
+        require(thirteen_sha!=twelve_sha and list((thirteen/"saves").iterdir())==[thirteen_save],
+                "Cosmog warning and Hau gift did not persist")
+        boot(game,thirteen,"route13_v01_cold",f"{nonce},{thirteen_cold},6022,7",thirteen_env,1,timeout=250)
+        require(sha(thirteen_save)==thirteen_sha and sha(twelve_save)==twelve_sha,
+                "Route 13 changed prior Hapu proof")
+        print(thirteen_mark,flush=True)
+        print(thirteen_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

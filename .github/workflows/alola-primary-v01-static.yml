@@ -452,3 +452,15 @@ jobs:
           assert source((root/"route12_usum_v01.json").read_bytes(),reg)["size"]==[43,53]
           print("ALOLA_PRIMARY_V01_ROUTE12_APPROVED_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route13.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route13_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_route13 import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          assert source((root/"route13_usum_v01.json").read_bytes(),reg)["size"]==[46,33]
+          print("ALOLA_PRIMARY_V01_ROUTE13_APPROVED_OWNER_OK")
+          PY

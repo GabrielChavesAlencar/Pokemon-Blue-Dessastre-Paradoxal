@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 55,
+    "code_started": 56,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -84,12 +84,13 @@
       "key": "routes-12",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Passagem da Rota 11 após Electrium Z, encontro com Hapu, licença no Ride Pager e travessia de Mudsdale programados. Restam treinadores, itens, encontros, saídas, e teste em Game.exe."
+      "review": "Passagem da Rota 11 após Electrium Z, Hapu, Ride Pager, Mudsdale e Rota 13 programados. Pendem treinadores, itens, encontros, ramais e teste em Game.exe."
     },
     {
       "key": "routes-13",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Oásis ligado à Rota 12, alerta de Gladion sobre Cosmog, Hau/Max Potion, três itens de chão e aviso de Haina programados. Pendem Tapu Village, pesca, motel/TM12, adesivos, deserto e Game.exe."
     },
     {
       "key": "routes-14",

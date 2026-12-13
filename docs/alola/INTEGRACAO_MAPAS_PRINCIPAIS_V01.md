@@ -447,3 +447,6 @@ A matriz Kanto aprovada foi ligada a Malie pelo sul, com volta pelo mesmo acesso
 
 ### Rota 12: Electrium Z, Hapu e Galope de Mudsdale (6021, USUM)
 A saída leste da Rota 11 verifica Electrium Z e o estágio anterior. Hapu registra o galope no Ride Pager existente, sem dar outro item nem mudar o sistema de bicicleta. A colisão exige Mudsdale montado em quatro células de passagem comprovadas na matriz aprovada; o trajeto de volta usa a mesma superfície. Blush, praia e Rota 13 seguem fechados até suas próprias etapas. Sem Game.exe nesta rodada.
+
+### Rota 13 (6022, USUM)
+O oásis conecta à parte baixa da Rota 12. O primeiro passo pela entrada aciona o aviso de Gladion sobre Cosmog e entrega a Max Potion de Hau, com retirada posterior se a bolsa estiver cheia. Moon Stone, Rare Candy e Guard Spec. têm eventos sem duplicação. Haina continua com guia e bloqueio até a prova de Acerola. Tapu Village/ramais, pesca, motel e adesivos são etapas separadas. [Detonado USUM, parte 17](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_17).
