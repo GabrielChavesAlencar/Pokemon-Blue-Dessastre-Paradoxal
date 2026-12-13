@@ -1,0 +1,25 @@
+# Sword and Shield Route 3 teams, intermediate move choice remains stock.
+[BLUE_GALAR_R03_LASS,Rei,0]
+Pokemon = VULPIX,12
+    Gender = F
+[BLUE_GALAR_R03_SCHOOLGIRL,Hannah,0]
+Pokemon = PANCHAM,13
+    Gender = M
+[BLUE_GALAR_R03_SCHOOLBOY,Marvin,0]
+Pokemon = BUDEW,12
+    Gender = M
+Pokemon = GOSSIFLEUR,12
+    Gender = M
+[BLUE_GALAR_R03_SCHOOLGIRL,Kayleigh,0]
+Pokemon = PURRLOIN,12
+    Gender = F
+Pokemon = SKWOVET,13
+    Gender = M
+[BLUE_GALAR_R03_POSTMAN,Tad,0]
+Pokemon = DELIBIRD,14
+    Gender = M
+[BLUE_GALAR_R03_SCHOOLBOY,Peter,0]
+Pokemon = SIZZLIPEDE,13
+    Gender = M
+Pokemon = DOTTLER,14
+    Gender = M

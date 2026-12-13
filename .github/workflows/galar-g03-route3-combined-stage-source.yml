@@ -1,0 +1,104 @@
+name: Galar G03 - assemble the complete Route 3 optional playfield
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g03-route3-combined-stage-source.yml'
+      - 'qa/mapid_lab/galar_g03_route3_combined_stage.py'
+      - 'scripts/regions/GalarRoute3Trainers.rb'
+      - 'tests/mapid_galar_g03_route3_trainers_source_fixture.rb'
+      - 'qa/mapid_lab/galar_gym_pbs/*galar_route03.txt'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: galar-g03-route3-combined-assembly
+  cancel-in-progress: false
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout only exact approved Route 3, Route 4 and Turffield plates
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_faces
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.png
+      - name: Checkout the approved first Galar Mine room only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_mine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/10-galar-mine-v1.json
+            /docs/galar/interiores-v1/10-galar-mine-v1.png
+      - name: Get only the stock trainer portraits already available
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: verified_trainer_graphics
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Graphics/Trainers/LASS.png
+            /Graphics/Characters/trainer_LASS.png
+            /Graphics/Trainers/YOUNGSTER.png
+            /Graphics/Characters/trainer_YOUNGSTER.png
+            /Graphics/Trainers/GENTLEMAN.png
+            /Graphics/Characters/trainer_GENTLEMAN.png
+      - name: Compose approved Route 3 with trainer, item and terrain roles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          ruby -c scripts/regions/GalarRoute3Trainers.rb
+          ruby tests/mapid_galar_g03_route3_trainers_source_fixture.rb
+          pins="$RUNNER_TEMP/g03-pins"
+          mkdir "$pins"
+          proof() {
+            run="$1"; sha="$2"; flow="$3"; artifact="$4"; bytes="$5"; digest="$6"; name="$7"; folder="$8"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg h "$sha" --arg f "$flow" --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha==$h and .path==$f and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --arg d "$digest" --arg n "$name" --argjson b "$bytes" --argjson r "$run" '.expired==false and .digest==$d and .name==$n and .size_in_bytes==$b and .workflow_run.id==$r' >/dev/null
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$pins/$folder"
+          }
+          proof 49094571986 0471af51de9b6d127d259bf417d5fa8aa4f6d713 .github/workflows/galar-g02-motostoke-city-layers.yml 16668315687 537 sha256:0f22a128de09a7bd47211b8eeaf97d2544777ec1a8958a376dbce421ffba87e0 galar-g02-motostoke-city-layers-receipt city
+          proof 49104370904 007c968a1a9ba0d0435f62c80475b4645d8e4986 .github/workflows/galar-post-ceremony-sealed-layouts.yml 16672560130 909 sha256:4cb18f2d65c126befbd33dc5dd334868877f49e5b9ccce0d03cee273822cc940 galar-post-ceremony-sealed-source-receipt sealed
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g03_route3_combined_stage.py verified_trainer_graphics approved_faces/docs/mapas-aprovados/galar/exteriores-v3 approved_mine/docs/galar/interiores-v1 "$seed" "$pins" "$RUNNER_TEMP/g03-detached-corridor"
+      - name: Upload only map hashes and counts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g03-route3-combined-stage-receipt
+          path: ${{ runner.temp }}/g03-detached-corridor/receipt.json
+          if-no-files-found: error
+          retention-days: 7

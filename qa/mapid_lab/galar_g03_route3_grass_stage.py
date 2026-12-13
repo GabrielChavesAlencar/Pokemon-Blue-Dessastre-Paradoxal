@@ -27,7 +27,9 @@ def sha(raw):return sha256(raw).hexdigest()
 
 def stage(faces,inside,seed,pins,out):
     bodies,roles,proof=corridor.stage(faces,inside,seed,pins,out)
-    old=bodies["r03"]; old_role=roles["r03"]
+    return assemble(faces,seed,bodies["r03"],roles["r03"],out)
+
+def assemble(faces,seed,old,old_role,out):
     slug,_,mid,(w,h),meta_pin,art_pin,entry,end,_,caps=sealed.BOARDS["r03"]
     meta_raw=(faces/(slug+".json")).read_bytes()
     art=(faces/(slug+".png")).read_bytes()
@@ -78,6 +80,8 @@ def stage(faces,inside,seed,pins,out):
             "stock_encounter_catalog_activated":False,"native":False,"installer":False}
     (out/"route3-grass-receipt.json").write_text(json.dumps(report,sort_keys=True)+"\n",encoding="utf8")
     print("MAPID_GALAR_G03_ROUTE3_TALLGRASS_BANDS_OK bands=5 mine=42 motostoke=75 encounters_loaded=false native=false")
+
+    return final,revised_role,report
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))

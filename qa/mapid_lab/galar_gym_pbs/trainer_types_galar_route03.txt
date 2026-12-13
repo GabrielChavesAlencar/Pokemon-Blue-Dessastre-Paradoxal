@@ -1,0 +1,21 @@
+# Route 3 optional native opponents.
+[BLUE_GALAR_R03_LASS]
+Name = Garota
+Gender = Female
+BaseMoney = 84
+SkillLevel = 30
+[BLUE_GALAR_R03_SCHOOLGIRL]
+Name = Estudante
+Gender = Female
+BaseMoney = 72
+SkillLevel = 30
+[BLUE_GALAR_R03_SCHOOLBOY]
+Name = Estudante
+Gender = Male
+BaseMoney = 60
+SkillLevel = 30
+[BLUE_GALAR_R03_POSTMAN]
+Name = Carteiro
+Gender = Male
+BaseMoney = 96
+SkillLevel = 30

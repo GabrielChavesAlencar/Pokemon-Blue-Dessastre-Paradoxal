@@ -19,8 +19,9 @@ DIRS={2:(0,1,1,8),4:(-1,0,2,4),6:(1,0,4,2),8:(0,-1,8,1)}
 
 def stage(faces,inside,seed,pins,out):
     bodies,roles,receipt=corridor.stage(faces,inside,seed,pins,out)
-    body=bodies["r03"]
-    role=roles["r03"]
+    return assemble(faces,bodies["r03"],roles["r03"],out)
+
+def assemble(faces,body,role,out):
     source=ctx.loads(body).attrs
     meta=json.loads((faces/"03-rota-03-v2.json").read_bytes())["geometria"]["visual_mask_rows"]
     flags=corridor.flags(body,role)
@@ -86,6 +87,8 @@ def stage(faces,inside,seed,pins,out):
                          "https://www.serebii.net/pokearth/galar/route3.shtml"]}
     (out/"route3-optionals-receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
     print("MAPID_GALAR_G03_ROUTE3_OPTIONALS_DETACHED_OK items=3 healer=1 story_path=64 native=false installer=false")
+
+    return compiled,proof
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))
