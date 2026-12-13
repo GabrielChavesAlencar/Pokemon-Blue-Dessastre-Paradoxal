@@ -11600,6 +11600,18 @@
           "alola:mina:qa-child-of-6009:approved-whiscash-studio-v01"
         ]
       ]
+    },
+    "alola:usum:mount_lanakila_lower_approach": {
+      "owner": "alola",
+      "id": 6112,
+      "state": "reserved",
+      "evidence": "alola:lanakila:qa-child-of-6071:approved-lower-exterior-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:lanakila:qa-child-of-6071:approved-lower-exterior-v01"
+        ]
+      ]
     }
   },
   "quarantine": {}

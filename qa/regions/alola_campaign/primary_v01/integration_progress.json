@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 84,
+    "code_started": 86,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -322,8 +322,7 @@
     {
       "key": "exteriors-35",
       "code": "not_tracked",
-      "engine": "not_certified",
-      "review": "undefined Revisita: Hau e Guzma; Grip Claw de entrega única."
+      "engine": "not_certified"
     },
     {
       "key": "exteriors-36",
@@ -341,7 +340,7 @@
       "key": "exteriors-38",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Pátio, Lillie/Skull, Plumeria e convite de Nanu à grande prova programados. Pendem validação Game.exe e detalhes posteriores."
+      "review": "Pátio, Lillie/Skull, Plumeria e convite de Nanu à grande prova programados. Pendem validação Game.exe e detalhes posteriores. Revisita: Hau e Guzma; Grip Claw de entrega única."
     },
     {
       "key": "exteriors-39",
@@ -372,8 +371,9 @@
     },
     {
       "key": "exteriors-44",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Base 6112 usa recorte aprovado da escadaria. Gladion e PP Max abrem a caverna baixa. Arte do pico ainda sem acesso; pendem cratera, elevador final e Game.exe."
     },
     {
       "key": "exteriors-45",
@@ -587,8 +587,9 @@
     },
     {
       "key": "interiors-19",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Duas cavernas aprovadas montadas em 6071 com pisos isolados. Só a primeira abre após Gladion; segunda não abre sem a cratera intermediária. Pendem eventos, fauna e Game.exe."
     },
     {
       "key": "interiors-20",

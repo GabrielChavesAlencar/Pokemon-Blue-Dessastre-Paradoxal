@@ -629,3 +629,6 @@ A Flor Arco-íris usa as sete pétalas, sem perder itens se a bolsa não aceitar
 
 ### Grande Prova de Poni: Hapu na Ilha Exeggutor
 Só após receber Fairium Z, a balsa existente anuncia a revisita e Hapu aparece perto do pedestal da flauta no nível superior. Golurk, Gastrodon, Flygon e Mudsdale seguem o time de USUM. A vitória, o Groundium Z e o selo regional de Poni não sobrescrevem insígnias ou progresso de outras regiões. Derrota permite revanche; bolsa cheia mantém o prêmio. Hapu encaminha à escadaria norte de Tapu Village, ainda aguardando a montagem de Lanakila. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Poni_Grand_Trial).
+
+### Escadaria de Lanakila, Gladion e a caverna baixa
+A escadaria de Tapu Village só abre após Hapu e leva ao recorte inferior do mapa aprovado (6112, filho da montanha). Gladion muda a Memory de Silvally conforme o inicial e entrega um PP Max; perder não abre a caverna. As duas cavernas aprovadas ficam em 6071 com divisor sólido. A saída da primeira fica fechada até existir um mapa próprio para a cratera; o pico da Liga não pode ser alcançado a pé pelo fundo cinza da prévia. Sem Game.exe nesta etapa.

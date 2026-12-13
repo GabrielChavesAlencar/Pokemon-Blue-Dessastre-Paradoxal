@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_lanakila_base import mount as mount_lanakila_base
 from alola_primary_v01_hapu_grand_trial import mount as mount_hapu_grand_trial
 from alola_primary_v01_mina_totem import mount as mount_mina_totem
 from alola_primary_v01_final_petals import mount as mount_final_petals
@@ -5173,6 +5174,23 @@ def main():
         with (game/"Graphics/Trainers/ALOLA_V01_HAPU_GRAND_QA.png").open("xb") as out:
             out.write(mina_donor.read_bytes())
         shutil.copy2(Path(__file__).with_name("alola_primary_v01_hapu_grand_trial.rb"),data/"alola_primary_v01_hapu_grand_trial.rb")
+        base_paths=mount_lanakila_base((maps_root/"lanakila_outside_usum_v01.json").read_bytes(),
+            (maps_root/"lanakila_caves_usum_v01.json").read_bytes(),reg,tiles[route_slot],canyon_sheet,
+            index,snap(data),tapu_path.read_bytes())
+        tapu_path.write_bytes(base_paths[6007])
+        issued[tapu_path.name.casefold()]=sha(tapu_path)
+        lanakila_base_path=data/"Map6112.rxdata"
+        lanakila_cave_path=data/"Map6071.rxdata"
+        for mid,target,label,parent in ((6112,lanakila_base_path,b"Base de Lanakila",6007),
+                                        (6071,lanakila_cave_path,b"Cavernas de Lanakila",6112)):
+            with target.open("xb") as out:
+                out.write(base_paths[mid])
+            issued[target.name.casefold()]=sha(target)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] "+label,"@parent_id":parent,
+                "@order":max(v.attrs["@order"] for v in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_lanakila.rb"),data/"alola_primary_v01_lanakila.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
