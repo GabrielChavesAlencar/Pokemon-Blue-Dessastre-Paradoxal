@@ -1,0 +1,57 @@
+name: Galar G02 - stage the approved Motostoke exterior
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_g02_motostoke_city_layers.py
+      - .github/workflows/galar-g02-motostoke-city-layers.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-motostoke-city-layers
+  cancel-in-progress: false
+jobs:
+  stage-motostoke-city:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout exact approved two-tier Motostoke artwork
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_g02_exteriors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+      - name: Compile both city tiers, keep the elevator and outside exits closed
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/g02-deps"
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/g02-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g02_motostoke_city_layers.py \
+            approved_g02_exteriors/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$archive" "$RUNNER_TEMP/g02-motostoke-city"
+      - name: Upload only proof JSON, no source art or native payload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-motostoke-city-layers-receipt
+          path: ${{ runner.temp }}/g02-motostoke-city/receipt.json
+          if-no-files-found: error
+          retention-days: 7

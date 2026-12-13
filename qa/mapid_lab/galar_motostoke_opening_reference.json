@@ -1,0 +1,142 @@
+{
+  "schema": "blue-mapid-galar-motostoke-original-reference-v1",
+  "scope": "First arrival and opening ceremony; no Kabu mission, Marnie battle, world time override or installer",
+  "video": [
+    "https://www.youtube.com/watch?v=tRbHrBBlZl8",
+    "https://www.youtube.com/watch?v=RccqJjUM0oE"
+  ],
+  "maps": {
+    "city": 7002,
+    "lobby": null,
+    "arena": null,
+    "budew_drop": null
+  },
+  "stages": [
+    "lower Pokecenter and Sonia/Leon League Card",
+    "story elevator to upper tier",
+    "stadium registration with same-owner endorsement and uniform number",
+    "Inn: Sonia and statue",
+    "Win singles A and B in order; native party heal before Multi Battle",
+    "Win Hop partner Multi Battle; Marnie resolves incident; check-in and night",
+    "Ceremony in separate arena; only then travel permission; Kabu closed",
+    "Exit toward Route 3, distinct Hop rival battle"
+  ],
+  "hotel": {
+    "first": [
+      [
+        "ZIGZAGOON",
+        1,
+        9,
+        720,
+        "single_A"
+      ],
+      [
+        "NICKIT",
+        0,
+        9,
+        720,
+        "single_B"
+      ]
+    ],
+    "multi": [
+      [
+        "ZIGZAGOON",
+        1,
+        9,
+        720,
+        "multi_A"
+      ],
+      [
+        "NICKIT",
+        0,
+        9,
+        720,
+        "multi_B"
+      ]
+    ],
+    "ally_core": [
+      [
+        "WOOLOO",
+        10,
+        [
+          "TACKLE",
+          "GROWL",
+          "DEFENSECURL"
+        ]
+      ],
+      [
+        "ROOKIDEE",
+        11,
+        [
+          "PECK",
+          "LEER"
+        ]
+      ]
+    ],
+    "ally_last": {
+      "GROOKEY": [
+        "SOBBLE",
+        12,
+        [
+          "POUND",
+          "GROWL",
+          "WATERGUN",
+          "BIND"
+        ]
+      ],
+      "SCORBUNNY": [
+        "GROOKEY",
+        12,
+        [
+          "SCRATCH",
+          "GROWL",
+          "BRANCHPOKE",
+          "TAUNT"
+        ]
+      ],
+      "SOBBLE": [
+        "SCORBUNNY",
+        12,
+        [
+          "TACKLE",
+          "GROWL",
+          "EMBER",
+          "QUICKATTACK"
+        ]
+      ]
+    },
+    "opponent_moves": "not yet verified; engine adaptation not identified as original"
+  },
+  "post_ceremony_hop": {
+    "core": [
+      [
+        "WOOLOO",
+        11
+      ],
+      [
+        "ROOKIDEE",
+        12
+      ]
+    ],
+    "starter_level": 14,
+    "win_cash": 1120,
+    "battle_role": "opponent_not_partner"
+  },
+  "motion_notes": [
+    "No registration at service beyond confirmed valid map entry",
+    "No generic cutscene teleport out of wrong tier",
+    "Single valid match per native contact; no credit on defeat, forfeit, or wrong group",
+    "Restore stock partner registration in ensure, no new ally in actual player party",
+    "Retain known temporary interiors without claiming production MapID"
+  ],
+  "references": [
+    "https://www.pokemon.com/us/features/remember-the-region-galar-spotlight",
+    "https://bulbapedia.bulbagarden.net/wiki/Budew_Drop_Inn#Multi_Battle_partner",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_4"
+  ],
+  "status": {
+    "native_mounted": false,
+    "story_active": false,
+    "final_interior_ids": false
+  }
+}
