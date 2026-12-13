@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_ultra_return import mount as mount_ultra_return
 from alola_primary_v01_ultra_necrozma import mount as mount_ultra_necrozma
 from alola_primary_v01_megalo_tower import mount as mount_megalo_tower
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
@@ -4984,6 +4985,32 @@ def main():
         require(sha(ultra_boss_save)==ultra_boss_sha and sha(megalo_tower_save)==megalo_tower_sha,"ultra_necrozma modified the earlier save")
         print(ultra_boss_mark,flush=True)
         print(ultra_boss_cold,flush=True)
+        restored,return_legs=mount_ultra_return(altar_path.read_bytes(),ultra_city_path.read_bytes(),tiles[route_slot])
+        altar_path.write_bytes(restored)
+        issued[altar_path.name.casefold()]=sha(altar_path)
+        for tag,leg in return_legs.items():
+            (data/f"alola-primary-v01-ultra-return-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_ultra_return.rb","alola_primary_v01_ultra_return_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        ultra_back_runner=runner/"blue-alola-primary-ultra-return-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (ultra_back_runner/subdir).mkdir(parents=True)
+        ultra_back_save=ultra_back_runner/"saves"/ultra_boss_save.name
+        shutil.copyfile(ultra_boss_save,ultra_back_save)
+        require(sha(ultra_back_save)==ultra_boss_sha,"ultra_return needs authentic previous checkpoint")
+        ultra_back_env=dict(env,APPDATA=str(ultra_back_runner/"appdata"),LOCALAPPDATA=str(ultra_back_runner/"local"),
+                        USERPROFILE=str(ultra_back_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(ultra_back_runner))
+        ultra_back_mark="ALOLA_PRIMARY_V01_ULTRA_RETURN_NATIVE_OK"
+        ultra_back_cold="ALOLA_PRIMARY_V01_ULTRA_RETURN_REOPEN_OK"
+        boot(game,ultra_back_runner,"ultra_return_v01",f"{nonce},{ultra_back_mark},6080,3",ultra_back_env,1,timeout=470)
+        ultra_back_sha=sha(ultra_back_save)
+        require(ultra_back_sha!=ultra_boss_sha and list((ultra_back_runner/"saves").iterdir())==[ultra_back_save],
+                "ultra_return did not produce a single checkpoint")
+        boot(game,ultra_back_runner,"ultra_return_v01_cold",f"{nonce},{ultra_back_cold},6080,3",ultra_back_env,1,timeout=170)
+        require(sha(ultra_back_save)==ultra_back_sha and sha(ultra_boss_save)==ultra_boss_sha,"ultra_return modified the earlier save")
+        print(ultra_back_mark,flush=True)
+        print(ultra_back_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

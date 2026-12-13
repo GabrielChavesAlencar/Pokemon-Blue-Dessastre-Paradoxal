@@ -97,6 +97,9 @@ module BlueAlolaV01UltraWarpRide
     end
     def host
       return :blocked unless arrived? && owns?(:host)
+      if defined?(BlueAlolaV01UltraReturn) && BlueAlolaV01UltraReturn.available?
+        return BlueAlolaV01UltraReturn.poipole
+      end
       return :already_briefed if briefed?
       names=T.solar? ? "Phyco e Soliera" : "Dulse e Zossie"
       say("#{names}: Você chegou à Ultra Megalópolis. Necrozma está no topo da Megalo Tower.")
@@ -105,6 +108,9 @@ module BlueAlolaV01UltraWarpRide
       :briefed
     end
     def companion
+      if defined?(BlueAlolaV01UltraReturn) && BlueAlolaV01UltraReturn.available?
+        return BlueAlolaV01UltraReturn.return_altar
+      end
       say("A torre ainda ilumina a cidade. Se a luz acabar, teremos de depender de quem veio de Alola.") if arrived? && owns?(:companion)
     end
   end

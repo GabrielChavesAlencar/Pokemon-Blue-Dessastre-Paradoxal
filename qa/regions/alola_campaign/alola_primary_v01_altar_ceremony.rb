@@ -110,6 +110,9 @@ module BlueAlolaV01AltarCeremony
       n=state
       return unless n && n>=3 && owns?(:recon)
       if n==4
+        if defined?(BlueAlolaV01UltraReturn) && BlueAlolaV01UltraReturn.returned?
+          return @outcome=BlueAlolaV01UltraReturn.revisit
+        end
         if defined?(BlueAlolaV01UltraWarpRide) && BlueAlolaV01UltraWarpRide.ready?
           return @outcome=BlueAlolaV01UltraWarpRide.start
         end
@@ -121,6 +124,9 @@ module BlueAlolaV01AltarCeremony
       @outcome=:warp_explained
     end
     def lusamine
+      if defined?(BlueAlolaV01UltraReturn) && BlueAlolaV01UltraReturn.returned?
+        return @outcome=BlueAlolaV01UltraReturn.reward
+      end
       say("Lusamine: Não dá mais para resolver isso sozinha.") if state && state>=2 && owns?(:lusamine)
     end
     def guzma

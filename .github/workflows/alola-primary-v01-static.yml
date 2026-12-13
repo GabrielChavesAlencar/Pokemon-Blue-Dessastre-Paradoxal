@@ -879,3 +879,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_ultra_necrozma.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_ultra_necrozma_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_ultra_return.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_ultra_return_native.rb
