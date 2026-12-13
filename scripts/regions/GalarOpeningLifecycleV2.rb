@@ -15,6 +15,9 @@ module BlueGalarOpeningLifecycleV2
             Graphics/Characters/NPC_SWSH_Leon.png Graphics/Characters/NPC_SWSH_Mom.png
             Graphics/Characters/Followers/WOOLOO.png Audio/SE/Cries/WOOLOO.ogg] +
         EVENTS.keys.map{|id|"Data/Map#{id}.rxdata"}).sort.freeze
+  EXTRA_DONOR=%w[Graphics/Characters/Followers/SKWOVET.png Graphics/Characters/Followers/ROOKIDEE.png
+    Graphics/Characters/Followers/NICKIT.png Graphics/Pokemon/Front/ZACIAN.png Graphics/Pokemon/Front/ZAMAZENTA.png
+    Graphics/Characters/Object\ ball.png].freeze
   MAX_FILE=16*1024*1024
   MAX_TOTAL=48*1024*1024
 
@@ -29,7 +32,8 @@ module BlueGalarOpeningLifecycleV2
     return false unless cfg.is_a?(Hash) && cfg.keys.sort==%w[files maps schema spawn] &&
       cfg["schema"]==SCHEMA && cfg["spawn"]==START &&
       cfg["maps"]==EVENTS.transform_keys(&:to_s) && cfg["files"].is_a?(Hash) &&
-      cfg["files"].size.between?(CORE.size,64) && (CORE-cfg["files"].keys).empty?
+      cfg["files"].size.between?(CORE.size+EXTRA_DONOR.size,64) &&
+      ((CORE+EXTRA_DONOR)-cfg["files"].keys).empty?
     base=File.realpath(root)
     return false unless File.directory?(base)&&!File.symlink?(root)
     total=0
@@ -73,7 +77,7 @@ module BlueGalarOpeningLifecycleV2
 
   def self.hex?(s); s.is_a?(String)&&s.match?(/\A[0-9a-f]{64}\z/); end
   def self.safe_asset?(rel)
-    CORE.include?(rel) || rel.is_a?(String)&&rel.match?(%r{\AGraphics/(Tilesets|Characters|Trainers)/[A-Za-z0-9_]+\.png\z})
+    CORE.include?(rel) || EXTRA_DONOR.include?(rel) || rel.is_a?(String)&&rel.match?(%r{\AGraphics/(Tilesets|Characters|Trainers)/[A-Za-z0-9_]+\.png\z})
   end
   private_class_method :hex?,:safe_asset?
 

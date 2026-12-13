@@ -32,7 +32,7 @@ calls=[]
 gates=[]
 available=true
 Dir.mktmpdir do |base|
-  files=r::CORE.to_h do |p|
+  files=(r::CORE+r::EXTRA_DONOR).to_h do |p|
     dest=File.join(base,p)
     FileUtils.mkdir_p(File.dirname(dest))
     File.binwrite(dest,p)

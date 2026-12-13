@@ -1,0 +1,200 @@
+name: Galar G01B - assemble nine maps with the opening data and runtime seals
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-opening-data-runtime-bundle-source.yml'
+      - 'qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py'
+      - 'scripts/regions/GalarOpeningLifecycleV2.rb'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g01b-opening-data-runtime-bundle
+  cancel-in-progress: false
+jobs:
+  stage-six-map-bundle:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Authenticate Wedgehurst exterior reference and premises
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_g02_town
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/02-rota-02-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/02-rota-02-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
+      - name: Authenticate approved home, lab and Center layouts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_g02_interiors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/01-postwick-casa-protagonista-v1.json
+            /docs/galar/interiores-v1/01-postwick-casa-protagonista-v1.png
+            /docs/galar/interiores-v1/03-laboratorio-v1.json
+            /docs/galar/interiores-v1/03-laboratorio-v1.png
+            /docs/galar/interiores-v1/04-centro-pokemon-v1.json
+            /docs/galar/interiores-v1/04-centro-pokemon-v1.png
+            /docs/galar/interiores-v1/05-magnolia-v1.json
+            /docs/galar/interiores-v1/05-magnolia-v1.png
+      - name: Authenticate just the small Decades baseline files
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_stock_subset
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/MapInfos.rxdata
+            /Data/encounters.dat
+            /Data/trainers.dat
+            /Data/trainer_types.dat
+            /Data/species.dat
+            /Data/moves.dat
+            /Data/abilities.dat
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Graphics/Characters/Followers/NICKIT.png
+            /Data/Tilesets.rxdata
+            /Data/map_connections.dat
+            /Data/regional_dexes.dat
+            /PBS/map_connections.txt
+            /PBS/regional_dexes.txt
+            /PBS/pokemon.txt
+      - name: Use the accepted regional Dex compiler source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ed054d793915f62380e0fb99b0e7e889837515f6
+          path: accepted_dex_source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb
+            /qa/mapid_lab/galar_base_dex_species.json
+      - name: Exact green Weald plane source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4e56a332e4a776ded829af6552e60165cae95459
+          path: pinned_weald_plane
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_stage.py
+            /scripts/regions/GalarWealdDoor.rb
+      - name: Exact reviewed Weald event stages
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e6b9c5b0af90d4f049ba0a557cfffdb48eba2fc5
+          path: pinned_weald_pages
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_event_blueprint.rb
+            /scripts/regions/GalarWealdChapter.rb
+      - name: Pinned cast reference used only by the isolated builder
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: pinned_weald_cast
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Graphics/Characters/NPC_SWSH_Leon.png
+            /Graphics/Characters/NPC_SWSH_Mom.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Audio/SE/Cries/WOOLOO.ogg
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/NICKIT.png
+            /Graphics/Characters/Object ball.png
+            /Graphics/Pokemon/Front/ZACIAN.png
+            /Graphics/Pokemon/Front/ZAMAZENTA.png
+      - name: Exact Weald recovery and scoped Journey sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9e071dc8fc266431637d352417e3f2c4c9e4331e
+          path: pinned_weald_native
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarWealdNativeRecovery.rb
+            /scripts/battle_polish/Journey.rb
+      - name: Official 21.1 class constructors only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: ea7b5d56d2436591160983c4e641a2ceee2d875a
+          path: pinned_essentials
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/013_Encounter.rb
+            /Data/Scripts/010_Data/001_Hardcoded data/013_EncounterType.rb
+            /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
+            /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - name: Materialize nine maps and three verified page overlays without running the game
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/g02-deps"
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/g02-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          ruby accepted_dex_source/qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb signed_stock_subset "$RUNNER_TEMP/galar-wedgehurst-dex"
+          "$py" qa/mapid_lab/galar_g01b_weald_nine_roles.py signed_stock_subset \
+            approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 \
+            approved_g02_interiors/docs/galar/interiores-v1 \
+            "$archive" "$RUNNER_TEMP/galar-wedgehurst-dex/receipt.json" \
+            "$RUNNER_TEMP/galar-wedgehurst-dex/regional_dexes.candidate.dat" \
+            pinned_weald_plane pinned_weald_pages pinned_weald_cast "$RUNNER_TEMP/galar-g01b-nine-weald"
+      - name: Build scoped data and script seals in the same runner, not the game
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          nine="$RUNNER_TEMP/galar-g01b-nine-weald"
+          r1="$nine/cohort/route1_candidate/receipt.json"
+          ruby qa/mapid_lab/galar_g01b_compile_first_hop.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/galar-hop-compiled"
+          ruby qa/mapid_lab/galar_g01b_route01_catalog_delta.rb signed_stock_subset pinned_essentials "$r1" "$RUNNER_TEMP/galar-r1-compiled"
+          python3 qa/mapid_lab/galar_g01b_weald_runtime_port.py pinned_weald_pages pinned_weald_native "$RUNNER_TEMP/galar-weald-port"
+          python3 qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py "$nine/cohort/receipt.json" "$r1" "$RUNNER_TEMP/galar-r1-compiled/receipt.json" "$RUNNER_TEMP/galar-wedgehurst-bound"
+          ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb failed
+          ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb success
+          python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-opening-data-bundle"
+      - name: Upload hashes, map IDs and script seals only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-opening-data-runtime-bundle-receipt
+          path: ${{ runner.temp }}/galar-opening-data-bundle/receipt.json
+          if-no-files-found: error
+          retention-days: 7

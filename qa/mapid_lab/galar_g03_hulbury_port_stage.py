@@ -12,6 +12,10 @@ SLUG="15-hulbury-v1"
 PINS=("afc203599508bcac76881263e79534a907dc7b91","7923c947fdc6c19bf94e812981305591b61ebe80")
 W,H=56,50
 DOORS=(((0,31),(1,31),4,7015),((55,45),(54,45),6,7027))
+# Thirteen surveyed grass cells skirt, not intersect, the oversized Herb Shop
+# footprint. These are dry decorative lawn, not encounter terrain or stepping-stones.
+DRY_BYPASS=((20,34),(20,35),(20,36),(20,37),(27,41),(28,41),(29,41),
+            (29,42),(30,42),(30,43),(31,43),(31,44),(32,44))
 TARGETS={"station":(9,7),"stadium":(32,14),"center":(14,29),
          "restaurant":(26,30),"lighthouse":(49,20),"herbs":(28,38),"incense":(17,41)}
 
@@ -51,11 +55,24 @@ def stage(approved,archive,out):
     road=(r>=160)&(g>=134)&(b>=84)&(r>=g+5)&(g>=b+7)
     support={(x,y):int(np.count_nonzero(road[y*32:(y+1)*32,x*32:(x+1)*32])) for x,y in surveyed}
     dry={p for p,n in support.items() if n>=416}
+    grass=(r>=112)&(g>=152)&(g>=r+12)&(g>=b+15)
+    clear_road=(r>=170)&(r<=211)&(g>=140)&(g<=176)&(b>=102)&(b<=140)&(r>=g+15)&(g>=b+14)
+    water=(r<=104)&(g>=112)&(g<=171)&(b>=128)&(b>=g+3)
+    counts=[]
+    for x,y in DRY_BYPASS:
+        tile=(slice(y*32,(y+1)*32),slice(x*32,(x+1)*32))
+        cnt=int(np.count_nonzero((grass|clear_road)[tile]))
+        need_dry=(x,y) not in solids and int(np.count_nonzero(water[tile]))==0 and cnt>=850
+        lab.need(need_dry,"surveyed lawn bypass is no longer clear at "+str((x,y)))
+        counts.append(cnt)
+    lab.need(counts==[1024,1024,1024,876,916,1024,1024,1024,996,1024,932,1024,908],
+             "exact approved footpath lawn changed")
+    dry.update(DRY_BYPASS)
     a,b=DOORS[0][1],DOORS[1][1]
     lab.need(a in dry and b in dry,"city caps are not on the signed road: "+str((support.get(a),support.get(b))))
     connected=lab.distances(a,dry)
     rear=lab.distances(b,dry)
-    lab.need(b in connected and connected[b]==rear[a],"no equally reciprocal dry town traversal")
+    lab.need(connected.get(b)==67==rear.get(a) and len(connected)==372,"no exact 67-step reciprocal dry town traversal")
     stale=set(dry)-set(connected)
     dry=set(connected)
     anchors={}
@@ -90,7 +107,9 @@ def stage(approved,archive,out):
     (out/"QA_Galar03_Hulbury.png").write_bytes(im)
     proof={"map":7004,"map_sha256":lab.sha(body),"role_sha256":lab.sha(ro),"atlas_sha256":lab.sha(im),
        "connected_road":len(dry),"dry_steps":connected[b],"unconnected_fragments_excluded":len(stale),
-       "frontage":anchors,"sealed_ports":DOORS,"town_events":0,"water_encounters_live":False,
+       "road_frontage_candidates":anchors,"lawn_bypass":[[x,y,c] for (x,y),c in zip(DRY_BYPASS,counts)],
+       "restaurant_front_door_unusable":{"graphic":[27,28],"would_stand":[27,29],"water_pixels":576},
+       "sealed_ports":DOORS,"town_events":0,"water_encounters_live":False,
        "native":False,"installer":False}
     (out/"receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
     print(f"MAPID_GALAR_G03_HULBURY_PORT_SOURCE_OK map=7004 doors=2 steps={connected[b]} landmarks={len(anchors)} native=false installer=false")
