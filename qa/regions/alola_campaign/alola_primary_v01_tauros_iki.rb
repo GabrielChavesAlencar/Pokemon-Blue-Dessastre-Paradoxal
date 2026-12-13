@@ -111,7 +111,14 @@ module BlueAlolaV01TaurosCharge
     def install!
       handler=ItemHandlers::UseInField[PAGER]
       return false if handler && !handler.equal?(@handler)
-      @handler||=proc { |item| item==PAGER && use_pager }
+      @handler||=proc do |item|
+        next false unless item==PAGER
+        if defined?(BlueAlolaV01StoutlandSearch) && BlueAlolaV01StoutlandSearch.ranch?
+          BlueAlolaV01StoutlandSearch.use_pager
+        else
+          use_pager
+        end
+      end
       ItemHandlers::UseInField.add(PAGER,@handler) unless handler
       Game_Player.prepend(RideMotion) unless Game_Player.ancestors.include?(RideMotion)
       EventHandlers.add(:on_enter_map,ENTER,proc { dismount! if @player && !eligible? })

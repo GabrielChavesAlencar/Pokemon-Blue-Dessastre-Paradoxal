@@ -47,6 +47,7 @@ from alola_primary_v01_mantine_crossing import mount as mount_mantine, approache
 from alola_primary_v01_heahea_story import mount as mount_heahea_story
 from alola_primary_v01_route4_corridor import mount as mount_route4_corridor
 from alola_primary_v01_paniola_story import mount as mount_paniola_story
+from alola_primary_v01_stoutland_search import mount as mount_stoutland_search
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2251,6 +2252,37 @@ def main():
                 sha(ranch_path)==issued[ranch_path.name.casefold()],"Paniola altered a previous save or art")
         print(paniola_mark,flush=True)
         print(paniola_cold,flush=True)
+        require(sha(ranch_path)==issued[ranch_path.name.casefold()],"Stoutland needs approved Rancho geometry")
+        stout_sprite=(game/"Graphics/Characters/Followers/STOUTLAND.png").read_bytes()
+        require(len(stout_sprite)==5404 and sha1(b"blob 5404\0"+stout_sprite).hexdigest()=="46f10e94628c70d609c5961236f44d83b24ce270",
+                "wrong Stoutland source sprite")
+        scent_map,stout_legs=mount_stoutland_search(ranch_path.read_bytes(),tiles[route_slot])
+        ranch_path.write_bytes(scent_map)
+        issued[ranch_path.name.casefold()]=sha(ranch_path)
+        for tag,leg in stout_legs.items():
+            (data/f"alola-primary-v01-stoutland-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_stoutland_search.rb","alola_primary_v01_stoutland_search_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        stoutland=runner/"blue-alola-primary-stoutland-ranch-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (stoutland/subdir).mkdir(parents=True)
+        stoutland_save=stoutland/"saves"/paniola_save.name
+        shutil.copyfile(paniola_save,stoutland_save)
+        require(sha(stoutland_save)==paniola_sha,"Stoutland proof needs Mallow's real registration")
+        stoutland_env=dict(env,APPDATA=str(stoutland/"appdata"),LOCALAPPDATA=str(stoutland/"local"),
+                        USERPROFILE=str(stoutland/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(stoutland))
+        stoutland_mark="ALOLA_PRIMARY_V01_STOUTLAND_RANCH_SEARCH_NATIVE_OK"
+        stoutland_cold="ALOLA_PRIMARY_V01_STOUTLAND_RANCH_SEARCH_REOPEN_OK"
+        boot(game,stoutland,"stoutland_search_v01",f"{nonce},{stoutland_mark},6043,3",stoutland_env,1,timeout=215)
+        stoutland_sha=sha(stoutland_save)
+        require(stoutland_sha!=paniola_sha and list((stoutland/"saves").iterdir())==[stoutland_save],
+                "Stoutland finds did not save on the disposable profile")
+        boot(game,stoutland,"stoutland_search_v01_cold",f"{nonce},{stoutland_cold},6043,3",stoutland_env,1,timeout=160)
+        require(sha(stoutland_save)==stoutland_sha and sha(paniola_save)==paniola_sha and
+                sha(ranch_path)==issued[ranch_path.name.casefold()],"Stoutland wrote an earlier save or map")
+        print(stoutland_mark,flush=True)
+        print(stoutland_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

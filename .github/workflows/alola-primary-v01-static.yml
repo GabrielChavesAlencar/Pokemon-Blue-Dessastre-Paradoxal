@@ -158,3 +158,7 @@ jobs:
           assert source((root/"paniola_ranch_usum_v01.json").read_bytes(),r)["map_id"]==6043
           print("ALOLA_PRIMARY_V01_PANIOLA_RANCH_APPROVED_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_stoutland_search.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_stoutland_search_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tauros_iki.rb
