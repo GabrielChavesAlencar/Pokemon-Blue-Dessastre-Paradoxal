@@ -1,0 +1,4 @@
+[BLUE_GALAR_MOTOSTOKE_R03_HOP]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 80

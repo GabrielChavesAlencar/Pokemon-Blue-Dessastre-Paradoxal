@@ -1,0 +1,63 @@
+name: "Galar G02 - materialize detached approved ceremony and later Hop"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g02-detached-ceremony-materialization.yml'
+      - 'qa/mapid_lab/galar_g02_ceremony_materialize.py'
+      - 'qa/mapid_lab/galar_motostoke_pbs/*post_ceremony_hop.txt'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout signed Motostoke room references
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_rooms
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/08-motostoke-lobby-v1.json
+            /docs/galar/interiores-v1/08-motostoke-lobby-v1.png
+            /docs/galar/interiores-v1/08-motostoke-arena-v1.json
+            /docs/galar/interiores-v1/08-motostoke-arena-v1.png
+            /docs/galar/interiores-v1/09-budew-drop-v1.json
+            /docs/galar/interiores-v1/09-budew-drop-v1.png
+      - name: Regenerate approved roles once and bake the detached ceremony
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49095070418" | jq -e --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha=="342a240830704e96b1f1aea6deceea9d4c5195ce" and .path==".github/workflows/galar-g02-motostoke-room-layers.yml" and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16667534026" | jq -e '.expired==false and .digest=="sha256:8030d5ebedc068301ad1db65701577ffc1b10e95da70b0e60ded62cfb6c3b715" and .name=="galar-g02-motostoke-room-layers-receipt" and .size_in_bytes==888 and .workflow_run.id==49095070418' >/dev/null
+          gh run download 49095070418 --repo "$GITHUB_REPOSITORY" --name galar-g02-motostoke-room-layers-receipt --dir "$RUNNER_TEMP/ceremony-pins"
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g02_ceremony_materialize.py approved_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/ceremony-pins/receipt.json" "$RUNNER_TEMP/galar-g02-ceremony"
+      - name: Upload proof only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-detached-ceremony-materialized-receipt
+          path: ${{ runner.temp }}/galar-g02-ceremony/receipt.json
+          if-no-files-found: error
+          retention-days: 7

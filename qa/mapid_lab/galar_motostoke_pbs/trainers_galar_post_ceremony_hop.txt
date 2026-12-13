@@ -1,0 +1,13 @@
+# The Route 3 rival after the opening ceremony. Not the hotel partner.
+[BLUE_GALAR_MOTOSTOKE_R03_HOP,Hop]
+Pokemon = WOOLOO,11
+Pokemon = ROOKIDEE,12
+Pokemon = SOBBLE,14
+[BLUE_GALAR_MOTOSTOKE_R03_HOP,Hop,1]
+Pokemon = WOOLOO,11
+Pokemon = ROOKIDEE,12
+Pokemon = GROOKEY,14
+[BLUE_GALAR_MOTOSTOKE_R03_HOP,Hop,2]
+Pokemon = WOOLOO,11
+Pokemon = ROOKIDEE,12
+Pokemon = SCORBUNNY,14
