@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 49,
+    "code_started": 50,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -285,7 +285,7 @@
       "key": "exteriors-30",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Porto, chegada de Aether, batalha com Hau, Lycanium Z, passagens a Jardim e Outer Cape programados. Biblioteca, serviços, demais passagens e teste pendentes."
+      "review": "Chegada de Aether, Hau, jardim, Outer Cape, Lillie e biblioteca programados. Rotas 10/11, serviços, itens e Game.exe pendentes."
     },
     {
       "key": "exteriors-31",
@@ -530,8 +530,9 @@
     },
     {
       "key": "interiors-14",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Dois andares da biblioteca, convite de Lillie e encontro com Acerola/A Luz de Alola programados. Extras e Game.exe pendentes."
     },
     {
       "key": "interiors-15",

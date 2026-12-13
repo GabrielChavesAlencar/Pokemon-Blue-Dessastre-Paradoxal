@@ -68,6 +68,7 @@ from alola_primary_v01_hano_resort import mount as mount_hano_resort, ATLAS as H
 from alola_primary_v01_aether_visit import mount as mount_aether_visit
 from alola_primary_v01_first_nihilego import mount as mount_first_nihilego
 from alola_primary_v01_ulaula_arrival import mount as mount_ulaula_arrival
+from alola_primary_v01_malie_library import mount as mount_malie_library
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3073,6 +3074,42 @@ def main():
         require(sha(malie_save)==malie_sha and sha(nihilego_save)==nihilego_sha,"Malie altered earlier Aether save")
         print(malie_mark,flush=True)
         print(malie_cold,flush=True)
+        malie_city=data/"Map6006.rxdata"
+        library_maps,library_legs=mount_malie_library(malie_city.read_bytes(),
+            (maps_root/"malie_library_usum_v01.json").read_bytes(),reg,tiles[route_slot],tiles[home_slot],index,snap(data))
+        malie_city.write_bytes(library_maps[6006])
+        issued[malie_city.name.casefold()]=sha(malie_city)
+        library_path=data/"Map6102.rxdata"
+        with library_path.open("xb") as out:
+            out.write(library_maps[6102])
+        issued[library_path.name.casefold()]=sha(library_path)
+        index[6102]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Biblioteca de Malie","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in library_legs.items():
+            (data/f"alola-primary-v01-malie-library-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_malie_library.rb","alola_primary_v01_malie_library_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        library=runner/"blue-alola-primary-malie-library-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (library/subdir).mkdir(parents=True)
+        library_save=library/"saves"/malie_save.name
+        shutil.copyfile(malie_save,library_save)
+        require(sha(library_save)==malie_sha,"library reading needs a genuine Malie Garden visit")
+        library_env=dict(env,APPDATA=str(library/"appdata"),LOCALAPPDATA=str(library/"local"),
+                         USERPROFILE=str(library/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(library))
+        library_mark="ALOLA_PRIMARY_V01_MALIE_LIBRARY_ACEROLA_NATIVE_OK"
+        library_cold="ALOLA_PRIMARY_V01_MALIE_LIBRARY_ACEROLA_REOPEN_OK"
+        boot(game,library,"malie_library_v01",f"{nonce},{library_mark},6102,5",library_env,1,timeout=305)
+        library_sha=sha(library_save)
+        require(library_sha!=malie_sha and list((library/"saves").iterdir())==[library_save],
+                "Malie folklore receipt was not persisted")
+        boot(game,library,"malie_library_v01_cold",f"{nonce},{library_cold},6102,5",library_env,1,timeout=210)
+        require(sha(library_save)==library_sha and sha(malie_save)==malie_sha,"library changed earlier Malie Garden save")
+        print(library_mark,flush=True)
+        print(library_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

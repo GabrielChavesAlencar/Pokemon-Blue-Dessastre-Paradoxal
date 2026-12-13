@@ -422,3 +422,7 @@ A primeira Ultra Beast aparece como “???” no jardim, com o time USUM Lv.27, 
 ### Chegada a Ula'ula: Malie, Hau e jardim
 
 Wicke oferece o barco de Ula'ula depois do encontro de Nihilego e da entrega de Psychic. Malie usa o cais aprovado. Hau tem o time USUM com evolução do inicial e Eevee corretas, Noibat, Tauros e Raichu de Alola; seu Lycanium Z não se duplica e a mochila cheia não apaga o acesso ao jardim depois da vitória. Kukui indica o ônibus de Hokulani. Outer Cape é um desvio acessível pela conexão noroeste aprovada. A biblioteca, ônibus e as demais interações entram nas próximas etapas. Game.exe não disparado. [Guia USUM de Malie](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/malie-city).
+
+### Biblioteca de Malie
+
+Depois de falar com Kukui no jardim, Lillie apresenta a ida à biblioteca. Os dois andares aprovados foram montados juntos na reserva 6102 só do QA, com a escada separando os andares. A porta segue a fachada existente. Acerola encontra A Luz de Alola e a conversa registra o passo para a Rota 10. Os outros eventos/itens da biblioteca e os acessos à Rota 10 continuam pendentes. A prova física e de reabertura foi escrita, não executada.
