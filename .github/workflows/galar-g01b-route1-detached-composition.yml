@@ -1,0 +1,60 @@
+name: Galar G01B - compose approved Route 1 native data without launching
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-detached-composition.yml'
+      - 'qa/mapid_lab/galar_g01b_route01_detached_composition.py'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g01b-route1-detached-composition
+  cancel-in-progress: false
+jobs:
+  stage-route01:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Use the approved geometry and the original art for identity only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.png
+      - name: Verify exact logical roles and compose without Game.exe
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/g01j-deps"
+          py="$RUNNER_TEMP/g01j-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/galar-g01j-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_wedgehurst_v1_opening_trio.py approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$RUNNER_TEMP/galar-r01-three"
+          "$py" qa/mapid_lab/galar_g01b_route01_detached_composition.py "$RUNNER_TEMP/galar-r01-three" "$RUNNER_TEMP/galar-r01-detached"
+      - name: Upload composition hashes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-route1-detached-composition-receipt
+          path: ${{ runner.temp }}/galar-r01-detached/receipt.json
+          if-no-files-found: error
+          retention-days: 7
