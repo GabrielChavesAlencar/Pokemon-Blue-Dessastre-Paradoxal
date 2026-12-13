@@ -1,0 +1,311 @@
+name: "Galar G02 - native Budew battles, real blackout and return"
+on:
+  push:
+    branches: [qa/galar-g01x-native-route01-20261212]
+    paths:
+      - '.github/workflows/galar-g02-budew-native-recovery.yml'
+      - 'qa/mapid_lab/galar_g02_budew_native_recovery.py'
+      - 'qa/mapid_lab/galar_g02_budew_native_recovery.rb'
+      - 'qa/mapid_lab/galar_budew_native_mount.py'
+      - 'qa/mapid_lab/galar_budew_first_night_native_qa.rb'
+      - 'qa/mapid_lab/galar_motostoke_local_nurse_qa.rb'
+      - 'qa/mapid_lab/galar_budew_blackout_compatible_lift.rb'
+      - 'scripts/regions/GalarFirstRailBudewRecovery.rb'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: galar-g02-native-budew-recovery
+  cancel-in-progress: false
+jobs:
+  seam-native:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g01x-native-route01-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 56
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_COUNT: '4'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      GIT_CONFIG_KEY_1: http.version
+      GIT_CONFIG_VALUE_1: HTTP/1.1
+      GIT_CONFIG_KEY_2: core.autocrlf
+      GIT_CONFIG_VALUE_2: 'false'
+      GIT_CONFIG_KEY_3: core.eol
+      GIT_CONFIG_VALUE_3: lf
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate Ruby observer and unchanged shared title
+        run: |
+          ruby -c scripts/regions/GalarFirstHopBattle.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Hop event source' }
+          ruby tests/title_kanto_runtime.rb scripts/battle_polish/TitleKanto.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Shared title source regressions failed' }
+          ruby -c scripts/regions/GalarWealdNativeRecovery.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid scoped stock recovery source' }
+          ruby -c qa/mapid_lab/galar_g02a_route01_native_events.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid prospective Route 1 page source' }
+          ruby -c qa/mapid_lab/galar_g01zc_windows_route01_wild_qa.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid native observer' }
+      - name: Use approved geometry and locked validation pictures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_art
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Use approved protagonist interior V1 reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_galar_home
+          persist-credentials: false
+          sparse-checkout: docs/galar/interiores-v1
+      - name: Checkout only the pinned Sonia chapter controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fd933babf970d1943e140f223b8bf7a3488f3588
+          path: approved_sonia_bridge
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarWedgehurstChapter.rb
+      - name: Checkout exact compiled-map source inputs
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f4abb3a586f6d9ed554a07a22b282942c581e893
+          path: approved_six_stage
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+      - name: Checkout exact approved Meetup Spot visual reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_galar_rail_exteriors
+          persist-credentials: false
+          sparse-checkout: docs/mapas-aprovados/galar/exteriores-v3
+      - name: Checkout two certified rail halls and the Meetup layer builder
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: dec73a9eb11d29200c350edaf74ad339c93a9557
+          path: approved_g02_rail
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab
+      - name: Checkout approved axial and Motostoke dry layout compilers
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0471af51de9b6d127d259bf417d5fa8aa4f6d713
+          path: approved_g02_wild_land
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab
+      - name: Checkout signed dormant Motostoke cards, actors and room builders
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 60f79c431dc77a896e97acd05e8f875fa416b15b
+          path: approved_g02_motostoke_story
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+      - name: Checkout verified dormant Hotel and ceremony source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 06c2b497f00f5820bcf938ed3e6fad480f0772bd
+          path: approved_g02_budew_ceremony
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+      - name: Checkout the verified Route 2 native compiler source data
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 30198f18fc49129fd3b3fcf33c0832e648119150
+          path: approved_galar_r02_catalog
+          persist-credentials: false
+          sparse-checkout: qa/mapid_lab/galar_route02_pbs
+      - name: Checkout the verified five story pages and state contract
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c511d7a58ed5ada5c8dca2eae3ec1f1cf43b053b
+          path: approved_r02_story_pages
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02_route02_story_pages.py
+            /scripts/regions/GalarRoute2Story.rb
+      - name: Checkout exact lab page and Dex sources in scratch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ed054d793915f62380e0fb99b0e7e889837515f6
+          path: approved_sonia_stage
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02_wedgehurst_lab_stage.py
+            /qa/mapid_lab/galar_g02_sonia_native_pages.py
+            /qa/mapid_lab/galar_base_dex_species.json
+            /qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb
+            /qa/mapid_lab/test_galar_g02_dex_save_layout.rb
+            /scripts/regions/GalarSoniaDexSaveGuard.rb
+      - name: Check all native bridge, guard and layout prereqs before booting
+        run: |
+          ruby -c approved_sonia_bridge/scripts/regions/GalarWedgehurstChapter.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sonia bridge syntax failed' }
+          ruby approved_sonia_stage/qa/mapid_lab/test_galar_g02_dex_save_layout.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Legacy/new Dex shape regression failed' }
+          ruby -c qa/mapid_lab/galar_g02_budew_native_recovery.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Native Sonia QA syntax failed' }
+      - name: Checkout exact Weald dry proof sources only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4e56a332e4a776ded829af6552e60165cae95459
+          path: approved_weald_source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_stage.py
+            /qa/mapid_lab/galar_weald_v2_windows.py
+            /scripts/regions/GalarWealdDoor.rb
+      - name: Check out only the authored chapter event pages and controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e6b9c5b0af90d4f049ba0a557cfffdb48eba2fc5
+          path: approved_weald_chapter
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_event_blueprint.rb
+            /scripts/regions/GalarWealdChapter.rb
+            /scripts/regions/GalarWealdBattleRuntime.rb
+      - name: Checkout only the authenticated detached battle adapter
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6b07ea9bb953a326fee687d59f831545b9ca0bae
+          path: approved_weald_battle
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/regions/GalarWealdBattleRuntime.rb
+      - name: Confirm exact G01Q actual Game.exe run and retrieve only its JSON
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/49009988505" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.head_sha -ne '17c272921c58297ca0eb436dac7e5776fac0a7d4' -or $run.head_branch -ne 'qa/galar-approved-campaign-20261212' -or $run.repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.path -ne '.github/workflows/galar-approved-opening-b01q.yml') { throw 'G01Q predecessor does not match' }
+          $artifact = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/16632575442" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $artifact.expired -or $artifact.size_in_bytes -ne 674 -or $artifact.workflow_run.id -ne 49009988505 -or $artifact.digest -ne 'sha256:1ded8d35c5f408c8c0c9a2f96ae8d08871ed7ad096ddaf794fa130bfc6806fe3') { throw 'G01Q receipt artifact identity changed' }
+          gh run download 49009988505 --repo $env:GITHUB_REPOSITORY --name 'galar-g01q-windows-game-exe-shared-title' --dir "$env:RUNNER_TEMP/galar-g01r-predecessor"
+          if ($LASTEXITCODE -ne 0) { throw 'G01Q receipt unavailable' }
+      - name: Check out only the pinned detached Route 1 receipt gate source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ef143c4154f6d99b51ef3fadb8ec10ed93cb4586
+          path: approved_r01_postweald
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/regions/GalarRoute01PostWealdSourceGate.rb
+          sparse-checkout-cone-mode: false
+      - name: Authenticate Hop and Weald attestations without redistributing game data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          function Get-GalarProof($runId,$head,$branch,$flow,$artifactId,$size,$digest,$artifactName,$dir) {
+            $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$runId" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or
+                $run.head_sha -ne $head -or $run.head_branch -ne $branch -or
+                $run.repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.path -ne $flow) { throw "Galar run identity or verdict differs: $runId" }
+            $artifact = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$artifactId" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $artifact.expired -or $artifact.size_in_bytes -ne $size -or
+                $artifact.workflow_run.id -ne $runId -or $artifact.digest -ne $digest) { throw "Galar artifact identity differs: $artifactId" }
+            gh run download $runId --repo $env:GITHUB_REPOSITORY --name $artifactName --dir "$env:RUNNER_TEMP/$dir"
+            if ($LASTEXITCODE -ne 0) { throw "Expected Galar QA JSON unavailable: $runId" }
+          }
+          Get-GalarProof 49016151621 6b132ca1fffacafd3edb041b058cf13b5db476b8 qa/galar-approved-campaign-20261212 .github/workflows/galar-approved-opening-b01r.yml 16633804617 918 sha256:072182e46c79dd0980d973051c85a75dbc2abf91639bb9e166b11bd5fb3b2f1a galar-g01r-windows-game-exe-hop galar-g01s-hop
+          Get-GalarProof 49015839018 4e56a332e4a776ded829af6552e60165cae95459 qa/galar-weald-approved-20261212 .github/workflows/galar-weald-v2-windows.yml 16634946175 646 sha256:85b11f8bdfb0f04ef934afeb6ec9f22b7e462594a11f07ff391b30dfba0f57e2 galar-weald-v2-windows-dry-action-receipt galar-g01s-weald
+          Get-GalarProof 49015366528 4686d29eac036e9afc35cee7e53423dbc0ee6de3 qa/galar-weald-approved-20261212 .github/workflows/galar-weald-v2-stage.yml 16633937317 1011 sha256:c04c4dd858641313c290360d1a28009aa128957aa27faeef78d40814d2b6d73e galar-weald-v2-stage-receipt galar-g01s-detached
+          Get-GalarProof 49021722171 3d7a91631dc32fe94895c0c03771562c6a24a74d qa/galar-approved-campaign-20261212 .github/workflows/galar-approved-opening-b01u.yml 16636553736 1350 sha256:28bef8be3eb0cb9efceba359200d07474d2fb5ec00e28908c8421aba1bdc21db galar-g01u-windows-native-weald-chase galar-g01v-u
+          Get-GalarProof 49033227364 891f5dfbf14bddddeaf631ef7dc90df2f1c4175c qa/galar-approved-campaign-20261212 .github/workflows/galar-approved-opening-b01w.yml 16642475112 753 sha256:0a46f25fcd9a52511a30208076f15068e5ba0d73a87283c7d6c7197d64841fd8 galar-g01w-windows-native-weald-continue galar-g01x-w
+          Get-GalarProof 49035391910 9e071dc8fc266431637d352417e3f2c4c9e4331e qa/galar-g01x-native-route01-20261212 .github/workflows/galar-approved-opening-b01x.yml 16642788017 828 sha256:7e8a74356b2aa9dc52f54c7e52e1c8d76f741dc3fe78e852834672d608ad9e67 galar-g01x-windows-native-rescue-before-mom galar-g01y-x
+          Get-GalarProof 49068771355 d0286dd9b374d9c70f95d27ae750e61139ac1e99 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-approved-opening-b01zc.yml 16657303257 1223 sha256:187a014339a489ec06ac5f1c35f4e1cacfab8ea1030f691777b733e6470ff89a galar-g01zc-windows-native-route01-wild-qa galar-g02-zc
+          Get-GalarProof 49081370947 a9f481dde9fc25ded91fe529df2232879d80c17e qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-sonia-lab.yml 16661968404 1270 sha256:adbfe8d7e5c57484f5cd6afc99ec1ab7fdfc99ba7b5a38c277d339d410b71c76 galar-g02-windows-native-sonia g02-sonia-receipt
+          Get-GalarProof 49081476721 f4abb3a586f6d9ed554a07a22b282942c581e893 qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-six-map-bundle.yml 16662352595 1013 sha256:1a4f55dcd72fedd22653913f83fc34fb089a2263da0c8ee224618ff03a6de21d galar-g02-six-map-bundle-receipt g02-six-receipt
+          Get-GalarProof 49085818113 8da5cd5da9a51c8d9652a7032803cb870b7eccf5 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-magnolia-contacts.yml 16664592492 1328 sha256:a03548149bcc0009e461968f9a1733316e7e58a484a3e1c7f739236ebf76de1a galar-g02-windows-native-magnolia g02-magnolia-receipt
+          Get-GalarProof 49086719685 c511d7a58ed5ada5c8dca2eae3ec1f1cf43b053b qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-route02-story-pages.yml 16663839480 650 sha256:83b029895edaccd75cfec35b95566c722893bcd06343b6dabbb4ff425c61c0d6 galar-g02-route02-story-pages-receipt g02-story-pages
+          Get-GalarProof 49088722947 2b3ea85bdbe34ba33f2fc0d74b8b36221cb31f80 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-route02-catalog.yml 16665877761 1360 sha256:3ff6d3cabb4c839f071cdbba8bcecccc02b44b7da7729e7f401c24ed334679e9 galar-g02-windows-native-route02-catalog g02-route02-catalog
+          Get-GalarProof 49089720862 afc4b7dd93f23030899cb61d81fe586d62a2a772 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-route02-story-prefix.yml 16666935022 1402 sha256:ceed0cde5a1f1d7a747bed1abbb3ce08f22b309da20a1b71d4b4612e51fd8a36 galar-g02-native-route02-story-prefix g02-route02-story-prefix
+          Get-GalarProof 49091715961 c3fff687851cfe4e32f3d2a670d2d7d66a110472 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-route02-hop-band.yml 16667745129 1416 sha256:3e93848fc8e71ee85635abb25d5fb7de26641b3a03ceb3af05c2c288589beca5 galar-g02-native-route02-hop-band g02-hop-band
+          Get-GalarProof 49089557229 f6700cf1ed467c971910a779d0adaff72c15452b qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-station-pair-layers.yml 16665468751 770 sha256:642bb83fe59b3cc565e0942c04c7d0150e708842ecf96882d3fa35304c26263b galar-g02-station-pair-layers-receipt g02-rail-halls
+          Get-GalarProof 49092191545 dec73a9eb11d29200c350edaf74ad339c93a9557 qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-meetup-layers.yml 16666564068 455 sha256:c6ac4905a9ab4519e5b9786495950b323ee21a101f2e17800141648a70d26891 galar-g02-meetup-layers-receipt g02-meetup-spot
+          Get-GalarProof 49094103778 9256a6c565e20b42c22f1e0cfc751a294130358b qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-first-rail.yml 16668022541 1459 sha256:ad9ee1eb6d349207ee9a466da7be8bdfe61d6e58457cf29ac2dab7fdd4f65213 galar-g02-native-first-rail g02-first-rail
+          Get-GalarProof 49093311963 9be1d2a76c5275deff6a5efa311339e40bb74b4d qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-axewell-land-layers.yml 16667357459 1106 sha256:f00198252647c89e558f46ead3c08c3d81c36fc4726d921fc497a09d28329b08 galar-g02-axewell-land-layers-receipt g02-axewell-land
+          Get-GalarProof 49094571986 0471af51de9b6d127d259bf417d5fa8aa4f6d713 qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-motostoke-city-layers.yml 16668315687 537 sha256:0f22a128de09a7bd47211b8eeaf97d2544777ec1a8958a376dbce421ffba87e0 galar-g02-motostoke-city-layers-receipt g02-motostoke-city
+          Get-GalarProof 49096255337 1012ddf56d644a8f656df8832f5791482e204582 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-wild-corridor.yml 16669730245 1480 sha256:4cd3e9f111f81e317f0c387c6561acb78299a3ac1f568ec1e49b577ba9b97ad8 galar-g02-native-wild-corridor g02-native-lower
+          Get-GalarProof 49095070418 342a240830704e96b1f1aea6deceea9d4c5195ce qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-motostoke-room-layers.yml 16667534026 888 sha256:8030d5ebedc068301ad1db65701577ffc1b10e95da70b0e60ded62cfb6c3b715 galar-g02-motostoke-room-layers-receipt g02-motostoke-rooms
+          Get-GalarProof 49098840407 60f79c431dc77a896e97acd05e8f875fa416b15b qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-motostoke-story-source.yml 16669971574 435 sha256:91d6b490dc466e87374132b60495104f55bd4f1409dfd17c1176cb37fd935c7e galar-g02-motostoke-story-source-receipt g02-motostoke-story
+          Get-GalarProof 49099229761 e818f2b8cb7ba4fd27fdf5ccd84bd0a2595a4a13 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-wild-corridor.yml 16670323746 1504 sha256:de5b9b41691aaa71ea07e4a09c5d0a00e926a7b63935b73765f2982fac1bdc94 galar-g02-native-wild-dry-wayposts-box-link g02-native-dry-sonia
+          Get-GalarProof 49101629749 06c2b497f00f5820bcf938ed3e6fad480f0772bd qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-budew-ceremony-source.yml 16670687795 462 sha256:8a8ff2154fb71a2338d3492ce6dcb8230fa0ff23978e8ebf52594f089fb1410f galar-g02-budew-ceremony-source-receipt g02-budew-source
+          Get-GalarProof 49106423437 7bb3c639b331a9eb9b4863921d6ef5f1c0bfc149 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-motostoke-native-visit.yml 16673142965 1579 sha256:91853059418ea415e372b0983e2ff3e8d92c23b6a2da1d27eef709fff89ae983 galar-g02-motostoke-native-first-visit g02-native-first-city
+          function Confirm-WealdSource($runId,$head,$flow) {
+            $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$runId" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or
+                $run.head_sha -ne $head -or $run.head_branch -ne 'qa/galar-weald-approved-20261212' -or
+                $run.repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.path -ne $flow) { throw "Detached Weald prerequisite differs: $runId" }
+          }
+          Confirm-WealdSource 49019183120 e6b9c5b0af90d4f049ba0a557cfffdb48eba2fc5 .github/workflows/galar-weald-v2-chapter.yml
+          Confirm-WealdSource 49018256547 6b07ea9bb953a326fee687d59f831545b9ca0bae .github/workflows/galar-weald-v2-battle-runtime.yml
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Parse the composed host and Ruby runtime before downloading the game
+        run: |
+          python -c "import ast,os,sys; from pathlib import Path; sys.path.insert(0,'qa/mapid_lab'); import galar_g02_budew_native_recovery as w; ast.parse(w.overlay(w.z.x.V_PATH.read_text(encoding='utf8'))); (Path(os.environ['RUNNER_TEMP'])/'g02-composed-syntax.rb').write_bytes(w.assemble(Path(w.z.__file__).with_suffix('.rb')))"
+          if ($LASTEXITCODE -ne 0) { throw 'Composed Sonia host syntax or anchors failed' }
+          ruby -c "$env:RUNNER_TEMP/g02-composed-syntax.rb"
+          if ($LASTEXITCODE -ne 0) { throw 'Composed Sonia Game.exe observer syntax failed' }
+      - name: Prepare pinned Decades base without regional installs
+        run: |
+          if ((Test-Path game) -or (Test-Path .blue-work)) { throw 'Scratch directories are not fresh' }
+          python -c "from pathlib import Path; from scripts.install_game import ROOT, install; install(ROOT,Path('game'),skip_kanto=True,install_windows_editor=False,isolated_region='kanto')"
+          if ($LASTEXITCODE -ne 0) { throw 'Previously authorized Decades QA base failed' }
+      - name: Authenticate the donor RAR and exact rendering dependencies
+        run: |
+          python -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned render dependencies unavailable' }
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-l-original.rar'
+          @'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          '@ | python - "$archive"
+          if ($LASTEXITCODE -ne 0) { throw 'Original donor did not validate' }
+      - name: Preparar Mesa verificado para Game.exe no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-galar-l-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-galar-l-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe.' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
+      - name: Witness actual Budew win, second-foe blackout, return, native Hop multi and check-in
+        run: |
+          python qa/mapid_lab/galar_g02_budew_native_recovery.py game approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 approved_galar_home/docs/galar/interiores-v1 approved_weald_source "$env:RUNNER_TEMP/blue-galar-l-original.rar" "$env:RUNNER_TEMP/blue-galar-l-mesa" "$env:RUNNER_TEMP/galar-g01r-predecessor/blue-galar-q-proof.json" "$env:RUNNER_TEMP/galar-g01s-hop/blue-galar-r-proof.json" "$env:RUNNER_TEMP/galar-g01s-weald/galar-weald-native-receipt.json" "$env:RUNNER_TEMP/galar-g01s-detached/receipt.json" approved_weald_chapter approved_weald_battle "$env:RUNNER_TEMP/galar-g01v-u/blue-galar-u-proof.json" "$env:RUNNER_TEMP/galar-g01x-w/blue-galar-w-proof.json" "$env:RUNNER_TEMP/galar-g01y-x/blue-galar-x-proof.json" "$env:RUNNER_TEMP/galar-g02-zc/blue-galar-zc-proof.json" "$env:RUNNER_TEMP/blue-galar-g02-budew-blackout-return.json"
+          if ($LASTEXITCODE -ne 0) { throw 'No successful actual Game.exe proof' }
+      - name: Upload only native receipt; no artwork, save or game binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-budew-native-blackout-return
+          path: ${{ runner.temp }}/blue-galar-g02-budew-blackout-return.json
+          if-no-files-found: error
+          retention-days: 7
