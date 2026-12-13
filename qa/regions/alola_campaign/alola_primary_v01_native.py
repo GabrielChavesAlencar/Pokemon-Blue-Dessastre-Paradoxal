@@ -1647,7 +1647,9 @@ def main():
         wild_env=dict(env,APPDATA=str(wild/"appdata"),LOCALAPPDATA=str(wild/"local"),
                       USERPROFILE=str(wild/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(wild))
         wild_mark="ALOLA_PRIMARY_V01_VERDANT_USUM_CAVE_TABLE_NATIVE_OK"
-        boot(game,wild,"verdant_wild_v01",f"{nonce},{wild_mark},{VERDANT},600",wild_env,1,timeout=300)
+        # Same 600 native draws as the verified run. It needed about five minutes
+        # on the prior runner, so leave headroom before the real capture phase.
+        boot(game,wild,"verdant_wild_v01",f"{nonce},{wild_mark},{VERDANT},600",wild_env,1,timeout=480)
         require(sha(wild_save)==post_sha and sha(post_save)==post_sha and sha(reward_save)==reward_sha and
                 sha(cave_path)==issued[cave_path.name.casefold()] and sha(chamber_path)==issued[chamber_path.name.casefold()] and
                 not (data/"Map6012.rxdata").exists(),"cave table wrote its proof save, changed the gallery or advanced Route 3")
