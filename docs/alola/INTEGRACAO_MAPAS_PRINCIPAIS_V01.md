@@ -587,3 +587,6 @@ Hiroshi, Heather e Eric marcam três vitórias separadas depois de atravessar a 
 
 ### Revisão dos roteiros Game.exe: escadas, portas e portais
 Os portais invisíveis existentes são eventos de **Ação**, não de contato. Antes da rodada de Game.exe, os roteiros de Aether e Poni passaram a caminhar até a casa de entrada, virar para o portal, acionar o evento registrado e só então verificar destino e direção. Os passos normais e a movimentação real de Machamp continuam usando movimento. Não houve alteração de mapas/campanha nem execução de Game.exe nesta correção.
+
+### Prova sem Capitão: Dragon’s Den
+A inscrição abre a prova mediante escolha. Jangmo-o Lv. 42 e Hakamo-o Lv. 44 são emboscadas de contato no corredor. Kommo-o Lv. 49 traz Roseli Berry, aura de +1 em cinco atributos e SOS Noivern/Scizor adaptativos pelo HP. Capturas durante a prova ficam desativadas. A vitória e o recebimento de Dragonium Z são separados para que uma bolsa cheia não perca o cristal. A condição de saída é verdadeira só com o cristal, mas o altar ainda não foi conectado nesta revisão. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_24).

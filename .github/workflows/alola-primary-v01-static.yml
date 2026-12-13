@@ -836,3 +836,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_final_valley.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_final_valley_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_captainless_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_captainless_trial_native.rb

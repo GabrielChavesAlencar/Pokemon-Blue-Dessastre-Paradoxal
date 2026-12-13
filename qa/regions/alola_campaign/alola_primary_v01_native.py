@@ -118,6 +118,7 @@ from alola_primary_v01_vast_poni_entry import mount as mount_vast_poni_entry
 from alola_primary_v01_vast_poni_caves import mount as mount_vast_poni_caves, ATLAS as PONI_CAVES_ATLAS
 from alola_primary_v01_vast_poni_third import mount as mount_vast_poni_third
 from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_final_valley
+from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4815,6 +4816,34 @@ def main():
         require(sha(canyon_valley_save)==canyon_valley_sha and sha(canyon_third_save)==canyon_third_sha,"vast_poni_final_valley modified the earlier save")
         print(canyon_valley_mark,flush=True)
         print(canyon_valley_cold,flush=True)
+        trial_ext,trial_inside,trial_legs=mount_captainless_trial(canyon_exterior_path.read_bytes(),canyon_caves_path.read_bytes(),
+            canyon_sheet,tiles[route_slot])
+        for dest,blob in ((canyon_exterior_path,trial_ext),(canyon_caves_path,trial_inside)):
+            dest.write_bytes(blob)
+            issued[dest.name.casefold()]=sha(dest)
+        for tag,leg in trial_legs.items():
+            (data/f"alola-primary-v01-captainless-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_captainless_trial.rb","alola_primary_v01_captainless_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        canyon_trial_runner=runner/"blue-alola-primary-captainless-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (canyon_trial_runner/subdir).mkdir(parents=True)
+        canyon_trial_save=canyon_trial_runner/"saves"/canyon_valley_save.name
+        shutil.copyfile(canyon_valley_save,canyon_trial_save)
+        require(sha(canyon_trial_save)==canyon_valley_sha,"captainless_trial needs authentic previous checkpoint")
+        canyon_trial_env=dict(env,APPDATA=str(canyon_trial_runner/"appdata"),LOCALAPPDATA=str(canyon_trial_runner/"local"),
+                        USERPROFILE=str(canyon_trial_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(canyon_trial_runner))
+        canyon_trial_mark="ALOLA_PRIMARY_V01_CAPTAINLESS_DRAGONIUM_NATIVE_OK"
+        canyon_trial_cold="ALOLA_PRIMARY_V01_CAPTAINLESS_DRAGONIUM_REOPEN_OK"
+        boot(game,canyon_trial_runner,"captainless_trial_v01",f"{nonce},{canyon_trial_mark},6109,10",canyon_trial_env,1,timeout=680)
+        canyon_trial_sha=sha(canyon_trial_save)
+        require(canyon_trial_sha!=canyon_valley_sha and list((canyon_trial_runner/"saves").iterdir())==[canyon_trial_save],
+                "captainless_trial did not produce a single checkpoint")
+        boot(game,canyon_trial_runner,"captainless_trial_v01_cold",f"{nonce},{canyon_trial_cold},6109,10",canyon_trial_env,1,timeout=170)
+        require(sha(canyon_trial_save)==canyon_trial_sha and sha(canyon_valley_save)==canyon_valley_sha,"captainless_trial modified the earlier save")
+        print(canyon_trial_mark,flush=True)
+        print(canyon_trial_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
