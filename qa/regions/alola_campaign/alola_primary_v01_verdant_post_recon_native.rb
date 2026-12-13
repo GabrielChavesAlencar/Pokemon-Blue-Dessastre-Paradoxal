@@ -17,6 +17,36 @@ module AlolaPrimaryV01VerdantPostReconProbe
   MARK="ALOLA_PRIMARY_V01_VERDANT_POST_RECON_NATIVE_OK"
   COLD="ALOLA_PRIMARY_V01_VERDANT_POST_RECON_REOPEN_OK"
 
+  # QA presses Use only while a known story message is actually rendered.
+  # Movement, event triggers, transfers, battle detection and the game UI are unchanged.
+  module DialogueInput
+    def trigger?(key)
+      return true if AlolaPrimaryV01VerdantPostReconProbe.advance_message?(key)
+      super
+    end
+  end
+
+  def self.advance_message?(key)
+    return false unless @message_window
+    A.need(System.uptime<@message_window,"native Verdant dialogue did not dismiss")
+    key==Input::USE || (Input.const_defined?(:C) && key==Input::C)
+  end
+
+  def self.show_for_qa
+    A.need(!@message_window,"nested Verdant dialogue")
+    @message_window=System.uptime+6
+    yield
+  ensure
+    @message_window=nil
+  end
+
+  module OfferLine
+    def say(line)
+      return super unless line=="A prova ainda não terminou."
+      AlolaPrimaryV01VerdantPostReconProbe.show_for_qa { super(line) }
+    end
+  end
+
   def self.walk(tag)
     File.readlines("Data/alola-primary-v01-verdant-post-recon-#{tag}.csv",chomp:true).each do |line|
       dir,id,x,y=line.split(",").map { |v| Integer(v) }
@@ -48,7 +78,13 @@ module AlolaPrimaryV01VerdantPostReconProbe
     Dir.mkdir(fence)
     lines=[]
     fights=0
-    J.define_singleton_method(:say) { |line| lines << line }
+    Input.singleton_class.prepend(DialogueInput)
+    BlueAlolaV01VerdantOffer.singleton_class.prepend(OfferLine)
+    say=J.method(:say)
+    J.define_singleton_method(:say) do |line|
+      lines << line.dup
+      AlolaPrimaryV01VerdantPostReconProbe.show_for_qa { say.call(line) }
+    end
     EventHandlers.add(:on_end_battle,:alola_primary_v01_post_recon_no_fights,proc { |*_| fights+=1 })
     heard_route=BlueAlolaV01Route2Recon.state
     bag=R::INV.inventory
