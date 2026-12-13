@@ -47,7 +47,7 @@ module BlueAlolaV01VerdantTotem
 
     def owned?
       return false unless [$game_map.width,$game_map.height]==[22,19] &&
-        $game_map.events.keys.sort==[1,2] && !$PokemonGlobal.surfing
+        [[1,2],[1,2,3]].include?($game_map.events.keys.sort) && !$PokemonGlobal.surfing
       e=X.actor(C::MAP,[22,19],ID,FACE,C::PEDESTAL,8,NAME)
       e && e.opacity==0 && e.character_name==SPRITE && L.exact_commands?(e.list,[355,0],[[CALL],[]])
     end

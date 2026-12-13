@@ -41,6 +41,7 @@ from alola_primary_v01_verdant_skull import mount as mount_verdant_skull
 from alola_primary_v01_verdant_final_den import mount as mount_verdant_final_den
 from alola_primary_v01_verdant_chamber import MAP as CHAMBER, mount as mount_verdant_chamber, reserve_room
 from alola_primary_v01_verdant_totem import mount as mount_verdant_totem
+from alola_primary_v01_verdant_reward import mount as mount_verdant_reward
 from alola_primary_v01_hauoli_bureau import KEY as BUREAU_KEY, CENTER_KEY, SCHOOL_KEY
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
@@ -1576,6 +1577,35 @@ def main():
                 "Totem test altered the pre-trial save/geometry or Rota 3")
         print(totem_mark,flush=True)
         print(totem_cold,flush=True)
+        reward_blob,reward_legs=mount_verdant_reward(chamber_path.read_bytes(),cave_sheet)
+        chamber_path.write_bytes(reward_blob)
+        issued[chamber_path.name.casefold()]=sha(chamber_path)
+        for tag,leg in reward_legs.items():
+            (data/f"alola-primary-v01-verdant-reward-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(dir,CHAMBER,x,y))) for dir,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_verdant_reward.rb","alola_primary_v01_verdant_reward_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        reward=runner/"blue-alola-primary-verdant-reward-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (reward/subdir).mkdir(parents=True)
+        reward_save=reward/"saves"/totem_save.name
+        shutil.copyfile(totem_save,reward_save)
+        require(sha(reward_save)==totem_sha,"Ilima cannot start without a proved Totem victory")
+        reward_env=dict(env,APPDATA=str(reward/"appdata"),LOCALAPPDATA=str(reward/"local"),
+                        USERPROFILE=str(reward/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(reward))
+        reward_mark="ALOLA_PRIMARY_V01_VERDANT_REWARD_NATIVE_OK"
+        reward_cold="ALOLA_PRIMARY_V01_VERDANT_REWARD_REOPEN_OK"
+        boot(game,reward,"verdant_reward_v01",f"{nonce},{reward_mark},{CHAMBER},1",reward_env,1,timeout=260)
+        reward_sha=sha(reward_save)
+        require(reward_sha!=totem_sha and list((reward/"saves").iterdir())==[reward_save],
+                "Ilima reward did not write its own save")
+        boot(game,reward,"verdant_reward_v01_cold",f"{nonce},{reward_cold},{CHAMBER},1",reward_env,1,timeout=220)
+        require(sha(reward_save)==reward_sha and sha(totem_save)==totem_sha and sha(chamber_save)==chamber_sha and
+                sha(chamber_path)==issued[chamber_path.name.casefold()] and
+                sha(cave_path)==issued[cave_path.name.casefold()] and not (data/"Map6012.rxdata").exists(),
+                "Ilima reward changed a predecessor save, map geometry or the Route 3 gate")
+        print(reward_mark,flush=True)
+        print(reward_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1596,6 +1626,8 @@ def main():
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
+        "verdant_reward_native":True,"verdant_reward_cold":True,"verdant_reward_normalium":1,
+        "verdant_reward_great_balls":10,"verdant_reward_kept_route3_sealed":True,
         "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":True,"verdant_totem_native":True,"verdant_totem_cold":True,"verdant_totem_sos_count":1,"verdant_totem_route3_open":False,
         "route2_recon_native_dialogue":True,"route2_recon_cold":True,"route2_recon_battles":0,
         "berry_fields_surface_pickups":4,"berry_fields_surface_sticker":True,"berry_fields_surface_cold":True,

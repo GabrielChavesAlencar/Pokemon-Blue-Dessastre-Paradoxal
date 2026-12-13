@@ -36,8 +36,12 @@ module BlueAlolaV01VerdantChamber
     return false unless m && [m.width,m.height]==[22,19] && m.encounter_list.empty? &&
       exact_page?(m.events[1],EXIT_NAME,EXIT,:can_return,OUT_TARGET)
     ids=m.events.keys.sort
-    ids==[1] || (ids==[1,2] && defined?(BlueAlolaV01VerdantTotem) &&
-      BlueAlolaV01VerdantTotem.exact_page?(m.events[2]))
+    return true if ids==[1]
+    return false unless defined?(BlueAlolaV01VerdantTotem) &&
+      BlueAlolaV01VerdantTotem.exact_page?(m.events[2])
+    return true if ids==[1,2]
+    ids==[1,2,3] && defined?(BlueAlolaV01VerdantReward) &&
+      BlueAlolaV01VerdantReward.exact_page?(m.events[3])
   rescue Errno::ENOENT
     false
   end
