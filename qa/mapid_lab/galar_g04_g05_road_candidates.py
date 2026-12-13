@@ -34,6 +34,47 @@ def distances(begin,cells):
                 q.append(xy)
     return d
 
+# Pack into the stock atlas budget. Only oversized maps get detached
+# horizontal bands. Keep the exact full-board image and original movement
+# proof; never allocate more live map IDs here.
+def split_bands(layers,flags,road,w,h):
+    token_rows=[]
+    for y in range(h):
+        by_x=[]
+        for x in range(w):
+            tiles=[(z,im.crop((x*32,y*32,(x+1)*32,(y+1)*32))) for z,im in enumerate(layers)]
+            by_x.append(tuple((tile.tobytes(),int(z==2)) for z,tile in tiles if tile.getbbox()))
+        token_rows.append(by_x)
+
+    def count(lo,hi):
+        tokens=set()
+        for y in range(lo,hi):
+            closed=(8 if y==lo else 0)|(1 if y==hi-1 else 0)
+            for x,parts in enumerate(token_rows[y]):
+                for blob,z in parts:
+                    tokens.add((blob,flags[y][x]|closed,z))
+        return len(tokens)
+
+    def bridges(y):
+        return [x for x in range(1,w-1) if (x,y-1) in road and (x,y) in road and
+                not flags[y-1][x]&1 and not flags[y][x]&8]
+
+    def divide(lo,hi):
+        variants=count(lo,hi)
+        if variants<3700:
+            return [(lo,hi,variants)]
+        lab.need(hi-lo>1,"single exact row exceeds native atlas capacity")
+        midd=(lo+hi)//2
+        # Favour fewer cross-band edges, constrained to avoid very narrow
+        # bands. Edge rows are explicitly sealed until peer proof is mounted.
+        span=max(1,(hi-lo)//6)
+        cuts=list(range(max(lo+1,midd-span),min(hi,midd+span+1)))
+        picked=min(cuts,key=lambda y:(len(bridges(y)),abs(y-midd),y))
+        return divide(lo,picked)+divide(picked,hi)
+    groups=divide(0,h)
+    return groups, [{"global_south_row":lo,"reciprocal_dry_candidates_x":bridges(lo)}
+                    for lo,_,_ in groups[1:]]
+
 def stage(art,seed,out):
     gates.registry()
     reg=json.loads((Path(__file__).with_name("extended_registry.json")).read_bytes())["maps"]
@@ -64,24 +105,37 @@ def stage(art,seed,out):
             flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in road)
         visible_grass={(x,y) for y in range(1,h-1) for x in range(1,w-1) if mask[y][x]=="G"}
         layers=previous.render_layers(im,road,visible_grass,w,h)
-        body,role,atlas=lab.layer.materialize(layers,flags,set(),role_seed,tables,1,"QA_GalarRoad_"+slug[:2])
-        data=lab.gon.loads(body).attrs
-        dim,tiles=lab.gon.table_values(data["@data"])
-        passmask=lab.gon.table_values(role.attrs["@passages"])[1]
-        terrain=lab.gon.table_values(role.attrs["@terrain_tags"])[1]
-        lab.need(dim==(3,w,h,3) and not data["@events"] and not data["@encounter_list"] and
-                 all(passmask[t]&15==flags[(i//w)%h][i%w] and terrain[t]!=10
-                     for i,t in enumerate(tiles) if t),"unapproved water, grass, opening or event in dry-only bake")
-        (out/(slug+".rxdata")).write_bytes(body)
-        (out/(slug+"-role.rxdata")).write_bytes(lab.gon.serialize([None,role]))
-        (out/(slug+"-atlas.png")).write_bytes(lab.visual.png(atlas))
-        receipt[slug]={"reserved_id":mid,"native_format_sha256":sha256(body).hexdigest(),
+        groups,seams=split_bands(layers,flags,road,w,h)
+        proofs=[]
+        for i,(lo,hi,variants) in enumerate(groups,1):
+            band_flags=[r[:] for r in flags[lo:hi]]
+            for x in range(w):
+                band_flags[0][x]|=8
+                band_flags[-1][x]|=1
+            strip=[im.crop((0,lo*32,w*32,hi*32)) for im in layers]
+            name=f"{slug}-band-{i}"
+            body,role,atlas=lab.layer.materialize(strip,band_flags,set(),role_seed,tables,1,"QA_GalarRoad_"+name)
+            data=lab.gon.loads(body).attrs
+            dim,tiles=lab.gon.table_values(data["@data"])
+            passmask=lab.gon.table_values(role.attrs["@passages"])[1]
+            terrain=lab.gon.table_values(role.attrs["@terrain_tags"])[1]
+            lab.need(dim==(3,w,hi-lo,3) and not data["@events"] and not data["@encounter_list"] and
+                      all(passmask[t]&15==band_flags[(j//w)%(hi-lo)][j%w] and terrain[t]!=10
+                          for j,t in enumerate(tiles) if t),
+                     "unapproved water, grass, section seam or authored event")
+            (out/(name+".rxdata")).write_bytes(body)
+            (out/(name+"-role.rxdata")).write_bytes(lab.gon.serialize([None,role]))
+            (out/(name+"-atlas.png")).write_bytes(lab.visual.png(atlas))
+            proofs.append({"range_y":[lo,hi],"native_format_sha256":sha256(body).hexdigest(),
+                           "variants":variants,"map_id":None,"band_edges_opened":False})
+        lab.need(sum(x["range_y"][1]-x["range_y"][0] for x in proofs)==h,"approved frame lost height")
+        receipt[slug]={"reserved_id":mid,"bands":proofs,"sealed_seam_candidates":seams,
                        "approved_image_sha256":png_pin,"dry_cells":len(road),"component":component,
                        "origin":origin,"destinations":[(p,witness.get(p)) for p,_ in dests],
                        "visual_grass_only":len(visible_grass)}
     (out/"receipt.json").write_text(json.dumps({"rooms":receipt,"warps":0,"native":False,"installer":False,
              "water_mode":False,"encounters_enabled":False},sort_keys=True)+"\n",encoding="utf-8")
-    print("MAPID_GALAR_G04_G05_FOUR_ROUTE_ROAD_CANDIDATES_OK rooms=4 route9_wet_branches_closed=true native=false")
+    print("MAPID_GALAR_G04_G05_FOUR_ROUTE_ROAD_CANDIDATES_OK rooms=4 route9_wet_branches_closed=true oversized_bands_sealed=true native=false")
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))
