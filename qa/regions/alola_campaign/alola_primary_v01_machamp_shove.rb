@@ -23,7 +23,8 @@ module BlueAlolaV01MachampShove
       m=$game_map
       return false unless m
       return true if ZONES[m.map_id]==[m.width,m.height]
-      defined?(BlueAlolaV01PoniStonePuzzle) && BlueAlolaV01PoniStonePuzzle.chamber?
+      (defined?(BlueAlolaV01PoniStonePuzzle) && BlueAlolaV01PoniStonePuzzle.chamber?) ||
+        (defined?(BlueAlolaV01VastPoniThird) && BlueAlolaV01VastPoniThird.zone?)
     end
     def eligible?
       g=$PokemonGlobal
@@ -55,6 +56,9 @@ module BlueAlolaV01MachampShove
       return false unless defined?(BlueAlolaV01PoniStonePuzzle) && mounted? && Input.press?(Input::BACK) &&
         $scene.is_a?(Scene_Map) && !$game_temp.in_menu && !$game_temp.in_battle && !$game_temp.player_transferring &&
         !$game_player.move_route_forcing && !$game_player.moving? && !pbMapInterpreterRunning?
+      if defined?(BlueAlolaV01VastPoniThird) && BlueAlolaV01VastPoniThird.zone?
+        return BlueAlolaV01VastPoniThird.push(dir)
+      end
       BlueAlolaV01PoniStonePuzzle.push(dir)
     end
     def install!

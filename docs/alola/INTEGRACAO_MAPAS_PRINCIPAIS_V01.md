@@ -578,3 +578,6 @@ A saída norte exige a flauta e a sequência de recrutas/Plumeria/Lillie. No set
 
 ### Galerias aprovadas de Vast Poni Canyon (filho 6109)
 A passagem baixa sai no patamar intermediário, que tem só dois tiles secos e é separado do caminho externo. Dali entra-se na segunda galeria e sai-se no nível superior. As três matrizes aprovadas compartilham o filho técnico 6109, mas não se tocam: o setor de Dragon’s Den fica selado. A arte aprovada não traz uma terceira galeria geral distinta; o roteiro e a conexão da terceira travessia não estão certificados por este commit.
+
+### Terceira galeria de Vast Poni, adaptação funcional de QA
+O desenho de USUM mostra a entrada curva, o salão de blocos, a escada e o lago subterrâneo ao norte. Essa passagem recebeu um setor autoral separado (filho 6110), usando as tiles existentes, sem copiar pixels da referência nem substituir os setores já aprovados. No ramo de QA, Machamp empurra o bloco antes de a escada ligar os dois níveis. Não há cenário de surfe ou atalhos do lago ativados nesta rodada. [Mapa de USUM usado como referência](https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml).

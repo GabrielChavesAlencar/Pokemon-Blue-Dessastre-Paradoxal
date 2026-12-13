@@ -40,9 +40,9 @@ def source(raw,reg):
     return a
 
 def compose(a,t):
-    need(masks(t,"@passages",461)&15==15,"canyon sector buffer must block movement")
+    need(masks(t,"@passages",425)&15==15 and masks(t,"@terrain_tags",425)==0,"canyon sector buffer must block movement")
     w,h=S
-    layers=[[461]*(w*h),[0]*(w*h),[0]*(w*h)]
+    layers=[[425]*(w*h),[0]*(w*h),[0]*(w*h)]
     for offset,s in zip((0,26,54),a):
         sw,sh=s["size"]
         for z in range(3):

@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[vast_poni_third_v01 vast_poni_third_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_vast_poni_third_native"
+      return AlolaPrimaryV01VastPoniThirdProbe.run(phase,nonce,saves,profile)
+    end
     if %w[vast_poni_caves_v01 vast_poni_caves_v01_cold].include?(phase)
       require_relative "alola_primary_v01_vast_poni_caves_native"
       return AlolaPrimaryV01VastPoniCavesProbe.run(phase,nonce,saves,profile)

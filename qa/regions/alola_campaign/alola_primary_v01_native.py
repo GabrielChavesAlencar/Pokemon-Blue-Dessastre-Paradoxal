@@ -116,6 +116,7 @@ from alola_primary_v01_exeggutor_flute import mount as mount_exeggutor_flute
 from alola_primary_v01_poni_skull_gate import mount as mount_poni_skull_gate
 from alola_primary_v01_vast_poni_entry import mount as mount_vast_poni_entry
 from alola_primary_v01_vast_poni_caves import mount as mount_vast_poni_caves, ATLAS as PONI_CAVES_ATLAS
+from alola_primary_v01_vast_poni_third import mount as mount_vast_poni_third
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4752,6 +4753,41 @@ def main():
         require(sha(canyon_galleries_save)==canyon_galleries_sha and sha(canyon_entry_save)==canyon_entry_sha,"vast_poni_caves modified the earlier save")
         print(canyon_galleries_mark,flush=True)
         print(canyon_galleries_cold,flush=True)
+        third_outer,third_inside,third_legs=mount_vast_poni_third((maps_root/"vast_poni_third_qa_v01.json").read_bytes(),
+            reg,canyon_sheet,tiles[route_slot],index,snap(data),canyon_exterior_path.read_bytes())
+        canyon_exterior_path.write_bytes(third_outer)
+        issued[canyon_exterior_path.name.casefold()]=sha(canyon_exterior_path)
+        canyon_third_path=data/"Map6110.rxdata"
+        with canyon_third_path.open("xb") as out:
+            out.write(third_inside)
+        issued[canyon_third_path.name.casefold()]=sha(canyon_third_path)
+        index[6110]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Canyon third gallery","@parent_id":6079,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in third_legs.items():
+            (data/f"alola-primary-v01-vast-poni-third-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_vast_poni_third.rb","alola_primary_v01_vast_poni_third_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        canyon_third_runner=runner/"blue-alola-primary-vast-poni-third-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (canyon_third_runner/subdir).mkdir(parents=True)
+        canyon_third_save=canyon_third_runner/"saves"/canyon_galleries_save.name
+        shutil.copyfile(canyon_galleries_save,canyon_third_save)
+        require(sha(canyon_third_save)==canyon_galleries_sha,"vast_poni_third needs authentic previous checkpoint")
+        canyon_third_env=dict(env,APPDATA=str(canyon_third_runner/"appdata"),LOCALAPPDATA=str(canyon_third_runner/"local"),
+                        USERPROFILE=str(canyon_third_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(canyon_third_runner))
+        canyon_third_mark="ALOLA_PRIMARY_V01_VAST_PONI_THIRD_GALLERY_NATIVE_OK"
+        canyon_third_cold="ALOLA_PRIMARY_V01_VAST_PONI_THIRD_GALLERY_REOPEN_OK"
+        boot(game,canyon_third_runner,"vast_poni_third_v01",f"{nonce},{canyon_third_mark},6110,5",canyon_third_env,1,timeout=410)
+        canyon_third_sha=sha(canyon_third_save)
+        require(canyon_third_sha!=canyon_galleries_sha and list((canyon_third_runner/"saves").iterdir())==[canyon_third_save],
+                "vast_poni_third did not produce a single checkpoint")
+        boot(game,canyon_third_runner,"vast_poni_third_v01_cold",f"{nonce},{canyon_third_cold},6110,5",canyon_third_env,1,timeout=170)
+        require(sha(canyon_third_save)==canyon_third_sha and sha(canyon_galleries_save)==canyon_galleries_sha,"vast_poni_third modified the earlier save")
+        print(canyon_third_mark,flush=True)
+        print(canyon_third_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
