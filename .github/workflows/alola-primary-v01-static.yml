@@ -916,3 +916,5 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_petals.rb
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_final_petals.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mina_totem.rb

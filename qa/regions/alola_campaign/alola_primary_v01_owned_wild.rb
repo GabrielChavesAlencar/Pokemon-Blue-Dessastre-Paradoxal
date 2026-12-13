@@ -31,7 +31,7 @@ module BlueAlolaV01OwnedWild
     def sos_payload(spec)
       spec.merge(moves:spec.fetch(:moves).map { |id| Pokemon::Move.new(id) })
     end
-    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false,types:nil)
+    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false,types:nil,force_secondary_if_swapped:false)
       armed=false
       return :unavailable unless !active? && owner.call && !$DEBUG &&
         $player.able_party.any? && !$game_temp.player_transferring && $game_temp.battle_rules.empty? &&
@@ -45,6 +45,8 @@ module BlueAlolaV01OwnedWild
       @fixed_types=types&.dup&.freeze
       @masked=masked
       @adaptive_sos=adaptive_sos
+      @force_secondary_if_swapped=force_secondary_if_swapped
+      @swapped=false
       @seed.name="???" if @masked
       @joined=[]
       armed=true
@@ -72,7 +74,7 @@ module BlueAlolaV01OwnedWild
       if armed
         EventHandlers.remove(:on_end_battle,HOOK)
         $game_temp.clear_battle_rules
-        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=@fixed_types=nil
+        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=@fixed_types=@force_secondary_if_swapped=@swapped=nil
       end
     end
 
@@ -138,12 +140,13 @@ module BlueAlolaV01OwnedWild
       return false unless adaptive?(b) && b.sosBattle && b.decision==0 && @joined.length<2 &&
         foe.equal?(b.battlers[1]) && foe.wild? && !foe.fainted? && !foe.usingMultiTurnAttack?
       return false if b.allSameSideBattlers(foe.index).any? { |a| a && !a.equal?(foe) && !a.fainted? }
-      @joined.empty? || 3*foe.hp<2*foe.totalhp
+      @joined.empty? || (@swapped && @force_secondary_if_swapped) || 3*foe.hp<2*foe.totalhp
     end
     def adaptive_help(b,foe)
       return unless may_call?(b,foe)
       if @joined.empty? && 3*foe.hp<2*foe.totalhp
         @allies=@allies.reverse
+        @swapped=true
         b.primarySOS,b.secondarySOS=@allies.map { |entry| sos_payload(entry) }
       end
       b.pbSetSOSChain(foe)

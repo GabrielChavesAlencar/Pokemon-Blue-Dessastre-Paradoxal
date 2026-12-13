@@ -623,3 +623,6 @@ David convida o jogador a enfrentar Kiawe, depois luta com seu Magmar Lv. 48. A 
 
 ### Hokulani e Aether House: últimas pétalas
 Sophocles batalha em Ultra Sun e entrega a Pétala Amarela sem luta em Ultra Moon. Nanu substitui Acerola em Aether House e só batalha em Ultra Moon antes da Pétala Roxa. Guzma pode entregar Grip Claw uma vez no pátio, com Hau ao lado. Pendem os roteiros de Game.exe dessas revisitas. Com as sete pétalas, a próxima etapa é a Flor Arco-íris e o Totem Ribombee em Seafolk.
+
+### Totem Ribombee e conclusão da prova de Mina
+A Flor Arco-íris usa as sete pétalas, sem perder itens se a bolsa não aceitar o prêmio. Ribombee Lv. 55 usa Occa Berry e aura +2 em cinco atributos. Pelipper vem primeiro por padrão; se Blissey for chamada primeiro por HP abaixo de dois terços, o Pelipper ainda pode entrar depois. Nenhum aliado pode ser chamado indefinidamente. Derrota permite revanche; vitória e Fairium Z são passos separados. Com o cristal recebido, pode começar a Grande Prova de Hapu. Prova completa no motor ainda pendente.
