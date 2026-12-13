@@ -1,0 +1,26 @@
+name: "Galar G01B - wire the scene-only sprite host"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-sprite-host-source.yml'
+      - 'scripts/regions/GalarRoute1SpriteHost.rb'
+      - 'tests/mapid_galar_route1_sprite_host_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check native sprite API scope, offscreen denial and cleanup
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarRoute1SpriteHost.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Route 1 sprite host source' }
+          ruby tests/mapid_galar_route1_sprite_host_source_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 1 sprite host fixture changed authored state' }
