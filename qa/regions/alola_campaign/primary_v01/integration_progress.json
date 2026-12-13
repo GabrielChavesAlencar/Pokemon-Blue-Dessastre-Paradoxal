@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 83,
+    "code_started": 84,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -156,8 +156,9 @@
     },
     {
       "key": "exteriors-07",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Cemitério 6033 usa arte aprovada e tem ida e volta na Rota 2 opcionais desde a primeira visita. Após Mina: Hau/Max Elixir e Ilima/Pétala Laranja, com equipe USUM. Pendem fauna, treinadores opcionais, coletas normais e Game.exe."
     },
     {
       "key": "exteriors-08",

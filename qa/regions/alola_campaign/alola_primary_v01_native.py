@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_hauoli_cemetery import mount as mount_cemetery
 from alola_primary_v01_mina_trial import mount as mount_mina_trial
 from alola_primary_v01_mina_houseboat import mount as mount_mina_houseboat
 from alola_primary_v01_ultra_return import mount as mount_ultra_return
@@ -5077,6 +5078,45 @@ def main():
         require(sha(mina_pink_save)==mina_pink_sha and sha(mina_studio_save)==mina_studio_sha,"mina_trial modified the earlier save")
         print(mina_pink_mark,flush=True)
         print(mina_pink_cold,flush=True)
+        cemetery_link,cemetery_blob,cemetery_legs=mount_cemetery((maps_root/"hauoli_cemetery_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data),route2_path.read_bytes(),hauoli_path.read_bytes())
+        route2_path.write_bytes(cemetery_link)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        cemetery_path=data/"Map6033.rxdata"
+        with cemetery_path.open("xb") as out:
+            out.write(cemetery_blob)
+        issued[cemetery_path.name.casefold()]=sha(cemetery_path)
+        index[6033]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Hauoli Cemetery","@parent_id":6011,
+            "@order":max(v.attrs["@order"] for v in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        mina_history=[(11,15)]+[(x,y) for _,x,y in mina_leg]
+        cemetery_legs["leave_mina"]=[({2:8,8:2,4:6,6:4}[mina_leg[i][0]],*mina_history[i])
+            for i in range(len(mina_leg)-1,-1,-1)]
+        for tag,leg in cemetery_legs.items():
+            mid={"hauoli":6001,"route2":6011,"leave_mina":6111}.get(tag,6033)
+            (data/f"alola-primary-v01-cemetery-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(direction,mid,x,y))) for direction,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_hauoli_cemetery.rb","alola_primary_v01_hauoli_cemetery_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        cemetery_petal_runner=runner/"blue-alola-primary-cemetery-petal-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (cemetery_petal_runner/subdir).mkdir(parents=True)
+        cemetery_petal_save=cemetery_petal_runner/"saves"/mina_pink_save.name
+        shutil.copyfile(mina_pink_save,cemetery_petal_save)
+        require(sha(cemetery_petal_save)==mina_pink_sha,"cemetery_petal needs authentic previous checkpoint")
+        cemetery_petal_env=dict(env,APPDATA=str(cemetery_petal_runner/"appdata"),LOCALAPPDATA=str(cemetery_petal_runner/"local"),
+                        USERPROFILE=str(cemetery_petal_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(cemetery_petal_runner))
+        cemetery_petal_mark="ALOLA_PRIMARY_V01_CEMETERY_ORANGE_PETAL_NATIVE_OK"
+        cemetery_petal_cold="ALOLA_PRIMARY_V01_CEMETERY_ORANGE_PETAL_REOPEN_OK"
+        boot(game,cemetery_petal_runner,"cemetery_petal_v01",f"{nonce},{cemetery_petal_mark},6033,3",cemetery_petal_env,1,timeout=600)
+        cemetery_petal_sha=sha(cemetery_petal_save)
+        require(cemetery_petal_sha!=mina_pink_sha and list((cemetery_petal_runner/"saves").iterdir())==[cemetery_petal_save],
+                "cemetery_petal did not produce a single checkpoint")
+        boot(game,cemetery_petal_runner,"cemetery_petal_v01_cold",f"{nonce},{cemetery_petal_cold},6033,3",cemetery_petal_env,1,timeout=170)
+        require(sha(cemetery_petal_save)==cemetery_petal_sha and sha(mina_pink_save)==mina_pink_sha,"cemetery_petal modified the earlier save")
+        print(cemetery_petal_mark,flush=True)
+        print(cemetery_petal_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

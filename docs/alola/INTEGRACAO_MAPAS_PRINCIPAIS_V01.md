@@ -611,3 +611,6 @@ O interior aprovado nº 23 não tinha ID. A reserva técnica é filha de Seafolk
 
 ### Início da prova de Mina
 Mina começa na casa-barco com Mawile, Granbull e Ribombee, nível 51, habilidades, golpes e Fairium Z do detonado de USUM. Derrota permite revanche; vitória e entrega da Pétala Rosa são passos separados para preservar a entrega com bolsa cheia. O retrato provisório usa o sprite Kanto permitido; os próximos eventos são os capitães, não atalhos para Hapu. O percurso interno passou na checagem de geometria; o Game.exe correspondente ainda não rodou.
+
+### Cemitério de Hau’oli e Pétala Laranja (6033)
+A entrada é um desvio de Rota 2 e não depende de Big Wave Beach. Mantém a âncora do desenho; o retorno usa o primeiro piso caminhável (uma casa para dentro do limite). Depois da Pétala Rosa aparecem Hau com Max Elixir e Ilima com Gumshoos, Smeargle e Komala Lv. 51. Derrota não avança; a bolsa cheia não obriga repetir a batalha para receber a Pétala Laranja. Outros encontros/itens do cemitério são um bloco separado. Checagem de geometria passou, prova Game.exe não rodada. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Hau'oli_Cemetery).
