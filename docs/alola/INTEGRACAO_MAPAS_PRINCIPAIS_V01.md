@@ -515,3 +515,6 @@ Muk de Alola, Magneton e Porygon2 (Lv. 41) bloqueiam o avanço até o Laboratór
 
 ### Contra-ataque em 1F: Hau, Gladion e Faba
 O regresso com as anotações de Cosmog inicia três duplas: Hau contra Lileep/Anorith; Gladion contra Magmar/Houndoom e Electabuzz/Manectric; Hau contra Faba (Claydol, Bruxish e Hypno) e seu reforço (Ledian e Pupitar). Wicke cura uma vez após a primeira rodada. O estado registra a autorização da porta norte apenas após a terceira vitória, ainda sem transferir aos jardins. Em Type: Null e Tauros, Pursuit usa Payback somente quando o catálogo do Blue não possui o golpe original, sem modificar o catálogo. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/aether-paradise).
+
+### Jardins de Aether Paradise (6091)
+O portão norte da recepção só conecta aos jardins após as três duplas. A arte exterior aprovada não foi redesenhada: jardim e plataforma sul continuam separados. O norte já tem encontro com Hau, retorno à recepção e dois Full Heal, um de cada lado. A mansão permanece fechada e a plataforma sul ainda não recebe acesso. [Referência visual arquivada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ff1b388dd3d7870a96fe30ce67738455e38c780/docs/alola/exteriores-lote-v01/23-aether-paradise.json).

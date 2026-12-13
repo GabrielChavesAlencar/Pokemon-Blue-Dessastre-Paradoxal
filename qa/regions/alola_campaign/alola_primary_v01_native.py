@@ -97,6 +97,7 @@ from alola_primary_v01_aether_rescue_faba import mount as mount_aether_rescue_fa
 from alola_primary_v01_aether_rescue_labs import mount as mount_aether_rescue_labs
 from alola_primary_v01_aether_lab_search import mount as mount_aether_lab_search
 from alola_primary_v01_aether_counterattack import mount as mount_aether_counterattack
+from alola_primary_v01_aether_garden import mount as mount_aether_garden
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4075,6 +4076,41 @@ def main():
         require(sha(waves_save)==waves_sha and sha(search_save)==search_sha,"Aether 1F altered the lab search save")
         print(waves_mark,flush=True)
         print(waves_cold,flush=True)
+        yard_hall, yard_blob, yard_legs=mount_aether_garden((maps_root/"aether_paradise_exterior_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],tiles[home_slot],index,snap(data),conservation_path.read_bytes())
+        conservation_path.write_bytes(yard_hall)
+        issued[conservation_path.name.casefold()]=sha(conservation_path)
+        yard_path=data/"Map6091.rxdata"
+        with yard_path.open("xb") as out:
+            out.write(yard_blob)
+        issued[yard_path.name.casefold()]=sha(yard_path)
+        index[6091]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Aether gardens","@parent_id":6089,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in yard_legs.items():
+            (data/f"alola-primary-v01-aether-garden-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_garden.rb","alola_primary_v01_aether_garden_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        yard_runner=runner/"blue-alola-primary-aether-gardens-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (yard_runner/subdir).mkdir(parents=True)
+        yard_save=yard_runner/"saves"/waves_save.name
+        shutil.copyfile(waves_save,yard_save)
+        require(sha(yard_save)==waves_sha,"Aether gardens need authentic north clearance from Faba")
+        yard_env=dict(env,APPDATA=str(yard_runner/"appdata"),LOCALAPPDATA=str(yard_runner/"local"),
+                      USERPROFILE=str(yard_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(yard_runner))
+        yard_mark="ALOLA_PRIMARY_V01_AETHER_GARDENS_NATIVE_OK"
+        yard_cold="ALOLA_PRIMARY_V01_AETHER_GARDENS_REOPEN_OK"
+        boot(game,yard_runner,"aether_garden_v01",f"{nonce},{yard_mark},6091,4",yard_env,1,timeout=340)
+        yard_sha=sha(yard_save)
+        require(yard_sha!=waves_sha and list((yard_runner/"saves").iterdir())==[yard_save],
+                "Aether gardens did not produce a single checkpoint")
+        boot(game,yard_runner,"aether_garden_v01_cold",f"{nonce},{yard_cold},6091,4",yard_env,1,timeout=170)
+        require(sha(yard_save)==yard_sha and sha(waves_save)==waves_sha,"Aether gardens modified the 1F save")
+        print(yard_mark,flush=True)
+        print(yard_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
