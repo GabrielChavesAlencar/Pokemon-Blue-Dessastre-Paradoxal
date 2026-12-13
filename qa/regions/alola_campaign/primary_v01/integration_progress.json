@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 35,
+    "code_started": 37,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -64,8 +64,9 @@
     },
     {
       "key": "routes-09",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Saída do túnel e Looker/Thunder Stone programados. Restam posto/Ditto, demais NPCs, itens, selvagens, Konikoni e Memorial Hill."
     },
     {
       "key": "routes-10",
@@ -498,12 +499,13 @@
       "key": "interiors-10",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Reserva QA 6099, saguão, elevador e conversa de Burnet/Kukui/Lillie/Hau programados. Falta prova Game.exe e vínculo ao acesso de Diglett."
+      "review": "Reserva QA 6099, entrada, saguão/elevador e conversa de Burnet programados; a cena dá condição para abrir Diglett. Falta Game.exe."
     },
     {
       "key": "interiors-11",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entradas de Heahea e Rota 9, Olivia, luta em dupla com Hau e Max Ether programados. Treinadores comuns, pedras, itens e encontros pendentes."
     },
     {
       "key": "interiors-12",

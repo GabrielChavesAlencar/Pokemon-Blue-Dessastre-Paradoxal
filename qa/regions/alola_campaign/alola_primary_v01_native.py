@@ -61,6 +61,7 @@ from alola_primary_v01_lush_corridor import mount as mount_lush_corridor
 from alola_primary_v01_lush_forage import mount as mount_lush_forage
 from alola_primary_v01_lush_totem import mount as mount_lush_totem
 from alola_primary_v01_dimensional_lab import mount as mount_dimensional_lab
+from alola_primary_v01_diglett_route9 import mount as mount_diglett_route9
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2760,6 +2761,46 @@ def main():
         require(sha(dim_save)==dim_sha and sha(lurantis_save)==lurantis_sha,"Burnet altered the earlier jungle save")
         print(dim_mark,flush=True)
         print(dim_cold,flush=True)
+        dig_maps,dig_legs=mount_diglett_route9(lab_city.read_bytes(),
+            (maps_root/"diglett_tunnel_usum_v01.json").read_bytes(),(maps_root/"route9_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],cave_sheet,index,snap(data))
+        lab_city.write_bytes(dig_maps[6002])
+        issued[lab_city.name.casefold()]=sha(lab_city)
+        for mid,label in ((6050,b"[Alola QA] Tunel do Diglett"),(6018,b"[Alola QA] Rota 9")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(dig_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for sprite in ("NPC_USUM_Olivia","NPC_USUM_Skull_Grunt_Woman","NPC_USUM_Skull_Grunt_Man","NPC_DPP_Looker"):
+            require((game/f"Graphics/Characters/{sprite}.png").is_file(),f"missing Diglett character {sprite}")
+        for tag,leg in dig_legs.items():
+            (data/f"alola-primary-v01-diglett-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_diglett_route9.rb","alola_primary_v01_diglett_route9_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        dig=runner/"blue-alola-primary-diglett-route9-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (dig/subdir).mkdir(parents=True)
+        dig_save=dig/"saves"/dim_save.name
+        shutil.copyfile(dim_save,dig_save)
+        require(sha(dig_save)==dim_sha,"Diglett needs authenticated Burnet scene")
+        dig_env=dict(env,APPDATA=str(dig/"appdata"),LOCALAPPDATA=str(dig/"local"),
+                     USERPROFILE=str(dig/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(dig))
+        dig_mark="ALOLA_PRIMARY_V01_DIGLETT_HAU_DOUBLE_ROUTE9_NATIVE_OK"
+        dig_cold="ALOLA_PRIMARY_V01_DIGLETT_HAU_DOUBLE_ROUTE9_REOPEN_OK"
+        boot(game,dig,"diglett_route9_v01",f"{nonce},{dig_mark},6018,8",dig_env,1,timeout=455)
+        dig_sha=sha(dig_save)
+        require(dig_sha!=dim_sha and list((dig/"saves").iterdir())==[dig_save],
+                "Diglett, Hau or Looker result missing")
+        boot(game,dig,"diglett_route9_v01_cold",f"{nonce},{dig_cold},6018,8",dig_env,1,timeout=180)
+        require(sha(dig_save)==dig_sha and sha(dim_save)==dim_sha,
+                "Diglett altered earlier Lab save")
+        print(dig_mark,flush=True)
+        print(dig_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

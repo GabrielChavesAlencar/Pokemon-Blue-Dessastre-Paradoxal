@@ -280,3 +280,16 @@ jobs:
           assert len(source((root/"heahea_dimensional_lab_usum_v01.json").read_bytes(),reg))==2
           print("ALOLA_PRIMARY_V01_DIMENSIONAL_LAB_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_diglett_route9.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_diglett_route9_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_diglett_route9 import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          raw={6050:(root/"diglett_tunnel_usum_v01.json").read_bytes(),6018:(root/"route9_usum_v01.json").read_bytes()}
+          assert set(source(raw,reg))=={6050,6018}
+          print("ALOLA_PRIMARY_V01_DIGLETT_ROUTE9_ART_OWNERS_OK")
+          PY
