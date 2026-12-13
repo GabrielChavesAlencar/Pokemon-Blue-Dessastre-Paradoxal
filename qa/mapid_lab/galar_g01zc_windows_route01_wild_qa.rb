@@ -318,6 +318,33 @@ module BlueGalarG01LWindows
     BlueGalarG01R.checkpoint("g01zb-native-grass-step-and-in-place-turn-distinct")
   end
 
+  # The enhanced battle plug-in wraps the actual command menu.
+  # Feed only its pinned stock input callsites, never a battle result.
+  module G01ZCCommandInput
+    def trigger?(key,*args)
+      pilot=BlueGalarG01V
+      if pilot.kind==:route01_hidden_qa && pilot.window==:command && pilot.scene
+        callsite=caller_locations(1,7).find{|f| f.path=="[[DBK] Enhanced Battle UI] [002] Selection Menu.rb" &&
+                                               (280..290).cover?(f.lineno)}
+        if callsite
+          cw=pilot.scene.instance_variable_get(:@sprites).fetch("commandWindow")
+          have=cw.index
+          allowed={280=>Input::LEFT,282=>Input::RIGHT,284=>Input::UP,286=>Input::DOWN,290=>Input::USE}
+          return false unless allowed[callsite.lineno]==key
+          target=have==3 ? Input::USE : ((have & 1)==0 ? Input::RIGHT : Input::DOWN)
+          if key==target
+            if key==Input::USE
+              BlueGalarG01W.progress("g01zc-native-enhanced-run-selected")
+            end
+            return true
+          end
+          return false
+        end
+      end
+      super
+    end
+  end
+
   # Single native launch witness. The deterministic encounter row exists only
   # inside one verified completed step in this disposable Game.exe process.
   # No production type, spawn rate, map row, or provider is registered.
@@ -355,6 +382,7 @@ module BlueGalarG01LWindows
     old=e.instance_variables.to_h{|v|[v,e.instance_variable_get(v)]}
     pilot=BlueGalarG01V
     need(pilot.kind.nil? && pilot.records.is_a?(Array),"native battle pilot unavailable")
+    Input.singleton_class.prepend(G01ZCCommandInput) unless Input.singleton_class.ancestors.include?(G01ZCCommandInput)
     count,starts,finishes=pilot.records.length,pilot.started,pilot.finished
     party=owner.party.dup
     preballs=$bag.quantity(:POKEBALL)
@@ -392,6 +420,7 @@ module BlueGalarG01LWindows
       pilot.last_message=0
       pilot.limit=System.uptime+90
       pilot.kind=:route01_hidden_qa
+      BlueGalarG01W.progress("g01zc-native-completed-step-row-armed")
     end
     begin
       trace.enable { drive(dir) }
