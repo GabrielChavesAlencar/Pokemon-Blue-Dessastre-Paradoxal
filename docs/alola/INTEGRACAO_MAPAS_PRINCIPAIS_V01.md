@@ -533,3 +533,6 @@ Lillie encerra a noite; Gladion indica o cais e entrega uma única Master Ball. 
 
 ### Primeiras travessias de Poni: Wilds (6074) e Beach (6073)
 A indicação da Mina libera a saída norte de Seafolk. A praia fica como desvio e tem volta física, sem obrigar o jogador a ir até lá. Onde a borda desenhada é sólida, a passagem fica no último tile seco dentro da saída aprovada; nenhuma camada de arte foi alterada. Ancient Poni Path continua fechado até sua própria montagem. Encontros, treinadores e itens vêm na etapa seguinte. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).
+
+### Fauna de grama em Poni Wilds
+A tabela de USUM usa Lv. 41–44 com Granbull 20%, Pelipper 30%, Gastrodon East 10%, Furfrou 20% e Inkay 20%. O código só habilita o encontro nas células de grama verificadas, não em passagens, praia ou trilha. O Crabrawler das frutíferas e Greninja de Island Scan não foram misturados na tabela regular. A amostra nativa permanece preparada para o lote final. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).

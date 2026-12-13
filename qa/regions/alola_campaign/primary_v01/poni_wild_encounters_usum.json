@@ -1,0 +1,44 @@
+{
+  "edition": [
+    "ULTRA_SUN",
+    "ULTRA_MOON"
+  ],
+  "map_id": 6074,
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22",
+  "habitat": "grass",
+  "levels": [
+    41,
+    44
+  ],
+  "slots": [
+    [
+      "GRANBULL",
+      0,
+      20
+    ],
+    [
+      "PELIPPER",
+      0,
+      30
+    ],
+    [
+      "GASTRODON",
+      1,
+      10
+    ],
+    [
+      "FURFROU",
+      0,
+      20
+    ],
+    [
+      "INKAY",
+      0,
+      20
+    ]
+  ],
+  "excluded": [
+    "Island Scan Greninja",
+    "berry-pile Crabrawler"
+  ]
+}

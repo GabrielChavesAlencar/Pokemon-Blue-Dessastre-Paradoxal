@@ -710,3 +710,13 @@ jobs:
               assert source((root/f"poni_{name}_usum_v01.json").read_bytes(),reg,mid)["size"]==[52,43]
           print("ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_APPROVED_OWNERS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_wild_encounters.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_wild_encounters_native.rb
+          python3 -B - <<'PY'
+          from pathlib import Path
+          from alola_primary_v01_poni_wild_encounters import data
+          a=Path("qa/regions/alola_campaign/primary_v01/poni_wild_encounters_usum.json")
+          assert data(a.read_bytes())["levels"]==[41,44]
+          print("ALOLA_PRIMARY_V01_PONI_WILDS_USUM_GRASS_TABLE_OK")
+          PY
