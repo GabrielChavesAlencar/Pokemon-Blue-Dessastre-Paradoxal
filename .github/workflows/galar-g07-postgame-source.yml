@@ -1,0 +1,26 @@
+name: "Galar G07 - outbreak sequence and legendary revisit source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g07-postgame-source.yml'
+      - 'scripts/regions/GalarPostgameStory.rb'
+      - 'tests/mapid_galar_g07_postgame_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check champion gating, postgame order and capture receipts
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarPostgameStory.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar postgame source' }
+          ruby tests/mapid_galar_g07_postgame_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Galar postgame source allowed an unsafe jump' }
