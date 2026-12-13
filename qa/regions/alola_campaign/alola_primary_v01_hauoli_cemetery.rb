@@ -50,7 +50,10 @@ module BlueNPC_USUM_HauoliCemetery
     def ilima
       @outcome=:blocked
       return unless T.done?(:pink) && actor?(:ilima)
-      return @outcome=:already_received if T.done?(:orange)
+      if T.done?(:orange)
+        return @outcome=BlueAlolaV01LushPetals.from_ilima if defined?(BlueAlolaV01LushPetals)
+        return @outcome=:already_received
+      end
       if T.next_step==:won_ilima
         trainer=T.build_trainer("Ilima",TYPE,0,120,TEAM)
         result=T.trainer_battle(:ilima_petal,trainer,owner:proc { actor?(:ilima) && T.next_step==:won_ilima })

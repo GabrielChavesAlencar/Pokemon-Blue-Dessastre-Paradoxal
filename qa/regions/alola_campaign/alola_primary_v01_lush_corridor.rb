@@ -53,8 +53,10 @@ module BlueAlolaV01LushCorridor
         !$PokemonGlobal.surfing
       *args,dest=PORTS.fetch(key)
       e=X.actor(*args)
-      e && e.opacity==0 && e.character_name.empty? &&
+      valid=e && e.opacity==0 && e.character_name.empty? &&
         L.exact_commands?(e.list,[111,201,412,0],[[12,"BlueAlolaV01LushCorridor.#{key}?"],dest,[],[]])
+      BlueAlolaV01LushPetals.reveal if valid && key==:into_jungle && defined?(BlueAlolaV01LushPetals)
+      valid
     end
     def north_five?; crossing?(:north_five); end
     def into_eight?; crossing?(:into_eight); end
@@ -91,6 +93,9 @@ module BlueAlolaV01LushCorridor
     def mallow
       @outcome=:blocked
       return unless stage && stage>=1 && owns?(:mallow)
+      if defined?(BlueAlolaV01LushPetals) && BlueAlolaV01LushPetals.active?
+        return @outcome=BlueAlolaV01LushPetals.mallow
+      end
       if defined?(BlueAlolaV01LushForage)
         @outcome=BlueAlolaV01LushForage.meet_mallow
       else

@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_lush_petals import mount as mount_lush_petals
 from alola_primary_v01_hauoli_cemetery import mount as mount_cemetery
 from alola_primary_v01_mina_trial import mount as mount_mina_trial
 from alola_primary_v01_mina_houseboat import mount as mount_mina_houseboat
@@ -5117,6 +5118,35 @@ def main():
         require(sha(cemetery_petal_save)==cemetery_petal_sha and sha(mina_pink_save)==mina_pink_sha,"cemetery_petal modified the earlier save")
         print(cemetery_petal_mark,flush=True)
         print(cemetery_petal_cold,flush=True)
+        two_petals,two_legs=mount_lush_petals(lush_path.read_bytes(),tiles[route_slot])
+        lush_path.write_bytes(two_petals)
+        issued[lush_path.name.casefold()]=sha(lush_path)
+        for tag,leg in two_legs.items():
+            (data/f"alola-primary-v01-lush-petals-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for type_id in ("ALOLA_V01_MALLOW_QA","ALOLA_V01_LANA_QA"):
+            with (game/f"Graphics/Trainers/{type_id}.png").open("xb") as out:
+                out.write(mina_donor.read_bytes())
+        for name in ("alola_primary_v01_lush_petals.rb","alola_primary_v01_lush_petals_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        lush_petals_runner=runner/"blue-alola-primary-lush-petals-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (lush_petals_runner/subdir).mkdir(parents=True)
+        lush_petals_save=lush_petals_runner/"saves"/cemetery_petal_save.name
+        shutil.copyfile(cemetery_petal_save,lush_petals_save)
+        require(sha(lush_petals_save)==cemetery_petal_sha,"lush_petals needs authentic previous checkpoint")
+        lush_petals_env=dict(env,APPDATA=str(lush_petals_runner/"appdata"),LOCALAPPDATA=str(lush_petals_runner/"local"),
+                        USERPROFILE=str(lush_petals_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(lush_petals_runner))
+        lush_petals_mark="ALOLA_PRIMARY_V01_LUSH_TWO_PETALS_NATIVE_OK"
+        lush_petals_cold="ALOLA_PRIMARY_V01_LUSH_TWO_PETALS_REOPEN_OK"
+        boot(game,lush_petals_runner,"lush_petals_v01",f"{nonce},{lush_petals_mark},6048,2",lush_petals_env,1,timeout=600)
+        lush_petals_sha=sha(lush_petals_save)
+        require(lush_petals_sha!=cemetery_petal_sha and list((lush_petals_runner/"saves").iterdir())==[lush_petals_save],
+                "lush_petals did not produce a single checkpoint")
+        boot(game,lush_petals_runner,"lush_petals_v01_cold",f"{nonce},{lush_petals_cold},6048,2",lush_petals_env,1,timeout=170)
+        require(sha(lush_petals_save)==lush_petals_sha and sha(cemetery_petal_save)==cemetery_petal_sha,"lush_petals modified the earlier save")
+        print(lush_petals_mark,flush=True)
+        print(lush_petals_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

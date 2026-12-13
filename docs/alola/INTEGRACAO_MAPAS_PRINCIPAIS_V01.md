@@ -614,3 +614,6 @@ Mina começa na casa-barco com Mawile, Granbull e Ribombee, nível 51, habilidad
 
 ### Cemitério de Hau’oli e Pétala Laranja (6033)
 A entrada é um desvio de Rota 2 e não depende de Big Wave Beach. Mantém a âncora do desenho; o retorno usa o primeiro piso caminhável (uma casa para dentro do limite). Depois da Pétala Rosa aparecem Hau com Max Elixir e Ilima com Gumshoos, Smeargle e Komala Lv. 51. Derrota não avança; a bolsa cheia não obriga repetir a batalha para receber a Pétala Laranja. Outros encontros/itens do cemitério são um bloco separado. Checagem de geometria passou, prova Game.exe não rodada. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Hau'oli_Cemetery).
+
+### Lush Jungle: Pétalas Verde e Azul
+Depois da Pétala Laranja, Ilima pode acompanhar o jogador até a entrada já visitada de Lush Jungle. A etapa chama Mallow em Ultra Sun e Lana em Ultra Moon. Mallow entrega a Pétala Verde; Lana entrega a Azul. O registro só libera Kiawe quando ambas estiverem na bolsa. Os retratos de batalha são provisórios. Não muda a antiga prova dos ingredientes nem o combate de Lurantis. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Lush_Jungle).
