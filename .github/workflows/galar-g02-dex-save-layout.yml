@@ -1,0 +1,28 @@
+name: Galar G02 - preserve old save Dex flags
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/test_galar_g02_dex_save_layout.rb
+      - scripts/regions/GalarSoniaDexSaveGuard.rb
+      - .github/workflows/galar-g02-dex-save-layout.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-dex-layout
+  cancel-in-progress: false
+jobs:
+  dex-stage:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+        with:
+          persist-credentials: false
+      - name: Prove both old National flags and a fresh save layout
+        run: |
+          ruby -c scripts/regions/GalarSoniaDexSaveGuard.rb
+          ruby qa/mapid_lab/test_galar_g02_dex_save_layout.rb
