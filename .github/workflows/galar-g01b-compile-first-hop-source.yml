@@ -1,0 +1,53 @@
+name: Galar G01B - compile the three first Hop trainer records
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-compile-first-hop-source.yml'
+      - 'qa/mapid_lab/galar_g01b_compile_first_hop.rb'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: stock_hop_subset
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/trainers.dat
+            /Data/trainer_types.dat
+            /Data/species.dat
+            /Data/moves.dat
+            /Data/abilities.dat
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: v21.1
+          path: essentials_pbs_source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
+            /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - name: Build only the authored Hop rows in runner scratch
+        run: |
+          set -eu
+          ruby -c qa/mapid_lab/galar_g01b_compile_first_hop.rb
+          ruby qa/mapid_lab/galar_g01b_compile_first_hop.rb stock_hop_subset essentials_pbs_source "$RUNNER_TEMP/galar-hop-compiled"
+      - name: Publish digests, never compiled catalogs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-compile-first-hop-receipt
+          path: ${{ runner.temp }}/galar-hop-compiled/receipt.json
+          if-no-files-found: error
+          retention-days: 7
