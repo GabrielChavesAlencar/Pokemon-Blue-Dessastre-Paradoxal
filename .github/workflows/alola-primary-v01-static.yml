@@ -247,3 +247,15 @@ jobs:
           assert set(source(raw,reg))=={6047,6017}
           print("ALOLA_PRIMARY_V01_DIVIDING_PEAK_ROUTE8_ART_OWNERS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_corridor.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_corridor_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_lush_corridor import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          assert source((root/"lush_jungle_usum_v01.json").read_bytes(),reg)["map_id"]==6048
+          print("ALOLA_PRIMARY_V01_LUSH_JUNGLE_ART_OWNER_OK")
+          PY

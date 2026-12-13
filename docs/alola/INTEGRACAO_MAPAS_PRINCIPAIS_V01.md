@@ -370,3 +370,7 @@ A candidata apresenta três comparações de dança no topo. Só acerto mais vit
 ### Mohn, Dividing Peak Tunnel e Rota 8
 
 O diálogo de Mohn após a recompensa de Kiawe precede a liberação pela guia. O corredor usa o setor de caverna aprovado 6047 e chega à Rota 8 (6017). O diálogo da dupla Ultra Recon, sem batalha, libera a saída norte. O marcador de história do Poké Pelago não implementa o próprio minigame. Kecleon, Wimpod, itens e os serviços e eventos de Rota 8 ainda precisam ser ligados. A geometria dos acessos e o vínculo com o registro central foram conferidos; Game.exe não disparado.
+
+### Colress, Rota 5 alta e Lush Jungle
+
+Colress entrega um TM43 regional único para Flame Charge. O TM43 padrão de Blue continua ensinando Volt Switch: não houve mudança da base nem de outras regiões. Montadas as passagens recíprocas da Rota 8 para a **parte alta** da Rota 5 e desta para a entrada da floresta, com Mallow na chegada. O lado de Rancho/Brooklet continua separado por desnível; o bolsão de Machamp na Rota 8 não vira atalho. A etapa não implementa ainda a prova de Mallow, o salto de descida, interiores, fósseis ou encontros comuns. Caminhos e geometria foram checados em fonte; Game.exe fica para o lote final.

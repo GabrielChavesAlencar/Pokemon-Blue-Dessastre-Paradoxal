@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 33,
+    "code_started": 34,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -42,7 +42,7 @@
       "key": "routes-05",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Conexões do Rancho/Brooklet, luta de Gladion e três Revives de Hau programados. Treinadores restantes, Centro e selvagens pendentes."
+      "review": "Rancho/Brooklet, Gladion, Hau e passagens altas para Rota 8/Lush Jungle programados. Treinadores, Centro, selvagens e a descida de mão única pendentes."
     },
     {
       "key": "routes-06",
@@ -60,7 +60,7 @@
       "key": "routes-08",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Mapa aprovado e travessia recíproca do túnel programados. Restam todos os NPCs, serviços, itens, selvagens e o acesso a Rota 5 norte."
+      "review": "Travessia do túnel, Colress/TM43 de Alola e o acesso alto da Rota 5 programados. Outros NPCs, serviços, itens, fósseis e selvagens pendentes."
     },
     {
       "key": "routes-09",
@@ -235,8 +235,9 @@
     },
     {
       "key": "exteriors-22",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada pela Rota 5 alta, retorno e Mallow programados. Prova, setores internos, itens, selvagens e validação no motor pendentes."
     },
     {
       "key": "exteriors-23",

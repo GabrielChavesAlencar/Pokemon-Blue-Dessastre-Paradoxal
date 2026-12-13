@@ -57,6 +57,7 @@ from alola_primary_v01_wela_corridor import mount as mount_wela_corridor
 from alola_primary_v01_wela_summit import mount as mount_wela_summit
 from alola_primary_v01_wela_trial import mount as mount_wela_trial
 from alola_primary_v01_dividing_peak import mount as mount_dividing_peak
+from alola_primary_v01_lush_corridor import mount as mount_lush_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2624,6 +2625,45 @@ def main():
                 "Dividing Peak altered earlier Wela save")
         print(peak_mark,flush=True)
         print(peak_cold,flush=True)
+        r8_path=data/"Map6017.rxdata"
+        r5_path=data/"Map6014.rxdata"
+        lush_maps,lush_legs=mount_lush_corridor(r8_path.read_bytes(),r5_path.read_bytes(),
+            (maps_root/"lush_jungle_usum_v01.json").read_bytes(),reg,tiles[route_slot],index,snap(data))
+        for i,dest in ((6017,r8_path),(6014,r5_path)):
+            dest.write_bytes(lush_maps[i])
+            issued[dest.name.casefold()]=sha(dest)
+        lush_path=data/"Map6048.rxdata"
+        with lush_path.open("xb") as out:
+            out.write(lush_maps[6048])
+        issued[lush_path.name.casefold()]=sha(lush_path)
+        index[6048]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Lush Jungle","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        require((game/"Graphics/Characters/NPC_USUM_Colress.png").is_file(),"missing stock Colress sprite")
+        for tag,leg in lush_legs.items():
+            (data/f"alola-primary-v01-lush-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_lush_corridor.rb","alola_primary_v01_lush_corridor_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        lush=runner/"blue-alola-primary-lush-corridor-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (lush/subdir).mkdir(parents=True)
+        lush_save=lush/"saves"/peak_save.name
+        shutil.copyfile(peak_save,lush_save)
+        require(sha(lush_save)==peak_sha,"Lush Jungle needs the authenticated Route 8 entrance")
+        lush_env=dict(env,APPDATA=str(lush/"appdata"),LOCALAPPDATA=str(lush/"local"),
+                      USERPROFILE=str(lush/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(lush))
+        lush_mark="ALOLA_PRIMARY_V01_COLRESS_LUSH_NATIVE_OK"
+        lush_cold="ALOLA_PRIMARY_V01_COLRESS_LUSH_REOPEN_OK"
+        boot(game,lush,"lush_corridor_v01",f"{nonce},{lush_mark},6048,5",lush_env,1,timeout=280)
+        lush_sha=sha(lush_save)
+        require(lush_sha!=peak_sha and list((lush/"saves").iterdir())==[lush_save],
+                "Colress and Lush Jungle visits missing")
+        boot(game,lush,"lush_corridor_v01_cold",f"{nonce},{lush_cold},6048,5",lush_env,1,timeout=220)
+        require(sha(lush_save)==lush_sha and sha(peak_save)==peak_sha,"Lush Jungle altered a prior save")
+        print(lush_mark,flush=True)
+        print(lush_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
