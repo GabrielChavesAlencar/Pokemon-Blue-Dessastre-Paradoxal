@@ -16,7 +16,7 @@ RESERVATIONS={
 }
 
 def assemble(*,ctx,pages,probe,actor_probe,raw,roles,archive,actors,
-             registry,live_ids,files_for_new_ids,fixed_targets,pbs_targets):
+             registry,live_ids,files_for_new_ids,fixed_targets,pbs_targets,staged_actor_subset=False):
     """Return (new_bodies, receipt) without mutating installed maps or tilesets."""
     check=ctx.check
     check(set(raw)==set(roles)==set(archive)==set(MAPS),"missing exact approved G03 role")
@@ -33,7 +33,8 @@ def assemble(*,ctx,pages,probe,actor_probe,raw,roles,archive,actors,
     role_by_eid={spec[1]:spec[0] for spec in PAIR.values()}
     role_by_eid.update({eid:role for role,eid in ACTORS.values()})
     check(len(role_by_eid)==len(PAIR)+len(ACTORS),"authored G03 event IDs must be unique")
-    assigned=compose(pages,check,probe,actor_probe,raw,roles,archive,actors)
+    assigned=compose(pages,check,probe,actor_probe,raw,roles,archive,actors,
+                     staged_actor_subset=staged_actor_subset)
     bodies={}
     receipts={}
     for role,body in raw.items():

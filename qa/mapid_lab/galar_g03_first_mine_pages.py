@@ -19,9 +19,12 @@ PAIR={
 FACING={2:8,8:2,4:6,6:4}
 ACTORS={"route3_sonia":("r03",7358),"first_mine_bede":("mine",7359)}
 
-def compose(pages,check,probe,actor_probe,raw,roles,archived_maps,actors):
+def compose(pages,check,probe,actor_probe,raw,roles,archived_maps,actors,*,staged_actor_subset=False):
     check(set(raw)==set(roles)==set(archived_maps)==set(MAPS),"incomplete signed Galar corridor")
-    check(set(actors)==set(ACTORS),"explicit signed Sonia and Bede contact coordinates required")
+    # An audited structural run may stage Bede without inventing Sonia's
+    # location. Native callers retain strict complete-cast mode by default.
+    expected={"first_mine_bede"} if staged_actor_subset else set(ACTORS)
+    check(set(actors)==expected,"explicit signed actor contacts required")
     for role,mid in MAPS.items():
         row=archived_maps[role]
         # Trusted input must be selected by SHA, not computed from the
@@ -40,7 +43,8 @@ def compose(pages,check,probe,actor_probe,raw,roles,archived_maps,actors):
             pages.cmd(201,1,0,MAPS[target],*arrival,FACING[look],0),
             pages.cmd(0,1),pages.cmd(412,0),pages.cmd(0,0)])
         occupied[role].update((cap,stand))
-    for token,(role,event) in ACTORS.items():
+    for token in sorted(actors):
+        role,event=ACTORS[token]
         at,stand,face,sprite=actors[token]
         check(at not in occupied[role] and stand not in occupied[role] and
               isinstance(sprite,str) and bool(sprite) and not any(c in sprite for c in ("/","\\","..")),
