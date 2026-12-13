@@ -1,17 +1,20 @@
 # Exact mounted opening must pass a signed Map7011 page-and-terrain verifier
 # before stock encounters can use this bootstrap. No automatic hook on load.
 module BlueGalarRoute1InstallBoundary
-  def self.activate!(map_pin:,art_pin:,grass:,attest_map:,sheet_for:,rng:,spawn_policy:nil)
+  def self.activate!(map_pin:,art_pin:,grass:,attest_map:,sheet_for:,rng:,spawn_policy:nil,chapter:nil,scope_ready: -> { true })
     return false if @runtime||!defined?(BlueGalarWedgehurstChapter)||
-      !BlueGalarWedgehurstChapter.active||!attest_map.is_a?(Proc)
+      !attest_map.is_a?(Proc)||!scope_ready.is_a?(Proc)
+    chapter ||= BlueGalarWedgehurstChapter.active
+    return false unless chapter && chapter.respond_to?(:route1_wild_ready?)
     return false unless [map_pin,art_pin].all?{|pin|pin.is_a?(String)&&pin.match?(/\A[a-f0-9]{64}\z/)}
     map_pin=map_pin.dup.freeze
     art_pin=art_pin.dup.freeze
     ready=->(meta,trainer,pos) {
-      meta.equal?($PokemonGlobal)&&trainer.equal?($player)&&$game_map &&
+      scope_ready.call==true && BlueGalarWedgehurstChapter.active.equal?(chapter) &&
+        meta.equal?($PokemonGlobal)&&trainer.equal?($player)&&$game_map &&
         $game_map.map_id==7011&&attest_map.call($game_map,map_pin)==true&&
         [$game_player.x,$game_player.y]==pos&&
-        BlueGalarWedgehurstChapter.active.route1_wild_ready?
+        chapter.route1_wild_ready?
     }
     owner=-> {
       if $game_player&&$player&&$PokemonGlobal&&ready.call($PokemonGlobal,$player,[$game_player.x,$game_player.y])

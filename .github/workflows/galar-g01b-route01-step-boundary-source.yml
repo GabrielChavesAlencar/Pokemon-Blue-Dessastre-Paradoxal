@@ -1,0 +1,33 @@
+name: Galar G01B - keep Route 1 encounters tied to completed steps
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-route01-step-boundary-source.yml'
+      - 'scripts/regions/GalarRoute1EncounterNativeBinding.rb'
+      - 'scripts/regions/GalarRoute1InstallBoundary.rb'
+      - 'tests/mapid_galar_g01b_route01_step_boundary_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check the local stock step gate without Game.exe
+        run: |
+          set -euo pipefail
+          ruby -c scripts/regions/GalarRoute1EncounterNativeBinding.rb
+          ruby -c scripts/regions/GalarRoute1InstallBoundary.rb
+          ruby tests/mapid_galar_g01b_route01_step_boundary_source_fixture.rb | tee "$RUNNER_TEMP/galar-route1-step-guard.txt"
+      - name: Publish the source-only results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-route1-step-guard-receipt
+          path: ${{ runner.temp }}/galar-route1-step-guard.txt
+          if-no-files-found: error
+          retention-days: 7

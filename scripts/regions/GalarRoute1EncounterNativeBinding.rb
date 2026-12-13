@@ -18,7 +18,8 @@ module BlueGalarRoute1EncounterNativeBinding
   def self.install!
     return false if !@binding || @mounted
     return false unless Object.private_method_defined?(:pbOnStepTaken) &&
-       Object.private_method_defined?(:pbBattleOnStepTaken) && defined?(Game_Player)
+       Object.private_method_defined?(:pbBattleOnStepTaken) && Object.private_method_defined?(:pbEncounter) &&
+       defined?(Game_Player) && Game_Player.method_defined?(:update_event_triggering)
     return false if @binding[:visible] && !defined?(EventHandlers)
     if @binding[:visible]
       EventHandlers.add(:on_enter_map,:blue_galar_route1_visible_clear,proc{|old|
@@ -46,8 +47,26 @@ module BlueGalarRoute1EncounterNativeBinding
     b && $game_map && $game_map.map_id==MAP && b[:verify].call($game_map,b[:pin])==true
   end
 
-  def self.begin_step
-    return nil if @frame
+  def self.open_completed_update(player)
+    return nil if @completed || !route_active? || !player.equal?($game_player) || !$PokemonGlobal ||
+      !$game_temp || !$player || player.instance_variable_get(:@moved_this_frame)!=true ||
+      player.instance_variable_get(:@bumping)==true || player.moving? || player.jumping? ||
+      $PokemonGlobal.forced_movement? || player.move_route_forcing
+    @completed={actor:player,map:$game_map,trainer:$player,meta:$PokemonGlobal,claimed:false,
+      position:[player.x,player.y].freeze}
+  end
+
+  def self.close_completed_update(scope)
+    @completed=nil if scope && @completed.equal?(scope)
+  end
+
+  def self.begin_step(actor,triggered)
+    complete=@completed
+    return nil if @frame || !complete || complete[:claimed] || triggered!=false ||
+      !actor.equal?(complete[:actor]) || !actor.equal?($game_player) || !complete[:map].equal?($game_map) ||
+      !complete[:trainer].equal?($player) || !complete[:meta].equal?($PokemonGlobal) ||
+      [actor.x,actor.y]!=complete[:position]
+    complete[:claimed]=true
     return nil unless route_active? && $game_player && $PokemonGlobal && $player && !$game_player.move_route_forcing
     a=[$game_player.instance_variable_get(:@move_initial_x),$game_player.instance_variable_get(:@move_initial_y)]
     b=[$game_player.x,$game_player.y]
@@ -71,6 +90,8 @@ module BlueGalarRoute1EncounterNativeBinding
       @binding[:ready].call(f[:meta],f[:trainer],f[:position])==true
     version=$PokemonGlobal.encounter_version
     return false unless version.is_a?(Integer)&&table_matches?(GameData::Encounter.get(MAP,version))
+    tag=$game_map.terrain_tag(*f[:position])
+    return false unless tag&&tag.id==:TallGrass&&tag.id_number==10&&tag.land_wild_encounters==true
     f[:used]=true
     true
   end
@@ -100,6 +121,14 @@ module BlueGalarRoute1EncounterNativeBinding
     @turn_depth-=1
   end
   module TurnWitness
+    # Galar must not trust the top-level step method called on its own.
+    def update_event_triggering(*args,&block)
+      watched=BlueGalarRoute1EncounterNativeBinding.open_completed_update(self)
+      super
+    ensure
+      BlueGalarRoute1EncounterNativeBinding.close_completed_update(watched) if watched
+    end
+
     def turn_generic(*args,&block)
       BlueGalarRoute1EncounterNativeBinding.push_turn
       super
@@ -110,7 +139,7 @@ module BlueGalarRoute1EncounterNativeBinding
 
   module StockStepGate
     def pbOnStepTaken(*args,&block)
-      ticket=BlueGalarRoute1EncounterNativeBinding.begin_step
+      ticket=BlueGalarRoute1EncounterNativeBinding.begin_step(self,args[0])
       super
     ensure
       BlueGalarRoute1EncounterNativeBinding.close_step(ticket) if ticket
@@ -128,6 +157,13 @@ module BlueGalarRoute1EncounterNativeBinding
       result
     end
 
-    private :pbOnStepTaken, :pbBattleOnStepTaken
+    def pbEncounter(*args,&block)
+      # Explicit field/script calls on this map are not stock walk chances.
+      # The separate visible contact has its own one-shot witness.
+      return false if BlueGalarRoute1EncounterNativeBinding.managed_map?
+      super
+    end
+
+    private :pbOnStepTaken, :pbBattleOnStepTaken, :pbEncounter
   end
 end
