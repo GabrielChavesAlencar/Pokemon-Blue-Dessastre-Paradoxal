@@ -55,6 +55,7 @@ from alola_primary_v01_route6_corridor import mount as mount_route6_corridor
 from alola_primary_v01_royal_dome import mount as mount_royal_dome
 from alola_primary_v01_wela_corridor import mount as mount_wela_corridor
 from alola_primary_v01_wela_summit import mount as mount_wela_summit
+from alola_primary_v01_wela_trial import mount as mount_wela_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2560,6 +2561,29 @@ def main():
                 "Wela summit touched prior trail proof")
         print(summit_mark,flush=True)
         print(summit_cold,flush=True)
+        wela_path.write_bytes(mount_wela_trial(wela_path.read_bytes(),tiles[route_slot]))
+        issued[wela_path.name.casefold()]=sha(wela_path)
+        for name in ("alola_primary_v01_wela_trial.rb","alola_primary_v01_wela_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        kiawe_trial=runner/"blue-alola-primary-wela-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (kiawe_trial/subdir).mkdir(parents=True)
+        kiawe_trial_save=kiawe_trial/"saves"/summit_save.name
+        shutil.copyfile(summit_save,kiawe_trial_save)
+        require(sha(kiawe_trial_save)==summit_sha,"Kiawe trial needs the authentic summit receipt")
+        kiawe_trial_env=dict(env,APPDATA=str(kiawe_trial/"appdata"),LOCALAPPDATA=str(kiawe_trial/"local"),
+                             USERPROFILE=str(kiawe_trial/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(kiawe_trial))
+        kiawe_trial_mark="ALOLA_PRIMARY_V01_KIAWE_MAROWAK_NATIVE_OK"
+        kiawe_trial_cold="ALOLA_PRIMARY_V01_KIAWE_MAROWAK_REOPEN_OK"
+        boot(game,kiawe_trial,"wela_trial_v01",f"{nonce},{kiawe_trial_mark},6046,16",kiawe_trial_env,1,timeout=540)
+        kiawe_trial_sha=sha(kiawe_trial_save)
+        require(kiawe_trial_sha!=summit_sha and list((kiawe_trial/"saves").iterdir())==[kiawe_trial_save],
+                "Kiawe's trials and prize did not produce an authentic save")
+        boot(game,kiawe_trial,"wela_trial_v01_cold",f"{nonce},{kiawe_trial_cold},6046,16",kiawe_trial_env,1,timeout=160)
+        require(sha(kiawe_trial_save)==kiawe_trial_sha and sha(summit_save)==summit_sha,
+                "Kiawe trial altered the previous corridor save")
+        print(kiawe_trial_mark,flush=True)
+        print(kiawe_trial_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

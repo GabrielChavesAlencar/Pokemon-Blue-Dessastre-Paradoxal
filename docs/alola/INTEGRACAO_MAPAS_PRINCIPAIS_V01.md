@@ -362,3 +362,7 @@ O capitão só convida o jogador após concluir a demonstração Royal, sem exig
 ### Wela: trilhas entre os patamares e guia
 
 As conexões A, B e C usam os marcos aprovados sem modificar um tile nem juntar os três patamares pelo chão. A passagem C usa o desvio leste, enquanto B leva ao topo, com Kiawe e os Marowak de Alola. Foram montados o guia de cura, uma Hyper Potion e um Antidote com coleta única. A prova, os outros NPCs/itens e a abertura do túnel seguem para as etapas seguintes. A prova em Game.exe de subir, passar por C e voltar ao topo ao reabrir foi apenas escrita.
+
+### Wela: as três danças de Kiawe
+
+A candidata apresenta três comparações de dança no topo. Só acerto mais vitória avança: Marowak de Alola Lv.18, o caminhante David com Magmar, e então **Marowak de Alola Totem** Lv.22 com Speed +2, Thick Club e Salazzle como aliado SOS (não Salazzle Totem de Sun/Moon). Recompensa atômica: Firium Z e dez Quick Balls, com registro do direito a Charizard Glide. O registro ainda não implementa a viagem; o Túnel Dividing Peak continua fechado. Os guardas de escalonamento de Brooklet e Wela pertencem apenas às batalhas roteirizadas na cópia do motor de QA. Provas de recusas, tentativa errada, derrota, três vitórias, Salazzle e persistência foram escritas; nenhum Game.exe executado. Referência: [Pokémon USUM, Part 9](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_9).

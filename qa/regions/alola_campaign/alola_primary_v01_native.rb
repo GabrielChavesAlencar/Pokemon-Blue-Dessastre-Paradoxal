@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[wela_trial_v01 wela_trial_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_wela_trial_native"
+      return AlolaPrimaryV01WelaTrialProbe.run(phase,nonce,saves,profile)
+    end
     if %w[wela_summit_v01 wela_summit_v01_cold].include?(phase)
       require_relative "alola_primary_v01_wela_summit_native"
       return AlolaPrimaryV01WelaSummitProbe.run(phase,nonce,saves,profile)

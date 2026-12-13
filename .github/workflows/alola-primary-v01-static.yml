@@ -229,3 +229,8 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_wela_summit.py
           ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_summit.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_summit_native.rb
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_wela_trial.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_trial_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hau_plugin_cache.rb
