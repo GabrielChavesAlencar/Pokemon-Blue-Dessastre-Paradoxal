@@ -7,8 +7,8 @@ module BlueAlolaV01CharizardGlide
   O=BlueAlolaV01OliviaGrandTrial
   P=BlueAlolaV01TaurosCharge
   J=BlueAlolaV01StoutlandSearch
-  OPEN_AIR=[6000,6001,6002,6003,6004,6005,6010,6011,6012,6013,6014,6015,6016,6017,6018,
-            6028,6030,6033,6034,6035,6036,6041,6042,6043,6045,6046,6048,6051,6052,6053].freeze
+  OPEN_AIR=[6000,6001,6002,6003,6004,6005,6006,6010,6011,6012,6013,6014,6015,6016,6017,6018,
+            6028,6030,6033,6034,6035,6036,6041,6042,6043,6045,6046,6048,6051,6052,6053,6067].freeze
   DEST={
     6000=>["Iki Town",[40,38],17,1],
     6001=>["Hau’oli",[86,51],84,29],
@@ -16,6 +16,7 @@ module BlueAlolaV01CharizardGlide
     6003=>["Paniola Town",[44,42],26,39],
     6004=>["Royal Avenue",[68,43],1,32],
     6005=>["Konikoni",[68,69],32,67],
+    6006=>["Malie City",[94,52],82,47],
     6053=>["Ruínas da Vida",[40,49],19,47]
   }.freeze
 

@@ -91,6 +91,7 @@ from alola_primary_v01_shady_clues import mount as mount_shady_clues
 from alola_primary_v01_shady_roof import mount as mount_shady_roof
 from alola_primary_v01_shady_guzma import mount as mount_shady_guzma
 from alola_primary_v01_aether_gladion import mount as mount_aether_gladion
+from alola_primary_v01_nanu_trial import mount as mount_nanu_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3896,6 +3897,34 @@ def main():
                 "Aether reunion modified the prior rescue proof")
         print(aether_gladion_mark,flush=True)
         print(aether_gladion_cold,flush=True)
+        nanu_map,nanu_paths=mount_nanu_trial(malie_city.read_bytes(),tiles[route_slot])
+        malie_city.write_bytes(nanu_map)
+        issued[malie_city.name.casefold()]=sha(malie_city)
+        for tag,leg in nanu_paths.items():
+            (data/f"alola-primary-v01-nanu-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_nanu_trial.rb","alola_primary_v01_nanu_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Trainers/ALOLAN_USUM_NANU.png").is_file(),"Nanu battle sprite not available")
+        nanu=runner/"blue-alola-primary-nanu-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (nanu/subdir).mkdir(parents=True)
+        nanu_save=nanu/"saves"/aether_gladion_save.name
+        shutil.copyfile(aether_gladion_save,nanu_save)
+        require(sha(nanu_save)==aether_gladion_sha,"Nanu needs authentic Gladion and challenge request")
+        nanu_env=dict(env,APPDATA=str(nanu/"appdata"),LOCALAPPDATA=str(nanu/"local"),
+                      USERPROFILE=str(nanu/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(nanu))
+        nanu_mark="ALOLA_PRIMARY_V01_NANU_DARKINIUM_Z_NATIVE_OK"
+        nanu_cold="ALOLA_PRIMARY_V01_NANU_DARKINIUM_Z_REOPEN_OK"
+        boot(game,nanu,"nanu_grand_trial_v01",f"{nonce},{nanu_mark},6006,9",nanu_env,1,timeout=500)
+        nanu_sha=sha(nanu_save)
+        require(nanu_sha!=aether_gladion_sha and list((nanu/"saves").iterdir())==[nanu_save],
+                "Nanu victory, Ula'ula stamp or ferry request did not persist")
+        boot(game,nanu,"nanu_grand_trial_v01_cold",f"{nonce},{nanu_cold},6006,9",nanu_env,1,timeout=150)
+        require(sha(nanu_save)==nanu_sha and sha(aether_gladion_save)==aether_gladion_sha,
+                "Nanu trial rewrote the prior Aether House proof")
+        print(nanu_mark,flush=True)
+        print(nanu_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

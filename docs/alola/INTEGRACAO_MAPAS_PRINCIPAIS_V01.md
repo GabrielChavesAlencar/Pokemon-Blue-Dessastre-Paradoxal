@@ -497,3 +497,6 @@ O duelo de USUM tem Golisopod, Masquerain e Pinsir, todos no nível 41. A derrot
 
 ### Volta a Aether House e convite à grande prova
 A missão de Yungoos era uma distração: Hau relata que Plumeria levou Lillie e Nebby. Gladion desafia o jogador com Golbat e Zoroark no nível 42 e Type: Null no nível 43; o roteiro preserva a revanche. Nanu aguarda do lado de fora, revela ser kahuna de Ula'ula e pede que o jogador vá a Malie. Ainda não dispara a grande prova. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).
+
+### Grande prova de Nanu, no cais de Malie
+Malie se torna destino de Charizard só depois de uma visita real; o pátio da Aether House é um ponto de partida, sem alterar o Ride Pager de Mudsdale ou Sharpedo. Nanu traz Sableye e Krokorok Lv. 43 e Persian de Alola Lv. 44 com Darkinium Z e o anel de Z válido para o motor. A vitória cura a equipe e permite recolher Darkinium Z e o selo de Ula'ula uma vez. Gladion pede o resgate em Aether Paradise; o barco ainda não sai nesta etapa. A prova futura checa a elegibilidade Z de Persian, sem afirmar que ela já foi exercitada no motor.

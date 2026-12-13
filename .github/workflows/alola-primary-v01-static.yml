@@ -610,3 +610,8 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_aether_gladion.py
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_gladion.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_gladion_native.rb
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_nanu_trial.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_charizard_glide.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_nanu_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_nanu_trial_native.rb
