@@ -217,21 +217,33 @@ end
 # Only activated in the exact disposable Windows QA Continue process.
 module BlueGalarMotostokeNativeInputs
   class << self
-    attr_accessor :number_key,:confirm_key,:number_used,:confirm_used,:since
+    attr_accessor :number_key,:confirm_key,:number_used,:confirm_used,:since,:confirm_since
   end
   module Tap
+    def update(*args)
+      ctx=BlueGalarMotostokeNativeInputs
+      if ctx.number_key && System.uptime-ctx.since>14
+        raise "native jersey UI stalled: number=#{ctx.number_used} confirmation=#{ctx.confirm_used} prompt=#{!ctx.confirm_since.nil?}"
+      end
+      super
+    end
+
     def trigger?(key,*args)
       ctx=BlueGalarMotostokeNativeInputs
       if ctx.number_key
-        labels=caller_locations(1,9).map(&:base_label)
-        if labels.include?("pbChooseNumber")
+        label=caller_locations(1,14).find{|frame|frame.base_label!="trigger?"}&.base_label
+        if label=="pbChooseNumber"
           if key==ctx.number_key && !ctx.number_used && System.uptime-ctx.since>=0.35
             ctx.number_used=true
             return true
           end
           return false if [Input::USE,Input::BACK].include?(key)
-        elsif ctx.confirm_key && (labels.include?("pbConfirmMessage") || labels.include?("pbShowCommands"))
-          if key==ctx.confirm_key && ctx.number_used && !ctx.confirm_used
+        elsif ctx.confirm_key && label=="pbShowCommands"
+          # pbConfirmMessage also displays its text before opening the
+          # choice window. Never consume the confirmation key there.
+          ctx.confirm_since ||= System.uptime
+          if key==ctx.confirm_key && ctx.number_used && !ctx.confirm_used &&
+              System.uptime-ctx.confirm_since>=0.25
             ctx.confirm_used=true
             return true
           end
@@ -246,10 +258,11 @@ end
 module BlueGalarG01LWindows
   def self.qa_motostoke_jersey(key,choice=nil)
     ctx=BlueGalarMotostokeNativeInputs
+    g02_walk(18,7)
     ctx.number_key,ctx.confirm_key=key,choice
     ctx.number_used,ctx.confirm_used=false,false
+    ctx.confirm_since=nil
     ctx.since=System.uptime
-    g02_walk(18,7)
     g02_native_action(7327,[7101,18,7],8,[7101,18,7])
     need(ctx.number_used && (!choice || ctx.confirm_used),"verified native Motostoke number/confirmation view was not used")
   ensure
