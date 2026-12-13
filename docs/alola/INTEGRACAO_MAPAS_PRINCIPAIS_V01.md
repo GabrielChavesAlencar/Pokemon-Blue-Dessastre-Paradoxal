@@ -414,3 +414,7 @@ A ponte usa o acesso leste já desenhado de Heahea e funciona após a vitória e
 ### Primeira visita ao Paraíso Aether
 
 Faba pede confirmação para embarcar em Hano. A balsa leva às docas aprovadas 6088; a recepção e o jardim coberto só se conectam pelo elevador do MapID 6089. A conversa com Faba/Wicke precede a apresentação de Lusamine. Nesta rodada a visita termina antes de Nihilego; laboratórios 6090, mansão 6091 e exterior continuam fora da fase. Os três rostos da Fundação usam sprites provisórios. O roteiro para Game.exe confirma recusa, balsa, elevadores e reabertura, mas não foi disparado.
+
+### Nihilego e despedida do Paraíso Aether
+
+A primeira Ultra Beast aparece como “???” no jardim, com o time USUM Lv.27, Beast Boost, Defesa +2 e sem captura, fuga ou registro prematuro de espécie. A configuração é restrita ao encontro roteirizado e não muda Nihilego de outras áreas. A vitória apresenta a dupla correta da Ultra Recon e encaminha às docas. Wicke entrega o TM29 regional reutilizável Psychic; o item de Blue conserva seu formato e seus dados. Embarque para Ula'ula fica para a próxima etapa. Prova de Game.exe escrita mas não executada. [USUM Parte 14](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_14).

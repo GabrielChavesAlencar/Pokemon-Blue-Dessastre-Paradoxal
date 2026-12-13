@@ -352,3 +352,8 @@ jobs:
           assert len(source((root/"aether_first_visit_usum_v01.json").read_bytes(),reg))==3
           print("ALOLA_PRIMARY_V01_AETHER_FIRST_VISIT_APPROVED_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_first_nihilego.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_first_nihilego.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_first_nihilego_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_owned_wild.rb

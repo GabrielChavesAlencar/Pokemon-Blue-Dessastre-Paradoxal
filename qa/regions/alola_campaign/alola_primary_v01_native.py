@@ -66,6 +66,7 @@ from alola_primary_v01_konikoni_shop import mount as mount_konikoni_shop
 from alola_primary_v01_life_corridor import mount as mount_life_corridor
 from alola_primary_v01_hano_resort import mount as mount_hano_resort, ATLAS as HANO_MANSION_ATLAS
 from alola_primary_v01_aether_visit import mount as mount_aether_visit
+from alola_primary_v01_first_nihilego import mount as mount_first_nihilego
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3005,6 +3006,36 @@ def main():
                 "the first Aether visit altered the earlier Hano save")
         print(aether_mark,flush=True)
         print(aether_cold,flush=True)
+        dock_path=data/"Map6088.rxdata"
+        conservation_path=data/"Map6089.rxdata"
+        farewell_map,wicke_steps,hall_exit=mount_first_nihilego(dock_path.read_bytes(),
+            conservation_path.read_bytes(),tiles[home_slot])
+        dock_path.write_bytes(farewell_map)
+        issued[dock_path.name.casefold()]=sha(dock_path)
+        for tag,leg in (("wicke",wicke_steps),("hall-exit",hall_exit)):
+            (data/f"alola-primary-v01-nihilego-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_first_nihilego.rb","alola_primary_v01_first_nihilego_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        nihilego=runner/"blue-alola-primary-aether-nihilego-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (nihilego/subdir).mkdir(parents=True)
+        nihilego_save=nihilego/"saves"/aether_save.name
+        shutil.copyfile(aether_save,nihilego_save)
+        require(sha(nihilego_save)==aether_sha,"first Nihilego requires Lusamine's authentic garden greeting")
+        nihilego_env=dict(env,APPDATA=str(nihilego/"appdata"),LOCALAPPDATA=str(nihilego/"local"),
+                          USERPROFILE=str(nihilego/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(nihilego))
+        nihilego_mark="ALOLA_PRIMARY_V01_NIHILEGO_FIRST_NATIVE_OK"
+        nihilego_cold="ALOLA_PRIMARY_V01_NIHILEGO_FIRST_REOPEN_OK"
+        boot(game,nihilego,"first_nihilego_v01",f"{nonce},{nihilego_mark},6088,8",nihilego_env,1,timeout=435)
+        nihilego_sha=sha(nihilego_save)
+        require(nihilego_sha!=aether_sha and list((nihilego/"saves").iterdir())==[nihilego_save],
+                "Aether defense or Psychic reward missing")
+        boot(game,nihilego,"first_nihilego_v01_cold",f"{nonce},{nihilego_cold},6088,8",nihilego_env,1,timeout=145)
+        require(sha(nihilego_save)==nihilego_sha and sha(aether_save)==aether_sha,
+                "Nihilego changed earlier Hano/Aether saves")
+        print(nihilego_mark,flush=True)
+        print(nihilego_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

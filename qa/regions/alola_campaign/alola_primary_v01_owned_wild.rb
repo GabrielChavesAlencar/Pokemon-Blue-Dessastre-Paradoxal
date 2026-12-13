@@ -28,7 +28,7 @@ module BlueAlolaV01OwnedWild
       p
     end
 
-    def play(tag,spec,owner:,aura:nil,allies:[])
+    def play(tag,spec,owner:,aura:nil,allies:[],masked:false)
       armed=false
       return :unavailable unless !active? && owner.call && !$DEBUG &&
         $player.able_party.any? && !$game_temp.player_transferring && $game_temp.battle_rules.empty? &&
@@ -37,15 +37,19 @@ module BlueAlolaV01OwnedWild
       return :missing_catalog unless p && allies.length<=2 && allies.all? { |ally| valid_ally?(ally) }
       origin=$PokemonGlobal
       @tag,@seed,@owner,@spec,@allies=tag,p,owner,spec,allies
+      @masked=masked
+      @seed.name="???" if @masked
       @joined=[]
       armed=true
       install!
       once=nil
       EventHandlers.add(:on_end_battle,HOOK,proc { |d,allow| once=[d,allow] })
       setBattleRule("single","canlose","cannotrun","outcomevar",-1)
-      if aura && allies.any?
-        setBattleRule("sosbattle","totembattle",aura,"setsospokemon",allies.first,"midbattleScript",MID)
+      if aura
+        setBattleRule("totembattle",aura,"midbattleScript",MID)
+        setBattleRule("setsospokemon",allies.first) unless allies.empty?
         setBattleRule("addsospokemon",allies[1]) if allies.length==2
+        setBattleRule(allies.empty? ? "nososbattle" : "sosbattle")
       else
         setBattleRule("nososbattle")
       end
@@ -61,13 +65,14 @@ module BlueAlolaV01OwnedWild
       if armed
         EventHandlers.remove(:on_end_battle,HOOK)
         $game_temp.clear_battle_rules
-        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=nil
+        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=nil
       end
     end
 
     def install!
       c=BattleCreationHelperMethods.singleton_class
       c.prepend(SceneHook) unless c.ancestors.include?(SceneHook)
+      Battle.prepend(MaskedRecords) unless Battle.ancestors.include?(MaskedRecords)
       return if @installed
       MidbattleHandlers.add(:midbattle_scripts,MID,proc { |b,_i,_j,trigger|
         BlueAlolaV01OwnedWild.first_ally(b) if trigger=="RoundStartCommand_1_foe"
@@ -97,7 +102,11 @@ module BlueAlolaV01OwnedWild
     end
 
     def first_ally(b)
-      return unless active? && @engaged.equal?(b) && @allies.any? && !@called
+      return unless active? && @engaged.equal?(b) && !@called
+      if @allies.empty?
+        b.sosBattle=false
+        return
+      end
       foe=b.battlers[1]
       return unless foe && foe.canSOSCallSimple?
       @called=true
@@ -114,6 +123,15 @@ module BlueAlolaV01OwnedWild
       b.sosBattle=false if @joined.length==@allies.length
     end
 
+    def solo?(b); active? && @engaged.equal?(b) && @allies.empty?; end
+
+    def skip_record?(b,actor)
+      return false unless active? && @masked && actor && b.wildBattle?
+      mon=actor.respond_to?(:pokemon) ? actor.pokemon : actor
+      mon.respond_to?(:personalID) && mon.personalID==@seed.personalID &&
+        b.pbParty(1).any? { |p| p && p.personalID==@seed.personalID }
+    end
+
     def ended(b,v)
       raise "unowned trial result" unless @engaged.equal?(b) && @decision.nil? && b.decision==v
       @decision=v
@@ -123,6 +141,20 @@ module BlueAlolaV01OwnedWild
     def pbStartBattle(b); BlueAlolaV01OwnedWild.started(b); super; end
     def pbSOSJoin(i); BlueAlolaV01OwnedWild.joined(@battle,i); super; end
     def pbEndBattle(v); BlueAlolaV01OwnedWild.ended(@battle,v); super; end
+  end
+  module MaskedRecords
+    def pbCallForHelp(actor)
+      super unless BlueAlolaV01OwnedWild.solo?(self)
+    end
+    def pbCallForHelpSimple(actor)
+      super unless BlueAlolaV01OwnedWild.solo?(self)
+    end
+    def pbSetSeen(actor)
+      super unless BlueAlolaV01OwnedWild.skip_record?(self,actor)
+    end
+    def pbSetDefeated(actor)
+      super unless BlueAlolaV01OwnedWild.skip_record?(self,actor)
+    end
   end
   module SceneHook
     def create_battle_scene
