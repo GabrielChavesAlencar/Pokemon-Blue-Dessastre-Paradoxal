@@ -19,3 +19,7 @@ A auditoria `python3 qa/unova_campaign/intake_approved_unova_art.py --folder <pa
 ## Lote adicional
 
 O arquivo visual de Unova soma 125 entradas aprovadas; os 47 interiores adicionais têm arte, mas nenhum MapID atribuído naquele índice. Verificar possíveis donos no registro central antes de mapear cada interior. O workflow `unova-r01-v5-static.yml` monta a primeira rota sobre o piloto UR03 em cópia temporária, sem liberar a campanha, rodar o motor ou publicar dados de jogo. O recibo é o critério da montagem estática.
+
+## Ordem de execução (13/12/2026 às 19:03 BRT)
+
+Montar os 125 primeiro. Conferir origem, dimensões, colisões, MapIDs, guardas e rotas de ida e volta durante a montagem; não executar novos testes no Game.exe/JoiPlay antes de fechar o lote. A Rota 1 V5 já tem o recibo nativo #49168462410 e não volta para zero. O workflow `unova-assembly-batch.yml` inventaria as entradas fixadas e fornece um recibo separado: uma imagem identificada não conta como mapa montado. Mantenha as contagens de montagem e testes separadas.
