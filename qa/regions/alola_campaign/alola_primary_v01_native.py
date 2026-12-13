@@ -70,6 +70,7 @@ from alola_primary_v01_first_nihilego import mount as mount_first_nihilego
 from alola_primary_v01_ulaula_arrival import mount as mount_ulaula_arrival
 from alola_primary_v01_malie_library import mount as mount_malie_library
 from alola_primary_v01_hokulani_bus import mount as mount_hokulani_bus
+from alola_primary_v01_hokulani_observatory import mount as mount_hokulani_obs
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3148,6 +3149,44 @@ def main():
         require(sha(hokulani_save)==hokulani_sha and sha(library_save)==library_sha,"Hokulani touched earlier Library save")
         print(hokulani_mark,flush=True)
         print(hokulani_cold,flush=True)
+        summit_path=data/"Map6059.rxdata"
+        observ_maps,observ_legs=mount_hokulani_obs(summit_path.read_bytes(),
+            (maps_root/"hokulani_observatory_usum_v01.json").read_bytes(),reg,
+            tiles[route_slot],tiles[home_slot],index,snap(data))
+        summit_path.write_bytes(observ_maps[6059])
+        issued[summit_path.name.casefold()]=sha(summit_path)
+        observ_path=data/"Map6060.rxdata"
+        with observ_path.open("xb") as out:
+            out.write(observ_maps[6060])
+        issued[observ_path.name.casefold()]=sha(observ_path)
+        index[6060]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Observatorio Hokulani","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        require((game/"Graphics/Characters/Followers/CHARJABUG.png").is_file(),"missing pinned Charjabug sprite")
+        for tag,leg in observ_legs.items():
+            (data/f"alola-primary-v01-hokulani-obs-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_hokulani_observatory.rb","alola_primary_v01_hokulani_observatory_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        observ=runner/"blue-alola-primary-hokulani-observatory-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (observ/subdir).mkdir(parents=True)
+        observ_save=observ/"saves"/hokulani_save.name
+        shutil.copyfile(hokulani_save,observ_save)
+        require(sha(observ_save)==hokulani_sha,"Hokulani Observatory needs the authentic Steelium Z checkpoint")
+        observ_env=dict(env,APPDATA=str(observ/"appdata"),LOCALAPPDATA=str(observ/"local"),
+                        USERPROFILE=str(observ/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(observ))
+        observ_mark="ALOLA_PRIMARY_V01_HOKULANI_CHARJABUG_FOUND_NATIVE_OK"
+        observ_cold="ALOLA_PRIMARY_V01_HOKULANI_CHARJABUG_FOUND_REOPEN_OK"
+        boot(game,observ,"hokulani_observatory_v01",f"{nonce},{observ_mark},6060,9",observ_env,1,timeout=405)
+        observ_sha=sha(observ_save)
+        require(observ_sha!=hokulani_sha and list((observ/"saves").iterdir())==[observ_save],
+                "Hokulani Charjabug search or authentic trial room not saved")
+        boot(game,observ,"hokulani_observatory_v01_cold",f"{nonce},{observ_cold},6060,9",observ_env,1,timeout=160)
+        require(sha(observ_save)==observ_sha and sha(hokulani_save)==hokulani_sha,"Observatory changed earlier summit save")
+        print(observ_mark,flush=True)
+        print(observ_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

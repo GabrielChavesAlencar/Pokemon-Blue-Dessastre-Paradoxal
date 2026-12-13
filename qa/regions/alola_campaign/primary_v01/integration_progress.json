@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 52,
+    "code_started": 53,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -304,7 +304,7 @@
       "key": "exteriors-33",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Ônibus/cume, Kukui e Steelium Z de Molayne programados. Restam observatório, serviços, itens, selvagens e teste."
+      "review": "Ônibus/cume, Kukui, Molayne, acesso ao observatório e busca de Charjabug programados. Pendentes serviços, itens, selvagens e teste."
     },
     {
       "key": "exteriors-34",
@@ -538,8 +538,9 @@
     },
     {
       "key": "interiors-15",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Quatro setores do observatório aprovados, busca pelos três Charjabug e desbloqueio da sala da prova programados. Circuito, batalhas, recompensas e Game.exe pendentes."
     },
     {
       "key": "interiors-16",

@@ -430,3 +430,7 @@ Depois de falar com Kukui no jardim, Lillie apresenta a ida à biblioteca. Os do
 ### Rota 10 e ônibus para o Monte Hokulani
 
 Após a leitura em Malie, Rota 10 e o Monte Hokulani usam as matrizes aprovadas. Houndour e Golbat dos recrutas são batalhas distintas, em ordem, antes de Kukui liberar o ponto. O ônibus pede confirmação; as paradas do cume e da base retornam pela estrada autorizada. No cume Kukui comenta a futura Liga, e Molayne dá Steelium Z somente uma vez. A entrada do observatório e os Charjabug continuam para a próxima etapa. Roteiro Game.exe e reabertura foram escritos, não executados. [Detonado USUM do monte](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/mount-hokulani).
+
+### Observatório: antes da prova de Sophocles
+
+Os quatro setores aprovados (saguão, corredor, sala de instrumentos e sala da grade) usam o MapID canônico 6060 e não se conectam por cortes de terreno. Sophocles pede a procura de três Charjabug; dois aparecem perto do centro, e o terceiro só se revela ao lado do ônibus depois dos dois primeiros. As coletas são marcadas na história, não capturas ou itens da mochila. A porta colorida só abre depois de voltar a Sophocles. Grade e batalhas ainda não implementadas nesta revisão. Prova Game.exe preparada, ainda sem executar.
