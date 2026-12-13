@@ -1,0 +1,36 @@
+name: "Galar G02/G04 - ceremony and fourth badge source"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g02-ceremony-room-source.yml'
+      - 'qa/mapid_lab/galar_g02_ceremony_room_pages.py'
+      - 'scripts/regions/GalarMotostokeArenaGate.rb'
+      - 'scripts/regions/GalarFourthBadgeMural.rb'
+      - 'tests/mapid_galar_g04_rules_fixture.rb'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-ceremony-room-source
+  cancel-in-progress: false
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check syntax and inactive ceremony contract
+        shell: pwsh
+        run: |
+          python -m py_compile qa/mapid_lab/galar_g02_ceremony_room_pages.py
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid ceremony page recipe' }
+          ruby -c scripts/regions/GalarMotostokeArenaGate.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid ceremony role' }
+          ruby -I . -r scripts/regions/GalarMotostokeArenaGate.rb -e "gate=BlueGalarMotostokeArenaGate; abort if gate.authorize(:lobby_arena,nil) || gate.authorize(:arena_lobby,nil) || gate.talk(:rose,nil) || gate.pending || gate.consume!(nil,nil,nil,nil)"
+          if ($LASTEXITCODE -ne 0) { throw 'Dormant ceremony should be sealed' }
+          ruby tests/mapid_galar_g04_rules_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Stow/Mural/Opal source-transition fixture failed' }
+          Write-Output 'MAPID_GALAR_G02_CEREMONY_ROOM_SOURCE_ONLY_OK native=false installer=false'
