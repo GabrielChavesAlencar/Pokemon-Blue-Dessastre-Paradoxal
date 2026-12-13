@@ -94,6 +94,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Legacy/new Dex shape regression failed' }
           ruby -c qa/mapid_lab/galar_g02_windows_native_sonia.rb
           if ($LASTEXITCODE -ne 0) { throw 'Native Sonia QA syntax failed' }
+      - name: Parse the composed host and Ruby runtime before downloading the game
+        run: |
+          python -c "import ast,os,sys; from pathlib import Path; sys.path.insert(0,'qa/mapid_lab'); import galar_g02_windows_native_sonia as w; ast.parse(w.overlay(w.z.x.V_PATH.read_text(encoding='utf8'))); (Path(os.environ['RUNNER_TEMP'])/'g02-composed-syntax.rb').write_bytes(w.assemble(Path(w.z.__file__).with_suffix('.rb')))"
+          if ($LASTEXITCODE -ne 0) { throw 'Composed Sonia host syntax or anchors failed' }
+          ruby -c "$env:RUNNER_TEMP/g02-composed-syntax.rb"
+          if ($LASTEXITCODE -ne 0) { throw 'Composed Sonia Game.exe observer syntax failed' }
       - name: Checkout exact Weald dry proof sources only
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

@@ -158,7 +158,7 @@ def resume(game,profile,compile_pid,warm_pid,exe,staged):
 def overlay(src):
     x=OLD_OVERLAY(src)
     return z.once(x,'"schema":"galar-g01zc-native-route01-disposable-wild-battle-v1"',
-       '"schema":"galar-g02-native-sonia-lab-v1","verified_g01zc_run":49068771355,"native_lab_out_and_back":True,"sonia_dex_400":True,')
+       '"schema":"galar-g02-native-sonia-lab-v1","verified_g01zc_run":49068771355,"native_lab_out_and_back":True,"sonia_dex_400":True')
 
 def main(argv):
     global ARG
