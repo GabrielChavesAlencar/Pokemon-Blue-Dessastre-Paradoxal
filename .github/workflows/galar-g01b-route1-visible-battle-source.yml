@@ -1,0 +1,26 @@
+name: "Galar G01B - wire stock battle and Repel on visible contact"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-visible-battle-source.yml'
+      - 'scripts/regions/GalarRoute1VisibleBattle.rb'
+      - 'tests/mapid_galar_route1_visible_battle_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check contact, Repel, level scaling, loss and single use
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarRoute1VisibleBattle.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Route 1 visual actor source' }
+          ruby tests/mapid_galar_route1_visible_battle_source_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 1 visual-layer fixture leaked a battle or state' }
