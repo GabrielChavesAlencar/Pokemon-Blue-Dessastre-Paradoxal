@@ -262,6 +262,7 @@ module BlueGalarG01LWindows
     need(c.stage==:entered_center && !c.route2_ready?,"G02 cancelled dialogue was credited")
     g02_center_choice(Input::USE)
     need(c.stage==:hop_resolved && !c.route2_ready?,"G02 completed choice not received or released Route 2 too soon")
+    BlueGalarG01W.progress("g02-native-Hop-choice-cancel-denied-and-explicit-use-accepted")
     g02_walk(14,15)
     g02_native_action(7244,[7098,14,15],2,[7001,38,22])
     need(c.stage==:exited_center && c.route2_ready?,"G02 stock Center departure failed to unlock R02")
@@ -277,6 +278,7 @@ module BlueGalarG01LWindows
     g02_walk(8,40)
     g02_native_action(7252,[7012,8,40],2,[7001,54,5])
     need($game_player.direction==4 && c.stage==:arrived_magnolia && c.route2_ready?,"G02 native R02 return incorrect")
+    BlueGalarG01W.progress("g02-native-six-contacts-returned-to-Wedgehurst")
   end
 
   def self.g02_native_action(event_id,stand,face,want)

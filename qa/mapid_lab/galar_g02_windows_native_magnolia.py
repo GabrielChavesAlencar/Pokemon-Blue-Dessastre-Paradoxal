@@ -36,6 +36,9 @@ def checked_repo(path,rev):
 
 def assemble(path):
     raw=OLD_ASSEMBLE(path).decode("utf-8")
+    # Hosted observer only: this proof walks both directions on six maps.
+    # Keep the 250s subprocess timeout, all save guards and per-step deadlines.
+    raw=z.once(raw,"    w.deadline=System.uptime+100","    w.deadline=System.uptime+185")
     raw=z.once(raw,'    done,scoped=scoped,nil\n    g01y_restore_step_autosave(done)',
         '    g02_sonia_before_center\n    done,scoped=scoped,nil\n    g01y_restore_step_autosave(done)')
     raw=z.once(raw,'\\"qa_native_wild_battle\\":#{@g01zc_hidden==true},',
