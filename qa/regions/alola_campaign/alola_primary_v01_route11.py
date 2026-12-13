@@ -11,7 +11,7 @@ from stage import serialize
 
 R,C,G=6020,6006,6057
 MOD="BlueAlolaV01Route11"
-PIN="3234fef788169854f9c0a45835f1f5391356eda2d9a5e4da53286932230ebf2a"
+PIN="9e3e592793af87352c43fe250989ebe64d6957d2cb38b6bcb0314a528d0b72a2"
 PORTS={
     "into_route":(C,7,(19,51),(19,50),R,(6,1),8,"Malie para Rota 11"),
     "out_route":(R,1,(6,0),(6,1),C,(19,50),8,"Rota 11 para Malie"),
