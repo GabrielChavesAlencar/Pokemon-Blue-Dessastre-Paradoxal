@@ -46,6 +46,10 @@ module BlueGalarG02NativeRail
       same_starter:proc{|meta|meta.equal?($PokemonGlobal) && BlueGalarApprovedOpening.starter_receipt},
       legitimate_band:proc{|meta|meta.equal?($PokemonGlobal) && stock_band?})
     raise "could not install exact native railway observer" unless BlueGalarFirstRailJourney.install_observer!
+    BlueGalarMeetupBoxLink.install!(revision:@maps.fetch(:meetup)[:sha256],
+      attest:method(:attest).to_proc,
+      owner:proc{|meta|meta.equal?($PokemonGlobal) && BlueGalarApprovedOpening.starter_receipt},
+      rail:proc{|meta|meta.equal?($PokemonGlobal) && meta.instance_variable_get(BlueGalarFirstRailJourney::KEY)})
     @rail
   end
 
@@ -58,12 +62,14 @@ module BlueGalarG02NativeRail
       BlueGalarG01Y.sha256(File.binread("Data/Map#{m[:id]}.rxdata"))==seal
     expected={}
     BlueGalarFirstRailJourney::CONTACT.each do |k,(src,_,xy,_,_,_)|
-      expected[EVENTS.fetch(k)]=[xy,"GALAR_FIRST_RAIL_"+k.to_s.upcase] if src==role
+      sign=[:rolling_to_east,:east_to_rolling].include?(k) ? "BlueGalarWildAreaWaypostQA" : ""
+      expected[EVENTS.fetch(k)]=[xy,"GALAR_FIRST_RAIL_"+k.to_s.upcase,sign] if src==role
     end
+    expected[7316]=[[13,10],"GALAR_FIRST_MEETUP_SONIA_BOX","trainer_BLUE_GALAR_SONIA_QA"] if role==:meetup
     return false unless map.events.keys.sort==expected.keys.sort
-    expected.all? do |eid,(xy,name)|
+    expected.all? do |eid,(xy,name,graphic)|
       e=map.events.fetch(eid)
-      e.map_id==m[:id] && [e.x,e.y]==xy && e.name==name && e.trigger==0 && e.character_name.empty?
+      e.map_id==m[:id] && [e.x,e.y]==xy && e.name==name && e.trigger==0 && e.character_name==graphic
     end
   end
 
@@ -132,6 +138,20 @@ module BlueGalarG01LWindows
     need(rail.progress && native_colors>4,"railway arrival did not enter correct second hall")
     g02_rail_action(:trail_exit)
     need(native_colors>4 && pos==[7038,13,12],"wrong actual Meetup Spot arrival")
+    g02_walk(13,11)
+    item=BlueGalarMeetupBoxLink::ITEM
+    key=BlueGalarMeetupBoxLink::KEY
+    need($bag.quantity(item)==0 && !$PokemonGlobal.instance_variable_defined?(key),
+         "existing save item would hide the actual first Sonia gift")
+    g02_native_action(7316,[7038,13,11],8,[7038,13,11])
+    record=$PokemonGlobal.instance_variable_get(key)
+    need(record && record[:owner]==$player.id && record[:status]==:received && $bag.quantity(item)==1,
+         "real Sonia contact did not grant stock Box Link")
+    g02_native_action(7316,[7038,13,11],8,[7038,13,11])
+    need($bag.quantity(item)==1 && $PokemonGlobal.instance_variable_get(key).equal?(record),
+         "repeat Sonia interaction duplicated key or changed receipt")
+    @g02_meetup_box_native=true
+    g02_walk(13,12)
     walk=g02_local_path([8,1])
     need(walk && walk.length==16,"native Meetup dry path differs from signed 16-step corridor")
     walk.each{|step|drive(step)}
@@ -160,6 +180,6 @@ module BlueGalarG01LWindows
          keys==[:BLUE_GALAR_ENDORSEMENT,:BLUE_GALAR_WISHINGSTAR,:BLUE_GALAR_DYNAMAXBAND].map{|k|$bag.quantity(k)},
          "rail roundtrip changed story items, money, owner or save")
     @g02_first_rail_native=true
-    BlueGalarG01R.checkpoint("g02-native-roundtrip-wild-dry-six-crossings-and-lower-motostoke-no-lift")
+    BlueGalarG01R.checkpoint("g02-native-box-link-once-and-six-dry-wayposts-with-lower-motostoke-no-lift")
   end
 end

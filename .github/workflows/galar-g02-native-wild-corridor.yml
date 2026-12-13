@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/galar_g02_native_wild_corridor.rb'
       - 'qa/mapid_lab/galar_g02_native_wild_corridor.py'
       - 'qa/mapid_lab/galar_g02_wild_corridor_pack.py'
+      - 'scripts/regions/GalarMeetupBoxLink.rb'
       - 'scripts/regions/GalarFirstRailWildCorridor.rb'
 permissions:
   contents: read
@@ -226,6 +227,7 @@ jobs:
           Get-GalarProof 49094103778 9256a6c565e20b42c22f1e0cfc751a294130358b qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-first-rail.yml 16668022541 1459 sha256:ad9ee1eb6d349207ee9a466da7be8bdfe61d6e58457cf29ac2dab7fdd4f65213 galar-g02-native-first-rail g02-first-rail
           Get-GalarProof 49093311963 9be1d2a76c5275deff6a5efa311339e40bb74b4d qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-axewell-land-layers.yml 16667357459 1106 sha256:f00198252647c89e558f46ead3c08c3d81c36fc4726d921fc497a09d28329b08 galar-g02-axewell-land-layers-receipt g02-axewell-land
           Get-GalarProof 49094571986 0471af51de9b6d127d259bf417d5fa8aa4f6d713 qa/galar-g02-wedgehurst-lab-approved-20261212 .github/workflows/galar-g02-motostoke-city-layers.yml 16668315687 537 sha256:0f22a128de09a7bd47211b8eeaf97d2544777ec1a8958a376dbce421ffba87e0 galar-g02-motostoke-city-layers-receipt g02-motostoke-city
+          Get-GalarProof 49096255337 1012ddf56d644a8f656df8832f5791482e204582 qa/galar-g01x-native-route01-20261212 .github/workflows/galar-g02-native-wild-corridor.yml 16669730245 1480 sha256:4cd3e9f111f81e317f0c387c6561acb78299a3ac1f568ec1e49b577ba9b97ad8 galar-g02-native-wild-corridor g02-native-lower
           function Confirm-WealdSource($runId,$head,$flow) {
             $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$runId" | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or
@@ -271,14 +273,14 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao extrair Mesa.' }
-      - name: Verify native dry Wild Area passages and Motostoke lower tier out and back
+      - name: Verify Sonia stock Box Link and both moisture-checked dry wayposts
         run: |
           python qa/mapid_lab/galar_g02_native_wild_corridor.py game approved_galar_art/docs/mapas-aprovados/galar/exteriores-v3 approved_galar_home/docs/galar/interiores-v1 approved_weald_source "$env:RUNNER_TEMP/blue-galar-l-original.rar" "$env:RUNNER_TEMP/blue-galar-l-mesa" "$env:RUNNER_TEMP/galar-g01r-predecessor/blue-galar-q-proof.json" "$env:RUNNER_TEMP/galar-g01s-hop/blue-galar-r-proof.json" "$env:RUNNER_TEMP/galar-g01s-weald/galar-weald-native-receipt.json" "$env:RUNNER_TEMP/galar-g01s-detached/receipt.json" approved_weald_chapter approved_weald_battle "$env:RUNNER_TEMP/galar-g01v-u/blue-galar-u-proof.json" "$env:RUNNER_TEMP/galar-g01x-w/blue-galar-w-proof.json" "$env:RUNNER_TEMP/galar-g01y-x/blue-galar-x-proof.json" "$env:RUNNER_TEMP/galar-g02-zc/blue-galar-zc-proof.json" "$env:RUNNER_TEMP/blue-galar-g02-wild-corridor.json"
           if ($LASTEXITCODE -ne 0) { throw 'No successful actual Game.exe proof' }
       - name: Upload only native receipt; no artwork, save or game binary
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: galar-g02-native-wild-corridor
+          name: galar-g02-native-wild-dry-wayposts-box-link
           path: ${{ runner.temp }}/blue-galar-g02-wild-corridor.json
           if-no-files-found: error
           retention-days: 7

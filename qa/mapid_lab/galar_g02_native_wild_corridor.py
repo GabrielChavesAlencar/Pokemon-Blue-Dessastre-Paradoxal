@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 import galar_g02_native_hop_band_qa as quest
-from galar_g02_wild_corridor_pack import RAIL_IDS, RAIL_CONTACTS, audit, compose, compile_events
+from galar_g02_wild_corridor_pack import RAIL_IDS, RAIL_CONTACTS, SIGN_SPRITE, audit, compose, compile_events, sign_png
 early=quest.early
 base=early.base
 R=base.ROOT
@@ -18,7 +18,7 @@ RAIL=R/"approved_g02_rail"
 LAND=R/"approved_g02_wild_land"
 OUTSIDE=R/"approved_galar_rail_exteriors/docs/mapas-aprovados/galar/exteriores-v3"
 INSIDE=R/"approved_galar_home/docs/galar/interiores-v1"
-MARKER="MAPID_GALAR_G02_NATIVE_WILD_CORRIDOR_MOTOSTOKE_ROUNDTRIP_OK"
+MARKER="MAPID_GALAR_G02_NATIVE_WILD_DRY_WAYPOSTS_SONIA_BOX_LINK_OK"
 OLD_ASSEMBLE=quest.assemble
 OLD_OVERLAY=quest.overlay
 OLD_EXTEND=early.extend
@@ -86,10 +86,13 @@ def extend(game,profile,changed,added,manifest):
     refs={"city":catalog[base.loads(raw["city"]).attrs["@tileset_id"]]}
     for role,(src,png) in atlas.items():
         refs[role]=base.loads(src.read_bytes())[1]
-    contacts=compose(axial.r.lab,base.check,raw,refs,proofs[2],proofs[3])
+    contacts=compose(axial.r.lab,base.check,raw,refs,proofs[2],proofs[3],axial,OUTSIDE)
     for key,(a,b,eid,cap,stand,face,rev) in contacts.items():
         print("GALAR_G02_CONTACT",key,a,b,eid,cap,stand,face,rev,flush=True)
     authored=compile_events(sonia,base.check,pack.check_cell,raw,refs,contacts)
+    waypost=game/"Graphics"/"Characters"/(SIGN_SPRITE+".png")
+    base.check(not waypost.exists() and waypost not in added,"QA waypost sprite path is occupied")
+    added[waypost]=sign_png()
     added[tfile]=authored["city"]
     manifest["maps"]["town"]["sha256"]=base.sha(authored["city"])
     rail={"city":manifest["maps"]["town"].copy()}
@@ -120,6 +123,7 @@ def extend(game,profile,changed,added,manifest):
     land=";".join(",".join(map(str,v)) for v in edges if v[0] not in RAIL_CONTACTS)
     added[profile/"g02-land-contacts.txt"]=(land+"\n").encode()
     seal="galar:first-rail-wild-city:v1\n"+"\n".join(",".join(map(str,v)) for v in lines+edges)
+    added[profile/"g02-meetup-box-role.sha"]=(rail["meetup"]["sha256"]+"\n").encode()
     added[profile/"g02-rail-seal.sha"]=(base.sha(seal.encode())+"\n").encode()
     added[profile/"g02-rail-map.tsv"]=("\n".join("\t".join(map(str,v)) for v in lines)+"\n").encode()
     return changed,added,manifest
@@ -128,6 +132,7 @@ def extend(game,profile,changed,added,manifest):
 def patch(game,profile,staged):
     with OLD_PATCH(game,profile,staged) as env:
         yield dict(env,BLUE_GALAR_G02_RAIL_FILE=base.sha((profile/"g02-rail-map.tsv").read_bytes()),
+             BLUE_GALAR_G02_MEETUP_BOX_ROLE=(profile/"g02-meetup-box-role.sha").read_text(encoding="ascii").strip(),
              BLUE_GALAR_G02_LAND_CONTACTS=(profile/"g02-land-contacts.txt").read_text(encoding="ascii").strip(),
              BLUE_GALAR_G02_RAIL_SEAL=(profile/"g02-rail-seal.sha").read_text(encoding="ascii").strip())
 
@@ -159,24 +164,26 @@ def assemble(path):
     raw=z.once(raw,'    g02_center_and_magnolia(c)\n    g02_walk(16,46)',
         '    g02_center_and_magnolia(c)\n    g02_native_roundtrip_rail\n    g02_walk(16,46)')
     raw=z.once(raw,'\\\"hop_band_native\\\":#{@g02_hop_band_native==true},',
-        '\\\"hop_band_native\\\":#{@g02_hop_band_native==true},\\\"first_rail_native\\\":#{@g02_first_rail_native==true},')
+        '\\\"hop_band_native\\\":#{@g02_hop_band_native==true},\\\"first_rail_native\\\":#{@g02_first_rail_native==true},\\\"meetup_box_native\\\":#{@g02_meetup_box_native==true},')
     rail=(R/"scripts/regions/GalarFirstRailWildCorridor.rb").read_text(encoding="utf8")
     rail=z.once(rail,'  PINS={}.freeze','  PINS=(ENV["BLUE_GALAR_G02_RAIL_SEAL"] ? {ENV.fetch("BLUE_GALAR_G02_RAIL_SEAL")=>ENV.fetch("BLUE_GALAR_G02_RAIL_SEAL")} : {}).freeze')
     rail=z.once(rail,'      require "digest"\n',"")
     rail=z.once(rail,'Digest::SHA256.hexdigest((["galar:first-rail-wild-city:v1"]+maps+edges).join("\\n"))',
         'BlueGalarG01Y.sha256((["galar:first-rail-wild-city:v1"]+maps+edges).join("\\n"))')
-    return ("\n".join((raw,rail,(F/"galar_g02_native_wild_corridor.rb").read_text(encoding="utf8")))).encode()
+    box=(R/"scripts/regions/GalarMeetupBoxLink.rb").read_text(encoding="utf8")
+    box=z.once(box,'  PINS={}.freeze','  PINS=(ENV["BLUE_GALAR_G02_MEETUP_BOX_ROLE"] ? {ENV.fetch("BLUE_GALAR_G02_MEETUP_BOX_ROLE")=>ENV.fetch("BLUE_GALAR_G02_MEETUP_BOX_ROLE")} : {}).freeze')
+    return ("\n".join((raw,rail,box,(F/"galar_g02_native_wild_corridor.rb").read_text(encoding="utf8")))).encode()
 
 def overlay(source):
     raw=OLD_OVERLAY(source)
     raw=z.once(raw,'proc.wait(timeout=550 if mode=="weald_continue"','proc.wait(timeout=1000 if mode=="weald_continue"')
     return z.once(raw,'"schema":"galar-g02-native-route02-hop-band-v1"',
-       '"schema":"galar-g02-native-wild-corridor-v1","native_first_rail_and_meetup":True,"temporary_wild_station_map_id":7099,"motostoke_lower_native_roundtrip":True,"lift_opened":False,"wild_encounters_enabled":False')
+       '"schema":"galar-g02-native-wild-true-dry-waypost-box-v2","native_first_rail_and_meetup":True,"temporary_wild_station_map_id":7099,"motostoke_lower_native_roundtrip":True,"sonia_stock_box_link_once":True,"lift_opened":False,"wild_encounters_enabled":False')
 
 def native_resume(game,profile,compile_pid,warm_pid,exe,staged):
     src=inspect.getsource(early.OLD_NATIVE_RESUME)
     src=z.once(src,'r["balls"]==proof["balls_before"]+5',
-        'r.get("story_prefix_native") is True and r.get("hop_band_native") is True and r.get("first_rail_native") is True and r["balls"]==proof["balls_before"]+25')
+        'r.get("story_prefix_native") is True and r.get("hop_band_native") is True and r.get("first_rail_native") is True and r.get("meetup_box_native") is True and r["balls"]==proof["balls_before"]+25')
     ns=dict(vars(z))
     exec(compile(src,"galar-same-owner-first-rail-roundtrip","exec"),ns)
     return ns["y_resume"](game,profile,compile_pid,warm_pid,exe,staged)
@@ -191,6 +198,10 @@ def main(argv):
     base.check(prior.get("commit")=="9256a6c565e20b42c22f1e0cfc751a294130358b" and
         prior.get("native_first_rail_and_meetup") is True and prior.get("base_restored") is True and
         prior.get("installer") is False,"wrong native first rail prerequisite")
+    lower=json.loads((folder/"g02-native-lower/blue-galar-g02-wild-corridor.json").read_bytes())
+    base.check(lower.get("commit")=="1012ddf56d644a8f656df8832f5791482e204582" and
+        lower.get("motostoke_lower_native_roundtrip") is True and lower.get("lift_opened") is False and
+        lower.get("base_restored") is True and lower.get("installer") is False,"wrong prototype lower Motostoke predecessor")
     hop=json.loads((folder/"g02-hop-band/blue-galar-g02-route02-hop-band.json").read_bytes())
     base.check(hop.get("commit")=="c3fff687851cfe4e32f3d2a670d2d7d66a110472" and
           hop.get("native_hop_battle_and_star_band_exchange") is True and
