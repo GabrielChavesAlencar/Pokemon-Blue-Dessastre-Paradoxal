@@ -8,6 +8,11 @@ module BlueGalarWedgehurstChapter
   STORE = :@blue_galar_wedgehurst_chapter_v1
   # Signed later over the complete post-assembly binding bundle. Empty on purpose.
   REVISIONS = {}.freeze
+  REVERSE_DOOR={to_lab: :from_lab,from_lab: :to_lab,
+    to_center: :from_center,from_center: :to_center,
+    to_route2: :from_route2,from_route2: :to_route2,
+    to_magnolia: :from_magnolia,from_magnolia: :to_magnolia}.freeze
+  REVERSE_FACE={2=>8,4=>6,6=>4,8=>2}.freeze
   STATES = %i[awaiting_route1 arrived_wedgehurst entered_lab received_dex exited_lab
               entered_center hop_resolved exited_center entered_route2 arrived_magnolia].freeze
   IDS = {r01:7011,town:7001,lab:7024,r02:7012,magnolia:7025}.freeze
@@ -41,6 +46,58 @@ module BlueGalarWedgehurstChapter
 
   def self.active
     @contract
+  end
+
+  module NativeDoorScene
+    def transfer_player(*args,&block)
+      contract=BlueGalarWedgehurstChapter.active
+      temp=$game_temp
+      frame=nil
+      if contract && temp && temp.player_transferring
+        frame=contract.enter_native_door_frame!(
+          [temp.player_new_map_id,temp.player_new_x,temp.player_new_y,temp.player_new_direction],self,$map_factory)
+      end
+      begin
+        result=super
+        contract.finish_native_door_frame!(frame,self,$map_factory) if frame
+        result
+      ensure
+        contract.cancel_native_door_frame!(frame) if frame
+      end
+    end
+  end
+
+  # Only command transfers and real map-factory edge changes can credit arrivals.
+  module NativeBorderFactory
+    def setCurrentMap(*args,&block)
+      chapter=BlueGalarWedgehurstChapter.active
+      frame=chapter&.enter_native_border_frame!(self)
+      result=super
+      chapter.finish_native_border_frame!(frame,self) if frame
+      result
+    ensure
+      chapter.cancel_native_border_frame!(frame) if frame
+    end
+  end
+
+  def self.install_native_observers!
+    return false unless @contract && defined?(Scene_Map) && defined?(PokemonMapFactory) && defined?(EventHandlers) &&
+      Scene_Map.method_defined?(:transfer_player) && PokemonMapFactory.method_defined?(:setCurrentMap)
+    return true if @native_observers
+    Scene_Map.prepend(NativeDoorScene)
+    PokemonMapFactory.prepend(NativeBorderFactory)
+    EventHandlers.add(:on_leave_map,:blue_galar_wedgehurst_signed_transfer,proc do |id,map|
+      if map && map.map_id==0
+        active&.observe_uninitialized_door_map!(id,map,$scene,$map_factory)
+      elsif map
+        active&.observe_stock_border_target!(id,map,$map_factory)
+      end
+    end)
+    @native_observers=true
+  end
+
+  def self.native_observers_installed?
+    @native_observers==true
   end
 
   class Contract
@@ -110,6 +167,104 @@ module BlueGalarWedgehurstChapter
         return false unless genuine_action?(src,b[:contact],event_name(key),interpreter)
       end
       @pending=[key,r,$player,$PokemonGlobal,$game_map,target].freeze
+      true
+    end
+
+    def authorize_native_door!(key,interpreter)
+      return false unless BlueGalarWedgehurstChapter.native_observers_installed? && REVERSE_DOOR.key?(key) && @edges.key?(key) &&
+        !@native_door_frame
+      @native_door_intent=nil
+      return false unless $scene && $map_factory && $game_temp &&
+        !$game_temp.in_battle && !$game_temp.player_transferring &&
+        !$game_temp.message_window_showing && !$game_temp.transition_processing
+      token=current
+      source,dest,min,_,_=TRANSITIONS.fetch(key)
+      edge=@edges.fetch(key)
+      return false unless token && token[:step]>=min && (token[:step]<3 || dex_registered_live?) &&
+        genuine_action?(source,edge[:contact],event_name(key),interpreter)
+      # Planned target must be the installed peer attested separately by the
+      # scene callback; the exact four stock transfer parameters are locked now.
+      reverse=@edges.fetch(REVERSE_DOOR.fetch(key))
+      arrival_facing=REVERSE_FACE.fetch(reverse[:facing])
+      expected=[@maps.fetch(dest)[:id],*edge[:arrive],arrival_facing].freeze
+      @native_door_intent=[key,token,$player,$PokemonGlobal,$game_player,
+                           $game_map,$scene,$map_factory,expected].freeze
+      true
+    end
+
+    def enter_native_door_frame!(request,scene,factory)
+      intent,@native_door_intent=@native_door_intent,nil
+      return nil if !intent || @native_door_frame || !current_native_door_intent?(intent,scene,factory,true)
+      return nil unless request==intent.last && scene.equal?($scene) && factory.equal?($map_factory)
+      handle=Object.new.freeze
+      @native_door_frame={handle:handle,intent:intent,dest:nil,invalid:false}
+      handle
+    end
+
+    def observe_uninitialized_door_map!(id,map,scene,factory)
+      frame=@native_door_frame
+      return false unless frame
+      intent=frame.fetch(:intent)
+      if frame[:invalid] || frame[:dest] || !current_native_door_intent?(intent,scene,factory,true) ||
+         !map || map.equal?($game_map) || map.map_id!=0 || id!=intent.last.first
+        frame[:invalid]=true
+        return false
+      end
+      frame[:dest]=map
+      true
+    end
+
+    def finish_native_door_frame!(handle,scene,factory)
+      frame=@native_door_frame
+      return false unless handle && frame && handle.equal?(frame[:handle])
+      @native_door_frame=nil
+      intent=frame.fetch(:intent)
+      return false unless !frame[:invalid] && frame[:dest] && frame[:dest].equal?($game_map) &&
+        current_native_door_intent?(intent,scene,factory,false)
+      key,record,owner,meta,_,source= intent
+      @pending=[key,record,owner,meta,source,frame[:dest]].freeze
+      arrived!(source.map_id)
+    end
+
+    def cancel_native_door_frame!(handle)
+      @native_door_frame=nil if @native_door_frame && handle && handle.equal?(@native_door_frame[:handle])
+    end
+
+    def enter_native_border_frame!(factory)
+      return nil unless BlueGalarWedgehurstChapter.native_observers_installed?&&!@native_border&&
+        !@native_door_frame&&$game_map&&$game_player&&factory.equal?($map_factory)&&
+        !$game_player.moving?&&!$game_map.valid?($game_player.x,$game_player.y)
+      key={7011=>:from_route1,7001=>:back_route1}[$game_map.map_id]
+      row=key&&@edges[key]
+      return nil unless row&&[$game_player.x,$game_player.y,$game_player.direction]==row[:depart]+[row[:facing]]
+      handle=Object.new.freeze
+      @native_border={handle:handle,key:key,source:$game_map,factory:factory,target:nil}
+      handle
+    end
+
+    def observe_stock_border_target!(id,map,factory)
+      f=@native_border
+      return false unless f&&!f[:target]&&f[:source].equal?($game_map)&&
+        f[:factory].equal?(factory)&&factory.equal?($map_factory)&&map.map_id==id
+      target_role=TRANSITIONS.fetch(f[:key])[1]
+      return false unless id==@maps.fetch(target_role)[:id]&&depart!(f[:key],map)
+      f[:target]=map
+      f[:pending]=@pending
+      true
+    end
+
+    def finish_native_border_frame!(handle,factory)
+      f=@native_border
+      return false unless f&&f[:handle].equal?(handle)&&f[:factory].equal?(factory)&&
+        f[:target]&&f[:target].equal?($game_map)&&factory.equal?($map_factory)&&@pending.equal?(f[:pending])
+      arrived!(f[:source].map_id)
+    end
+
+    def cancel_native_border_frame!(handle)
+      f=@native_border
+      return false unless f&&f[:handle].equal?(handle)
+      @pending=nil if f[:pending]&&@pending.equal?(f[:pending])
+      @native_border=nil
       true
     end
 
@@ -184,6 +339,19 @@ module BlueGalarWedgehurstChapter
     end
 
     private
+    def current_native_door_intent?(intent,scene,factory,before_transfer)
+      key,record,owner,meta,avatar,source,expected_scene,expected_factory,_=intent
+      return false unless current==record && owner.equal?($player) && meta.equal?($PokemonGlobal) &&
+        avatar.equal?($game_player) && expected_scene.equal?(scene) && scene.equal?($scene) &&
+        expected_factory.equal?(factory) && factory.equal?($map_factory) &&
+        (record[:step]<3 || dex_registered_live?)
+      return true unless before_transfer
+      role=TRANSITIONS.fetch(key)[0]
+      edge=@edges.fetch(key)
+      source.equal?($game_map) && verified_map?($game_map,role) &&
+        [$game_player.x,$game_player.y,$game_player.direction]==edge[:depart]+[edge[:facing]]
+    end
+
     def keys?(h,*keys)
       h.is_a?(Hash) && h.size==keys.size && keys.all? { |k| h.key?(k) }
     end
