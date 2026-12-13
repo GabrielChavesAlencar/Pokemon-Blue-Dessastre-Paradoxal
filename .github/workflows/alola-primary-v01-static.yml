@@ -729,3 +729,16 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_berry_piles.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_berry_piles_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_ancient_poni_path.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_ancient_poni_path_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_ancient_poni_path import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text())
+          j=source((root/"poni_ancient_usum_v01.json").read_bytes(),reg)
+          assert j["size"]==[52,43] and j["map_id"]==6075
+          print("ALOLA_PRIMARY_V01_ANCIENT_PONI_APPROVED_OWNER_OK")
+          PY

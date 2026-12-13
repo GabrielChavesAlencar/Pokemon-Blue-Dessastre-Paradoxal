@@ -545,3 +545,6 @@ Rare Candy oculta, Max Potion, Dusk Stone e adesivo no muro foram posicionados n
 
 ### Três montes de frutas em Poni Wilds
 Os três grupos usam os itens de USUM, podendo começar com Salac, Petaya ou Liechi no monte grande. Crabrawler Lv. 41–44 fica separado da tabela de grama e a batalha permite captura. A coleta só é registrada após todos os itens caberem; a vitória não é repetida no mesmo dia. O próximo dia regenera a pilha; voltar o relógio não entrega outra coleta. A frequência de pilhas grandes é adaptação (não afirma chances extraídas da ROM); este estágio protege os três montes com Crabrawler. [Frutíferas de Poni Wilds](https://bulbapedia.bulbagarden.net/wiki/Poni_Wilds#Berry_piles).
+
+### Ancient Poni Path (6075) e encontro com Hapu
+A ligação com Poni Wilds usa os últimos tiles secos na divisa compartilhada do desenho aprovado. Hapu conta que Poni ainda não tem kahuna e sai com Mudsdale. Sua avó aponta o caminho às Ruínas da Esperança; Machamp Shove e a ligação à costa ainda não são concedidos por esta etapa. Os acessos norte e leste continuam fechados. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/ancient-poni-path).

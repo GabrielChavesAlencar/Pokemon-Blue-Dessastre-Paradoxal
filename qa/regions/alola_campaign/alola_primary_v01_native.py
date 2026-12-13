@@ -107,6 +107,7 @@ from alola_primary_v01_poni_wild_encounters import trial as trial_poni_grass
 from alola_primary_v01_poni_wilds_trainers import mount as mount_poni_trainers
 from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
 from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
+from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4393,6 +4394,41 @@ def main():
         require(sha(poni_berries_save)==poni_berries_sha and sha(poni_items_save)==poni_items_sha,"poni_berries modified the earlier save")
         print(poni_berries_mark,flush=True)
         print(poni_berries_cold,flush=True)
+        ancient_wilds,ancient_blob,ancient_legs=mount_ancient_poni((maps_root/"poni_ancient_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data),poni_wilds_path.read_bytes())
+        poni_wilds_path.write_bytes(ancient_wilds)
+        issued[poni_wilds_path.name.casefold()]=sha(poni_wilds_path)
+        ancient_poni_path=data/"Map6075.rxdata"
+        with ancient_poni_path.open("xb") as out:
+            out.write(ancient_blob)
+        issued[ancient_poni_path.name.casefold()]=sha(ancient_poni_path)
+        index[6075]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Ancient Poni Path","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in ancient_legs.items():
+            (data/f"alola-primary-v01-ancient-poni-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_ancient_poni_path.rb","alola_primary_v01_ancient_poni_path_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        ancient_poni_runner=runner/"blue-alola-primary-ancient-poni-path-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (ancient_poni_runner/subdir).mkdir(parents=True)
+        ancient_poni_save=ancient_poni_runner/"saves"/poni_berries_save.name
+        shutil.copyfile(poni_berries_save,ancient_poni_save)
+        require(sha(ancient_poni_save)==poni_berries_sha,"ancient_poni_path needs authentic previous checkpoint")
+        ancient_poni_env=dict(env,APPDATA=str(ancient_poni_runner/"appdata"),LOCALAPPDATA=str(ancient_poni_runner/"local"),
+                        USERPROFILE=str(ancient_poni_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(ancient_poni_runner))
+        ancient_poni_mark="ALOLA_PRIMARY_V01_ANCIENT_PONI_HAPU_NATIVE_OK"
+        ancient_poni_cold="ALOLA_PRIMARY_V01_ANCIENT_PONI_HAPU_REOPEN_OK"
+        boot(game,ancient_poni_runner,"ancient_poni_path_v01",f"{nonce},{ancient_poni_mark},6075,4",ancient_poni_env,1,timeout=330)
+        ancient_poni_sha=sha(ancient_poni_save)
+        require(ancient_poni_sha!=poni_berries_sha and list((ancient_poni_runner/"saves").iterdir())==[ancient_poni_save],
+                "ancient_poni_path did not produce a single checkpoint")
+        boot(game,ancient_poni_runner,"ancient_poni_path_v01_cold",f"{nonce},{ancient_poni_cold},6075,4",ancient_poni_env,1,timeout=170)
+        require(sha(ancient_poni_save)==ancient_poni_sha and sha(poni_berries_save)==poni_berries_sha,"ancient_poni_path modified the earlier save")
+        print(ancient_poni_mark,flush=True)
+        print(ancient_poni_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

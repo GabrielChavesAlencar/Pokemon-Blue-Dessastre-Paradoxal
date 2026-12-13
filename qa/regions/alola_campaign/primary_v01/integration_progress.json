@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 72,
+    "code_started": 73,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -389,12 +389,13 @@
       "key": "exteriors-47",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada/retorno de Seafolk e desvio para Poni Beach programados, com acesso leste ainda bloqueado. Fauna de grama USUM programada (cinco espécies, incluindo Gastrodon East). Seis batalhas, incluindo a dupla de Cara/Douglas e desafio de Julia com Focus Sash, programadas. Rare Candy oculta, Max Potion, Dusk Stone e adesivo programados. Três frutíferas diárias com Crabrawler e coleta transacional programadas. Pendem Island Scan, a saída leste e Game.exe."
+      "review": "Entrada/retorno de Seafolk e desvio para Poni Beach programados, com acesso leste ainda bloqueado. Fauna de grama USUM programada (cinco espécies, incluindo Gastrodon East). Seis batalhas, incluindo a dupla de Cara/Douglas e desafio de Julia com Focus Sash, programadas. Rare Candy oculta, Max Potion, Dusk Stone e adesivo programados. Três frutíferas diárias com Crabrawler e coleta transacional programadas. Saída leste para Ancient Poni Path programada. Pendem Island Scan e Game.exe."
     },
     {
       "key": "exteriors-48",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Ancient Poni Path montado em 6075 com retorno a Poni Wilds, Hapu/Mudsdale e orientação da avó. Pendem Machamp Shove, costeira, eventos opcionais, fauna e Game.exe."
     },
     {
       "key": "exteriors-49",
