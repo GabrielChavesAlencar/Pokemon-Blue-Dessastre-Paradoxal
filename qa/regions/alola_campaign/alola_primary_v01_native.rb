@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[po_corridor_v01 po_corridor_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_po_town_corridor_native"
+      return AlolaPrimaryV01PoTownCorridorProbe.run(phase,nonce,saves,profile)
+    end
     if %w[sharpedo_v01 sharpedo_v01_cold].include?(phase)
       require_relative "alola_primary_v01_sharpedo_native"
       return AlolaPrimaryV01SharpedoProbe.run(phase,nonce,saves,profile)

@@ -85,6 +85,7 @@ from alola_primary_v01_megamart_trial import mount as mount_megamart_trial
 from alola_primary_v01_mimikyu_trial import mount as mount_mimikyu_trial
 from alola_primary_v01_po_town_request import mount as mount_po_request
 from alola_primary_v01_sharpedo import mount as mount_sharpedo
+from alola_primary_v01_po_town_corridor import mount as mount_po_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3682,6 +3683,45 @@ def main():
                 "Sharpedo modified any earlier save")
         print(sharpedo_mark,flush=True)
         print(sharpedo_cold,flush=True)
+        po_corridor_maps,po_corridor_paths,red_flowers=mount_po_corridor(
+            {i:(maps_root/name).read_bytes() for i,name in ((6068,"ulaula_meadow_usum_v01.json"),(6026,"route17_usum_v01.json"))},
+            sixteen_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        sixteen_path.write_bytes(po_corridor_maps[6025])
+        issued[sixteen_path.name.casefold()]=sha(sixteen_path)
+        for mid,label in ((6068,b"[Alola QA] Prado de Ula'ula"),(6026,b"[Alola QA] Rota 17")):
+            target=data/f"Map{mid}.rxdata"
+            with target.open("xb") as out:
+                out.write(po_corridor_maps[mid])
+            issued[target.name.casefold()]=sha(target)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in po_corridor_paths.items():
+            (data/f"alola-primary-v01-po-corridor-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_po_town_corridor.rb","alola_primary_v01_po_town_corridor_native.rb","alola_primary_v01_po_town_corridor_wild.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        po_corridor=runner/"blue-alola-primary-po-corridor-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (po_corridor/subdir).mkdir(parents=True)
+        po_corridor_save=po_corridor/"saves"/sharpedo_save.name
+        shutil.copyfile(sharpedo_save,po_corridor_save)
+        require(sha(po_corridor_save)==sharpedo_sha,"Po corridor needs authentic Sharpedo crossing")
+        po_corridor_env=dict(env,APPDATA=str(po_corridor/"appdata"),LOCALAPPDATA=str(po_corridor/"local"),
+                             USERPROFILE=str(po_corridor/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(po_corridor))
+        po_corridor_mark="ALOLA_PRIMARY_V01_FABA_MEADOW_ROUTE17_NATIVE_OK"
+        po_corridor_cold="ALOLA_PRIMARY_V01_FABA_MEADOW_ROUTE17_REOPEN_OK"
+        boot(game,po_corridor,"po_corridor_v01",f"{nonce},{po_corridor_mark},6026,3",po_corridor_env,1,timeout=445)
+        po_corridor_sha=sha(po_corridor_save)
+        require(po_corridor_sha!=sharpedo_sha and list((po_corridor/"saves").iterdir())==[po_corridor_save],
+                "Faba or Route 17 approach not persisted")
+        boot(game,po_corridor,"po_corridor_v01_cold",f"{nonce},{po_corridor_cold},6026,3",po_corridor_env,1,timeout=365)
+        require(sha(po_corridor_save)==po_corridor_sha and sha(sharpedo_save)==sharpedo_sha,
+                "Po corridor rewrote prior Sharpedo receipt")
+        print(f"Ula'ula Meadow authorized flower cells={len(red_flowers)}")
+        print(po_corridor_mark,flush=True)
+        print(po_corridor_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

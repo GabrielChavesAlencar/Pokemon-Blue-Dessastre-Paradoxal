@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 64,
+    "code_started": 66,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -108,12 +108,13 @@
       "key": "routes-16",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada e retorno pela Rota 15 após Sharpedo, trilha interna até o limite do prado. Pendem Centro, base Aether, frutas, encontros, Ula’ula Meadow e Game.exe."
+      "review": "Travessia Sharpedo, Rota 15 e conexão ao prado programadas. Pendem Centro, base Aether, frutas, encontros e Game.exe."
     },
     {
       "key": "routes-17",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Chegada pelo prado, posto visível, trilha ao portão e encontros de grama comum. Pendem guardas, Po Town, terreno alto, frutas, chuva, itens e Game.exe."
     },
     {
       "key": "exteriors-01",
@@ -352,8 +353,9 @@
     },
     {
       "key": "exteriors-41",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Rota 16, Faba, passagem para Rota 17, Repeat Ball, Adrenaline Orb e fauna nas flores programados. Pendem Lago, treinadores, néctar e Game.exe."
     },
     {
       "key": "exteriors-42",

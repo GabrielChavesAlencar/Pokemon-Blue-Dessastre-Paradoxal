@@ -479,3 +479,6 @@ Após Ghostium Z, a volta ao pátio aciona a revanche de Plumeria (Golbat Lv. 37
 
 ### Sharpedo Jet e Rota 16 (6025)
 Com a licença de Grimsley, o Ride Pager inicia o Surf nativo no ponto de embarque da Rota 15. O caminho costeiro usa água real da matriz e não permite subir a pé; há uma rocha quebrável ao acelerar. Desembarcar na praia norte libera a passagem para a Rota 16. A volta e a persistência da rocha e do desbloqueio foram incluídas na prova futura. Centro, base Æther e Ula’ula Meadow ainda não começam nesta rodada.
+
+### Prado de Ula'ula e Rota 17 (6068 e 6026)
+Faba avisa da Team Skull ao entrar pelo caminho de madeira. O prado conecta Rota 16 e Rota 17 e tem Repeat Ball, Adrenaline Orb e encontros limitados aos 14 grupos de flores identificados na matriz. A Rota 17 ganhou grama comum, posto visível e trilha até a entrada de Po Town. O portão continua fechado até a batalha em dupla e a entrada com Nanu; o Lago não abre por esse trabalho. [Roteiro USUM, parte 19](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_19).
