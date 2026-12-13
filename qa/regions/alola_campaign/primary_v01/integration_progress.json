@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 75,
+    "code_started": 76,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -407,7 +407,7 @@
       "key": "exteriors-50",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Exterior aprovado, chegada de Lillie e Mudsdale e porta interna ainda fechada. Pendem interior, itens e Game.exe."
+      "review": "Exterior aprovado, Lillie e Mudsdale, e entrada física ao quebra-cabeça do santuário. Pendem itens e Game.exe."
     },
     {
       "key": "exteriors-51",
@@ -591,8 +591,9 @@
     },
     {
       "key": "interiors-21",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Interior aprovado em filho técnico 6108, chão navegável isolado, dois blocos de Machamp e câmara. Pendem cerimônia, prova no Game.exe e liberação de Exeggutor."
     },
     {
       "key": "interiors-22",

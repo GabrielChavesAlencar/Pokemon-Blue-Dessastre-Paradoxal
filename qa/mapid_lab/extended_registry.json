@@ -11552,6 +11552,18 @@
           "alola:aether:qa-child-of-6091:approved-mansion-chamber-v01"
         ]
       ]
+    },
+    "alola:usum:ruins_of_hope_interior": {
+      "owner": "alola",
+      "id": 6108,
+      "state": "reserved",
+      "evidence": "alola:hope:qa-child-of-6077:approved-puzzle-and-altar-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:hope:qa-child-of-6077:approved-puzzle-and-altar-v01"
+        ]
+      ]
     }
   },
   "quarantine": {}

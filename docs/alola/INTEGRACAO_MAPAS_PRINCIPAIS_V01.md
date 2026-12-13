@@ -554,3 +554,6 @@ A avó de Hapu registra Machamp após indicar as Ruínas da Esperança. O Ride P
 
 ### Costa e aproximação às Ruínas da Esperança (6076/6077)
 A passagem sul de Ancient Poni Path leva à costa quando Machamp já está registrado. O último tile seco a leste da costa conecta ao corredor exterior das ruínas, com retornos em ambos os trajetos. Lillie e Mudsdale aguardam do lado de fora; a porta interna não pode ser usada até montar o quebra-cabeça. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).
+
+### Quebra-cabeça de Machamp nas Ruínas da Esperança
+O registro mantém 6077 no exterior e prova a reserva do filho 6108 para os dois setores internos. O tileset compartilhado bloqueava até o piso; um alias exclusivo abre só o tile de piso 384 sem tocar na paleta original. Dois desenhos de pedra viram blocos móveis e um encaixe foi ajustado à coluna já transitável. Machamp precisa empurrar o primeiro bloco ao norte, o próximo a leste e depois ao norte até o encaixe. A câmara exige as duas etapas e guarda o estado ao salvar. Hapu, os eventos da cerimônia e a balsa seguinte ainda não foram ligados nesta rodada. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).

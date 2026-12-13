@@ -109,6 +109,7 @@ from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
 from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
 from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
 from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
+from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4488,6 +4489,48 @@ def main():
         require(sha(hope_approach_save)==hope_approach_sha and sha(machamp_save)==machamp_sha,"poni_hope_approach modified the earlier save")
         print(hope_approach_mark,flush=True)
         print(hope_approach_cold,flush=True)
+        palette_path=data/"Tilesets.rxdata"
+        existing_palette=loads(palette_path.read_bytes())
+        new_palette,hope_sheet,hope_slot=isolated_hope_floor(existing_palette)
+        require(sha256(atlas(hope_slot)).hexdigest()==HOPE_RUINS_ATLAS,"wrong reviewed Ruins interior palette")
+        hope_outer,hope_inner,hope_puzzle_legs=mount_hope_puzzle((maps_root/"poni_hope_interior_usum_v01.json").read_bytes(),
+            reg,hope_sheet,tiles[route_slot],index,snap(data),hope_exterior_path.read_bytes())
+        palette_path.write_bytes(serialize(new_palette))
+        candidate_palette=sha(palette_path)
+        require(loads(palette_path.read_bytes())[:-1]==existing_palette,"Hope alias modified a preexisting tileset")
+        hope_exterior_path.write_bytes(hope_outer)
+        issued[hope_exterior_path.name.casefold()]=sha(hope_exterior_path)
+        hope_inner_path=data/"Map6108.rxdata"
+        with hope_inner_path.open("xb") as out:
+            out.write(hope_inner)
+        issued[hope_inner_path.name.casefold()]=sha(hope_inner_path)
+        index[6108]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Hope puzzle and altar","@parent_id":6077,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in hope_puzzle_legs.items():
+            (data/f"alola-primary-v01-hope-puzzle-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_poni_stone_puzzle.rb","alola_primary_v01_poni_stone_puzzle_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        hope_puzzle_runner=runner/"blue-alola-primary-poni-stone-puzzle-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (hope_puzzle_runner/subdir).mkdir(parents=True)
+        hope_puzzle_save=hope_puzzle_runner/"saves"/hope_approach_save.name
+        shutil.copyfile(hope_approach_save,hope_puzzle_save)
+        require(sha(hope_puzzle_save)==hope_approach_sha,"poni_stone_puzzle needs authentic previous checkpoint")
+        hope_puzzle_env=dict(env,APPDATA=str(hope_puzzle_runner/"appdata"),LOCALAPPDATA=str(hope_puzzle_runner/"local"),
+                        USERPROFILE=str(hope_puzzle_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hope_puzzle_runner))
+        hope_puzzle_mark="ALOLA_PRIMARY_V01_HOPE_STONE_PUZZLE_NATIVE_OK"
+        hope_puzzle_cold="ALOLA_PRIMARY_V01_HOPE_STONE_PUZZLE_REOPEN_OK"
+        boot(game,hope_puzzle_runner,"poni_stone_puzzle_v01",f"{nonce},{hope_puzzle_mark},6108,5",hope_puzzle_env,1,timeout=350)
+        hope_puzzle_sha=sha(hope_puzzle_save)
+        require(hope_puzzle_sha!=hope_approach_sha and list((hope_puzzle_runner/"saves").iterdir())==[hope_puzzle_save],
+                "poni_stone_puzzle did not produce a single checkpoint")
+        boot(game,hope_puzzle_runner,"poni_stone_puzzle_v01_cold",f"{nonce},{hope_puzzle_cold},6108,5",hope_puzzle_env,1,timeout=170)
+        require(sha(hope_puzzle_save)==hope_puzzle_sha and sha(hope_approach_save)==hope_approach_sha,"poni_stone_puzzle modified the earlier save")
+        print(hope_puzzle_mark,flush=True)
+        print(hope_puzzle_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

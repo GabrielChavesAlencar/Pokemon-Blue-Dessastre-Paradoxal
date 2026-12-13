@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[poni_stone_puzzle_v01 poni_stone_puzzle_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_poni_stone_puzzle_native"
+      return AlolaPrimaryV01PoniStonePuzzleProbe.run(phase,nonce,saves,profile)
+    end
     if %w[poni_hope_approach_v01 poni_hope_approach_v01_cold].include?(phase)
       require_relative "alola_primary_v01_poni_hope_approach_native"
       return AlolaPrimaryV01PoniHopeApproachProbe.run(phase,nonce,saves,profile)
