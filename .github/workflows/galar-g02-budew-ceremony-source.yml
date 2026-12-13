@@ -1,0 +1,43 @@
+name: Galar G02 - check dormant Budew and ceremony source
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_budew_native_blueprint.py'
+      - 'qa/mapid_lab/galar_g02_budew_ceremony_source.py'
+      - 'scripts/regions/GalarBudewFirstNight.rb'
+      - 'scripts/regions/GalarMotostokeCeremony.rb'
+      - '.github/workflows/galar-g02-budew-ceremony-source.yml'
+permissions:
+  contents: read
+jobs:
+  stage-budew:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Load only the exact approved Hotel geometry metadata
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_hotel_metadata
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/09-budew-drop-v1.json
+      - name: Verify scope, script syntax, disabled pins and separate actor stands
+        run: |
+          ruby -c scripts/regions/GalarBudewFirstNight.rb
+          ruby -c scripts/regions/GalarMotostokeCeremony.rb
+          ruby -r ./scripts/regions/GalarBudewFirstNight.rb -r ./scripts/regions/GalarMotostokeCeremony.rb -e 'abort unless BlueGalarBudewFirstNight::PINS.empty? && BlueGalarMotostokeCeremony::PINS.empty? && !BlueGalarBudewFirstNight.active && !BlueGalarMotostokeCeremony.active'
+          python3 qa/mapid_lab/galar_g02_budew_ceremony_source.py approved_hotel_metadata/docs/galar/interiores-v1/09-budew-drop-v1.json "$RUNNER_TEMP/g02-budew-ceremony-source.json"
+      - name: Upload only source sanity receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-budew-ceremony-source-receipt
+          path: ${{ runner.temp }}/g02-budew-ceremony-source.json
+          if-no-files-found: error
+          retention-days: 7
