@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 29,
+    "code_started": 31,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -52,8 +52,9 @@
     },
     {
       "key": "routes-07",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Passagens com Royal Avenue e Parque Wela programadas após Kiawe, túnel fechado. Pendentes exploração aquática, carta da prova, itens e selvagens."
     },
     {
       "key": "routes-08",
@@ -223,12 +224,13 @@
       "key": "exteriors-20",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada/retorno pela Rota 6, fachada e passagem interna ao Domo programados. Rota 7, serviços, NPCs e itens pendentes."
+      "review": "Acessos Rota 6, Domo e Rota 7 após Kiawe programados. Comércio/serviços, NPCs, itens e validação no motor pendentes."
     },
     {
       "key": "exteriors-21",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada e retorno pelo sopé visível de Wela programados. Pendentes as ligações dos patamares, prova, serviço de cura, itens e encontros."
     },
     {
       "key": "exteriors-22",
@@ -482,7 +484,7 @@
       "key": "interiors-08",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Saguão, arena e demonstração Royal de quatro lados programados; falta validar motor e completar Kiawe, serviços, revanche e ligações."
+      "review": "Saguão, arena, demonstração Royal adaptada e convite de Kiawe para Rota 7 programados. Pendentes Game.exe, serviços e modo repetível."
     },
     {
       "key": "interiors-09",

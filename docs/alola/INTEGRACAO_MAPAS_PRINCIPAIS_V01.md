@@ -354,3 +354,7 @@ Os dois setores aprovados foram mantidos sem alterar suas matrizes. Ambos usam o
 ### Battle Royal: demonstração jogável candidata
 
 A demonstração é um duelo de quatro lados com Rockruff (Mascarado), Type: Null (Gladion), a evolução correta do inicial de Hau e um Pokémon do jogador. Os três oponentes podem se enfrentar; a rodada termina no primeiro desmaio, mesmo que o jogador perca, e só então registra o resultado. Cancelar não avança. Usa tipos e estatísticas do jogo sem gastar os PP, PS, XP e itens da equipe real. Como o combate padrão organiza dois lados, o simulador é separado: o protótipo tem ataques, precisão, prioridade, Protect e Normalium Z, mas não pretende implementar todos os efeitos, habilidades, itens ou apresentação visual do combate nativo. Ainda falta prova em Game.exe, ligar Kiawe e a Rota 7 e programar a modalidade repetível. [Referência USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_9).
+
+### Kiawe, Rota 7 e entrada de Wela
+
+O capitão só convida o jogador após concluir a demonstração Royal, sem exigir vencer a demonstração. O convite dá acesso físico ao norte da avenida, à Rota 7 e ao sopé de Wela usando matrizes aprovadas. Retornos são recíprocos. Dividing Peak Tunnel segue fechado; o topo do vulcão permanece um patamar separado. Só posições, caminhos e fontes checadas nesta rodada; caminhada e reabertura guardadas para o Game.exe futuro.

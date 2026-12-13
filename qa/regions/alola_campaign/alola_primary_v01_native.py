@@ -53,6 +53,7 @@ from alola_primary_v01_brooklet_lana import mount as mount_brooklet_lana
 from alola_primary_v01_brooklet_trial import mount as mount_brooklet_trial
 from alola_primary_v01_route6_corridor import mount as mount_route6_corridor
 from alola_primary_v01_royal_dome import mount as mount_royal_dome
+from alola_primary_v01_wela_corridor import mount as mount_wela_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2488,6 +2489,46 @@ def main():
                 "Royal demonstration touched a previous save")
         print(royal_practice_mark,flush=True)
         print(royal_practice_cold,flush=True)
+        wela_maps,wela_legs=mount_wela_corridor(royal_path.read_bytes(),dome_path.read_bytes(),
+            (maps_root/"route7_usum_v01.json").read_bytes(),(maps_root/"wela_volcano_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],tiles[home_slot],index,snap(data))
+        for i,dest in ((6004,royal_path),(6056,dome_path)):
+            dest.write_bytes(wela_maps[i])
+            issued[dest.name.casefold()]=sha(dest)
+        for mid,label in ((6016,b"[Alola QA] Rota 7"),(6046,b"[Alola QA] Wela Volcano Park")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(wela_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        require((game/"Graphics/Characters/NPC_USUM_Kiawe.png").is_file(),"missing pinned Kiawe graphic")
+        for tag,leg in wela_legs.items():
+            (data/f"alola-primary-v01-wela-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_wela_corridor.rb","alola_primary_v01_wela_corridor_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        wela=runner/"blue-alola-primary-wela-corridor-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (wela/subdir).mkdir(parents=True)
+        wela_save=wela/"saves"/royal_practice_save.name
+        shutil.copyfile(royal_practice_save,wela_save)
+        require(sha(wela_save)==royal_practice_sha,"Wela needs the completed practice receipt")
+        wela_env=dict(env,APPDATA=str(wela/"appdata"),LOCALAPPDATA=str(wela/"local"),
+                      USERPROFILE=str(wela/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(wela))
+        wela_mark="ALOLA_PRIMARY_V01_KIAWE_WELA_NATIVE_OK"
+        wela_cold="ALOLA_PRIMARY_V01_KIAWE_WELA_REOPEN_OK"
+        boot(game,wela,"wela_corridor_v01",f"{nonce},{wela_mark},6046,4",wela_env,1,timeout=260)
+        wela_sha=sha(wela_save)
+        require(wela_sha!=royal_practice_sha and list((wela/"saves").iterdir())==[wela_save],
+                "Kiawe and arrival at Wela not authenticated")
+        boot(game,wela,"wela_corridor_v01_cold",f"{nonce},{wela_cold},6046,4",wela_env,1,timeout=160)
+        require(sha(wela_save)==wela_sha and sha(royal_practice_save)==royal_practice_sha,
+                "Wela altered a prior profile")
+        print(wela_mark,flush=True)
+        print(wela_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
