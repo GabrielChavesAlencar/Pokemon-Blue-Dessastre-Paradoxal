@@ -43,12 +43,18 @@ module BlueGalarG02NativeCatalog
              "stock or first Hop entry changed #{leaf}")
       assert((cls::DATA.keys - keep.keys).sort_by(&:to_s)==ids.sort_by(&:to_s),"unexpected compiled keys #{leaf}")
     end
-    verify_live!
+    verify_live!(instantiate:false)
   end
-  def self.verify_live!
+  def self.verify_live!(instantiate:true)
     TRAINERS.each do |(kind,name,variant),(money,expected)|
       src=GameData::Trainer.try_get(kind,name,variant)
       assert(src && src.items.empty?,"absent native party #{[kind,name,variant]}")
+      authored=src.pokemon.map{|x|x.values_at(:species,:level,:moves)}
+      type=GameData::TrainerType.try_get(kind)
+      assert(authored==expected && type && type.base_money*expected.map{|x|x[1]}.max==money,
+             "wrong compiled team or unscaled payout #{kind}/#{name}/#{variant}")
+      next unless instantiate
+      assert($player,"native trainer creation must follow actual title Continue")
       mon=src.to_trainer
       actual=mon.party.map{|x|[x.species,x.level,x.moves.map(&:id)]}
       assert(actual==expected && mon.trainer_type==kind && mon.base_money*mon.party.map(&:level).max==money,
