@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/galar-g01b-compile-first-hop-source.yml'
       - 'qa/mapid_lab/galar_g01b_compile_first_hop.rb'
+      - 'qa/mapid_lab/galar_g01r_pbs/*galar_first_hop.txt'
 permissions:
   contents: read
 jobs:

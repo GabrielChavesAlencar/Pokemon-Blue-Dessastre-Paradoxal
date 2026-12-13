@@ -32,7 +32,7 @@ rows={
   "Data/trainers.dat"=>"591a6285f842f627c43791a0cecede66d9f2b970",
   "Data/species.dat"=>"ee2e2fe4380a1d07ae63d44aa03e4d40ea1c5f2d",
   "Data/moves.dat"=>"698261511dcc72b5403c39da2e9bea0d57d58ebc",
-  "Data/abilities.dat"=>"9530a79f615f89518861135fe5abec4f9b995"
+  "Data/abilities.dat"=>"9530a79f615f89518861135fe5abec4f4bf9b995"
 }
 repo,essentials,dest=ARGV
 tmp=File.realpath(ENV.fetch("RUNNER_TEMP"))
