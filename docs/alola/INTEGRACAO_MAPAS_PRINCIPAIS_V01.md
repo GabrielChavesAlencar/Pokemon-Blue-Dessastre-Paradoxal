@@ -575,3 +575,6 @@ Os recrutas usam as equipes de **USUM**: Ekans Lv. 45, depois Fomantis, Mareanie
 
 ### Entrada de Vast Poni Canyon (6079)
 A saída norte exige a flauta e a sequência de recrutas/Plumeria/Lillie. No setor baixo do cânion, Hapu leva ao último duelo de Dulse ou Soliera, com Poipole Lv. 49. Lillie cura e oferece um Max Revive com resgate posterior se faltar espaço. Cavernas, pontes, trial e altar continuam selados até seus setores próprios. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_24).
+
+### Galerias aprovadas de Vast Poni Canyon (filho 6109)
+A passagem baixa sai no patamar intermediário, que tem só dois tiles secos e é separado do caminho externo. Dali entra-se na segunda galeria e sai-se no nível superior. As três matrizes aprovadas compartilham o filho técnico 6109, mas não se tocam: o setor de Dragon’s Den fica selado. A arte aprovada não traz uma terceira galeria geral distinta; o roteiro e a conexão da terceira travessia não estão certificados por este commit.

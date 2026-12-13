@@ -11564,6 +11564,18 @@
           "alola:hope:qa-child-of-6077:approved-puzzle-and-altar-v01"
         ]
       ]
+    },
+    "alola:usum:vast_poni_canyon_caves": {
+      "owner": "alola",
+      "id": 6109,
+      "state": "reserved",
+      "evidence": "alola:canyon:qa-child-of-6079:approved-two-galleries-and-trial-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:canyon:qa-child-of-6079:approved-two-galleries-and-trial-v01"
+        ]
+      ]
     }
   },
   "quarantine": {}
