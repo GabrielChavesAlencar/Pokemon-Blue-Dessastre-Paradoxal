@@ -68,6 +68,11 @@ module BlueGalarFirstMineStory
       @sonia_busy=false if entered
     end
 
+    def route3_owner
+      who=identity
+      who if who && $game_map && $game_map.map_id==ROUTE3 && read(who)
+    end
+
     def same_team?(left,right)
       left.length==right.length && left.zip(right).all?{|a,b|a.equal?(b)}
     end

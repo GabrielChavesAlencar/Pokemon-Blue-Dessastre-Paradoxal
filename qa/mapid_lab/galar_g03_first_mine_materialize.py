@@ -101,6 +101,7 @@ def stage(faces,inside,seed,pins,out):
                    base_game_read=False,production_ids_assigned=False)
     (out/"galar-g03-detached-materialized-receipt.json").write_text(json.dumps(receipt,sort_keys=True)+"\n",encoding="utf-8")
     print("MAPID_GALAR_G03_DETACHED_REAL_GEOMETRY_AND_ACTIONS_OK rooms=5 doors=8 bede=1 sonia=1 dry_road_64=true native=false installer=false")
+    return bodies, role, receipt
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))
