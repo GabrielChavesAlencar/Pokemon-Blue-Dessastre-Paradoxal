@@ -11,6 +11,8 @@ module BlueAlolaV01TapuVillage
   FIELD=:@blue_alola_v01_tapu_village
   STEP=:blue_alola_v01_tapu_recon_step
   HOOK=:blue_alola_v01_tapu_angus_result
+  ABILITY_FIELD=:@blue_alola_v01_owned_ability_activated
+  MIN_MATCHES=160
   TYPE=:ALOLAN_USUM_VETERAN_MAN
   ROSTER=[[:SHELGON,36],[:SLIGGOO,36],[:GABITE,36]].freeze
   GIFT=:CHOICESPECS
@@ -92,6 +94,22 @@ module BlueAlolaV01TapuVillage
       @outcome=:sealed
     end
 
+    def trainer_matches
+      return 0 unless $stats && $stats.respond_to?(:trainer_battles_won) && $stats.respond_to?(:trainer_battles_lost)
+      $stats.trainer_battles_won.to_i+$stats.trainer_battles_lost.to_i
+    end
+    def veteran_eligible?
+      trainer_matches>=MIN_MATCHES && $PokemonGlobal.instance_variable_get(ABILITY_FIELD)==true
+    end
+    def record_player_ability(battler)
+      return unless $PokemonGlobal && $game_map && (6000..6102).cover?($game_map.map_id) &&
+        battler && battler.pbOwnedByPlayer? && !$DEBUG
+      $PokemonGlobal.instance_variable_set(ABILITY_FIELD,true)
+    end
+    def install_ability_witness!
+      Battle.prepend(AbilityWitness) unless Battle.ancestors.include?(AbilityWitness)
+    end
+
     def angus
       @outcome=battle_angus
     end
@@ -101,6 +119,10 @@ module BlueAlolaV01TapuVillage
       return :blocked unless cur && owns?(:angus) && !active && !$DEBUG && !$PokemonGlobal.partner &&
         $player.able_party.any? && $game_temp.battle_rules.empty? && !BattleCreationHelperMethods.skip_battle?
       return award if cur[:veteran]
+      unless veteran_eligible?
+        say("Angus: Volte depois de enfrentar #{MIN_MATCHES} treinadores e ativar uma habilidade da sua equipe em batalha.")
+        return :requirements
+      end
       return :missing_catalog unless ROSTER.all? { |sp,_l| GameData::Species.exists?(sp) }
       unless GameData::TrainerType.exists?(TYPE)
         return :missing_catalog unless pbResolveBitmap("Graphics/Trainers/#{TYPE}")
@@ -143,8 +165,15 @@ module BlueAlolaV01TapuVillage
     end
     def install!
       return false unless P.install!
+      install_ability_witness!
       EventHandlers.add(:on_player_step_taken_can_transfer,STEP,proc { |handled| nearby_step unless handled[0] })
       true
+    end
+  end
+  module AbilityWitness
+    def pbShowAbilitySplash(battler,delay=false,log_trigger=true)
+      BlueAlolaV01TapuVillage.record_player_ability(battler) if log_trigger
+      super
     end
   end
 end

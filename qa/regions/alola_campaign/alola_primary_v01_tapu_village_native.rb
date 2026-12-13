@@ -111,6 +111,16 @@ module AlolaPrimaryV01TapuVillageProbe
         walk("lanakila")
         A.need(act(:lanakila)==:sealed,"upper Lanakila opened while League is in construction")
         walk("angus")
+        mt=[$stats.trainer_battles_won,$stats.trainer_battles_lost]
+        ability=$PokemonGlobal.instance_variable_get(T::ABILITY_FIELD)
+        $stats.trainer_battles_won=T::MIN_MATCHES-1
+        $stats.trainer_battles_lost=0
+        $PokemonGlobal.instance_variable_set(T::ABILITY_FIELD,true)
+        A.need(act(:angus)==:requirements && count.zero?,"Angus accepted fewer than 160 fights")
+        $stats.trainer_battles_won=T::MIN_MATCHES
+        $PokemonGlobal.instance_variable_set(T::ABILITY_FIELD,false)
+        A.need(act(:angus)==:requirements && count.zero?,"Angus accepted no player ability activation")
+        $PokemonGlobal.instance_variable_set(T::ABILITY_FIELD,true)
         A.need(act(:angus)==:declined && count.zero?,"Angus forced undesired battle")
         self.yes=true
         weak=Pokemon.new(:ROWLET,1)
@@ -123,6 +133,8 @@ module AlolaPrimaryV01TapuVillageProbe
         $player.party.replace([strong])
         H.move=:ICEBEAM
         A.need(act(:angus)==:given && act(:angus)==:already_given,"Angus gift was not awarded exactly once")
+        $stats.trainer_battles_won,$stats.trainer_battles_lost=*mt
+        $PokemonGlobal.instance_variable_set(T::ABILITY_FIELD,ability)
         $player.party.replace(Marshal.load(team))
         walk("field")
         probe_grass

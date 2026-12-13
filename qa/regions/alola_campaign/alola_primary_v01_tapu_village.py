@@ -11,7 +11,7 @@ from stage import serialize
 
 V,R=6007,6022
 MOD="BlueAlolaV01TapuVillage"
-PIN="4a2b24026bf487c2fd879f3980bb137cd6ba1cb0a90547411c745f8ee3d85e11"
+PIN="ee5c62c744105ca8a00a70654c11dfaf0fcde9a02059edfc42977cfbc7cae96b"
 PORTS={
     "into_village":(R,8,(0,17),(1,17),V,(76,14),4,"Rota 13 para Tapu Village"),
     "out_village":(V,1,(77,14),(76,14),R,(1,17),6,"Tapu Village para Rota 13"),

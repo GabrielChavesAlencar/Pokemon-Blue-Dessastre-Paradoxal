@@ -453,3 +453,5 @@ O oásis conecta à parte baixa da Rota 12. O primeiro passo pela entrada aciona
 
 ### Tapu Village (6007, USUM)
 Entrada e saída reais pela Rota 13. Hau e a dupla Ultra Recon da edição falam de Lanakila e Necrozma; o alto de Lanakila fica fechado. Angus enfrenta o jogador com Shelgon, Sliggoo e Gabite (Lv. 36) e entrega Choice Specs uma só vez. 86 células de grama acessíveis; tabelas por edição e horário, incluindo Vulpix de Alola em Ultra Sun e Sandshrew de Alola em Ultra Moon. Rotas 14/15, Centro e outros serviços ficam para suas etapas. [Detonado USUM, parte 18](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18).
+
+O desafio opcional de Angus exige 160 lutas contra treinadores e a ativação de uma habilidade do próprio time. O monitor de habilidade em Alola deve iniciar junto com a campanha na integração final; a futura prova de elegibilidade usa apenas o perfil descartável, restaurando seus contadores. [Referência do requisito](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/tapu-village).
