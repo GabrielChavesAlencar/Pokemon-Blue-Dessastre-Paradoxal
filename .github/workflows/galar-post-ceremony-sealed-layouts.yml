@@ -1,0 +1,66 @@
+name: Galar - stage sealed routes from Motostoke through Turffield
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_post_ceremony_sealed_layouts.py'
+      - '.github/workflows/galar-post-ceremony-sealed-layouts.yml'
+permissions:
+  contents: read
+jobs:
+  approved-sealed-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout only exact approved Route 3, Route 4 and Turffield plates
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_faces
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.png
+      - name: Checkout the approved first Galar Mine room only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_mine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/10-galar-mine-v1.json
+            /docs/galar/interiores-v1/10-galar-mine-v1.png
+      - name: Check exact artwork and sealed native-format floor routes, independent of story unlock
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_post_ceremony_sealed_layouts.py             approved_faces/docs/mapas-aprovados/galar/exteriores-v3             approved_mine/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/next-galar-sealed"
+      - name: Upload only verification counts and hashes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-post-ceremony-sealed-source-receipt
+          path: ${{ runner.temp }}/next-galar-sealed/receipt.json
+          if-no-files-found: error
+          retention-days: 7
