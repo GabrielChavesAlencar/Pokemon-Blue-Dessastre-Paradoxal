@@ -32,6 +32,7 @@ from alola_primary_v01_big_wave_skull import mount as mount_big_wave_skull
 from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berry_fields
 from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_route2_recon import mount as mount_recon
+from alola_primary_v01_kukui_z_demo import mount as mount_kukui_z_demo
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1710,6 +1711,32 @@ def main():
                 not (data/"Map6012.rxdata").exists(),"Ilima changed the previous save or opened an unverified map")
         print(exit_mark,flush=True)
         print(exit_cold,flush=True)
+        require(sha(route2_path)==issued[route2_path.name.casefold()],
+                "Kukui demo requires the exact tested Route 2")
+        demo_blob=mount_kukui_z_demo(route2_path.read_bytes(),tiles[route_slot])
+        route2_path.write_bytes(demo_blob)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        for name in ("alola_primary_v01_kukui_z_demo.rb","alola_primary_v01_kukui_z_demo_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        demo=runner/"blue-alola-primary-kukui-z-demo-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (demo/subdir).mkdir(parents=True)
+        demo_save=demo/"saves"/exit_save.name
+        shutil.copyfile(exit_save,demo_save)
+        require(sha(demo_save)==exit_sha,"Kukui needs a real Ilima release")
+        demo_env=dict(env,APPDATA=str(demo/"appdata"),LOCALAPPDATA=str(demo/"local"),
+                      USERPROFILE=str(demo/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(demo))
+        demo_mark="ALOLA_PRIMARY_V01_KUKUI_Z_MOVE_NATIVE_OK"
+        demo_cold="ALOLA_PRIMARY_V01_KUKUI_Z_MOVE_REOPEN_OK"
+        boot(game,demo,"kukui_z_demo_v01",f"{nonce},{demo_mark},6011,28",demo_env,1,timeout=220)
+        demo_sha=sha(demo_save)
+        require(demo_sha!=exit_sha and list((demo/"saves").iterdir())==[demo_save],
+                "Kukui did not write a disposable tutorial save")
+        boot(game,demo,"kukui_z_demo_v01_cold",f"{nonce},{demo_cold},6011,28",demo_env,1,timeout=150)
+        require(sha(demo_save)==demo_sha and sha(exit_save)==exit_sha and sha(post_save)==post_sha and
+                not (data/"Map6012.rxdata").exists(),"Kukui changed an older save or opened an unverified map")
+        print(demo_mark,flush=True)
+        print(demo_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1734,6 +1761,7 @@ def main():
         "verdant_caught_form":caught["caught"][2],"verdant_caught_ball":caught["caught"][4],"verdant_capture_route3_open":False,
         "verdant_ilima_release_native":True,"verdant_ilima_release_cold":True,
         "verdant_ilima_release_capture_required":False,"verdant_ilima_route3_mounted":False,
+        "kukui_z_move_native":True,"kukui_z_move_cold":True,"kukui_z_move":"BREAKNECKBLITZ",
         "verdant_wild_table_native":True,"verdant_wild_native_draws":600,"verdant_wild_source_range":[8,11],
         "verdant_wild_source_weights":[35,35,30],"verdant_wild_route3_open":False,
         "verdant_post_recon_native":True,"verdant_post_recon_cold":True,

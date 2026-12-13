@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[kukui_z_demo_v01 kukui_z_demo_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_kukui_z_demo_native"
+      return AlolaPrimaryV01KukuiZProbe.run(phase,nonce,saves,profile)
+    end
     if %w[verdant_ilima_exit_v01 verdant_ilima_exit_v01_cold].include?(phase)
       require_relative "alola_primary_v01_verdant_exit_native"
       return AlolaPrimaryV01VerdantExitProbe.run(phase,nonce,saves,profile)
