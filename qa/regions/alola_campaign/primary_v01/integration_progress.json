@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 56,
+    "code_started": 57,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -90,7 +90,7 @@
       "key": "routes-13",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Oásis ligado à Rota 12, alerta de Gladion sobre Cosmog, Hau/Max Potion, três itens de chão e aviso de Haina programados. Pendem Tapu Village, pesca, motel/TM12, adesivos, deserto e Game.exe."
+      "review": "Rota 12, alerta de Gladion/Cosmog, Hau/Max Potion, três itens e Tapu Village programados. Pendem pesca, motel/TM12, adesivos, Haina e Game.exe."
     },
     {
       "key": "routes-14",
@@ -321,8 +321,9 @@
     },
     {
       "key": "exteriors-36",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Portal da Rota 13, Hau e Ultra Recon, Angus/Choice Specs e quatro tabelas de grama por edição e horário programados. Pendem centro, científico, ramais, aliados, troca e teste em Game.exe."
     },
     {
       "key": "exteriors-37",

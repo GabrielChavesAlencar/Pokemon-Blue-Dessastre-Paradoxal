@@ -450,3 +450,6 @@ A saída leste da Rota 11 verifica Electrium Z e o estágio anterior. Hapu regis
 
 ### Rota 13 (6022, USUM)
 O oásis conecta à parte baixa da Rota 12. O primeiro passo pela entrada aciona o aviso de Gladion sobre Cosmog e entrega a Max Potion de Hau, com retirada posterior se a bolsa estiver cheia. Moon Stone, Rare Candy e Guard Spec. têm eventos sem duplicação. Haina continua com guia e bloqueio até a prova de Acerola. Tapu Village/ramais, pesca, motel e adesivos são etapas separadas. [Detonado USUM, parte 17](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_17).
+
+### Tapu Village (6007, USUM)
+Entrada e saída reais pela Rota 13. Hau e a dupla Ultra Recon da edição falam de Lanakila e Necrozma; o alto de Lanakila fica fechado. Angus enfrenta o jogador com Shelgon, Sliggoo e Gabite (Lv. 36) e entrega Choice Specs uma só vez. 86 células de grama acessíveis; tabelas por edição e horário, incluindo Vulpix de Alola em Ultra Sun e Sandshrew de Alola em Ultra Moon. Rotas 14/15, Centro e outros serviços ficam para suas etapas. [Detonado USUM, parte 18](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18).

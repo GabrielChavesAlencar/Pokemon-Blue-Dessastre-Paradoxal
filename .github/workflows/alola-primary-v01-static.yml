@@ -464,3 +464,16 @@ jobs:
           assert source((root/"route13_usum_v01.json").read_bytes(),reg)["size"]==[46,33]
           print("ALOLA_PRIMARY_V01_ROUTE13_APPROVED_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tapu_village.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tapu_village_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tapu_wild.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_tapu_village import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          assert source((root/"tapu_village_usum_v01.json").read_bytes(),reg)["size"]==[78,42]
+          print("ALOLA_PRIMARY_V01_TAPU_VILLAGE_APPROVED_OWNER_OK")
+          PY

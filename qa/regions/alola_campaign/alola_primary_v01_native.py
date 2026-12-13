@@ -76,6 +76,7 @@ from alola_primary_v01_malie_guzma import mount as mount_malie_guzma
 from alola_primary_v01_route11 import mount as mount_route11
 from alola_primary_v01_mudsdale import mount as mount_mudsdale
 from alola_primary_v01_route13 import mount as mount_route13
+from alola_primary_v01_tapu_village import mount as mount_tapu_village
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3361,6 +3362,44 @@ def main():
                 "Route 13 changed prior Hapu proof")
         print(thirteen_mark,flush=True)
         print(thirteen_cold,flush=True)
+        tapu_maps,tapu_paths,tapu_grass=mount_tapu_village((maps_root/"tapu_village_usum_v01.json").read_bytes(),
+            thirteen_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        thirteen_path.write_bytes(tapu_maps[6022])
+        issued[thirteen_path.name.casefold()]=sha(thirteen_path)
+        tapu_path=data/"Map6007.rxdata"
+        with tapu_path.open("xb") as out:
+            out.write(tapu_maps[6007])
+        issued[tapu_path.name.casefold()]=sha(tapu_path)
+        index[6007]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Tapu Village","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in tapu_paths.items():
+            (data/f"alola-primary-v01-tapu-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_tapu_village.rb","alola_primary_v01_tapu_village_native.rb","alola_primary_v01_tapu_wild.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        for kind,asset in (("Characters","NPC_USUM_Veteran_Man"),("Trainers","ALOLAN_USUM_VETERAN_MAN")):
+            require((game/"Graphics"/kind/(asset+".png")).is_file(),"original Tapu veteran asset missing")
+        tapu=runner/"blue-alola-primary-tapu-village-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (tapu/subdir).mkdir(parents=True)
+        tapu_save=tapu/"saves"/thirteen_save.name
+        shutil.copyfile(thirteen_save,tapu_save)
+        require(sha(tapu_save)==thirteen_sha,"Tapu Village needs authentic Cosmog warning")
+        tapu_env=dict(env,APPDATA=str(tapu/"appdata"),LOCALAPPDATA=str(tapu/"local"),
+                      USERPROFILE=str(tapu/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(tapu))
+        tapu_mark="ALOLA_PRIMARY_V01_TAPU_RECON_ANGUS_NATIVE_OK"
+        tapu_cold="ALOLA_PRIMARY_V01_TAPU_RECON_ANGUS_REOPEN_OK"
+        boot(game,tapu,"tapu_village_v01",f"{nonce},{tapu_mark},6007,4",tapu_env,1,timeout=505)
+        tapu_sha=sha(tapu_save)
+        require(tapu_sha!=thirteen_sha and list((tapu/"saves").iterdir())==[tapu_save],
+                "Tapu Recon or Angus reward did not persist")
+        boot(game,tapu,"tapu_village_v01_cold",f"{nonce},{tapu_cold},6007,4",tapu_env,1,timeout=245)
+        require(sha(tapu_save)==tapu_sha and sha(thirteen_save)==thirteen_sha,"Tapu changed earlier Route 13 proof")
+        print(f"Tapu Village grass={len(tapu_grass)}")
+        print(tapu_mark,flush=True)
+        print(tapu_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
