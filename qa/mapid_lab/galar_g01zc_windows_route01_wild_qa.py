@@ -212,7 +212,7 @@ def y_resume(game,profile,compile_pid,warm_pid,exe,staged):
             log=profile/"weald_continue-frames.txt"
             if log.is_file():
                 q=v.prior.regular(log,profile,65_000).read_text(encoding="utf8",errors="replace")
-                print("G01Y native cold trace",q[:4000],q[-7000:],flush=True)
+                print("G01Y native cold trace",q[:4000],"\n".join(line for line in q.splitlines() if "g01zc" in line or "native-battle-" in line),q[-7000:],flush=True)
             raise
         check(cold_pid not in (compile_pid,warm_pid,seal_pid) and
               all(r[k] is True for k in ("same_owner","same_individual","rescue_only_on_load",

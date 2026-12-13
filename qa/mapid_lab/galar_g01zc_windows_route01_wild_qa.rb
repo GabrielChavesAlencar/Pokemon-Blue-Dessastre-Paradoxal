@@ -320,14 +320,33 @@ module BlueGalarG01LWindows
 
   # The enhanced battle plug-in wraps the actual command menu.
   # Feed only its pinned stock input callsites, never a battle result.
+  module G01ZCBattleSceneScope
+    def pbCommandMenuEx(*args)
+      return super unless BlueGalarG01V.kind==:route01_hidden_qa
+      BlueGalarG01W.progress("g01zc-native-enhanced-command-enter")
+      @g01zc_qa_command=true
+      $g01zc_native_scene=self
+      result=super
+      BlueGalarG01W.progress("g01zc-native-enhanced-command-result-#{result}")
+      result
+    ensure
+      if @g01zc_qa_command
+        @g01zc_qa_command=false
+        $g01zc_native_scene=nil if $g01zc_native_scene.equal?(self)
+      end
+    end
+  end
+
   module G01ZCCommandInput
     def trigger?(key,*args)
       pilot=BlueGalarG01V
-      if pilot.kind==:route01_hidden_qa && pilot.window==:command && pilot.scene
-        callsite=caller_locations(1,7).find{|f| f.path=="[[DBK] Enhanced Battle UI] [002] Selection Menu.rb" &&
-                                               (280..290).cover?(f.lineno)}
+      scene=$g01zc_native_scene
+      if pilot.kind==:route01_hidden_qa && scene && $game_temp.in_battle
+        callsite=caller_locations(1,12).find{|f| f.path.end_with?("[002] Selection Menu.rb") &&
+                                                f.path.include?("[DBK] Enhanced Battle UI") &&
+                                                (280..290).cover?(f.lineno)}
         if callsite
-          cw=pilot.scene.instance_variable_get(:@sprites).fetch("commandWindow")
+          cw=scene.instance_variable_get(:@sprites).fetch("commandWindow")
           have=cw.index
           allowed={280=>Input::LEFT,282=>Input::RIGHT,284=>Input::UP,286=>Input::DOWN,290=>Input::USE}
           return false unless allowed[callsite.lineno]==key
@@ -383,6 +402,8 @@ module BlueGalarG01LWindows
     pilot=BlueGalarG01V
     need(pilot.kind.nil? && pilot.records.is_a?(Array),"native battle pilot unavailable")
     Input.singleton_class.prepend(G01ZCCommandInput) unless Input.singleton_class.ancestors.include?(G01ZCCommandInput)
+    Battle::Scene.prepend(G01ZCBattleSceneScope) unless Battle::Scene.ancestors.include?(G01ZCBattleSceneScope)
+    need(Battle.ancestors.include?(BlueGalarG01V::BattleTap),"native wild observer has not been mounted")
     count,starts,finishes=pilot.records.length,pilot.started,pilot.finished
     party=owner.party.dup
     preballs=$bag.quantity(:POKEBALL)
@@ -395,16 +416,18 @@ module BlueGalarG01LWindows
         (e.instance_variables-old.keys).each{|v|e.remove_instance_variable(v)}
         old.each{|v,val|e.instance_variable_set(v,val)}
         mounted=false
-        pilot.kind=nil
       end
     end
+    step_depth=0
     trace=TracePoint.new(:call,:return) do |tp|
       next unless tp.method_id==:update_event_triggering && tp.self.equal?(p)
-      if tp.event==:return && mounted
-        restore.call
+      if tp.event==:return
+        restore.call if mounted && step_depth==1
+        step_depth-=1
         next
       end
-      next unless tp.event==:call && mount_count==0 && $game_map.equal?(m) &&
+      step_depth+=1
+      next unless step_depth==1 && mount_count==0 && $game_map.equal?(m) &&
          $player.equal?(owner) && $PokemonGlobal.equal?(meta) && $game_player.equal?(p) &&
          [p.x,p.y]==dest && !p.moving? && !p.jumping? && p.instance_variable_get(:@moved_this_frame)==true
       need(!board.key?(ticket) && m.terrain_tag(*dest).id==:TallGrass &&
@@ -426,6 +449,7 @@ module BlueGalarG01LWindows
       trace.enable { drive(dir) }
     ensure
       restore.call
+      pilot.kind=nil
     end
     proof=pilot.records[count]
     need(mount_count==1 && pilot.records.length==count+1 &&
