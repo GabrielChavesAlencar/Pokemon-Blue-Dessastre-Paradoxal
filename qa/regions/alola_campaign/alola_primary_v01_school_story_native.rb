@@ -11,7 +11,7 @@ module AlolaPrimaryV01SchoolStoryProbe
   MARK="ALOLA_PRIMARY_V01_SCHOOL_STORY_BATTLES_NATIVE_OK"
   COLD="ALOLA_PRIMARY_V01_SCHOOL_STORY_REOPEN_OK"
   class << self
-    attr_accessor :role,:wanted_roster,:source_teams,:native_teams,:chat,:items
+    attr_accessor :role,:wanted_roster,:source_teams,:native_teams,:chat,:items,:last_end
   end
 
   module SchoolSetupEvidence
@@ -38,6 +38,12 @@ module AlolaPrimaryV01SchoolStoryProbe
   end
 
   module SchoolBattleEvidence
+    def pbEndBattle(result)
+      p=AlolaPrimaryV01SchoolStoryProbe
+      p.last_end=[result,@battle.turnCount,@battle.pbParty(0).compact.map { |m| [m.species,m.hp,m.totalhp] },
+        @battle.pbParty(1).compact.map { |m| [m.species,m.hp,m.totalhp,m.ability_id,m.moves.map(&:id)] }]
+      super
+    end
     def pbStartBattle(battle)
       p=AlolaPrimaryV01SchoolStoryProbe
       team=battle.pbParty(1).compact
@@ -97,7 +103,7 @@ module AlolaPrimaryV01SchoolStoryProbe
     before=[source_teams.size,native_teams.size]
     at=[map,*xy]
     AlolaPrimaryV01SchoolyardProbe.action(id,face,at,at,face,timeout:(will_fight ? 95 : 25))
-    A.need(S.outcome==result,"#{role} returned #{S.outcome.inspect}, expected #{result}; native=#{native_teams.last.inspect}; party=#{ $player.party.map { |mon| [mon.species,mon.level,mon.hp,mon.totalhp] }.inspect }")
+    A.need(S.outcome==result,"#{role} returned #{S.outcome.inspect}, expected #{result}; native=#{native_teams.last.inspect}; end=#{last_end.inspect}; party=#{ $player.party.map { |mon| [mon.species,mon.level,mon.hp,mon.totalhp] }.inspect }")
     bump=will_fight ? 1 : 0
     A.need([source_teams.size,native_teams.size]==before.map { |n| n+bump },
       "School battle wasn't run exactly once or should not have started")
@@ -178,15 +184,25 @@ module AlolaPrimaryV01SchoolStoryProbe
         fixture_move(:GROWL,weak:true)
         try_battle(:hiromi,:retry)
         A.need(status==[] && !S.announced?,"loss created School progress")
-        # Keep the deliberate loss and native Bonsly unchanged. Strengthen only
-        # the throwaway rematch attacker; its original roster is restored before saving.
-        fixture_move(:AURASPHERE,win_level:35)
-        atk=$player.party.first
-        atk.iv[:SPECIAL_ATTACK]=31
-        atk.ev[:SPECIAL_ATTACK]=252
-        atk.calc_stats
-        atk.heal
-        try_battle(:hiromi,:won)
+        # Run an actual two-hit Fighting attack so Sturdy cannot survive a single
+        # hit. The temporary party exists only during the Hiromi retry fixture.
+        weak_party=$player.party.dup
+        begin
+          A.need(GameData::Species.exists?(:LUCARIO) && GameData::Move.exists?(:DOUBLEKICK),
+            "no native resilient School retry fixture")
+          atk=Pokemon.new(:LUCARIO,42)
+          atk.iv[:ATTACK]=31
+          atk.ev[:ATTACK]=252
+          atk.ev[:DEFENSE]=252
+          atk.calc_stats
+          atk.moves=[Pokemon::Move.new(:DOUBLEKICK)]
+          atk.heal
+          $player.party.replace([atk])
+          H.move=:DOUBLEKICK
+          try_battle(:hiromi,:won)
+        ensure
+          $player.party.replace(weak_party)
+        end
         try_battle(:hiromi,:already_won)
         walk("hiromi-joey")
         fixture_move(:EARTHPOWER)
