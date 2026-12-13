@@ -32,19 +32,44 @@ module BlueGalarFirstMineStory
       @item,@verify,@starter,@hop,@travel=item,verify,starter,hop,travel
     end
 
-    # A full bag leaves Sonia's gift available without blocking the mine.
+    # Factory scene and party heal are independent from reusable Rope delivery.
+    # This roadside actor does not alter the stock Pokémon Center checkpoint.
     def sonia(receipt)
-      now=identity
-      return false unless now && exact?(:route3_sonia,receipt,now)
-      row=read(now)
+      return false if @sonia_busy
+      entered=false
+      owner=identity
+      return false unless owner && exact?(:route3_sonia,receipt,owner)
+      initial=read(owner)
+      return false unless initial
+      @sonia_busy=true
+      entered=true
+      if !initial[:sonia_healed]
+        team=owner[1].party.dup.freeze
+        return false if team.empty?
+        pbMessage("Sonia: Está vendo aquela usina? A energia que ela produz abastece Galar.")
+        return false unless identity==owner && read(owner)==initial && exact?(:route3_sonia,receipt,owner) &&
+          same_team?(team,owner[1].party)
+        team.each(&:heal)
+        return false unless identity==owner && same_team?(team,owner[1].party) &&
+          write(owner,initial,sonia_healed:true)
+      end
+      row=read(owner)
+      return false unless row && row[:sonia_healed] && exact?(:route3_sonia,receipt,owner)
+      return true if row[:rope]
       bag=$bag
-      return false unless row && !row[:rope] && bag && GameData::Item.try_get(@item)
-      return false unless bag.add(@item)
-      after=identity
-      committed=bag.equal?($bag) && after==now && exact?(:route3_sonia,receipt,now) &&
-        read(now)==row && write(now,row,rope:true)
-      bag.remove(@item) unless committed
-      committed==true
+      return true unless bag && GameData::Item.try_get(@item)
+      return write(owner,row,rope:true) if bag.has?(@item)
+      return true unless bag.add(@item)
+      done=bag.equal?($bag) && identity==owner && exact?(:route3_sonia,receipt,owner) &&
+        read(owner)==row && write(owner,row,rope:true)
+      bag.remove(@item) unless done
+      true
+    ensure
+      @sonia_busy=false if entered
+    end
+
+    def same_team?(left,right)
+      left.length==right.length && left.zip(right).all?{|a,b|a.equal?(b)}
     end
 
     # The host calls this only after the genuine normal entry transfer, not
@@ -97,13 +122,13 @@ module BlueGalarFirstMineStory
     end
 
     def read(who)
-      base={schema:1,owner:who[2],starter:who[3],rope:false,mine_entered:false,bede:false}.freeze
+      base={schema:1,owner:who[2],starter:who[3],sonia_healed:false,rope:false,mine_entered:false,bede:false}.freeze
       return base unless who[0].instance_variable_defined?(KEY)
       row=who[0].instance_variable_get(KEY)
       return nil unless row.is_a?(Hash) && row.keys.sort==base.keys.sort &&
         row.values_at(:schema,:owner,:starter)==base.values_at(:schema,:owner,:starter) &&
-        [:rope,:mine_entered,:bede].all?{|k|row[k]==true||row[k]==false} &&
-        (!row[:bede]||row[:mine_entered])
+        [:sonia_healed,:rope,:mine_entered,:bede].all?{|k|row[k]==true||row[k]==false} &&
+        (!row[:bede]||row[:mine_entered]) && (!row[:rope]||row[:sonia_healed])
       row
     end
 

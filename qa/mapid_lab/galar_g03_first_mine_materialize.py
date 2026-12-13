@@ -1,7 +1,7 @@
 """Rebuild authenticated approved layouts once, then write detached story-page candidates.
 
 There is no Game.exe, full game install, save, map registration or encounter start.
-Return only counts/hashes to CI. The signed Sonia position is still pending.
+Return only counts/hashes to CI. No prospective actor is activated.
 """
 from hashlib import sha256
 import json
@@ -54,37 +54,53 @@ def stage(faces,inside,seed,pins,out):
     raw["city"]=(city_dir/"city-candidate.rxdata").read_bytes()
     role={k:ctx.loads((boards_dir/(k+"-role.rxdata")).read_bytes())[1] for k in sealed.BOARDS}
     role["city"]=ctx.loads((city_dir/"city-role.rxdata").read_bytes())[1]
-    # Verify the approved approach, authoritative collision, and the corridor
-    # remains connected with the prospective actor occupying its own cell.
-    footprint=(16,3)
-    mine_flags=flags(raw["mine"],role["mine"])
-    candidates={p for p,a in mine_flags.items() if a and all(n!=15 and tag!=10 for n,tag in a)}-{footprint}
-    q=deque([(32,43)])
-    seen={(32,43)}
-    for head in iter(q.popleft,None):
-        miles=mine_flags[head]
-        for bit,dx,dy,next_bit in ((1,0,1,8),(2,-1,0,4),(4,1,0,2),(8,0,-1,1)):
-            target=head[0]+dx,head[1]+dy
-            if target not in candidates or target in seen:continue
-            if any(n&bit for n,_ in miles) or any(n&next_bit for n,_ in mine_flags[target]):continue
-            seen.add(target);q.append(target)
-        if not q:break
-    ctx.check({(16,4),(16,1)}<=seen,"Bede contact blocks the approved dry path")
+    def distances(allowed,pmap,origin):
+        count={origin:0}
+        queue=deque([origin])
+        while queue:
+            point=queue.popleft()
+            for bit,dx,dy,back in ((1,0,1,8),(2,-1,0,4),(4,1,0,2),(8,0,-1,1)):
+                neighbor=point[0]+dx,point[1]+dy
+                if neighbor not in allowed or neighbor in count:
+                    continue
+                if any(p&bit for p,_ in pmap[point]) or any(p&back for p,_ in pmap[neighbor]):
+                    continue
+                count[neighbor]=count[point]+1
+                queue.append(neighbor)
+        return count
+
+    bede=(16,3),(16,4),8,"BlueGalarBedeQA"
+    sonia=(35,17),(35,18),8,"trainer_BLUE_GALAR_SONIA_QA"
+    mf=flags(raw["mine"],role["mine"])
+    mine_cells={cell for cell,values in mf.items() if values and all(p!=15 and tag!=10 for p,tag in values)}-{bede[0]}
+    mseen=distances(mine_cells,mf,(32,43))
+    ctx.check({bede[1],(16,1)}<=set(mseen),"Bede contact blocks the approved dry path")
+    rmeta=json.loads((faces/"03-rota-03-v2.json").read_bytes())["geometria"]["visual_mask_rows"]
+    rf=flags(raw["r03"],role["r03"])
+    ctx.check(all(rmeta[y][x]=="P" for x,y in sonia[:2]),"Sonia must be on the dry factory shoulder")
+    dry={cell for cell,values in rf.items() if values and all(p!=15 and tag!=10 for p,tag in values)
+         and rmeta[cell[1]][cell[0]] in ".P"}-{sonia[0]}
+    from_city=distances(dry,rf,(56,28))
+    from_mine=distances(dry,rf,(19,1))
+    ctx.check(len(from_city)==1092 and from_city.get((19,1))==64 and
+         from_city.get(sonia[1])==31 and from_mine.get(sonia[1])==35 and
+         not ({(37,9),(8,9),(34,18)} & {sonia[0],sonia[1]}) and
+         (37,9) not in from_city and (8,9) not in from_city,
+         "Sonia moved from shoulder, overlapped sign or opened dry shortcut")
     registry=json.loads((Path(__file__).with_name("extended_registry.json")).read_bytes())
     bodies,receipt=assemble(ctx=ctx,pages=pages,probe=corridors.check_cell,
         actor_probe=dry_visual_actor,raw=raw,roles=role,archive=archives,
-        actors={"first_mine_bede":(footprint,(16,4),8,"BlueGalarBedeQA")},
-        registry=registry,live_ids=set(),files_for_new_ids=set(),fixed_targets=set(),pbs_targets=set(),
-        staged_actor_subset=True)
+        actors={"first_mine_bede":bede,"route3_sonia":sonia},
+        registry=registry,live_ids=set(),files_for_new_ids=set(),fixed_targets=set(),pbs_targets=set())
     # Empty live inputs are valid here only because no live game tree is read
     # or mounted. A future mount must supply actual Data/PBS occupancy.
-    ctx.check(sum(len(row["authored_events"]) for row in receipt["rooms"].values())==9 and
+    ctx.check(sum(len(row["authored_events"]) for row in receipt["rooms"].values())==10 and
         all(sha256(bodies[k]).hexdigest()==r["native_candidate_sha256"] for k,r in receipt["rooms"].items()),
         "detached event ledger differs")
-    receipt.update(source_commit=os.environ["GITHUB_SHA"],edges=8,staged_actors=1,sonia_deferred=True,
+    receipt.update(source_commit=os.environ["GITHUB_SHA"],edges=8,staged_actors=2,sonia_shoulder=[35,17,35,18,8],
                    base_game_read=False,production_ids_assigned=False)
     (out/"galar-g03-detached-materialized-receipt.json").write_text(json.dumps(receipt,sort_keys=True)+"\n",encoding="utf-8")
-    print("MAPID_GALAR_G03_DETACHED_REAL_GEOMETRY_AND_ACTIONS_OK rooms=5 doors=8 bede=1 sonia_deferred=true native=false installer=false")
+    print("MAPID_GALAR_G03_DETACHED_REAL_GEOMETRY_AND_ACTIONS_OK rooms=5 doors=8 bede=1 sonia=1 dry_road_64=true native=false installer=false")
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))

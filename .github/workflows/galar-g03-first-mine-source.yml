@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/galar-g03-first-mine-source.yml'
       - 'scripts/regions/GalarFirstMineStory.rb'
+      - 'tests/mapid_galar_g03_sonia_reward_fixture.rb'
       - 'qa/mapid_lab/galar_mine_pbs/**'
 permissions:
   contents: read
@@ -27,4 +28,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Invalid first Mine module' }
           ruby -I . -r scripts/regions/GalarFirstMineStory.rb -e "m=BlueGalarFirstMineStory; abort if m.active; entries=File.read('qa/mapid_lab/galar_mine_pbs/trainers_galar_first_mine.txt').scan(/^Pokemon = ([A-Z]+),([0-9]+)$/).map{|id,level|[id.to_sym,level.to_i,0]}; abort unless entries==m::TEAM"
           if ($LASTEXITCODE -ne 0) { throw 'First Mine authoring contract mismatch' }
+          ruby tests/mapid_galar_g03_sonia_reward_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Failed authored Sonia heal and Rope retry fixture' }
           Write-Output 'MAPID_GALAR_G03_FIRST_MINE_SOURCE_ONLY_OK native=false installer=false'
