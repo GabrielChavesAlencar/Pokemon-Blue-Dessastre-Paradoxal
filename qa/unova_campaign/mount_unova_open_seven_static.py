@@ -19,7 +19,7 @@ CONFIG = {
     "key":"nuvema_town","original":[30,23],"size":[28,34],
     "art":"exteriors/nuvema-v1/Unova-Nuvema-V1-mapa-32px.png",
     "sha":"7881384415358aaf5ed9c8927322772c849f3a79941c0f38bf30781d0a3016de",
-    "open_floor":[(20,0,22,8),(8,8,22,9),(7,8,10,16),
+    "open_floor":[(20,0,22,8),(8,7,8,8),(8,8,22,9),(7,8,10,16),
                   (7,16,22,17),(20,8,22,16),(14,14,14,17),
                   (13,17,15,24),(6,25,22,26),(13,24,15,26)],
     "ports":{1:(4001,(7,8),(7,9),(14,14),(14,15)),
@@ -73,7 +73,7 @@ def mount_town(mid, worlds, tiles, archive):
     for eid,(_,old_pos,_,_,_) in cfg["ports"].items():
         check[eid].attrs["@x"],check[eid].attrs["@y"]=old_pos
     need(check==before and transfers(world)==old_transfers,"Original town event or guard changed")
-    need(anchors<=walk and anchors<=route(walk,min(anchors)),"Disconnected approved footprint")
+    need(anchors<=walk and anchors<=route(walk,min(anchors)),f"Disconnected approved footprint for {mid}; outside mask: {sorted(anchors-walk)}")
     w,h=cfg["size"]
     raw=(archive/cfg["art"]).read_bytes()
     need(sha256(raw).hexdigest()==cfg["sha"],"Town PNG signature differs")
