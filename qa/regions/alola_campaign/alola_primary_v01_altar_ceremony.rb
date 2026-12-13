@@ -109,7 +109,12 @@ module BlueAlolaV01AltarCeremony
       @outcome=:blocked
       n=state
       return unless n && n>=3 && owns?(:recon)
-      return @outcome=:already_explained if n==4
+      if n==4
+        if defined?(BlueAlolaV01UltraWarpRide) && BlueAlolaV01UltraWarpRide.ready?
+          return @outcome=BlueAlolaV01UltraWarpRide.start
+        end
+        return @outcome=:already_explained
+      end
       say("Esquadrão Ultra: Podemos emprestar #{edition[1]} para seguir Necrozma até a Ultra Megalópolis.")
       say("Lillie: Traga Nebby de volta. Nós vamos esperar aqui.")
       set(4)

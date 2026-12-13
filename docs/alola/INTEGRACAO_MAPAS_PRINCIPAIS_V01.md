@@ -593,3 +593,6 @@ A inscrição abre a prova mediante escolha. Jangmo-o Lv. 42 e Hakamo-o Lv. 44 s
 
 ### Altar da edição (6080) e primeira luta com Necrozma
 Dragonium Z libera a escadaria, e Lillie toca a flauta oposta à do jogador. Nebby evolui para Solgaleo em Ultra Sun ou Lunala em Ultra Moon. A fusão usa Dusk Mane/Dawn Wings Lv. 50 conforme a edição, sem captura. Tanto a vitória quanto a derrota legítimas levam à partida de Necrozma e à fala do Esquadrão Ultra. Os dois caminhos de resultado têm roteiros separados para o Game.exe; a viagem por Ultra Warp Ride é a próxima fase. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25).
+
+### Primeira Ultra Warp Ride e Ultra Megalopolis
+A viagem de história usa a montaria emprestada da edição oposta. A adaptação de QA usa setas no teclado, três faixas, orbes de energia, obstáculos e fendas brancas. Perder a fenda ou cancelar mantém o jogador no altar, sem conceder montaria. As fendas brancas da primeira viagem chegam à mesma Ultra Megalopolis (6092) e ao encontro na praça. A física tem teste leve de código; a tela e o fluxo do Game.exe foram preparados, ainda não executados. A torre permanece fechada. [Ultra Warp Ride de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25#Ultra_Warp_Ride).

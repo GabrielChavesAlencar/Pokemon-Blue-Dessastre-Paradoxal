@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 80,
+    "code_started": 81,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -465,8 +465,9 @@
     },
     {
       "key": "exteriors-61",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Primeira Ultra Warp Ride adaptada para teclado e chegada à praça 6092 programadas. Pendem a torre, serviços, retorno e Game.exe."
     },
     {
       "key": "interiors-01",

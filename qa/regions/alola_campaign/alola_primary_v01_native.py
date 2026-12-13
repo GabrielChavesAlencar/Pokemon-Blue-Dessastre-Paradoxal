@@ -120,6 +120,7 @@ from alola_primary_v01_vast_poni_third import mount as mount_vast_poni_third
 from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_final_valley
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
+from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4891,6 +4892,39 @@ def main():
         boot(game,altar_win_profile,"altar_ceremony_v01_win",f"{nonce},{win_marker},6080,8",win_env,1,timeout=480)
         require(sha(altar_win_save)==canyon_trial_sha and sha(altar_save)==altar_sha,"altar win altered authoritative scenario saves")
         print(win_marker,flush=True)
+        ultra_city_blob,ultra_city_legs=mount_ultra_warp_ride((maps_root/"ultra_megalopolis_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data),altar_path.read_bytes())
+        ultra_city_path=data/"Map6092.rxdata"
+        with ultra_city_path.open("xb") as out:
+            out.write(ultra_city_blob)
+        issued[ultra_city_path.name.casefold()]=sha(ultra_city_path)
+        index[6092]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Ultra Megalopolis","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in ultra_city_legs.items():
+            (data/f"alola-primary-v01-ultra-city-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_ultra_ride_course.rb","alola_primary_v01_ultra_warp_ride.rb","alola_primary_v01_ultra_warp_ride_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        ultra_city_runner=runner/"blue-alola-primary-ultra-warp-ride-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (ultra_city_runner/subdir).mkdir(parents=True)
+        ultra_city_save=ultra_city_runner/"saves"/altar_save.name
+        shutil.copyfile(altar_save,ultra_city_save)
+        require(sha(ultra_city_save)==altar_sha,"ultra_warp_ride needs authentic previous checkpoint")
+        ultra_city_env=dict(env,APPDATA=str(ultra_city_runner/"appdata"),LOCALAPPDATA=str(ultra_city_runner/"local"),
+                        USERPROFILE=str(ultra_city_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(ultra_city_runner))
+        ultra_city_mark="ALOLA_PRIMARY_V01_WARP_RIDE_FIRST_WHITE_NATIVE_OK"
+        ultra_city_cold="ALOLA_PRIMARY_V01_WARP_RIDE_FIRST_WHITE_REOPEN_OK"
+        boot(game,ultra_city_runner,"ultra_warp_ride_v01",f"{nonce},{ultra_city_mark},6092,2",ultra_city_env,1,timeout=360)
+        ultra_city_sha=sha(ultra_city_save)
+        require(ultra_city_sha!=altar_sha and list((ultra_city_runner/"saves").iterdir())==[ultra_city_save],
+                "ultra_warp_ride did not produce a single checkpoint")
+        boot(game,ultra_city_runner,"ultra_warp_ride_v01_cold",f"{nonce},{ultra_city_cold},6092,2",ultra_city_env,1,timeout=170)
+        require(sha(ultra_city_save)==ultra_city_sha and sha(altar_save)==altar_sha,"ultra_warp_ride modified the earlier save")
+        print(ultra_city_mark,flush=True)
+        print(ultra_city_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
