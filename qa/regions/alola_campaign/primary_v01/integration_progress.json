@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 20,
+    "code_started": 23,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -34,8 +34,9 @@
     },
     {
       "key": "routes-04",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Trecho por terra Heahea → Rota 4 → Paniola e ramal do Vale programados; faltam treinadores, itens e selvagens."
     },
     {
       "key": "routes-05",
@@ -194,13 +195,15 @@
     },
     {
       "key": "exteriors-16",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada/retorno do Vale programados; moldura, quiz, itens e encontros restantes pendentes."
     },
     {
       "key": "exteriors-17",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Chegada e cancela física programadas; faltam batalha de Hau, serviços, recompensas e entrada do Rancho."
     },
     {
       "key": "exteriors-18",

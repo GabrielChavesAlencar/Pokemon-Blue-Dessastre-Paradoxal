@@ -45,6 +45,7 @@ from alola_primary_v01_tauros_iki import mount as mount_tauros_iki
 from alola_primary_v01_photo_club import mount as mount_photo_club, approaches as photo_approaches
 from alola_primary_v01_mantine_crossing import mount as mount_mantine, approaches as mantine_approaches
 from alola_primary_v01_heahea_story import mount as mount_heahea_story
+from alola_primary_v01_route4_corridor import mount as mount_route4_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2169,6 +2170,48 @@ def main():
                 "Heahea story changed an earlier arrival save or approved maps")
         print(heahea_story_mark,flush=True)
         print(heahea_story_cold,flush=True)
+        base_city=akala_paths[6002]
+        require(sha(base_city)==issued[base_city.name.casefold()],"Route 4 needs the authentic Heahea story geometry")
+        route4_maps,route4_legs=mount_route4_corridor(base_city.read_bytes(),
+            {6013:(maps_root/"route4_usum_v01.json").read_bytes(),
+             6042:(maps_root/"pikachu_valley_usum_v01.json").read_bytes(),
+             6003:(maps_root/"paniola_town_usum_v01.json").read_bytes()},
+            reg,tiles[route_slot],index,snap(data))
+        base_city.write_bytes(route4_maps[6002])
+        issued[base_city.name.casefold()]=sha(base_city)
+        for mid,label in ((6013,b"[Alola QA] Rota 4"),(6042,b"[Alola QA] Vale Pikachu"),(6003,b"[Alola QA] Paniola Town")):
+            dst=data/f"Map{mid}.rxdata"
+            with dst.open("xb") as out:
+                out.write(route4_maps[mid])
+            issued[dst.name.casefold()]=sha(dst)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in route4_legs.items():
+            (data/f"alola-primary-v01-route4-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route4_corridor.rb","alola_primary_v01_route4_corridor_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route4=runner/"blue-alola-primary-route4-corridor-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route4/subdir).mkdir(parents=True)
+        route4_save=route4/"saves"/heahea_story_save.name
+        shutil.copyfile(heahea_story_save,route4_save)
+        require(sha(route4_save)==heahea_story_sha,"Route 4 needs Lillie's genuine directions")
+        route4_env=dict(env,APPDATA=str(route4/"appdata"),LOCALAPPDATA=str(route4/"local"),
+                        USERPROFILE=str(route4/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route4))
+        route4_mark="ALOLA_PRIMARY_V01_ROUTE4_AKALA_CORRIDOR_NATIVE_OK"
+        route4_cold="ALOLA_PRIMARY_V01_ROUTE4_AKALA_CORRIDOR_REOPEN_OK"
+        boot(game,route4,"route4_corridor_v01",f"{nonce},{route4_mark},6003,6",route4_env,1,timeout=260)
+        route4_sha=sha(route4_save)
+        require(route4_sha!=heahea_story_sha and list((route4/"saves").iterdir())==[route4_save],
+                "Route 4 did not save Paniola with its true opening")
+        boot(game,route4,"route4_corridor_v01_cold",f"{nonce},{route4_cold},6003,6",route4_env,1,timeout=220)
+        require(sha(route4_save)==route4_sha and sha(heahea_story_save)==heahea_story_sha and
+                sha(base_city)==issued[base_city.name.casefold()],"Route 4 changed a previous save or geometry")
+        print(route4_mark,flush=True)
+        print(route4_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
