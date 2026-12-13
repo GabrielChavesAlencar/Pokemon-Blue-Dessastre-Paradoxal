@@ -71,6 +71,7 @@ from alola_primary_v01_ulaula_arrival import mount as mount_ulaula_arrival
 from alola_primary_v01_malie_library import mount as mount_malie_library
 from alola_primary_v01_hokulani_bus import mount as mount_hokulani_bus
 from alola_primary_v01_hokulani_observatory import mount as mount_hokulani_obs
+from alola_primary_v01_sophocles_trial import mount as mount_sophocles_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3187,6 +3188,33 @@ def main():
         require(sha(observ_save)==observ_sha and sha(hokulani_save)==hokulani_sha,"Observatory changed earlier summit save")
         print(observ_mark,flush=True)
         print(observ_cold,flush=True)
+        sophocles_map,sophocles_legs=mount_sophocles_trial(observ_path.read_bytes(),tiles[home_slot])
+        observ_path.write_bytes(sophocles_map)
+        issued[observ_path.name.casefold()]=sha(observ_path)
+        for tag,leg in sophocles_legs.items():
+            (data/f"alola-primary-v01-sophocles-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_charjabug_roller.rb","alola_primary_v01_sophocles_trial.rb","alola_primary_v01_sophocles_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        sophocles=runner/"blue-alola-primary-sophocles-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (sophocles/subdir).mkdir(parents=True)
+        sophocles_save=sophocles/"saves"/observ_save.name
+        shutil.copyfile(observ_save,sophocles_save)
+        require(sha(sophocles_save)==observ_sha,"Sophocles needs authentic collected Charjabug and Observatory door")
+        sophocles_env=dict(env,APPDATA=str(sophocles/"appdata"),LOCALAPPDATA=str(sophocles/"local"),
+                          USERPROFILE=str(sophocles/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(sophocles))
+        sophocles_mark="ALOLA_PRIMARY_V01_SOPHOCLES_ROLLER_TOGEDEMARU_NATIVE_OK"
+        sophocles_cold="ALOLA_PRIMARY_V01_SOPHOCLES_ROLLER_TOGEDEMARU_REOPEN_OK"
+        boot(game,sophocles,"sophocles_trial_v01",f"{nonce},{sophocles_mark},6060,10",sophocles_env,1,timeout=525)
+        sophocles_sha=sha(sophocles_save)
+        require(sophocles_sha!=observ_sha and list((sophocles/"saves").iterdir())==[sophocles_save],
+                "Sophocles mask or native trial result missing")
+        boot(game,sophocles,"sophocles_trial_v01_cold",f"{nonce},{sophocles_cold},6060,10",sophocles_env,1,timeout=180)
+        require(sha(sophocles_save)==sophocles_sha and sha(observ_save)==observ_sha,
+                "Sophocles altered earlier Charjabug profile")
+        print(sophocles_mark,flush=True)
+        print(sophocles_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -408,3 +408,18 @@ jobs:
           assert len(source((root/"hokulani_observatory_usum_v01.json").read_bytes(),reg))==4
           print("ALOLA_PRIMARY_V01_HOKULANI_OBSERVATORY_APPROVED_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_sophocles_trial.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_sophocles_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_sophocles_trial_native.rb
+          ruby -I qa/regions/alola_campaign -ralola_primary_v01_charjabug_roller -e '
+            m=BlueAlolaV01CharjabugRoller
+            m::DOCUMENTED.each_with_index do |moves,n|
+              raise "initial grid already complete" if m.solved?(n,m.start(n))
+              raise "not the published USUM solution" unless m.solved?(n,m.board(n,moves))
+              m::ROTATIONS.each_key do |corner|
+                raise "corner rotation is not reversible" unless m.board(n,[corner]*4)==m.start(n)
+              end
+            end
+            puts "ALOLA_PRIMARY_V01_ROLLER_THREE_SOLUTIONS_OK"
+          '

@@ -434,3 +434,7 @@ Após a leitura em Malie, Rota 10 e o Monte Hokulani usam as matrizes aprovadas.
 ### Observatório: antes da prova de Sophocles
 
 Os quatro setores aprovados (saguão, corredor, sala de instrumentos e sala da grade) usam o MapID canônico 6060 e não se conectam por cortes de terreno. Sophocles pede a procura de três Charjabug; dois aparecem perto do centro, e o terceiro só se revela ao lado do ônibus depois dos dois primeiros. As coletas são marcadas na história, não capturas ou itens da mochila. A porta colorida só abre depois de voltar a Sophocles. Grade e batalhas ainda não implementadas nesta revisão. Prova Game.exe preparada, ainda sem executar.
+
+### Prova de Sophocles
+
+Os três circuitos têm grade 3×3, quatro rotações anti-horárias, reinício e opção de sair sem perder a montagem. A apresentação da grade foi adaptada a uma interface de opções 2D. A verificação leve confirma as sequências do detonado e a reversibilidade de quatro giros no mesmo canto. As linhas corretas chamam Elekid Nv.29, Electabuzz Nv.30 e Totem Togedemaru Nv.33 (Defesa +2, Sitrus Berry, Skarmory e Dedenne). Ninguém pode capturar durante a prova. Sophocles entrega Electrium Z, e Molayne entrega a Máscara do Professor só depois. A entrega a Kukui e o encontro com Guzma não foram antecipados. Sem Game.exe. [USUM Parte 16](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_16).
