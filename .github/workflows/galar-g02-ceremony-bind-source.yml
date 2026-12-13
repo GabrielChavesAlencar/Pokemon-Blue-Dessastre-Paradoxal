@@ -1,0 +1,29 @@
+name: "Galar G02 - compose and bind the ceremony source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g02-ceremony-bind-source.yml'
+      - 'scripts/regions/GalarCeremonyTransitBinding.rb'
+      - 'qa/mapid_lab/galar_g02_ceremony_compose.py'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check the dormant native binding and cohort composer
+        shell: pwsh
+        run: |
+          python -m py_compile qa/mapid_lab/galar_g02_ceremony_compose.py
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar ceremony assembly source' }
+          ruby -c scripts/regions/GalarCeremonyTransitBinding.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar ceremony binding source' }
+          ruby -I . -r scripts/regions/GalarCeremonyTransitBinding.rb -e "m=BlueGalarCeremonyTransitBinding; abort if m.mount!(cohort:'invalid',pins:{},verify_map:nil,starter:nil,registration:nil,hotel_rest:nil,ceremony:nil)"
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid binding must remain dormant' }
+          Write-Output 'MAPID_GALAR_G02_CEREMONY_BIND_AND_COMPOSE_SOURCE_OK native=false installer=false'
