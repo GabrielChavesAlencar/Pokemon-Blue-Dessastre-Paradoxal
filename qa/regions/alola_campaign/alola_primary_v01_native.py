@@ -90,6 +90,7 @@ from alola_primary_v01_po_town_gate import mount as mount_po_gate
 from alola_primary_v01_shady_clues import mount as mount_shady_clues
 from alola_primary_v01_shady_roof import mount as mount_shady_roof
 from alola_primary_v01_shady_guzma import mount as mount_shady_guzma
+from alola_primary_v01_aether_gladion import mount as mount_aether_gladion
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3866,6 +3867,35 @@ def main():
                 "Shady Guzma altered the roof-only proof")
         print(shady_guzma_mark,flush=True)
         print(shady_guzma_cold,flush=True)
+        aether_return_maps,aether_return_paths=mount_aether_gladion(
+            house_path.read_bytes(),yard_path.read_bytes(),route15_path.read_bytes(),tiles[route_slot],tiles[home_slot])
+        for mid,target in ((6103,house_path),(6067,yard_path)):
+            target.write_bytes(aether_return_maps[mid])
+            issued[target.name.casefold()]=sha(target)
+        for tag,(mid,leg) in aether_return_paths.items():
+            (data/f"alola-primary-v01-aether-gladion-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_gladion.rb","alola_primary_v01_aether_gladion_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether_gladion=runner/"blue-alola-primary-aether-gladion-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether_gladion/subdir).mkdir(parents=True)
+        aether_gladion_save=aether_gladion/"saves"/shady_guzma_save.name
+        shutil.copyfile(shady_guzma_save,aether_gladion_save)
+        require(sha(aether_gladion_save)==shady_guzma_sha,"Gladion requires the authentic return of Yungoos")
+        aether_gladion_env=dict(env,APPDATA=str(aether_gladion/"appdata"),LOCALAPPDATA=str(aether_gladion/"local"),
+                                USERPROFILE=str(aether_gladion/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether_gladion))
+        aether_gladion_mark="ALOLA_PRIMARY_V01_AETHER_GLADION_NANU_REQUEST_NATIVE_OK"
+        aether_gladion_cold="ALOLA_PRIMARY_V01_AETHER_GLADION_NANU_REQUEST_REOPEN_OK"
+        boot(game,aether_gladion,"aether_gladion_v01",f"{nonce},{aether_gladion_mark},6067,8",aether_gladion_env,1,timeout=725)
+        aether_gladion_sha=sha(aether_gladion_save)
+        require(aether_gladion_sha!=shady_guzma_sha and list((aether_gladion/"saves").iterdir())==[aether_gladion_save],
+                "Gladion or Nanu invitation not saved")
+        boot(game,aether_gladion,"aether_gladion_v01_cold",f"{nonce},{aether_gladion_cold},6067,8",aether_gladion_env,1,timeout=155)
+        require(sha(aether_gladion_save)==aether_gladion_sha and sha(shady_guzma_save)==shady_guzma_sha,
+                "Aether reunion modified the prior rescue proof")
+        print(aether_gladion_mark,flush=True)
+        print(aether_gladion_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

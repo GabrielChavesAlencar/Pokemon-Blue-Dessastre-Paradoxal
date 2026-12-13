@@ -494,3 +494,6 @@ O setor novo usa somente os tiles de Kanto já presentes no projeto. O desenho s
 
 ### Guzma e Yungoos na Shady House
 O duelo de USUM tem Golisopod, Masquerain e Pinsir, todos no nível 41. A derrota não solta Yungoos; a vitória libera o Pokémon da criança sem adicioná-lo ao grupo. Buginium Z fica separado no baú. Na saída, Nanu cura o grupo e Acerola leva Yungoos à Aether House. Próxima etapa: a volta à casa, o sequestro de Lillie/Nebby e Gladion. [Roteiro da parte 20](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).
+
+### Volta a Aether House e convite à grande prova
+A missão de Yungoos era uma distração: Hau relata que Plumeria levou Lillie e Nebby. Gladion desafia o jogador com Golbat e Zoroark no nível 42 e Type: Null no nível 43; o roteiro preserva a revanche. Nanu aguarda do lado de fora, revela ser kahuna de Ula'ula e pede que o jogador vá a Malie. Ainda não dispara a grande prova. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).
