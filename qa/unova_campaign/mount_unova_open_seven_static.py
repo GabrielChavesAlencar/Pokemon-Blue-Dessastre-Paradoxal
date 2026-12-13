@@ -90,7 +90,7 @@ def mount_town(mid, worlds, tiles, archive):
     return slug,art,{"map":mid,"reconnected":changes,"sha":cfg["sha"],"size":cfg["size"],
               "later_campaign_npcs_and_guards": "not applied: must rebind against their actual campaign base"}
 
-def run(stock, work, archive):
+def run(stock, work, archive, towns):
     compile_all(stock,work,archive)
     out=work/"opening-overlay"
     worlds={mid:loads((out/f"Data/Map{mid}.rxdata").read_bytes()) for mid in range(4000,4007)}
@@ -98,7 +98,8 @@ def run(stock, work, archive):
     tiles=deepcopy(prev)
     reg=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     records=[]
-    for mid,cfg in CONFIG.items():
+    for mid in towns:
+        cfg=CONFIG[mid]
         row=reg["unova:bw:"+cfg["key"]]
         need(row["id"]==mid and row["owner"]=="unova","Registry owner changed")
         name,art,proof=mount_town(mid,worlds,tiles,archive)
@@ -122,14 +123,17 @@ def run(stock, work, archive):
         need(loads(art)==world,"Map serialization failed")
         (out/f"Data/Map{mid}.rxdata").write_bytes(art)
     (out/DATA).write_bytes(serialize(tiles))
+    mounted_ids=sorted({4000,4001,4003,4004,4006,*towns})
     (work/"seven-receipt.json").write_text(json.dumps({"scope":"UR03 QA only, not combined campaign",
-       "mounts":sorted(worlds),"towns":records,"links":links,"engine_tested_by_this_job":False,
+       "mounts":mounted_ids,"towns":records,"links":links,"engine_tested_by_this_job":False,
        "campaign_deployed":False},indent=2)+"\n")
-    print("UNOVA_SEVEN_APPROVED_PILOT_MAPS_STATIC_OK",sorted(worlds),"links",len(links))
+    print("UNOVA_APPROVED_PILOT_TOWNS_STATIC_OK",mounted_ids,"links",len(links))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ("stock","work","archive"):
         p.add_argument("--"+arg,required=True,type=Path)
+    p.add_argument("--towns", choices=CONFIG, type=int, nargs="+", required=True)
     a=p.parse_args()
-    run(a.stock.resolve(strict=True),a.work.resolve(),a.archive.resolve(strict=True))
+    need(len(set(a.towns))==len(a.towns),"Duplicate town")
+    run(a.stock.resolve(strict=True),a.work.resolve(),a.archive.resolve(strict=True),a.towns)
