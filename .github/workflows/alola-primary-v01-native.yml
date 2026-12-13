@@ -41,6 +41,7 @@ on:
       - 'qa/regions/alola_campaign/alola_primary_v01_verdant_reward*'
       - 'qa/regions/alola_campaign/alola_primary_v01_verdant_post_recon*'
       - 'qa/regions/alola_campaign/alola_primary_v01_verdant_wild*'
+      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_capture*'
       - 'qa/regions/alola_campaign/primary_v01/verdant_usum_v01.json'
       - 'qa/regions/alola_campaign/primary_v01/berry_fields_usum_v01.json'
       - 'qa/regions/alola_campaign/primary_v01/big_wave_beach_usum_v01.json'
@@ -262,6 +263,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_capture_native.rb
+          if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_capture_native.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_wild.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_wild.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_wild_native.rb

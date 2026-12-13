@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[verdant_capture_v01 verdant_capture_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_verdant_capture_native"
+      return AlolaPrimaryV01VerdantCaptureProbe.run(phase,nonce,saves,profile)
+    end
     if phase=="verdant_wild_v01"
       require_relative "alola_primary_v01_verdant_wild_native"
       return AlolaPrimaryV01VerdantWildProbe.run(phase,nonce,saves,profile)

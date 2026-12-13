@@ -1652,6 +1652,34 @@ def main():
                 sha(cave_path)==issued[cave_path.name.casefold()] and sha(chamber_path)==issued[chamber_path.name.casefold()] and
                 not (data/"Map6012.rxdata").exists(),"cave table wrote its proof save, changed the gallery or advanced Route 3")
         print(wild_mark,flush=True)
+        name="alola_primary_v01_verdant_capture_native.rb"
+        shutil.copy2(Path(__file__).with_name(name),data/name)
+        capture=runner/"blue-alola-primary-verdant-capture-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (capture/subdir).mkdir(parents=True)
+        capture_save=capture/"saves"/post_save.name
+        shutil.copyfile(post_save,capture_save)
+        require(sha(capture_save)==post_sha and sha(wild_save)==post_sha,
+                "native capture needs the same unedited save as the proved cave table")
+        capture_env=dict(env,APPDATA=str(capture/"appdata"),LOCALAPPDATA=str(capture/"local"),
+                         USERPROFILE=str(capture/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(capture))
+        capture_mark="ALOLA_PRIMARY_V01_VERDANT_STEP_CAPTURE_NATIVE_OK"
+        capture_cold="ALOLA_PRIMARY_V01_VERDANT_CAPTURE_REOPEN_OK"
+        boot(game,capture,"verdant_capture_v01",f"{nonce},{capture_mark},{VERDANT},4",capture_env,1,timeout=290)
+        capture_sha=sha(capture_save)
+        witness=capture/"verdant-caught-session.json"
+        require(witness.is_file() and capture_sha!=post_sha and list((capture/"saves").iterdir())==[capture_save],
+                "Verdant native catch did not write its own witness/save")
+        caught=json.loads(witness.read_text(encoding="utf8"))
+        require(caught["nonce"]==nonce and caught["position"][0]==VERDANT and caught["caught"][4]=="QUICKBALL",
+                "Verdant native capture witness did not match the staged floor and item")
+        boot(game,capture,"verdant_capture_v01_cold",f"{nonce},{capture_cold},{VERDANT},4",capture_env,1,timeout=210)
+        require(sha(capture_save)==capture_sha and sha(post_save)==post_sha and sha(wild_save)==post_sha and
+                sha(cave_path)==issued[cave_path.name.casefold()] and not (data/"Map6012.rxdata").exists(),
+                "Verdant capture altered a predecessor save, the gallery or the Route 3 gate")
+        print("ALOLA_PRIMARY_V01_VERDANT_NATIVE_CAUGHT",*caught["caught"][1:],flush=True)
+        print(capture_mark,flush=True)
+        print(capture_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1672,6 +1700,8 @@ def main():
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
+        "verdant_capture_native":True,"verdant_capture_cold":True,"verdant_caught_species":caught["caught"][1],
+        "verdant_caught_form":caught["caught"][2],"verdant_caught_ball":caught["caught"][4],"verdant_capture_route3_open":False,
         "verdant_wild_table_native":True,"verdant_wild_native_draws":600,"verdant_wild_source_range":[8,11],
         "verdant_wild_source_weights":[35,35,30],"verdant_wild_route3_open":False,
         "verdant_post_recon_native":True,"verdant_post_recon_cold":True,
