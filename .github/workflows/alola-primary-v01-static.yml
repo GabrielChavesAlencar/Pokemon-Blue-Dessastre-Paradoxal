@@ -175,3 +175,7 @@ jobs:
           assert set(source(raw,reg))=={6014,6045}
           print("ALOLA_PRIMARY_V01_ROUTE5_BROOKLET_APPROVED_ART_OWNERS_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_brooklet_lana.py qa/regions/alola_campaign/alola_primary_v01_native.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_lana.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_lana_native.rb

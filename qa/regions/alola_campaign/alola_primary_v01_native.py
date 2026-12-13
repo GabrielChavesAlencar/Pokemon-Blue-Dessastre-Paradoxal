@@ -49,6 +49,7 @@ from alola_primary_v01_route4_corridor import mount as mount_route4_corridor
 from alola_primary_v01_paniola_story import mount as mount_paniola_story
 from alola_primary_v01_stoutland_search import mount as mount_stoutland_search
 from alola_primary_v01_route5_story import mount as mount_route5_story
+from alola_primary_v01_brooklet_lana import mount as mount_brooklet_lana
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2328,6 +2329,34 @@ def main():
                 sha(ranch_path)==issued[ranch_path.name.casefold()],"Route 5 altered an older Ranch save or map")
         print(route5_mark,flush=True)
         print(route5_cold,flush=True)
+        hill_path=data/"Map6045.rxdata"
+        hill_and_lana,lana_legs=mount_brooklet_lana(hill_path.read_bytes(),tiles[route_slot])
+        hill_path.write_bytes(hill_and_lana)
+        issued[hill_path.name.casefold()]=sha(hill_path)
+        require((game/"Graphics/Characters/NPC_USUM_Lana.png").is_file(),"missing pinned USUM Lana sprite")
+        for tag,leg in lana_legs.items():
+            (data/f"alola-primary-v01-brooklet-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_brooklet_lana.rb","alola_primary_v01_brooklet_lana_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        lana=runner/"blue-alola-primary-brooklet-lana-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (lana/subdir).mkdir(parents=True)
+        lana_save=lana/"saves"/route5_save.name
+        shutil.copyfile(route5_save,lana_save)
+        require(sha(lana_save)==route5_sha,"Brooklet needs an authenticated Route 5 ending")
+        lana_env=dict(env,APPDATA=str(lana/"appdata"),LOCALAPPDATA=str(lana/"local"),
+                      USERPROFILE=str(lana/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(lana))
+        lana_mark="ALOLA_PRIMARY_V01_LANA_LAPRAS_NATIVE_OK"
+        lana_cold="ALOLA_PRIMARY_V01_LANA_LAPRAS_REOPEN_OK"
+        boot(game,lana,"brooklet_lana_v01",f"{nonce},{lana_mark},6045,4",lana_env,1,timeout=200)
+        lana_sha=sha(lana_save)
+        require(lana_sha!=route5_sha and list((lana/"saves").iterdir())==[lana_save],
+                "no verified Lapras registration save")
+        boot(game,lana,"brooklet_lana_v01_cold",f"{nonce},{lana_cold},6045,4",lana_env,1,timeout=120)
+        require(sha(lana_save)==lana_sha and sha(route5_save)==route5_sha,"Lapras altered a prior QA save")
+        print(lana_mark,flush=True)
+        print(lana_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
