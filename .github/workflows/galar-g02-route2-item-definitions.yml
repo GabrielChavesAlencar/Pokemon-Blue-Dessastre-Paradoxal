@@ -1,0 +1,34 @@
+name: Galar G02 - Route 2 key items and reusable TM definitions
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_route02_pbs/items_galar_route02.txt'
+      - 'qa/mapid_lab/galar_g02_route2_item_definitions.py'
+      - '.github/workflows/galar-g02-route2-item-definitions.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-route2-items
+  cancel-in-progress: false
+jobs:
+  route2-items:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: verified_decades_route2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /PBS/moves.txt
+            /PBS/items.txt
+      - name: Validate the five dedicated IDs without changing stock data
+        run: python3 qa/mapid_lab/galar_g02_route2_item_definitions.py verified_decades_route2/PBS

@@ -1,0 +1,42 @@
+# Galar base Route 2. Dedicated IDs; do not rewrite historical TM57/TM69.
+[BLUE_GALAR_ENDORSEMENT]
+Name = Carta de Endosso
+NamePlural = Cartas de Endosso
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Carta de Leon que permite inscrever-se no Desafio de Ginásios de Galar.
+#-------------------------------
+[BLUE_GALAR_WISHINGSTAR]
+Name = Estrela dos Desejos
+NamePlural = Estrelas dos Desejos
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Uma estrela encontrada em Galar, usada na criação da Pulseira Dynamax.
+#-------------------------------
+[BLUE_GALAR_DYNAMAXBAND]
+Name = Pulseira Dynamax
+NamePlural = Pulseiras Dynamax
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Pulseira feita pela Professora Magnolia com uma Estrela dos Desejos.
+#-------------------------------
+[BLUE_GALAR_TM_PAYBACK]
+Name = TM57 de Galar
+NamePlural = TMs57 de Galar
+Pocket = 9
+Price = 0
+FieldUse = TM
+Move = PAYBACK
+Description = Ensina Payback. Este disco é da numeração de Galar.
+#-------------------------------
+[BLUE_GALAR_TM_PSYCHOCUT]
+Name = TM69 de Galar
+NamePlural = TMs69 de Galar
+Pocket = 9
+Price = 0
+FieldUse = TM
+Move = PSYCHOCUT
+Description = Ensina Psycho Cut. Este disco é da numeração de Galar.
