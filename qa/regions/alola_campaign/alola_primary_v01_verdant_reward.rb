@@ -23,7 +23,7 @@ module BlueAlolaV01VerdantReward
 
   class << self
     attr_reader :outcome
-    def say(line); pbMessage(line); end
+    def say(line); pbMessage(line.dup); end
 
     def exact_page?(e)
       p=e && e.pages.one? && e.pages.first

@@ -16,8 +16,8 @@ module BlueAlolaV01VerdantOffer
 
   class << self
     attr_reader :outcome
-    def say(line); pbMessage(line); end
-    def confirm?; pbConfirmMessage("Ilima: Você quer começar a prova de Verdant Cavern?"); end
+    def say(line); pbMessage(line.dup); end
+    def confirm?; pbConfirmMessage("Ilima: Você quer começar a prova de Verdant Cavern?".dup); end
 
     def state
       owner=S.seal(KEY)
