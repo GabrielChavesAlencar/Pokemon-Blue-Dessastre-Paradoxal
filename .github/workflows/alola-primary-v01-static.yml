@@ -259,3 +259,7 @@ jobs:
           assert source((root/"lush_jungle_usum_v01.json").read_bytes(),reg)["map_id"]==6048
           print("ALOLA_PRIMARY_V01_LUSH_JUNGLE_ART_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_lush_forage.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_forage.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_forage_native.rb

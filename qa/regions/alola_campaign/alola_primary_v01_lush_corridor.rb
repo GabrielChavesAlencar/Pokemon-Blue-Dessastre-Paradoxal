@@ -91,8 +91,13 @@ module BlueAlolaV01LushCorridor
     def mallow
       @outcome=:blocked
       return unless stage && stage>=1 && owns?(:mallow)
-      say("Mallow: Bem-vindo à Lush Jungle. A minha prova começa nos pontos de coleta da floresta.")
-      @outcome=:awaiting_trial
+      if defined?(BlueAlolaV01LushForage)
+        @outcome=BlueAlolaV01LushForage.meet_mallow
+      else
+        say("Mallow está organizando a prova da floresta.")
+        @outcome=:awaiting_trial
+      end
+      return @outcome
     end
   end
 end

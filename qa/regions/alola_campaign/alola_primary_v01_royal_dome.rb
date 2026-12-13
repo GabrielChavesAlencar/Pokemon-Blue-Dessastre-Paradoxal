@@ -63,7 +63,12 @@ module BlueAlolaV01RoyalDome
     def demonstration
       @outcome=:blocked
       return unless introduced? && owns?(:demonstration)
-      @outcome=BlueAlolaV01RoyalPractice.invoke
+      if defined?(BlueAlolaV01RoyalPractice)
+        @outcome=BlueAlolaV01RoyalPractice.invoke
+      else
+        say("O Mascarado está preparando a demonstração.")
+        @outcome=:not_programmed
+      end
       return @outcome
     end
   end

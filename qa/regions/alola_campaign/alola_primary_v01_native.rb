@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[lush_forage_v01 lush_forage_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_lush_forage_native"
+      return AlolaPrimaryV01LushForageProbe.run(phase,nonce,saves,profile)
+    end
     if %w[lush_corridor_v01 lush_corridor_v01_cold].include?(phase)
       require_relative "alola_primary_v01_lush_corridor_native"
       return AlolaPrimaryV01LushCorridorProbe.run(phase,nonce,saves,profile)

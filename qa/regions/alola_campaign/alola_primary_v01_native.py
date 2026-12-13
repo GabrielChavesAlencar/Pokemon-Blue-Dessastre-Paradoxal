@@ -58,6 +58,7 @@ from alola_primary_v01_wela_summit import mount as mount_wela_summit
 from alola_primary_v01_wela_trial import mount as mount_wela_trial
 from alola_primary_v01_dividing_peak import mount as mount_dividing_peak
 from alola_primary_v01_lush_corridor import mount as mount_lush_corridor
+from alola_primary_v01_lush_forage import mount as mount_lush_forage
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2664,6 +2665,33 @@ def main():
         require(sha(lush_save)==lush_sha and sha(peak_save)==peak_sha,"Lush Jungle altered a prior save")
         print(lush_mark,flush=True)
         print(lush_cold,flush=True)
+        forage_map,forage_legs=mount_lush_forage(lush_path.read_bytes(),tiles[route_slot])
+        lush_path.write_bytes(forage_map)
+        issued[lush_path.name.casefold()]=sha(lush_path)
+        require((game/"Graphics/Characters/berrytree_MAGOBERRY.png").is_file(),"missing stock Mago tree sprite")
+        for tag,leg in forage_legs.items():
+            (data/f"alola-primary-v01-lush-forage-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_lush_forage.rb","alola_primary_v01_lush_forage_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        forage=runner/"blue-alola-primary-lush-forage-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (forage/subdir).mkdir(parents=True)
+        forage_save=forage/"saves"/lush_save.name
+        shutil.copyfile(lush_save,forage_save)
+        require(sha(forage_save)==lush_sha,"Mallow foraging requires authenticated Jungle arrival")
+        forage_env=dict(env,APPDATA=str(forage/"appdata"),LOCALAPPDATA=str(forage/"local"),
+                        USERPROFILE=str(forage/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(forage))
+        forage_mark="ALOLA_PRIMARY_V01_MALLOW_FORAGE_NATIVE_OK"
+        forage_cold="ALOLA_PRIMARY_V01_MALLOW_FORAGE_REOPEN_OK"
+        boot(game,forage,"lush_forage_v01",f"{nonce},{forage_mark},6048,15",forage_env,1,timeout=440)
+        forage_sha=sha(forage_save)
+        require(forage_sha!=lush_sha and list((forage/"saves").iterdir())==[forage_save],
+                "Mallow did not preserve all three ingredient choices")
+        boot(game,forage,"lush_forage_v01_cold",f"{nonce},{forage_cold},6048,15",forage_env,1,timeout=160)
+        require(sha(forage_save)==forage_sha and sha(lush_save)==lush_sha,"foraging touched earlier Jungle save")
+        print(forage_mark,flush=True)
+        print(forage_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

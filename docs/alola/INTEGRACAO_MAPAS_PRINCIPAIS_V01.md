@@ -374,3 +374,7 @@ O diálogo de Mohn após a recompensa de Kiawe precede a liberação pela guia. 
 ### Colress, Rota 5 alta e Lush Jungle
 
 Colress entrega um TM43 regional único para Flame Charge. O TM43 padrão de Blue continua ensinando Volt Switch: não houve mudança da base nem de outras regiões. Montadas as passagens recíprocas da Rota 8 para a **parte alta** da Rota 5 e desta para a entrada da floresta, com Mallow na chegada. O lado de Rancho/Brooklet continua separado por desnível; o bolsão de Machamp na Rota 8 não vira atalho. A etapa não implementa ainda a prova de Mallow, o salto de descida, interiores, fósseis ou encontros comuns. Caminhos e geometria foram checados em fonte; Game.exe fica para o lote final.
+
+### Mallow: Bolsa de Coleta e receita
+
+A prova USUM usa Mago Berry, mel e Big Root, nessa ordem. A placa A leva às árvores, B aos arbustos e D às raízes. As transferências ligam somente os marcos aprovados e não conectam artificialmente os setores pelo chão. Mallow oferece uma Bolsa de Coleta regional; o que foi escolhido fica registrado na receita, não vira item regular na mochila. Cozinhar só ocorre depois das três escolhas, e reabrir não as apaga. As batalhas causadas por escolhas erradas e o Totem ainda não foram ligados. Pequena correção de encadeamento: os atores de fases anteriores continuam funcionando antes de suas rotinas subsequentes serem montadas. Verificação de caminhos e fonte, sem Game.exe.

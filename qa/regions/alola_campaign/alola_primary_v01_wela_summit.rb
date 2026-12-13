@@ -56,7 +56,12 @@ module BlueAlolaV01WelaSummit
     def kiawe
       @outcome=:blocked
       return unless owns?(:kiawe)
-      @outcome=BlueAlolaV01WelaTrial.trial
+      if defined?(BlueAlolaV01WelaTrial)
+        @outcome=BlueAlolaV01WelaTrial.trial
+      else
+        say("Kiawe está preparando a apresentação dos Marowak.")
+        @outcome=:awaiting_trial
+      end
       return @outcome
     end
   end
