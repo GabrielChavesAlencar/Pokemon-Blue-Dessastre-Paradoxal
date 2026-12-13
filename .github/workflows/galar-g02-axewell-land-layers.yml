@@ -1,0 +1,59 @@
+name: Galar G02 - stage Rolling Fields and East Lake dry land
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_g02_axewell_land_layers.py
+      - .github/workflows/galar-g02-axewell-land-layers.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-axewell-land-layers
+  cancel-in-progress: false
+jobs:
+  stage-axewell-land:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout exact approved Wild Area trail art
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_g02_exteriors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.png
+      - name: Compile both dry map components and reject unsupported transitions
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/g02-deps"
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/g02-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g02_axewell_land_layers.py \
+            approved_g02_exteriors/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$archive" "$RUNNER_TEMP/g02-axewell-land"
+      - name: Upload only proof JSON, no source art or native payload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-axewell-land-layers-receipt
+          path: ${{ runner.temp }}/g02-axewell-land/receipt.json
+          if-no-files-found: error
+          retention-days: 7
