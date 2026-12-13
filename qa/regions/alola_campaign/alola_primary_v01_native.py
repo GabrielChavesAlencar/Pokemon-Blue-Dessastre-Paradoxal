@@ -77,6 +77,7 @@ from alola_primary_v01_route11 import mount as mount_route11
 from alola_primary_v01_mudsdale import mount as mount_mudsdale
 from alola_primary_v01_route13 import mount as mount_route13
 from alola_primary_v01_tapu_village import mount as mount_tapu_village
+from alola_primary_v01_aether_approach import mount as mount_aether_approach
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3400,6 +3401,43 @@ def main():
         print(f"Tapu Village grass={len(tapu_grass)}")
         print(tapu_mark,flush=True)
         print(tapu_cold,flush=True)
+        approach_maps,approach_paths=mount_aether_approach(
+            {i:(maps_root/name).read_bytes() for i,name in ((6024,"route15_usum_v01.json"),(6067,"aether_house_exterior_usum_v01.json"))},
+            tapu_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        tapu_path.write_bytes(approach_maps[6007])
+        issued[tapu_path.name.casefold()]=sha(tapu_path)
+        for mid,label in ((6024,b"[Alola QA] Rota 15"),(6067,b"[Alola QA] Aether House exterior")):
+            target=data/f"Map{mid}.rxdata"
+            with target.open("xb") as out:
+                out.write(approach_maps[mid])
+            issued[target.name.casefold()]=sha(target)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in approach_paths.items():
+            (data/f"alola-primary-v01-aether-approach-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_approach.rb","alola_primary_v01_aether_approach_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        approach=runner/"blue-alola-primary-aether-approach-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (approach/subdir).mkdir(parents=True)
+        approach_save=approach/"saves"/tapu_save.name
+        shutil.copyfile(tapu_save,approach_save)
+        require(sha(approach_save)==tapu_sha,"Aether House needs authentic Tapu Village")
+        approach_env=dict(env,APPDATA=str(approach/"appdata"),LOCALAPPDATA=str(approach/"local"),
+                          USERPROFILE=str(approach/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(approach))
+        approach_mark="ALOLA_PRIMARY_V01_AETHER_HOUSE_COURTYARD_NATIVE_OK"
+        approach_cold="ALOLA_PRIMARY_V01_AETHER_HOUSE_COURTYARD_REOPEN_OK"
+        boot(game,approach,"aether_approach_v01",f"{nonce},{approach_mark},6067,2",approach_env,1,timeout=330)
+        approach_sha=sha(approach_save)
+        require(approach_sha!=tapu_sha and list((approach/"saves").iterdir())==[approach_save],
+                "Aether House courtyard did not persist")
+        boot(game,approach,"aether_approach_v01_cold",f"{nonce},{approach_cold},6067,2",approach_env,1,timeout=280)
+        require(sha(approach_save)==approach_sha and sha(tapu_save)==tapu_sha,"Aether courtyard modified Tapu proof")
+        print(approach_mark,flush=True)
+        print(approach_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

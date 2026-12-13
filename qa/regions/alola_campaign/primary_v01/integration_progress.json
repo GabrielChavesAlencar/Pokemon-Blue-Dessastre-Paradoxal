@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 57,
+    "code_started": 59,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -99,8 +99,9 @@
     },
     {
       "key": "routes-15",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Caminho inicial por terra entre Tapu Village e Aether House programado. Pendem Sharpedo, trecho alto, Rota 16, eventos, treinadores, itens e selvagens."
     },
     {
       "key": "routes-16",
@@ -332,8 +333,9 @@
     },
     {
       "key": "exteriors-38",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Pátio e acesso pela Rota 15 programados com porta guardada. Pendem entrada do vestíbulo, cena de Lillie/Skull, prêmios e teste."
     },
     {
       "key": "exteriors-39",
