@@ -1,8 +1,6 @@
 """Prospective rail cohort compiler, to be used only by hosted Windows QA."""
 from pathlib import Path
 import json
-from PIL import Image,ImageDraw
-import numpy as np
 
 BASE_IDS={"city":7001,"wedgehurst_hall":7023,"wild_hall":7099,"meetup":7038}
 LAND_IDS={"rolling":7039,"east":7042,"motostoke":7002}
@@ -88,6 +86,8 @@ def side(lab,check,raw,role,stand,wanted):
     raise ValueError("no native sealed Action cap near dry corridor approach "+str(stand))
 
 def dry_sign(check,masks,approved,cfg,raw,flags,cap,stand,face):
+    from PIL import Image
+    import numpy as np
     pin=cfg["art"]
     data=(approved/(cfg["slug"]+".png")).read_bytes()
     from hashlib import sha256
@@ -106,6 +106,7 @@ def dry_sign(check,masks,approved,cfg,raw,flags,cap,stand,face):
     return cap,stand,face
 
 def sign_png():
+    from PIL import Image,ImageDraw
     from io import BytesIO
     # Isolated small, original wood waymark; no change to the approved map
     # tiles or copy of a game sprite. All character animation cells identical.
