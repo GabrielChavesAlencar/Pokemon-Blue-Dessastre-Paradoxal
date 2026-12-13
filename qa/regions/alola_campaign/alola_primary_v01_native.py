@@ -56,6 +56,7 @@ from alola_primary_v01_royal_dome import mount as mount_royal_dome
 from alola_primary_v01_wela_corridor import mount as mount_wela_corridor
 from alola_primary_v01_wela_summit import mount as mount_wela_summit
 from alola_primary_v01_wela_trial import mount as mount_wela_trial
+from alola_primary_v01_dividing_peak import mount as mount_dividing_peak
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2584,6 +2585,45 @@ def main():
                 "Kiawe trial altered the previous corridor save")
         print(kiawe_trial_mark,flush=True)
         print(kiawe_trial_cold,flush=True)
+        r7_path=data/"Map6016.rxdata"
+        peak_maps,peak_legs=mount_dividing_peak(r7_path.read_bytes(),wela_path.read_bytes(),
+            (maps_root/"dividing_peak_usum_v01.json").read_bytes(),(maps_root/"route8_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],cave_sheet,index,snap(data))
+        r7_path.write_bytes(peak_maps[6016])
+        issued[r7_path.name.casefold()]=sha(r7_path)
+        for mid,label in ((6047,b"[Alola QA] Dividing Peak Tunnel"),(6017,b"[Alola QA] Rota 8")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(peak_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in peak_legs.items():
+            (data/f"alola-primary-v01-dividing-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_dividing_peak.rb","alola_primary_v01_dividing_peak_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        peak=runner/"blue-alola-primary-dividing-peak-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (peak/subdir).mkdir(parents=True)
+        peak_save=peak/"saves"/kiawe_trial_save.name
+        shutil.copyfile(kiawe_trial_save,peak_save)
+        require(sha(peak_save)==kiawe_trial_sha,"Dividing Peak needs authenticated Firium Z/Glide receipt")
+        peak_env=dict(env,APPDATA=str(peak/"appdata"),LOCALAPPDATA=str(peak/"local"),
+                      USERPROFILE=str(peak/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(peak))
+        peak_mark="ALOLA_PRIMARY_V01_MOHN_DIVIDING_PEAK_NATIVE_OK"
+        peak_cold="ALOLA_PRIMARY_V01_MOHN_DIVIDING_PEAK_REOPEN_OK"
+        boot(game,peak,"dividing_peak_v01",f"{nonce},{peak_mark},6017,5",peak_env,1,timeout=430)
+        peak_sha=sha(peak_save)
+        require(peak_sha!=kiawe_trial_sha and list((peak/"saves").iterdir())==[peak_save],
+                "Dividing Peak did not preserve its complete dialogue/transfer chain")
+        boot(game,peak,"dividing_peak_v01_cold",f"{nonce},{peak_cold},6017,5",peak_env,1,timeout=180)
+        require(sha(peak_save)==peak_sha and sha(kiawe_trial_save)==kiawe_trial_sha,
+                "Dividing Peak altered earlier Wela save")
+        print(peak_mark,flush=True)
+        print(peak_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

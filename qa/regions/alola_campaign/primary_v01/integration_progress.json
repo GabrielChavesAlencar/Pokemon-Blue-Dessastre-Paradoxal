@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 31,
+    "code_started": 33,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -54,12 +54,13 @@
       "key": "routes-07",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Passagens com Royal Avenue e Parque Wela programadas após Kiawe, túnel fechado. Pendentes exploração aquática, carta da prova, itens e selvagens."
+      "review": "Passagens Royal/Wela, Mohn e guia do túnel após Kiawe programados. Pendem Pelago funcional, natação, itens, treinadores e selvagens."
     },
     {
       "key": "routes-08",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Mapa aprovado e travessia recíproca do túnel programados. Restam todos os NPCs, serviços, itens, selvagens e o acesso a Rota 5 norte."
     },
     {
       "key": "routes-09",
@@ -488,8 +489,9 @@
     },
     {
       "key": "interiors-09",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Passagem recíproca R7/R8 e diálogo da Ultra Recon com trava até concluir programados. Kecleon/Wimpod, itens e validação no motor pendentes."
     },
     {
       "key": "interiors-10",

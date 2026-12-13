@@ -366,3 +366,7 @@ As conexões A, B e C usam os marcos aprovados sem modificar um tile nem juntar 
 ### Wela: as três danças de Kiawe
 
 A candidata apresenta três comparações de dança no topo. Só acerto mais vitória avança: Marowak de Alola Lv.18, o caminhante David com Magmar, e então **Marowak de Alola Totem** Lv.22 com Speed +2, Thick Club e Salazzle como aliado SOS (não Salazzle Totem de Sun/Moon). Recompensa atômica: Firium Z e dez Quick Balls, com registro do direito a Charizard Glide. O registro ainda não implementa a viagem; o Túnel Dividing Peak continua fechado. Os guardas de escalonamento de Brooklet e Wela pertencem apenas às batalhas roteirizadas na cópia do motor de QA. Provas de recusas, tentativa errada, derrota, três vitórias, Salazzle e persistência foram escritas; nenhum Game.exe executado. Referência: [Pokémon USUM, Part 9](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_9).
+
+### Mohn, Dividing Peak Tunnel e Rota 8
+
+O diálogo de Mohn após a recompensa de Kiawe precede a liberação pela guia. O corredor usa o setor de caverna aprovado 6047 e chega à Rota 8 (6017). O diálogo da dupla Ultra Recon, sem batalha, libera a saída norte. O marcador de história do Poké Pelago não implementa o próprio minigame. Kecleon, Wimpod, itens e os serviços e eventos de Rota 8 ainda precisam ser ligados. A geometria dos acessos e o vínculo com o registro central foram conferidos; Game.exe não disparado.
