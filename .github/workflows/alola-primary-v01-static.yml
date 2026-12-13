@@ -793,3 +793,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_flute.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_flute_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_skull_gate.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_skull_gate_native.rb

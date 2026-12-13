@@ -569,3 +569,6 @@ Cada Exeggutor aciona um Pinsir selvagem próprio (dois Lv. 42, um Lv. 43). Fuga
 
 ### Flauta de Exeggutor Island
 Após os três resgates, um Exeggutor transporta o jogador entre pé e topo do patamar. A flauta do pedestal requer confirmar a retirada: Sun Flute em Ultra Sun, Moon Flute em Ultra Moon. A outra fica com Lillie. Os itens usam IDs regionais e não substituem as flautas normais do Blue. Se a bolsa estiver cheia, a flauta fica no lugar. A saída retorna a Seafolk de barco, sem liberar o cânion antes de sua ligação.
+
+### Retorno de Exeggutor e bloqueio Skull em Ancient Poni Path
+Os recrutas usam as equipes de **USUM**: Ekans Lv. 45, depois Fomantis, Mareanie, Houndour, Golbat e Raticate de Alola, todos Lv. 45 (não as equipes de Sun/Moon). Plumeria pede o resgate de Guzma, oferece um Poisonium Z, e Lillie cura uma vez. O prêmio pode ser retirado depois se a bolsa estiver cheia. O mapa do cânion ainda é uma etapa separada. [Tabela de USUM](https://bulbapedia.bulbagarden.net/wiki/Ancient_Poni_Path#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon_2), [golpes](https://www.serebii.net/pokearth/alola/ancientponipath.shtml).
