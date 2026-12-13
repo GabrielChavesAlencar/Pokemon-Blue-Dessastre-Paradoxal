@@ -39,7 +39,7 @@ def mount(blob,t):
     legs={"lillie":path((14,17),ROWS["lillie"][2],f),"lusamine":path(ROWS["lillie"][2],ROWS["lusamine"][2],f),
           "nebby":path(ROWS["lusamine"][2],ROWS["nebby"][2],f),
           "recon":path(ROWS["nebby"][2],ROWS["recon"][2],f),
-          "exit":path(ROWS["recon"][2],(14,17),f)}
+          "exit":path(ROWS["recon"][2],(14,17),f),"rest_exit":path(ROWS["lillie"][2],(14,17),f)}
     out=serialize(m,extra_classes=CLASSES)
     need(loads(out)==m and g==layout(m) and all(old[i]==m.attrs["@events"][i] for i in old),
          "Lusamine stage cannot change the approved chamber tiles or entry")

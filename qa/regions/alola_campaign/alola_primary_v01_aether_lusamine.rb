@@ -53,6 +53,9 @@ module BlueAlolaV01AetherLusamine
         put(1)
         return @outcome=:challenged
       end
+      if n==3 && defined?(BlueAlolaV01AetherDepartPoni) && !BlueAlolaV01AetherDepartPoni.passed?(:rested)
+        return @outcome=BlueAlolaV01AetherDepartPoni.rest
+      end
       say(cosmoem? ? "Lillie: Eu vou cuidar de você, Nebby." : "Lillie: Por favor, ajude Nebby.")
       @outcome=:spoken
     end

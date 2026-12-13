@@ -527,3 +527,6 @@ O exterior mantém o proprietário 6091. Os dois interiores usam tilesets difere
 
 ### Lusamine, a passagem e Nebby
 Após Lillie confrontar Lusamine, a batalha usa seus cinco Pokémon de USUM no Lv. 47. Derrota não dispara a passagem. Vitória inicia a cena de fuga de Lusamine e Guzma e muda a página visual de Nebby de Cosmog para Cosmoem, sem capturá-lo nem modificar a Pokédex. Dulse/Soliera explica o papel de Necrozma e de Solgaleo/Lunala conforme a edição. A fenda não é um teleporte para o jogador nesta etapa. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
+
+### Amanhecer em Aether e primeira chegada a Poni (6009)
+Lillie encerra a noite; Gladion indica o cais e entrega uma única Master Ball. Se a bolsa estiver cheia, o item pode ser buscado depois sem travar a viagem. A balsa parte das docas de Aether e chega ao píer sul aprovado de Seafolk Village, com volta pelo mesmo circuito. Lillie e Mina encaminham ao interior para buscar Hapu, mas a saída norte não transfere antes da montagem de Poni Wilds. Mina usa sprite provisório já disponível. Pescaria, barcos de comércio e outros serviços ainda não foram ligados. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).

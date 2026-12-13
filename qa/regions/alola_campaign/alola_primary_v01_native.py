@@ -101,6 +101,7 @@ from alola_primary_v01_aether_garden import mount as mount_aether_garden
 from alola_primary_v01_aether_guzma import mount as mount_aether_guzma
 from alola_primary_v01_aether_mansion import mount as mount_aether_mansion
 from alola_primary_v01_aether_lusamine import mount as mount_aether_lusamine
+from alola_primary_v01_aether_depart_poni import mount as mount_aether_depart_poni
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4205,6 +4206,44 @@ def main():
         require(sha(aether_lusamine_save)==aether_lusamine_sha and sha(aether_mansion_save)==aether_mansion_sha,"aether_lusamine modified the earlier save")
         print(aether_lusamine_mark,flush=True)
         print(aether_lusamine_cold,flush=True)
+        poni_travel_maps,poni_travel_legs=mount_aether_depart_poni((maps_root/"poni_seafolk_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],tiles[home_slot],index,snap(data),{6088:dock_path.read_bytes(),6091:yard_path.read_bytes()},
+            conservation_path.read_bytes())
+        seafolk_path=data/"Map6009.rxdata"
+        for mid,dest in ((6088,dock_path),(6091,yard_path),(6009,seafolk_path)):
+            if mid==6009:
+                with dest.open("xb") as out:
+                    out.write(poni_travel_maps[mid])
+            else:
+                dest.write_bytes(poni_travel_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+        index[6009]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Seafolk Village","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in poni_travel_legs.items():
+            (data/f"alola-primary-v01-aether-depart-poni-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_depart_poni.rb","alola_primary_v01_aether_depart_poni_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        poni_arrival_runner=runner/"blue-alola-primary-aether-depart-poni-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (poni_arrival_runner/subdir).mkdir(parents=True)
+        poni_arrival_save=poni_arrival_runner/"saves"/aether_lusamine_save.name
+        shutil.copyfile(aether_lusamine_save,poni_arrival_save)
+        require(sha(poni_arrival_save)==aether_lusamine_sha,"aether_depart_poni needs authentic previous checkpoint")
+        poni_arrival_env=dict(env,APPDATA=str(poni_arrival_runner/"appdata"),LOCALAPPDATA=str(poni_arrival_runner/"local"),
+                        USERPROFILE=str(poni_arrival_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(poni_arrival_runner))
+        poni_arrival_mark="ALOLA_PRIMARY_V01_AETHER_PONI_FERRY_NATIVE_OK"
+        poni_arrival_cold="ALOLA_PRIMARY_V01_AETHER_PONI_FERRY_REOPEN_OK"
+        boot(game,poni_arrival_runner,"aether_depart_poni_v01",f"{nonce},{poni_arrival_mark},6009,3",poni_arrival_env,1,timeout=640)
+        poni_arrival_sha=sha(poni_arrival_save)
+        require(poni_arrival_sha!=aether_lusamine_sha and list((poni_arrival_runner/"saves").iterdir())==[poni_arrival_save],
+                "aether_depart_poni did not produce a single checkpoint")
+        boot(game,poni_arrival_runner,"aether_depart_poni_v01_cold",f"{nonce},{poni_arrival_cold},6009,3",poni_arrival_env,1,timeout=170)
+        require(sha(poni_arrival_save)==poni_arrival_sha and sha(aether_lusamine_save)==aether_lusamine_sha,"aether_depart_poni modified the earlier save")
+        print(poni_arrival_mark,flush=True)
+        print(poni_arrival_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
