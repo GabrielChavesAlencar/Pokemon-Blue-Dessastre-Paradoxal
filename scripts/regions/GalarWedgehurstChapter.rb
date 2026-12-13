@@ -14,6 +14,23 @@ module BlueGalarWedgehurstChapter
     to_lab: [7241,[45,35].freeze,[45,36].freeze,[14,16].freeze,8].freeze,
     from_lab: [7242,[14,17].freeze,[14,16].freeze,[45,36].freeze,2].freeze
   }.freeze
+  NATIVE_PEER_SIZE={r01:[30,26].freeze,town:[56,47].freeze,lab:[30,18].freeze,
+    center:[28,17].freeze,r02:[52,42].freeze,magnolia:[24,18].freeze}.freeze
+  NATIVE_CONTACTS=SONIA_PREFIX_LAB.merge(
+    to_center: [7243,[38,21].freeze,[38,22].freeze,[14,15].freeze,8].freeze,
+    from_center: [7244,[14,16].freeze,[14,15].freeze,[38,22].freeze,2].freeze,
+    to_route2: [7251,[55,5].freeze,[54,5].freeze,[8,40].freeze,6].freeze,
+    from_route2: [7252,[8,41].freeze,[8,40].freeze,[54,5].freeze,2].freeze,
+    to_magnolia: [7253,[42,11].freeze,[42,12].freeze,[11,16].freeze,8].freeze,
+    from_magnolia: [7254,[11,17].freeze,[11,16].freeze,[42,12].freeze,2].freeze
+  ).freeze
+  NATIVE_ACTORS={sonia:[7281,[15,8].freeze,[15,9].freeze,8].freeze,
+                 hop:[7282,[14,10].freeze,[14,11].freeze,8].freeze}.freeze
+  REVERSE_DOOR={to_lab: :from_lab,from_lab: :to_lab,
+    to_center: :from_center,from_center: :to_center,
+    to_route2: :from_route2,from_route2: :to_route2,
+    to_magnolia: :from_magnolia,from_magnolia: :to_magnolia}.freeze
+  REVERSE_FACE={2=>8,4=>6,6=>4,8=>2}.freeze
   STATES = %i[awaiting_route1 arrived_wedgehurst entered_lab received_dex exited_lab
               entered_center hop_resolved exited_center entered_route2 arrived_magnolia].freeze
   IDS = {r01:7011,town:7001,lab:7024,r02:7012,magnolia:7025}.freeze
@@ -72,7 +89,7 @@ module BlueGalarWedgehurstChapter
   end
 
   def self.install_native_door_observer!
-    return false unless @contract&.native_sonia_doors?
+    return false unless @contract&.native_galar_doors?
     return true if @native_door_observer
     Scene_Map.prepend(NativeDoorScene)
     EventHandlers.add(:on_leave_map,:blue_galar_sonia_prefix_actual_new_map,proc do |id,map|
@@ -83,7 +100,7 @@ module BlueGalarWedgehurstChapter
 
   class Contract
     def initialize(maps:, transitions:, actors:, dex_index:, dex_sha256:, attest_map:, attest_dex:, read_weald:, scope: :full)
-      raise ArgumentError, "invalid chapter scope" unless [:full,:sonia_prefix_v1].include?(scope)
+      raise ArgumentError, "invalid chapter scope" unless [:full,:sonia_prefix_v1,:through_magnolia_v1].include?(scope)
       @scope=scope
       roles=sonia_prefix? ? SONIA_PREFIX_ROLES : %i[r01 town lab r02 magnolia center]
       raise ArgumentError, "map role keys" unless keys?(maps,*roles)
@@ -117,6 +134,7 @@ module BlueGalarWedgehurstChapter
         @actors.sort.to_a,@dex_index,@dex_sha256
       ]
       fields.unshift("galar.wedgehurst.sonia-prefix.v1") if sonia_prefix?
+      fields.unshift("galar.wedgehurst.center-route2-magnolia.v1") if through_magnolia?
       Digest::SHA256.hexdigest(JSON.generate(fields))
     end
 
@@ -163,12 +181,12 @@ module BlueGalarWedgehurstChapter
 
     # The event command decides whether to execute stock command 201. This
     # intent is transient, does not transfer and does not update the save.
-    def native_sonia_doors?
-      sonia_prefix?
+    def native_galar_doors?
+      sonia_prefix? || through_magnolia?
     end
 
     def authorize_native_door!(key,interpreter)
-      return false unless native_sonia_doors? && [:to_lab,:from_lab].include?(key) &&
+      return false unless native_galar_doors? && REVERSE_DOOR.key?(key) && @edges.key?(key) &&
         !@native_door_frame
       @native_door_intent=nil
       return false unless $scene && $map_factory && $game_temp &&
@@ -181,7 +199,9 @@ module BlueGalarWedgehurstChapter
         genuine_action?(source,edge[:contact],event_name(key),interpreter)
       # Planned target must be the installed peer attested separately by the
       # scene callback; the exact four stock transfer parameters are locked now.
-      expected=[@maps.fetch(dest)[:id],*edge[:arrive],edge[:facing]].freeze
+      reverse=@edges.fetch(REVERSE_DOOR.fetch(key))
+      arrival_facing=REVERSE_FACE.fetch(reverse[:facing])
+      expected=[@maps.fetch(dest)[:id],*edge[:arrive],arrival_facing].freeze
       @native_door_intent=[key,token,$player,$PokemonGlobal,$game_player,
                            $game_map,$scene,$map_factory,expected].freeze
       true
@@ -300,6 +320,9 @@ module BlueGalarWedgehurstChapter
     def sonia_prefix?
       @scope==:sonia_prefix_v1
     end
+    def through_magnolia?
+      @scope==:through_magnolia_v1
+    end
     def current_native_door_intent?(intent,scene,factory,before_transfer)
       key,record,owner,meta,avatar,source,expected_scene,expected_factory,_=intent
       return false unless current==record && owner.equal?($player) && meta.equal?($PokemonGlobal) &&
@@ -367,6 +390,20 @@ module BlueGalarWedgehurstChapter
           sonia.values_at(:xy,:approach,:facing)==[[15,8],[15,9],8] &&
           sonia[:id]!=@edges.fetch(:from_lab)[:contact][:id]
         return
+      end
+      if through_magnolia?
+        raise ArgumentError,"wrong sealed full sizes" unless
+          NATIVE_PEER_SIZE.all?{|role,size| @maps.fetch(role)[:size]==size}
+        NATIVE_CONTACTS.each do |key,(id,cap,stand,arrive,face)|
+          edge=@edges.fetch(key)
+          raise ArgumentError,"wrong full story door #{key}" unless
+            [edge[:contact][:id],edge[:contact][:xy],edge[:depart],edge[:arrive],edge[:facing]]==
+             [id,cap,stand,arrive,face]
+        end
+        NATIVE_ACTORS.each do |key,values|
+          raise ArgumentError,"wrong full story actor #{key}" unless
+            @actors.fetch(key).values_at(:id,:xy,:approach,:facing)==values
+        end
       end
       # Reorientation at the Route 2 pairing requires two actual local event contacts.
       {to_route2: :town,from_route2: :r02}.each do |key,role|

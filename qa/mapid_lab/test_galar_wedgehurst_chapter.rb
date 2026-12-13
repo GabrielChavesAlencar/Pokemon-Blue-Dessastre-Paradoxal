@@ -377,3 +377,71 @@ $game_player.x,$game_player.y=45,36
 check(!native.finish_native_door_frame!(frame,$scene,$map_factory) && native.stage==:received_dex,
       "cloned map improperly advanced the chapter")
 puts "MAPID_GALAR_G02_NATIVE_DOOR_ORDER_FIXTURE_OK initialized_target=same early_enter_denied=true cloned_target_denied=true native=false"
+
+# Candidate full geometry with no actual installed Center ID or native runtime.
+FMAPS=MAPS.merge(
+  lab:MAPS[:lab].merge(size:[30,18]),center:MAPS[:center].merge(size:[28,17]),
+  magnolia:MAPS[:magnolia].merge(size:[24,18])).freeze
+FEDGES=PREFIX_EDGES.merge(
+  to_center:edge(c(7243,38,21,38,22,8),[14,15]),from_center:edge(c(7244,14,16,14,15,2),[38,22]),
+  to_route2:edge(c(7251,55,5,54,5,6),[8,40]),from_route2:edge(c(7252,8,41,8,40,2),[54,5]),
+  to_magnolia:edge(c(7253,42,11,42,12,8),[11,16]),from_magnolia:edge(c(7254,11,17,11,16,2),[42,12])).freeze
+FACTORS=PREFIX_ACTORS.merge(hop:c(7282,14,10,14,11,8)).freeze
+def full_options
+  prefix_options.merge(scope: :through_magnolia_v1,maps:FMAPS,transitions:FEDGES,actors:FACTORS)
+end
+def full_world
+  new_slot
+  $scene=Object.new
+  $map_factory=Object.new
+  $game_temp=Struct.new(:in_battle,:player_transferring,:message_window_showing,:transition_processing).new(false,false,false,false)
+  $fixture_maps=FMAPS.to_h{|k,s|[k,M.new(s[:id],*s[:size],{},s[:sha256])]}
+  FEDGES.each do |key,row|
+    event(I::TRANSITIONS[key][0],row[:contact],"GALAR_G01I_#{key.to_s.upcase}") if row[:contact]
+  end
+  FACTORS.each do |key,row|
+    r,n=I::ACTORS[key]
+    event(r,row,n)
+  end
+  mark_starter!
+  mark_weald!
+  I.const_get(:Contract).new(**full_options)
+end
+def real_shaped_transfer(c,key,new_direction,expect)
+  row=FEDGES.fetch(key)
+  source,dest,_,_,_=I::TRANSITIONS.fetch(key)
+  id=FMAPS.fetch(dest)[:id]
+  x,y=row[:arrive]
+  i=select(source,row[:contact])
+  check(c.authorize_native_door!(key,i),"full door was not authorized #{key}")
+  check(!c.enter_native_door_frame!([id,x,y,(new_direction==8 ? 2 : 8)],$scene,$map_factory),
+        "full door accepted wrong arrival facing")
+  check(c.authorize_native_door!(key,i),"rejected facing could not be retried")
+  h=c.enter_native_door_frame!([id,x,y,new_direction],$scene,$map_factory)
+  m=$fixture_maps.fetch(dest);m.map_id=0
+  check(h && c.observe_uninitialized_door_map!(id,m,$scene,$map_factory),"full door did not bind exact blank map #{key}")
+  m.map_id=id
+  $game_map=m
+  $game_player.x,$game_player.y,$game_player.direction=x,y,new_direction
+  check(c.finish_native_door_frame!(h,$scene,$map_factory)&&c.stage==expect,"full door wrong arrival #{key}")
+end
+bad("old Magnolia return is not exact") { I.const_get(:Contract).new(**full_options.merge(
+  transitions:FEDGES.merge(from_magnolia:EDGES[:from_magnolia]))) }
+c=full_world
+prefix_cross(c,:from_route1,:arrived_wedgehurst)
+check(!c.authorize_native_door!(:to_center,select(:town,FEDGES[:to_center][:contact])),"Center early bypass")
+real_shaped_transfer(c,:to_lab,8,:entered_lab)
+check(c.sonia!(select(:lab,FACTORS[:sonia]))==:registered,"source Sonia not registered")
+real_shaped_transfer(c,:from_lab,2,:exited_lab)
+real_shaped_transfer(c,:to_center,8,:entered_center)
+real_shaped_transfer(c,:from_center,2,:entered_center)
+check(!c.authorize_native_door!(:to_route2,select(:town,FEDGES[:to_route2][:contact])),"skipped Hop")
+real_shaped_transfer(c,:to_center,8,:entered_center)
+check(c.hop_center!(select(:center,FACTORS[:hop])) { :declined }==:resolved,"explicit tutorial skip did not count")
+real_shaped_transfer(c,:from_center,2,:exited_center)
+real_shaped_transfer(c,:to_route2,8,:entered_route2)
+real_shaped_transfer(c,:from_route2,4,:entered_route2)
+real_shaped_transfer(c,:to_route2,8,:entered_route2)
+real_shaped_transfer(c,:to_magnolia,8,:arrived_magnolia)
+real_shaped_transfer(c,:from_magnolia,2,:arrived_magnolia)
+puts "MAPID_GALAR_G02_COMPLETE_CONTACT_SCOPE_OK exact_maps=6 contact_transfers=8 route2_north_west=true early_skips_blocked=true native=false"
