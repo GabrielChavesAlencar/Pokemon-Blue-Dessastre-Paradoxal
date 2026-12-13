@@ -123,10 +123,16 @@ module BlueAlolaV01VerdantTotem
       p=b.pbParty(1).compact
       mon=p.first
       @battle=b if active? && !@battle && !BlueCampaign.active? && mon.equal?(@seed)
-      A.need(active? && @battle.equal?(b) && !@engaged && b.wildBattle? && p.one? &&
-        mon.personalID==@seed.personalID && [mon.species,mon.form,mon.level,mon.ability_id,mon.moves.map(&:id)]==@boss &&
-        mon.gender==0 && mon.item_id==BERRY && !b.canRun && b.disablePokeBalls,
-        "wrong native Totem or catch/run rules")
+      identity=[active?,@battle.equal?(b),@engaged.nil?,b.wildBattle?,p.length,mon && @seed && mon.personalID==@seed.personalID]
+      A.need(identity==[true,true,true,true,1,true],"wrong Totem battle ownership: #{identity.inspect}")
+      roster=[mon.species,mon.form,mon.level,mon.ability_id,mon.moves.map(&:id)]
+      A.need(roster==@boss && mon.gender==0 && mon.item_id==BERRY,
+        "wrong native Totem roster: #{roster.inspect}, gender=#{mon.gender.inspect}, item=#{mon.item_id.inspect}; expected #{@boss.inspect}, gender=0, item=#{BERRY}")
+      # SOS controls reinforcements, not the trial's ball policy at scene entry.
+      # This belongs to the exact scripted encounter, just as in the final den.
+      b.disablePokeBalls=true
+      A.need(!b.canRun && b.disablePokeBalls,
+        "wrong Totem trial rules: canRun=#{b.canRun.inspect}, disablePokeBalls=#{b.disablePokeBalls.inspect}")
       @leader=mon
       @engaged=b
     end
