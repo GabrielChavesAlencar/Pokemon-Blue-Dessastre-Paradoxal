@@ -1,0 +1,29 @@
+name: "Galar G02 - signed two-town Taxi source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g02-signed-taxi-source.yml'
+      - 'scripts/regions/GalarRegionalTaxi.rb'
+      - 'qa/mapid_lab/galar_g02_taxi_pair_pages.py'
+      - 'tests/mapid_galar_taxi_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify Taxi source stays dormant without signed stops
+        shell: pwsh
+        run: |
+          python -m py_compile qa/mapid_lab/galar_g02_taxi_pair_pages.py
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid signed Taxi contact recipe' }
+          ruby -c scripts/regions/GalarRegionalTaxi.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Taxi source' }
+          ruby tests/mapid_galar_taxi_source_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Taxi scope fixture failed' }
