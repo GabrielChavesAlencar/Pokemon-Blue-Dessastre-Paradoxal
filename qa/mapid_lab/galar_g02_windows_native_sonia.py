@@ -118,9 +118,11 @@ def construct(game,profile,staged):
         with target.open("xb") as f:f.write(original)
     recipe=json.loads((STAGE_DIR/"qa/mapid_lab/galar_base_dex_species.json").read_bytes())
     selected={row[2] for row in recipe["rows"]}
-    import re
     installed=(game/"PBS/pokemon.txt").read_text(encoding="utf-8-sig")
-    available=set(re.findall(r"^\\[([A-Z0-9_]+)\\][ \\t]*$",installed,re.M))
+    # An Essentials section header may have whitespace or a closing comment.
+    # Parse precisely the bracketed key; do not infer species from move lines.
+    available={s[1:-1] for row in installed.splitlines()
+               if (s:=row.split("#",1)[0].strip()).startswith("[") and s.endswith("]")}
     check(selected<=available,"The actual patched PBS lost Galar species: "+repr(sorted(selected-available)))
     subprocess.run(["ruby","-e",
        'a,b=ARGV.map{|f|Marshal.load(File.binread(f))};abort("Active native Dex arrays differ from exact stock") unless a==b',
