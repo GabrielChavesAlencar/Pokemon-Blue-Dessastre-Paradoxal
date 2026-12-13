@@ -418,3 +418,7 @@ Faba pede confirmação para embarcar em Hano. A balsa leva às docas aprovadas 
 ### Nihilego e despedida do Paraíso Aether
 
 A primeira Ultra Beast aparece como “???” no jardim, com o time USUM Lv.27, Beast Boost, Defesa +2 e sem captura, fuga ou registro prematuro de espécie. A configuração é restrita ao encontro roteirizado e não muda Nihilego de outras áreas. A vitória apresenta a dupla correta da Ultra Recon e encaminha às docas. Wicke entrega o TM29 regional reutilizável Psychic; o item de Blue conserva seu formato e seus dados. Embarque para Ula'ula fica para a próxima etapa. Prova de Game.exe escrita mas não executada. [USUM Parte 14](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_14).
+
+### Chegada a Ula'ula: Malie, Hau e jardim
+
+Wicke oferece o barco de Ula'ula depois do encontro de Nihilego e da entrega de Psychic. Malie usa o cais aprovado. Hau tem o time USUM com evolução do inicial e Eevee corretas, Noibat, Tauros e Raichu de Alola; seu Lycanium Z não se duplica e a mochila cheia não apaga o acesso ao jardim depois da vitória. Kukui indica o ônibus de Hokulani. Outer Cape é um desvio acessível pela conexão noroeste aprovada. A biblioteca, ônibus e as demais interações entram nas próximas etapas. Game.exe não disparado. [Guia USUM de Malie](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/malie-city).

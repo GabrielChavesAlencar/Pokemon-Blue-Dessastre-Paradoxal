@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 46,
+    "code_started": 49,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -283,18 +283,21 @@
     },
     {
       "key": "exteriors-30",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Porto, chegada de Aether, batalha com Hau, Lycanium Z, passagens a Jardim e Outer Cape programados. Biblioteca, serviços, demais passagens e teste pendentes."
     },
     {
       "key": "exteriors-31",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Portão após Hau, ida/volta e visão de Kukui programados. Pendem encontros, itens, treinadores e teste."
     },
     {
       "key": "exteriors-32",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Acesso recíproco por Malie e caminho no promontório programados. Serviço, itens, treinador e selvagens pendentes."
     },
     {
       "key": "exteriors-33",

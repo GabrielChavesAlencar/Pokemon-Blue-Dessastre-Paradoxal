@@ -67,6 +67,7 @@ from alola_primary_v01_life_corridor import mount as mount_life_corridor
 from alola_primary_v01_hano_resort import mount as mount_hano_resort, ATLAS as HANO_MANSION_ATLAS
 from alola_primary_v01_aether_visit import mount as mount_aether_visit
 from alola_primary_v01_first_nihilego import mount as mount_first_nihilego
+from alola_primary_v01_ulaula_arrival import mount as mount_ulaula_arrival
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3036,6 +3037,42 @@ def main():
                 "Nihilego changed earlier Hano/Aether saves")
         print(nihilego_mark,flush=True)
         print(nihilego_cold,flush=True)
+        malie_maps,malie_legs=mount_ulaula_arrival(
+            {i:(maps_root/p).read_bytes() for i,p in (
+                (6006,"malie_city_usum_v01.json"),(6057,"malie_garden_usum_v01.json"),(6058,"outer_cape_usum_v01.json"))},
+            reg,tiles[route_slot],index,snap(data))
+        for mid,label in ((6006,b"[Alola QA] Malie"),(6057,b"[Alola QA] Malie Garden"),(6058,b"[Alola QA] Outer Cape")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(malie_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in malie_legs.items():
+            (data/f"alola-primary-v01-ulaula-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_ulaula_arrival.rb","alola_primary_v01_ulaula_arrival_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        malie=runner/"blue-alola-primary-ulaula-arrival-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (malie/subdir).mkdir(parents=True)
+        malie_save=malie/"saves"/nihilego_save.name
+        shutil.copyfile(nihilego_save,malie_save)
+        require(sha(malie_save)==nihilego_sha,"Malie ferry requires authenticated Wicke and Nihilego")
+        malie_env=dict(env,APPDATA=str(malie/"appdata"),LOCALAPPDATA=str(malie/"local"),
+                        USERPROFILE=str(malie/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(malie))
+        malie_mark="ALOLA_PRIMARY_V01_MALIE_HAU_ULAULA_NATIVE_OK"
+        malie_cold="ALOLA_PRIMARY_V01_MALIE_HAU_ULAULA_REOPEN_OK"
+        boot(game,malie,"ulaula_arrival_v01",f"{nonce},{malie_mark},6057,6",malie_env,1,timeout=510)
+        malie_sha=sha(malie_save)
+        require(malie_sha!=nihilego_sha and list((malie/"saves").iterdir())==[malie_save],
+                "Malie ferry, Hau or garden route receipt missing")
+        boot(game,malie,"ulaula_arrival_v01_cold",f"{nonce},{malie_cold},6057,6",malie_env,1,timeout=330)
+        require(sha(malie_save)==malie_sha and sha(nihilego_save)==nihilego_sha,"Malie altered earlier Aether save")
+        print(malie_mark,flush=True)
+        print(malie_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
