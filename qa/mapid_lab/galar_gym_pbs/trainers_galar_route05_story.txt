@@ -1,0 +1,36 @@
+# Route 5 story battles based on the actual original encounters on the bridge.
+[BLUE_GALAR_ROUTE5_YELL,Grunt A,0]
+LoseText = Boa batalha!
+Pokemon = ZIGZAGOON,17
+    Gender = Male
+    Form = 1
+Pokemon = THIEVUL,18
+    Gender = Male
+[BLUE_GALAR_ROUTE5_YELL,Grunt B,0]
+LoseText = Boa batalha!
+Pokemon = SABLEYE,18
+    Gender = Male
+[BLUE_GALAR_ROUTE5_HOP,Hop,0]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,18
+    Gender = Male
+Pokemon = CORVISQUIRE,19
+    Gender = Male
+Pokemon = DRIZZILE,21
+    Gender = Male
+[BLUE_GALAR_ROUTE5_HOP,Hop,1]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,18
+    Gender = Male
+Pokemon = CORVISQUIRE,19
+    Gender = Male
+Pokemon = THWACKEY,21
+    Gender = Male
+[BLUE_GALAR_ROUTE5_HOP,Hop,2]
+LoseText = Boa batalha!
+Pokemon = WOOLOO,18
+    Gender = Male
+Pokemon = CORVISQUIRE,19
+    Gender = Male
+Pokemon = RABOOT,21
+    Gender = Male

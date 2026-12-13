@@ -1,0 +1,11 @@
+# Temporary portrait sheets are stock or independently rendered.
+[BLUE_GALAR_ROUTE5_YELL]
+Name = Recruta da Team Yell
+Gender = Male
+BaseMoney = 80
+SkillLevel = 10
+[BLUE_GALAR_ROUTE5_HOP]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 80
+SkillLevel = 10
