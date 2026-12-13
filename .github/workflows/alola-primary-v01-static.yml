@@ -650,3 +650,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lab_search.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lab_search_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_counterattack.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_counterattack_native.rb

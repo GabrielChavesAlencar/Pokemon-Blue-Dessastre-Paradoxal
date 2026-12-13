@@ -96,6 +96,7 @@ from alola_primary_v01_aether_rescue_dock import mount as mount_aether_rescue_do
 from alola_primary_v01_aether_rescue_faba import mount as mount_aether_rescue_faba
 from alola_primary_v01_aether_rescue_labs import mount as mount_aether_rescue_labs
 from alola_primary_v01_aether_lab_search import mount as mount_aether_lab_search
+from alola_primary_v01_aether_counterattack import mount as mount_aether_counterattack
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4048,6 +4049,32 @@ def main():
         require(sha(search_save)==search_sha and sha(b2f_save)==b2f_sha,"lab search rewrote the earlier Hau checkpoint")
         print(search_mark,flush=True)
         print(search_cold,flush=True)
+        waves_blob,waves_legs=mount_aether_counterattack(conservation_path.read_bytes(),tiles[home_slot])
+        conservation_path.write_bytes(waves_blob)
+        issued[conservation_path.name.casefold()]=sha(conservation_path)
+        for tag,leg in waves_legs.items():
+            (data/f"alola-primary-v01-aether-counterattack-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_counterattack.rb","alola_primary_v01_aether_counterattack_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        waves_runner=runner/"blue-alola-primary-aether-counterattack-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (waves_runner/subdir).mkdir(parents=True)
+        waves_save=waves_runner/"saves"/search_save.name
+        shutil.copyfile(search_save,waves_save)
+        require(sha(waves_save)==search_sha,"Aether 1F counterattack needs a completed lab search")
+        waves_env=dict(env,APPDATA=str(waves_runner/"appdata"),LOCALAPPDATA=str(waves_runner/"local"),
+                        USERPROFILE=str(waves_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(waves_runner))
+        waves_mark="ALOLA_PRIMARY_V01_AETHER_1F_COUNTERATTACK_NATIVE_OK"
+        waves_cold="ALOLA_PRIMARY_V01_AETHER_1F_COUNTERATTACK_REOPEN_OK"
+        boot(game,waves_runner,"aether_counterattack_v01",f"{nonce},{waves_mark},6089,12",waves_env,1,timeout=540)
+        waves_sha=sha(waves_save)
+        require(waves_sha!=search_sha and list((waves_runner/"saves").iterdir())==[waves_save],
+                "Aether 1F did not write a confined checkpoint")
+        boot(game,waves_runner,"aether_counterattack_v01_cold",f"{nonce},{waves_cold},6089,12",waves_env,1,timeout=145)
+        require(sha(waves_save)==waves_sha and sha(search_save)==search_sha,"Aether 1F altered the lab search save")
+        print(waves_mark,flush=True)
+        print(waves_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

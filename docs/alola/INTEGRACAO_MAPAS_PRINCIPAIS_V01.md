@@ -512,3 +512,6 @@ Após vencer Faba, o mesmo elevador usado para conservação durante a primeira 
 
 ### Investigação dos laboratórios
 Muk de Alola, Magneton e Porygon2 (Lv. 41) bloqueiam o avanço até o Laboratório B. Lá, Hau e seu Raichu de Alola Lv. 42 ajudam contra Huntail e Gorebyss. Sem vencer a dupla não há acesso aos documentos que ligam Cosmog às passagens. O computador tem notas opcionais, e o Full Restore fica no Laboratório A, que só abre depois da descoberta sobre Cosmog. O efeito do aliado se limita à batalha. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/aether-paradise).
+
+### Contra-ataque em 1F: Hau, Gladion e Faba
+O regresso com as anotações de Cosmog inicia três duplas: Hau contra Lileep/Anorith; Gladion contra Magmar/Houndoom e Electabuzz/Manectric; Hau contra Faba (Claydol, Bruxish e Hypno) e seu reforço (Ledian e Pupitar). Wicke cura uma vez após a primeira rodada. O estado registra a autorização da porta norte apenas após a terceira vitória, ainda sem transferir aos jardins. Em Type: Null e Tauros, Pursuit usa Payback somente quando o catálogo do Blue não possui o golpe original, sem modificar o catálogo. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/aether-paradise).
