@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Instalar a dependência fixada do teste de atlas V5
+        run: python -m pip install Pillow==11.3.0
       - name: Auditoria e mutações sem escrever no jogo
         run: |
           python qa/unova_campaign/source_inventory.py
