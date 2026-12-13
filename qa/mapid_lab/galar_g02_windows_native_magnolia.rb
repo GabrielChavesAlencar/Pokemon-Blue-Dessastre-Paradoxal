@@ -340,6 +340,7 @@ module BlueGalarG01LWindows
     walk(14,16)
     g02_native_action(7242,[7024,14,16],2,[7001,45,36])
     need(c.stage==:exited_lab && !c.route2_ready? && c.hop_center!(nil)==:wrong_scene,"G02 released a later gate")
+    w.deadline=System.uptime+240
     g02_center_and_magnolia(c)
     g02_walk(16,46)
     drive(2,[7011,17,0])

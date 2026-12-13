@@ -37,8 +37,9 @@ def checked_repo(path,rev):
 def assemble(path):
     raw=OLD_ASSEMBLE(path).decode("utf-8")
     # Hosted observer only: this proof walks both directions on six maps.
-    # Keep the 250s subprocess timeout, all save guards and per-step deadlines.
-    raw=z.once(raw,"    w.deadline=System.uptime+100","    w.deadline=System.uptime+185")
+    # Keep the earlier opening deadline unchanged. The additional route has
+    # its own 240s budget from the verified Center segment, capped by the host.
+    # Per-step deadlines, write guards and map receipts remain in force.
     raw=z.once(raw,'    done,scoped=scoped,nil\n    g01y_restore_step_autosave(done)',
         '    g02_sonia_before_center\n    done,scoped=scoped,nil\n    g01y_restore_step_autosave(done)')
     raw=z.once(raw,'\\"qa_native_wild_battle\\":#{@g01zc_hidden==true},',
@@ -277,6 +278,8 @@ def resume(game,profile,compile_pid,warm_pid,exe,staged):
 
 def overlay(src):
     x=OLD_OVERLAY(src)
+    x=z.once(x,'proc.wait(timeout=250 if mode.startswith("weald_") or mode=="route_seal" else 460)',
+        'proc.wait(timeout=425 if mode=="weald_continue" else 250 if mode.startswith("weald_") or mode=="route_seal" else 460)')
     return z.once(x,'"schema":"galar-g01zc-native-route01-disposable-wild-battle-v1"',
        '"schema":"galar-g02-native-magnolia-contacts-v1","verified_sonia_run":49081370947,"verified_stage_bundle_run":49081476721,"native_center_hop_route2_magnolia_roundtrip":True,"qa_only_center_id":7098,"native_lab_out_and_back":True,"sonia_dex_400":True')
 
