@@ -6,6 +6,7 @@ on:
       - '.github/workflows/galar-g05-g06-late-gym-wyndon-source.yml'
       - 'scripts/regions/GalarLateGymStory.rb'
       - 'scripts/regions/GalarWyndonFinale.rb'
+      - 'scripts/regions/GalarRoseLine.rb'
       - 'tests/mapid_galar_g05_g06_story_source_fixture.rb'
       - 'qa/mapid_lab/galar_gym_pbs/*galar_late_gyms.txt'
 permissions:
@@ -24,7 +25,11 @@ jobs:
         run: |
           ruby -c scripts/regions/GalarLateGymStory.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid late gym source' }
+          ruby -c scripts/regions/GalarRoseLine.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Wyndon station transfer source' }
           ruby -c scripts/regions/GalarWyndonFinale.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid Wyndon finale source' }
+          ruby tests/mapid_galar_wyndon_rose_line_source_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Rose Line allowed an unrelated trip or story phase' }
           ruby tests/mapid_galar_g05_g06_story_source_fixture.rb
           if ($LASTEXITCODE -ne 0) { throw 'Late chapter or Wyndon source guard did not hold' }

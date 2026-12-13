@@ -77,6 +77,12 @@ module BlueGalarRoseLine
       save(o,row,guard:true)
     end
 
+    def progress?(milestone)
+      o=identity
+      row=o&&read(o)
+      !!(row&&[:key,:arrived,:guard].include?(milestone)&&row[milestone])
+    end
+
     def elevator_can_start?(r)
       o=identity
       row=o&&read(o)

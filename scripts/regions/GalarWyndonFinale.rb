@@ -26,20 +26,23 @@ module BlueGalarWyndonFinale
     [:champion_leon,:stadium,:trainer_win],
     [:hall_of_fame,:stadium,:native_hall]
   ].map(&:freeze).freeze
+  ROSE_KEY_INDEX=SCRIPT.index{|r|r.first==:tower_key}
+  ROSE_ELEVATOR_INDEX=SCRIPT.index{|r|r.first==:tower_elevator}
   ROLES={
     semifinal_marnie: :wyndon_semifinal_marnie,semifinal_hop: :wyndon_semifinal_hop,
     oleana: :rose_tower_oleana,finals_bede: :wyndon_finals_bede,finals_nessa: :wyndon_finals_nessa,
     finals_raihan: :wyndon_finals_raihan,chairman_rose: :energy_plant_rose,champion_leon: :wyndon_champion_leon
   }.freeze
 
-  def self.bind(owner:,edition:,galar_eight_badges:,verify:)
+  def self.bind(owner:,edition:,galar_eight_badges:,verify:,rose_line:nil)
     return nil unless EDITION.key?(edition)&&[owner,galar_eight_badges,verify].all?{|cb|cb.is_a?(Proc)}
-    Story.new(owner,edition,galar_eight_badges,verify)
+    return nil if rose_line && ![:key_valid_for_chapter?,:progress?,:elevator_can_start?].all?{|f|rose_line.respond_to?(f)}
+    Story.new(owner,edition,galar_eight_badges,verify,rose_line)
   end
 
   class Story
-    def initialize(owner,edition,badges,verify)
-      @owner,@edition,@badge,@verify=owner,edition,badges,verify
+    def initialize(owner,edition,badges,verify,rose_line)
+      @owner,@edition,@badge,@verify,@rose_line=owner,edition,badges,verify,rose_line
     end
 
     def next_event
@@ -54,7 +57,7 @@ module BlueGalarWyndonFinale
       want=row && SCRIPT[row[:cursor]]
       return false unless want && want[0]==key && witness.is_a?(Hash) &&
         witness.values_at(:owner,:starter)==own[2,2] &&
-        witness[:map]==MAP.fetch(want[1]) && $game_map && witness[:map]==$game_map.map_id &&
+        $game_map && witness[:map]==$game_map.map_id && location_ok?(key,want[1],witness) &&
         witness[:kind]==want[2] && correct?(key,want[2],witness) &&
         @verify.call(key,witness,own)==true && identity==own && read(own)==row
       own[0].instance_variable_set(KEY,row.merge(cursor:row[:cursor]+1).freeze)
@@ -68,6 +71,17 @@ module BlueGalarWyndonFinale
     end
 
     private
+    def location_ok?(key,where,witness)
+      case key
+      when :tower_key
+        @rose_line&.key_valid_for_chapter?(witness)==true
+      when :tower_elevator
+        witness[:map]==MAP.fetch(where)&&@rose_line&.elevator_can_start?(witness)==true
+      else
+        witness[:map]==MAP.fetch(where)
+      end
+    end
+
     def correct?(key,kind,report)
       return false if report[:skipped]==true
       case kind
@@ -105,6 +119,8 @@ module BlueGalarWyndonFinale
       return nil unless row.is_a?(Hash)&&row.keys.sort==base.keys.sort &&
         row.values_at(:schema,:owner,:starter,:edition)==base.values_at(:schema,:owner,:starter,:edition) &&
         row[:cursor].is_a?(Integer)&&row[:cursor].between?(0,SCRIPT.length)
+      return nil if row[:cursor]>ROSE_KEY_INDEX && @rose_line&.progress?(:key)!=true
+      return nil if row[:cursor]>ROSE_ELEVATOR_INDEX && @rose_line&.progress?(:guard)!=true
       row
     end
   end
