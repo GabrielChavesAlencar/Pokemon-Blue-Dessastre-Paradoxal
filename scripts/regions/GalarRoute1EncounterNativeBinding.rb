@@ -4,13 +4,14 @@
 module BlueGalarRoute1EncounterNativeBinding
   MAP=7011
 
-  def self.configure!(pin:,verify_map:,owner_ready:)
+  def self.configure!(pin:,verify_map:,owner_ready:,visible:nil)
     return false if @binding || !pin.is_a?(String)||!pin.match?(/\A[a-f0-9]{64}\z/)||
       ![verify_map,owner_ready].all?{|v|v.is_a?(Proc)}||!defined?(GameData::Encounter)||
-      !defined?(BlueGalarRoute1EncounterSource)
+      !defined?(BlueGalarRoute1EncounterSource) ||
+      (visible && ![:step,:populate,:clear!].all?{|fn|visible.respond_to?(fn)})
     data=GameData::Encounter.get(MAP,0)
     return false unless table_matches?(data)
-    @binding={pin:pin.dup.freeze,verify:verify_map,ready:owner_ready}.freeze
+    @binding={pin:pin.dup.freeze,verify:verify_map,ready:owner_ready,visible:visible}.freeze
     true
   end
 
@@ -18,6 +19,12 @@ module BlueGalarRoute1EncounterNativeBinding
     return false if !@binding || @mounted
     return false unless Object.private_method_defined?(:pbOnStepTaken) &&
        Object.private_method_defined?(:pbBattleOnStepTaken) && defined?(Game_Player)
+    return false if @binding[:visible] && !defined?(EventHandlers)
+    if @binding[:visible]
+      EventHandlers.add(:on_enter_map,:blue_galar_route1_visible_clear,proc{|*_| @binding[:visible].clear!})
+      EventHandlers.add(:on_map_or_spriteset_change,:blue_galar_route1_visible_reset,
+        proc{|*_| @binding[:visible].clear!})
+    end
     Object.prepend(StockStepGate)
     Game_Player.prepend(TurnWitness)
     @mounted=true
@@ -65,6 +72,21 @@ module BlueGalarRoute1EncounterNativeBinding
     true
   end
 
+  def self.managed_map?
+    @binding && $game_map && $game_map.map_id==MAP
+  end
+
+  def self.visible_frame(repel)
+    f=@frame
+    return nil unless @binding[:visible] && f && f[:used] && [true,false].include?(repel)
+    {map:f[:map],actor:f[:actor],trainer:f[:trainer],meta:f[:meta],
+      from:f[:origin],to:f[:position],repel:repel}.freeze
+  end
+
+  def self.visible
+    @binding[:visible]
+  end
+
   def self.turning?
     (@turn_depth||0)>0
   end
@@ -92,12 +114,15 @@ module BlueGalarRoute1EncounterNativeBinding
     end
 
     def pbBattleOnStepTaken(*args,&block)
-      return super unless BlueGalarRoute1EncounterNativeBinding.route_active?
-      return unless BlueGalarRoute1EncounterNativeBinding.stock_step_allowed?
-      # Stock GameData::Encounter handles weighted Land choice, Repel,
-      # chance, modifiers, any wild callback and the engine battle. No
-      # turning/visible spawn tries enter this ordinary hidden provider.
-      super
+      binding=BlueGalarRoute1EncounterNativeBinding
+      return super unless binding.managed_map?
+      return unless binding.route_active? && binding.stock_step_allowed?
+      frame=binding.visible_frame(args[0])
+      return if frame && binding.visible.step(frame)==true
+      # Never roll twice: the ordinary engine owns the one hidden step.
+      result=super
+      binding.visible.populate(frame) if frame && $game_temp && !$game_temp.encounter_triggered
+      result
     end
 
     private :pbOnStepTaken, :pbBattleOnStepTaken
