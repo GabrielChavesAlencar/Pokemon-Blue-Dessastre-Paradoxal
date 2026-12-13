@@ -1042,11 +1042,12 @@
       "group": "interiors",
       "label": "Aether House (interior)",
       "owner_refs": [
-        6067
+        6067,
+        6103
       ],
       "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
       "art_path": "docs/alola/interiores-lote-v01/17-aether-house.json",
-      "game_status": "needs_canonical_binding"
+      "game_status": "qa_reserved_candidate"
     },
     {
       "key": "interiors-18",

@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 59,
+    "code_started": 60,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -335,7 +335,7 @@
       "key": "exteriors-38",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Pátio e acesso pela Rota 15 programados com porta guardada. Pendem entrada do vestíbulo, cena de Lillie/Skull, prêmios e teste."
+      "review": "Pátio da Rota 15 e porta para interior 6103 programados. Pendem cena de Lillie/Skull e Game.exe."
     },
     {
       "key": "exteriors-39",
@@ -555,8 +555,9 @@
     },
     {
       "key": "interiors-17",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Recepção e brinquedoteca, Hau, Hunter/Elekid, Oranguru e Acerola programados. Pendem cena Skull/Lillie na saída, mudanças após a prova, e Game.exe."
     },
     {
       "key": "interiors-18",

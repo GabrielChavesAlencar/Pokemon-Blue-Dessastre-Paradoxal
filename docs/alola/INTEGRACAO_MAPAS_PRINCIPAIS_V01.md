@@ -458,3 +458,6 @@ O desafio opcional de Angus exige 160 lutas contra treinadores e a ativação de
 
 ### Rota 15 e pátio da Aether House (6024 e 6067, USUM)
 Tapu Village conecta-se ao trecho seco da Rota 15; a rota leva ao pátio da Aether House pelo ponto confirmado (43,29). O caminho por terra não alcança a praia alta nem a Rota 16. A porta frontal conserva a arte aprovada e fica fechada até a integração do vestíbulo. A prova futura percorre as duas costuras nos dois sentidos com a visita a Tapu Village já registrada.
+
+### Interior da Aether House (6103, filho QA de 6067)
+O MapID 6067 mantém pátio e fachada; 6103, reservado no registro antes de usar, contém vestíbulo e brinquedoteca separados com o atlas aprovado General. Hau acompanha a entrada; Hunter usa Elekid Lv. 32 e permite revanche. Após a vitória, Acerola se apresenta e indica a Rota 14. Oranguru está na recepção. A Rota 14 não é aberta por essa visita: falta a cena externa de Lillie e do recruta Skull. Provas de derrota, vitória, vínculos entre salas e persistência só preparadas para a rodada futura no Game.exe.

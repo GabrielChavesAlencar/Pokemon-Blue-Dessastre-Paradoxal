@@ -78,6 +78,7 @@ from alola_primary_v01_mudsdale import mount as mount_mudsdale
 from alola_primary_v01_route13 import mount as mount_route13
 from alola_primary_v01_tapu_village import mount as mount_tapu_village
 from alola_primary_v01_aether_approach import mount as mount_aether_approach
+from alola_primary_v01_aether_house import mount as mount_aether_house
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3438,6 +3439,44 @@ def main():
         require(sha(approach_save)==approach_sha and sha(tapu_save)==tapu_sha,"Aether courtyard modified Tapu proof")
         print(approach_mark,flush=True)
         print(approach_cold,flush=True)
+        yard_path=data/"Map6067.rxdata"
+        house_maps,house_paths=mount_aether_house((maps_root/"aether_house_interior_usum_v01.json").read_bytes(),
+            yard_path.read_bytes(),reg,tiles[route_slot],tiles[home_slot],index,snap(data))
+        yard_path.write_bytes(house_maps[6067])
+        issued[yard_path.name.casefold()]=sha(yard_path)
+        house_path=data/"Map6103.rxdata"
+        with house_path.open("xb") as out:
+            out.write(house_maps[6103])
+        issued[house_path.name.casefold()]=sha(house_path)
+        index[6103]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Aether House interior","@parent_id":6067,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in house_paths.items():
+            (data/f"alola-primary-v01-aether-house-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_house.rb","alola_primary_v01_aether_house_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        for s in ("Followers/ORANGURU","NPC_B2W2_Preschooler_Boy","NPC 28"):
+            require((game/"Graphics/Characters"/(s+".png")).is_file(),"Aether House character asset missing")
+        house=runner/"blue-alola-primary-aether-house-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (house/subdir).mkdir(parents=True)
+        house_save=house/"saves"/approach_save.name
+        shutil.copyfile(approach_save,house_save)
+        require(sha(house_save)==approach_sha,"Aether House needs authentic courtyard")
+        house_env=dict(env,APPDATA=str(house/"appdata"),LOCALAPPDATA=str(house/"local"),
+                          USERPROFILE=str(house/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(house))
+        house_mark="ALOLA_PRIMARY_V01_AETHER_HOUSE_HUNTER_ACEROLA_NATIVE_OK"
+        house_cold="ALOLA_PRIMARY_V01_AETHER_HOUSE_HUNTER_ACEROLA_REOPEN_OK"
+        boot(game,house,"aether_house_v01",f"{nonce},{house_mark},6103,7",house_env,1,timeout=455)
+        house_sha=sha(house_save)
+        require(house_sha!=approach_sha and list((house/"saves").iterdir())==[house_save],
+                "Hunter and Acerola receipts not persisted")
+        boot(game,house,"aether_house_v01_cold",f"{nonce},{house_cold},6103,7",house_env,1,timeout=235)
+        require(sha(house_save)==house_sha and sha(approach_save)==approach_sha,"Aether House modified courtyard proof")
+        print(house_mark,flush=True)
+        print(house_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

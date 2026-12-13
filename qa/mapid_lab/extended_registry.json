@@ -11492,6 +11492,18 @@
           "alola:malie-library:qa-art-9ff1b388dd3d7870a96fe30ce67738455e38c780"
         ]
       ]
+    },
+    "alola:usum:aether_house_interior": {
+      "owner": "alola",
+      "id": 6103,
+      "state": "reserved",
+      "evidence": "alola:aether-house:qa-child-of-6067:indoor-art-9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "history": [
+        [
+          "reserved",
+          "alola:aether-house:qa-child-of-6067:indoor-art-9ff1b388dd3d7870a96fe30ce67738455e38c780"
+        ]
+      ]
     }
   },
   "quarantine": {}

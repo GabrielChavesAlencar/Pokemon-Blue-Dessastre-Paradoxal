@@ -489,3 +489,16 @@ jobs:
           assert set(source({i:(root/n).read_bytes() for i,n in ((6024,"route15_usum_v01.json"),(6067,"aether_house_exterior_usum_v01.json"))},reg))=={6024,6067}
           print("ALOLA_PRIMARY_V01_AETHER_HOUSE_APPROVED_APPROACH_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_aether_house import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          rooms=source((root/"aether_house_interior_usum_v01.json").read_bytes(),reg)
+          assert [s["size"] for s in rooms]==[[26,16],[20,15]]
+          print("ALOLA_PRIMARY_V01_AETHER_HOUSE_INTERIOR_APPROVED_OWNER_OK")
+          PY
