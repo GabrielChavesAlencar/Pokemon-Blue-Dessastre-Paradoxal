@@ -105,15 +105,35 @@ def construct(game,profile,staged):
     rows[7024]=obj("RPG::MapInfo",name=b"Laboratorio de Wedgehurst QA",parent_id=7001,
         order=max(m.attrs["@order"] for m in rows.values())+1,expanded=False,scroll_x=0,scroll_y=0)
     dexstage=(Path(os.environ["RUNNER_TEMP"])/"g02-dex-for-windows")
+    baseline=ROOT/"game"
+    stock_rev="ff6091b23603b3298ad72a7584b02a51e1d01c0e"
+    check(subprocess.check_output(["git","-C",str(baseline),"rev-parse","HEAD"],text=True).strip()==stock_rev,
+          "G02 stock read-only Git object must come from the approved Decades checkout")
+    pristine=profile/"g02-immutable-stock-dex"
+    pristine.mkdir()
+    for rel in ("PBS/regional_dexes.txt","PBS/pokemon.txt","Data/regional_dexes.dat"):
+        target=pristine/rel
+        target.parent.mkdir(exist_ok=True)
+        original=subprocess.check_output(["git","-C",str(baseline),"show",stock_rev+":"+rel],timeout=30)
+        with target.open("xb") as f:f.write(original)
+    recipe=json.loads((STAGE_DIR/"qa/mapid_lab/galar_base_dex_species.json").read_bytes())
+    selected={row[2] for row in recipe["rows"]}
+    import re
+    installed=(game/"PBS/pokemon.txt").read_text(encoding="utf-8-sig")
+    available=set(re.findall(r"^\\[([A-Z0-9_]+)\\][ \\t]*$",installed,re.M))
+    check(selected<=available,"The actual patched PBS lost Galar species: "+repr(sorted(selected-available)))
+    subprocess.run(["ruby","-e",
+       'a,b=ARGV.map{|f|Marshal.load(File.binread(f))};abort("Active native Dex arrays differ from exact stock") unless a==b',
+       str(pristine/"Data/regional_dexes.dat"),str(d/"regional_dexes.dat")],check=True,timeout=25)
     subprocess.run(["ruby",str(STAGE_DIR/"qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb"),
-          str(ROOT/"game"),str(dexstage)],check=True,timeout=45,capture_output=False,
+          str(pristine),str(dexstage)],check=True,timeout=45,capture_output=False,
           env=dict(os.environ,RUNNER_TEMP=dexstage.parent.resolve().as_posix()))
     dex=json.loads((dexstage/"receipt.json").read_bytes())
     check(dex["ordered_count"]==400 and dex["legacy_preserved"],"wrong staged Dex rows")
     # Calculate the expected correlation digest from the exact stock arrays.
     digest=subprocess.check_output(["ruby","-rjson","-rdigest","-e",
        'puts Digest::SHA256.hexdigest(JSON.generate(Marshal.load(File.binread(ARGV[0])).map{|a|a.map(&:to_s)}))',
-       str(ROOT/"game/Data/regional_dexes.dat")],text=True).strip()
+       str(pristine/"Data/regional_dexes.dat")],text=True).strip()
     dex["stock_dex_digest"]=digest
     manifest=make_manifest(staged["revision"],town_raw,lab_bytes,role_blob,dex,
                             sha((profile/"saves/File A.rxdata").read_bytes()))
