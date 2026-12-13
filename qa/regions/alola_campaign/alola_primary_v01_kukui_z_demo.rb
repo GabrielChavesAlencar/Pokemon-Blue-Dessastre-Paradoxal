@@ -84,6 +84,7 @@ module BlueAlolaV01KukuiZDemo
       @foe=Pokemon.new(FOE,7)
       @battle=@decision=nil
       @verified_hits=0
+      @selection=nil
       $stats=new_stats
       $player.instance_variable_set(:@pokedex,new_dex)
       $player.party.replace([@rock])
@@ -117,6 +118,12 @@ module BlueAlolaV01KukuiZDemo
       battle.extend(MoveWitness)
     end
 
+    def selection(battle,index,move)
+      A.need(active? && @battle.equal?(battle) && !@selection && index==0 &&
+        move && move.id==MOVE && move.zMove?,"native move selection was not Breakneck Blitz")
+      @selection=[index,move.id].freeze
+    end
+
     def zmove(battle,user,args)
       A.need(active? && @battle.equal?(battle) && user.pokemon.equal?(@rock) &&
         args==[:ROCKRUFF,:NORMAL,MOVE] && @verified_hits.zero?,"wrong native Z-Move in Kukui demo")
@@ -124,8 +131,12 @@ module BlueAlolaV01KukuiZDemo
     end
 
     def finish(battle,decision)
+      status=battle.zMove[0][0]
       A.need(@battle.equal?(battle) && decision==battle.decision && decision==1 &&
-        @verified_hits==1 && battle.zMove[0][0]==-2,"Z-Power not consumed once or demo didn't finish")
+        @selection==[0,MOVE] && @verified_hits==1 && status==-2,
+        "Kukui demo end: outcome=#{decision.inspect}, native=#{battle.decision.inspect}, " +
+        "chosen=#{@selection.inspect}, Z triggers=#{@verified_hits}, ring=#{status.inspect}, " +
+        "target hp=#{@foe.hp}, Z count=#{$stats.total_zmove_count}")
       @decision=decision
     end
   end
@@ -151,6 +162,11 @@ module BlueAlolaV01KukuiZDemo
       battler=@battle.battlers[index]
       n=battler.moves.index { |m| m && m.id==:TACKLE }
       A.need(n && battler.hasCompatibleZMove?(battler.moves[n]),"Tackle cannot become a Z-Move")
+      # Match the DBK ACTION button: first display the converted move slots,
+      # then pass its toggle and selected index to the actual command callback.
+      battler.display_zmoves
+      converted=battler.moves[n]
+      BlueAlolaV01KukuiZDemo.selection(@battle,index,converted)
       yield :zmove
       A.need(@battle.pbRegisteredZMove?(index) && yield(n),"native command did not register Z-Power and Tackle")
     end
