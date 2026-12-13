@@ -1,0 +1,9 @@
+# Signed Map7011 only. Omit per-step chance to retain Essentials' stock Land scheduler.
+# The visible actor is separate, not another Land slot or extra RNG attempt.
+[7011,0]
+Land
+    40,SKWOVET,2,5
+    30,BLIPBUG,2,5
+    15,CATERPIE,2,5
+    10,GRUBBIN,2,5
+    5,HOOTHOOT,2,5

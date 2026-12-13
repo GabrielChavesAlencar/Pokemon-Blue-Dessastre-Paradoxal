@@ -1,0 +1,29 @@
+name: "Galar G01B - Route 1 stock encounter binding source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-native-binding-source.yml'
+      - 'scripts/regions/GalarRoute1EncounterNativeBinding.rb'
+      - 'qa/mapid_lab/galar_route01_pbs/encounters_galar_route01_hidden.txt'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check that Route 1 uses a local stock table and remains dormant
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarRoute1EncounterNativeBinding.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid Route 1 hook source' }
+          ruby -I . -r scripts/regions/GalarRoute1EncounterNativeBinding.rb -e "m=BlueGalarRoute1EncounterNativeBinding; abort if m.install! || m.route_active?"
+          if ($LASTEXITCODE -ne 0) { throw 'Dormant Route 1 module installed a hook' }
+          ruby -I . -r scripts/regions/GalarRoute1EncounterSource.rb -e "src=File.read('qa/mapid_lab/galar_route01_pbs/encounters_galar_route01_hidden.txt'); w=src.scan(/^\s*([0-9]+),([A-Z]+),([0-9]+),([0-9]+)$/).map{|weight,species,low,high|[species.to_sym,weight.to_i,low.to_i,high.to_i]}; abort unless src.include?('[7011,0]') && src.lines.map(&:strip).include?('Land') && w==BlueGalarRoute1EncounterSource::HIDDEN"
+          if ($LASTEXITCODE -ne 0) { throw 'Route 1 signed Land source differs from authored shares' }
+          Write-Output 'MAPID_GALAR_G01B_ROUTE1_STOCK_BINDING_SOURCE_OK native=false installer=false'

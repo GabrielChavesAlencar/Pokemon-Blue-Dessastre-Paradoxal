@@ -1,0 +1,105 @@
+# The authored Land table uses Essentials v21.1's stock trigger chance.
+# Built roles supply exact map and same-owner checks. This source starts
+# nothing, overrides no shared provider and installs no observer on load.
+module BlueGalarRoute1EncounterNativeBinding
+  MAP=7011
+
+  def self.configure!(pin:,verify_map:,owner_ready:)
+    return false if @binding || !pin.is_a?(String)||!pin.match?(/\A[a-f0-9]{64}\z/)||
+      ![verify_map,owner_ready].all?{|v|v.is_a?(Proc)}||!defined?(GameData::Encounter)||
+      !defined?(BlueGalarRoute1EncounterSource)
+    data=GameData::Encounter.get(MAP,0)
+    return false unless table_matches?(data)
+    @binding={pin:pin.dup.freeze,verify:verify_map,ready:owner_ready}.freeze
+    true
+  end
+
+  def self.install!
+    return false if !@binding || @mounted
+    return false unless Object.private_method_defined?(:pbOnStepTaken) &&
+       Object.private_method_defined?(:pbBattleOnStepTaken) && defined?(Game_Player)
+    Object.prepend(StockStepGate)
+    Game_Player.prepend(TurnWitness)
+    @mounted=true
+  end
+
+  def self.table_matches?(data)
+    return false unless data && data.map==MAP && data.version==0 &&
+      data.types.keys==[:Land] && data.step_chances.keys==[:Land] &&
+      data.step_chances[:Land]==GameData::EncounterType.get(:Land).trigger_chance
+    expect=BlueGalarRoute1EncounterSource::HIDDEN.map{|species,weight,low,high|[weight,species,low,high]}
+    data.types[:Land].sort==expect.sort
+  end
+
+  def self.route_active?
+    b=@binding
+    b && $game_map && $game_map.map_id==MAP && b[:verify].call($game_map,b[:pin])==true
+  end
+
+  def self.begin_step
+    return nil if @frame
+    return nil unless route_active? && $game_player && $PokemonGlobal && $player && !$game_player.move_route_forcing
+    a=[$game_player.instance_variable_get(:@move_initial_x),$game_player.instance_variable_get(:@move_initial_y)]
+    b=[$game_player.x,$game_player.y]
+    return nil unless a.all?{|n|n.is_a?(Integer)} && b.all?{|n|n.is_a?(Integer)} &&
+      (a[0]-b[0]).abs+(a[1]-b[1]).abs==1
+    ticket={map:$game_map,meta:$PokemonGlobal,actor:$game_player,trainer:$player,
+            origin:a.freeze,position:b.freeze,used:false}
+    @frame=ticket
+    ticket
+  end
+
+  def self.close_step(ticket)
+    @frame=nil if ticket && @frame.equal?(ticket)
+  end
+
+  def self.stock_step_allowed?
+    f=@frame
+    return false unless f && !turning? && !f[:used] && f[:map].equal?($game_map) && f[:meta].equal?($PokemonGlobal) &&
+      f[:actor].equal?($game_player) && f[:trainer].equal?($player) &&
+      [$game_player.x,$game_player.y]==f[:position] &&
+      @binding[:ready].call(f[:meta],f[:trainer],f[:position])==true
+    version=$PokemonGlobal.encounter_version
+    return false unless version.is_a?(Integer)&&table_matches?(GameData::Encounter.get(MAP,version))
+    f[:used]=true
+    true
+  end
+
+  def self.turning?
+    (@turn_depth||0)>0
+  end
+  def self.push_turn
+    @turn_depth=(@turn_depth||0)+1
+  end
+  def self.pop_turn
+    @turn_depth-=1
+  end
+  module TurnWitness
+    def turn_generic(*args,&block)
+      BlueGalarRoute1EncounterNativeBinding.push_turn
+      super
+    ensure
+      BlueGalarRoute1EncounterNativeBinding.pop_turn
+    end
+  end
+
+  module StockStepGate
+    def pbOnStepTaken(*args,&block)
+      ticket=BlueGalarRoute1EncounterNativeBinding.begin_step
+      super
+    ensure
+      BlueGalarRoute1EncounterNativeBinding.close_step(ticket) if ticket
+    end
+
+    def pbBattleOnStepTaken(*args,&block)
+      return super unless BlueGalarRoute1EncounterNativeBinding.route_active?
+      return unless BlueGalarRoute1EncounterNativeBinding.stock_step_allowed?
+      # Stock GameData::Encounter handles weighted Land choice, Repel,
+      # chance, modifiers, any wild callback and the engine battle. No
+      # turning/visible spawn tries enter this ordinary hidden provider.
+      super
+    end
+
+    private :pbOnStepTaken, :pbBattleOnStepTaken
+  end
+end
