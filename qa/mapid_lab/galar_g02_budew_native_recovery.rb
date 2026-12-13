@@ -228,7 +228,9 @@ module BlueGalarG01LWindows
     qa_motostoke_visit_after_meetup
     g02_walk(55,22)
     g02_native_action(7325,[7002,55,22],8,[7002,55,16])
-    qa_budew_native_match_after_registration
+    need($player.money==f,"first train/City changed funds before any Hotel battle")
+    hotel_balance=qa_budew_native_match_after_registration
+    need(hotel_balance==[$player.money-f,$player.money],"Hotel settlement did not match the signed battle-only ledger")
     g02_walk(55,16)
     g02_native_action(7326,[7002,55,16],2,[7002,55,22])
     home=[:motostoke_to_east,:east_to_rolling,:rolling_to_meetup]
@@ -240,7 +242,7 @@ module BlueGalarG01LWindows
     g02_rail_action(:town_exit)
     r=$PokemonGlobal.instance_variable_get(BlueGalarFirstRailJourney::KEY)
     need(r && r.values_at(:out,:back)==[1,1] && pos==[7001,14,41] && $player.equal?(owner) &&
-         f==$player.money && BlueGalarG01W.writes.empty? &&
+         f+hotel_balance[0]==$player.money && hotel_balance[1]==$player.money && BlueGalarG01W.writes.empty? &&
          keys==[:BLUE_GALAR_ENDORSEMENT,:BLUE_GALAR_WISHINGSTAR,:BLUE_GALAR_DYNAMAXBAND].map{|k|$bag.quantity(k)},
          "rail roundtrip changed story items, money, owner or save")
     @g02_first_rail_native=true
@@ -467,6 +469,7 @@ module BlueGalarG01LWindows
   def self.qa_budew_run_battle(e,stand,mode,want_pos,want_result)
     p=BlueGalarG01R
     taste=BlueGalarBudewNativeDriver
+    cash_before=$player.money
     taste.mode=mode
     taste.accepted_targets=[]
     p.battle_mode=true
@@ -493,7 +496,12 @@ module BlueGalarG01LWindows
       "Budew result lacked genuine same-owner native battle/UI receipt")
     need($PokemonGlobal.partner.nil? && $game_temp.battle_rules.empty?,
       "Budew battle leaked a stock companion or battle rule")
-    [r,taste.accepted_targets.dup]
+    cash_after=$player.money
+    need(cash_before.is_a?(Integer) && cash_after.is_a?(Integer) &&
+      cash_before>=0 && cash_after>=0 && (want_result==1 ? cash_after>cash_before :
+      (cash_before==0 ? cash_after==0 : cash_after<cash_before)),
+      "native battle payment direction is wrong: event=#{e} result=#{want_result} #{cash_before}->#{cash_after}")
+    [r,taste.accepted_targets.dup,[cash_before,cash_after].freeze]
   ensure
     if p
       p.battle_mode=false
@@ -523,11 +531,11 @@ module BlueGalarG01LWindows
     qa_budew_answer(Input::BACK){g02_native_action(7333,[7102,10,14],8,[7102,10,14])}
     need(ctx.instance_variable_get(statekey)[:step]==:briefed && $player.money==before && !visit.last_attempt,
          "declining the first Yell match created combat, prize or progression")
-    qa_budew_run_battle(7333,[10,14],:native_attacks,[7102,10,14],1)
+    _win_a,_targets_a,paid_a=qa_budew_run_battle(7333,[10,14],:native_attacks,[7102,10,14],1)
     progress=ctx.instance_variable_get(statekey)
     need(progress && progress[:step]==:single_a,"first authentic Yell win did not advance only the first stage")
     BlueGalarBudewDisposableSetup.damage_for_loss
-    loss,=qa_budew_run_battle(7334,[16,14],:observe_real_loss,[7100,14,7],2)
+    loss,_loss_targets,fee_b=qa_budew_run_battle(7334,[16,14],:observe_real_loss,[7100,14,7],2)
     need(loss[:stock_can_lose]==false && ctx.equal?($PokemonGlobal) && id.equal?($player) &&
       progress.equal?(ctx.instance_variable_get(statekey)) && !visit.rested?(ctx) &&
       BlueGalarMotostokeFirstVisit.active.jersey==jersey,
@@ -541,8 +549,8 @@ module BlueGalarG01LWindows
     g02_native_action(7333,[7102,10,14],8,[7102,10,14])
     need(progress.equal?(ctx.instance_variable_get(statekey))&&$player.money==prior_cash,
       "revisiting a defeated grunt rewrote earlier progress or rewarded it twice")
-    qa_budew_run_battle(7334,[16,14],:native_attacks,[7102,16,14],1)
-    multi,targets=qa_budew_run_battle(7335,[13,14],:native_attacks,[7102,13,14],1)
+    _win_b,_targets_b,paid_b=qa_budew_run_battle(7334,[16,14],:native_attacks,[7102,16,14],1)
+    multi,targets,paid_multi=qa_budew_run_battle(7335,[13,14],:native_attacks,[7102,13,14],1)
     need(multi[:actor]==:yell_multi && !targets.empty? && targets.all?(&:odd?),
       "Hop's multi match lacked real opponent targets")
     g02_walk(15,13)
@@ -553,6 +561,13 @@ module BlueGalarG01LWindows
       BlueGalarG01W.writes.empty? && !$PokemonGlobal.partner && $game_temp.battle_rules.empty?,
       "legitimate Inn check-in or protected same-owner retry postcondition failed")
     g02_rail_action(:hotel_city)
+    ledger=[paid_a,fee_b,paid_b,paid_multi].freeze
+    need(before==ledger.first[0] && ledger.each_cons(2).all?{|a,b|a[1]==b[0]} &&
+      ledger.last[1]==$player.money,"funds changed outside signed Hotel native battle outcomes: #{ledger.inspect}")
+    delta=ledger.sum{|a,b|b-a}
+    need(before+delta==$player.money,"Hotel native payment ledger failed reconciliation")
+    BlueGalarG01R.checkpoint("g02-native-hotel-battle-settlement-#{ledger.map{|a,b|b-a}.join(',')}")
     @g02_budew_loss_and_retry_native=true
+    [delta,$player.money].freeze
   end
 end
