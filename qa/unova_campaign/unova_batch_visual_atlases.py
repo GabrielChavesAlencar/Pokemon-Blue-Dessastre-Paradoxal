@@ -36,24 +36,46 @@ def compile_art(source, expected, target):
                 tiles.append(tile)
             layer.append(by_tile[key])
     rows = (len(tiles)+COLS-1)//COLS
-    if rows>MAX_ROWS:
-        return {"status":"requires_atlas_plan","tiles":len(tiles),"atlas_height_px":rows*TILE}
-    board = Image.new("RGBA",(COLS*TILE,rows*TILE))
-    for i,t in enumerate(tiles):
-        board.paste(t,(i%COLS*TILE,i//COLS*TILE))
     target.mkdir(parents=True, exist_ok=False)
-    path = target/"atlas.png"
-    board.save(path)
+    # A reference is (page, slot) derived from a global index. A page is
+    # never passed to the RPG Maker tileset loader by this visual-only job.
+    per_page = COLS * MAX_ROWS
+    pages = []
+    for offset in range(0,len(tiles),per_page):
+        chunk = tiles[offset:offset+per_page]
+        height = ((len(chunk)+COLS-1)//COLS)*TILE
+        board = Image.new("RGBA",(COLS*TILE,height))
+        for i,t in enumerate(chunk):
+            board.paste(t,(i%COLS*TILE,i//COLS*TILE))
+        name = "atlas.png" if rows<=MAX_ROWS else f"atlas-{len(pages):03d}.png"
+        path = target/name
+        board.save(path)
+        pages.append({"name":name,"sha256":sha256(path.read_bytes()).hexdigest(),
+                      "slots":len(chunk),"width_px":COLS*TILE,"height_px":height})
     reconstructed = Image.new("RGBA",art.size)
-    with Image.open(path) as atlas:
-        for i,t in enumerate(layer):
-            sx,sy = t%COLS*TILE,t//COLS*TILE
-            reconstructed.paste(atlas.crop((sx,sy,sx+TILE,sy+TILE)),
-                                (i%(w//TILE)*TILE,i//(w//TILE)*TILE))
+    # Iterate pages and re-open each output, proving layout from persisted pages
+    # without ever allocating an oversized intermediate atlas.
+    placements = [[] for _ in pages]
+    for i,t in enumerate(layer):
+        page,slot = divmod(t,per_page)
+        placements[page].append((i,slot))
+    for page, locations in zip(pages,placements,strict=True):
+        with Image.open(target/page["name"]) as atlas:
+            if atlas.size != (page["width_px"],page["height_px"]) or atlas.height>MAX_ROWS*TILE:
+                raise ValueError("Oversized or inconsistent page")
+            for i,slot in locations:
+                if not 0<=slot<page["slots"]:
+                    raise ValueError("Page reference outside its occupied slots")
+                sx,sy = slot%COLS*TILE,slot//COLS*TILE
+                reconstructed.paste(atlas.crop((sx,sy,sx+TILE,sy+TILE)),
+                                    (i%(w//TILE)*TILE,i//(w//TILE)*TILE))
     if reconstructed.tobytes() != art.tobytes():
-        raise ValueError("Atlas round trip is not pixel-identical")
-    info = {"status":"art_atlas_ready_not_mounted","atlas_sha256":sha256(path.read_bytes()).hexdigest(),
+        raise ValueError("Paged atlas round trip is not pixel-identical")
+    info = {"status":"art_atlas_ready_not_mounted", "atlas_pages":pages,
+            "tile_ref_encoding":"divmod(index,slots_per_page)", "slots_per_page":per_page,
+            "atlas_sha256":pages[0]["sha256"] if len(pages)==1 else None,
             "approved_png_sha256":expected,"tile_grid":[w//TILE,h//TILE],"visual_tile_count":len(tiles),
+            "rpg_maker_tileset_compatible":False if len(pages)>1 else None,
             "contains_no_collision_events_or_mapid":True}
     (target/"visual-layer.json").write_text(json.dumps({**info,"tile_indices":layer},separators=(",",":"))+"\n")
     return info
@@ -74,9 +96,10 @@ def main():
         status="art_atlas_ready_not_mounted" if all(f["status"]=="art_atlas_ready_not_mounted" for f in results) else "review_required"
         rows.append({"slug":u["slug"],"name":u["name"],"status":status,"sectors":results})
     counts=dict(Counter(u["status"] for u in rows))
+    paged_sectors=sum(len(f.get("atlas_pages",[]))>1 for u in rows for f in u["sectors"])
     (a.out/"receipt.json").write_text(json.dumps({"group":a.group,"counts":counts,
-            "assembled_game_maps":0,"tested_in_engine":0,"units":rows},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("UNOVA_BATCH_AUTHENTIC_ATLAS_STATIC_OK",a.group,counts)
+            "paged_sectors":paged_sectors,"assembled_game_maps":0,"tested_in_engine":0,"units":rows},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("UNOVA_BATCH_AUTHENTIC_ATLAS_STATIC_OK",a.group,counts,"paged_sectors",paged_sectors)
 
 if __name__=="__main__":
     main()

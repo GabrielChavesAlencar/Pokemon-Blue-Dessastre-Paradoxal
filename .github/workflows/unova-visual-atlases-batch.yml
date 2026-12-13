@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/unova-visual-atlases-batch.yml'
       - 'qa/unova_campaign/unova_batch_visual_atlases.py'
+      - 'qa/unova_campaign/test_unova_batch_visual_atlases.py'
 permissions:
   contents: read
 jobs:
@@ -33,6 +34,7 @@ jobs:
           MAP_GROUP: ${{ matrix.group }}
         run: |
           python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/test_unova_batch_visual_atlases.py
           python qa/unova_campaign/unova_batch_visual_atlases.py --archive-checkout .visual-archive --group "$MAP_GROUP" --out "$RUNNER_TEMP/visual-atlases"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
