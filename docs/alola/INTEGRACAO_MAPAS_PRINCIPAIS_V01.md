@@ -509,3 +509,6 @@ Rare Candy, X Sp. Atk e o TM06 regional de Toxic ficam no mesmo cais e não se p
 
 ### Laboratórios B2F (6090): acesso e recepção de Hau
 Após vencer Faba, o mesmo elevador usado para conservação durante a primeira visita passa a descer ao B2F. Corredor e salas A/B são setores fisicamente separados da arte aprovada, sem outro MapID. Hau entrega um Max Revive após dividir a investigação com Gladion; bolsa cheia adia só o item, não a conversa. As duas salas ainda ficam fechadas até receberem seus bloqueios, batalhas e pistas. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
+
+### Investigação dos laboratórios
+Muk de Alola, Magneton e Porygon2 (Lv. 41) bloqueiam o avanço até o Laboratório B. Lá, Hau e seu Raichu de Alola Lv. 42 ajudam contra Huntail e Gorebyss. Sem vencer a dupla não há acesso aos documentos que ligam Cosmog às passagens. O computador tem notas opcionais, e o Full Restore fica no Laboratório A, que só abre depois da descoberta sobre Cosmog. O efeito do aliado se limita à batalha. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/aether-paradise).

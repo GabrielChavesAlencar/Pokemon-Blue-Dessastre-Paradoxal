@@ -95,6 +95,7 @@ from alola_primary_v01_nanu_trial import mount as mount_nanu_trial
 from alola_primary_v01_aether_rescue_dock import mount as mount_aether_rescue_dock
 from alola_primary_v01_aether_rescue_faba import mount as mount_aether_rescue_faba
 from alola_primary_v01_aether_rescue_labs import mount as mount_aether_rescue_labs
+from alola_primary_v01_aether_lab_search import mount as mount_aether_lab_search
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4021,6 +4022,32 @@ def main():
         require(sha(b2f_save)==b2f_sha and sha(faba_save)==faba_sha,"Aether B2F rewrote the Faba save")
         print(b2f_mark,flush=True)
         print(b2f_cold,flush=True)
+        b2f_search_blob,b2f_search_legs=mount_aether_lab_search(b2f_path.read_bytes(),tiles[home_slot])
+        b2f_path.write_bytes(b2f_search_blob)
+        issued[b2f_path.name.casefold()]=sha(b2f_path)
+        for tag,leg in b2f_search_legs.items():
+            (data/f"alola-primary-v01-aether-search-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_lab_search.rb","alola_primary_v01_aether_lab_search_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        search_runner=runner/"blue-alola-primary-aether-search-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (search_runner/subdir).mkdir(parents=True)
+        search_save=search_runner/"saves"/b2f_save.name
+        shutil.copyfile(b2f_save,search_save)
+        require(sha(search_save)==b2f_sha,"lab search needs the authentic Hau introduction")
+        search_env=dict(env,APPDATA=str(search_runner/"appdata"),LOCALAPPDATA=str(search_runner/"local"),
+                          USERPROFILE=str(search_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(search_runner))
+        search_mark="ALOLA_PRIMARY_V01_AETHER_LAB_SEARCH_NATIVE_OK"
+        search_cold="ALOLA_PRIMARY_V01_AETHER_LAB_SEARCH_REOPEN_OK"
+        boot(game,search_runner,"aether_lab_search_v01",f"{nonce},{search_mark},6089,6",search_env,1,timeout=570)
+        search_sha=sha(search_save)
+        require(search_sha!=b2f_sha and list((search_runner/"saves").iterdir())==[search_save],
+                "lab search did not write one deferred Aether checkpoint")
+        boot(game,search_runner,"aether_lab_search_v01_cold",f"{nonce},{search_cold},6089,6",search_env,1,timeout=150)
+        require(sha(search_save)==search_sha and sha(b2f_save)==b2f_sha,"lab search rewrote the earlier Hau checkpoint")
+        print(search_mark,flush=True)
+        print(search_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

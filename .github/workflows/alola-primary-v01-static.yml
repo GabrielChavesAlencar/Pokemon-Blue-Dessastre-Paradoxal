@@ -647,3 +647,6 @@ jobs:
           assert M==(48,41) and BASES==[(0,0),(0,24),(24,24)]
           print("ALOLA_PRIMARY_V01_AETHER_B2F_APPROVED_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lab_search.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lab_search_native.rb
