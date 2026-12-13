@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if phase=="melemele_wild_v01"
+      require_relative "alola_primary_v01_melemele_wild_native"
+      return AlolaPrimaryV01MelemeleWildProbe.run(phase,nonce,saves,profile)
+    end
     if %w[seaward_rescue_v01 seaward_rescue_v01_cold].include?(phase)
       require_relative "alola_primary_v01_seaward_rescue_native"
       return AlolaPrimaryV01SeawardRescueProbe.run(phase,nonce,saves,profile)

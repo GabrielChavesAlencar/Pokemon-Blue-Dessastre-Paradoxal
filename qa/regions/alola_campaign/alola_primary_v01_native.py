@@ -36,6 +36,7 @@ from alola_primary_v01_kukui_z_demo import mount as mount_kukui_z_demo
 from alola_primary_v01_route3_seam import mount as mount_route03
 from alola_primary_v01_meadow_path import mount as mount_meadow_path
 from alola_primary_v01_seaward_rescue import mount as mount_seaward_rescue
+from alola_primary_v01_melemele_wild import stage as stage_melemele_wild
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1863,6 +1864,21 @@ def main():
                 "Seaward changed an earlier save or map")
         print(seaward_mark,flush=True)
         print(seaward_cold,flush=True)
+        encounter_csv,encounter_legs=stage_melemele_wild(
+            (maps_root/"melemele_encounters_usum.json").read_bytes(),
+            {mid:(data/f"Map{mid}.rxdata").read_bytes() for mid in (6012,6036,6037)},
+            {6012:tiles[route_slot],6036:tiles[route_slot],6037:cave_sheet})
+        (data/"alola-primary-v01-melemele-encounters.csv").write_text(encounter_csv,encoding="ascii")
+        for tag,leg in encounter_legs.items():
+            (data/f"alola-primary-v01-melemele-wild-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_melemele_wild.rb","alola_primary_v01_melemele_wild_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        field_mark="ALOLA_PRIMARY_V01_MELEMELE_WILD_SELECTION_OK"
+        boot(game,seaward,"melemele_wild_v01",f"{nonce},{field_mark},6036,3",seaward_env,1,timeout=285)
+        require(sha(seaward_save)==seaward_sha and sha(meadow_save)==meadow_sha,
+                "Melemele wild selection wrote an earlier save")
+        print(field_mark,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

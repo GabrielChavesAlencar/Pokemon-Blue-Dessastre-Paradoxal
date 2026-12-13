@@ -1,0 +1,206 @@
+{
+  "source": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_4",
+  "edition": [
+    "ULTRA_SUN",
+    "ULTRA_MOON"
+  ],
+  "tables": {
+    "route3_north": {
+      "level": [
+        9,
+        12
+      ],
+      "type": "Land",
+      "terrain": [
+        390,
+        391
+      ],
+      "native_step_rate": 18,
+      "base": [
+        [
+          "SPEAROW",
+          0,
+          30
+        ],
+        [
+          "MANKEY",
+          0,
+          30
+        ],
+        [
+          "HAWLUCHA",
+          0,
+          10
+        ],
+        [
+          "CUTIEFLY",
+          0,
+          30
+        ]
+      ]
+    },
+    "route3_south": {
+      "level": [
+        9,
+        12
+      ],
+      "type": "Land",
+      "terrain": [
+        390,
+        391
+      ],
+      "native_step_rate": 18,
+      "base": [
+        [
+          "SPEAROW",
+          0,
+          29
+        ],
+        [
+          "MANKEY",
+          0,
+          30
+        ],
+        [
+          "BAGON",
+          0,
+          1
+        ],
+        [
+          "HAWLUCHA",
+          0,
+          10
+        ],
+        [
+          "CUTIEFLY",
+          0,
+          30
+        ]
+      ]
+    },
+    "route3_shadows": {
+      "level": [
+        10,
+        13
+      ],
+      "type": "authored_shadow_event",
+      "base": [
+        [
+          "SPEAROW",
+          0,
+          70
+        ]
+      ],
+      "ULTRA_SUN": [
+        [
+          "RUFFLET",
+          0,
+          30
+        ]
+      ],
+      "ULTRA_MOON": [
+        [
+          "VULLABY",
+          0,
+          30
+        ]
+      ]
+    },
+    "meadow": {
+      "level_by_edition": {
+        "ULTRA_SUN": [
+          9,
+          12
+        ],
+        "ULTRA_MOON": [
+          10,
+          12
+        ]
+      },
+      "type": "Land",
+      "terrain": [
+        415
+      ],
+      "native_step_rate": 18,
+      "base": [
+        [
+          "CATERPIE",
+          0,
+          10
+        ],
+        [
+          "METAPOD",
+          0,
+          9
+        ],
+        [
+          "BUTTERFREE",
+          0,
+          1
+        ],
+        [
+          "FLABEBE",
+          1,
+          20
+        ],
+        [
+          "ORICORIO",
+          1,
+          20
+        ],
+        [
+          "CUTIEFLY",
+          0,
+          20
+        ]
+      ],
+      "ULTRA_SUN": [
+        [
+          "COTTONEE",
+          0,
+          20
+        ]
+      ],
+      "ULTRA_MOON": [
+        [
+          "PETILIL",
+          0,
+          20
+        ]
+      ]
+    },
+    "seaward": {
+      "level": [
+        9,
+        12
+      ],
+      "type": "Cave",
+      "terrain": [
+        612
+      ],
+      "native_step_rate": 10,
+      "base": [
+        [
+          "ZUBAT",
+          0,
+          20
+        ],
+        [
+          "PSYDUCK",
+          0,
+          30
+        ],
+        [
+          "DELIBIRD",
+          0,
+          20
+        ],
+        [
+          "SMOOCHUM",
+          0,
+          30
+        ]
+      ]
+    }
+  }
+}

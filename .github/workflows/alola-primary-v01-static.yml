@@ -73,3 +73,12 @@ jobs:
               assert p["summary"][axis + "_full_certified"] == sum(x[axis] == "complete" for x in a)
           print("ALOLA_PRIMARY_V01_DUAL_PROGRESS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_melemele_wild.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_melemele_wild_native.rb
+          python3 -B - <<'PY'
+          from pathlib import Path
+          from alola_primary_v01_melemele_wild import validate
+          validate(Path("qa/regions/alola_campaign/primary_v01/melemele_encounters_usum.json").read_bytes())
+          print("ALOLA_PRIMARY_V01_MELEMELE_USUM_TABLES_OK")
+          PY

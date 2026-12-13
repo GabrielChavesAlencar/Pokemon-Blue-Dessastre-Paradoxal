@@ -30,7 +30,7 @@
       "key": "routes-03",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada oeste programada. Pendentes treinadores, itens, encontros, travessia sul e história."
+      "review": "Entrada oeste e grama norte programadas. Pendentes treinadores, itens, sombras, travessia sul e parte do roteiro."
     },
     {
       "key": "routes-04",
@@ -163,7 +163,7 @@
       "key": "exteriors-10",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Planta, passagens e pedido de Lillie programados; faltam itens, selvagens e arco completo."
+      "review": "Planta, passagens, pedido de Lillie e flores programados; faltam itens, treinador opcional e Rotom."
     },
     {
       "key": "exteriors-11",
@@ -466,7 +466,7 @@
       "key": "interiors-07",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Planta, ida/volta, Corda de Fuga, Furfrou e resgate programados; faltam selvagens, itens restantes e prova nativa."
+      "review": "Planta, ida/volta, Corda de Fuga, Furfrou, resgate e selvagens terrestres programados; faltam itens e ramais restantes."
     },
     {
       "key": "interiors-08",
