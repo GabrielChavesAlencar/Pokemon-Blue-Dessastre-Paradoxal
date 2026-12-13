@@ -11,7 +11,9 @@ module BlueAlolaV01VerdantGallery
   V_STAND=[15,27].freeze
   def self.ready?
     st=Q.state
-    st && st["seen"] && !File.exist?("Data/Map6012.rxdata")
+    return false unless st && st["seen"]
+    return true unless File.exist?("Data/Map6012.rxdata")
+    !!(defined?(BlueAlolaV01Route3Seam) && BlueAlolaV01Route3Seam.verified_map?)
   end
   def self.valid?(e,kind,target)
     e && e.list.map(&:code)==[111,201,412,0] &&

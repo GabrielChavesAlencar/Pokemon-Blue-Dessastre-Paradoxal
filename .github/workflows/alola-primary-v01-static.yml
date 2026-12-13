@@ -24,3 +24,20 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_*.py qa/regions/alola_campaign/stage_alola_primary_v01.py
           python3 -B qa/regions/alola_campaign/test_alola_primary_v01_opening.py
           python3 -B -c "from alola_primary_v01_iki_mahalo_art import verified_matrix; assert [verified_matrix(m)['size'] for m in (6000,6028)]==[[40,38],[55,39]]; print('ALOLA_PRIMARY_V01_IKI_MAHALO_APPROVED_ART_OK')"
+          python3 -B - <<'PY'
+          import json
+          from hashlib import sha256
+          from pathlib import Path
+          import alola_primary_v01_route3_seam as seam
+          root = Path("qa/regions/alola_campaign/primary_v01")
+          matrix = (root / "route3_usum_v02.json").read_bytes().replace(b"\r\n", b"\n")
+          assert sha256(matrix).hexdigest() == seam.ART
+          art = json.loads(matrix)
+          assert art["map_id"] == seam.R3 == 6012 and art["size"] == [43, 44]
+          assert art["tileset_sha256"] == seam.ATLAS and not art["functional_transfers"]
+          assert len(art["layers"]) == 3 and all(len(a) == 43*44 for a in art["layers"])
+          assert [(a["map_id"], tuple(a["tile"])) for a in art["visual_anchors"] if a["map_id"] == seam.R2] == [(6011, seam.FROM_R3)]
+          maps = json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))["maps"]
+          assert [(k, v["owner"], v["state"]) for k, v in maps.items() if v["id"] == seam.R3] == [(seam.KEY, "alola", "reserved")]
+          print("ALOLA_PRIMARY_V01_ROUTE3_APPROVED_ART_OWNER_OK")
+          PY

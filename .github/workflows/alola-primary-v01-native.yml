@@ -1,82 +1,6 @@
 name: Alola primary v01 - opening in Game.exe
 on:
-  push:
-    branches: [qa/alola-mapas-principais-v01]
-    paths:
-      - 'qa/regions/alola_campaign/alola_primary_v01_native.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_opening.py'
-      - 'qa/regions/alola_campaign/alola_primary_v01_zones.py'
-      - 'qa/regions/alola_campaign/alola_primary_v01_native_zones.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_field_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_iki*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hau_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hau_plugin_cache.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_lillie*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_rescue.py'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hala*'
-      - 'qa/regions/alola_campaign/primary_v01/schoolyard_usum_v01.json'
-      - 'qa/regions/alola_campaign/primary_v01/tourist_bureau_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_bureau_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_story.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_land*.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_field.py'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_field_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_ambush*.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_beach.py'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_beach*.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_big_wave_skull*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_berry_fields*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_recon*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_gallery*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_center_hau*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_offer*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_first_den*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_second_den*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_bridge*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_skull*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_final_den*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_chamber*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_totem*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_reward*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_post_recon*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_wild*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_capture*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_verdant_exit*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_kukui_z_demo*'
-      - 'qa/regions/alola_campaign/primary_v01/verdant_usum_v01.json'
-      - 'qa/regions/alola_campaign/primary_v01/berry_fields_usum_v01.json'
-      - 'qa/regions/alola_campaign/primary_v01/big_wave_beach_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_route2_seam_native.rb'
-      - 'qa/regions/alola_campaign/primary_v01/route2_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_north.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_north_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_battles_native.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_commercial_native.rb'
-      - 'qa/regions/alola_campaign/primary_v01/hauoli_city_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry.*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_hauoli_entry_native.rb'
-      - 'qa/regions/alola_campaign/primary_v01/school_interior_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_school_*.rb'
-      - 'qa/regions/alola_campaign/alola_primary_v01_school_*.py'
-      - 'qa/regions/alola_campaign/primary_v01/outskirts_center_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_outskirts*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_eclipse*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_lab*'
-      - 'qa/regions/alola_campaign/primary_v01/map6031_usum_v01.json'
-      - 'qa/regions/alola_campaign/alola_primary_v01_kukui*'
-      - 'qa/regions/alola_campaign/alola_primary_v01_festival*'
-      - 'qa/regions/alola_campaign/alola_route01_primary_festival*'
-      - 'qa/regions/alola_campaign/alola_route01_primary_hala_event.rb'
-      - 'qa/regions/alola_campaign/alola_route01_primary_rescue_event.rb'
-      - 'qa/regions/alola_campaign/alola_route01_primary_nebby_reward.rb'
-      - 'qa/regions/alola_campaign/primary_v01/map6000_usum_v01.json'
-      - 'qa/regions/alola_campaign/primary_v01/map6028_usum_v01.json'
-      - 'qa/regions/alola_campaign/primary_v01/map6010_grass_certificate.csv'
-      - '.github/workflows/alola-primary-v01-native.yml'
+  # Full native QA is dispatched after the implementation pass, not on every edit.
   workflow_dispatch:
 
 permissions:
@@ -265,6 +189,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_seam.rb
+          if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_route3_seam.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_seam_native.rb
+          if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_route3_seam_native.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_z_demo.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_kukui_z_demo.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_z_demo_native.rb

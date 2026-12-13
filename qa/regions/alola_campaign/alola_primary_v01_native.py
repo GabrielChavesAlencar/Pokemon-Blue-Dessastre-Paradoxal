@@ -33,6 +33,7 @@ from alola_primary_v01_berry_fields import MAP as BERRY_MAP, mount as mount_berr
 from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_kukui_z_demo import mount as mount_kukui_z_demo
+from alola_primary_v01_route3_seam import mount as mount_route03
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1737,6 +1738,50 @@ def main():
                 not (data/"Map6012.rxdata").exists(),"Kukui changed an older save or opened an unverified map")
         print(demo_mark,flush=True)
         print(demo_cold,flush=True)
+        route3_matrix=Path(__file__).with_name("primary_v01").joinpath("route3_usum_v02.json").read_bytes()
+        require(sha(route2_path)==issued[route2_path.name.casefold()],
+                "Route 3 needs the proved Route 2 with Kukui")
+        patched_route2,route3_blob,route3_legs=mount_route03(route2_path.read_bytes(),route3_matrix,
+            reg,tiles[route_slot],atlas(route_slot),index,snap(data))
+        route2_path.write_bytes(patched_route2)
+        issued[route2_path.name.casefold()]=sha(route2_path)
+        route3_path=data/"Map6012.rxdata"
+        with route3_path.open("xb") as stream:
+            stream.write(route3_blob)
+        issued[route3_path.name.casefold()]=sha(route3_path)
+        index[6012]=RubyObject("RPG::MapInfo",{
+            "@name":b"[Alola QA] Rota 3","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in route3_legs.items():
+            require(0<len(leg)<=75,"unvalidated edge itinerary")
+            map_id=6012 if tag in ("east","west") else 6011
+            (data/f"alola-primary-v01-route3-seam-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(direction,map_id,x,y))) for direction,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route3_seam.rb","alola_primary_v01_route3_seam_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route3=runner/"blue-alola-primary-route3-seam-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route3/subdir).mkdir(parents=True)
+        route3_save=route3/"saves"/demo_save.name
+        shutil.copyfile(demo_save,route3_save)
+        require(sha(route3_save)==demo_sha,"Route 3 needs the real Kukui demo completion")
+        route3_env=dict(env,APPDATA=str(route3/"appdata"),LOCALAPPDATA=str(route3/"local"),
+                        USERPROFILE=str(route3/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route3))
+        route3_mark="ALOLA_PRIMARY_V01_ROUTE3_WEST_SEAM_NATIVE_OK"
+        route3_cold="ALOLA_PRIMARY_V01_ROUTE3_WEST_SEAM_REOPEN_OK"
+        boot(game,route3,"route3_seam_v01",f"{nonce},{route3_mark},6012,2",route3_env,1,timeout=220)
+        route3_sha=sha(route3_save)
+        require(route3_sha!=demo_sha and list((route3/"saves").iterdir())==[route3_save],
+                "Route 3 did not write one disposable arrival save")
+        boot(game,route3,"route3_seam_v01_cold",f"{nonce},{route3_cold},6012,2",route3_env,1,timeout=185)
+        require(sha(route3_save)==route3_sha and sha(demo_save)==demo_sha and sha(exit_save)==exit_sha and
+                sha(route3_path)==issued[route3_path.name.casefold()] and
+                sha(cave_path)==issued[cave_path.name.casefold()],
+                "Route 3 changed an older save or approved terrain")
+        print(route3_mark,flush=True)
+        print(route3_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1762,6 +1807,8 @@ def main():
         "verdant_ilima_release_native":True,"verdant_ilima_release_cold":True,
         "verdant_ilima_release_capture_required":False,"verdant_ilima_route3_mounted":False,
         "kukui_z_move_native":True,"kukui_z_move_cold":True,"kukui_z_move":"BREAKNECKBLITZ",
+        "approved_route3_west_seam_native":True,"approved_route3_west_seam_cold":True,
+        "approved_route3_verdant_return_safe":True,"approved_route3_other_exits_mounted":False,
         "verdant_wild_table_native":True,"verdant_wild_native_draws":600,"verdant_wild_source_range":[8,11],
         "verdant_wild_source_weights":[35,35,30],"verdant_wild_route3_open":False,
         "verdant_post_recon_native":True,"verdant_post_recon_cold":True,
