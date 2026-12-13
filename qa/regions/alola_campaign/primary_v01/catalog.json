@@ -1055,11 +1055,12 @@
       "group": "interiors",
       "label": "Shady House",
       "owner_refs": [
-        6070
+        6070,
+        6105
       ],
       "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
       "art_path": "docs/alola/interiores-lote-v01/18-shady-house.json",
-      "game_status": "needs_canonical_binding"
+      "game_status": "qa_reserved_candidate"
     },
     {
       "key": "interiors-19",

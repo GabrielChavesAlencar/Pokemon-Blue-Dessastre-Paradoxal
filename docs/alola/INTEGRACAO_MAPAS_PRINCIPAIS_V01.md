@@ -488,3 +488,6 @@ A batalha do portão usa dois adversários nativos, Pawniard e Scraggy Lv. 36. A
 
 ### Shady House (6070): andares e senhas de USUM
 Os três setores aprovados usam Mansion interior, com térreo e andar de pistas ligados pela escada. As respostas de Ultra Sun/Ultra Moon são Poison Jab, Bounsweet, Tapu Cocoa e **Não**. A versão Sun/Moon não libera a porta. O pacote aprovado não contém a varanda/telhado: a sala de Guzma fica isolada até ligar a passagem correspondente, sem atalho. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/shady-house).
+
+### Varanda e telhado de Shady House (6105, filho QA de 6070)
+O setor novo usa somente os tiles de Kanto já presentes no projeto. O desenho segue a varanda curvada de pedra e o trecho para leste sobre tábuas; a janela real leva ao quarto já aprovado. [Captura de USUM, só como referência](https://www.gamerguides.com/assets/media/17/134/pokemon_usum_totem_sticker_084.jpg) e [trajeto no detonado](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/ulaula-island/shady-house). O mapa regenera de forma idêntica; sem as duas células centrais da ponte não há caminho à janela. Guardas na antessala não lutam. A recruta do telhado e Escape Rope já estão programados, mas o duelo de Guzma e o resgate são separados.

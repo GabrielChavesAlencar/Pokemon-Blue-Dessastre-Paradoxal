@@ -88,6 +88,7 @@ from alola_primary_v01_sharpedo import mount as mount_sharpedo
 from alola_primary_v01_po_town_corridor import mount as mount_po_corridor
 from alola_primary_v01_po_town_gate import mount as mount_po_gate
 from alola_primary_v01_shady_clues import mount as mount_shady_clues
+from alola_primary_v01_shady_roof import mount as mount_shady_roof
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3797,6 +3798,42 @@ def main():
         require(sha(shady_save)==shady_sha and sha(po_gate_save)==po_gate_sha,"Shady altered the previous Po Town proof")
         print(shady_mark,flush=True)
         print(shady_cold,flush=True)
+        shady_roof_maps,shady_roof_paths=mount_shady_roof((maps_root/"shady_roof_usum_v01.json").read_bytes(),
+            shady_path.read_bytes(),reg,tiles[route_slot],tiles[mansion_slots[0]],index,snap(data))
+        shady_path.write_bytes(shady_roof_maps[6070])
+        issued[shady_path.name.casefold()]=sha(shady_path)
+        shady_roof_path=data/"Map6105.rxdata"
+        with shady_roof_path.open("xb") as out:
+            out.write(shady_roof_maps[6105])
+        issued[shady_roof_path.name.casefold()]=sha(shady_roof_path)
+        index[6105]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Shady House telhado","@parent_id":6070,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in shady_roof_paths.items():
+            (data/f"alola-primary-v01-shady-roof-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_shady_roof.rb","alola_primary_v01_shady_roof_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        shady_roof=runner/"blue-alola-primary-shady-roof-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (shady_roof/subdir).mkdir(parents=True)
+        shady_roof_save=shady_roof/"saves"/shady_save.name
+        shutil.copyfile(shady_save,shady_roof_save)
+        require(sha(shady_roof_save)==shady_sha,"roof needs authentic USUM passphrase")
+        shady_roof_env=dict(env,APPDATA=str(shady_roof/"appdata"),LOCALAPPDATA=str(shady_roof/"local"),
+                            USERPROFILE=str(shady_roof/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(shady_roof))
+        shady_roof_mark="ALOLA_PRIMARY_V01_SHADY_ROOF_GUZMA_ROOM_NATIVE_OK"
+        shady_roof_cold="ALOLA_PRIMARY_V01_SHADY_ROOF_GUZMA_ROOM_REOPEN_OK"
+        boot(game,shady_roof,"shady_roof_v01",f"{nonce},{shady_roof_mark},6105,4",shady_roof_env,1,timeout=470)
+        shady_roof_sha=sha(shady_roof_save)
+        require(shady_roof_sha!=shady_sha and list((shady_roof/"saves").iterdir())==[shady_roof_save],
+                "physical roof traversal and Guzma room receipt not persisted")
+        boot(game,shady_roof,"shady_roof_v01_cold",f"{nonce},{shady_roof_cold},6105,4",shady_roof_env,1,timeout=300)
+        require(sha(shady_roof_save)==shady_roof_sha and sha(shady_save)==shady_sha,
+                "roof modified the prior password save")
+        print(shady_roof_mark,flush=True)
+        print(shady_roof_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
