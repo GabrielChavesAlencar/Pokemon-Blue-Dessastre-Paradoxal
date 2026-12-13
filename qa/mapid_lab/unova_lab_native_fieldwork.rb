@@ -104,8 +104,7 @@ module BlueMapIDComposedQA
     finish_interaction(event_id)
   end
 
-  def self.verify_encounter(table)
-    grass = [20, 13]
+  def self.verify_encounter(table, grass = [20, 13])
     path_to(grass).each { |direction| step(direction) }
     type = $PokemonEncounters.encounter_type
     require!(type == :Land && $PokemonEncounters.encounter_possible_here?, "Grama sem encontro nativo")
@@ -180,6 +179,7 @@ module BlueMapIDComposedQA
     visited = []
     saved_at = nil
     wild = nil
+    v5_saved_at = nil
     blocked_without_partner = false
     config.fetch("journey").each_cons(2) do |source, destination|
       walked << cross(scene, edges.fetch([source, destination]))
@@ -195,8 +195,21 @@ module BlueMapIDComposedQA
         verify_check_in(fieldwork.fetch("check_in"), choices)
       end
       if destination == fieldwork.fetch("read_gauge").fetch("map") && wild.nil?
-        wild = verify_encounter(config.fetch("encounters"))
-        act(fieldwork.fetch("read_gauge"))
+        if config["v5_grass"]
+          act(fieldwork.fetch("read_gauge"))
+          wild = verify_encounter(config.fetch("encounters"), config.fetch("v5_grass"))
+          scene.dispose
+          scene = nil
+          v5_saved_at = reload_here
+          scene = Scene_Map.new
+          $scene = scene
+          scene.createSpritesets
+          require!(BlueUnovaOpeningStory.progress["reading"] && $player.party.map(&:species) == [:SNIVY],
+                   "Reabrir na Rota 1 V5 perdeu a leitura ou o parceiro")
+        else
+          wild = verify_encounter(config.fetch("encounters"))
+          act(fieldwork.fetch("read_gauge"))
+        end
       end
       next unless destination == fieldwork.fetch("deliver_report").fetch("map")
       balls = verify_report(fieldwork.fetch("deliver_report"))
@@ -215,7 +228,8 @@ module BlueMapIDComposedQA
     require!(!saved_at.nil? && walked.size == edges.size, "Faltou uma porta ou prova de save")
     { "windows_game_exe" => true, "doors" => walked, "visited_map_ids" => visited.uniq.sort,
       "saved_and_reloaded_at" => saved_at, "joiplay_tested" => false, "wild_encounter" => wild,
-      "route_blocked_without_partner" => blocked_without_partner, "fieldwork" => BlueUnovaOpeningStory.progress }
+      "route_blocked_without_partner" => blocked_without_partner, "fieldwork" => BlueUnovaOpeningStory.progress,
+      "route_v5_saved_and_reloaded_at" => v5_saved_at }
   ensure
     scene.dispose if scene
     if original_message

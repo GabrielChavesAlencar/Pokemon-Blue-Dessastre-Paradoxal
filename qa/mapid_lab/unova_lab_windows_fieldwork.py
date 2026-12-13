@@ -155,7 +155,45 @@ def stage(stock, out):
     return files,cfg
 
 
-def run(stock,mesa,receipt):
+def apply_approved_v5(stock, runner, files, cfg, approved):
+    """Rebuild and authenticate the static overlay against this disposable pilot."""
+    sys.path.insert(0, str(opening.ROOT / "qa/unova_campaign"))
+    from mount_unova_r01_v5 import compile_overlay, geo
+    approved = approved.resolve(strict=True)
+    need(approved.parent == runner and approved.name == "unova-r01-v5.png", "unexpected approved source path")
+    out = runner / "blue-mapid-r01-v5-overlay"
+    proof = compile_overlay(stock, out, approved)
+    for rel,digest in proof["candidate_sha256"].items():
+        incoming = (out/rel).read_bytes()
+        target = stock/rel
+        need(hashlib.sha256(incoming).hexdigest() == digest, "overlay hash mismatch: " + rel)
+        if rel in proof["changed_base_files"]:
+            need(sha(target) == proof["changed_base_files"][rel], "stock changed since static mount: " + rel)
+        else:
+            need(not target.exists(), "untracked target already exists: " + rel)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(incoming)
+        files[rel] = incoming
+    for p in geo()["ports"].values():
+        outgoing, = [d for d in cfg["doors"] if d["source"]==4004 and d["event"]==p["event"]]
+        incoming, = [d for d in cfg["doors"] if d["source"]==p["map"] and d["event"]==p["peer_event"]]
+        outgoing["threshold"], incoming["arrival"] = p["draft"]
+    gx,gy = geo()["gauge"]["draft"]
+    cfg["fieldwork"]["read_gauge"]["approach"] = [gx,gy+1]
+    cfg["v5_grass"] = [54,10]
+    def rub(v):
+        if isinstance(v, str):
+            return v.encode("ascii")
+        if isinstance(v, list):
+            return [rub(x) for x in v]
+        if isinstance(v, dict):
+            return {rub(k):rub(x) for k,x in v.items()}
+        return v
+    files[CFG] = serialize(rub(cfg))
+    (stock/CFG).write_bytes(files[CFG])
+    return proof
+
+def run(stock,mesa,receipt,approved=None):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     stock=stock.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and stock.parent==runner and
@@ -176,6 +214,7 @@ def run(stock,mesa,receipt):
         else:
             with p.open("xb") as f:
                 f.write(raw)
+    v5 = apply_approved_v5(stock, runner, files, cfg, approved) if approved else None
     for name in ("opengl32.dll","libglapi.dll","libgallium_wgl.dll"):
         dll=mesa/"x64"/name
         if dll.is_file():
@@ -234,10 +273,16 @@ def run(stock,mesa,receipt):
     report={"marker":MARKER,"native":proof,"stock_maps_unchanged":207,
             "anonymous_save_sha256":sha(slot),"legacy_save_migrated":False,
             "commit":os.environ["GITHUB_SHA"]}
+    if v5:
+        need(proof["wild_encounter"]["grass"] == cfg["v5_grass"] and
+             proof["route_v5_saved_and_reloaded_at"] == [4004, *cfg["v5_grass"]],
+             "missing V5 grass and Route 1 save evidence")
+        report["marker"] = "UNOVA_R01_V5_NATIVE_CORRIDOR_GAUGE_GRASS_SAVE_OK"
+        report["v5_overlay"] = v5
     with receipt.open("x",encoding="utf-8") as f:
         json.dump(report,f,indent=2)
         f.write("\n")
-    print(MARKER,"maps=7 doors=12 quest=1 encounters=2 native_save_reload=1")
+    print(report["marker"],"maps=7 doors=12 quest=1 encounters=2", "native_save_reload=" + str(2 if v5 else 1))
 
 
 if __name__=="__main__":
