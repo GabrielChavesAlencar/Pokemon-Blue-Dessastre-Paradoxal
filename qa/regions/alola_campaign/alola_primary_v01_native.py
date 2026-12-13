@@ -2904,6 +2904,26 @@ def main():
         require(sha(olivia_save)==olivia_sha and sha(life_save)==life_sha,"Olivia altered earlier Ruins save")
         print(olivia_mark,flush=True)
         print(olivia_cold,flush=True)
+        for name in ("alola_primary_v01_charizard_glide.rb","alola_primary_v01_charizard_glide_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        glide=runner/"blue-alola-primary-charizard-glide-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (glide/subdir).mkdir(parents=True)
+        glide_save=glide/"saves"/olivia_save.name
+        shutil.copyfile(olivia_save,glide_save)
+        require(sha(glide_save)==olivia_sha,"Glide fixture requires authentic Olivia result and Kiawe ride receipt")
+        glide_env=dict(env,APPDATA=str(glide/"appdata"),LOCALAPPDATA=str(glide/"local"),
+                       USERPROFILE=str(glide/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(glide))
+        glide_mark="ALOLA_PRIMARY_V01_CHARIZARD_GLIDE_NATIVE_OK"
+        glide_cold="ALOLA_PRIMARY_V01_CHARIZARD_GLIDE_REOPEN_OK"
+        boot(game,glide,"charizard_glide_v01",f"{nonce},{glide_mark},6002,12",glide_env,1,timeout=230)
+        glide_sha=sha(glide_save)
+        require(glide_sha!=olivia_sha and list((glide/"saves").iterdir())==[glide_save],
+                "Charizard Glide did not preserve the verified Heahea arrival")
+        boot(game,glide,"charizard_glide_v01_cold",f"{nonce},{glide_cold},6002,12",glide_env,1,timeout=130)
+        require(sha(glide_save)==glide_sha and sha(olivia_save)==olivia_sha,"Charizard altered earlier Ruins profile")
+        print(glide_mark,flush=True)
+        print(glide_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

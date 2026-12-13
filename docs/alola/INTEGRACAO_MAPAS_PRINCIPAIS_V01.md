@@ -402,3 +402,7 @@ A carta de Olivia autoriza Memorial Hill. O representante Aether pede ajuda com 
 ### Grande prova de Olivia
 
 A batalha ocorre no exterior das Ruínas da Vida após a cura de Lillie. O time USUM é Anorith e Lileep Nv.27 e Lycanroc Noturno Nv.28 com Rockium Z. A derrota preserva a revanche; a vitória libera a entrega única do Rockium Z, registra o selo de Akala no estado regional e gera a indicação para Hano. Não foram alteradas insígnias/caps globais nem antecipado o acesso ao interior da ruína ou ao resort. A prova Game.exe foi escrita, ainda não executada. [Time USUM de Olivia](https://bulbapedia.bulbagarden.net/wiki/Olivia).
+
+### Charizard Glide regional
+
+O Ride Pager oferece Charizard após o registro autêntico de Kiawe. A candidata usa a transferência/animação de voo do motor sem inserir Charizard na equipe, limita destino a exteriores já visitados, checa a vaga física de pouso, não atravessa regiões e conserva as opções de Tauros/Stoutland onde elas já existiam. O roteiro de QA cobre recusa de interiores/IDs externos, cancelar e pousar em Heahea depois de Olivia, sem tocar em saves reais. Voo ainda não testado no Game.exe; destinos adicionais não foram habilitados automaticamente.

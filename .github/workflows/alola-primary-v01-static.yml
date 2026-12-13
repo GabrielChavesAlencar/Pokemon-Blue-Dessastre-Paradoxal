@@ -323,3 +323,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_olivia_grand_trial.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_olivia_grand_trial_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_charizard_glide.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_charizard_glide_native.rb

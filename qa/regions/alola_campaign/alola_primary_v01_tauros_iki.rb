@@ -113,7 +113,9 @@ module BlueAlolaV01TaurosCharge
       return false if handler && !handler.equal?(@handler)
       @handler||=proc do |item|
         next false unless item==PAGER
-        if defined?(BlueAlolaV01StoutlandSearch) && BlueAlolaV01StoutlandSearch.ranch?
+        if defined?(BlueAlolaV01CharizardGlide) && BlueAlolaV01CharizardGlide.eligible?
+          BlueAlolaV01CharizardGlide.open_pager
+        elsif defined?(BlueAlolaV01StoutlandSearch) && BlueAlolaV01StoutlandSearch.ranch?
           BlueAlolaV01StoutlandSearch.use_pager
         else
           use_pager
