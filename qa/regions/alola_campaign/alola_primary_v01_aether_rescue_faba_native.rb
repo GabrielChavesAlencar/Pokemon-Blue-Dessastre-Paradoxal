@@ -100,7 +100,7 @@ module AlolaPrimaryV01AetherRescueFabaProbe
           A.need(F::INV.inventory==expected,"Aether dock item did not add exactly one")
         end
         walk("lift")
-        N.step(8,[6089,19,21])
+        J::Y.action(1,8,[6088,16,7],[6089,19,21],8,timeout:160)
         weak=Pokemon.new(:ROWLET,1)
         AlolaPrimaryV01SeawardRescueProbe.prep(weak,:GROWL,weak:true)
         $player.party.replace([weak])

@@ -58,7 +58,7 @@ module AlolaPrimaryV01AetherRescueLabsProbe
     if phase=="aether_rescue_labs_v01"
       A.need(A.position==[6089,19,6] && F.won? && L.state==0,"B2F bypassed Faba")
       H.scene(box) do
-        N.step(8,[6090,4,8])
+        J::Y.action(2,8,[6089,19,6],[6090,4,8],2,timeout:160)
         walk("hau")
         self.full=true
         A.need(hau==:bag_full && L.state==1 && L::INV.inventory==before,"Hau lost Max Revive or blocked the story")
@@ -73,7 +73,7 @@ module AlolaPrimaryV01AetherRescueLabsProbe
       H.scene(box) do
         A.need(hau==:already_awarded && L::INV.inventory==before,"Hau repeated Max Revive after reopen")
         walk("back")
-        N.step(8,[6089,19,6])
+        J::Y.action(1,8,[6090,4,8],[6089,19,6],2,timeout:160)
       end
       A.need(A.position==[6089,19,6] && F.won?,"B2F returned outside the real elevator")
       mark=COLD

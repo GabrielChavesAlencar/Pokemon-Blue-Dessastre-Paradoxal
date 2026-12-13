@@ -70,7 +70,7 @@ module AlolaPrimaryV01AetherMansionProbe
       A.need(A.position==[6091,26,11] && T.ready? && !T.won?,"mansion imported without authentic Guzma")
       party=Marshal.dump($player.party)
       H.scene(box) do
-        N.step(8,[6106,12,17])
+        J::Y.action(9,8,[6091,26,11],[6106,12,17],8,timeout:160)
         walk("recon",6106)
         weak=Pokemon.new(:ROWLET,1)
         AlolaPrimaryV01SeawardRescueProbe.prep(weak,:GROWL,weak:true)
@@ -84,7 +84,7 @@ module AlolaPrimaryV01AetherMansionProbe
         A.need(press==:won && T.won?,"Poipole victory did not clear the mansion foyer")
         $player.party.replace(Marshal.load(party))
         walk("chamber",6106)
-        N.step(8,[6107,14,17])
+        J::Y.action(2,8,[6106,12,9],[6107,14,17],8,timeout:160)
       end
       A.need(rosters==[T.challenger,T.challenger] && A.position==[6107,14,17],"unexpected Recon witness or physical chamber entry")
       mark=MARK
@@ -92,9 +92,9 @@ module AlolaPrimaryV01AetherMansionProbe
       A.need(A.position==[6107,14,17] && T.won? && $game_self_switches[[6106,3,"A"]],
         "Recon victory did not survive reopening in Lusamine's chamber")
       H.scene(box) do
-        N.step(2,[6106,12,9])
+        J::Y.action(1,2,[6107,14,17],[6106,12,9],2,timeout:160)
         walk("lobby_back",6106)
-        N.step(2,[6091,26,11])
+        J::Y.action(1,2,[6106,12,17],[6091,26,11],2,timeout:160)
       end
       A.need(A.position==[6091,26,11] && rosters.empty?,"mansion return did not reach the approved garden door")
       mark=COLD

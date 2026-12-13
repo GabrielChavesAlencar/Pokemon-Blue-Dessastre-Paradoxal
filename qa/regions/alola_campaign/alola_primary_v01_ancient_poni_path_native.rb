@@ -48,7 +48,7 @@ module AlolaPrimaryV01AncientPoniPathProbe
       A.need(A.position==[6074,50,41] && T.state==0,"Ancient Poni began outside its wild gate")
       H.scene(box) do
         N.step(4,[6074,49,41])
-        N.step(6,[6075,2,31])
+        J::Y.action(17,6,[6074,49,41],[6075,2,31],6,timeout:160)
         walk(:hapu)
         A.need(press(:hapu)==:introduced && !T.coast_ready?,"Hapu skipped her search or the grandmother")
         walk(:grandma)
@@ -63,7 +63,7 @@ module AlolaPrimaryV01AncientPoniPathProbe
         "Hapu and Mudsdale reappeared after scene completion")
       H.scene(box) do
         walk(:return)
-        N.step(4,[6074,49,41])
+        J::Y.action(1,4,[6075,2,31],[6074,49,41],4,timeout:160)
       end
       A.need(A.position==[6074,49,41],"Ancient Poni return wrong western gate")
       mark=COLD

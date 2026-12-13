@@ -584,3 +584,6 @@ O desenho de USUM mostra a entrada curva, o salão de blocos, a escada e o lago 
 
 ### Treinadores do vale final
 Hiroshi, Heather e Eric marcam três vitórias separadas depois de atravessar a terceira galeria. A cura de Lillie acontece depois dos três confrontos e marca a entrada futura da prova sem capitão, ainda sem desviar ao altar. [Sequência de USUM](https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml).
+
+### Revisão dos roteiros Game.exe: escadas, portas e portais
+Os portais invisíveis existentes são eventos de **Ação**, não de contato. Antes da rodada de Game.exe, os roteiros de Aether e Poni passaram a caminhar até a casa de entrada, virar para o portal, acionar o evento registrado e só então verificar destino e direção. Os passos normais e a movimentação real de Machamp continuam usando movimento. Não houve alteração de mapas/campanha nem execução de Game.exe nesta correção.

@@ -66,18 +66,18 @@ module AlolaPrimaryV01AetherDepartPoniProbe
         self.yes=true
         A.need(Q.press(:lillie)==:rested && T.passed?(:rested),"Aether did not progress to dawn")
         Q.walk(:rest_exit)
-        N.step(2,[6106,12,9])
+        J::Y.action(1,2,[6107,14,17],[6106,12,9],2,timeout:160)
         AlolaPrimaryV01AetherMansionProbe.walk("lobby_back",6106)
-        N.step(2,[6091,26,11])
+        J::Y.action(1,2,[6106,12,17],[6091,26,11],2,timeout:160)
         walk(:garden_gladion,6091)
         self.full=true
         A.need(press(:gladion)==:bag_full && T.guided? && T::INV.inventory==before,"full bag lost the Master Ball or held the story")
         self.full=false
         A.need(press(:gladion)==:awarded && press(:gladion)==:already_awarded,"Gladion did not deliver exactly one Master Ball")
         walk(:garden_exit,6091)
-        N.step(2,[6089,23,3])
+        J::Y.action(1,2,[6091,26,23],[6089,23,3],2,timeout:160)
         walk(:hall_to_dock,6089)
-        N.step(2,[6088,16,7])
+        J::Y.action(1,2,[6089,19,21],[6088,16,7],2,timeout:160)
         walk(:dock_ferry,6088)
         self.yes=false
         A.need(press(:ferry)==:declined && !T.begun?,"Poni ferry ignored refusal")

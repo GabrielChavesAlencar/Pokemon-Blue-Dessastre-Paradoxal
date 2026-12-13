@@ -84,9 +84,9 @@ module AlolaPrimaryV01PoniSkullGateProbe
       party=Marshal.dump($player.party)
       H.scene(box) do
         walk(:village,6009)
-        N.step(8,[6074,20,34])
+        J::Y.action(4,8,[6009,26,2],[6074,20,34],8,timeout:160)
         walk(:wilds,6074)
-        N.step(6,[6075,2,31])
+        J::Y.action(17,6,[6074,49,41],[6075,2,31],6,timeout:160)
         walk(:first)
         weak=Pokemon.new(:ROWLET,1)
         AlolaPrimaryV01SeawardRescueProbe.prep(weak,:GROWL,weak:true)

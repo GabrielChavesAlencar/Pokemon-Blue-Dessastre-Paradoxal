@@ -69,11 +69,11 @@ module AlolaPrimaryV01PoniPickupsProbe
         end
         A.need(T.sticker?,"Poni ruined wall sticker did not register")
         walk(:beach)
-        N.step(4,[6073,49,35])
+        J::Y.action(2,4,[6074,3,25],[6073,49,35],4,timeout:160)
         walk(:repel,6073)
         A.need(press(:repel)==:obtained,"Poni Beach lacks Max Repel")
         walk(:from_repel,6073)
-        N.step(6,[6074,3,25])
+        J::Y.action(1,6,[6073,49,35],[6074,3,25],6,timeout:160)
         walk(:east)
       end
       needed=T::PICKUPS.values.map(&:last).compact.each_with_object(inv.dup) { |id,out| out[id]=out.fetch(id,0)+1 }

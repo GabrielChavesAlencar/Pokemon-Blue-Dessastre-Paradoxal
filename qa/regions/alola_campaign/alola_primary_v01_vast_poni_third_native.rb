@@ -7,6 +7,7 @@ module AlolaPrimaryV01VastPoniThirdProbe
   A=P::A
   H=P::H
   N=P::N
+  J=AlolaPrimaryV01AetherDepartPoniProbe::J
   R=AlolaPrimaryV01MachampShoveProbe
   I=AlolaPrimaryV01PoniStonePuzzleProbe
   MARK="ALOLA_PRIMARY_V01_VAST_PONI_THIRD_GALLERY_NATIVE_OK"
@@ -42,7 +43,7 @@ module AlolaPrimaryV01VastPoniThirdProbe
       A.need(A.position==[6079,43,6] && T.state==0,"third gallery was precleared")
       H.scene(box) do
         walk(:outside,6079)
-        N.step(8,[6110,9,30])
+        J::Y.action(9,8,[6079,36,29],[6110,9,30],8,timeout:160)
         walk(:rock,6110)
         A.need(!$game_player.passable?(23,20,8) && !T.cross?(:ladder_up),"unmoved third cave block did not block passage")
         A.need(R.pager==1 && T::M.mounted?,"Machamp not mounted in third canyon gallery")
@@ -54,9 +55,9 @@ module AlolaPrimaryV01VastPoniThirdProbe
         A.need(T.state==2 && T.rock && [T.rock.x,T.rock.y]==[23,17],"second shove did not store the correct rail")
         A.need(R.pager==1 && !T::M.mounted?,"Machamp did not dismount before the ladder")
         walk(:after,6110)
-        N.step(8,[6110,23,11])
+        J::Y.action(2,8,[6110,25,18],[6110,23,11],8,timeout:160)
         walk(:ledge,6110)
-        N.step(8,[6079,39,16])
+        J::Y.action(4,8,[6110,29,9],[6079,39,16],2,timeout:160)
         A.need(T.cleared? && !T::M.mounted?,"third gallery did not exit to final valley")
         walk(:end,6079)
       end

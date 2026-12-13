@@ -102,7 +102,7 @@ module AlolaPrimaryV01AetherRescueDockProbe
     elsif phase=="aether_rescue_dock_v01_cold"
       A.need(A.position==[6088,16,7] && D.cleared? && rosters.empty? &&
         [2,3].all? { |i| $game_self_switches[[6088,i,"C"]] },"Aether rescue dock did not survive reload")
-      H.scene(box) { N.step(8,[6089,19,21]) }
+      H.scene(box) { J::Y.action(1,8,[6088,16,7],[6089,19,21],8,timeout:160) }
       mark=COLD
     else
       raise "unknown Aether rescue dock phase"

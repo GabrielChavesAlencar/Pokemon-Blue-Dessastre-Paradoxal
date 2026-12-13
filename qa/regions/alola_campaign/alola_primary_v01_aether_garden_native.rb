@@ -48,7 +48,7 @@ module AlolaPrimaryV01AetherGardenProbe
     if phase=="aether_garden_v01"
       A.need(A.position==[6089,23,3] && !T.briefed?,"gardens witness enters from wrong 1F door")
       H.scene(box) do
-        N.step(8,[6091,26,24])
+        J::Y.action(13,8,[6089,23,3],[6091,26,24],8,timeout:160)
         walk("hau")
         J::Y.action(2,8,[6091,27,23],[6091,27,23],8,timeout:255)
         A.need(T.outcome==:briefed && T.briefed?,"Hau did not recognize the north gardens")
@@ -66,7 +66,7 @@ module AlolaPrimaryV01AetherGardenProbe
         [3,4].all? { |i| $game_self_switches[[6091,i,"A"]] },"garden items were not persisted")
       H.scene(box) do
         walk("back")
-        N.step(2,[6089,23,3])
+        J::Y.action(1,2,[6091,26,23],[6089,23,3],2,timeout:160)
       end
       A.need(A.position==[6089,23,3] && T::INV.inventory==inv,"Aether north roundtrip lands in wrong part of reception")
       mark=COLD

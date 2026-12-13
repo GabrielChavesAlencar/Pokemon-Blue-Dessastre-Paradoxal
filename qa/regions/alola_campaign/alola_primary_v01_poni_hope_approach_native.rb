@@ -47,9 +47,9 @@ module AlolaPrimaryV01PoniHopeApproachProbe
       A.need(A.position==[6075,27,41] && !T.briefed?,"Hope approach must begin from Hapu's route")
       H.scene(box) do
         N.step(8,[6075,27,40])
-        N.step(2,[6076,22,8])
+        J::Y.action(5,2,[6075,27,40],[6076,22,8],2,timeout:160)
         walk(:coast_east,6076)
-        N.step(6,[6077,2,21])
+        J::Y.action(2,6,[6076,49,15],[6077,2,21],6,timeout:160)
         walk(:lillie,6077)
         A.need(lillie==:briefed && lillie==:already_briefed,"Lillie's greeting at Hope entrance repeated")
         walk(:ruin_door,6077)
@@ -60,9 +60,9 @@ module AlolaPrimaryV01PoniHopeApproachProbe
       A.need(A.position==[6077,28,12] && T.briefed?,"Hope route or briefing lost on reopen")
       H.scene(box) do
         walk(:ruin_back,6077)
-        N.step(4,[6076,49,15])
+        J::Y.action(1,4,[6077,2,21],[6076,49,15],4,timeout:160)
         walk(:coast_west,6076)
-        N.step(8,[6075,27,40])
+        J::Y.action(1,8,[6076,22,8],[6075,27,40],8,timeout:160)
       end
       A.need(A.position==[6075,27,40] && !T::M.mounted?,"coast returned to the wrong path")
       mark=COLD

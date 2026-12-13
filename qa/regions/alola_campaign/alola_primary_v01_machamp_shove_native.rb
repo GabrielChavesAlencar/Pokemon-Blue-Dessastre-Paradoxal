@@ -48,7 +48,7 @@ module AlolaPrimaryV01MachampShoveProbe
       H.scene(box) do
         A.need(pager==1 && T.mounted?,"Machamp no longer available after reopening")
         P.walk(:return)
-        N.step(4,[6074,49,41])
+        J::Y.action(1,4,[6075,2,31],[6074,49,41],4,timeout:160)
       end
       A.need(A.position==[6074,49,41] && T.licensed? && !T.mounted? && $game_player.character_name!=T::MOUNT,
         "Machamp mount leaked into the unlicensed route")

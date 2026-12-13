@@ -56,7 +56,7 @@ module AlolaPrimaryV01PoniStonePuzzleProbe
     if phase=="poni_stone_puzzle_v01"
       A.need(A.position==[6077,28,12] && T.state==[0,0] && !T.solved?,"Hope puzzle began pre-solved")
       H.scene(box) do
-        N.step(8,[6108,9,25])
+        J::Y.action(4,8,[6077,28,12],[6108,9,25],8,timeout:160)
         walk("first")
         A.need(T.event(:a) && T.event(:b) && !$game_player.passable?(9,16,8) &&
           !T.cross?(:into_altar) && !T::R.mounted?,"Hope stones did not block ordinary movement")
@@ -71,7 +71,7 @@ module AlolaPrimaryV01PoniStonePuzzleProbe
           "second stone did not drop into the hole")
         A.need(R.pager==1 && !T::R.mounted?,"failed to dismount Machamp at the altar approach")
         walk("altar")
-        N.step(8,[6108,29,13])
+        J::Y.action(2,8,[6108,9,4],[6108,29,13],8,timeout:160)
       end
       A.need(A.position==[6108,29,13] && T.solved?,"correct stone puzzle cannot reach Hapu's altar")
       mark=MARK
@@ -79,7 +79,7 @@ module AlolaPrimaryV01PoniStonePuzzleProbe
       a,b=T.event(:a),T.event(:b)
       A.need(A.position==[6108,29,13] && T.solved? && a && b && [a.x,a.y,b.x,b.y]==[9,11,11,10] &&
         b.through && !T::R.mounted?,"Hope stones reset or mount leaked on reopen")
-      H.scene(box) { N.step(2,[6108,9,4]) }
+      H.scene(box) { J::Y.action(3,2,[6108,29,13],[6108,9,4],2,timeout:160) }
       A.need(A.position==[6108,9,4] && T.solved?,"solved altar portal fails when returning")
       mark=COLD
     else

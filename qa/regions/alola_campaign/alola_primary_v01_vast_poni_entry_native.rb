@@ -82,7 +82,7 @@ module AlolaPrimaryV01VastPoniEntryProbe
       party=Marshal.dump($player.party)
       H.scene(box) do
         N.step(2,[6075,28,2])
-        N.step(8,[6079,11,40])
+        J::Y.action(10,8,[6075,28,2],[6079,11,40],8,timeout:160)
         walk(:hapu)
         A.need(press(:hapu)==:guided && !T.cave_ready?,"Hapu skipped Recon challenge")
         walk(:recon)
@@ -113,7 +113,7 @@ module AlolaPrimaryV01VastPoniEntryProbe
       A.need(A.position==[6079,15,29] && T.state==4 && fights==0,"Vast Poni intro did not persist")
       H.scene(box) do
         walk(:exit)
-        N.step(2,[6075,28,2])
+        J::Y.action(1,2,[6079,11,40],[6075,28,2],2,timeout:160)
       end
       A.need(A.position==[6075,28,2] && T::INV.inventory==inv,"Vast Poni rear gate or item incorrectly replayed")
       mark=COLD

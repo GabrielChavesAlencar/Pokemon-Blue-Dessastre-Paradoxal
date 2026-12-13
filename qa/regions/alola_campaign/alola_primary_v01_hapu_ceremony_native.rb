@@ -52,9 +52,9 @@ module AlolaPrimaryV01HapuCeremonyProbe
         A.need(hapu==:witnessed && hapu==:already_witnessed && T.witnessed? && T.plan.uniq.size==3,
           "Hapu ceremony repeated or aimed at the wrong flute")
         walk(:exit)
-        N.step(2,[6108,9,4])
+        J::Y.action(3,2,[6108,29,13],[6108,9,4],2,timeout:160)
         walk(:foyer)
-        N.step(2,[6077,28,12])
+        J::Y.action(1,2,[6108,9,25],[6077,28,12],2,timeout:160)
         count=$stats.fly_count
         A.need(F.available.include?(6009) && F.fly(6009) && A.position==[6009,16,38] &&
           $stats.fly_count==count+1,"Charizard did not land at the actual visited Seafolk dock")

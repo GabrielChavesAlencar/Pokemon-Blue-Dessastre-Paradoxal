@@ -7,6 +7,7 @@ module AlolaPrimaryV01PoniWildsProbe
   A=P::A
   H=P::H
   N=P::N
+  J=P::J
   MARK="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_NATIVE_OK"
   COLD="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_REOPEN_OK"
   def self.walk(k)
@@ -36,13 +37,13 @@ module AlolaPrimaryV01PoniWildsProbe
       A.need(A.position==[6009,26,1] && T.ready?,"Poni Wilds must start from Mina's signed northern exit")
       H.scene(box) do
         N.step(2,[6009,26,2])
-        N.step(8,[6074,20,34])
+        J::Y.action(4,8,[6009,26,2],[6074,20,34],8,timeout:160)
         walk("beach")
-        N.step(4,[6073,49,35])
-        N.step(6,[6074,3,25])
+        J::Y.action(2,4,[6074,3,25],[6073,49,35],4,timeout:160)
+        J::Y.action(1,6,[6073,49,35],[6074,3,25],6,timeout:160)
         walk("village")
-        N.step(2,[6009,26,2])
-        N.step(8,[6074,20,34])
+        J::Y.action(1,2,[6074,20,34],[6009,26,2],2,timeout:160)
+        J::Y.action(4,8,[6009,26,2],[6074,20,34],8,timeout:160)
         walk("east")
       end
       A.need(A.position==[6074,50,41] && !File.file?("Data/Map6075.rxdata"),"Poni geometry cannot open Ancient Poni Path early")
