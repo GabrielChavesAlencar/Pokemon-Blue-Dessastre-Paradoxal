@@ -41,19 +41,31 @@ module AlolaPrimaryV01KukuiZProbe
     D.singleton_class.prepend(Narration)
     D.singleton_class.prepend(Hit)
     @hits=0
-    bag=$bag
-    party=$player.party.dup
-    dex=$player.pokedex
-    statistics=$stats
-    cash=$player.money
-    signature=AlolaPrimaryV01Route2ReconProbe.roster_signature
-    snapshots=[bag,dex,statistics].map { |x| Marshal.dump(x) }
-    fence=File.join(profile,phase+"-fence")
+     fence=File.join(profile,phase+"-fence")
     Dir.mkdir(fence)
     A.need(D.state && !File.exist?("Data/Map6012.rxdata"),
       "Kukui must start authentically before Route 3 is mounted")
 
-    actor=proc { J::Y.action(D::ID,8,D::AT,D::AT,8,timeout:90) }
+    # Walking to Kukui is an ordinary step and may increment the global
+    # step counter. Compare campaign state around each rendered interaction.
+    actor=proc do
+      bag=$bag
+      party=$player.party.dup
+      party_signature=AlolaPrimaryV01Route2ReconProbe.roster_signature
+      dex=$player.pokedex
+      statistics=$stats
+      cash=$player.money
+      snapshots=[bag,dex,statistics].map { |x| Marshal.dump(x) }
+      J::Y.action(D::ID,8,D::AT,D::AT,8,timeout:90)
+      A.need($bag.equal?(bag) && Marshal.dump($bag)==snapshots[0],"Kukui changed the player's bag")
+      A.need($player.party==party && AlolaPrimaryV01Route2ReconProbe.roster_signature==party_signature,
+        "Kukui changed the player's party")
+      A.need($player.pokedex.equal?(dex) && Marshal.dump($player.pokedex)==snapshots[1],
+        "Kukui changed the player's Pokédex")
+      A.need($stats.equal?(statistics) && Marshal.dump($stats)==snapshots[2],
+        "Kukui changed player's statistics during the interaction")
+      A.need($player.money==cash,"Kukui changed the player's money")
+    end
     if phase=="kukui_z_demo_v01"
       A.need(A.position==J::ROUTE && !D.state["shown"] && D.play==:unavailable,
         "Kukui demo accepts only the first physical interaction")
@@ -80,11 +92,8 @@ module AlolaPrimaryV01KukuiZProbe
       A.need(D.outcome==:already_shown && @hits.zero?,"Kukui launched a second demo after reopening")
       marker=COLD
     end
-    A.need(A.position==D::AT && $bag.equal?(bag) && $player.party==party && $player.pokedex.equal?(dex) &&
-      $stats.equal?(statistics) && $player.money==cash &&
-      AlolaPrimaryV01Route2ReconProbe.roster_signature==signature &&
-      snapshots==[bag,dex,statistics].map { |x| Marshal.dump(x) } &&
-      File.binread(slot)==bytes && Dir.empty?(fence),"Kukui changed a campaign object or previous save")
+    A.need(A.position==D::AT && File.binread(slot)==bytes && Dir.empty?(fence),
+      "Kukui changed the player's location or previous save")
     A.need(Game.save("File A",safe:true),"could not save the Kukui Z-Move receipt") if marker==MARK
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,marker,6011,28].join(","))
     puts marker
