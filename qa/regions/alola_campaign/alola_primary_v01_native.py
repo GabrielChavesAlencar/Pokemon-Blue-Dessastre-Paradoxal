@@ -100,6 +100,7 @@ from alola_primary_v01_aether_counterattack import mount as mount_aether_counter
 from alola_primary_v01_aether_garden import mount as mount_aether_garden
 from alola_primary_v01_aether_guzma import mount as mount_aether_guzma
 from alola_primary_v01_aether_mansion import mount as mount_aether_mansion
+from alola_primary_v01_aether_lusamine import mount as mount_aether_lusamine
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4178,6 +4179,32 @@ def main():
         require(sha(aether_mansion_save)==aether_mansion_sha and sha(aether_boss_save)==aether_boss_sha,"aether_mansion modified the earlier save")
         print(aether_mansion_mark,flush=True)
         print(aether_mansion_cold,flush=True)
+        lusamine_blob,lusamine_legs=mount_aether_lusamine(mansion_chamber_path.read_bytes(),tiles[home_slot])
+        mansion_chamber_path.write_bytes(lusamine_blob)
+        issued[mansion_chamber_path.name.casefold()]=sha(mansion_chamber_path)
+        for tag,leg in lusamine_legs.items():
+            (data/f"alola-primary-v01-aether-lusamine-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_lusamine.rb","alola_primary_v01_aether_lusamine_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether_lusamine_runner=runner/"blue-alola-primary-aether-lusamine-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether_lusamine_runner/subdir).mkdir(parents=True)
+        aether_lusamine_save=aether_lusamine_runner/"saves"/aether_mansion_save.name
+        shutil.copyfile(aether_mansion_save,aether_lusamine_save)
+        require(sha(aether_lusamine_save)==aether_mansion_sha,"aether_lusamine needs authentic previous checkpoint")
+        aether_lusamine_env=dict(env,APPDATA=str(aether_lusamine_runner/"appdata"),LOCALAPPDATA=str(aether_lusamine_runner/"local"),
+                        USERPROFILE=str(aether_lusamine_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether_lusamine_runner))
+        aether_lusamine_mark="ALOLA_PRIMARY_V01_AETHER_LUSAMINE_COSMOEM_NATIVE_OK"
+        aether_lusamine_cold="ALOLA_PRIMARY_V01_AETHER_LUSAMINE_COSMOEM_REOPEN_OK"
+        boot(game,aether_lusamine_runner,"aether_lusamine_v01",f"{nonce},{aether_lusamine_mark},6107,6",aether_lusamine_env,1,timeout=570)
+        aether_lusamine_sha=sha(aether_lusamine_save)
+        require(aether_lusamine_sha!=aether_mansion_sha and list((aether_lusamine_runner/"saves").iterdir())==[aether_lusamine_save],
+                "aether_lusamine did not produce a single checkpoint")
+        boot(game,aether_lusamine_runner,"aether_lusamine_v01_cold",f"{nonce},{aether_lusamine_cold},6107,6",aether_lusamine_env,1,timeout=170)
+        require(sha(aether_lusamine_save)==aether_lusamine_sha and sha(aether_mansion_save)==aether_mansion_sha,"aether_lusamine modified the earlier save")
+        print(aether_lusamine_mark,flush=True)
+        print(aether_lusamine_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

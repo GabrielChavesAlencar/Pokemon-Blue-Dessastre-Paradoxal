@@ -681,3 +681,6 @@ jobs:
           assert [s["size"] for s in source((root/"aether_first_visit_usum_v01.json").read_bytes(),reg)]==[[24,20],[28,20]]
           print("ALOLA_PRIMARY_V01_AETHER_MANSION_CHILD_OWNERS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lusamine.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_lusamine_native.rb

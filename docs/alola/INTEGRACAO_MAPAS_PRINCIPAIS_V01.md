@@ -524,3 +524,6 @@ Golbat e Raticate de Alola (Lv. 42) abrem a sequência; o terceiro recruta só a
 
 ### Mansão: dois setores aprovados e o último guarda Ultra Recon
 O exterior mantém o proprietário 6091. Os dois interiores usam tilesets diferentes; os filhos técnicos 6106 (vestíbulo) e 6107 (câmara) foram registrados após checar o registro central, main, ramos Aether/Alola e a lista de mapas da fixture. A porta real do jardim exige vencer Guzma. Dulse em Ultra Sun ou Soliera em Ultra Moon usa Poipole Lv. 47 no vestíbulo. Uma derrota não abre a câmara; a vitória abre ida e volta. Os sprites de campo do Recon ainda são os provisórios já usados na campanha de QA. Lusamine e a cena de Nebby vêm na etapa seguinte.
+
+### Lusamine, a passagem e Nebby
+Após Lillie confrontar Lusamine, a batalha usa seus cinco Pokémon de USUM no Lv. 47. Derrota não dispara a passagem. Vitória inicia a cena de fuga de Lusamine e Guzma e muda a página visual de Nebby de Cosmog para Cosmoem, sem capturá-lo nem modificar a Pokédex. Dulse/Soliera explica o papel de Necrozma e de Solgaleo/Lunala conforme a edição. A fenda não é um teleporte para o jogador nesta etapa. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
