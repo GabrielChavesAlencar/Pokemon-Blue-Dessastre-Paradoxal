@@ -1,0 +1,239 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Cold Storage - Plasma container back room",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "complex_only",
+    "map_id": 4015,
+    "registry_key": "unova:bw:cold_storage",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "Map4015 represents the Cold Storage complex; no standalone ownership confirmed for this room."
+  },
+  "grid": [
+    11,
+    19
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    352,
+    608
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Cold_Storage_back_room_BW.png",
+    "sha256": "934b3978eb8d744c8d88af6fc603df7fabb6bb7a257a274d49127c879f993966",
+    "dimensions": [
+      162,
+      294
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      14,
+      10
+    ]
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "shell": [
+      [
+        12,
+        11
+      ],
+      [
+        148,
+        11
+      ],
+      [
+        148,
+        278
+      ],
+      [
+        110,
+        278
+      ],
+      [
+        108,
+        291
+      ],
+      [
+        53,
+        291
+      ],
+      [
+        52,
+        278
+      ],
+      [
+        12,
+        278
+      ]
+    ],
+    "floor": [
+      [
+        18,
+        26
+      ],
+      [
+        143,
+        26
+      ],
+      [
+        143,
+        274
+      ],
+      [
+        110,
+        274
+      ],
+      [
+        106,
+        290
+      ],
+      [
+        54,
+        290
+      ],
+      [
+        51,
+        274
+      ],
+      [
+        18,
+        274
+      ]
+    ],
+    "rear_ice_bank_bbox": [
+      59,
+      29,
+      140,
+      123
+    ],
+    "rear_ice_columns": 5,
+    "rear_ice_rows": 7,
+    "side_ice_columns": [
+      [
+        20,
+        62,
+        33,
+        148
+      ],
+      [
+        38,
+        51,
+        52,
+        135
+      ]
+    ],
+    "scattered_blocks": [
+      [
+        128,
+        131,
+        142,
+        149
+      ],
+      [
+        38,
+        229,
+        53,
+        247
+      ],
+      [
+        21,
+        257,
+        34,
+        275
+      ],
+      [
+        128,
+        243,
+        142,
+        257
+      ],
+      [
+        128,
+        258,
+        142,
+        274
+      ]
+    ],
+    "side_frost_areas": [
+      [
+        19,
+        220,
+        52,
+        276
+      ],
+      [
+        110,
+        220,
+        141,
+        276
+      ]
+    ]
+  },
+  "visual_anchors": {
+    "only_south_door_to_warehouse": {
+      "original_xy": [
+        81,
+        287
+      ],
+      "preview_xy": [
+        176,
+        584
+      ]
+    },
+    "unobstructed_approach_visual": {
+      "original_xy": [
+        81,
+        205
+      ],
+      "preview_xy": [
+        176,
+        420
+      ]
+    },
+    "open_story_space_visual_only": {
+      "original_xy": [
+        81,
+        169
+      ],
+      "preview_xy": [
+        176,
+        348
+      ]
+    }
+  },
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "collision_data": 0,
+    "ice_slide_logic": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "yard_duplicate": false,
+    "warehouse_duplicate": false,
+    "integration": false
+  },
+  "art_sha256": "59875c8ec49d34d43ffba0d586bd6e2a15c4ff7cb9d9390c0e44604e896c224a"
+}

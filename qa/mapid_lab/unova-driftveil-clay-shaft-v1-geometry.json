@@ -1,0 +1,680 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Driftveil Gym - main shaft",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "gym_complex_only",
+    "map_id": 4021,
+    "registry_key": "unova:bw:driftveil_gym",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "4021 reserves the gym as a whole. No independent id for the shaft, entrance or bottom is assigned by this preview."
+  },
+  "grid": [
+    24,
+    36
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    768,
+    1152
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Driftveil_Gym_BW.png",
+    "sha256": "ca83a9edba3fe16b517799a10ce09fdf0acd32942152292809431addb5cfb3d4",
+    "dimensions": [
+      368,
+      560
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      16,
+      16
+    ],
+    "hall_reference": "https://archives.bulbagarden.net/wiki/File:Driftveil_Gym_Entrance_BW.png",
+    "bottom_reference": "https://archives.bulbagarden.net/wiki/File:Driftveil_Gym_Bottom_BW.png",
+    "white_gameplay": "https://www.youtube.com/watch?v=PmSbxl3MC9w",
+    "walkthrough": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_6#Driftveil_Gym"
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "shaft_shell": [
+      [
+        27,
+        0
+      ],
+      [
+        340,
+        0
+      ],
+      [
+        344,
+        61
+      ],
+      [
+        340,
+        114
+      ],
+      [
+        344,
+        171
+      ],
+      [
+        339,
+        222
+      ],
+      [
+        346,
+        290
+      ],
+      [
+        341,
+        337
+      ],
+      [
+        345,
+        394
+      ],
+      [
+        342,
+        443
+      ],
+      [
+        345,
+        492
+      ],
+      [
+        340,
+        559
+      ],
+      [
+        28,
+        559
+      ],
+      [
+        27,
+        513
+      ],
+      [
+        25,
+        459
+      ],
+      [
+        23,
+        410
+      ],
+      [
+        27,
+        353
+      ],
+      [
+        22,
+        297
+      ],
+      [
+        25,
+        248
+      ],
+      [
+        20,
+        200
+      ],
+      [
+        26,
+        154
+      ],
+      [
+        21,
+        111
+      ],
+      [
+        27,
+        66
+      ]
+    ],
+    "catwalks": {
+      "rear_upper_level_1": [
+        24,
+        94,
+        340,
+        111
+      ],
+      "second_ledge_upper": [
+        25,
+        143,
+        341,
+        161
+      ],
+      "rear_crossing_level_2": [
+        27,
+        233,
+        338,
+        251
+      ],
+      "wide_middle": [
+        29,
+        284,
+        336,
+        300
+      ],
+      "lower_west_perch": [
+        29,
+        375,
+        139,
+        392
+      ],
+      "lower_east_perch": [
+        222,
+        375,
+        337,
+        393
+      ],
+      "lower_central_bridge": [
+        30,
+        424,
+        229,
+        443
+      ]
+    },
+    "stationary_braces": [
+      [
+        [
+          9,
+          160
+        ],
+        [
+          158,
+          99
+        ]
+      ],
+      [
+        [
+          9,
+          211
+        ],
+        [
+          154,
+          143
+        ]
+      ],
+      [
+        [
+          9,
+          293
+        ],
+        [
+          143,
+          243
+        ]
+      ],
+      [
+        [
+          9,
+          352
+        ],
+        [
+          121,
+          290
+        ]
+      ],
+      [
+        [
+          231,
+          294
+        ],
+        [
+          330,
+          338
+        ]
+      ],
+      [
+        [
+          9,
+          491
+        ],
+        [
+          145,
+          432
+        ]
+      ],
+      [
+        [
+          224,
+          386
+        ],
+        [
+          330,
+          432
+        ]
+      ],
+      [
+        [
+          230,
+          434
+        ],
+        [
+          359,
+          493
+        ]
+      ],
+      [
+        [
+          231,
+          111
+        ],
+        [
+          316,
+          148
+        ]
+      ],
+      [
+        [
+          332,
+          147
+        ],
+        [
+          359,
+          162
+        ]
+      ],
+      [
+        [
+          319,
+          192
+        ],
+        [
+          359,
+          212
+        ]
+      ]
+    ],
+    "cross_members": [
+      [
+        25,
+        207,
+        340,
+        216
+      ],
+      [
+        25,
+        348,
+        340,
+        357
+      ],
+      [
+        24,
+        488,
+        342,
+        497
+      ]
+    ],
+    "uprights": [
+      [
+        135,
+        81,
+        139,
+        203
+      ],
+      [
+        233,
+        126,
+        237,
+        192
+      ],
+      [
+        137,
+        221,
+        142,
+        285
+      ],
+      [
+        227,
+        291,
+        233,
+        352
+      ],
+      [
+        30,
+        243,
+        34,
+        288
+      ],
+      [
+        226,
+        365,
+        233,
+        433
+      ],
+      [
+        133,
+        368,
+        139,
+        438
+      ],
+      [
+        330,
+        231,
+        334,
+        290
+      ],
+      [
+        28,
+        428,
+        34,
+        490
+      ]
+    ],
+    "visible_lift_faces": {
+      "upper_hall_land_profile": {
+        "b": [
+          138,
+          95,
+          231,
+          150
+        ],
+        "panels": [
+          [
+            163,
+            95,
+            "up",
+            false
+          ],
+          [
+            206,
+            95,
+            "down",
+            true
+          ]
+        ],
+        "blue": false
+      },
+      "upper_center": {
+        "b": [
+          137,
+          144,
+          231,
+          209
+        ],
+        "panels": [
+          [
+            147,
+            145,
+            "up",
+            true
+          ],
+          [
+            222,
+            145,
+            "down",
+            false
+          ]
+        ],
+        "blue": true
+      },
+      "upper_east": {
+        "b": [
+          229,
+          145,
+          322,
+          210
+        ],
+        "panels": [
+          [
+            239,
+            146,
+            "up",
+            false
+          ],
+          [
+            314,
+            146,
+            "down",
+            true
+          ]
+        ],
+        "blue": true
+      },
+      "middle_east": {
+        "b": [
+          229,
+          235,
+          322,
+          289
+        ],
+        "panels": [
+          [
+            240,
+            236,
+            "up",
+            true
+          ],
+          [
+            314,
+            236,
+            "down",
+            false
+          ]
+        ],
+        "blue": true
+      },
+      "middle_west": {
+        "b": [
+          44,
+          284,
+          138,
+          351
+        ],
+        "panels": [
+          [
+            55,
+            284,
+            "up",
+            false
+          ],
+          [
+            127,
+            284,
+            "down",
+            true
+          ]
+        ],
+        "blue": true
+      },
+      "lower_west": {
+        "b": [
+          44,
+          374,
+          138,
+          433
+        ],
+        "panels": [
+          [
+            55,
+            378,
+            "up",
+            true
+          ],
+          [
+            130,
+            378,
+            "down",
+            false
+          ]
+        ],
+        "blue": true
+      },
+      "final_central_descent": {
+        "b": [
+          137,
+          427,
+          232,
+          491
+        ],
+        "panels": [
+          [
+            147,
+            428,
+            "up",
+            true
+          ],
+          [
+            222,
+            428,
+            "down",
+            false
+          ]
+        ],
+        "blue": true
+      }
+    },
+    "visual_dock_machinery": [
+      [
+        260,
+        95
+      ],
+      [
+        141,
+        286
+      ],
+      [
+        206,
+        286
+      ]
+    ]
+  },
+  "visual_anchors": {
+    "arrival_from_hall": {
+      "original_xy": [
+        183,
+        116
+      ],
+      "preview_xy": [
+        382,
+        248
+      ]
+    },
+    "rear_west_catwalk_turn": {
+      "original_xy": [
+        31,
+        243
+      ],
+      "preview_xy": [
+        78,
+        502
+      ]
+    },
+    "final_central_lift": {
+      "original_xy": [
+        185,
+        449
+      ],
+      "preview_xy": [
+        386,
+        914
+      ]
+    }
+  },
+  "story_topology_reference_only": [
+    {
+      "from": "hall",
+      "to": "Felix_landing",
+      "direction": "down",
+      "optional": false
+    },
+    {
+      "from": "Felix_landing",
+      "to": "second_level",
+      "direction": "down",
+      "optional": false
+    },
+    {
+      "from": "second_level",
+      "to": "Sterling_optional",
+      "direction": "up",
+      "optional": true
+    },
+    {
+      "from": "Sterling_optional",
+      "to": "second_level",
+      "direction": "down",
+      "optional": true
+    },
+    {
+      "from": "second_level",
+      "to": "Don_landing",
+      "direction": "rear_and_west_catwalk",
+      "optional": false
+    },
+    {
+      "from": "Don_landing",
+      "to": "third_level",
+      "direction": "down",
+      "optional": false
+    },
+    {
+      "from": "third_level",
+      "to": "Isaac_optional",
+      "direction": "up_right",
+      "optional": true
+    },
+    {
+      "from": "Isaac_optional",
+      "to": "third_level",
+      "direction": "down",
+      "optional": true
+    },
+    {
+      "from": "third_level",
+      "to": "upper_walkway",
+      "direction": "up_rear_lift",
+      "optional": false
+    },
+    {
+      "from": "upper_walkway",
+      "to": "Katie_walkway",
+      "direction": "horizontal",
+      "optional": false
+    },
+    {
+      "from": "Katie_walkway",
+      "to": "bottom_arena",
+      "direction": "down_final_central",
+      "optional": false
+    }
+  ],
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "collision_data": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "working_lifts": 0,
+    "conveyors": 0,
+    "hall_included": false,
+    "arena_included": false,
+    "other_region_changes": false,
+    "integration": false
+  },
+  "art_sha256": "619f0331fd470770032e6267c0bc45c53ea54c38a65dcb9af17df4b4e1d8b92c"
+}

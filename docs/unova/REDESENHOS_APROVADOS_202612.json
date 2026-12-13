@@ -1,0 +1,1751 @@
+{
+  "schema": "unova-approved-visual-assets-v1",
+  "scope": "Unova BW1 source geometry and provenance only; no runtime/installer/save changes.",
+  "campaign_parent": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+  "approved_drawings": 78,
+  "numbered_routes": 18,
+  "runtime_mounted_by_this_import": 0,
+  "drawings": [
+    {
+      "branch": "qa/mapid-unova-abundant-shrine-approved-v1",
+      "revision": "4bc4dc30e1f0194f89c7d0d195f5fcfc0b9e36f9",
+      "approved_source_date_utc": "2026-12-10T22:28:24Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-abundant-shrine-v1-geometry.json",
+        "blob": "02443a76e32bffd2486c7abf768380dd0c840847"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_abundant_shrine_v1_approved.py",
+        "blob": "51ac416cbe99875fbcbc1f52f4d8f7b2189bedff"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48662728037,
+          "name": "Unova MapID - validar Santuário da Abundância V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-accumula-approved-v1",
+      "revision": "48989bae16a06f685a82311bcc1e1dcd9c09c7bd",
+      "approved_source_date_utc": "2026-12-10T16:23:42Z",
+      "map_id_hint": "unova:bw:accumula_town",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-accumula-v1-geometry.json",
+        "blob": "b9b21c8335cfd6fc49029c5e2807c5f9a9c3e244"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_accumula_v1_approved.py",
+        "blob": "f2346e8fc071252eba707ae7b76a2f576f02490e"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48592247357,
+          "name": "Unova MapID - validar Accumula V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-accumula-center-approved-v1",
+      "revision": "066539d942923eb30e34d572495fa290fcb6be39",
+      "approved_source_date_utc": "2026-12-10T23:32:01Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-accumula-center-v1-geometry.json",
+        "blob": "383bb9ded0606a2e89e5989c855c1beb9ee7d97c"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_accumula_center_v1_approved.py",
+        "blob": "dcef72cd2f96265250f2a6056bf4420277e2915c"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48673282365,
+          "name": "Unova MapID - validar Centro de Accumula V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-anville-town-approved-v1",
+      "revision": "38f202e7e2ae2d227f4327a15a193321e6f88b78",
+      "approved_source_date_utc": "2026-12-10T22:22:24Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-anville-town-v1-geometry.json",
+        "blob": "9ced5efc96abb68026b871588c153beb3ff3be12"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_anville_town_v1_approved.py",
+        "blob": "421e9487ed5b4f20436e8bc1eff04dfd75e790d7"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48661662372,
+          "name": "Unova MapID - validar Anville V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-castelia-approved-v1",
+      "revision": "8cf88c7adde5a9eb27ee66307715cb656c1a6512",
+      "approved_source_date_utc": "2026-12-10T17:12:50Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-castelia-v1-geometry.json",
+        "blob": "3b08d857c3de987cfeb2678807a200634dc43a21"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_castelia_v1_approved.py",
+        "blob": "e361f07336b536972c0915610522f5ebd44dd2b9"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48602686433,
+          "name": "Unova MapID - validar Castelia V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-castelia-gym-approved-v1",
+      "revision": "8581ea4ded3817ccfee03c46a39e63b67dd4d87a",
+      "approved_source_date_utc": "2026-12-11T00:49:49Z",
+      "map_id_hint": 4011,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-castelia-gym-v1-geometry.json",
+        "blob": "661955d84fbb054e4dc080dd8300311741ceef3f"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_castelia_gym_v1_approved.py",
+        "blob": "e603ff6e778a60a76c64a3ebb2ebd76d528cc471"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48685024843,
+          "name": "Unova MapID - validar Ginásio de Castelia V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-castelia-plasma-approved-v1",
+      "revision": "8f3df2fbe52268a1bdeaedcf9bb6769919bcf1ae",
+      "approved_source_date_utc": "2026-12-11T00:44:38Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-castelia-plasma-v1-geometry.json",
+        "blob": "e97a51ec3ad23da327e22595c40781e539045687"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_castelia_plasma_v1_approved.py",
+        "blob": "952523282442937bd4a626c71b1a46c31b1ec8c3"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48684273150,
+          "name": "Unova MapID - validar Esconderijo da Team Plasma V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-celestial-tower-1f-approved-v1",
+      "revision": "06d4d0dff1336977b0e3f822c1ba1b3c6e83efd5",
+      "approved_source_date_utc": "2026-12-11T01:53:57Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-celestial-tower-1f-v1-geometry.json",
+        "blob": "a4dc533747faa17aef463895096b0efe38122cd4"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_celestial_tower_1f_v1_approved.py",
+        "blob": "488154aafa14a9e196769de49a9a28a94f0a06fc"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48693914871,
+          "name": "Unova MapID - validar Torre Celestial 1F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-celestial-tower-2f-approved-v1",
+      "revision": "77803d4defc4299a9535b4c57d8c2776e373b9a5",
+      "approved_source_date_utc": "2026-12-11T01:59:34Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-celestial-tower-2f-v1-geometry.json",
+        "blob": "ce3d4c83f64618c69a9cbf7f79834b513cfab93e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_celestial_tower_2f_v1_approved.py",
+        "blob": "065e89a091455b8668db210917e17205d4ffa758"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48694639338,
+          "name": "Unova MapID - validar Torre Celestial 2F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-celestial-tower-3f-approved-v1",
+      "revision": "040f092e0ff4ecfdfc2979a83b5149ab13f5fd39",
+      "approved_source_date_utc": "2026-12-11T02:03:23Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-celestial-tower-3f-v1-geometry.json",
+        "blob": "3f7e645308aad0f0f0888efc8f14e74f1b2212bb"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_celestial_tower_3f_v1_approved.py",
+        "blob": "3aba778dda9297ad6cf996f9129335cbf130b90f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48695183328,
+          "name": "Unova MapID - validar Torre Celestial 3F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-chargestone-1f-approved-v1",
+      "revision": "2a5e23e55c3d96cd92bba28a26979c05dbef9ed1",
+      "approved_source_date_utc": "2026-12-11T01:44:46Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-chargestone-1f-v1-geometry.json",
+        "blob": "92d16ead31e087a56af0180cb075b7c5401ad293"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_chargestone_1f_v1_approved.py",
+        "blob": "cdd726a11c41807e2d1b301921c9cefc008701f7"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48692689071,
+          "name": "Unova MapID - validar Caverna Chargestone 1F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-chargestone-b1f-approved-v1",
+      "revision": "233f15fe5152ab191bd4fa7416334851602dd5c8",
+      "approved_source_date_utc": "2026-12-11T01:50:22Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-chargestone-b1f-v1-geometry.json",
+        "blob": "cdbaf467063594c9475c83c1939f0c44dbd13606"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_chargestone_b1f_v1_approved.py",
+        "blob": "0860cebef8233a5b186a16fd5148a4203974413d"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48693437483,
+          "name": "Unova MapID - validar Caverna Chargestone B1F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-cold-storage-plasma-container-approved-v1",
+      "revision": "664dd5d394ba33429bf195dddd81364d7f905a5c",
+      "approved_source_date_utc": "2026-12-11T01:24:51Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-cold-storage-plasma-container-v1-geometry.json",
+        "blob": "88f871c75ec529fe145c546414c4b79e1a7ce0fb"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_cold_storage_plasma_container_v1_approved.py",
+        "blob": "ef0ed6ca2d8a9d3cf6934fdbd1509d3bc79aec4d"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48689990852,
+          "name": "Unova MapID - validar Contêiner da Team Plasma V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-cold-storage-warehouse-approved-v1",
+      "revision": "2f53499238d7a3369647f104038ed051c01042cf",
+      "approved_source_date_utc": "2026-12-11T01:20:56Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-cold-storage-warehouse-v1-geometry.json",
+        "blob": "3242c6bd229ea9b6f3675b8db5b6631d7c2048a9"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_cold_storage_warehouse_v1_approved.py",
+        "blob": "c46fc261bb75522cbe575d4b0706315434cc2883"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48689468501,
+          "name": "Unova MapID - validar Galpão do Cold Storage V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-cold-storage-yard-approved-v1",
+      "revision": "aa97ca63dffc6becefcaa8250e13fd875cdf4abf",
+      "approved_source_date_utc": "2026-12-10T17:49:52Z",
+      "map_id_hint": 4015,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-cold-storage-yard-v1-geometry.json",
+        "blob": "39756b29307fc839ac5a374df44cf80803e56e5c"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_cold_storage_yard_v1_approved.py",
+        "blob": "cdb2dc49885ae2003d590b65cad28cdc1438ac8f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48608918694,
+          "name": "Unova MapID - validar Pátio de Cold Storage V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-desert-resort-approved-v1",
+      "revision": "4f625621524df43fbac4cd8dfdc85fdda3ef056b",
+      "approved_source_date_utc": "2026-12-10T17:19:21Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-desert-resort-v1-geometry.json",
+        "blob": "9c821d7e0357962d7e4f6db5215d2017c6b53ac7"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_desert_resort_v1_approved.py",
+        "blob": "8cc0bbb9047bdb20c56efbdb0888b4c99bccc627"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48602639415,
+          "name": "Unova MapID - validar Desert Resort V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-dragonspiral-tower-exterior-approved-v1",
+      "revision": "82289ec29e0047b8ed260b390a46a41620d70a85",
+      "approved_source_date_utc": "2026-12-10T19:11:46Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-dragonspiral-tower-exterior-v1-geometry.json",
+        "blob": "c8433ae13dd689cb825409834bae067f8d5a732f"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_dragonspiral_tower_exterior_v1_approved.py",
+        "blob": "f28feb1b7288127ee4023e698d92cfdf9f2d4445"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48625247152,
+          "name": "Unova MapID - validar Entorno da Torre Dragonspiral V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-dreamyard-exterior-approved-v1",
+      "revision": "2f24df82985a1fddb518225b7da433ba43222e57",
+      "approved_source_date_utc": "2026-12-10T19:58:48Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-dreamyard-exterior-v1-geometry.json",
+        "blob": "5fa6126ab099ae73059a0b7f55626caa93c30023"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_dreamyard_exterior_v1_approved.py",
+        "blob": "cb5f8b3630b1500b444d6be14db6d2d92d064024"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48634523358,
+          "name": "Unova MapID - validar Ruínas externas de Dreamyard V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-driftveil-city-approved-v1",
+      "revision": "d3e83140a2216dce6fa3737b99afb9bedf92fdc3",
+      "approved_source_date_utc": "2026-12-10T17:44:33Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-driftveil-city-v1-geometry.json",
+        "blob": "f87d9632239a33d58d41a522b660b0fac174bbd2"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_driftveil_city_v1_approved.py",
+        "blob": "22586049ed3f4cbf277c77cfc7850e592ecd1cb4"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48607914865,
+          "name": "Unova MapID - validar Driftveil cidade V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-driftveil-clay-arena-approved-v1",
+      "revision": "1fe439df89e9cee6db3f529a1bd7af7e7f827ac5",
+      "approved_source_date_utc": "2026-12-11T01:36:50Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-driftveil-clay-arena-v1-geometry.json",
+        "blob": "042a311a141aeca3e0fdc5943e4c50666d0fa5c8"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_driftveil_clay_arena_v1_approved.py",
+        "blob": "89dcd235894cb4a19c5f8ff0bdb8a62d68dbe42f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48691635655,
+          "name": "Unova MapID - validar Arena inferior do Ginásio do Clay V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-driftveil-clay-lobby-approved-v1",
+      "revision": "3c2474170670b4df7f9681e2871bfe8870343098",
+      "approved_source_date_utc": "2026-12-11T01:32:10Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-driftveil-clay-lobby-v1-geometry.json",
+        "blob": "6bb2c07b269344f5dbec09e8205063bfc6ee5ed7"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_driftveil_clay_lobby_v1_approved.py",
+        "blob": "9f44a056beaced1689ac5f34bfb71003f7cd1f27"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48691001043,
+          "name": "Unova MapID - validar Saguão do Ginásio do Clay V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-driftveil-clay-shaft-approved-v1",
+      "revision": "a03ad622a77a5f368e254409e6c4a20b62f13610",
+      "approved_source_date_utc": "2026-12-11T01:29:01Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-driftveil-clay-shaft-v1-geometry.json",
+        "blob": "14d73f41ae665ffa366ae683390c54218a0e2c08"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_driftveil_clay_shaft_v1_approved.py",
+        "blob": "a75103c0b6972dacf7c1c78818badbdfbed1792d"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48690557327,
+          "name": "Unova MapID - validar Poço do Ginásio do Clay V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-driftveil-drawbridge-approved-v1",
+      "revision": "5aa2684616d1258d4aefe4971e98acb12a5138f7",
+      "approved_source_date_utc": "2026-12-10T17:37:54Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-driftveil-drawbridge-v1-geometry.json",
+        "blob": "c8c754dd1f98a2545a35ea02efdf21d8b23b7b1e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_driftveil_drawbridge_v1_approved.py",
+        "blob": "8c5389536233b47b643feb8f8a07094cdd34daf5"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48606568243,
+          "name": "Unova MapID - validar Ponte Levadiça de Driftveil V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-giant-chasm-exterior-approved-v1",
+      "revision": "bb95a3b3c1f76d9be94b0d97f71980857a3ae80b",
+      "approved_source_date_utc": "2026-12-10T22:02:22Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-giant-chasm-exterior-v1-geometry.json",
+        "blob": "7de65764539465173c9e0f171664467b10881bff"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_giant_chasm_exterior_v1_approved.py",
+        "blob": "e082741fb6a4ddb25a9fc7f2b67c29a76e2dbaea"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48658044293,
+          "name": "Unova MapID - validar Cratera Gigante V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-icirrus-approved-v1",
+      "revision": "d99cc05353797a3a9737888790485554987ce6f0",
+      "approved_source_date_utc": "2026-12-10T18:09:59Z",
+      "map_id_hint": 4024,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-icirrus-v1-geometry.json",
+        "blob": "1bbcf73b65baef2eafa0ecdfbfa3ef5d6471edd2"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_icirrus_v1_approved.py",
+        "blob": "d47e3ce1acfbac6f0fb0315adddf395c47eae9cf"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48612969643,
+          "name": "Unova MapID - validar Icirrus V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-icirrus-moor-approved-v2",
+      "revision": "4fa7162b6ec62f14a7dde87d46962913c8b915c3",
+      "approved_source_date_utc": "2026-12-10T20:16:08Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-icirrus-moor-v2-geometry.json",
+        "blob": "27d27f0c491174e59b778412b4c78284192cd6df"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_icirrus_moor_v2_approved.py",
+        "blob": "7b9ea9be38a38313b40026ec01f3a3501592a54c"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48637956982,
+          "name": "Unova MapID - validar Pântano de Icirrus V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-lacunosa-town-approved-v1",
+      "revision": "aef7a75bfa1323bcfffb94f0626e99540035983e",
+      "approved_source_date_utc": "2026-12-10T20:54:00Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-lacunosa-town-v1-geometry.json",
+        "blob": "1a70b98729ff15b5ed0a334303e27d1ca3b52eb5"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_lacunosa_town_v1_approved.py",
+        "blob": "1abaac838c5cf49153627b4dfe88707fa62656a0"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48645226807,
+          "name": "Unova MapID - validar Lacunosa V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-lostlorn-forest-approved-v1",
+      "revision": "a3bba719554171b24290a125fd86ff94a987e782",
+      "approved_source_date_utc": "2026-12-10T20:03:12Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-lostlorn-forest-v1-geometry.json",
+        "blob": "5707c18ca17bef950c0b9c5b2fdea2842afdec04"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_lostlorn_forest_v1_approved.py",
+        "blob": "beedac985f0ea1ce1ab6d34fbd84bafc733fa671"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48635400241,
+          "name": "Unova MapID - validar Lostlorn Forest V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-marvelous-bridge-approved-v1",
+      "revision": "23e512c42353eab752d6e426d5e2b93d9723374e",
+      "approved_source_date_utc": "2026-12-10T22:06:09Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-marvelous-bridge-v1-geometry.json",
+        "blob": "1d1e7a8d03f24ee2054a8b621f0917d4fa6484b2"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_marvelous_bridge_v1_approved.py",
+        "blob": "8734f32b45d5f60681eb22d16dce3cdf9f9f3d98"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48658743212,
+          "name": "Unova MapID - validar Ponte Marvelous V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-mistralton-approved-v1",
+      "revision": "527f5a62bc43b3c63329828198914b8d53b704b5",
+      "approved_source_date_utc": "2026-12-10T17:55:51Z",
+      "map_id_hint": 4032,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-mistralton-v1-geometry.json",
+        "blob": "1fe2226603340a9b1d000a1f09703ce5faf4641b"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_mistralton_v1_approved.py",
+        "blob": "61c9ab3a2f2f9b85ea01b9f2036589b189f80d17"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48610143659,
+          "name": "Unova MapID - validar Mistralton V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nacrene-approved-v1",
+      "revision": "a4bb55e9f8678aafea0387facfacd2cab64438bc",
+      "approved_source_date_utc": "2026-12-10T16:44:50Z",
+      "map_id_hint": "unova:bw:nacrene_city",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nacrene-v1-geometry.json",
+        "blob": "fa951571c26c7544f9aae4d9e24a514cdca6c434"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nacrene_v1_approved.py",
+        "blob": "0d47bcfa05dffdcd489af004191633236302e446"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48596649930,
+          "name": "Unova MapID - validar Nacrene V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nacrene-lenora-approved-v1",
+      "revision": "a547004a041143138bc06bb408b7eb50184e16a5",
+      "approved_source_date_utc": "2026-12-11T00:31:11Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nacrene-lenora-v1-geometry.json",
+        "blob": "1c50b3a233359ef73659fee92d9aae72467c2c32"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nacrene_lenora_v1_approved.py",
+        "blob": "1030506507d4b80fa74f0deb0b176b48065e6e8f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48682315305,
+          "name": "Unova MapID - validar Arena da Lenora V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nacrene-library-approved-v1",
+      "revision": "4a1ab3754b003ea3879c4c23dce4a1db099ccb6e",
+      "approved_source_date_utc": "2026-12-11T00:27:37Z",
+      "map_id_hint": 4036,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nacrene-library-v1-geometry.json",
+        "blob": "8816c33c8e9854b8e72a26f834c1d82494f25617"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nacrene_library_v1_approved.py",
+        "blob": "f9854737f84cbeae25f03b69725d54b38c3a6952"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48681769515,
+          "name": "Unova MapID - validar Biblioteca de Nacrene V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nacrene-museum-approved-v1",
+      "revision": "23eff37b9127c6830cf7aa751852d95c71d40dee",
+      "approved_source_date_utc": "2026-12-11T00:22:18Z",
+      "map_id_hint": 4037,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nacrene-museum-v1-geometry.json",
+        "blob": "b47625138b04b90a2da86159f8c563a0c73212b9"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nacrene_museum_v1_approved.py",
+        "blob": "1c16d4d9ae7ba24ae8656f00e2b5e0f3207c6eaf"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48680998353,
+          "name": "Unova MapID - validar Museu de Nacrene V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nimbasa-approved-v1",
+      "revision": "7d6f22db18f27f87bf4336ae890909d441816d71",
+      "approved_source_date_utc": "2026-12-10T17:29:34Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nimbasa-v1-geometry.json",
+        "blob": "d66819f31f5c8e85f3a239b5db4966a1e32a8149"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nimbasa_v1_approved.py",
+        "blob": "6890c010cf30f0b186773c1ad82e521da689ce22"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48604850701,
+          "name": "Unova MapID - validar Nimbasa V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nimbasa-gym-approved-v1",
+      "revision": "b9db37f90a4ba7653ada3ca2a100749f7bd701c0",
+      "approved_source_date_utc": "2026-12-11T01:01:46Z",
+      "map_id_hint": 4039,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nimbasa-gym-v1-geometry.json",
+        "blob": "a653102fd96a50ed14f781452ff53a38dbe9e564"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nimbasa_gym_v1_approved.py",
+        "blob": "d3b7d6d56cbab17e87e5b53aa0db6df9d486031d"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48686738676,
+          "name": "Unova MapID - validar Ginásio da Elesa V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nimbasa-south-gate-approved-v1",
+      "revision": "258a4b3967434317fd99cb2170b3ea15dfd2fe77",
+      "approved_source_date_utc": "2026-12-11T00:54:16Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nimbasa-south-gate-v1-geometry.json",
+        "blob": "2605702189cc041323a60dbd8923a7607551f040"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nimbasa_south_gate_v1_approved.py",
+        "blob": "da34c02e6b6bcd77698da5e862d0b3db44d90d1f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48685642313,
+          "name": "Unova MapID - validar Portaria Sul de Nimbasa V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nuvema-approved-v1",
+      "revision": "e02f948f4395323dd0f1ccf00f719df91fd7ba77",
+      "approved_source_date_utc": "2026-12-10T16:18:36Z",
+      "map_id_hint": "unova:bw:nuvema_town",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nuvema-v1-geometry.json",
+        "blob": "361c76efe1e1bcf00115e25a4c1d92080d5ecc1a"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nuvema_v1_approved.py",
+        "blob": "89dd6a4707dcf3fefad8bf2b5c121ccbc504f7c7"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48591147555,
+          "name": "Unova MapID - validar Nuvema V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nuvema-bedroom-approved-v1",
+      "revision": "719400a578ff07ad5292d5dd0a69e7c999057ee6",
+      "approved_source_date_utc": "2026-12-10T23:13:50Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nuvema-bedroom-v1-geometry.json",
+        "blob": "6487de3f44c582bbb8d02722a57231bc10474026"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nuvema_bedroom_v1_approved.py",
+        "blob": "16e07206a2b888b644722e40c3b9796de1e9e4d7"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48670332534,
+          "name": "Unova MapID - validar Quarto de Nuvema V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nuvema-bianca-approved-v1",
+      "revision": "fa2f9b3ce1d8c6b2a9a0cb2fd7161deca798520e",
+      "approved_source_date_utc": "2026-12-10T23:22:17Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nuvema-bianca-v1-geometry.json",
+        "blob": "1894c812f4a928a02409835858b00c5f776be62a"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nuvema_bianca_v1_approved.py",
+        "blob": "55aab2beb3a37515a34631ac72819a1bad78e753"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48671712110,
+          "name": "Unova MapID - validar Sala da Bianca V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nuvema-ground-approved-v1",
+      "revision": "293ab5b1b8a1c5424d0afdbb2c2bf9b3837dd143",
+      "approved_source_date_utc": "2026-12-10T23:17:24Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nuvema-ground-v1-geometry.json",
+        "blob": "0031af8e3cb7d6fe940c469849fd278725600836"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nuvema_ground_v1_approved.py",
+        "blob": "18599eb977b33cb259e23a591764a26a6fea9628"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48670923460,
+          "name": "Unova MapID - validar Térreo de Nuvema V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-nuvema-juniper-approved-v1",
+      "revision": "0afd733b6723bb51fb091a9bb2b322c4c3573c97",
+      "approved_source_date_utc": "2026-12-10T23:26:29Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-nuvema-juniper-v1-geometry.json",
+        "blob": "9c1a84dce0f332219e8b8b5260a70032731808ef"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_nuvema_juniper_v1_approved.py",
+        "blob": "87bdbdbdce2a9e22922a046cf740041a4f70810a"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48672386583,
+          "name": "Unova MapID - validar Laboratório de Juniper V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-opelucid-white-approved-v2",
+      "revision": "7d0fd0cd5e57805062fe5bfda8b3a491bf4a0df2",
+      "approved_source_date_utc": "2026-12-10T19:32:29Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-opelucid-white-v2-geometry.json",
+        "blob": "fb4b83a0d033dc5f12490882fc544169c08d45e5"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_opelucid_white_v2_approved.py",
+        "blob": "58af2ee9ba91f01e070825e5dfddce517ef7b9b4"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48629366771,
+          "name": "Unova MapID - validar Opelucid White V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-pinwheel-exterior-approved-v1",
+      "revision": "501cd2a16689cfeff978900b1afbb7e63492ba82",
+      "approved_source_date_utc": "2026-12-10T16:56:38Z",
+      "map_id_hint": "unova:bw:pinwheel_forest",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-pinwheel-exterior-v1-geometry.json",
+        "blob": "658a4d1595a85eb284342b4e50bc2c5a91ff8ac8"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_pinwheel_exterior_v1_approved.py",
+        "blob": "44bedb950745fc43dc935d67db8767fef69c5028"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48599113001,
+          "name": "Unova MapID - validar Pinwheel Exterior V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-pinwheel-interior-approved-v1",
+      "revision": "7ae0513f9f6cc48aea40e3930f1641941be9f918",
+      "approved_source_date_utc": "2026-12-11T00:38:12Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-pinwheel-interior-v1-geometry.json",
+        "blob": "386b8fbc3901a0c8c26bb0a8b0a2bb645d44856e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_pinwheel_interior_v1_approved.py",
+        "blob": "31dc2b39142fec71a6cdb755700e5f870c3dd76e"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48683340827,
+          "name": "Unova MapID - validar Floresta Pinwheel interior V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-pokemon-league-courtyard-approved-v1",
+      "revision": "c702b8209c25720fa6e2f9f41999c1e377bf2f20",
+      "approved_source_date_utc": "2026-12-10T19:50:40Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-pokemon-league-courtyard-v1-geometry.json",
+        "blob": "4304914c3af44300156b1c24e1ed7160d4b02058"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_pokemon_league_courtyard_v1_approved.py",
+        "blob": "02764e1b4ba8e1cdb5dfc5178551da6e974e63a2"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48632952162,
+          "name": "Unova MapID - validar Pátio da Liga Pokémon V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r01-approved-v5",
+      "revision": "60d4a4075edf31434bea01484cb6f36227880109",
+      "approved_source_date_utc": "2026-12-10T12:04:54Z",
+      "map_id_hint": 4004,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r01-v5-geometry.json",
+        "blob": "04ddd5a92ecfc801585d4e56bf67cde2990867d1"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r01_v5_approved.py",
+        "blob": "9047911587c21a073b40374db5c76eb1f1019263"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48541904898,
+          "name": "Unova MapID - validar Rota 1 V5"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r02-approved-v2",
+      "revision": "2e436144a745f549f1b2d5c0d87617b38b8573f3",
+      "approved_source_date_utc": "2026-12-10T12:15:26Z",
+      "map_id_hint": 4047,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r02-v2-geometry.json",
+        "blob": "27b1fe1f82be4edc57e7743663d97a8294d4e59f"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r02_v2_approved.py",
+        "blob": "b55eb1b6a586897c99205bccc7cb46ad6f25ffa1"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48543697955,
+          "name": "Unova MapID - validar Rota 2 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r03-approved-v1",
+      "revision": "37fb99469633f9d31cca93afda26d65bebd62258",
+      "approved_source_date_utc": "2026-12-10T12:21:19Z",
+      "map_id_hint": 4048,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r03-v1-geometry.json",
+        "blob": "51cf5425d39d0092cfb9f0d47af9f3f9e15c5d8f"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r03_v1_approved.py",
+        "blob": "401cc77c065867fe26e040639f9f1912341c0a18"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48544733443,
+          "name": "Unova MapID - validar Rota 3 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r04-approved-v1",
+      "revision": "90518d4e1387762e1d8add153cb4927451ffe6f0",
+      "approved_source_date_utc": "2026-12-10T12:29:29Z",
+      "map_id_hint": 4049,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r04-v1-geometry.json",
+        "blob": "aa279a846bf055117be06a4e7f0389119ab33b25"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r04_v1_approved.py",
+        "blob": "e7f0bd14eb475782aab0f6040d1f756d09307c53"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48546144806,
+          "name": "Unova MapID - validar Rota 4 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r05-approved-v1",
+      "revision": "2ca7a292cb64c6a2b366ec4d5f8ed96b5bdba10c",
+      "approved_source_date_utc": "2026-12-10T12:46:04Z",
+      "map_id_hint": 4050,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r05-v1-geometry.json",
+        "blob": "bf2cf410f8f73c207d4edada000b8d6a3c502700"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r05_v1_approved.py",
+        "blob": "6c8ff0cebb1a11793323ba719efb74039c753ec9"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48549049337,
+          "name": "Unova MapID - validar Rota 5 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r06-approved-v1",
+      "revision": "fae516090cd1ad390d3f718c25581c16f85ae8c0",
+      "approved_source_date_utc": "2026-12-10T12:59:37Z",
+      "map_id_hint": 4051,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r06-v1-geometry.json",
+        "blob": "5ffff72aa447fa29a5f367a786343ba22aeb2e1e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r06_v1_approved.py",
+        "blob": "b6145bd6cc2dd0d0ddd8abb67326f9f01458f5ea"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48551446640,
+          "name": "Unova MapID - validar Rota 6 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r07-approved-v2",
+      "revision": "e228f6b57dad7f582107d2df0d55d6e15659c5c4",
+      "approved_source_date_utc": "2026-12-10T13:12:06Z",
+      "map_id_hint": 4052,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r07-v2-geometry.json",
+        "blob": "b174d66c062e9823e4772787a2107b8152395933"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r07_v2_approved.py",
+        "blob": "1f509bdab5cebb7092914f9b23304b8c8f3d8600"
+      },
+      "related": [
+        {
+          "path": "qa/mapid_lab/unova-r07-v1-provenance.json",
+          "blob": "cb8f03ec07ed00cccf221a593169b7e0cd380036"
+        }
+      ],
+      "origin_source_runs": [
+        {
+          "id": 48553680426,
+          "name": "Unova MapID - validar Rota 7 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r08-approved-v2",
+      "revision": "774ea87dc98b5d6eae3566b34f422dcd77a4a1d8",
+      "approved_source_date_utc": "2026-12-10T13:21:43Z",
+      "map_id_hint": 4053,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r08-v2-geometry.json",
+        "blob": "2b3ad6c59e9e0e7a2ce4b6c3b343125d55f3e562"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r08_v2_approved.py",
+        "blob": "ec4deafa436119fd16d99867c34176ddda55a386"
+      },
+      "related": [
+        {
+          "path": "qa/mapid_lab/unova-r08-v1-provenance.json",
+          "blob": "15a196d2e803ca212bfd7f09dacfb896f033dc2c"
+        }
+      ],
+      "origin_source_runs": [
+        {
+          "id": 48555462802,
+          "name": "Unova MapID - validar Rota 8 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r09-approved-v1",
+      "revision": "9db8548754977c2a33cf464c0f626f645553c817",
+      "approved_source_date_utc": "2026-12-10T13:28:32Z",
+      "map_id_hint": 4054,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r09-v1-geometry.json",
+        "blob": "f3174fd351f938b1e9878a05e751a1793c19b6d0"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r09_v1_approved.py",
+        "blob": "7d74fd1a099cf6879452843c0f76b0a7b0ed82ac"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48556712186,
+          "name": "Unova MapID - validar Rota 9 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r10-approved-v2",
+      "revision": "0d8b84275f041c434edd41c3e014e7f4be1f8d81",
+      "approved_source_date_utc": "2026-12-10T13:39:21Z",
+      "map_id_hint": 4055,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r10-v2-geometry.json",
+        "blob": "2d5781f34235483516d59d294ad96176e5604a1d"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r10_v2_approved.py",
+        "blob": "e9f60f9d62d458d2941ac6c71a2094152f2f2b00"
+      },
+      "related": [
+        {
+          "path": "qa/mapid_lab/unova-r10-v1-provenance.json",
+          "blob": "f56f23890270fa4e1b5e250f7c282e92d3b0d329"
+        }
+      ],
+      "origin_source_runs": [
+        {
+          "id": 48558735020,
+          "name": "Unova MapID - validar Rota 10 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r11-approved-v1",
+      "revision": "4e863db69199036e39dff1a0950f9fd0d25dbda4",
+      "approved_source_date_utc": "2026-12-10T13:49:49Z",
+      "map_id_hint": 4056,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r11-v1-geometry.json",
+        "blob": "e7103886c5b61e0ef2f5c2d6301033faa885d098"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r11_v1_approved.py",
+        "blob": "abdff01a181746100de527591aaaa9eb0f19e59a"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48560675378,
+          "name": "Unova MapID - validar Rota 11 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r12-approved-v2",
+      "revision": "f256d3c29e389a74e7cc0fa2a3e22ca52c4685ac",
+      "approved_source_date_utc": "2026-12-10T13:59:39Z",
+      "map_id_hint": 4057,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r12-v2-geometry.json",
+        "blob": "f7628af1f83d4fb7bc21c1df5fd54fb7f4d40150"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r12_v2_approved.py",
+        "blob": "4294416498c813a76530c884a869ed1f891dff01"
+      },
+      "related": [
+        {
+          "path": "qa/mapid_lab/unova-r12-v1-provenance.json",
+          "blob": "eef82c777f66e6cca4a4aff9c216698d77e0f809"
+        }
+      ],
+      "origin_source_runs": [
+        {
+          "id": 48562538715,
+          "name": "Unova MapID - validar Rota 12 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r13-approved-v2",
+      "revision": "050bb82cae794f3ad14ed9f91a15c7f30242104e",
+      "approved_source_date_utc": "2026-12-10T14:13:22Z",
+      "map_id_hint": 4058,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r13-v2-geometry.json",
+        "blob": "18102b3925779683c2ddf694253b50edf28b6f70"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r13_v2_approved.py",
+        "blob": "679d3c3bb55d8e3c30d596402663264182764f91"
+      },
+      "related": [
+        {
+          "path": "qa/mapid_lab/unova-r13-v1-provenance.json",
+          "blob": "6138985e104256582fc73d2e776bc5ee160a259d"
+        }
+      ],
+      "origin_source_runs": [
+        {
+          "id": 48565221309,
+          "name": "Unova MapID - validar Rota 13 V2"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r14-approved-v1",
+      "revision": "8ba43e8def946fe1659eed6f398e4e7858ce5009",
+      "approved_source_date_utc": "2026-12-10T14:22:50Z",
+      "map_id_hint": 4059,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r14-v1-geometry.json",
+        "blob": "1c53694c3c543c7bd904aa7d175487c6042399c8"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r14_v1_approved.py",
+        "blob": "df1695393fdf7eb3ffea82e3acece45e927fb21f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48567138707,
+          "name": "Unova MapID - validar Rota 14 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r15-approved-v1",
+      "revision": "6e7fff83c8e8340582e98bbe11943e173e076744",
+      "approved_source_date_utc": "2026-12-10T15:05:01Z",
+      "map_id_hint": 4060,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r15-v1-geometry.json",
+        "blob": "21dd538271d099002ff03514e0c3f103f27c584e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r15_v1_approved.py",
+        "blob": "7338ce1bd86dac7182892263e8e777fb17e63c24"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48575816754,
+          "name": "Unova MapID - validar Rota 15 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r16-approved-v1",
+      "revision": "c1b1f413547162c986d0658899a087f22541cd35",
+      "approved_source_date_utc": "2026-12-10T15:11:27Z",
+      "map_id_hint": 4061,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r16-v1-geometry.json",
+        "blob": "543db65388e23c247d9d985fd04e6bf82ad00f1a"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r16_v1_approved.py",
+        "blob": "5ede27eae7e2021c5d07564cd3712af737c44b7f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48577177338,
+          "name": "Unova MapID - validar Rota 16 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r17-approved-v1",
+      "revision": "41253989b072fed2772c22e39f92cad265e225a6",
+      "approved_source_date_utc": "2026-12-10T15:21:42Z",
+      "map_id_hint": 4062,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r17-v1-geometry.json",
+        "blob": "8b6183e5fb37dae2b757405f3f4c99d1e35036b3"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r17_v1_approved.py",
+        "blob": "bce3019b5e2235274a5e81dc2dfd1d2fddbb9f7d"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48579361524,
+          "name": "Unova MapID - validar Rota 17 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-r18-approved-v1",
+      "revision": "ed95460242f17461faec6afbe3a0901dc319fdc2",
+      "approved_source_date_utc": "2026-12-10T15:29:23Z",
+      "map_id_hint": "unova:bw:route_18",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-r18-v1-geometry.json",
+        "blob": "16603b24d9c29bd9bb4d89e2f50d5d3ceab0b0e0"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_r18_v1_approved.py",
+        "blob": "c4fe128176bf10636a2038a7046cf02cef1125b4"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48581002881,
+          "name": "Unova MapID - validar Rota 18 V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-relic-exterior-approved-v1",
+      "revision": "d379608d431df17193fed05ee45b27247be8d09b",
+      "approved_source_date_utc": "2026-12-10T17:22:51Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-relic-exterior-v1-geometry.json",
+        "blob": "19cfa2509c53dd2fc021a7d7c09ed30a2c9a017e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_relic_exterior_v1_approved.py",
+        "blob": "b169d284bbd6aef5bc0e636a55b0e1cbb8cfe896"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48603394771,
+          "name": "Unova MapID - validar Castelo Relic exterior V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-skyarrow-approved-v1",
+      "revision": "f72458f257c1a59921b81fe4a7ca272e953fa566",
+      "approved_source_date_utc": "2026-12-10T17:05:04Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-skyarrow-v1-geometry.json",
+        "blob": "11f0918f9d6a09ff3fbb26077112dc9883dd15ae"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_skyarrow_v1_approved.py",
+        "blob": "d3f8388de4453341cad0e338f3c93391802aacb4"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48601144563,
+          "name": "Unova MapID - validar Ponte Skyarrow V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-striaton-approved-v1",
+      "revision": "7a575707cf9fc7c7c143e8e8ab4cff0e890b8855",
+      "approved_source_date_utc": "2026-12-10T16:31:18Z",
+      "map_id_hint": "unova:bw:striaton_city",
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-striaton-v1-geometry.json",
+        "blob": "ce2e474b70c9d57560137359f15821317c690830"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_striaton_v1_approved.py",
+        "blob": "907a370b5f9a101d7ceca73dca389f396d508414"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48593832986,
+          "name": "Unova MapID - validar Striaton V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-striaton-fennel-approved-v1",
+      "revision": "cd1d877f4bdd107d09b6eefdb8dd12dbf71d75be",
+      "approved_source_date_utc": "2026-12-10T23:50:57Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-striaton-fennel-v1-geometry.json",
+        "blob": "03228f680bf038027f5d77a391ab98565d1588b3"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_striaton_fennel_v1_approved.py",
+        "blob": "e4f2ec6fd3a8408df78b998a817d3172bc1f9cda"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48676287453,
+          "name": "Unova MapID - validar Laboratório da Fennel V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-striaton-gym-approved-v1",
+      "revision": "cbf38154328c052224f074e7980eff532a516277",
+      "approved_source_date_utc": "2026-12-10T23:47:11Z",
+      "map_id_hint": 4067,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-striaton-gym-v1-geometry.json",
+        "blob": "ee00fe0cefcba2f3c0417853d8d9dc6b2992a812"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_striaton_gym_v1_approved.py",
+        "blob": "bdfd84ce31007433235601325a0bca4bcbcd40b9"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48675712933,
+          "name": "Unova MapID - validar Ginásio de Striaton V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-striaton-school-approved-v1",
+      "revision": "dce1adeae322a293536103829658b819b14330db",
+      "approved_source_date_utc": "2026-12-10T23:40:48Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-striaton-school-v1-geometry.json",
+        "blob": "fb1fa8ccd79ccfcc4df7374bbf818112e27ad0ca"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_striaton_school_v1_approved.py",
+        "blob": "9e66d49692f811726ff5de13e31287c4e47891bc"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48674717730,
+          "name": "Unova MapID - validar Escola de Striaton V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-tubeline-bridge-approved-v1",
+      "revision": "31cd0cc0502b45e6717148aafd31f4b747b0797a",
+      "approved_source_date_utc": "2026-12-10T19:16:55Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-tubeline-bridge-v1-geometry.json",
+        "blob": "f480ee935488bcb6d2011789924dd669ababcbba"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_tubeline_bridge_v1_approved.py",
+        "blob": "8fc05f6767b99d28d62d1ce73e123e01698c6e64"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48626279008,
+          "name": "Unova MapID - validar Ponte Tubeline V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-twist-mountain-terraces-approved-v1",
+      "revision": "aa633e25f677bf2a179bfca447b0735769bf12ae",
+      "approved_source_date_utc": "2026-12-10T18:02:02Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-twist-mountain-terraces-v1-geometry.json",
+        "blob": "2cf783a59dafb85d83aa539ecc11abc9b7c67e21"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_twist_mountain_terraces_v1_approved.py",
+        "blob": "51ec21b131bdeed309d597fa1f5d2e15c75a0e59"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48611370387,
+          "name": "Unova MapID - validar Terraços de Twist Mountain V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-undella-bay-approved-v1",
+      "revision": "08c4451973347c0e510a18b2b85378a4ad0ba390",
+      "approved_source_date_utc": "2026-12-10T21:55:14Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-undella-bay-v1-geometry.json",
+        "blob": "ce9b557a5bb38af50f379fadad4614e81e20bd4e"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_undella_bay_v1_approved.py",
+        "blob": "1afd20812c0f0ed9739629a1be68f8bed0e82e0f"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48656727459,
+          "name": "Unova MapID - validar Baía de Undella V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-undella-town-approved-v1",
+      "revision": "8c3aad686615f0fe781ec2500991bfc824cdf410",
+      "approved_source_date_utc": "2026-12-10T21:40:54Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-undella-town-v1-geometry.json",
+        "blob": "2a07a0dbe4a97c72dda0313194e657a4e58a460f"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_undella_town_v1_approved.py",
+        "blob": "3f7381bbf80dff907b313b01ee3cab76a442bb37"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48654105042,
+          "name": "Unova MapID - validar Undella V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-victory-road-exterior-approved-v1",
+      "revision": "a5ec4ba2736d5b13bcc0f61618648bcd64f93a9d",
+      "approved_source_date_utc": "2026-12-10T19:39:25Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-victory-road-exterior-v1-geometry.json",
+        "blob": "2490ec004b1985cbef7de0d3c7c8ab835c585ade"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_victory_road_exterior_v1_approved.py",
+        "blob": "96d2d77eee2ba3bd2fa403bfc2c22bef7aaaf167"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48630731415,
+          "name": "Unova MapID - validar Exterior da Victory Road V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-village-bridge-approved-v1",
+      "revision": "9f682afe9db4cc9eefa9d32f254469302e0f47ea",
+      "approved_source_date_utc": "2026-12-10T20:19:59Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-village-bridge-v1-geometry.json",
+        "blob": "dc493628edf824e1cf04f2ebbc7862dc22d73bfc"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_village_bridge_v1_approved.py",
+        "blob": "26925f405bd999756b737c8f9ae82efecd548cc1"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48638715346,
+          "name": "Unova MapID - validar Ponte da Vila V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-wellspring-1f-approved-v1",
+      "revision": "d2d90b6621511da8ec63cc497e44e9ce54601439",
+      "approved_source_date_utc": "2026-12-11T00:12:22Z",
+      "map_id_hint": 4076,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-wellspring-1f-v1-geometry.json",
+        "blob": "23b360e2b6ebfeb108d9075a136b936739cc4f5d"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_wellspring_1f_v1_approved.py",
+        "blob": "b0e9946bb90315bd35dcb58e1b7eae775d6f4564"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48679518969,
+          "name": "Unova MapID - validar Wellspring 1F V1"
+        }
+      ]
+    },
+    {
+      "branch": "qa/mapid-unova-white-forest-approved-v1",
+      "revision": "4426e9de176a6036791cfe238557a23a594563c8",
+      "approved_source_date_utc": "2026-12-10T22:11:28Z",
+      "map_id_hint": null,
+      "status": "visual_source_only_not_mounted",
+      "geometry": {
+        "path": "qa/mapid_lab/unova-white-forest-v1-geometry.json",
+        "blob": "f1b5dc9f5cca76c506a417dcc26c905bd7ba9748"
+      },
+      "validator": {
+        "path": "qa/mapid_lab/unova_white_forest_v1_approved.py",
+        "blob": "c1f6a49bb5d080c138e669775485509448315dd2"
+      },
+      "related": [],
+      "origin_source_runs": [
+        {
+          "id": 48659711756,
+          "name": "Unova MapID - validar Floresta Branca V1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+name: Unova - arquivo dos redesenhos aprovados
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - 'docs/unova/REDESENHOS_APROVADOS_202612.json'
+      - 'qa/unova_campaign/check_approved_visual_catalog.py'
+      - '.github/workflows/unova-approved-visual-catalog.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify pinned geometry, provenance and source blobs
+        run: python3 -B qa/unova_campaign/check_approved_visual_catalog.py

@@ -1,0 +1,280 @@
+{
+  "active_elevator": false,
+  "area": "Castelia BW1 | sagu\u00e3o do esconderijo Team Plasma",
+  "art_sha256": "8dc1b942779e2ce5f9e06754e8a6e491a559cfcf060b5170ed54f1f7ee0980c3",
+  "atlas": {
+    "author_credit": "Akizakura16, Shiney570 e UltimoSpriter (compila\u00e7\u00e3o Gen 5/Aki)",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "stretch": false,
+    "terms": "https://eeveeexpo.com/resources/15/",
+    "url": "https://i.imgur.com/RriSFxo.png"
+  },
+  "event_count": 0,
+  "evidence": {
+    "frames_s_approx": {
+      "after": 570,
+      "entry": 360,
+      "exit": 630,
+      "talk": 420
+    },
+    "north_lobby_bw1": "https://www.serebii.net/blackwhite/plasma/plasma5i.png",
+    "north_lobby_sha256": "498f6c302f39e77b600c1d4b370d8f747e6c69314b4c9624f0550ca81e098ffb",
+    "retail_pixels_raw": false,
+    "storyboard_sha256": "7d5baefa44d0d3d71e51793f677f1a7e750d7d7066940e44e916fa2a1039b7fd",
+    "video": "https://www.youtube.com/watch?v=MBLaSRHNEo4&t=360s",
+    "visual_furniture_evidence": [
+      "DS capture: desk, statue, elevator, NE monitor, upper table, lower table partially",
+      "multiple arrival/return video frames: same south capacho, two pots, lower table"
+    ],
+    "walkthrough": "https://www.pokebip.com/page/jeux-video/pokemon-noir-blanc/soluce/partie3",
+    "white_campaign_walkthrough": "https://gamefaqs.gamespot.com/ds/995081-pokemon-white-version/faqs/61025/main-game-walkthrough"
+  },
+  "geometry": {
+    "canvas": [
+      512,
+      384
+    ],
+    "dimensions_are_2d_art_grid_not_rom_dimensions": true,
+    "east_lobby_monitor": [
+      343,
+      57,
+      421,
+      94
+    ],
+    "east_stool_centers": [
+      [
+        356,
+        128
+      ],
+      [
+        428,
+        128
+      ],
+      [
+        357,
+        179
+      ],
+      [
+        429,
+        179
+      ],
+      [
+        356,
+        235
+      ],
+      [
+        428,
+        235
+      ],
+      [
+        357,
+        286
+      ],
+      [
+        429,
+        286
+      ]
+    ],
+    "east_two_tables": [
+      [
+        345,
+        136,
+        449,
+        164
+      ],
+      [
+        345,
+        244,
+        449,
+        272
+      ]
+    ],
+    "floor": [
+      37,
+      63,
+      475,
+      326
+    ],
+    "frame": [
+      [
+        24,
+        19
+      ],
+      [
+        49,
+        11
+      ],
+      [
+        464,
+        11
+      ],
+      [
+        489,
+        19
+      ],
+      [
+        489,
+        336
+      ],
+      [
+        285,
+        336
+      ],
+      [
+        285,
+        363
+      ],
+      [
+        226,
+        363
+      ],
+      [
+        226,
+        336
+      ],
+      [
+        24,
+        336
+      ]
+    ],
+    "front_mat": [
+      224,
+      329,
+      288,
+      359
+    ],
+    "grid": [
+      16,
+      12
+    ],
+    "north_inactive_blue_elevator": [
+      216,
+      13,
+      294,
+      78
+    ],
+    "open_middle_visual_bbox": [
+      181,
+      80,
+      337,
+      319
+    ],
+    "paired_south_pot_centers": [
+      [
+        202,
+        318
+      ],
+      [
+        307,
+        318
+      ]
+    ],
+    "reference_has_camera_perspective": true,
+    "scene_focus_metadata_only": {
+      "Bianca": [
+        322,
+        215
+      ],
+      "Burgh": [
+        218,
+        214
+      ],
+      "Ghetsis": [
+        256,
+        124
+      ],
+      "Iris": [
+        289,
+        216
+      ],
+      "Munna_contact_between_groups": [
+        289,
+        172
+      ],
+      "Plasma_staff_center": [
+        256,
+        104
+      ],
+      "Plasma_staff_east": [
+        324,
+        108
+      ],
+      "Plasma_staff_west": [
+        195,
+        106
+      ],
+      "approximate_illustrative_anchors_only": true,
+      "player": [
+        255,
+        216
+      ],
+      "sage_left": [
+        227,
+        137
+      ],
+      "sage_right": [
+        285,
+        137
+      ]
+    },
+    "south_entry_only": [
+      256,
+      358
+    ],
+    "south_exit_same_as_entry": true,
+    "tile": [
+      32,
+      32
+    ],
+    "west_L_counter": [
+      [
+        47,
+        118
+      ],
+      [
+        150,
+        118
+      ],
+      [
+        150,
+        70
+      ],
+      [
+        178,
+        70
+      ],
+      [
+        178,
+        134
+      ],
+      [
+        166,
+        151
+      ],
+      [
+        47,
+        151
+      ]
+    ],
+    "west_statue_mat": [
+      62,
+      175,
+      147,
+      257
+    ]
+  },
+  "mapid": null,
+  "new_warp_count": 0,
+  "pickup": false,
+  "pokemon_actor": false,
+  "registry": {
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "count_checked": 78,
+    "hideout_not_registered": true,
+    "registered_castelia_exterior": 4010,
+    "registered_castelia_gym": 4011,
+    "reuse_other_mapid": false,
+    "revision": "82f0c7029596c3f5f99f3c8337d341d18478a70f"
+  },
+  "state": "preview_only_not_in_game"
+}

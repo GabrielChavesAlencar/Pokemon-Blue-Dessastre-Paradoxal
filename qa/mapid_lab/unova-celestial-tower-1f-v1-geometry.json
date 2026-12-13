@@ -1,0 +1,597 @@
+{
+  "kind": "private_visual_candidate_only",
+  "version": "V1",
+  "owner": "unova",
+  "region": "Unova",
+  "place": "Celestial Tower 1F",
+  "map_id": null,
+  "registry_evidence": {
+    "scope": "tower_complex_only",
+    "map_id": 4012,
+    "registry_key": "unova:bw:celestial_tower",
+    "state": "reserved",
+    "ref": "82f0c7029596c3f5f99f3c8337d341d18478a70f",
+    "blob": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "note": "No standalone floor ID was assigned."
+  },
+  "grid": [
+    28,
+    28
+  ],
+  "tile_px": 32,
+  "dimensions": [
+    896,
+    896
+  ],
+  "original": {
+    "image": "https://archives.bulbagarden.net/wiki/File:Celestial_Tower_1F_BWB2W2.png",
+    "sha256": "a865bc7ca921fc56f57af693aed318b007170c92ee5572c5bd769f05b4bbe204",
+    "dimensions": [
+      435,
+      440
+    ],
+    "uniform_comparison_scale": 2,
+    "canvas_offset_px": [
+      13,
+      8
+    ],
+    "scope": "The archive labels shared BW/B2W2 geography. No characters or sequel item content depicted in the redraw.",
+    "white_gameplay": "https://www.youtube.com/watch?v=TS0o94UzP_M",
+    "story_reference": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Black_and_White/Part_7#Celestial_Tower"
+  },
+  "atlas": {
+    "url": "https://i.imgur.com/RriSFxo.png",
+    "sha256": "a05f0fc7fab40075e6946680f621a36f1c1a6b763d131fdf3b217494f600e808",
+    "credit_url": "https://eeveeexpo.com/resources/15/",
+    "artists": [
+      "Akizakura16",
+      "Shiney570",
+      "UltimoSpriter"
+    ],
+    "source_native_patch_px": [
+      48,
+      544,
+      80,
+      576
+    ],
+    "resampling": false
+  },
+  "reference_coordinate_space": {
+    "tower_shell": [
+      [
+        8,
+        0
+      ],
+      [
+        419,
+        0
+      ],
+      [
+        428,
+        103
+      ],
+      [
+        428,
+        309
+      ],
+      [
+        412,
+        340
+      ],
+      [
+        381,
+        371
+      ],
+      [
+        343,
+        391
+      ],
+      [
+        300,
+        405
+      ],
+      [
+        252,
+        415
+      ],
+      [
+        252,
+        433
+      ],
+      [
+        183,
+        433
+      ],
+      [
+        183,
+        417
+      ],
+      [
+        144,
+        410
+      ],
+      [
+        96,
+        397
+      ],
+      [
+        60,
+        376
+      ],
+      [
+        28,
+        344
+      ],
+      [
+        9,
+        307
+      ]
+    ],
+    "circular_floor": [
+      [
+        7,
+        267
+      ],
+      [
+        30,
+        226
+      ],
+      [
+        63,
+        197
+      ],
+      [
+        106,
+        172
+      ],
+      [
+        154,
+        156
+      ],
+      [
+        208,
+        152
+      ],
+      [
+        255,
+        155
+      ],
+      [
+        315,
+        172
+      ],
+      [
+        362,
+        193
+      ],
+      [
+        399,
+        222
+      ],
+      [
+        426,
+        258
+      ],
+      [
+        428,
+        307
+      ],
+      [
+        409,
+        341
+      ],
+      [
+        375,
+        371
+      ],
+      [
+        333,
+        395
+      ],
+      [
+        287,
+        409
+      ],
+      [
+        253,
+        417
+      ],
+      [
+        252,
+        433
+      ],
+      [
+        183,
+        433
+      ],
+      [
+        183,
+        417
+      ],
+      [
+        139,
+        409
+      ],
+      [
+        92,
+        393
+      ],
+      [
+        56,
+        372
+      ],
+      [
+        29,
+        346
+      ],
+      [
+        9,
+        307
+      ]
+    ],
+    "curved_west_stair_outer": [
+      [
+        112,
+        402
+      ],
+      [
+        81,
+        375
+      ],
+      [
+        57,
+        344
+      ],
+      [
+        35,
+        310
+      ],
+      [
+        19,
+        268
+      ],
+      [
+        12,
+        225
+      ],
+      [
+        13,
+        181
+      ],
+      [
+        16,
+        137
+      ],
+      [
+        28,
+        97
+      ],
+      [
+        52,
+        60
+      ],
+      [
+        81,
+        27
+      ],
+      [
+        112,
+        1
+      ],
+      [
+        127,
+        -12
+      ]
+    ],
+    "curved_west_stair_inner": [
+      [
+        161,
+        366
+      ],
+      [
+        138,
+        339
+      ],
+      [
+        117,
+        307
+      ],
+      [
+        103,
+        269
+      ],
+      [
+        94,
+        229
+      ],
+      [
+        91,
+        192
+      ],
+      [
+        96,
+        156
+      ],
+      [
+        108,
+        121
+      ],
+      [
+        126,
+        86
+      ],
+      [
+        150,
+        55
+      ],
+      [
+        180,
+        30
+      ],
+      [
+        208,
+        7
+      ],
+      [
+        226,
+        -10
+      ]
+    ],
+    "memorial_two_banks_boxes": [
+      [
+        120,
+        213,
+        66,
+        29
+      ],
+      [
+        120,
+        247,
+        66,
+        29
+      ],
+      [
+        120,
+        282,
+        66,
+        29
+      ],
+      [
+        120,
+        316,
+        66,
+        29
+      ],
+      [
+        250,
+        213,
+        66,
+        29
+      ],
+      [
+        250,
+        247,
+        66,
+        29
+      ],
+      [
+        250,
+        282,
+        66,
+        29
+      ],
+      [
+        250,
+        316,
+        66,
+        29
+      ]
+    ],
+    "wall_arc_levels": [
+      [
+        [
+          9,
+          111
+        ],
+        [
+          83,
+          71
+        ],
+        [
+          150,
+          39
+        ],
+        [
+          216,
+          21
+        ],
+        [
+          280,
+          28
+        ],
+        [
+          340,
+          55
+        ],
+        [
+          391,
+          96
+        ],
+        [
+          427,
+          163
+        ]
+      ],
+      [
+        [
+          9,
+          181
+        ],
+        [
+          55,
+          154
+        ],
+        [
+          101,
+          128
+        ],
+        [
+          151,
+          103
+        ],
+        [
+          203,
+          91
+        ],
+        [
+          254,
+          92
+        ],
+        [
+          302,
+          110
+        ],
+        [
+          347,
+          137
+        ],
+        [
+          390,
+          170
+        ],
+        [
+          428,
+          223
+        ]
+      ],
+      [
+        [
+          8,
+          260
+        ],
+        [
+          57,
+          214
+        ],
+        [
+          101,
+          189
+        ],
+        [
+          150,
+          164
+        ],
+        [
+          197,
+          153
+        ],
+        [
+          246,
+          155
+        ],
+        [
+          297,
+          170
+        ],
+        [
+          345,
+          192
+        ],
+        [
+          390,
+          224
+        ],
+        [
+          427,
+          263
+        ]
+      ]
+    ],
+    "column_positions": [
+      15,
+      54,
+      98,
+      147,
+      195,
+      245,
+      293,
+      340,
+      384,
+      420
+    ],
+    "center_stone_elliptic_inset": [
+      188,
+      270,
+      246,
+      316
+    ]
+  },
+  "visual_anchors": {
+    "only_south_entry_to_route_7": {
+      "original_xy": [
+        218,
+        420
+      ],
+      "preview_xy": [
+        449,
+        848
+      ]
+    },
+    "first_stair_tread_southwest": {
+      "original_xy": [
+        135,
+        380
+      ],
+      "preview_xy": [
+        283,
+        768
+      ]
+    },
+    "stair_leading_up_to_2f_northwest": {
+      "original_xy": [
+        170,
+        11
+      ],
+      "preview_xy": [
+        353,
+        30
+      ]
+    },
+    "clear_center_aisle": {
+      "original_xy": [
+        217,
+        286
+      ],
+      "preview_xy": [
+        447,
+        580
+      ]
+    }
+  },
+  "story_sequence_reference_only": [
+    "Mistralton exterior meets Cedric and Skyla",
+    "Route 7 to Celestial Tower",
+    "1F to upper floors",
+    "Skyla on roof asks player to ring bell",
+    "Return to gym in Mistralton"
+  ],
+  "remaining_floors_not_drawn": [
+    "2F",
+    "3F",
+    "4F",
+    "roof with bell"
+  ],
+  "runtime": {
+    "transfers": 0,
+    "new_ids": 0,
+    "collision_data": 0,
+    "battles": 0,
+    "events": 0,
+    "items": 0,
+    "activated_staircases": 0,
+    "other_floors_drawn": 0,
+    "b2w2_specific_content": false,
+    "integration": false
+  },
+  "art_sha256": "b427f1189ed1c6b3f6214dee247bb22c0bc6773ff6bbfa10ddcd0294074f30e3"
+}

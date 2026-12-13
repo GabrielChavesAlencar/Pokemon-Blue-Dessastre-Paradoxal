@@ -1,0 +1,114 @@
+{
+  "version": "V2",
+  "map_id": 4052,
+  "scope": "private visual facade-only; no GitHub or native edits",
+  "v1_art_sha256": "b8cf142050b1e2f6f838fae4d87d701a9ac9a05abb7d7d91dd8967e5bce961e1",
+  "v1_renderer_sha256": "5b76137b4b75d4c2e2c1c51c08db45d91a197e000cf36033326bc5834c061c5c",
+  "v1_geometry_sha256": "cf3149e1a1bb6fe9a97e9881adc43f3c75fb8180976c35f10e99bbfb440b9ee1",
+  "v1_canonical_geometry_sha256": "a20851f2c37043e6c60bc42adbae4ded83f27d39f161897deb57faffe603e820",
+  "reference_R7": "https://www.pokebip.com/page/jeux-video/pokemon-noir-blanc/guide-des-lieux/route-7",
+  "reference_R6_clean_facades": "https://archives.bulbagarden.net/wiki/File:Unova_Route_6_Spring_BW.png",
+  "reference_R6_sha256": "68a05ac928859b71aa66a459621873aea686f7cb53d846c34133f09172eb3af4",
+  "source_sheet_native_crop": [
+    0,
+    24026,
+    156,
+    24158
+  ],
+  "source_sheet_hash": "f9a0eb66981b7a0dde395acd4430276f213739af4701468bf6c75266ddfa8429",
+  "outstanding_changes": "exactly the two houses and their local shadows only",
+  "houses": [
+    {
+      "id": "trade_house",
+      "label": "Casa de trocas",
+      "door_xy": [
+        123.5,
+        430
+      ],
+      "limits_ref": [
+        93,
+        367,
+        155,
+        438
+      ],
+      "ref_crop": [
+        88,
+        363,
+        158,
+        439
+      ],
+      "palette": "vinho escuro, vigas cor de nogueira e soleira de pedra",
+      "limits_native_box": [
+        60,
+        1040,
+        260,
+        1268
+      ],
+      "door_native_px": [
+        158,
+        1242
+      ],
+      "changed_pixels": 31451
+    },
+    {
+      "id": "healing_house",
+      "label": "Casa de descanso",
+      "door_xy": [
+        455.5,
+        269
+      ],
+      "limits_ref": [
+        424,
+        199,
+        488,
+        277
+      ],
+      "ref_crop": [
+        420,
+        195,
+        493,
+        280
+      ],
+      "palette": "telha rosada, madeira mais clara, porta azul e degrau de pedra",
+      "limits_native_box": [
+        1120,
+        502,
+        1324,
+        750
+      ],
+      "door_native_px": [
+        1220,
+        726
+      ],
+      "changed_pixels": 35551
+    }
+  ],
+  "outside_mask_changed_pixels": 0,
+  "sum_changed_pixels": 67002,
+  "changed_alpha_pixels": 0,
+  "protected": [
+    "edge roof fragment",
+    "tower",
+    "walkways",
+    "trails",
+    "grass",
+    "cells and gates",
+    "all native anchors and events"
+  ],
+  "geometry_unchanged_except_facades": true,
+  "geometry_sha256": "c2007f2a4457d3546355f93a85954230c4a9f3940e8e6d075dc4a7cea942f8de",
+  "files": {
+    "art": {
+      "name": "Unova-Rota-7-V2-mapa-32px.png",
+      "sha256": "da65babd1549509d4cf8d5c64c286ab48b62b6a01956e16152373ab4c86f1b86"
+    },
+    "full": {
+      "name": "Unova-Rota-7-V2-original-e-mapa.png",
+      "sha256": "52b843eafcfd6e92c2919ce0d5971eee5e909d6b752f382ba27b603bf57f565d"
+    },
+    "details": {
+      "name": "Unova-Rota-7-V2-fachadas-antes-e-depois.png",
+      "sha256": "afcb59f24363691b2b1dbd87a5c9ec8b77a464e99703aab2f77521dc792b42a7"
+    }
+  }
+}
