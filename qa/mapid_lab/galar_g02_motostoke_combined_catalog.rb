@@ -101,7 +101,7 @@ module BlueGalarMotostokeNativeRoster
   def self.verify!(instantiate:)
     check=BlueGalarG02NativeCatalog.method(:assert)
     card=GameData::Item.try_get(:BLUE_GALAR_LEON_LEAGUE_CARD)
-    check.call(card && [nil,:NONE].include?(card.move) && !card.is_machine? && card.bag_pocket==8 && card.is_key_item? && !card.consumable,
+    check.call(card && [nil,:NONE].include?(card.move) && !card.is_machine? && card.pocket==8 && card.is_key_item? && !card.consumable,
                "wrong native auxiliary League Card")
     TYPES.each{|kind|check.call(GameData::TrainerType.get(kind).base_money==80,"bad scoped Motostoke base money")}
     ROWS.each do |(kind,name,version),expected|
