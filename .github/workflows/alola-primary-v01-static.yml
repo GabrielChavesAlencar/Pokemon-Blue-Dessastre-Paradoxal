@@ -934,3 +934,5 @@ jobs:
           PY
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_lanakila_pass.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lanakila_necrozma.rb

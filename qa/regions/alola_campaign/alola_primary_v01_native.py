@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_lanakila_necrozma import mount as mount_lanakila_necrozma
 from alola_primary_v01_lanakila_pass import mount as mount_lanakila_pass
 from alola_primary_v01_lanakila_base import mount as mount_lanakila_base
 from alola_primary_v01_hapu_grand_trial import mount as mount_hapu_grand_trial
@@ -5209,6 +5210,9 @@ def main():
                 "@expanded":False,"@scroll_x":0,"@scroll_y":0})
         infos.write_bytes(serialize(index))
         shutil.copy2(Path(__file__).with_name("alola_primary_v01_lanakila_pass.rb"),data/"alola_primary_v01_lanakila_pass.rb")
+        lanakila_crater_path.write_bytes(mount_lanakila_necrozma(lanakila_crater_path.read_bytes(),tiles[route_slot]))
+        issued[lanakila_crater_path.name.casefold()]=sha(lanakila_crater_path)
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_lanakila_necrozma.rb"),data/"alola_primary_v01_lanakila_necrozma.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

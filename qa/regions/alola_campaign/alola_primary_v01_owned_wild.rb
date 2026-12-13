@@ -31,7 +31,7 @@ module BlueAlolaV01OwnedWild
     def sos_payload(spec)
       spec.merge(moves:spec.fetch(:moves).map { |id| Pokemon::Move.new(id) })
     end
-    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false,types:nil,force_secondary_if_swapped:false)
+    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false,types:nil,force_secondary_if_swapped:false,capturable:false,shiny:nil)
       armed=false
       return :unavailable unless !active? && owner.call && !$DEBUG &&
         $player.able_party.any? && !$game_temp.player_transferring && $game_temp.battle_rules.empty? &&
@@ -40,6 +40,7 @@ module BlueAlolaV01OwnedWild
       return :missing_catalog if types && (types.length!=2 || types.uniq.size!=2 || types.any? { |type| !GameData::Type.exists?(type) })
       p=build(spec)
       return :missing_catalog unless p && allies.length<=2 && allies.all? { |ally| valid_ally?(ally) }
+      p.shiny=shiny unless shiny.nil?
       origin=$PokemonGlobal
       @tag,@seed,@owner,@spec,@allies=tag,p,owner,spec,allies
       @fixed_types=types&.dup&.freeze
@@ -47,13 +48,15 @@ module BlueAlolaV01OwnedWild
       @adaptive_sos=adaptive_sos
       @force_secondary_if_swapped=force_secondary_if_swapped
       @swapped=false
+      @capturable=capturable
       @seed.name="???" if @masked
       @joined=[]
       armed=true
       install!
       once=nil
       EventHandlers.add(:on_end_battle,HOOK,proc { |d,allow| once=[d,allow] })
-      setBattleRule("single","canlose","cannotrun","outcomevar",-1)
+      setBattleRule("single","canlose","outcomevar",-1)
+      setBattleRule("cannotrun") unless @capturable
       if aura
         setBattleRule("totembattle",aura,"midbattleScript",MID)
         setBattleRule("setsospokemon",sos_payload(allies.first)) unless allies.empty?
@@ -66,6 +69,7 @@ module BlueAlolaV01OwnedWild
       raise "scripted wild battle lost native ownership (#{tag})" unless @battle && @engaged.equal?(@battle) &&
         @decision==result && once==[result,true] && origin.equal?($PokemonGlobal) &&
         owner.call && !$game_temp.player_transferring
+      return({1=>:fainted,2=>:retry,3=>:fled,4=>:caught}.fetch(result)) if @capturable
       return :retry if result==2
       raise "scripted trial reached a non-victory" unless result==1 && @battle.pbParty(1).compact.all?(&:fainted?) &&
         (allies.empty? || @adaptive_sos || @joined.first==allies.first[:species])
@@ -74,7 +78,7 @@ module BlueAlolaV01OwnedWild
       if armed
         EventHandlers.remove(:on_end_battle,HOOK)
         $game_temp.clear_battle_rules
-        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=@fixed_types=@force_secondary_if_swapped=@swapped=nil
+        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=@fixed_types=@force_secondary_if_swapped=@swapped=@capturable=nil
       end
     end
 
@@ -115,8 +119,8 @@ module BlueAlolaV01OwnedWild
         [first.species,first.form,first.level,first.ability_id,first.moves.map(&:id),first.item_id]==
           @spec.values_at(0,1,2,4,5,6)
       raise "scripted wild battle lost its local type profile" if @fixed_types && first.types!=@fixed_types
-      b.disablePokeBalls=true
-      raise "scripted wild encounter can be fled" if b.canRun
+      b.disablePokeBalls=true unless @capturable
+      raise "scripted wild encounter can be fled" if !@capturable && b.canRun
       @engaged=b
     end
 

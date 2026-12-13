@@ -25,8 +25,12 @@ module BlueAlolaV01LanakilaPass
       return false unless ready? && !$PokemonGlobal.surfing
       *args,label,dest=PORTS.fetch(key)
       e=B::X.actor(*args,"Alola V01: "+label)
-      e && e.opacity==0 && e.character_name.empty? &&
+      valid=e && e.opacity==0 && e.character_name.empty? &&
         B::L.exact_commands?(e.list,[111,201,412,0],[[12,"BlueAlolaV01LanakilaPass.cross?(:#{key})"],dest,[],[]])
+      if valid && [:to_crater,:to_crater_from_ice].include?(key) && defined?(BlueAlolaV01LanakilaNecrozma)
+        BlueAlolaV01LanakilaNecrozma.awaken
+      end
+      valid
     end
   end
 end
