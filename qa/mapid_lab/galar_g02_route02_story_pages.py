@@ -32,7 +32,7 @@ def decode(raw,role):
     a=M.loads(raw).attrs
     w,h=a["@width"],a["@height"]
     dims,tiles=M.table_values(a["@data"])
-    need(tuple(dims[:3])==(w,h,3),"invalid map tile grid")
+    need(dims==(3,w,h,3) and len(tiles)==w*h*3,"invalid map tile grid")
     limits=M.table_values(role.attrs["@passages"])[1]
     tags=M.table_values(role.attrs["@terrain_tags"])[1]
     cells={}
