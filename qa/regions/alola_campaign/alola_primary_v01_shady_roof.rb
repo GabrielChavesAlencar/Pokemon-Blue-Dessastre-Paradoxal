@@ -66,6 +66,7 @@ module BlueAlolaV01ShadyRoof
       st=state
       return :blocked unless st && st[:roof] && owns?(:roof_guard)
       return :already_won if st[:guard]
+      return :already_won if defined?(BlueAlolaV01ShadyGuzma) && BlueAlolaV01ShadyGuzma.rescued?
       return :unavailable if active? || $DEBUG || $PokemonGlobal.partner || $player.able_party.empty? ||
         !$game_temp.battle_rules.empty? || BattleCreationHelperMethods.skip_battle?
       return :missing_catalog unless GameData::TrainerType.exists?(TYPE) && TEAM.all? { |sp| GameData::Species.exists?(sp) }

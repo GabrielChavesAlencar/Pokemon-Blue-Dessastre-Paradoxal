@@ -89,6 +89,7 @@ from alola_primary_v01_po_town_corridor import mount as mount_po_corridor
 from alola_primary_v01_po_town_gate import mount as mount_po_gate
 from alola_primary_v01_shady_clues import mount as mount_shady_clues
 from alola_primary_v01_shady_roof import mount as mount_shady_roof
+from alola_primary_v01_shady_guzma import mount as mount_shady_guzma
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3834,6 +3835,37 @@ def main():
                 "roof modified the prior password save")
         print(shady_roof_mark,flush=True)
         print(shady_roof_cold,flush=True)
+        shady_guzma_maps,shady_guzma_paths=mount_shady_guzma(shady_path.read_bytes(),
+            po_town_path.read_bytes(),tiles[route_slot],tiles[mansion_slots[0]])
+        for mid,target in ((6070,shady_path),(6008,po_town_path)):
+            target.write_bytes(shady_guzma_maps[mid])
+            issued[target.name.casefold()]=sha(target)
+        for tag,(mid,leg) in shady_guzma_paths.items():
+            (data/f"alola-primary-v01-shady-guzma-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_shady_guzma.rb","alola_primary_v01_shady_guzma_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        for asset in ("Followers/YUNGOOS","object_PokeChest"):
+            require((game/"Graphics/Characters"/(asset+".png")).is_file(),"Yungoos rescue or chest asset absent")
+        shady_guzma=runner/"blue-alola-primary-shady-guzma-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (shady_guzma/subdir).mkdir(parents=True)
+        shady_guzma_save=shady_guzma/"saves"/shady_roof_save.name
+        shutil.copyfile(shady_roof_save,shady_guzma_save)
+        require(sha(shady_guzma_save)==shady_roof_sha,"Shady Guzma needs real roof window entrance")
+        shady_guzma_env=dict(env,APPDATA=str(shady_guzma/"appdata"),LOCALAPPDATA=str(shady_guzma/"local"),
+                             USERPROFILE=str(shady_guzma/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(shady_guzma))
+        shady_guzma_mark="ALOLA_PRIMARY_V01_SHADY_GUZMA_YUNGOOS_NANU_NATIVE_OK"
+        shady_guzma_cold="ALOLA_PRIMARY_V01_SHADY_GUZMA_YUNGOOS_NANU_REOPEN_OK"
+        boot(game,shady_guzma,"shady_guzma_v01",f"{nonce},{shady_guzma_mark},6008,3",shady_guzma_env,1,timeout=530)
+        shady_guzma_sha=sha(shady_guzma_save)
+        require(shady_guzma_sha!=shady_roof_sha and list((shady_guzma/"saves").iterdir())==[shady_guzma_save],
+                "Yungoos, Buginium or Nanu not saved")
+        boot(game,shady_guzma,"shady_guzma_v01_cold",f"{nonce},{shady_guzma_cold},6008,3",shady_guzma_env,1,timeout=155)
+        require(sha(shady_guzma_save)==shady_guzma_sha and sha(shady_roof_save)==shady_roof_sha,
+                "Shady Guzma altered the roof-only proof")
+        print(shady_guzma_mark,flush=True)
+        print(shady_guzma_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

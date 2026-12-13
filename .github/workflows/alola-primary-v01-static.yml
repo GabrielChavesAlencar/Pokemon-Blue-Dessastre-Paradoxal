@@ -602,3 +602,7 @@ jobs:
           assert source((root/"shady_roof_usum_v01.json").read_bytes(),reg)["parent_id"]==6070
           print("ALOLA_PRIMARY_V01_SHADY_ROOF_SOURCE_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_shady_guzma.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_shady_guzma.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_shady_guzma_native.rb

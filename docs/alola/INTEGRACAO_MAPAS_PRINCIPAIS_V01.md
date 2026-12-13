@@ -491,3 +491,6 @@ Os três setores aprovados usam Mansion interior, com térreo e andar de pistas 
 
 ### Varanda e telhado de Shady House (6105, filho QA de 6070)
 O setor novo usa somente os tiles de Kanto já presentes no projeto. O desenho segue a varanda curvada de pedra e o trecho para leste sobre tábuas; a janela real leva ao quarto já aprovado. [Captura de USUM, só como referência](https://www.gamerguides.com/assets/media/17/134/pokemon_usum_totem_sticker_084.jpg) e [trajeto no detonado](https://www.gamerguides.com/pokemon-ultra-sun-moon/guide/walkthrough/ulaula-island/shady-house). O mapa regenera de forma idêntica; sem as duas células centrais da ponte não há caminho à janela. Guardas na antessala não lutam. A recruta do telhado e Escape Rope já estão programados, mas o duelo de Guzma e o resgate são separados.
+
+### Guzma e Yungoos na Shady House
+O duelo de USUM tem Golisopod, Masquerain e Pinsir, todos no nível 41. A derrota não solta Yungoos; a vitória libera o Pokémon da criança sem adicioná-lo ao grupo. Buginium Z fica separado no baú. Na saída, Nanu cura o grupo e Acerola leva Yungoos à Aether House. Próxima etapa: a volta à casa, o sequestro de Lillie/Nebby e Gladion. [Roteiro da parte 20](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).

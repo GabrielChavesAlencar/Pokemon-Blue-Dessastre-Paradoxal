@@ -366,7 +366,7 @@
       "key": "exteriors-43",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Portão após dois guardas e Nanu, caminho e porta da Shady House programados. Pendem cercas, guardas da vila, Centro, itens e Game.exe."
+      "review": "Entrada com Nanu, visita e retorno da Shady House, cura e despedida de Acerola programados. Pendem cercas, guardas próprios, Centro, itens e Game.exe."
     },
     {
       "key": "exteriors-44",
@@ -570,7 +570,7 @@
       "key": "interiors-18",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Três senhas USUM, varanda/telhado com grade, recruta, Escape Rope e quarto de Guzma programados. Pendem outros treinadores, adesivos, batalha/resgate, prêmios e Game.exe."
+      "review": "Senhas, telhado, recruta, Escape Rope, batalha de Guzma, resgate e baú de Buginium Z programados. Pendem outros treinadores, adesivos e Game.exe."
     },
     {
       "key": "interiors-19",
