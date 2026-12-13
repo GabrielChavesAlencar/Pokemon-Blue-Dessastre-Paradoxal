@@ -912,3 +912,5 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_petals.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_lush_petals_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_petals.rb

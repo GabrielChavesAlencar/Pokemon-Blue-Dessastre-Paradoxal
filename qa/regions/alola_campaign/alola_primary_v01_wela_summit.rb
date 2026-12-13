@@ -28,8 +28,10 @@ module BlueAlolaV01WelaSummit
       return false unless P.invited? && P.ready? && !$PokemonGlobal.surfing
       *args,dest=PORTS.fetch(key)
       e=actor(*args)
-      e && e.character_name.empty? && e.opacity==0 &&
+      good=e && e.character_name.empty? && e.opacity==0 &&
         L.exact_commands?(e.list,[111,201,412,0],[[12,"BlueAlolaV01WelaSummit.#{key}?"],dest,[],[]])
+      BlueAlolaV01WelaPetals.reveal if good && key==:b_up && defined?(BlueAlolaV01WelaPetals)
+      good
     end
     def a_up?; passes?(:a_up); end
     def a_down?; passes?(:a_down); end
@@ -56,6 +58,9 @@ module BlueAlolaV01WelaSummit
     def kiawe
       @outcome=:blocked
       return unless owns?(:kiawe)
+      if defined?(BlueAlolaV01WelaPetals) && BlueAlolaV01WelaPetals.active?
+        return @outcome=BlueAlolaV01WelaPetals.kiawe
+      end
       if defined?(BlueAlolaV01WelaTrial)
         @outcome=BlueAlolaV01WelaTrial.trial
       else

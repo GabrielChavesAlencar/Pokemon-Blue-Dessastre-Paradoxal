@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_wela_petals import mount as mount_wela_petals
 from alola_primary_v01_lush_petals import mount as mount_lush_petals
 from alola_primary_v01_hauoli_cemetery import mount as mount_cemetery
 from alola_primary_v01_mina_trial import mount as mount_mina_trial
@@ -5147,6 +5148,12 @@ def main():
         require(sha(lush_petals_save)==lush_petals_sha and sha(cemetery_petal_save)==cemetery_petal_sha,"lush_petals modified the earlier save")
         print(lush_petals_mark,flush=True)
         print(lush_petals_cold,flush=True)
+        wela_path.write_bytes(mount_wela_petals(wela_path.read_bytes(),tiles[route_slot]))
+        issued[wela_path.name.casefold()]=sha(wela_path)
+        for type_id in ("ALOLA_V01_KIAWE_PETAL_QA","ALOLA_V01_DAVID_PETAL_QA"):
+            with (game/f"Graphics/Trainers/{type_id}.png").open("xb") as out:
+                out.write(grand_graphic)
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_wela_petals.rb"),data/"alola_primary_v01_wela_petals.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

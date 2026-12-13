@@ -108,7 +108,7 @@ module AlolaPrimaryV01CemeteryProbe
         A.need(press(:ilima)==:bag_full && T.next_step==:orange,"Ilima loss or bag-full erased rematch state")
         $player.party.replace(Marshal.load(party))
         self.full=false
-        A.need(press(:ilima)==:received && press(:ilima)==:already_received && T.next_step==:blue_green && fights==2,
+        A.need(press(:ilima)==:received && press(:ilima)==:already_received && T.next_step==:won_lush && fights==2,
           "Orange Petal missing or duplicated")
       end
       A.need(T::INV.inventory==inv.merge(:MAXELIXIR=>inv.fetch(:MAXELIXIR,0)+1,orange=>1),"Cemetery inventory changed unexpectedly")

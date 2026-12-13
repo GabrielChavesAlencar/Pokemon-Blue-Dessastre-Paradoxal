@@ -617,3 +617,6 @@ A entrada é um desvio de Rota 2 e não depende de Big Wave Beach. Mantém a ân
 
 ### Lush Jungle: Pétalas Verde e Azul
 Depois da Pétala Laranja, Ilima pode acompanhar o jogador até a entrada já visitada de Lush Jungle. A etapa chama Mallow em Ultra Sun e Lana em Ultra Moon. Mallow entrega a Pétala Verde; Lana entrega a Azul. O registro só libera Kiawe quando ambas estiverem na bolsa. Os retratos de batalha são provisórios. Não muda a antiga prova dos ingredientes nem o combate de Lurantis. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Lush_Jungle).
+
+### Wela Volcano Park: Pétala Vermelha
+David convida o jogador a enfrentar Kiawe, depois luta com seu Magmar Lv. 48. A recompensa de Kiawe exige as duas vitórias. O jogador pode repetir a derrota, e o prêmio pendente é preservado com bolsa cheia. O Magmar usa os golpes nativos do Blue no nível 48 até os seus golpes originais serem conferidos. As danças e o Totem anterior não mudam. Roteiro de Game.exe da revisita ainda a preparar.

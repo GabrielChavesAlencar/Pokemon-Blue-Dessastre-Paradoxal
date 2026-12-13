@@ -20,7 +20,7 @@ module BlueAlolaV01MinaTrial
     purple:[:ALOLAUSUM_PURPLEPETAL,"Pétala Roxa"],
     rainbow:[:ALOLAUSUM_RAINBOWFLOWER,"Flor Arco-íris"]
   }.freeze
-  ORDER=[:won_mina,:pink,:won_ilima,:orange,:won_lush,:blue_green,:red,:yellow,:purple,:rainbow,:won_totem,:fairium].freeze
+  ORDER=[:won_mina,:pink,:won_ilima,:orange,:won_lush,:blue_green,:won_kiawe,:won_david,:red,:yellow,:purple,:rainbow,:won_totem,:fairium].freeze
   TEAM=[
     [:MAWILE,0,51,1,:INTIMIDATE,[:IRONHEAD,:PLAYROUGH,:SUCKERPUNCH],nil],
     [:GRANBULL,0,51,0,:INTIMIDATE,[:STONEEDGE,:PLAYROUGH,:EARTHQUAKE],nil],
