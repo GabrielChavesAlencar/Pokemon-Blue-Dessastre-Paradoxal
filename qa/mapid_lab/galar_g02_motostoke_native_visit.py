@@ -172,6 +172,25 @@ def patch(game,profile,staged):
 
 def assemble(path):
     raw=OLD_ASSEMBLE(path).decode("utf8")
+    # The ordinary native Hop fight is not a fixed result; its authentic
+    # experience can change the disposable party's highest level. Prove
+    # the unchanged Journey formula, raw selection and actual battler
+    # agree instead of assuming every legitimate lineage remains at Lv3.
+    raw=z.once(raw,'    need(BlueCampaign.active? && scaled_level==3,"unexpected Journey wild level for the exact disposable party")',
+        '    wild_party_max=party.reject(&:egg?).map(&:level).max || 1\n'
+        '    wild_growth_cap=GameData::GrowthRate.max_level\n'
+        '    expected_wild=[[wild_party_max*45/100,1].max,wild_growth_cap].min\n'
+        '    need(BlueCampaign.active? && scaled_level==expected_wild,"Journey scaling departed from exact pinned 45 percent policy")')
+    raw=z.once(raw,'    @g01zc_effective_level=proof.fetch(1).fetch(1)',
+        '    @g01zc_effective_level=proof.fetch(1).fetch(1)\n'
+        '    @g01zc_party_max=wild_party_max\n'
+        '    @g01zc_growth_cap=wild_growth_cap')
+    field=':#{@g01zc_effective_level},'
+    slash=chr(92)
+    raw=z.once(raw,field,field+slash+'"hidden_party_max'+slash+'":#{@g01zc_party_max},'
+                +slash+'"hidden_growth_cap'+slash+'":#{@g01zc_growth_cap},')
+    raw=z.once(raw,'g01zc-native-hidden-skwovet-stock-2-journey-3-and-escape',
+                  'g01zc-native-hidden-skwovet-stock-2-journey-#{scaled_level}-and-escape')
     raw=z.once(raw,'staged.events.keys.sort==[7241,7243,7251]','staged.events.keys.sort==[7241,7243,7251,7300]')
     raw=z.once(raw,'    @seeded_station=tree(native)',"""
     rail=staged.events.fetch(7300)
@@ -225,6 +244,10 @@ def overlay(source):
 
 def native_resume(game,profile,compile_pid,warm_pid,exe,staged):
     src=inspect.getsource(early.OLD_NATIVE_RESUME)
+    src=z.once(src,'r["hidden_effective_level"]==3',
+        'type(r.get("hidden_party_max")) is int and type(r.get("hidden_growth_cap")) is int and '
+        '1 <= r["hidden_party_max"] <= r["hidden_growth_cap"] and '
+        'r["hidden_effective_level"]==min(max(r["hidden_party_max"]*45//100,1),r["hidden_growth_cap"])')
     src=z.once(src,'r["balls"]==proof["balls_before"]+5',
         'r.get("story_prefix_native") is True and r.get("hop_band_native") is True and r.get("first_rail_native") is True and r.get("meetup_box_native") is True and r.get("motostoke_visit_native") is True and r["balls"]==proof["balls_before"]+25')
     ns=dict(vars(z))
