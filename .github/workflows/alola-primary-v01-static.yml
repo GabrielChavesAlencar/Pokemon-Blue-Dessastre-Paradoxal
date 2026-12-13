@@ -320,3 +320,6 @@ jobs:
           assert set(source(raw,reg))=={6051,6052,6053}
           print("ALOLA_PRIMARY_V01_AKALA_LIFE_CORRIDOR_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_olivia_grand_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_olivia_grand_trial_native.rb

@@ -2884,6 +2884,26 @@ def main():
         require(sha(life_save)==life_sha and sha(konikoni_save)==konikoni_sha,"Memorial altered the earlier letter save")
         print(life_mark,flush=True)
         print(life_cold,flush=True)
+        for name in ("alola_primary_v01_olivia_grand_trial.rb","alola_primary_v01_olivia_grand_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        olivia=runner/"blue-alola-primary-olivia-grand-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (olivia/subdir).mkdir(parents=True)
+        olivia_save=olivia/"saves"/life_save.name
+        shutil.copyfile(life_save,olivia_save)
+        require(sha(olivia_save)==life_sha,"Olivia grand trial requires authentic Akala encounter chain")
+        olivia_env=dict(env,APPDATA=str(olivia/"appdata"),LOCALAPPDATA=str(olivia/"local"),
+                        USERPROFILE=str(olivia/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(olivia))
+        olivia_mark="ALOLA_PRIMARY_V01_OLIVIA_ROCKIUM_NATIVE_OK"
+        olivia_cold="ALOLA_PRIMARY_V01_OLIVIA_ROCKIUM_REOPEN_OK"
+        boot(game,olivia,"olivia_grand_trial_v01",f"{nonce},{olivia_mark},6053,8",olivia_env,1,timeout=430)
+        olivia_sha=sha(olivia_save)
+        require(olivia_sha!=life_sha and list((olivia/"saves").iterdir())==[olivia_save],
+                "Olivia victory, Rockium Z and Akala stamp receipt absent")
+        boot(game,olivia,"olivia_grand_trial_v01_cold",f"{nonce},{olivia_cold},6053,8",olivia_env,1,timeout=160)
+        require(sha(olivia_save)==olivia_sha and sha(life_save)==life_sha,"Olivia altered earlier Ruins save")
+        print(olivia_mark,flush=True)
+        print(olivia_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

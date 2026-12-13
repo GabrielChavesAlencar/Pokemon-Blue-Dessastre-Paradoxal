@@ -398,3 +398,7 @@ A rua sul de Konikoni recebe quem vem pela Rota 9 depois de Looker. O desenho ap
 ### Memorial Hill, Akala Outskirts e Ruínas da Vida
 
 A carta de Olivia autoriza Memorial Hill. O representante Aether pede ajuda com Slowpoke; a vitória sobre o recruta abre Akala Outskirts. Plumeria, com Golbat Nv.26 e Salandit Nv.27, bloqueia a passagem ao exterior das Ruínas da Vida até a vitória. Lillie cura uma vez antes de Olivia. O interior da ruína continua fechado; a grande prova de Olivia e o caminho a Hano são etapas separadas. Sprites alternativos de Aether e Plumeria são provisórios. Geometria e donos foram auditados; a prova física foi escrita, não executada.
+
+### Grande prova de Olivia
+
+A batalha ocorre no exterior das Ruínas da Vida após a cura de Lillie. O time USUM é Anorith e Lileep Nv.27 e Lycanroc Noturno Nv.28 com Rockium Z. A derrota preserva a revanche; a vitória libera a entrega única do Rockium Z, registra o selo de Akala no estado regional e gera a indicação para Hano. Não foram alteradas insígnias/caps globais nem antecipado o acesso ao interior da ruína ou ao resort. A prova Game.exe foi escrita, ainda não executada. [Time USUM de Olivia](https://bulbapedia.bulbagarden.net/wiki/Olivia).
