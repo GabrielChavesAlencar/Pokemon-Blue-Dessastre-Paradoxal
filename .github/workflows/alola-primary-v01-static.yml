@@ -82,3 +82,5 @@ jobs:
           validate(Path("qa/regions/alola_campaign/primary_v01/melemele_encounters_usum.json").read_bytes())
           print("ALOLA_PRIMARY_V01_MELEMELE_USUM_TABLES_OK")
           PY
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau_native.rb

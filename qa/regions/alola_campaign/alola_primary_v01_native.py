@@ -37,6 +37,7 @@ from alola_primary_v01_route3_seam import mount as mount_route03
 from alola_primary_v01_meadow_path import mount as mount_meadow_path
 from alola_primary_v01_seaward_rescue import mount as mount_seaward_rescue
 from alola_primary_v01_melemele_wild import stage as stage_melemele_wild
+from alola_primary_v01_route3_hau import mount as mount_route3_hau
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1879,6 +1880,36 @@ def main():
         require(sha(seaward_save)==seaward_sha and sha(meadow_save)==meadow_sha,
                 "Melemele wild selection wrote an earlier save")
         print(field_mark,flush=True)
+        require(sha(route3_path)==issued[route3_path.name.casefold()] and
+                (game/"Graphics/Characters/NPC_USUM_Hau.png").is_file(),"Route 3 Hau needs the approved route and sprite")
+        story_route,hau_legs=mount_route3_hau(route3_path.read_bytes(),tiles[route_slot])
+        route3_path.write_bytes(story_route)
+        issued[route3_path.name.casefold()]=sha(route3_path)
+        for tag,leg in hau_legs.items():
+            (data/f"alola-primary-v01-route3-hau-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route3_hau.rb","alola_primary_v01_route3_hau_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route3_hau=runner/"blue-alola-primary-route3-hau-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route3_hau/subdir).mkdir(parents=True)
+        route3_hau_save=route3_hau/"saves"/seaward_save.name
+        shutil.copyfile(seaward_save,route3_hau_save)
+        require(sha(route3_hau_save)==seaward_sha,"Route 3 Hau needs Nebby's authentic rescue")
+        route3_hau_env=dict(env,APPDATA=str(route3_hau/"appdata"),LOCALAPPDATA=str(route3_hau/"local"),
+                           USERPROFILE=str(route3_hau/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route3_hau))
+        rival_mark="ALOLA_PRIMARY_V01_ROUTE3_HAU_NATIVE_OK"
+        rival_cold="ALOLA_PRIMARY_V01_ROUTE3_HAU_REOPEN_OK"
+        boot(game,route3_hau,"route3_hau_v01",f"{nonce},{rival_mark},6036,2",route3_hau_env,1,timeout=250)
+        rival_sha=sha(route3_hau_save)
+        require(rival_sha!=seaward_sha and list((route3_hau/"saves").iterdir())==[route3_hau_save],
+                "Hau did not write one disposable save")
+        boot(game,route3_hau,"route3_hau_v01_cold",f"{nonce},{rival_cold},6036,2",route3_hau_env,1,timeout=185)
+        require(sha(route3_hau_save)==rival_sha and sha(seaward_save)==seaward_sha and
+                sha(meadow_save)==meadow_sha and sha(route3_path)==issued[route3_path.name.casefold()],
+                "Route 3 Hau changed a predecessor save or map")
+        print(rival_mark,flush=True)
+        print(rival_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -62,7 +62,11 @@ module BlueAlolaV01MeadowPath
     return false unless mark && ready?
     return false if [:into_cave,:out_cave].include?(key) && !mark["asked_lillie"]
     event=X.actor(*actor)
-    event && args==parameters(key)[1] && L.exact_commands?(event.list,[111,201,412,0],parameters(key))
+    valid=event && args==parameters(key)[1] && L.exact_commands?(event.list,[111,201,412,0],parameters(key))
+    if valid && key==:into_route && defined?(BlueAlolaV01Route3Hau)
+      BlueAlolaV01Route3Hau.prepare_arrival!
+    end
+    valid
   end
 
   def self.into_meadow?; allowed?(:into_meadow); end
