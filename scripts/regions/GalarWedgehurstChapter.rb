@@ -8,6 +8,12 @@ module BlueGalarWedgehurstChapter
   STORE = :@blue_galar_wedgehurst_chapter_v1
   # Signed later over the complete post-assembly binding bundle. Empty on purpose.
   REVISIONS = {}.freeze
+  SONIA_PREFIX_ROLES = %i[r01 town lab].freeze
+  SONIA_PREFIX_EDGES = %i[from_route1 back_route1 to_lab from_lab].freeze
+  SONIA_PREFIX_LAB = {
+    to_lab: [7241,[45,35].freeze,[45,36].freeze,[14,16].freeze,8].freeze,
+    from_lab: [7242,[14,17].freeze,[14,16].freeze,[45,36].freeze,2].freeze
+  }.freeze
   STATES = %i[awaiting_route1 arrived_wedgehurst entered_lab received_dex exited_lab
               entered_center hop_resolved exited_center entered_route2 arrived_magnolia].freeze
   IDS = {r01:7011,town:7001,lab:7024,r02:7012,magnolia:7025}.freeze
@@ -44,8 +50,11 @@ module BlueGalarWedgehurstChapter
   end
 
   class Contract
-    def initialize(maps:, transitions:, actors:, dex_index:, dex_sha256:, attest_map:, attest_dex:, read_weald:)
-      raise ArgumentError, "map role keys" unless keys?(maps,:r01,:town,:lab,:r02,:magnolia,:center)
+    def initialize(maps:, transitions:, actors:, dex_index:, dex_sha256:, attest_map:, attest_dex:, read_weald:, scope: :full)
+      raise ArgumentError, "invalid chapter scope" unless [:full,:sonia_prefix_v1].include?(scope)
+      @scope=scope
+      roles=sonia_prefix? ? SONIA_PREFIX_ROLES : %i[r01 town lab r02 magnolia center]
+      raise ArgumentError, "map role keys" unless keys?(maps,*roles)
       @maps = maps.transform_values do |m|
         raise ArgumentError, "map revision/type" unless keys?(m,:id,:size,:sha256) &&
           m[:id].is_a?(Integer) && m[:id].between?(7000,7999) &&
@@ -53,14 +62,16 @@ module BlueGalarWedgehurstChapter
           m[:sha256].is_a?(String) && m[:sha256].match?(/\A[0-9a-f]{64}\z/)
         {id:m[:id],size:m[:size].dup.freeze,sha256:m[:sha256].dup.freeze}.freeze
       end.freeze
-      raise ArgumentError, "map role allocation" unless IDS.all? { |k,v| @maps[k][:id] == v } &&
+      raise ArgumentError, "map role allocation" unless IDS.all? { |k,v| !roles.include?(k) || @maps.fetch(k)[:id] == v } &&
         @maps.values.map { |m| m[:id] }.uniq.size == @maps.size
       raise ArgumentError, "missing binding verifiers" unless [attest_map,attest_dex,read_weald].all? { |f| f.is_a?(Proc) } &&
         dex_index.is_a?(Integer) && dex_index >= 0 && dex_sha256.is_a?(String) && dex_sha256.match?(/\A[0-9a-f]{64}\z/)
       @attest_map,@attest_dex,@read_weald,@dex_index,@dex_sha256 = attest_map,attest_dex,read_weald,dex_index,dex_sha256.dup.freeze
-      raise ArgumentError, "transition keys" unless keys?(transitions,*TRANSITIONS.keys)
+      edge_keys=sonia_prefix? ? SONIA_PREFIX_EDGES : TRANSITIONS.keys
+      actor_keys=sonia_prefix? ? [:sonia] : ACTORS.keys
+      raise ArgumentError, "transition keys" unless keys?(transitions,*edge_keys)
       @edges = transitions.to_h { |key,b| [key,validate_edge(key,b)] }.freeze
-      raise ArgumentError, "actor keys" unless keys?(actors,*ACTORS.keys)
+      raise ArgumentError, "actor keys" unless keys?(actors,*actor_keys)
       @actors = actors.to_h { |k,v| [k,validate_contact(ACTORS.fetch(k)[0],v)] }.freeze
       validate_manifest!
     end
@@ -68,16 +79,19 @@ module BlueGalarWedgehurstChapter
     def digest
       require "digest"
       require "json"
-      Digest::SHA256.hexdigest(JSON.generate([
+      fields=[
         @maps.sort.map { |k,r| [k,*r.values_at(:id,:size,:sha256)] },
         @edges.sort.map { |k,r| [k,*r.values_at(:depart,:arrive,:facing,:contact)] },
         @actors.sort.to_a,@dex_index,@dex_sha256
-      ]))
+      ]
+      fields.unshift("galar.wedgehurst.sonia-prefix.v1") if sonia_prefix?
+      Digest::SHA256.hexdigest(JSON.generate(fields))
     end
 
     # Not a transport hook; a false result here cannot close G01B's initial dry
     # Route 1 travel. False blocks only progress credit and newly gated gates.
     def route2_ready?
+      return false if sonia_prefix?
       r = current
       r && r[:step] >= 7 && dex_registered_live?
     end
@@ -167,6 +181,7 @@ module BlueGalarWedgehurstChapter
     # Give no item, no heal, no capture or endorsement. Acknowledging a real
     # skip is allowed; menu cancellation / scene interruption must not count.
     def hop_center!(interpreter)
+      return :wrong_scene if sonia_prefix?
       r = current
       return :wrong_scene unless r && genuine_action?(:center,@actors[:hop],ACTORS[:hop][1],interpreter)
       return :already_resolved if r[:step] >= 6
@@ -186,6 +201,9 @@ module BlueGalarWedgehurstChapter
     end
 
     private
+    def sonia_prefix?
+      @scope==:sonia_prefix_v1
+    end
     def keys?(h,*keys)
       h.is_a?(Hash) && h.size==keys.size && keys.all? { |k| h.key?(k) }
     end
@@ -226,6 +244,20 @@ module BlueGalarWedgehurstChapter
       unless a.values_at(:depart,:arrive,:facing)==[[17,-1],[16,46],8] &&
              b.values_at(:depart,:arrive,:facing)==[[16,47],[17,0],2]
         raise ArgumentError, "opening corridor coordinates differ from certified art premise"
+      end
+      if sonia_prefix?
+        expect={r01:[30,26],town:[56,47],lab:[30,18]}
+        raise ArgumentError, "wrong opening room dimensions" unless expect.all?{|k,size| @maps.fetch(k)[:size]==size}
+        SONIA_PREFIX_LAB.each do |name,(id,cap,stand,dest,face)|
+          r=@edges.fetch(name)
+          raise ArgumentError, "wrong approved lab threshold" unless
+            [r[:contact][:id],r[:contact][:xy],r[:depart],r[:arrive],r[:facing]]==[id,cap,stand,dest,face]
+        end
+        sonia=@actors.fetch(:sonia)
+        raise ArgumentError, "wrong approved Sonia approach" unless
+          sonia.values_at(:xy,:approach,:facing)==[[15,8],[15,9],8] &&
+          sonia[:id]!=@edges.fetch(:from_lab)[:contact][:id]
+        return
       end
       # Reorientation at the Route 2 pairing requires two actual local event contacts.
       {to_route2: :town,from_route2: :r02}.each do |key,role|
@@ -287,7 +319,7 @@ module BlueGalarWedgehurstChapter
       return defaults unless $PokemonGlobal.instance_variable_defined?(STORE)
       s=$PokemonGlobal.instance_variable_get(STORE)
       return nil unless keys?(s,*defaults.keys) && [:schema,:owner_id,:starter_personal_id].all? { |k| s[k].eql?(defaults[k]) } &&
-        s[:step].is_a?(Integer) && s[:step].between?(1,STATES.size-1)
+        s[:step].is_a?(Integer) && s[:step].between?(1,sonia_prefix? ? 4 : STATES.size-1)
       dex={map:@maps[:lab][:id], source: :sonia, regional_dex:@dex_index}
       return nil unless s[:dex].eql?(s[:step] >= 3 ? dex : nil) &&
         (s[:step] >= 6 ? [:explained,:declined].include?(s[:center]) : s[:center].nil?)

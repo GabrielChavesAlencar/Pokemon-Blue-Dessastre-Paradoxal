@@ -266,3 +266,62 @@ to_sonia(c)
 check(sonia(c)==:registered && $player.has_pokedex && $player.pokedex.flags==[true,true,true,false],"pre-existing Dex ignored")
 to_end(c,:explained)
 puts "MAPID_GALAR_G01I_WEDGEHURST_CHAPTER_CONTRACT_OK cold_fixture_reads=2 regional_dex=1 national_unlocked=0 center_paths=2 mounted_events=0 native=false"
+
+# The sealed prefix never names the unmounted Center, Route 2 or Magnolia.
+# Exact authored geometry only; actor and engine instances remain fixtures.
+PREFIX_ROLES=MAPS.slice(:r01,:town,:lab).merge(lab:MAPS.fetch(:lab).merge(size:[30,18])).freeze
+PREFIX_EDGES=EDGES.slice(:from_route1,:back_route1).merge(
+  to_lab:edge(c(7241,45,35,45,36,8),[14,16]),
+  from_lab:edge(c(7242,14,17,14,16,2),[45,36])).freeze
+PREFIX_ACTORS={sonia:c(7281,15,8,15,9,8)}.freeze
+def prefix_options
+  {scope: :sonia_prefix_v1,maps:PREFIX_ROLES,transitions:PREFIX_EDGES,actors:PREFIX_ACTORS,
+   dex_index:1,dex_sha256:SH,
+   attest_map:proc { |map,role,sha| map.equal?($fixture_maps[role]) && sha==map.sha },
+   attest_dex:proc { |role,idx,sha| [role,idx,sha]==[:galar,1,SH] },
+   read_weald:proc { |meta| meta.instance_variable_get(:@fixture_weald) }}
+end
+def prefix
+  I.const_get(:Contract).new(**prefix_options)
+end
+def prefix_cross(contract,key,stage)
+  row=PREFIX_EDGES.fetch(key)
+  source,dest,_,_,kind=I::TRANSITIONS.fetch(key)
+  $game_map=$fixture_maps.fetch(source)
+  $game_player=P.new(*row[:depart],row[:facing])
+  interpreter=kind==:border ? nil : select(source,row[:contact])
+  check(contract.depart!(key,$fixture_maps.fetch(dest),interpreter),"prefix departure #{key}")
+  $game_map=$fixture_maps.fetch(dest)
+  $game_player=P.new(*row[:arrive],2)
+  check(contract.arrived!(PREFIX_ROLES.fetch(source)[:id]) && contract.stage==stage,"prefix arrival #{key}")
+end
+bad("prefix signed as full") {I.const_get(:Contract).new(**prefix_options.merge(scope: :full))}
+bad("prefix received untrusted fourth map") {
+  I.const_get(:Contract).new(**prefix_options.merge(maps:PREFIX_ROLES.merge(center:MAPS[:center])))
+}
+bad("prefix got stale lab warp") {
+  I.const_get(:Contract).new(**prefix_options.merge(transitions:PREFIX_EDGES.merge(to_lab:EDGES[:to_lab])))
+}
+new_slot
+$fixture_maps=PREFIX_ROLES.to_h{|k,s|[k,M.new(s[:id],*s[:size],{},s[:sha256])]}
+PREFIX_EDGES.each do |k,row|
+  event(I::TRANSITIONS.fetch(k)[0],row[:contact],"GALAR_G01I_#{k.to_s.upcase}") if row[:contact]
+end
+event(:lab,PREFIX_ACTORS.fetch(:sonia),I::ACTORS.fetch(:sonia)[1])
+short=prefix
+check(short.digest!=make.digest,"prefix attestation reused the full signature")
+bad("branch remains unmounted") {I.configure!(short.digest,**prefix_options)}
+mark_starter!
+mark_weald!
+prefix_cross(short,:from_route1,:arrived_wedgehurst)
+prefix_cross(short,:to_lab,:entered_lab)
+check(short.sonia!(select(:lab,PREFIX_ACTORS[:sonia],exact:false))==:wrong_scene,"prefix accepted cloned page")
+check(short.sonia!(select(:lab,PREFIX_ACTORS[:sonia]))==:registered &&
+      $player.pokedex.flags==[true,true,false,false] && short.route1_wooloo_release?,"bad scoped Sonia grant")
+prefix_cross(short,:from_lab,:exited_lab)
+check(!short.depart!(:to_center,nil) && !short.depart!(:to_route2,nil) &&
+      !short.route2_ready? && short.hop_center!(nil)==:wrong_scene,"prefix activated later chapter")
+$player,$PokemonGlobal=Marshal.load(Marshal.dump([$player,$PokemonGlobal]))
+check(prefix.stage==:exited_lab && prefix.route1_wooloo_release?,"cold prefix read failed")
+check(prefix.sonia!(select(:lab,PREFIX_ACTORS[:sonia]))==:already_registered,"repeat prefix granted data again")
+puts "MAPID_GALAR_G02_SONIA_PREFIX_OK roles=3 edges=4 dex_grant=1 later_gates=closed mounted_events=0 native=false"
