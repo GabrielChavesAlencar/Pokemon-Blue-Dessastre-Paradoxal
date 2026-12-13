@@ -48,6 +48,7 @@ from alola_primary_v01_heahea_story import mount as mount_heahea_story
 from alola_primary_v01_route4_corridor import mount as mount_route4_corridor
 from alola_primary_v01_paniola_story import mount as mount_paniola_story
 from alola_primary_v01_stoutland_search import mount as mount_stoutland_search
+from alola_primary_v01_route5_story import mount as mount_route5_story
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2283,6 +2284,50 @@ def main():
                 sha(ranch_path)==issued[ranch_path.name.casefold()],"Stoutland wrote an earlier save or map")
         print(stoutland_mark,flush=True)
         print(stoutland_cold,flush=True)
+        require(sha(ranch_path)==issued[ranch_path.name.casefold()],"Route 5 needs the authentic north Ranch approach")
+        route5_maps,route5_legs=mount_route5_story(ranch_path.read_bytes(),
+            (maps_root/"route5_usum_v01.json").read_bytes(),(maps_root/"brooklet_hill_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data))
+        ranch_path.write_bytes(route5_maps[6043])
+        issued[ranch_path.name.casefold()]=sha(ranch_path)
+        for mid,label in ((6014,b"[Alola QA] Rota 5"),(6045,b"[Alola QA] Brooklet Hill")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(route5_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        gladion_art=(game/"Graphics/Trainers/YOUNGSTER.png").read_bytes()
+        require(len(gladion_art)==1847 and sha1(b"blob 1847\0"+gladion_art).hexdigest()=="b430a0a4f6011a9a815b18c7c84d1407cc5b7617",
+                "wrong placeholder Gladion trainer art")
+        with (game/"Graphics/Trainers/ALOLA_V01_GLADION_QA.png").open("xb") as out:
+            out.write(gladion_art)
+        for tag,leg in route5_legs.items():
+            (data/f"alola-primary-v01-route5-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route5_story.rb","alola_primary_v01_route5_story_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route5=runner/"blue-alola-primary-route5-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route5/subdir).mkdir(parents=True)
+        route5_save=route5/"saves"/stoutland_save.name
+        shutil.copyfile(stoutland_save,route5_save)
+        require(sha(route5_save)==stoutland_sha,"Route 5 needs Mallow's registered Ride")
+        route5_env=dict(env,APPDATA=str(route5/"appdata"),LOCALAPPDATA=str(route5/"local"),
+                        USERPROFILE=str(route5/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route5))
+        route5_mark="ALOLA_PRIMARY_V01_GLADION_BROOKLET_NATIVE_OK"
+        route5_cold="ALOLA_PRIMARY_V01_GLADION_BROOKLET_REOPEN_OK"
+        boot(game,route5,"route5_story_v01",f"{nonce},{route5_mark},6045,5",route5_env,1,timeout=280)
+        route5_sha=sha(route5_save)
+        require(route5_sha!=stoutland_sha and list((route5/"saves").iterdir())==[route5_save],
+                "Route 5 did not save verified Brooklet entry")
+        boot(game,route5,"route5_story_v01_cold",f"{nonce},{route5_cold},6045,5",route5_env,1,timeout=190)
+        require(sha(route5_save)==route5_sha and sha(stoutland_save)==stoutland_sha and
+                sha(ranch_path)==issued[ranch_path.name.casefold()],"Route 5 altered an older Ranch save or map")
+        print(route5_mark,flush=True)
+        print(route5_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

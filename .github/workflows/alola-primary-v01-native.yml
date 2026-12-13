@@ -189,6 +189,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route5_story.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 5 story syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route5_story_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 5 proof syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_stoutland_search.rb
           if ($LASTEXITCODE -ne 0) { throw 'Stoutland search syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_stoutland_search_native.rb

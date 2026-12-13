@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 24,
+    "code_started": 26,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -40,8 +40,9 @@
     },
     {
       "key": "routes-05",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Conexões do Rancho/Brooklet, luta de Gladion e três Revives de Hau programados. Treinadores restantes, Centro e selvagens pendentes."
     },
     {
       "key": "routes-06",
@@ -213,8 +214,9 @@
     },
     {
       "key": "exteriors-19",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada nordeste em mapa aprovado programada. Faltam pontes, Lana, Lapras, lagos, Totem e selvagens."
     },
     {
       "key": "exteriors-20",
