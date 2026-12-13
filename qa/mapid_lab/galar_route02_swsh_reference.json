@@ -1,0 +1,559 @@
+{
+  "schema": "mapid-galar-route2-original-reference-v1",
+  "map_id": 7012,
+  "provenance": [
+    "https://www.serebii.net/pokearth/galar/route2.shtml",
+    "https://bulbapedia.bulbagarden.net/wiki/Galar_Route_2"
+  ],
+  "native_activation": false,
+  "meaning": "Conditional species weights only. None are spawn frequencies. Physical cells and access must be proven separately; this is not a PBS table.",
+  "gates": {
+    "wedgehurst_early": "authenticated route 2 chapter entry after Sonia and Hop Center",
+    "across_lake": "upgraded Rotom Bike and signed later landing; never source of early grass or fishing",
+    "curry": "later optional feature, not Land/Visible"
+  },
+  "shared": {
+    "early_visible": [
+      {
+        "species": "SKWOVET",
+        "form": 0,
+        "weight": 38,
+        "min": 5,
+        "max": 7
+      },
+      {
+        "species": "ROOKIDEE",
+        "form": 0,
+        "weight": 30,
+        "min": 5,
+        "max": 7
+      },
+      {
+        "species": "NICKIT",
+        "form": 0,
+        "weight": 15,
+        "min": 5,
+        "max": 7
+      },
+      {
+        "species": "CHEWTLE",
+        "form": 0,
+        "weight": 10,
+        "min": 5,
+        "max": 7
+      },
+      {
+        "species": "YAMPER",
+        "form": 0,
+        "weight": 5,
+        "min": 5,
+        "max": 7
+      },
+      {
+        "species": "ZIGZAGOON",
+        "form": 1,
+        "weight": 2,
+        "min": 5,
+        "max": 7
+      }
+    ],
+    "early_fishing": [
+      {
+        "species": "MAGIKARP",
+        "form": 0,
+        "weight": 80,
+        "min": 4,
+        "max": 6
+      },
+      {
+        "species": "CHEWTLE",
+        "form": 0,
+        "weight": 15,
+        "min": 4,
+        "max": 6
+      },
+      {
+        "species": "ARROKUDA",
+        "form": 0,
+        "weight": 5,
+        "min": 4,
+        "max": 6
+      }
+    ],
+    "late_visible": [
+      {
+        "species": "ZIGZAGOON",
+        "form": 1,
+        "weight": 50,
+        "min": 40,
+        "max": 43
+      },
+      {
+        "species": "BLIPBUG",
+        "form": 0,
+        "weight": 30,
+        "min": 40,
+        "max": 43
+      },
+      {
+        "species": "NICKIT",
+        "form": 0,
+        "weight": 15,
+        "min": 40,
+        "max": 43
+      },
+      {
+        "species": "YAMPER",
+        "form": 0,
+        "weight": 5,
+        "min": 40,
+        "max": 43
+      }
+    ],
+    "late_fishing": [
+      {
+        "species": "MAGIKARP",
+        "form": 0,
+        "weight": 59,
+        "min": 37,
+        "max": 40
+      },
+      {
+        "species": "CHEWTLE",
+        "form": 0,
+        "weight": 40,
+        "min": 37,
+        "max": 40
+      },
+      {
+        "species": "FEEBAS",
+        "form": 0,
+        "weight": 1,
+        "min": 37,
+        "max": 40
+      }
+    ],
+    "late_water": [
+      {
+        "species": "GYARADOS",
+        "form": 0,
+        "weight": 2,
+        "min": 38,
+        "max": 40
+      },
+      {
+        "species": "ARROKUDA",
+        "form": 0,
+        "weight": 70,
+        "min": 38,
+        "max": 40
+      },
+      {
+        "species": "BARRASKEWDA",
+        "form": 0,
+        "weight": 28,
+        "min": 38,
+        "max": 40
+      }
+    ]
+  },
+  "edition_specific": {
+    "sword": {
+      "early_hidden": [
+        {
+          "species": "BLIPBUG",
+          "form": 0,
+          "weight": 40,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "ROOKIDEE",
+          "form": 0,
+          "weight": 25,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "SEEDOT",
+          "form": 0,
+          "weight": 20,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "PURRLOIN",
+          "form": 0,
+          "weight": 10,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "HOOTHOOT",
+          "form": 0,
+          "weight": 5,
+          "min": 4,
+          "max": 6
+        }
+      ],
+      "late_hidden": [
+        {
+          "species": "GOSSIFLEUR",
+          "form": 0,
+          "weight": 35,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "PURRLOIN",
+          "form": 0,
+          "weight": 30,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "SEEDOT",
+          "form": 0,
+          "weight": 20,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "BLIPBUG",
+          "form": 0,
+          "weight": 10,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "CHEWTLE",
+          "form": 0,
+          "weight": 5,
+          "min": 37,
+          "max": 40
+        }
+      ]
+    },
+    "shield": {
+      "early_hidden": [
+        {
+          "species": "BLIPBUG",
+          "form": 0,
+          "weight": 40,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "ROOKIDEE",
+          "form": 0,
+          "weight": 25,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "LOTAD",
+          "form": 0,
+          "weight": 20,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "PURRLOIN",
+          "form": 0,
+          "weight": 10,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "species": "HOOTHOOT",
+          "form": 0,
+          "weight": 5,
+          "min": 4,
+          "max": 6
+        }
+      ],
+      "late_hidden": [
+        {
+          "species": "GOSSIFLEUR",
+          "form": 0,
+          "weight": 35,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "PURRLOIN",
+          "form": 0,
+          "weight": 30,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "LOTAD",
+          "form": 0,
+          "weight": 20,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "BLIPBUG",
+          "form": 0,
+          "weight": 10,
+          "min": 37,
+          "max": 40
+        },
+        {
+          "species": "CHEWTLE",
+          "form": 0,
+          "weight": 5,
+          "min": 37,
+          "max": 40
+        }
+      ]
+    }
+  },
+  "static_wanderers": [
+    {
+      "species": "CHEWTLE",
+      "level": 8,
+      "area": "before sign, early dry side",
+      "regenerates": false
+    },
+    {
+      "species": "YAMPER",
+      "level": 8,
+      "area": "past sign, early dry side",
+      "regenerates": false
+    },
+    {
+      "species": "LAPRAS",
+      "level": 55,
+      "area": "northern lake",
+      "requires": "upgraded bike and Dark Badge",
+      "regenerates": false
+    },
+    {
+      "species": "DREDNAW",
+      "level": 50,
+      "area": "island",
+      "requires": "upgraded bike",
+      "regenerates": false
+    },
+    {
+      "species": "OBSTAGOON",
+      "level": 50,
+      "area": "northwest lakeside alcove",
+      "requires": "upgraded bike",
+      "regenerates": false
+    }
+  ],
+  "trainers": [
+    {
+      "id": "YOUNGSTER_JAKE",
+      "cash": 360,
+      "team": [
+        [
+          "SKWOVET",
+          6,
+          [
+            "TACKLE",
+            "TAILWHIP"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "LASS_LAUREN",
+      "cash": 504,
+      "team": [
+        [
+          "CHEWTLE",
+          6,
+          [
+            "TACKLE"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "YOUNGSTER_BENJAMIN",
+      "cash": 420,
+      "team": [
+        [
+          "BLIPBUG",
+          5,
+          [
+            "STRUGGLEBUG"
+          ]
+        ],
+        [
+          "NICKIT",
+          7,
+          [
+            "TAILWHIP",
+            "QUICKATTACK"
+          ]
+        ]
+      ]
+    }
+  ],
+  "hop": {
+    "outdoors_only": true,
+    "cash_if_win": 640,
+    "story_allows_natural_loss": true,
+    "first_team": [
+      [
+        "WOOLOO",
+        6,
+        [
+          "TACKLE",
+          "GROWL"
+        ]
+      ],
+      [
+        "ROOKIDEE",
+        5,
+        [
+          "LEER",
+          "PECK"
+        ]
+      ]
+    ],
+    "by_player_starter": {
+      "GROOKEY": [
+        "SOBBLE",
+        8,
+        [
+          "POUND",
+          "GROWL",
+          "WATERGUN"
+        ]
+      ],
+      "SCORBUNNY": [
+        "GROOKEY",
+        8,
+        [
+          "SCRATCH",
+          "GROWL",
+          "BRANCHPOKE"
+        ]
+      ],
+      "SOBBLE": [
+        "SCORBUNNY",
+        8,
+        [
+          "TACKLE",
+          "GROWL",
+          "EMBER"
+        ]
+      ]
+    }
+  },
+  "story_order": [
+    "wild capture tutorial or prior real capture, 20 balls from Leon once",
+    "inside Magnolia: discussion and heal",
+    "outside real Hop battle; story allows outcome win or loss",
+    "Leon endorsement, then Wishing Star scene",
+    "overnight Magnolia fit and deliver Dynamax Band",
+    "next route regions through Wedgehurst"
+  ],
+  "items": {
+    "early": [
+      [
+        "POKEBALL",
+        3,
+        "mid-route ledge"
+      ],
+      [
+        "POTION",
+        2,
+        "beside Trainer Tips sign"
+      ],
+      [
+        "REPEL",
+        1,
+        "hidden dirt east of grass before Magnolia"
+      ],
+      [
+        "GREATBALL",
+        1,
+        "west rear garden"
+      ],
+      [
+        "FRESHWATER",
+        1,
+        "hidden pot near east crop plot"
+      ],
+      [
+        "TM57",
+        1,
+        "Payback, house rear passage"
+      ]
+    ],
+    "late": [
+      [
+        "CHOICEBAND",
+        1,
+        "east of stone bridge"
+      ],
+      [
+        "RARECANDY",
+        1,
+        "hidden lake island"
+      ],
+      [
+        "PPMAX",
+        1,
+        "lake island"
+      ],
+      [
+        "PRISMSCALE",
+        1,
+        "hidden north waters"
+      ],
+      [
+        "MAXETHER",
+        1,
+        "hidden northwest"
+      ],
+      [
+        "TM69",
+        1,
+        "Psycho Cut, northwest alcove"
+      ],
+      [
+        "PSYCHICSEED",
+        1,
+        "south bank"
+      ],
+      [
+        "WATERSTONE",
+        1,
+        "hidden south river"
+      ]
+    ]
+  },
+  "notes": [
+    "Natural hidden and visible producers must not share the step hook or pool. No fishing by an ordinary grass tile.",
+    "Do not add the historic forgotten grass on the late bank to early reachability or a lake level to the early pool.",
+    "Keys TM57 and TM69 are source item numbers; verify actual MapID item identity by move, not number alone.",
+    "Starter, field gifts, endorsements and Wishing Star receipts have separate same-save gates. An optional ball pickup must not strand main story.",
+    "A fixed early hidden step rate, symbol spawn rate, trap/curry probability and fishing availability are unknown/independent; do not copy outcome weights into environment frequency."
+  ],
+  "item_bindings": {
+    "PAYBACK": {
+      "source_galar_number": "TM57",
+      "exact_stock_key": "TM66"
+    },
+    "PSYCHOCUT": {
+      "source_galar_number": "TM69",
+      "exact_stock_key": null,
+      "requires_project_owned_key": true
+    }
+  },
+  "story_item_bindings": {
+    "ENDORSEMENT": null,
+    "WISHINGSTAR": null,
+    "DYNAMAXBAND": null
+  },
+  "source_form_verified": "stock Pokémon forms [ZIGZAGOON,1] is explicitly Galarian; original and later methods both use form 1"
+}
