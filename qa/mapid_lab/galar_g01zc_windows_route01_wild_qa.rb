@@ -327,6 +327,7 @@ module BlueGalarG01LWindows
       @g01zc_qa_command=true
       $g01zc_native_scene=self
       result=super
+      $g01zc_native_commands << result
       BlueGalarG01W.progress("g01zc-native-enhanced-command-result-#{result}")
       result
     ensure
@@ -478,20 +479,25 @@ module BlueGalarG01LWindows
       pilot.kind=:route01_hidden_qa
       BlueGalarG01W.progress("g01zc-native-completed-step-row-armed")
     end
+    commands=[]
+    need($g01zc_native_commands.nil?,"another scoped native command receipt exists")
+    $g01zc_native_commands=commands
     begin
       trace.enable { g01zc_drive_battle_step(dir,pilot,finishes+1) }
     ensure
       restore.call
       pilot.kind=nil
+      $g01zc_native_commands=nil
     end
     proof=pilot.records[count]
-    need(mount_count==1 && pilot.records.length==count+1 &&
-         pilot.started==starts+1 && pilot.finished==finishes+1 &&
-         proof && proof[0]==:route01_hidden_qa && proof[1]==[:SKWOVET,2] &&
-         proof[2]==3 && proof[3].include?(3) &&
-         pos==[7011,*dest] && owner.party==party && $bag.quantity(:POKEBALL)==preballs &&
-         !board.key?(ticket) && !e.has_encounter_type?(:Land),
-         "expected one native Level 2 Skwovet battle and ordinary escape, with the fixture removed")
+    checks={one_mount:mount_count==1,one_record:pilot.records.length==count+1,
+      one_start:pilot.started==starts+1,one_finish:pilot.finished==finishes+1,
+      scope:proof && proof[0]==:route01_hidden_qa,exact_foe:proof && proof[1]==[:SKWOVET,2],
+      result:proof && proof[2]==3,native_menu_receipt:commands==[3],
+      field_tile:pos==[7011,*dest],party:owner.party==party,balls:$bag.quantity(:POKEBALL)==preballs,
+      fixture_removed:!board.key?(ticket),manager_restored:!e.has_encounter_type?(:Land)}
+    BlueGalarG01W.progress("g01zc-native-battle-postconditions=#{checks.inspect} foe_result=#{proof && proof[1,2]}")
+    need(checks.values.all?,"native wild battle postconditions failed: #{checks.reject{|_,ok|ok}.keys.join(',')}")
     drive(rev)
     need(pos==[7011,*origin] && pilot.records.length==count+1 && !board.key?(ticket),
          "return after battle triggered a second encounter or left the path")
