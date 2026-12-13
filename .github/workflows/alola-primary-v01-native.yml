@@ -189,6 +189,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tauros_iki.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Tauros handler syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_tauros_iki_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Tauros probe syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_grand_trial.rb
           if ($LASTEXITCODE -ne 0) { throw 'Iki Grand Trial syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_grand_trial_native.rb

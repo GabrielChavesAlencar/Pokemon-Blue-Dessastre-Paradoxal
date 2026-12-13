@@ -41,6 +41,7 @@ from alola_primary_v01_route3_hau import mount as mount_route3_hau
 from alola_primary_v01_route3_bridge import stage as stage_route3_bridge
 from alola_primary_v01_route3_return import mount as mount_route3_return
 from alola_primary_v01_iki_grand_trial import mount as mount_iki_grand_trial
+from alola_primary_v01_tauros_iki import mount as mount_tauros_iki
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2005,6 +2006,40 @@ def main():
                 sha(town)==issued[town.name.casefold()],"Hala changed an earlier save or the approved Iki")
         print(grand_mark,flush=True)
         print(grand_cold,flush=True)
+        require(sha(town)==issued[town.name.casefold()],"Tauros needs the approved Iki and Hala trial")
+        for rel,size,digest in (
+            ("Graphics/Characters/Followers/TAUROS.png",5056,"85cb5473961a02c10338447c23544d7179958179"),
+            ("Graphics/Characters/Object_RockSmash.png",806,"e54be8fa2c06ec2dfc3bd13876a1643f5afa3ad5"),
+        ):
+            sprite=(game/rel).read_bytes()
+            require(len(sprite)==size and sha1(f"blob {size}\0".encode("ascii")+sprite).hexdigest()==digest,
+                    "wrong pinned Tauros or breakable rock graphic")
+        tauros_map,tauros_leg=mount_tauros_iki(town.read_bytes(),tiles[route_slot])
+        town.write_bytes(tauros_map)
+        issued[town.name.casefold()]=sha(town)
+        (data/"alola-primary-v01-tauros-iki-path.csv").write_text(
+            "\n".join(",".join(map(str,row)) for row in tauros_leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_tauros_iki.rb","alola_primary_v01_tauros_iki_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        tauros=runner/"blue-alola-primary-tauros-iki-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (tauros/subdir).mkdir(parents=True)
+        tauros_save=tauros/"saves"/grand_save.name
+        shutil.copyfile(grand_save,tauros_save)
+        require(sha(tauros_save)==grand_sha,"Tauros needs the authentic trial awards")
+        tauros_env=dict(env,APPDATA=str(tauros/"appdata"),LOCALAPPDATA=str(tauros/"local"),
+                        USERPROFILE=str(tauros/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(tauros))
+        tauros_mark="ALOLA_PRIMARY_V01_TAUROS_IKI_CHARGE_NATIVE_OK"
+        tauros_cold="ALOLA_PRIMARY_V01_TAUROS_IKI_CHARGE_REOPEN_OK"
+        boot(game,tauros,"tauros_iki_v01",f"{nonce},{tauros_mark},6000,2",tauros_env,1,timeout=200)
+        tauros_sha=sha(tauros_save)
+        require(tauros_sha!=grand_sha and list((tauros/"saves").iterdir())==[tauros_save],
+                "Tauros did not save the rock and sticker receipts")
+        boot(game,tauros,"tauros_iki_v01_cold",f"{nonce},{tauros_cold},6000,2",tauros_env,1,timeout=150)
+        require(sha(tauros_save)==tauros_sha and sha(grand_save)==grand_sha and sha(town)==issued[town.name.casefold()],
+                "Tauros changed a previous save or approved Iki")
+        print(tauros_mark,flush=True)
+        print(tauros_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
