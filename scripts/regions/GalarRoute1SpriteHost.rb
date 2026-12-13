@@ -27,7 +27,7 @@ module BlueGalarRoute1SpriteHost
         xy[0]>=0&&xy[0]<map.width&&xy[1]>=0&&xy[1]<map.height
       before=map.events.dup
       sheet=@sheet_for.call(ticket)
-      return nil unless sheet.is_a?(String)&&sheet.match?(/\A[A-Za-z0-9_-]{1,128}\z/)&&
+      return nil unless sheet.is_a?(String)&&sheet.match?(/\A(?:[A-Za-z0-9_-]{1,128}|Followers\/(?:SKWOVET|ROOKIDEE|WOOLOO|NICKIT))\z/)&&
         pbResolveBitmap("Graphics/Characters/#{sheet}")
       char=Game_Character.new(map)
       char.moveto(*xy)

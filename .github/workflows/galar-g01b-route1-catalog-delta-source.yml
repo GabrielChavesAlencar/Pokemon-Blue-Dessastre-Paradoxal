@@ -1,0 +1,65 @@
+name: Galar G01B - compile only the Route 1 encounter catalog delta
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-catalog-delta-source.yml'
+      - 'qa/mapid_lab/galar_g01b_route01_catalog_delta.rb'
+      - 'scripts/regions/GalarRoute1FieldSheetBinding.rb'
+      - 'scripts/regions/GalarRoute1SpriteHost.rb'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Get the signed baseline catalog and existing four small sheets
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_base_subset
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/encounters.dat
+            /Data/MapInfos.rxdata
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Graphics/Characters/Followers/NICKIT.png
+      - name: Pin native Encounter classes and stock Land settings
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: ea7b5d56d2436591160983c4e641a2ceee2d875a
+          path: stock_essentials
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/013_Encounter.rb
+            /Data/Scripts/010_Data/001_Hardcoded data/013_EncounterType.rb
+      - name: Preserve all existing rows and compile one local row
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ruby -c scripts/regions/GalarRoute1FieldSheetBinding.rb
+          ruby -c scripts/regions/GalarRoute1SpriteHost.rb
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49130907951" | jq -e --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha=="d2917d867fe14962953a29238174e8eb776efd40" and .path==".github/workflows/galar-g01b-route1-detached-composition.yml" and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16682833859" | jq -e '.expired==false and .digest=="sha256:1c4dd661e94f477b9a792097a9c59e515b15be6a51e1bfdcacd2e378536c2adf" and .name=="galar-g01b-route1-detached-composition-receipt" and .size_in_bytes==1143 and .workflow_run.id==49130907951' >/dev/null
+          gh run download 49130907951 --repo "$GITHUB_REPOSITORY" --name galar-g01b-route1-detached-composition-receipt --dir "$RUNNER_TEMP/galar-r01-map-pin"
+          ruby qa/mapid_lab/galar_g01b_route01_catalog_delta.rb signed_base_subset stock_essentials "$RUNNER_TEMP/galar-r01-map-pin/receipt.json" "$RUNNER_TEMP/galar-r01-catalog"
+      - name: Upload hashes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-route1-catalog-delta-receipt
+          path: ${{ runner.temp }}/galar-r01-catalog/receipt.json
+          if-no-files-found: error
+          retention-days: 7

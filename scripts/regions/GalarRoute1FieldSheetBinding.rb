@@ -10,11 +10,14 @@ module BlueGalarRoute1FieldSheetBinding
       species=actor[:species] if actor.is_a?(Hash)
       next nil unless SPECIES.include?(species)
       key="BlueGalarR01Field_#{species}"
-      rel="Graphics/Characters/#{key}"
-      path=pbResolveBitmap(rel)
-      next nil unless path==rel+".png"&&File.file?(path)&&
-        Digest::SHA256.file(path).hexdigest==sealed.fetch(species)
-      key
+      # Reuse the authenticated existing Decades follower first. A namespaced
+      # sheet is allowed only if its bytes are identical; do not load a fallback.
+      ["Followers/#{species}",key].find do |stem|
+        rel="Graphics/Characters/#{stem}"
+        path=pbResolveBitmap(rel)
+        path.is_a?(String)&&File.expand_path(path)==File.expand_path(rel+".png")&&File.file?(path)&&
+          Digest::SHA256.file(path).hexdigest==sealed.fetch(species)
+      end
     end
   end
 end
