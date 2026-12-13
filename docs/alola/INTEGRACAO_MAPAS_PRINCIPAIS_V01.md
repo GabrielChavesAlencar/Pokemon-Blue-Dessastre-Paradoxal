@@ -410,3 +410,7 @@ O Ride Pager oferece Charizard após o registro autêntico de Kiawe. A candidata
 ### Hano Grand Resort, praia e convite de Faba
 
 A ponte usa o acesso leste já desenhado de Heahea e funciona após a vitória e recompensa de Olivia. O resort e a praia usam seus próprios MapIDs aprovados; o salão aprovado, que referenciava o dono 6054, tem uma reserva filha 6101 só na candidata QA, porque usa o tileset Mansion interior e não substitui o exterior. Hau e Faba ficam no salão, com o convite inicial sem embarque prematuro. Serviços da praia, itens e barco ficam pendentes. A prova física de Heahea, praia, saguão, convite e volta ainda não rodou no Game.exe. [USUM parte 13](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_13).
+
+### Primeira visita ao Paraíso Aether
+
+Faba pede confirmação para embarcar em Hano. A balsa leva às docas aprovadas 6088; a recepção e o jardim coberto só se conectam pelo elevador do MapID 6089. A conversa com Faba/Wicke precede a apresentação de Lusamine. Nesta rodada a visita termina antes de Nihilego; laboratórios 6090, mansão 6091 e exterior continuam fora da fase. Os três rostos da Fundação usam sprites provisórios. O roteiro para Game.exe confirma recusa, balsa, elevadores e reabertura, mas não foi disparado.

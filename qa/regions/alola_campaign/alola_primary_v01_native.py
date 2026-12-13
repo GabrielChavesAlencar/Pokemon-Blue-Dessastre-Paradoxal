@@ -65,6 +65,7 @@ from alola_primary_v01_diglett_route9 import mount as mount_diglett_route9
 from alola_primary_v01_konikoni_shop import mount as mount_konikoni_shop
 from alola_primary_v01_life_corridor import mount as mount_life_corridor
 from alola_primary_v01_hano_resort import mount as mount_hano_resort, ATLAS as HANO_MANSION_ATLAS
+from alola_primary_v01_aether_visit import mount as mount_aether_visit
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2967,6 +2968,43 @@ def main():
         require(sha(hano_save)==hano_sha and sha(glide_save)==glide_sha,"Hano altered earlier Heahea flight save")
         print(hano_mark,flush=True)
         print(hano_cold,flush=True)
+        aether_maps,aether_legs=mount_aether_visit((maps_root/"aether_first_visit_usum_v01.json").read_bytes(),
+                                                  reg,tiles[home_slot],index,snap(data))
+        for mid,label in ((6088,b"[Alola QA] Aether docks"),(6089,b"[Alola QA] Aether conservation")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(aether_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        require((game/"Graphics/Characters/NPC_USUM_Aether_Foundation_Employee_Woman.png").is_file(),
+                "Aether Wicke/Lusamine sprite fallback missing")
+        for tag,leg in aether_legs.items():
+            (data/f"alola-primary-v01-aether-first-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_visit.rb","alola_primary_v01_aether_visit_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether=runner/"blue-alola-primary-aether-first-visit-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether/subdir).mkdir(parents=True)
+        aether_save=aether/"saves"/hano_save.name
+        shutil.copyfile(hano_save,aether_save)
+        require(sha(aether_save)==hano_sha,"the first Aether ferry needs a genuine Hano invitation")
+        aether_env=dict(env,APPDATA=str(aether/"appdata"),LOCALAPPDATA=str(aether/"local"),
+                        USERPROFILE=str(aether/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether))
+        aether_mark="ALOLA_PRIMARY_V01_AETHER_FIRST_VISIT_NATIVE_OK"
+        aether_cold="ALOLA_PRIMARY_V01_AETHER_FIRST_VISIT_REOPEN_OK"
+        boot(game,aether,"aether_visit_v01",f"{nonce},{aether_mark},6089,7",aether_env,1,timeout=310)
+        aether_sha=sha(aether_save)
+        require(aether_sha!=hano_sha and list((aether/"saves").iterdir())==[aether_save],
+                "the first Lusamine greeting did not persist")
+        boot(game,aether,"aether_visit_v01_cold",f"{nonce},{aether_cold},6089,7",aether_env,1,timeout=210)
+        require(sha(aether_save)==aether_sha and sha(hano_save)==hano_sha,
+                "the first Aether visit altered the earlier Hano save")
+        print(aether_mark,flush=True)
+        print(aether_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
