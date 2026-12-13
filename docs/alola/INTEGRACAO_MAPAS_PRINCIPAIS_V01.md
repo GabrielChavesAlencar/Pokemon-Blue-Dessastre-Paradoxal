@@ -470,3 +470,6 @@ A vitória em defesa de Lillie libera a Rota 14 pelo sul de Tapu. Acerola explic
 
 ### Interior do Megamart abandonado (6104, filho QA de 6066)
 Salão e sala escura preservam o atlas Mansion interior. A adaptação 2D do Poké Finder exige a instalação anterior no Rotom Dex; cada uma das três fotos inicia o combate da área (Gastly, Haunter e Gengar Lv. 30 nessa ordem). A falsa Acerola abre a sala do fundo só depois da foto correta. O Totem Mimikyu e os prêmios serão implementados na próxima etapa; todo teste de motor fica para o lote combinado. [Detonado USUM, parte 18](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_18).
+
+### Totem Mimikyu e encerramento da prova de Acerola
+Mimikyu Nv. 35 usa Disguise, Lum Berry e a aura nativa de +1 nos cinco atributos de combate. Banette e Jellicent são aliados distintos; o primeiro depende do HP de Mimikyu, e nenhum volta após cair. A vitória retorna à porta real, onde Acerola dá Ghostium Z e dez Dusk Balls (com retirada posterior se lotar). Aisles passam a ter encontros pós-prova. Mimikium pós-Nanu e a montagem de Haina ficam separados. A prova Game.exe foi preparada e não executada.

@@ -530,3 +530,9 @@ jobs:
           assert [r["size"] for r in source((root/"megamart_interior_usum_v01.json").read_bytes(),reg)]==[[36,24],[15,16]]
           print("ALOLA_PRIMARY_V01_MEGAMART_INTERIOR_APPROVED_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_mimikyu_trial.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_owned_wild.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mimikyu_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mimikyu_trial_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_megamart_wild.rb

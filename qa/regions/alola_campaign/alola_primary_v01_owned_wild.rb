@@ -28,16 +28,21 @@ module BlueAlolaV01OwnedWild
       p
     end
 
-    def play(tag,spec,owner:,aura:nil,allies:[],masked:false)
+    def sos_payload(spec)
+      spec.merge(moves:spec.fetch(:moves).map { |id| Pokemon::Move.new(id) })
+    end
+    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false)
       armed=false
       return :unavailable unless !active? && owner.call && !$DEBUG &&
         $player.able_party.any? && !$game_temp.player_transferring && $game_temp.battle_rules.empty? &&
         !BattleCreationHelperMethods.skip_battle?
+      return :missing_catalog if adaptive_sos && (!aura || allies.length!=2)
       p=build(spec)
       return :missing_catalog unless p && allies.length<=2 && allies.all? { |ally| valid_ally?(ally) }
       origin=$PokemonGlobal
       @tag,@seed,@owner,@spec,@allies=tag,p,owner,spec,allies
       @masked=masked
+      @adaptive_sos=adaptive_sos
       @seed.name="???" if @masked
       @joined=[]
       armed=true
@@ -47,8 +52,8 @@ module BlueAlolaV01OwnedWild
       setBattleRule("single","canlose","cannotrun","outcomevar",-1)
       if aura
         setBattleRule("totembattle",aura,"midbattleScript",MID)
-        setBattleRule("setsospokemon",allies.first) unless allies.empty?
-        setBattleRule("addsospokemon",allies[1]) if allies.length==2
+        setBattleRule("setsospokemon",sos_payload(allies.first)) unless allies.empty?
+        setBattleRule("addsospokemon",sos_payload(allies[1])) if allies.length==2
         setBattleRule(allies.empty? ? "nososbattle" : "sosbattle")
       else
         setBattleRule("nososbattle")
@@ -59,13 +64,13 @@ module BlueAlolaV01OwnedWild
         owner.call && !$game_temp.player_transferring
       return :retry if result==2
       raise "scripted trial reached a non-victory" unless result==1 && @battle.pbParty(1).compact.all?(&:fainted?) &&
-        (allies.empty? || @joined.first==allies.first[:species])
+        (allies.empty? || @adaptive_sos || @joined.first==allies.first[:species])
       :won
     ensure
       if armed
         EventHandlers.remove(:on_end_battle,HOOK)
         $game_temp.clear_battle_rules
-        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=nil
+        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=nil
       end
     end
 
@@ -73,6 +78,7 @@ module BlueAlolaV01OwnedWild
       c=BattleCreationHelperMethods.singleton_class
       c.prepend(SceneHook) unless c.ancestors.include?(SceneHook)
       Battle.prepend(MaskedRecords) unless Battle.ancestors.include?(MaskedRecords)
+      Battle::Battler.prepend(AdaptiveSOS) unless Battle::Battler.ancestors.include?(AdaptiveSOS)
       return if @installed
       MidbattleHandlers.add(:midbattle_scripts,MID,proc { |b,_i,_j,trigger|
         BlueAlolaV01OwnedWild.first_ally(b) if trigger=="RoundStartCommand_1_foe"
@@ -102,7 +108,7 @@ module BlueAlolaV01OwnedWild
     end
 
     def first_ally(b)
-      return unless active? && @engaged.equal?(b) && !@called
+      return unless active? && @engaged.equal?(b) && !@called && !@adaptive_sos
       if @allies.empty?
         b.sosBattle=false
         return
@@ -114,6 +120,24 @@ module BlueAlolaV01OwnedWild
       b.pbCallForHelpSimple(foe)
     end
 
+    def adaptive?(b)
+      @adaptive_sos && active? && @engaged.equal?(b)
+    end
+    def may_call?(b,foe)
+      return false unless adaptive?(b) && b.sosBattle && b.decision==0 && @joined.length<2 &&
+        foe.equal?(b.battlers[1]) && foe.wild? && !foe.fainted? && !foe.usingMultiTurnAttack?
+      return false if b.allSameSideBattlers(foe.index).any? { |a| a && !a.equal?(foe) && !a.fainted? }
+      @joined.empty? || 3*foe.hp<2*foe.totalhp
+    end
+    def adaptive_help(b,foe)
+      return unless may_call?(b,foe)
+      if @joined.empty? && 3*foe.hp<2*foe.totalhp
+        @allies=@allies.reverse
+        b.primarySOS,b.secondarySOS=@allies.map { |entry| sos_payload(entry) }
+      end
+      b.pbSetSOSChain(foe)
+      b.pbCallForHelpSimple(foe)
+    end
     def joined(b,i)
       e=b.battlers[i]
       want=@allies[@joined.length]
@@ -142,8 +166,15 @@ module BlueAlolaV01OwnedWild
     def pbSOSJoin(i); BlueAlolaV01OwnedWild.joined(@battle,i); super; end
     def pbEndBattle(v); BlueAlolaV01OwnedWild.ended(@battle,v); super; end
   end
+  module AdaptiveSOS
+    def canSOSCall?
+      return super unless BlueAlolaV01OwnedWild.adaptive?(@battle)
+      BlueAlolaV01OwnedWild.may_call?(@battle,self)
+    end
+  end
   module MaskedRecords
     def pbCallForHelp(actor)
+      return BlueAlolaV01OwnedWild.adaptive_help(self,actor) if BlueAlolaV01OwnedWild.adaptive?(self)
       super unless BlueAlolaV01OwnedWild.solo?(self)
     end
     def pbCallForHelpSimple(actor)

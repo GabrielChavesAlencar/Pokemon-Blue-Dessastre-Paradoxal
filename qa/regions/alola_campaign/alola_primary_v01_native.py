@@ -82,6 +82,7 @@ from alola_primary_v01_aether_house import mount as mount_aether_house
 from alola_primary_v01_aether_house_skull import mount as mount_aether_skull
 from alola_primary_v01_megamart_approach import mount as mount_megamart_approach
 from alola_primary_v01_megamart_trial import mount as mount_megamart_trial
+from alola_primary_v01_mimikyu_trial import mount as mount_mimikyu_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3582,6 +3583,33 @@ def main():
                 "Megamart photos altered exterior proof")
         print(mart_photos_mark,flush=True)
         print(mart_photos_cold,flush=True)
+        mimikyu_map,mimikyu_paths=mount_mimikyu_trial(megamart_exterior_path.read_bytes(),tiles[route_slot])
+        megamart_exterior_path.write_bytes(mimikyu_map)
+        issued[megamart_exterior_path.name.casefold()]=sha(megamart_exterior_path)
+        for tag,leg in mimikyu_paths.items():
+            (data/f"alola-primary-v01-mimikyu-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_mimikyu_trial.rb","alola_primary_v01_mimikyu_trial_native.rb","alola_primary_v01_megamart_wild.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        mimikyu=runner/"blue-alola-primary-mimikyu-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (mimikyu/subdir).mkdir(parents=True)
+        mimikyu_save=mimikyu/"saves"/mart_photos_save.name
+        shutil.copyfile(mart_photos_save,mimikyu_save)
+        require(sha(mimikyu_save)==mart_photos_sha,"Mimikyu needs authentic photo trial and opened back room")
+        mimikyu_env=dict(env,APPDATA=str(mimikyu/"appdata"),LOCALAPPDATA=str(mimikyu/"local"),
+                        USERPROFILE=str(mimikyu/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(mimikyu))
+        mimikyu_mark="ALOLA_PRIMARY_V01_MIMIKYU_GHOSTIUM_NATIVE_OK"
+        mimikyu_cold="ALOLA_PRIMARY_V01_MIMIKYU_GHOSTIUM_REOPEN_OK"
+        boot(game,mimikyu,"mimikyu_v01",f"{nonce},{mimikyu_mark},6066,3",mimikyu_env,1,timeout=480)
+        mimikyu_sha=sha(mimikyu_save)
+        require(mimikyu_sha!=mart_photos_sha and list((mimikyu/"saves").iterdir())==[mimikyu_save],
+                "Mimikyu victory/ghostium and post-trial native receipt not persisted")
+        boot(game,mimikyu,"mimikyu_v01_cold",f"{nonce},{mimikyu_cold},6066,3",mimikyu_env,1,timeout=210)
+        require(sha(mimikyu_save)==mimikyu_sha and sha(mart_photos_save)==mart_photos_sha,
+                "Mimikyu changed the prior photo proof")
+        print(mimikyu_mark,flush=True)
+        print(mimikyu_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
