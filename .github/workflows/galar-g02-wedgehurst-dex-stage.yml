@@ -1,0 +1,42 @@
+name: Galar G02 - Sword Shield base Dex data staging
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_base_dex_species.json
+      - qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb
+      - .github/workflows/galar-g02-wedgehurst-dex-stage.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-exact-dex-stage
+  cancel-in-progress: false
+jobs:
+  dex-stage:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: verified_decades_dex
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /PBS/regional_dexes.txt
+            /PBS/pokemon.txt
+            /Data/regional_dexes.dat
+      - name: Check all 400 species and old slots in native storage format
+        run: ruby qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb verified_decades_dex "$RUNNER_TEMP/g02-sword-shield-dex"
+      - name: Upload receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-sword-shield-dex-receipt
+          path: ${{ runner.temp }}/g02-sword-shield-dex/receipt.json
+          if-no-files-found: error
+          retention-days: 7
