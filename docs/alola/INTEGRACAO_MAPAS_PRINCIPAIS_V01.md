@@ -560,3 +560,6 @@ O registro mantém 6077 no exterior e prova a reserva do filho 6108 para os dois
 
 ### Cerimônia de Hapu e retorno a Seafolk
 Tapu Fini reconhece Hapu após o puzzle. A Pedra Cintilante fica com ela; não há captura de Tapu Fini nem item indevido no inventário. O diálogo distingue a flauta que Lillie já tem e a que falta conforme Ultra Sun ou Ultra Moon. Após sair das ruínas, Charizard pode levar o jogador ao píer já visitado de Seafolk, sem criar um atalho a Exeggutor. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).
+
+### S.S. Magikarp e Exeggutor Island
+Depois da cerimônia, o chefe de Seafolk leva o jogador à ilha aprovada 6078. A balsa atraca no píer oriental e pode voltar ao mesmo ponto de Seafolk. Lillie apresenta o problema dos Exeggutor; os três confrontos de Pinsir, a subida pelo Exeggutor e a flauta ainda são etapas separadas. O sprite provisório do chefe usa o treinador veterano já disponível. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/exeggutor-island).

@@ -110,6 +110,7 @@ from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
 from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
 from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
 from alola_primary_v01_hapu_ceremony import mount as mount_hapu_ceremony
+from alola_primary_v01_exeggutor_ferry import mount as mount_exeggutor_ferry
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4558,6 +4559,41 @@ def main():
         require(sha(hapu_save)==hapu_sha and sha(hope_puzzle_save)==hope_puzzle_sha,"hapu_ceremony modified the earlier save")
         print(hapu_mark,flush=True)
         print(hapu_cold,flush=True)
+        exeggutor_village,exeggutor_blob,exeggutor_legs=mount_exeggutor_ferry((maps_root/"poni_exeggutor_island_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data),seafolk_path.read_bytes())
+        seafolk_path.write_bytes(exeggutor_village)
+        issued[seafolk_path.name.casefold()]=sha(seafolk_path)
+        exeggutor_path=data/"Map6078.rxdata"
+        with exeggutor_path.open("xb") as out:
+            out.write(exeggutor_blob)
+        issued[exeggutor_path.name.casefold()]=sha(exeggutor_path)
+        index[6078]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Exeggutor Island","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in exeggutor_legs.items():
+            (data/f"alola-primary-v01-exeggutor-ferry-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_exeggutor_ferry.rb","alola_primary_v01_exeggutor_ferry_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        exeggutor_ferry_runner=runner/"blue-alola-primary-exeggutor-ferry-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (exeggutor_ferry_runner/subdir).mkdir(parents=True)
+        exeggutor_ferry_save=exeggutor_ferry_runner/"saves"/hapu_save.name
+        shutil.copyfile(hapu_save,exeggutor_ferry_save)
+        require(sha(exeggutor_ferry_save)==hapu_sha,"exeggutor_ferry needs authentic previous checkpoint")
+        exeggutor_ferry_env=dict(env,APPDATA=str(exeggutor_ferry_runner/"appdata"),LOCALAPPDATA=str(exeggutor_ferry_runner/"local"),
+                        USERPROFILE=str(exeggutor_ferry_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(exeggutor_ferry_runner))
+        exeggutor_ferry_mark="ALOLA_PRIMARY_V01_EXEGGUTOR_FERRY_NATIVE_OK"
+        exeggutor_ferry_cold="ALOLA_PRIMARY_V01_EXEGGUTOR_FERRY_REOPEN_OK"
+        boot(game,exeggutor_ferry_runner,"exeggutor_ferry_v01",f"{nonce},{exeggutor_ferry_mark},6078,2",exeggutor_ferry_env,1,timeout=400)
+        exeggutor_ferry_sha=sha(exeggutor_ferry_save)
+        require(exeggutor_ferry_sha!=hapu_sha and list((exeggutor_ferry_runner/"saves").iterdir())==[exeggutor_ferry_save],
+                "exeggutor_ferry did not produce a single checkpoint")
+        boot(game,exeggutor_ferry_runner,"exeggutor_ferry_v01_cold",f"{nonce},{exeggutor_ferry_cold},6078,2",exeggutor_ferry_env,1,timeout=170)
+        require(sha(exeggutor_ferry_save)==exeggutor_ferry_sha and sha(hapu_save)==hapu_sha,"exeggutor_ferry modified the earlier save")
+        print(exeggutor_ferry_mark,flush=True)
+        print(exeggutor_ferry_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

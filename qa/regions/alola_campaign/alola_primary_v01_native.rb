@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[exeggutor_ferry_v01 exeggutor_ferry_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_exeggutor_ferry_native"
+      return AlolaPrimaryV01ExeggutorFerryProbe.run(phase,nonce,saves,profile)
+    end
     if %w[hapu_ceremony_v01 hapu_ceremony_v01_cold].include?(phase)
       require_relative "alola_primary_v01_hapu_ceremony_native"
       return AlolaPrimaryV01HapuCeremonyProbe.run(phase,nonce,saves,profile)
