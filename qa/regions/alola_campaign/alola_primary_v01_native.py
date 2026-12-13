@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_final_petals import mount as mount_final_petals
 from alola_primary_v01_wela_petals import mount as mount_wela_petals
 from alola_primary_v01_lush_petals import mount as mount_lush_petals
 from alola_primary_v01_hauoli_cemetery import mount as mount_cemetery
@@ -5154,6 +5155,14 @@ def main():
             with (game/f"Graphics/Trainers/{type_id}.png").open("xb") as out:
                 out.write(grand_graphic)
         shutil.copy2(Path(__file__).with_name("alola_primary_v01_wela_petals.rb"),data/"alola_primary_v01_wela_petals.rb")
+        petal_yard=data/"Map6067.rxdata"
+        late_house=mount_final_petals(petal_yard.read_bytes(),house_path.read_bytes(),tiles[route_slot],tiles[home_slot])
+        for mid,target in ((6067,petal_yard),(6103,house_path)):
+            target.write_bytes(late_house[mid])
+            issued[target.name.casefold()]=sha(target)
+        with (game/"Graphics/Trainers/ALOLA_V01_SOPHOCLES_PETAL_QA.png").open("xb") as out:
+            out.write(donor)
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_final_petals.rb"),data/"alola_primary_v01_final_petals.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

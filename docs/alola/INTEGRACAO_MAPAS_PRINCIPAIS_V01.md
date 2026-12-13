@@ -620,3 +620,6 @@ Depois da Pétala Laranja, Ilima pode acompanhar o jogador até a entrada já vi
 
 ### Wela Volcano Park: Pétala Vermelha
 David convida o jogador a enfrentar Kiawe, depois luta com seu Magmar Lv. 48. A recompensa de Kiawe exige as duas vitórias. O jogador pode repetir a derrota, e o prêmio pendente é preservado com bolsa cheia. O Magmar usa os golpes nativos do Blue no nível 48 até os seus golpes originais serem conferidos. As danças e o Totem anterior não mudam. Roteiro de Game.exe da revisita ainda a preparar.
+
+### Hokulani e Aether House: últimas pétalas
+Sophocles batalha em Ultra Sun e entrega a Pétala Amarela sem luta em Ultra Moon. Nanu substitui Acerola em Aether House e só batalha em Ultra Moon antes da Pétala Roxa. Guzma pode entregar Grip Claw uma vez no pátio, com Hau ao lado. Pendem os roteiros de Game.exe dessas revisitas. Com as sete pétalas, a próxima etapa é a Flor Arco-íris e o Totem Ribombee em Seafolk.

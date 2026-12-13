@@ -322,7 +322,8 @@
     {
       "key": "exteriors-35",
       "code": "not_tracked",
-      "engine": "not_certified"
+      "engine": "not_certified",
+      "review": "undefined Revisita: Hau e Guzma; Grip Claw de entrega única."
     },
     {
       "key": "exteriors-36",
@@ -564,7 +565,7 @@
       "key": "interiors-15",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Quatro setores, Charjabug, circuito 3×3, Elekid/Electabuzz/Togedemaru, Electrium Z e Máscara do Professor programados. Pendem extras e prova Game.exe."
+      "review": "Quatro setores, Charjabug, circuito 3×3, Elekid/Electabuzz/Togedemaru, Electrium Z e Máscara do Professor programados. Pendem extras e prova Game.exe. Revisita: Pétala Amarela com Sophocles, luta só em US."
     },
     {
       "key": "interiors-16",

@@ -70,6 +70,9 @@ module BlueAlolaV01HokulaniObservatory
       @outcome=:blocked
       r=state
       return unless r && owns?(:sophocles)
+      if defined?(BlueAlolaV01FinalPetals) && BlueAlolaV01FinalPetals.yellow_ready?
+        return @outcome=BlueAlolaV01FinalPetals.sophocles
+      end
       case r[:phase]
       when 0
         say("Sophocles: Alguns Charjabug saíram do observatório. Pode procurá-los do lado de fora?")

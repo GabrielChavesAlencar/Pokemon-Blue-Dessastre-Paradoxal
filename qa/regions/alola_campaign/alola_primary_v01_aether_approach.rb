@@ -21,8 +21,10 @@ module BlueAlolaV01AetherApproach
       return false unless ready?
       *args,dst=PORTS.fetch(key)
       ev=X.actor(*args)
-      ev && ev.opacity==0 && ev.character_name.empty? &&
+      valid=ev && ev.opacity==0 && ev.character_name.empty? &&
         L.exact_commands?(ev.list,[111,201,412,0],[[12,"BlueAlolaV01AetherApproach.#{key}?"],dst,[],[]])
+      BlueAlolaV01FinalPetals.reveal if valid && key==:into_yard && defined?(BlueAlolaV01FinalPetals)
+      valid
     end
     def into_route?; port?(:into_route); end
     def out_route?; port?(:out_route); end
