@@ -16,7 +16,7 @@ import galar_g02_motostoke_city_layers as city
 import galar_g02_sonia_native_pages as pages
 import galar_g02_six_map_bundle as corridors
 from galar_g03_first_mine_compose import assemble
-from galar_motostoke_native_roombuilder import dry_visual_actor
+
 
 def flags(body,role):
     attrs=ctx.loads(body).attrs
@@ -26,6 +26,16 @@ def flags(body,role):
     w,h=attrs["@width"],attrs["@height"]
     return {(x,y):tuple((passable[t]&15,terrain[t]) for t in
         (values[z*w*h+y*w+x] for z in range(3)) if t) for x in range(w) for y in range(h)}
+
+def dry_visual_actor(body,role,at,stand,face):
+    dx,dy,bit={2:(0,1,1),4:(-1,0,2),6:(1,0,4),8:(0,-1,8)}[face]
+    if at!=(stand[0]+dx,stand[1]+dy):
+        return False
+    tiles=flags(body,role)
+    cap=tiles.get(at,())
+    approach=tiles.get(stand,())
+    return bool(cap and approach and all(p!=15 and tag!=10 for p,tag in cap+approach) and
+                all(not (p&bit) for p,_ in approach))
 
 def stage(faces,inside,seed,pins,out):
     ctx.check(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and out.parent.is_dir() and
@@ -62,7 +72,7 @@ def stage(faces,inside,seed,pins,out):
     ctx.check({(16,4),(16,1)}<=seen,"Bede contact blocks the approved dry path")
     registry=json.loads((Path(__file__).with_name("extended_registry.json")).read_bytes())
     bodies,receipt=assemble(ctx=ctx,pages=pages,probe=corridors.check_cell,
-        actor_probe=lambda *args:dry_visual_actor(flags,*args),raw=raw,roles=role,archive=archives,
+        actor_probe=dry_visual_actor,raw=raw,roles=role,archive=archives,
         actors={"first_mine_bede":(footprint,(16,4),8,"BlueGalarBedeQA")},
         registry=registry,live_ids=set(),files_for_new_ids=set(),fixed_targets=set(),pbs_targets=set(),
         staged_actor_subset=True)
