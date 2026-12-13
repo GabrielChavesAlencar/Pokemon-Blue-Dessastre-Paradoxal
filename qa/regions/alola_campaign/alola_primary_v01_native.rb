@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[seaward_rescue_v01 seaward_rescue_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_seaward_rescue_native"
+      return AlolaPrimaryV01SeawardRescueProbe.run(phase,nonce,saves,profile)
+    end
     if %w[meadow_path_v01 meadow_path_v01_cold].include?(phase)
       require_relative "alola_primary_v01_meadow_path_native"
       return AlolaPrimaryV01MeadowPathProbe.run(phase,nonce,saves,profile)

@@ -52,3 +52,24 @@ jobs:
           path.owners(registry, {}, [])
           print("ALOLA_PRIMARY_V01_MEADOW_SEAWARD_ART_OWNERS_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_seam.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_meadow_path.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_meadow_path_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_seaward_rescue.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_seaward_rescue_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("qa/regions/alola_campaign/primary_v01")
+          cat = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+          p = json.loads((root / "integration_progress.json").read_text(encoding="utf-8"))
+          a = p["areas"]
+          assert [x["key"] for x in a] == [x["key"] for x in cat["entries"]]
+          assert len(a) == len({x["key"] for x in a}) == p["denominator"] == 104
+          assert all(x["engine"] not in ("partial", "complete") or type(x.get("engine_run")) is int for x in a)
+          for axis in ("code", "engine"):
+              assert p["summary"][axis + "_started"] == sum(x[axis] in ("partial", "complete") for x in a)
+              assert p["summary"][axis + "_full_certified"] == sum(x[axis] == "complete" for x in a)
+          print("ALOLA_PRIMARY_V01_DUAL_PROGRESS_OK")
+          PY

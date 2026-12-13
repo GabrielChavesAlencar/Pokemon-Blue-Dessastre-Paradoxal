@@ -35,6 +35,7 @@ from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_kukui_z_demo import mount as mount_kukui_z_demo
 from alola_primary_v01_route3_seam import mount as mount_route03
 from alola_primary_v01_meadow_path import mount as mount_meadow_path
+from alola_primary_v01_seaward_rescue import mount as mount_seaward_rescue
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1825,6 +1826,43 @@ def main():
                 "Meadow path changed an earlier save or map")
         print(meadow_mark,flush=True)
         print(meadow_cold,flush=True)
+        seaward_path=data/"Map6037.rxdata"
+        require(sha(seaward_path)==issued[seaward_path.name.casefold()],
+                "Seaward story needs the approved cave and inbound/outbound events")
+        require((game/"Graphics/Characters/AlolaV01Nebby.png").is_file(),"Mahalo's audited Nebby graphic is missing")
+        donor=(game/"Graphics/Trainers/YOUNGSTER.png").read_bytes()
+        require(len(donor)==1847 and sha1(b"blob 1847\0"+donor).hexdigest()=="b430a0a4f6011a9a815b18c7c84d1407cc5b7617",
+                "unexpected provisional trainer graphic")
+        with (game/"Graphics/Trainers/ALOLA_V01_ULTRA_RECON_QA.png").open("xb") as out:
+            out.write(donor)
+        patched_seaward,seaward_legs=mount_seaward_rescue(seaward_path.read_bytes(),cave_sheet)
+        seaward_path.write_bytes(patched_seaward)
+        issued[seaward_path.name.casefold()]=sha(seaward_path)
+        for tag,leg in seaward_legs.items():
+            (data/f"alola-primary-v01-seaward-rescue-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(direction,6037,x,y))) for direction,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_seaward_rescue.rb","alola_primary_v01_seaward_rescue_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        seaward=runner/"blue-alola-primary-seaward-rescue-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (seaward/subdir).mkdir(parents=True)
+        seaward_save=seaward/"saves"/meadow_save.name
+        shutil.copyfile(meadow_save,seaward_save)
+        require(sha(seaward_save)==meadow_sha,"Seaward needs Lillie's real dialogue flag")
+        seaward_env=dict(env,APPDATA=str(seaward/"appdata"),LOCALAPPDATA=str(seaward/"local"),
+                         USERPROFILE=str(seaward/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(seaward))
+        seaward_mark="ALOLA_PRIMARY_V01_SEAWARD_RESCUE_NATIVE_OK"
+        seaward_cold="ALOLA_PRIMARY_V01_SEAWARD_RESCUE_REOPEN_OK"
+        boot(game,seaward,"seaward_rescue_v01",f"{nonce},{seaward_mark},6036,3",seaward_env,1,timeout=270)
+        seaward_sha=sha(seaward_save)
+        require(seaward_sha!=meadow_sha and list((seaward/"saves").iterdir())==[seaward_save],
+                "Seaward did not write a disposable rescue save")
+        boot(game,seaward,"seaward_rescue_v01_cold",f"{nonce},{seaward_cold},6036,3",seaward_env,1,timeout=220)
+        require(sha(seaward_save)==seaward_sha and sha(meadow_save)==meadow_sha and
+                sha(seaward_path)==issued[seaward_path.name.casefold()] and sha(cave_path)==issued[cave_path.name.casefold()],
+                "Seaward changed an earlier save or map")
+        print(seaward_mark,flush=True)
+        print(seaward_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

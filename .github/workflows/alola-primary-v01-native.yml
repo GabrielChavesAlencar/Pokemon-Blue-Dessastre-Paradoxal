@@ -189,6 +189,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_seaward_rescue.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Seaward rescue syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_seaward_rescue_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Seaward rescue probe syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_meadow_path.rb
           if ($LASTEXITCODE -ne 0) { throw 'Meadow path runtime syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_meadow_path_native.rb
