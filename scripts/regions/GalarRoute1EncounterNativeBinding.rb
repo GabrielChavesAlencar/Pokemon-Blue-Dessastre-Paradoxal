@@ -21,7 +21,10 @@ module BlueGalarRoute1EncounterNativeBinding
        Object.private_method_defined?(:pbBattleOnStepTaken) && defined?(Game_Player)
     return false if @binding[:visible] && !defined?(EventHandlers)
     if @binding[:visible]
-      EventHandlers.add(:on_enter_map,:blue_galar_route1_visible_clear,proc{|*_| @binding[:visible].clear!})
+      EventHandlers.add(:on_enter_map,:blue_galar_route1_visible_clear,proc{|old|
+        v=@binding[:visible]
+        v.respond_to?(:map_entered) ? v.map_entered(old) : v.clear!
+      })
       EventHandlers.add(:on_map_or_spriteset_change,:blue_galar_route1_visible_reset,
         proc{|*_| @binding[:visible].clear!})
     end

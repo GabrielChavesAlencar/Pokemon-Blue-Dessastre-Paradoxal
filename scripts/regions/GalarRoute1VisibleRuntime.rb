@@ -87,7 +87,7 @@ module BlueGalarRoute1VisibleRuntime
         @request && a.equal?(@request) && @policy.call(:authenticate,@step,a)==true
       when :actor_really_visible
         return false unless @request && @visual.visible?(a) && a[:at]==@request[:at] &&
-          b[:actor]==@request[:actor_id]
+          b[:actor]==@request[:actor_id]&&@policy.call(:placed,@step,@request)==true
         @visible={native:a,at:a[:at],id:b[:actor]}.freeze
         true
       when :natural_contact
@@ -110,6 +110,11 @@ module BlueGalarRoute1VisibleRuntime
         @contact && receipt.equal?(@contact)
       else false
       end
+    end
+
+    def map_entered(old_map_id)
+      clear!
+      @policy.call(:map_entered) if $game_map && $game_map.map_id==7011 && old_map_id!=7011
     end
 
     def clear!

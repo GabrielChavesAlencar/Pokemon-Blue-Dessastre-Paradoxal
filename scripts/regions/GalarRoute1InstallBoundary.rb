@@ -1,7 +1,7 @@
 # Exact mounted opening must pass a signed Map7011 page-and-terrain verifier
 # before stock encounters can use this bootstrap. No automatic hook on load.
 module BlueGalarRoute1InstallBoundary
-  def self.activate!(map_pin:,art_pin:,grass:,attest_map:,spawn_policy:,sheet_for:,rng:)
+  def self.activate!(map_pin:,art_pin:,grass:,attest_map:,sheet_for:,rng:,spawn_policy:nil)
     return false if @runtime||!defined?(BlueGalarWedgehurstChapter)||
       !BlueGalarWedgehurstChapter.active||!attest_map.is_a?(Proc)
     return false unless [map_pin,art_pin].all?{|pin|pin.is_a?(String)&&pin.match?(/\A[a-f0-9]{64}\z/)}
@@ -21,6 +21,8 @@ module BlueGalarRoute1InstallBoundary
         end
       end
     }
+    spawn_policy ||= BlueGalarRoute1VisiblePopulation.build(grass) if defined?(BlueGalarRoute1VisiblePopulation)
+    return false unless spawn_policy.is_a?(Proc)
     runtime=nil
     source=BlueGalarRoute1EncounterSource.bind(art_sha:art_pin,grass:grass,owner:owner,
       ready:->(meta,trainer,proof){proof==owner.call && meta.equal?(proof[0]) && trainer.equal?(proof[1])},
