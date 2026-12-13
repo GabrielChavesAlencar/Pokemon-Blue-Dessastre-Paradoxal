@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[aether_mansion_v01 aether_mansion_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_aether_mansion_native"
+      return AlolaPrimaryV01AetherMansionProbe.run(phase,nonce,saves,profile)
+    end
     if %w[aether_guzma_v01 aether_guzma_v01_cold].include?(phase)
       require_relative "alola_primary_v01_aether_guzma_native"
       return AlolaPrimaryV01AetherGuzmaProbe.run(phase,nonce,saves,profile)

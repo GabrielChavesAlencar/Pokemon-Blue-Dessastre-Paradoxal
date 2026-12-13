@@ -99,6 +99,7 @@ from alola_primary_v01_aether_lab_search import mount as mount_aether_lab_search
 from alola_primary_v01_aether_counterattack import mount as mount_aether_counterattack
 from alola_primary_v01_aether_garden import mount as mount_aether_garden
 from alola_primary_v01_aether_guzma import mount as mount_aether_guzma
+from alola_primary_v01_aether_mansion import mount as mount_aether_mansion
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4138,6 +4139,45 @@ def main():
         require(sha(aether_boss_save)==aether_boss_sha and sha(yard_save)==yard_sha,"aether_guzma modified the earlier save")
         print(aether_boss_mark,flush=True)
         print(aether_boss_cold,flush=True)
+        aether_mansion_maps,aether_mansion_legs=mount_aether_mansion((maps_root/"aether_first_visit_usum_v01.json").read_bytes(),
+            reg,tiles[mansion_slots[0]],tiles[home_slot],tiles[route_slot],index,snap(data),yard_path.read_bytes())
+        yard_path.write_bytes(aether_mansion_maps[0])
+        issued[yard_path.name.casefold()]=sha(yard_path)
+        for mid,label,parent,blob in ((6106,b"[Alola QA] Mansion foyer",6091,aether_mansion_maps[1]),
+                                     (6107,b"[Alola QA] Mansion chamber",6106,aether_mansion_maps[2])):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(blob)
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":parent,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        mansion_foyer_path=data/"Map6106.rxdata"
+        mansion_chamber_path=data/"Map6107.rxdata"
+        for tag,leg in aether_mansion_legs.items():
+            (data/f"alola-primary-v01-aether-mansion-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_mansion.rb","alola_primary_v01_aether_mansion_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether_mansion_runner=runner/"blue-alola-primary-aether-mansion-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether_mansion_runner/subdir).mkdir(parents=True)
+        aether_mansion_save=aether_mansion_runner/"saves"/aether_boss_save.name
+        shutil.copyfile(aether_boss_save,aether_mansion_save)
+        require(sha(aether_mansion_save)==aether_boss_sha,"aether_mansion needs authentic previous checkpoint")
+        aether_mansion_env=dict(env,APPDATA=str(aether_mansion_runner/"appdata"),LOCALAPPDATA=str(aether_mansion_runner/"local"),
+                        USERPROFILE=str(aether_mansion_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether_mansion_runner))
+        aether_mansion_mark="ALOLA_PRIMARY_V01_AETHER_MANSION_RECON_NATIVE_OK"
+        aether_mansion_cold="ALOLA_PRIMARY_V01_AETHER_MANSION_RECON_REOPEN_OK"
+        boot(game,aether_mansion_runner,"aether_mansion_v01",f"{nonce},{aether_mansion_mark},6107,3",aether_mansion_env,1,timeout=480)
+        aether_mansion_sha=sha(aether_mansion_save)
+        require(aether_mansion_sha!=aether_boss_sha and list((aether_mansion_runner/"saves").iterdir())==[aether_mansion_save],
+                "aether_mansion did not produce a single checkpoint")
+        boot(game,aether_mansion_runner,"aether_mansion_v01_cold",f"{nonce},{aether_mansion_cold},6107,3",aether_mansion_env,1,timeout=170)
+        require(sha(aether_mansion_save)==aether_mansion_sha and sha(aether_boss_save)==aether_boss_sha,"aether_mansion modified the earlier save")
+        print(aether_mansion_mark,flush=True)
+        print(aether_mansion_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

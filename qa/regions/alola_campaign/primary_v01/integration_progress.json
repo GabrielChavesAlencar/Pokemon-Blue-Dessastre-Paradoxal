@@ -452,7 +452,7 @@
       "key": "exteriors-60",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Jardins norte, passagem de ida e volta após Faba, Hau e dois Full Heal programados em 6091. A sequência Skull/Guzma condiciona a porta da mansão. Pendem plataforma sul, ligação da mansão e Game.exe."
+      "review": "Jardins norte, passagem de ida e volta após Faba, Hau e dois Full Heal programados em 6091. A sequência Skull/Guzma condiciona a porta da mansão. Vestíbulo/câmara ligados como filhos técnicos de 6091. Pendem plataforma sul, pós-mansão e Game.exe."
     },
     {
       "key": "exteriors-61",
@@ -602,7 +602,7 @@
       "key": "interiors-24",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Primeira balsa, docas, recepção/jardim, Faba/Wicke/Lusamine, Nihilego, Ultra Recon e a entrega de Psychic programados. Segunda balsa após Nanu, docas hostis e seis lutas programadas no mesmo mapa. Itens do cais e Hypno de Faba em 1F programados; elevador B2F, corredor, salas A/B e Max Revive de Hau programados; três guardas, dupla com Hau, documentos de Cosmog e Full Restore programados. As três duplas em 1F, cura de Wicke e autorização para os jardins também estão programadas. Ligação norte aos jardins programada; pendem mansão e Game.exe."
+      "review": "Primeira balsa, docas, recepção/jardim, Faba/Wicke/Lusamine, Nihilego, Ultra Recon e a entrega de Psychic programados. Segunda balsa após Nanu, docas hostis e seis lutas programadas no mesmo mapa. Itens do cais e Hypno de Faba em 1F programados; elevador B2F, corredor, salas A/B e Max Revive de Hau programados; três guardas, dupla com Hau, documentos de Cosmog e Full Restore programados. As três duplas em 1F, cura de Wicke e autorização para os jardins também estão programadas. Ligação norte aos jardins programada; vestíbulo/câmara e Poipole do Recon programados; pendem duelo de Lusamine, pós-mansão e Game.exe."
     },
     {
       "key": "interiors-25",

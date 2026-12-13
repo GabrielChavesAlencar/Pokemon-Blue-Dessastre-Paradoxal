@@ -521,3 +521,6 @@ O portão norte da recepção só conecta aos jardins após as três duplas. A a
 
 ### Equipe Skull e Guzma diante da mansão
 Golbat e Raticate de Alola (Lv. 42) abrem a sequência; o terceiro recruta só avisa que Gladion perdeu. Aqui Guzma usa quatro Pokémon Lv. 45, incluindo Vikavolt, sem reutilizar o time de três da Shady House. A derrota permite revanche; apenas a vitória marca autorização da mansão, ainda sem montar seus interiores. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
+
+### Mansão: dois setores aprovados e o último guarda Ultra Recon
+O exterior mantém o proprietário 6091. Os dois interiores usam tilesets diferentes; os filhos técnicos 6106 (vestíbulo) e 6107 (câmara) foram registrados após checar o registro central, main, ramos Aether/Alola e a lista de mapas da fixture. A porta real do jardim exige vencer Guzma. Dulse em Ultra Sun ou Soliera em Ultra Moon usa Poipole Lv. 47 no vestíbulo. Uma derrota não abre a câmara; a vitória abre ida e volta. Os sprites de campo do Recon ainda são os provisórios já usados na campanha de QA. Lusamine e a cena de Nebby vêm na etapa seguinte.

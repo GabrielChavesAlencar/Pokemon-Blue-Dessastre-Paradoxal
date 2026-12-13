@@ -11528,6 +11528,30 @@
           "alola:shady-roof:qa-child-of-6070:original-usum-gameplay-roof-v01"
         ]
       ]
+    },
+    "alola:usum:aether_mansion_foyer": {
+      "owner": "alola",
+      "id": 6106,
+      "state": "reserved",
+      "evidence": "alola:aether:qa-child-of-6091:approved-mansion-foyer-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:aether:qa-child-of-6091:approved-mansion-foyer-v01"
+        ]
+      ]
+    },
+    "alola:usum:aether_mansion_chamber": {
+      "owner": "alola",
+      "id": 6107,
+      "state": "reserved",
+      "evidence": "alola:aether:qa-child-of-6091:approved-mansion-chamber-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:aether:qa-child-of-6091:approved-mansion-chamber-v01"
+        ]
+      ]
     }
   },
   "quarantine": {}

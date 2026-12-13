@@ -669,3 +669,15 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_guzma.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_guzma_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_mansion.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_mansion_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_aether_mansion import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text())
+          assert [s["size"] for s in source((root/"aether_first_visit_usum_v01.json").read_bytes(),reg)]==[[24,20],[28,20]]
+          print("ALOLA_PRIMARY_V01_AETHER_MANSION_CHILD_OWNERS_OK")
+          PY
