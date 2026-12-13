@@ -1,0 +1,8 @@
+# First Motostoke story card. Separate from the Endorsement, not a Card Maker UI.
+[BLUE_GALAR_LEON_LEAGUE_CARD]
+Name = Cartão da Liga do Leon
+NamePlural = Cartões da Liga do Leon
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Cartão de Leon, apresentado por Sonia na primeira visita a Motostoke.

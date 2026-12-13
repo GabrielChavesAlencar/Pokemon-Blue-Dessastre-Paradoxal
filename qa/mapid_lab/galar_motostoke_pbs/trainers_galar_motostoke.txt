@@ -1,0 +1,34 @@
+# Exact species/form/level from Sword/Shield. Team Yell moves left to stock
+# species learnset pending original move evidence; do not claim move parity.
+# The partner party is not a rival party, nor appended to the player save.
+[BLUE_GALAR_BUDEW_YELL_A,Recruta]
+Pokemon = ZIGZAGOON,9
+    Form = 1
+[BLUE_GALAR_BUDEW_YELL_B,Recruta]
+Pokemon = NICKIT,9
+[BLUE_GALAR_BUDEW_YELL_A,Recruta,1]
+Pokemon = ZIGZAGOON,9
+    Form = 1
+[BLUE_GALAR_BUDEW_YELL_B,Recruta,1]
+Pokemon = NICKIT,9
+[BLUE_GALAR_BUDEW_HOP_ALLY,Hop]
+Pokemon = WOOLOO,10
+    Moves = TACKLE,GROWL,DEFENSECURL
+Pokemon = ROOKIDEE,11
+    Moves = PECK,LEER
+Pokemon = SOBBLE,12
+    Moves = POUND,GROWL,WATERGUN,BIND
+[BLUE_GALAR_BUDEW_HOP_ALLY,Hop,1]
+Pokemon = WOOLOO,10
+    Moves = TACKLE,GROWL,DEFENSECURL
+Pokemon = ROOKIDEE,11
+    Moves = PECK,LEER
+Pokemon = GROOKEY,12
+    Moves = SCRATCH,GROWL,BRANCHPOKE,TAUNT
+[BLUE_GALAR_BUDEW_HOP_ALLY,Hop,2]
+Pokemon = WOOLOO,10
+    Moves = TACKLE,GROWL,DEFENSECURL
+Pokemon = ROOKIDEE,11
+    Moves = PECK,LEER
+Pokemon = SCORBUNNY,12
+    Moves = TACKLE,GROWL,EMBER,QUICKATTACK

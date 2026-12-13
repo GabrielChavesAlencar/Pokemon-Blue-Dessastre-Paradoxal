@@ -1,0 +1,13 @@
+# Galar base, first Motostoke hotel incident. Numberless source, not mounted.
+[BLUE_GALAR_BUDEW_YELL_A]
+Name = Recruta da Team Yell
+Gender = Male
+BaseMoney = 80
+[BLUE_GALAR_BUDEW_YELL_B]
+Name = Recruta da Team Yell
+Gender = Female
+BaseMoney = 80
+[BLUE_GALAR_BUDEW_HOP_ALLY]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 80

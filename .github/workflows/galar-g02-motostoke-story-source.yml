@@ -1,0 +1,34 @@
+name: Galar G02 - check dormant Motostoke story source
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_motostoke_pbs/**'
+      - 'qa/mapid_lab/galar_g02_motostoke_story_source.py'
+      - 'scripts/regions/GalarMotostokeFirstVisit.rb'
+      - 'scripts/regions/GalarMotostokeLift.rb'
+      - '.github/workflows/galar-g02-motostoke-story-source.yml'
+permissions:
+  contents: read
+jobs:
+  stage-motostoke-story:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the exact story rosters and that there are no campaign pins
+        run: |
+          ruby -c scripts/regions/GalarMotostokeFirstVisit.rb
+          ruby -c scripts/regions/GalarMotostokeLift.rb
+          ruby -r ./scripts/regions/GalarMotostokeFirstVisit.rb -r ./scripts/regions/GalarMotostokeLift.rb -e 'abort unless BlueGalarMotostokeFirstVisit::PINS.empty? && BlueGalarMotostokeLift::PINS.empty? && !BlueGalarMotostokeFirstVisit.active && !BlueGalarMotostokeLift.active'
+          python3 qa/mapid_lab/galar_g02_motostoke_story_source.py "$RUNNER_TEMP/g02-motostoke-story-inputs.json"
+      - name: Upload only the dormant source receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-motostoke-story-source-receipt
+          path: ${{ runner.temp }}/g02-motostoke-story-inputs.json
+          if-no-files-found: error
+          retention-days: 7
