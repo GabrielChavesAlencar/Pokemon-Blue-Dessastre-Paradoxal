@@ -25,6 +25,14 @@ module AlolaPrimaryV01KukuiZProbe
   end
   def self.hit; @hits+=1; end
 
+  # Essentials advances this one ordinary clock when reading play_time.
+  # All other statistics still need byte-identical values after the action.
+  def self.stat_payload(stats)
+    stats.instance_variables.reject { |field| field==:@play_time }.to_h do |field|
+      [field,Marshal.dump(stats.instance_variable_get(field))]
+    end
+  end
+
   def self.run(phase,nonce,saves,profile)
     AlolaPrimaryV01LillieProbe.ensure_stone_catalog
     slot=File.expand_path(SaveData.get_full_path("File A"))
@@ -55,15 +63,25 @@ module AlolaPrimaryV01KukuiZProbe
       dex=$player.pokedex
       statistics=$stats
       cash=$player.money
-      snapshots=[bag,dex,statistics].map { |x| Marshal.dump(x) }
+      snapshots=[bag,dex].map { |x| Marshal.dump(x) }
+      progress=stat_payload(statistics)
+      old_play_time=statistics.play_time
+      started=System.uptime
       J::Y.action(D::ID,8,D::AT,D::AT,8,timeout:90)
       A.need($bag.equal?(bag) && Marshal.dump($bag)==snapshots[0],"Kukui changed the player's bag")
       A.need($player.party==party && AlolaPrimaryV01Route2ReconProbe.roster_signature==party_signature,
         "Kukui changed the player's party")
       A.need($player.pokedex.equal?(dex) && Marshal.dump($player.pokedex)==snapshots[1],
         "Kukui changed the player's Pokédex")
-      A.need($stats.equal?(statistics) && Marshal.dump($stats)==snapshots[2],
-        "Kukui changed player's statistics during the interaction")
+      step_play_time=$stats.play_time
+      observed=stat_payload($stats)
+      changed=(progress.keys|observed.keys).select { |field| progress[field]!=observed[field] }
+      A.need($stats.equal?(statistics) && changed.empty?,
+        "Kukui changed campaign statistics during the interaction: #{changed.inspect}")
+      elapsed=System.uptime-started
+      A.need(step_play_time>=old_play_time && step_play_time-old_play_time<=elapsed+0.35,
+        "Kukui advanced the ordinary play clock outside elapsed time")
+      puts "ALOLA_PRIMARY_V01_KUKUI_NONCLOCK_STATS_UNCHANGED"
       A.need($player.money==cash,"Kukui changed the player's money")
     end
     if phase=="kukui_z_demo_v01"
