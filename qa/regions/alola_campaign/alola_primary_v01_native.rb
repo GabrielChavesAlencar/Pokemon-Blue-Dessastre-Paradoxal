@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[altar_ceremony_v01 altar_ceremony_v01_cold altar_ceremony_v01_win].include?(phase)
+      require_relative "alola_primary_v01_altar_ceremony_native"
+      return AlolaPrimaryV01AltarCeremonyProbe.run(phase,nonce,saves,profile)
+    end
     if %w[captainless_trial_v01 captainless_trial_v01_cold].include?(phase)
       require_relative "alola_primary_v01_captainless_trial_native"
       return AlolaPrimaryV01CaptainlessTrialProbe.run(phase,nonce,saves,profile)

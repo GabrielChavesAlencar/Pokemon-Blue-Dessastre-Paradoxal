@@ -119,6 +119,7 @@ from alola_primary_v01_vast_poni_caves import mount as mount_vast_poni_caves, AT
 from alola_primary_v01_vast_poni_third import mount as mount_vast_poni_third
 from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_final_valley
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
+from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4844,6 +4845,52 @@ def main():
         require(sha(canyon_trial_save)==canyon_trial_sha and sha(canyon_valley_save)==canyon_valley_sha,"captainless_trial modified the earlier save")
         print(canyon_trial_mark,flush=True)
         print(canyon_trial_cold,flush=True)
+        altar_trial_blob,altar_blob,altar_legs=mount_poni_altar((maps_root/"poni_altar_usum_v01.json").read_bytes(),
+            reg,canyon_sheet,tiles[route_slot],index,snap(data),canyon_caves_path.read_bytes())
+        canyon_caves_path.write_bytes(altar_trial_blob)
+        issued[canyon_caves_path.name.casefold()]=sha(canyon_caves_path)
+        altar_path=data/"Map6080.rxdata"
+        with altar_path.open("xb") as out:
+            out.write(altar_blob)
+        issued[altar_path.name.casefold()]=sha(altar_path)
+        index[6080]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Alola altar","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in altar_legs.items():
+            (data/f"alola-primary-v01-altar-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_altar_ceremony.rb","alola_primary_v01_altar_ceremony_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        altar_runner=runner/"blue-alola-primary-altar-ceremony-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (altar_runner/subdir).mkdir(parents=True)
+        altar_save=altar_runner/"saves"/canyon_trial_save.name
+        shutil.copyfile(canyon_trial_save,altar_save)
+        require(sha(altar_save)==canyon_trial_sha,"altar_ceremony needs authentic previous checkpoint")
+        altar_env=dict(env,APPDATA=str(altar_runner/"appdata"),LOCALAPPDATA=str(altar_runner/"local"),
+                        USERPROFILE=str(altar_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(altar_runner))
+        altar_mark="ALOLA_PRIMARY_V01_ALTAR_FUSION_DEFEAT_NATIVE_OK"
+        altar_cold="ALOLA_PRIMARY_V01_ALTAR_FUSION_REOPEN_OK"
+        boot(game,altar_runner,"altar_ceremony_v01",f"{nonce},{altar_mark},6080,8",altar_env,1,timeout=480)
+        altar_sha=sha(altar_save)
+        require(altar_sha!=canyon_trial_sha and list((altar_runner/"saves").iterdir())==[altar_save],
+                "altar_ceremony did not produce a single checkpoint")
+        boot(game,altar_runner,"altar_ceremony_v01_cold",f"{nonce},{altar_cold},6080,8",altar_env,1,timeout=170)
+        require(sha(altar_save)==altar_sha and sha(canyon_trial_save)==canyon_trial_sha,"altar_ceremony modified the earlier save")
+        print(altar_mark,flush=True)
+        print(altar_cold,flush=True)
+        altar_win_profile=runner/"blue-alola-primary-altar-win-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (altar_win_profile/subdir).mkdir(parents=True)
+        altar_win_save=altar_win_profile/"saves"/canyon_trial_save.name
+        shutil.copyfile(canyon_trial_save,altar_win_save)
+        win_env=dict(env,APPDATA=str(altar_win_profile/"appdata"),LOCALAPPDATA=str(altar_win_profile/"local"),
+                     USERPROFILE=str(altar_win_profile/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(altar_win_profile))
+        win_marker="ALOLA_PRIMARY_V01_ALTAR_FUSION_VICTORY_NATIVE_OK"
+        boot(game,altar_win_profile,"altar_ceremony_v01_win",f"{nonce},{win_marker},6080,8",win_env,1,timeout=480)
+        require(sha(altar_win_save)==canyon_trial_sha and sha(altar_save)==altar_sha,"altar win altered authoritative scenario saves")
+        print(win_marker,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

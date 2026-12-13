@@ -590,3 +590,6 @@ Os portais invisíveis existentes são eventos de **Ação**, não de contato. A
 
 ### Prova sem Capitão: Dragon’s Den
 A inscrição abre a prova mediante escolha. Jangmo-o Lv. 42 e Hakamo-o Lv. 44 são emboscadas de contato no corredor. Kommo-o Lv. 49 traz Roseli Berry, aura de +1 em cinco atributos e SOS Noivern/Scizor adaptativos pelo HP. Capturas durante a prova ficam desativadas. A vitória e o recebimento de Dragonium Z são separados para que uma bolsa cheia não perca o cristal. A condição de saída é verdadeira só com o cristal, mas o altar ainda não foi conectado nesta revisão. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_24).
+
+### Altar da edição (6080) e primeira luta com Necrozma
+Dragonium Z libera a escadaria, e Lillie toca a flauta oposta à do jogador. Nebby evolui para Solgaleo em Ultra Sun ou Lunala em Ultra Moon. A fusão usa Dusk Mane/Dawn Wings Lv. 50 conforme a edição, sem captura. Tanto a vitória quanto a derrota legítimas levam à partida de Necrozma e à fala do Esquadrão Ultra. Os dois caminhos de resultado têm roteiros separados para o Game.exe; a viagem por Ultra Warp Ride é a próxima fase. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25).
