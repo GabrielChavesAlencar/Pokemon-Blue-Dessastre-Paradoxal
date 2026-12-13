@@ -111,6 +111,7 @@ from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
 from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
 from alola_primary_v01_hapu_ceremony import mount as mount_hapu_ceremony
 from alola_primary_v01_exeggutor_ferry import mount as mount_exeggutor_ferry
+from alola_primary_v01_exeggutor_rescue import mount as mount_exeggutor_rescue
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4594,6 +4595,32 @@ def main():
         require(sha(exeggutor_ferry_save)==exeggutor_ferry_sha and sha(hapu_save)==hapu_sha,"exeggutor_ferry modified the earlier save")
         print(exeggutor_ferry_mark,flush=True)
         print(exeggutor_ferry_cold,flush=True)
+        ex_rescue_blob,ex_rescue_legs=mount_exeggutor_rescue(exeggutor_path.read_bytes(),tiles[route_slot])
+        exeggutor_path.write_bytes(ex_rescue_blob)
+        issued[exeggutor_path.name.casefold()]=sha(exeggutor_path)
+        for tag,leg in ex_rescue_legs.items():
+            (data/f"alola-primary-v01-exeggutor-rescue-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_exeggutor_rescue.rb","alola_primary_v01_exeggutor_rescue_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        exeggutor_rescue_runner=runner/"blue-alola-primary-exeggutor-rescue-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (exeggutor_rescue_runner/subdir).mkdir(parents=True)
+        exeggutor_rescue_save=exeggutor_rescue_runner/"saves"/exeggutor_ferry_save.name
+        shutil.copyfile(exeggutor_ferry_save,exeggutor_rescue_save)
+        require(sha(exeggutor_rescue_save)==exeggutor_ferry_sha,"exeggutor_rescue needs authentic previous checkpoint")
+        exeggutor_rescue_env=dict(env,APPDATA=str(exeggutor_rescue_runner/"appdata"),LOCALAPPDATA=str(exeggutor_rescue_runner/"local"),
+                        USERPROFILE=str(exeggutor_rescue_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(exeggutor_rescue_runner))
+        exeggutor_rescue_mark="ALOLA_PRIMARY_V01_THREE_PINSIR_NATIVE_OK"
+        exeggutor_rescue_cold="ALOLA_PRIMARY_V01_THREE_PINSIR_REOPEN_OK"
+        boot(game,exeggutor_rescue_runner,"exeggutor_rescue_v01",f"{nonce},{exeggutor_rescue_mark},6078,5",exeggutor_rescue_env,1,timeout=460)
+        exeggutor_rescue_sha=sha(exeggutor_rescue_save)
+        require(exeggutor_rescue_sha!=exeggutor_ferry_sha and list((exeggutor_rescue_runner/"saves").iterdir())==[exeggutor_rescue_save],
+                "exeggutor_rescue did not produce a single checkpoint")
+        boot(game,exeggutor_rescue_runner,"exeggutor_rescue_v01_cold",f"{nonce},{exeggutor_rescue_cold},6078,5",exeggutor_rescue_env,1,timeout=170)
+        require(sha(exeggutor_rescue_save)==exeggutor_rescue_sha and sha(exeggutor_ferry_save)==exeggutor_ferry_sha,"exeggutor_rescue modified the earlier save")
+        print(exeggutor_rescue_mark,flush=True)
+        print(exeggutor_rescue_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
