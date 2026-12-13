@@ -47,8 +47,11 @@ module BlueAlolaV01Route3Seam
     return false unless defined?(BlueAlolaV01MeadowPath) &&
       BlueAlolaV01MeadowPath.exact_page?(events[2],:into_meadow)
     return true if events.keys.sort==[1,2]
-    events.keys.sort==[1,2,3,4] && defined?(BlueAlolaV01Route3Hau) &&
+    return false unless defined?(BlueAlolaV01Route3Hau) &&
       [3,4].all? { |id| BlueAlolaV01Route3Hau.owned_page?(events[id],id) }
+    return true if events.keys.sort==[1,2,3,4]
+    events.keys.sort==[1,2,3,4,5] && defined?(BlueAlolaV01Route3Return) &&
+      BlueAlolaV01Route3Return.exact_page?(events[5],:into_route1)
   end
 
   def self.can_enter?

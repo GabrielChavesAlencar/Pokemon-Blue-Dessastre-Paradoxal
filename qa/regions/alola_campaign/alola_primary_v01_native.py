@@ -39,6 +39,7 @@ from alola_primary_v01_seaward_rescue import mount as mount_seaward_rescue
 from alola_primary_v01_melemele_wild import stage as stage_melemele_wild
 from alola_primary_v01_route3_hau import mount as mount_route3_hau
 from alola_primary_v01_route3_bridge import stage as stage_route3_bridge
+from alola_primary_v01_route3_return import mount as mount_route3_return
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1937,6 +1938,39 @@ def main():
                 sha(route3_path)==issued[route3_path.name.casefold()],"Route 3 crossing wrote a previous save or terrain")
         print(r3_bridge_mark,flush=True)
         print(r3_bridge_cold,flush=True)
+        route_paths={6012:route3_path,6010:route_map}
+        require(all(sha(p)==issued[p.name.casefold()] for p in route_paths.values()),
+                "Route 3 return needs the approved Route 1 and Route 3")
+        return_maps,return_legs=mount_route3_return(route3_path.read_bytes(),route_map.read_bytes(),tiles[route_slot])
+        for mid,out in return_maps.items():
+            p=route_paths[mid]
+            p.write_bytes(out)
+            issued[p.name.casefold()]=sha(p)
+        for tag,leg in return_legs.items():
+            (data/f"alola-primary-v01-route3-return-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route3_return.rb","alola_primary_v01_route3_return_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route3_return=runner/"blue-alola-primary-route3-return-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route3_return/subdir).mkdir(parents=True)
+        route3_return_save=route3_return/"saves"/route3_bridge_save.name
+        shutil.copyfile(route3_bridge_save,route3_return_save)
+        require(sha(route3_return_save)==r3_bridge_sha,"Route 3 return needs its real bridge checkpoint")
+        route3_return_env=dict(env,APPDATA=str(route3_return/"appdata"),LOCALAPPDATA=str(route3_return/"local"),
+                              USERPROFILE=str(route3_return/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route3_return))
+        route3_return_mark="ALOLA_PRIMARY_V01_ROUTE3_TO_IKI_NATIVE_OK"
+        route3_return_cold="ALOLA_PRIMARY_V01_ROUTE3_TO_IKI_REOPEN_OK"
+        boot(game,route3_return,"route3_return_v01",f"{nonce},{route3_return_mark},6000,3",route3_return_env,1,timeout=225)
+        route3_return_sha=sha(route3_return_save)
+        require(route3_return_sha!=r3_bridge_sha and list((route3_return/"saves").iterdir())==[route3_return_save],
+                "Route 3 return did not write a disposable Iki checkpoint")
+        boot(game,route3_return,"route3_return_v01_cold",f"{nonce},{route3_return_cold},6000,3",route3_return_env,1,timeout=200)
+        require(sha(route3_return_save)==route3_return_sha and sha(route3_bridge_save)==r3_bridge_sha and
+                sha(route3_hau_save)==rival_sha and sha(route_map)==issued[route_map.name.casefold()],
+                "Route 3 return changed an earlier save or previously mounted entry")
+        print(route3_return_mark,flush=True)
+        print(route3_return_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
