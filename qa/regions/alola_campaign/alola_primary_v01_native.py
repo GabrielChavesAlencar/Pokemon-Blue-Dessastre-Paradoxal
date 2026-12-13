@@ -44,6 +44,7 @@ from alola_primary_v01_iki_grand_trial import mount as mount_iki_grand_trial
 from alola_primary_v01_tauros_iki import mount as mount_tauros_iki
 from alola_primary_v01_photo_club import mount as mount_photo_club, approaches as photo_approaches
 from alola_primary_v01_mantine_crossing import mount as mount_mantine, approaches as mantine_approaches
+from alola_primary_v01_heahea_story import mount as mount_heahea_story
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2130,6 +2131,44 @@ def main():
                 sha(beach_path)==issued[beach_path.name.casefold()],"Mantine changed earlier maps or saves")
         print(mantine_mark,flush=True)
         print(mantine_cold,flush=True)
+        akala_paths={mid:data/f"Map{mid}.rxdata" for mid in (6041,6002)}
+        require(all(sha(p)==issued[p.name.casefold()] for p in akala_paths.values()),
+                "Heahea story needs the exact approved beach and city")
+        story_maps,heahea_legs=mount_heahea_story(akala_paths[6041].read_bytes(),akala_paths[6002].read_bytes(),tiles[route_slot])
+        for mid,raw in story_maps.items():
+            p=akala_paths[mid]
+            p.write_bytes(raw)
+            issued[p.name.casefold()]=sha(p)
+        kalos_art=(game/"Graphics/Trainers/YOUNGSTER.png").read_bytes()
+        require(len(kalos_art)==1847 and sha1(b"blob 1847\0"+kalos_art).hexdigest()=="b430a0a4f6011a9a815b18c7c84d1407cc5b7617",
+                "wrong placeholder Kalos trainer art")
+        with (game/"Graphics/Trainers/ALOLA_V01_KALOS_GUEST_QA.png").open("xb") as out:
+            out.write(kalos_art)
+        for tag,leg in heahea_legs.items():
+            (data/f"alola-primary-v01-heahea-story-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_heahea_story.rb","alola_primary_v01_heahea_story_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        heahea_story=runner/"blue-alola-primary-heahea-story-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (heahea_story/subdir).mkdir(parents=True)
+        heahea_story_save=heahea_story/"saves"/mantine_save.name
+        shutil.copyfile(mantine_save,heahea_story_save)
+        require(sha(heahea_story_save)==mantine_sha,"Heahea story needs real Mantine arrival")
+        heahea_story_env=dict(env,APPDATA=str(heahea_story/"appdata"),LOCALAPPDATA=str(heahea_story/"local"),
+                             USERPROFILE=str(heahea_story/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(heahea_story))
+        heahea_story_mark="ALOLA_PRIMARY_V01_HEAHEA_USUM_STORY_NATIVE_OK"
+        heahea_story_cold="ALOLA_PRIMARY_V01_HEAHEA_USUM_STORY_REOPEN_OK"
+        boot(game,heahea_story,"heahea_story_v01",f"{nonce},{heahea_story_mark},6002,6",heahea_story_env,1,timeout=285)
+        heahea_story_sha=sha(heahea_story_save)
+        require(heahea_story_sha!=mantine_sha and list((heahea_story/"saves").iterdir())==[heahea_story_save],
+                "Heahea did not save the Route 4 directions")
+        boot(game,heahea_story,"heahea_story_v01_cold",f"{nonce},{heahea_story_cold},6002,6",heahea_story_env,1,timeout=170)
+        require(sha(heahea_story_save)==heahea_story_sha and sha(mantine_save)==mantine_sha and
+                all(sha(p)==issued[p.name.casefold()] for p in akala_paths.values()),
+                "Heahea story changed an earlier arrival save or approved maps")
+        print(heahea_story_mark,flush=True)
+        print(heahea_story_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

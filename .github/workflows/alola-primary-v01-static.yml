@@ -131,3 +131,5 @@ jobs:
           assert [b["map_id"],c["map_id"]]==[6041,6002]
           print("ALOLA_PRIMARY_V01_HEAHEA_APPROVED_ART_OWNERS_OK")
           PY
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_heahea_story.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_heahea_story_native.rb

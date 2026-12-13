@@ -130,7 +130,8 @@ module BlueAlolaV01MantineCrossing
 
     def into_city?
       st=state
-      !!(st && st["mantine"]=="sailed" && actual_port(:into_city))
+      story_ready=!defined?(BlueAlolaV01HeaheaStory) || BlueAlolaV01HeaheaStory.visited_beach?
+      !!(st && st["mantine"]=="sailed" && story_ready && actual_port(:into_city))
     end
 
     def into_beach?
