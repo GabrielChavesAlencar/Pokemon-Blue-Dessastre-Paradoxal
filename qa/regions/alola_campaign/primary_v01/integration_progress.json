@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 28,
+    "code_started": 29,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -223,7 +223,7 @@
       "key": "exteriors-20",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada/retorno pela Rota 6 e caminho para fachada programados. Pendentes interior do Domo, Rota 7, serviços, NPCs e itens."
+      "review": "Entrada/retorno pela Rota 6, fachada e passagem interna ao Domo programados. Rota 7, serviços, NPCs e itens pendentes."
     },
     {
       "key": "exteriors-21",
@@ -480,8 +480,9 @@
     },
     {
       "key": "interiors-08",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Saguão e arena com trajetos recíprocos, apresentação do Mascarado e MapID 6056 programados. O combate Royal e a saída para Rota 7 ainda não foram implementados."
     },
     {
       "key": "interiors-09",

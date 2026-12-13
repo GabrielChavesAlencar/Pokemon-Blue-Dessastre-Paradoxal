@@ -52,6 +52,7 @@ from alola_primary_v01_route5_story import mount as mount_route5_story
 from alola_primary_v01_brooklet_lana import mount as mount_brooklet_lana
 from alola_primary_v01_brooklet_trial import mount as mount_brooklet_trial
 from alola_primary_v01_route6_corridor import mount as mount_route6_corridor
+from alola_primary_v01_royal_dome import mount as mount_royal_dome
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2428,6 +2429,42 @@ def main():
                 "Route 6 altered an earlier QA save")
         print(route6_mark,flush=True)
         print(route6_cold,flush=True)
+        royal_path=data/"Map6004.rxdata"
+        lobby_maps,lobby_legs=mount_royal_dome(royal_path.read_bytes(),
+            (maps_root/"royal_dome_usum_v01.json").read_bytes(),reg,tiles[route_slot],tiles[home_slot],index,snap(data))
+        royal_path.write_bytes(lobby_maps[6004])
+        issued[royal_path.name.casefold()]=sha(royal_path)
+        dome_path=data/"Map6056.rxdata"
+        with dome_path.open("xb") as out:
+            out.write(lobby_maps[6056])
+        issued[dome_path.name.casefold()]=sha(dome_path)
+        index[6056]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Battle Royal Dome","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in lobby_legs.items():
+            (data/f"alola-primary-v01-dome-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_royal_dome.rb","alola_primary_v01_royal_dome_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        royal_dome=runner/"blue-alola-primary-royal-dome-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (royal_dome/subdir).mkdir(parents=True)
+        royal_dome_save=royal_dome/"saves"/route6_save.name
+        shutil.copyfile(route6_save,royal_dome_save)
+        require(sha(royal_dome_save)==route6_sha,"Dome needs the authenticated Royal Avenue arrival")
+        royal_dome_env=dict(env,APPDATA=str(royal_dome/"appdata"),LOCALAPPDATA=str(royal_dome/"local"),
+                           USERPROFILE=str(royal_dome/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(royal_dome))
+        royal_dome_mark="ALOLA_PRIMARY_V01_ROYAL_DOME_NATIVE_OK"
+        royal_dome_cold="ALOLA_PRIMARY_V01_ROYAL_DOME_REOPEN_OK"
+        boot(game,royal_dome,"royal_dome_v01",f"{nonce},{royal_dome_mark},6056,4",royal_dome_env,1,timeout=200)
+        royal_dome_sha=sha(royal_dome_save)
+        require(royal_dome_sha!=route6_sha and list((royal_dome/"saves").iterdir())==[royal_dome_save],
+                "Battle Royal did not preserve its owned interior arrival")
+        boot(game,royal_dome,"royal_dome_v01_cold",f"{nonce},{royal_dome_cold},6056,4",royal_dome_env,1,timeout=220)
+        require(sha(royal_dome_save)==royal_dome_sha and sha(route6_save)==route6_sha,"Battle Royal altered a prior save")
+        print(royal_dome_mark,flush=True)
+        print(royal_dome_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

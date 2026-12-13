@@ -346,3 +346,7 @@ Candidata USUM: os Wishiwashi dos lagos 2 e 3 têm níveis 17 e 18; os dois Dewp
 ### Rancho, Rota 6 e Royal Avenue
 
 Nas matrizes aprovadas, a saída sul do Rancho abre quando os dois Sudowoodo reconhecem o marco de Lana. A partir do norte de 6015, o encontro de Hapu/Drifloon e o Drowzee Lv. 17 do recruta liberam a entrada recíproca de Royal Avenue (6004). A fachada do Domo foi ligada à praça; seu interior e a Rota 7 continuam fechados. Esta rodada não entrega ainda a luta opcional da Ultra Recon, os acessos laterais a Paniola/Heahea, os treinadores regulares, serviços/itens ou encontros de grama. Roteiro e ordem: [Thonky, Rota 6](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-6). Prova Game.exe de recusa, derrota, revanche, ida e volta e reabertura escrita para o lote final.
+
+### Battle Royal Dome: saguão e arena
+
+Os dois setores aprovados foram mantidos sem alterar suas matrizes. Ambos usam o dono existente MapID 6056, separados por parede e por uma transferência explícita de ida e volta. A porta exterior é o tile real de entrada na fachada, não o marcador da praça. O acesso à arena exige a apresentação do Mascarado (sprite provisório de Kanto), após a vitória autêntica sobre Skull na Rota 6. A batalha de quatro lados, Kiawe e a Rota 7 continuam fechados. Roteiro de Game.exe para percorrer e reabrir os setores foi escrito, não executado.
