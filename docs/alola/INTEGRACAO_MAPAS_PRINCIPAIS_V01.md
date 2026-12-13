@@ -581,3 +581,6 @@ A passagem baixa sai no patamar intermediário, que tem só dois tiles secos e �
 
 ### Terceira galeria de Vast Poni, adaptação funcional de QA
 O desenho de USUM mostra a entrada curva, o salão de blocos, a escada e o lago subterrâneo ao norte. Essa passagem recebeu um setor autoral separado (filho 6110), usando as tiles existentes, sem copiar pixels da referência nem substituir os setores já aprovados. No ramo de QA, Machamp empurra o bloco antes de a escada ligar os dois níveis. Não há cenário de surfe ou atalhos do lago ativados nesta rodada. [Mapa de USUM usado como referência](https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml).
+
+### Treinadores do vale final
+Hiroshi, Heather e Eric marcam três vitórias separadas depois de atravessar a terceira galeria. A cura de Lillie acontece depois dos três confrontos e marca a entrada futura da prova sem capitão, ainda sem desviar ao altar. [Sequência de USUM](https://pente.koro-pokemon.com/usum/map-poni-no-daikyoukoku.shtml).

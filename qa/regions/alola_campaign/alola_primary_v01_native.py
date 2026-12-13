@@ -117,6 +117,7 @@ from alola_primary_v01_poni_skull_gate import mount as mount_poni_skull_gate
 from alola_primary_v01_vast_poni_entry import mount as mount_vast_poni_entry
 from alola_primary_v01_vast_poni_caves import mount as mount_vast_poni_caves, ATLAS as PONI_CAVES_ATLAS
 from alola_primary_v01_vast_poni_third import mount as mount_vast_poni_third
+from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_final_valley
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4788,6 +4789,32 @@ def main():
         require(sha(canyon_third_save)==canyon_third_sha and sha(canyon_galleries_save)==canyon_galleries_sha,"vast_poni_third modified the earlier save")
         print(canyon_third_mark,flush=True)
         print(canyon_third_cold,flush=True)
+        valley_blob,valley_legs=mount_vast_poni_final_valley(canyon_exterior_path.read_bytes(),tiles[route_slot])
+        canyon_exterior_path.write_bytes(valley_blob)
+        issued[canyon_exterior_path.name.casefold()]=sha(canyon_exterior_path)
+        for tag,leg in valley_legs.items():
+            (data/f"alola-primary-v01-vast-poni-valley-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_vast_poni_final_valley.rb","alola_primary_v01_vast_poni_final_valley_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        canyon_valley_runner=runner/"blue-alola-primary-vast-poni-final-valley-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (canyon_valley_runner/subdir).mkdir(parents=True)
+        canyon_valley_save=canyon_valley_runner/"saves"/canyon_third_save.name
+        shutil.copyfile(canyon_third_save,canyon_valley_save)
+        require(sha(canyon_valley_save)==canyon_third_sha,"vast_poni_final_valley needs authentic previous checkpoint")
+        canyon_valley_env=dict(env,APPDATA=str(canyon_valley_runner/"appdata"),LOCALAPPDATA=str(canyon_valley_runner/"local"),
+                        USERPROFILE=str(canyon_valley_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(canyon_valley_runner))
+        canyon_valley_mark="ALOLA_PRIMARY_V01_VAST_PONI_VALLEY_NATIVE_OK"
+        canyon_valley_cold="ALOLA_PRIMARY_V01_VAST_PONI_VALLEY_REOPEN_OK"
+        boot(game,canyon_valley_runner,"vast_poni_final_valley_v01",f"{nonce},{canyon_valley_mark},6079,14",canyon_valley_env,1,timeout=480)
+        canyon_valley_sha=sha(canyon_valley_save)
+        require(canyon_valley_sha!=canyon_third_sha and list((canyon_valley_runner/"saves").iterdir())==[canyon_valley_save],
+                "vast_poni_final_valley did not produce a single checkpoint")
+        boot(game,canyon_valley_runner,"vast_poni_final_valley_v01_cold",f"{nonce},{canyon_valley_cold},6079,14",canyon_valley_env,1,timeout=170)
+        require(sha(canyon_valley_save)==canyon_valley_sha and sha(canyon_third_save)==canyon_third_sha,"vast_poni_final_valley modified the earlier save")
+        print(canyon_valley_mark,flush=True)
+        print(canyon_valley_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

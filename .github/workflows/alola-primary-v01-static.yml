@@ -833,3 +833,6 @@ jobs:
           assert asset((root/"vast_poni_third_qa_v01.json").read_bytes(),reg)["size"]==[44,34]
           print("ALOLA_PRIMARY_V01_VAST_PONI_THIRD_GALLERY_REPRODUCIBLE_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_final_valley.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_final_valley_native.rb
