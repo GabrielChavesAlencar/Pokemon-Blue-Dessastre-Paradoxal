@@ -940,3 +940,5 @@ jobs:
           python3 -B qa/regions/alola_campaign/test_alola_android_preview.py
           ruby -c qa/regions/alola_campaign/alola_android_preview.rb
           ruby qa/regions/alola_campaign/test_alola_android_preview_storage.rb
+
+          python3 -B qa/regions/alola_campaign/test_alola_android_shared_preflight.py
