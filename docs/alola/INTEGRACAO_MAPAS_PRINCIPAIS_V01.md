@@ -539,3 +539,6 @@ A tabela de USUM usa Lv. 41–44 com Granbull 20%, Pelipper 30%, Gastrodon East 
 
 ### Poni Wilds: treinadores e prêmio de Julia
 Elwood, Cara/Douglas, Lindsey, Kekoa e Fil usam as equipes de USUM; a dupla precisa de dois Pokémon aptos e não concede um parceiro inventado. Lindsey tem Toxapex com Poisonium Z. Julia só luta depois dos cinco desafios e usa as quatro formas de Oricorio Lv. 46 com Focus Sash; entrega uma Focus Sash, com resgate posterior se faltar espaço. Cara e Julia usam sprites provisórios já presentes no jogo. Os encontros selvagens e os mapas não foram trocados para montar os treinadores. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).
+
+### Objetos de Poni Wilds e Poni Beach
+Rare Candy oculta, Max Potion, Dusk Stone e adesivo no muro foram posicionados na versão de USUM, e Poni Beach recebeu Max Repel. Um item que não cabe na bolsa fica onde estava; o adesivo salva separadamente. Pérolas regeneráveis, minigame de Mantine e os montes de frutas não foram tratados como itens de coleta única. [Poni Wilds, itens de USUM](https://www.serebii.net/pokearth/alola/poniwilds.shtml).

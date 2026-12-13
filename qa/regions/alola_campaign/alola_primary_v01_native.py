@@ -105,6 +105,7 @@ from alola_primary_v01_aether_depart_poni import mount as mount_aether_depart_po
 from alola_primary_v01_poni_wilds import mount as mount_poni_wilds
 from alola_primary_v01_poni_wild_encounters import trial as trial_poni_grass
 from alola_primary_v01_poni_wilds_trainers import mount as mount_poni_trainers
+from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4338,6 +4339,33 @@ def main():
         require(sha(poni_trainers_save)==poni_trainers_sha and sha(poni_grass_save)==poni_grass_sha,"poni_wilds_trainers modified the earlier save")
         print(poni_trainers_mark,flush=True)
         print(poni_trainers_cold,flush=True)
+        poni_item_maps,poni_item_legs=mount_poni_pickups(poni_wilds_path.read_bytes(),poni_beach_path.read_bytes(),tiles[route_slot])
+        for mid,dest in ((6074,poni_wilds_path),(6073,poni_beach_path)):
+            dest.write_bytes(poni_item_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+        for tag,leg in poni_item_legs.items():
+            (data/f"alola-primary-v01-poni-pickups-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_poni_pickups.rb","alola_primary_v01_poni_pickups_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        poni_items_runner=runner/"blue-alola-primary-poni-pickups-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (poni_items_runner/subdir).mkdir(parents=True)
+        poni_items_save=poni_items_runner/"saves"/poni_trainers_save.name
+        shutil.copyfile(poni_trainers_save,poni_items_save)
+        require(sha(poni_items_save)==poni_trainers_sha,"poni_pickups needs authentic previous checkpoint")
+        poni_items_env=dict(env,APPDATA=str(poni_items_runner/"appdata"),LOCALAPPDATA=str(poni_items_runner/"local"),
+                        USERPROFILE=str(poni_items_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(poni_items_runner))
+        poni_items_mark="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_ITEMS_NATIVE_OK"
+        poni_items_cold="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_ITEMS_REOPEN_OK"
+        boot(game,poni_items_runner,"poni_pickups_v01",f"{nonce},{poni_items_mark},6074,13",poni_items_env,1,timeout=480)
+        poni_items_sha=sha(poni_items_save)
+        require(poni_items_sha!=poni_trainers_sha and list((poni_items_runner/"saves").iterdir())==[poni_items_save],
+                "poni_pickups did not produce a single checkpoint")
+        boot(game,poni_items_runner,"poni_pickups_v01_cold",f"{nonce},{poni_items_cold},6074,13",poni_items_env,1,timeout=170)
+        require(sha(poni_items_save)==poni_items_sha and sha(poni_trainers_save)==poni_trainers_sha,"poni_pickups modified the earlier save")
+        print(poni_items_mark,flush=True)
+        print(poni_items_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
