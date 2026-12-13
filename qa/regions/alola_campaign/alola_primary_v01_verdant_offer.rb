@@ -43,7 +43,11 @@ module BlueAlolaV01VerdantOffer
     def play
       r=state
       return :unavailable unless r && actor?
-      return :already_started if r["started"]
+      if r["started"]
+        stage=defined?(BlueAlolaV01VerdantExit) && BlueAlolaV01VerdantExit.state
+        return BlueAlolaV01VerdantExit.handle_offer if stage
+        return :already_started
+      end
       say("Ilima: Procure os Pokémon nos esconderijos. Você não poderá sair até terminar a prova.")
       return :declined unless confirm?
       return :unavailable unless actor? && state==r && verified_gallery?

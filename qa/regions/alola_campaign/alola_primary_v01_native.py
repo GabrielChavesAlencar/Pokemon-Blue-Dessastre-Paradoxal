@@ -1688,6 +1688,28 @@ def main():
         print("ALOLA_PRIMARY_V01_VERDANT_NATIVE_CAUGHT",*caught["caught"][1:],flush=True)
         print(capture_mark,flush=True)
         print(capture_cold,flush=True)
+        for name in ("alola_primary_v01_verdant_exit.rb","alola_primary_v01_verdant_exit_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        exit_proof=runner/"blue-alola-primary-verdant-ilima-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (exit_proof/subdir).mkdir(parents=True)
+        exit_save=exit_proof/"saves"/post_save.name
+        # Ilima doesn't depend on capture. Exercise the earlier proof save.
+        shutil.copyfile(post_save,exit_save)
+        require(sha(exit_save)==post_sha,"Ilima needs the original post-Recon return")
+        exit_env=dict(env,APPDATA=str(exit_proof/"appdata"),LOCALAPPDATA=str(exit_proof/"local"),
+                      USERPROFILE=str(exit_proof/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(exit_proof))
+        exit_mark="ALOLA_PRIMARY_V01_VERDANT_ILIMA_RELEASE_NATIVE_OK"
+        exit_cold="ALOLA_PRIMARY_V01_VERDANT_ILIMA_RELEASE_REOPEN_OK"
+        boot(game,exit_proof,"verdant_ilima_exit_v01",f"{nonce},{exit_mark},6011,27",exit_env,1,timeout=180)
+        exit_sha=sha(exit_save)
+        require(exit_sha!=post_sha and list((exit_proof/"saves").iterdir())==[exit_save],
+                "Ilima didn't write its separate proof save")
+        boot(game,exit_proof,"verdant_ilima_exit_v01_cold",f"{nonce},{exit_cold},6011,27",exit_env,1,timeout=150)
+        require(sha(exit_save)==exit_sha and sha(post_save)==post_sha and sha(capture_save)==capture_sha and
+                not (data/"Map6012.rxdata").exists(),"Ilima changed the previous save or opened an unverified map")
+        print(exit_mark,flush=True)
+        print(exit_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1710,6 +1732,8 @@ def main():
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
         "verdant_capture_native":True,"verdant_capture_cold":True,"verdant_caught_species":caught["caught"][1],
         "verdant_caught_form":caught["caught"][2],"verdant_caught_ball":caught["caught"][4],"verdant_capture_route3_open":False,
+        "verdant_ilima_release_native":True,"verdant_ilima_release_cold":True,
+        "verdant_ilima_release_capture_required":False,"verdant_ilima_route3_mounted":False,
         "verdant_wild_table_native":True,"verdant_wild_native_draws":600,"verdant_wild_source_range":[8,11],
         "verdant_wild_source_weights":[35,35,30],"verdant_wild_route3_open":False,
         "verdant_post_recon_native":True,"verdant_post_recon_cold":True,
