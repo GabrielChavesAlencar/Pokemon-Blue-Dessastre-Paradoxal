@@ -1,0 +1,31 @@
+name: Galar G03 - author the Route 5 bridge story sequence
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g03-route5-story-source.yml'
+      - 'scripts/regions/GalarRoute5Story.rb'
+      - 'tests/mapid_galar_g03_route5_story_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  verify-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify battle order, bike rules and repeat-safe rewards
+        run: |
+          set -euo pipefail
+          ruby -c scripts/regions/GalarRoute5Story.rb
+          ruby tests/mapid_galar_g03_route5_story_source_fixture.rb | tee "$RUNNER_TEMP/galar-route5-story-receipt.txt"
+      - name: Store only the source-check receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g03-route5-story-source-receipt
+          path: ${{ runner.temp }}/galar-route5-story-receipt.txt
+          if-no-files-found: error
+          retention-days: 7
