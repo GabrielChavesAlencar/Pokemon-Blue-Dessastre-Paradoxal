@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_hapu_grand_trial import mount as mount_hapu_grand_trial
 from alola_primary_v01_mina_totem import mount as mount_mina_totem
 from alola_primary_v01_final_petals import mount as mount_final_petals
 from alola_primary_v01_wela_petals import mount as mount_wela_petals
@@ -5167,6 +5168,11 @@ def main():
         mina_houseboat_path.write_bytes(mount_mina_totem(mina_houseboat_path.read_bytes(),tiles[home_slot]))
         issued[mina_houseboat_path.name.casefold()]=sha(mina_houseboat_path)
         shutil.copy2(Path(__file__).with_name("alola_primary_v01_mina_totem.rb"),data/"alola_primary_v01_mina_totem.rb")
+        exeggutor_path.write_bytes(mount_hapu_grand_trial(exeggutor_path.read_bytes(),tiles[route_slot]))
+        issued[exeggutor_path.name.casefold()]=sha(exeggutor_path)
+        with (game/"Graphics/Trainers/ALOLA_V01_HAPU_GRAND_QA.png").open("xb") as out:
+            out.write(mina_donor.read_bytes())
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_hapu_grand_trial.rb"),data/"alola_primary_v01_hapu_grand_trial.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

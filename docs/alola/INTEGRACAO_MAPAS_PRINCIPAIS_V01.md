@@ -626,3 +626,6 @@ Sophocles batalha em Ultra Sun e entrega a Pétala Amarela sem luta em Ultra Moo
 
 ### Totem Ribombee e conclusão da prova de Mina
 A Flor Arco-íris usa as sete pétalas, sem perder itens se a bolsa não aceitar o prêmio. Ribombee Lv. 55 usa Occa Berry e aura +2 em cinco atributos. Pelipper vem primeiro por padrão; se Blissey for chamada primeiro por HP abaixo de dois terços, o Pelipper ainda pode entrar depois. Nenhum aliado pode ser chamado indefinidamente. Derrota permite revanche; vitória e Fairium Z são passos separados. Com o cristal recebido, pode começar a Grande Prova de Hapu. Prova completa no motor ainda pendente.
+
+### Grande Prova de Poni: Hapu na Ilha Exeggutor
+Só após receber Fairium Z, a balsa existente anuncia a revisita e Hapu aparece perto do pedestal da flauta no nível superior. Golurk, Gastrodon, Flygon e Mudsdale seguem o time de USUM. A vitória, o Groundium Z e o selo regional de Poni não sobrescrevem insígnias ou progresso de outras regiões. Derrota permite revanche; bolsa cheia mantém o prêmio. Hapu encaminha à escadaria norte de Tapu Village, ainda aguardando a montagem de Lanakila. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Poni_Grand_Trial).

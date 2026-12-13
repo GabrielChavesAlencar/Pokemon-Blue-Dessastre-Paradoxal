@@ -41,7 +41,12 @@ module BlueAlolaV01ExeggutorFerry
       return unless can_board?(:chief)
       return @outcome=:declined unless ask("Ir de S.S. Magikarp para Exeggutor Island?")
       return unless can_board?(:chief)
-      say("Chefe: A flauta está no alto da ilha. O S.S. Magikarp vai levar vocês até lá.")
+      if defined?(BlueAlolaV01HapuGrandTrial) && BlueAlolaV01HapuGrandTrial.ready?
+        BlueAlolaV01HapuGrandTrial.reveal
+        say("Chefe: Hapu espera junto ao pedestal. A balsa vai levar você de volta à ilha.")
+      else
+        say("Chefe: A flauta está no alto da ilha. O S.S. Magikarp vai levar vocês até lá.")
+      end
       save(1) unless landed?
       D.transfer(6078,50,36,8)
       @outcome=:boarded
