@@ -81,6 +81,15 @@ module BlueGalarWedgehurstChapter
       r = current
       r && r[:step] >= 7 && dex_registered_live?
     end
+    # The flock follows this save's authenticated Sonia interaction only.
+    # Later Center stages may keep the release, but a Dex unlocked by another
+    # region, an editor, or a revoked/unattested regional slot cannot open it.
+    def route1_wooloo_release?
+      r = current
+      !!(r && r[:step] >= 3 &&
+        r[:dex] == {map:@maps[:lab][:id],source: :sonia,regional_dex:@dex_index} &&
+        dex_registered_live?)
+    end
     def stage
       r = current
       r && STATES.fetch(r[:step])

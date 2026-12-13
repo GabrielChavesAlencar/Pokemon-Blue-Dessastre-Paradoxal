@@ -182,6 +182,8 @@ if ARGV.first=="cold"
   c=make
   expected=ARGV.fetch(2).to_sym
   check(c.stage==expected && $player.pokedex.seen[:ROOKIDEE] && $player.pokedex.owned[:GROOKEY],"cold record contents")
+  check(c.route1_wooloo_release? == true && make(dex_ok:false).route1_wooloo_release? == false,
+        "cold Sonia receipt lost or detached from the certified regional Dex")
   check(sonia(c)==:already_registered && $player.pokedex.flags[-1]==false,"repeated Sonia in cold read")
   if expected==:arrived_magnolia
     check(c.route2_ready? && hop(c){raise "replayed"}==:already_resolved,"cold optional scene or travel")
@@ -228,6 +230,14 @@ crossing(c,:to_lab,:entered_lab)
 check(sonia(c,exact:false)==:wrong_scene,"non-native list")
 check(sonia(make(idx:3))==:bad_dex && sonia(make(idx:10))==:bad_dex,"National fallback not held")
 check(sonia(make(dex_ok:false))==:bad_dex && $player.pokedex.journal.empty?,"unapproved regional Dex")
+check(c.route1_wooloo_release? == false,"lab arrival or ordinary Dex opened released flock")
+journal=$player.pokedex.journal.dup
+$player.pokedex.unlock(1)
+$player.has_pokedex=true
+check(c.route1_wooloo_release? == false,"manually unlocked Galar Dex mimicked Sonia")
+$player.pokedex.lock(1)
+$player.has_pokedex=false
+$player.pokedex.journal.replace(journal)
 $player.pokedex.bad=:changes_national
 bad("corrupt adapter changed National",RuntimeError){sonia(c)}
 check($player.pokedex.flags==[true,false,false,false] && !$player.has_pokedex && c.stage==:entered_lab,"native flags not restored")
@@ -235,6 +245,14 @@ $player.pokedex.bad=nil
 check(sonia(c)==:registered && c.stage==:received_dex,"Sonia grant missing")
 check($player.has_pokedex && $player.pokedex.flags==[true,true,false,false] &&
       $player.pokedex.seen[:ROOKIDEE] && $player.pokedex.owned[:GROOKEY],"regional Dex clobbered history")
+check(c.route1_wooloo_release? == true,"same-slot Sonia action did not release flock")
+$player.pokedex.lock(1)
+check(c.route1_wooloo_release? == false,"revoked Galar Dex kept flock released")
+$player.pokedex.unlock(1)
+$player.id += 1
+check(c.route1_wooloo_release? == false,"foreign owner inherited flock release")
+$player.id -= 1
+check(c.route1_wooloo_release? == true,"same owner was not restored")
 before=$player.pokedex.journal.dup
 check(sonia(c)==:already_registered && before==$player.pokedex.journal,"repeat grant")
 cold!(:received_dex)
