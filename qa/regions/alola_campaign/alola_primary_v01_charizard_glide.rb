@@ -8,7 +8,7 @@ module BlueAlolaV01CharizardGlide
   P=BlueAlolaV01TaurosCharge
   J=BlueAlolaV01StoutlandSearch
   OPEN_AIR=[6000,6001,6002,6003,6004,6005,6006,6010,6011,6012,6013,6014,6015,6016,6017,6018,
-            6028,6030,6033,6034,6035,6036,6041,6042,6043,6045,6046,6048,6051,6052,6053,6067,6077,6009].freeze
+            6028,6030,6033,6034,6035,6036,6041,6042,6043,6045,6046,6048,6051,6052,6053,6067,6077,6009,6080].freeze
   DEST={
     6000=>["Iki Town",[40,38],17,1],
     6001=>["Hau’oli",[86,51],84,29],
@@ -28,6 +28,8 @@ module BlueAlolaV01CharizardGlide
     def eligible?
       return false if $game_map && $game_map.map_id==6077 &&
         (!defined?(BlueAlolaV01HapuCeremony) || !BlueAlolaV01HapuCeremony.witnessed?)
+      return false if $game_map && $game_map.map_id==6080 &&
+        (!defined?(BlueAlolaV01UltraReturn) || !BlueAlolaV01UltraReturn.rewarded?)
       $scene.is_a?(Scene_Map) && $game_map && $game_player && OPEN_AIR.include?($game_map.map_id) &&
         W.completed? && $bag.quantity(P::PAGER)>0 && !$PokemonGlobal.surfing && !$PokemonGlobal.diving &&
         !$game_temp.in_battle && !$game_temp.player_transferring && !$game_player.move_route_forcing &&

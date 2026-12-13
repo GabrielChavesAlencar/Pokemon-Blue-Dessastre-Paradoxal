@@ -605,3 +605,6 @@ O confronto utiliza a forma Ultra no nível 60, Neuroforce, seus quatro golpes e
 
 ### Retorno da Ultra Megalopolis
 Depois da vitória, Phyco (US) ou Zossie (UM) oferece Poipole Lv. 40 uma vez, sem obrigar aceitação. O acompanhante abre o retorno ao altar; Lusamine entrega três Beast Balls uma única vez e mantém a entrega disponível se a bolsa estiver cheia. Lillie se despede para acompanhar o tratamento de Nebby. O Esquadrão conserva a revisita por fenda branca com escolha de montaria, sem mudar o destino da primeira viagem. Outros mundos das fendas não estão incluídos. A geometria da torre, da praça e do altar foi checada em fixture, sem Game.exe; o roteiro futuro cobre recepção opcional, retorno, bolsa cheia, entrega e reabertura.
+
+### Casa-barco de Mina (6111)
+O interior aprovado nº 23 não tinha ID. A reserva técnica é filha de Seafolk Village (6009) e não toca a travessia do S.S. Magikarp. A saída leva ao mesmo cais leste; a entrada só abre após voltar e receber a recompensa no altar. O Ride Pager permite o voo ao píer já visitado, não diretamente ao interior. Próximos eventos: batalha com Mina, sete pétalas e Totem Ribombee. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Mina's_trial).

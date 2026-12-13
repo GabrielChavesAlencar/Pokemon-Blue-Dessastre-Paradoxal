@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_mina_houseboat import mount as mount_mina_houseboat
 from alola_primary_v01_ultra_return import mount as mount_ultra_return
 from alola_primary_v01_ultra_necrozma import mount as mount_ultra_necrozma
 from alola_primary_v01_megalo_tower import mount as mount_megalo_tower
@@ -5011,6 +5012,41 @@ def main():
         require(sha(ultra_back_save)==ultra_back_sha and sha(ultra_boss_save)==ultra_boss_sha,"ultra_return modified the earlier save")
         print(ultra_back_mark,flush=True)
         print(ultra_back_cold,flush=True)
+        village,studio,studio_legs=mount_mina_houseboat((maps_root/"mina_houseboat_usum_v01.json").read_bytes(),
+            reg,tiles[home_slot],tiles[route_slot],index,snap(data),seafolk_path.read_bytes())
+        seafolk_path.write_bytes(village)
+        issued[seafolk_path.name.casefold()]=sha(seafolk_path)
+        mina_houseboat_path=data/"Map6111.rxdata"
+        with mina_houseboat_path.open("xb") as out:
+            out.write(studio)
+        issued[mina_houseboat_path.name.casefold()]=sha(mina_houseboat_path)
+        index[6111]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Mina Houseboat","@parent_id":6009,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in studio_legs.items():
+            (data/f"alola-primary-v01-mina-houseboat-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_mina_houseboat.rb","alola_primary_v01_mina_houseboat_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        mina_studio_runner=runner/"blue-alola-primary-mina-houseboat-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (mina_studio_runner/subdir).mkdir(parents=True)
+        mina_studio_save=mina_studio_runner/"saves"/ultra_back_save.name
+        shutil.copyfile(ultra_back_save,mina_studio_save)
+        require(sha(mina_studio_save)==ultra_back_sha,"mina_houseboat needs authentic previous checkpoint")
+        mina_studio_env=dict(env,APPDATA=str(mina_studio_runner/"appdata"),LOCALAPPDATA=str(mina_studio_runner/"local"),
+                        USERPROFILE=str(mina_studio_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(mina_studio_runner))
+        mina_studio_mark="ALOLA_PRIMARY_V01_MINA_HOUSEBOAT_NATIVE_OK"
+        mina_studio_cold="ALOLA_PRIMARY_V01_MINA_HOUSEBOAT_REOPEN_OK"
+        boot(game,mina_studio_runner,"mina_houseboat_v01",f"{nonce},{mina_studio_mark},6111,2",mina_studio_env,1,timeout=390)
+        mina_studio_sha=sha(mina_studio_save)
+        require(mina_studio_sha!=ultra_back_sha and list((mina_studio_runner/"saves").iterdir())==[mina_studio_save],
+                "mina_houseboat did not produce a single checkpoint")
+        boot(game,mina_studio_runner,"mina_houseboat_v01_cold",f"{nonce},{mina_studio_cold},6111,2",mina_studio_env,1,timeout=170)
+        require(sha(mina_studio_save)==mina_studio_sha and sha(ultra_back_save)==ultra_back_sha,"mina_houseboat modified the earlier save")
+        print(mina_studio_mark,flush=True)
+        print(mina_studio_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
