@@ -91,7 +91,7 @@ module AlolaPrimaryV01AetherRescueDockProbe
           H.move=:MOONBLAST
           $player.party.replace([good])
           A.need(encounter(key)==:won && encounter(key)==:already_won,"dock trainer did not persist after victory")
-          A.need(D.cleared?==(key==:elevator),"dock elevator released without all six wins")
+          A.need(D.cleared? == (key==:elevator),"dock elevator released without all six wins")
         end
         $player.party.replace(Marshal.load(party))
         walk("lift")
