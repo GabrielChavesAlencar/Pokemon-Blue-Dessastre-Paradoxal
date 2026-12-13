@@ -1,0 +1,26 @@
+name: Galar G02 - Route 2 story contract
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'scripts/regions/GalarRoute2Story.rb'
+      - 'qa/mapid_lab/test_galar_route2_story.rb'
+      - '.github/workflows/galar-g02-route2-story.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-route2-story
+  cancel-in-progress: false
+jobs:
+  route2-story:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate Route 2 tutorial, Magnolia, Hop outcomes and overnight story order
+        run: |
+          ruby -c scripts/regions/GalarRoute2Story.rb
+          ruby qa/mapid_lab/test_galar_route2_story.rb
