@@ -358,3 +358,7 @@ A demonstração é um duelo de quatro lados com Rockruff (Mascarado), Type: Nul
 ### Kiawe, Rota 7 e entrada de Wela
 
 O capitão só convida o jogador após concluir a demonstração Royal, sem exigir vencer a demonstração. O convite dá acesso físico ao norte da avenida, à Rota 7 e ao sopé de Wela usando matrizes aprovadas. Retornos são recíprocos. Dividing Peak Tunnel segue fechado; o topo do vulcão permanece um patamar separado. Só posições, caminhos e fontes checadas nesta rodada; caminhada e reabertura guardadas para o Game.exe futuro.
+
+### Wela: trilhas entre os patamares e guia
+
+As conexões A, B e C usam os marcos aprovados sem modificar um tile nem juntar os três patamares pelo chão. A passagem C usa o desvio leste, enquanto B leva ao topo, com Kiawe e os Marowak de Alola. Foram montados o guia de cura, uma Hyper Potion e um Antidote com coleta única. A prova, os outros NPCs/itens e a abertura do túnel seguem para as etapas seguintes. A prova em Game.exe de subir, passar por C e voltar ao topo ao reabrir foi apenas escrita.

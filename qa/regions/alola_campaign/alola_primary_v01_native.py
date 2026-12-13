@@ -54,6 +54,7 @@ from alola_primary_v01_brooklet_trial import mount as mount_brooklet_trial
 from alola_primary_v01_route6_corridor import mount as mount_route6_corridor
 from alola_primary_v01_royal_dome import mount as mount_royal_dome
 from alola_primary_v01_wela_corridor import mount as mount_wela_corridor
+from alola_primary_v01_wela_summit import mount as mount_wela_summit
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2529,6 +2530,36 @@ def main():
                 "Wela altered a prior profile")
         print(wela_mark,flush=True)
         print(wela_cold,flush=True)
+        wela_path=data/"Map6046.rxdata"
+        summit_map,summit_legs=mount_wela_summit(wela_path.read_bytes(),tiles[route_slot])
+        wela_path.write_bytes(summit_map)
+        issued[wela_path.name.casefold()]=sha(wela_path)
+        for sprite in ("NPC_USUM_Hiker","object_MAROWAK_1"):
+            require((game/f"Graphics/Characters/{sprite}.png").is_file(),f"missing Wela character {sprite}")
+        for tag,leg in summit_legs.items():
+            (data/f"alola-primary-v01-wela-summit-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_wela_summit.rb","alola_primary_v01_wela_summit_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        summit=runner/"blue-alola-primary-wela-summit-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (summit/subdir).mkdir(parents=True)
+        summit_save=summit/"saves"/wela_save.name
+        shutil.copyfile(wela_save,summit_save)
+        require(sha(summit_save)==wela_sha,"Wela summit needs authentic lower-trail arrival")
+        summit_env=dict(env,APPDATA=str(summit/"appdata"),LOCALAPPDATA=str(summit/"local"),
+                        USERPROFILE=str(summit/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(summit))
+        summit_mark="ALOLA_PRIMARY_V01_WELA_SUMMIT_NATIVE_OK"
+        summit_cold="ALOLA_PRIMARY_V01_WELA_SUMMIT_REOPEN_OK"
+        boot(game,summit,"wela_summit_v01",f"{nonce},{summit_mark},6046,14",summit_env,1,timeout=240)
+        summit_sha=sha(summit_save)
+        require(summit_sha!=wela_sha and list((summit/"saves").iterdir())==[summit_save],
+                "Wela summit arrival missing")
+        boot(game,summit,"wela_summit_v01_cold",f"{nonce},{summit_cold},6046,14",summit_env,1,timeout=190)
+        require(sha(summit_save)==summit_sha and sha(wela_save)==wela_sha,
+                "Wela summit touched prior trail proof")
+        print(summit_mark,flush=True)
+        print(summit_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

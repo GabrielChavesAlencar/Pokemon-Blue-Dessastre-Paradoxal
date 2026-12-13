@@ -225,3 +225,7 @@ jobs:
           assert set(source(raw,reg))=={6016,6046}
           print("ALOLA_PRIMARY_V01_ROUTE7_WELA_ART_OWNERS_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_wela_summit.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_summit.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_wela_summit_native.rb
