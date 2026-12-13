@@ -335,7 +335,7 @@
       "key": "exteriors-38",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Pátio da Rota 15 e porta para interior 6103 programados. Pendem cena de Lillie/Skull e Game.exe."
+      "review": "Pátio, porta real, cena de Lillie/Skull, Drowzee e cinco Luxury Balls sem duplicação programados. Pendem novas visitas e teste no motor."
     },
     {
       "key": "exteriors-39",
@@ -557,7 +557,7 @@
       "key": "interiors-17",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Recepção e brinquedoteca, Hau, Hunter/Elekid, Oranguru e Acerola programados. Pendem cena Skull/Lillie na saída, mudanças após a prova, e Game.exe."
+      "review": "Vestíbulo e brinquedoteca, Hunter/Elekid, Oranguru, Acerola e gatilho de saída programados. Pendem visitas pós-prova e teste no motor."
     },
     {
       "key": "interiors-18",

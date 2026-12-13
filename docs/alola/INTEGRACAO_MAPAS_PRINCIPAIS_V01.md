@@ -461,3 +461,6 @@ Tapu Village conecta-se ao trecho seco da Rota 15; a rota leva ao pátio da Aeth
 
 ### Interior da Aether House (6103, filho QA de 6067)
 O MapID 6067 mantém pátio e fachada; 6103, reservado no registro antes de usar, contém vestíbulo e brinquedoteca separados com o atlas aprovado General. Hau acompanha a entrada; Hunter usa Elekid Lv. 32 e permite revanche. Após a vitória, Acerola se apresenta e indica a Rota 14. Oranguru está na recepção. A Rota 14 não é aberta por essa visita: falta a cena externa de Lillie e do recruta Skull. Provas de derrota, vitória, vínculos entre salas e persistência só preparadas para a rodada futura no Game.exe.
+
+### Lillie e Team Skull no pátio da Aether House
+A estreia da cena depende de Acerola, no interior, indicar a prova. O recruta de Drowzee Lv. 33 aceita revanche e só sai após vitória. As cinco Luxury Balls de Lillie podem ser retiradas depois se a bolsa estiver cheia, sem travar a história ou duplicar o prêmio. A Rota 14 ainda não é compilada nesta rodada. [Roteiro USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/tapu-village).

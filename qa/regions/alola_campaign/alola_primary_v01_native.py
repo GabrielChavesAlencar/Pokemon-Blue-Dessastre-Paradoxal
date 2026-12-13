@@ -79,6 +79,7 @@ from alola_primary_v01_route13 import mount as mount_route13
 from alola_primary_v01_tapu_village import mount as mount_tapu_village
 from alola_primary_v01_aether_approach import mount as mount_aether_approach
 from alola_primary_v01_aether_house import mount as mount_aether_house
+from alola_primary_v01_aether_house_skull import mount as mount_aether_skull
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3477,6 +3478,32 @@ def main():
         require(sha(house_save)==house_sha and sha(approach_save)==approach_sha,"Aether House modified courtyard proof")
         print(house_mark,flush=True)
         print(house_cold,flush=True)
+        aether_skull_map,aether_skull_paths=mount_aether_skull(yard_path.read_bytes(),tiles[route_slot])
+        yard_path.write_bytes(aether_skull_map)
+        issued[yard_path.name.casefold()]=sha(yard_path)
+        for tag,leg in aether_skull_paths.items():
+            (data/f"alola-primary-v01-aether-skull-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_house_skull.rb","alola_primary_v01_aether_house_skull_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        aether_skull=runner/"blue-alola-primary-aether-skull-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (aether_skull/subdir).mkdir(parents=True)
+        aether_skull_save=aether_skull/"saves"/house_save.name
+        shutil.copyfile(house_save,aether_skull_save)
+        require(sha(aether_skull_save)==house_sha,"Aether rescue needs authentic Acerola handoff")
+        aether_skull_env=dict(env,APPDATA=str(aether_skull/"appdata"),LOCALAPPDATA=str(aether_skull/"local"),
+                                USERPROFILE=str(aether_skull/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(aether_skull))
+        aether_skull_mark="ALOLA_PRIMARY_V01_AETHER_HOUSE_LILLIE_SKULL_NATIVE_OK"
+        aether_skull_cold="ALOLA_PRIMARY_V01_AETHER_HOUSE_LILLIE_SKULL_REOPEN_OK"
+        boot(game,aether_skull,"aether_skull_v01",f"{nonce},{aether_skull_mark},6067,4",aether_skull_env,1,timeout=420)
+        aether_skull_sha=sha(aether_skull_save)
+        require(aether_skull_sha!=house_sha and list((aether_skull/"saves").iterdir())==[aether_skull_save],
+                "Aether rescue battle and five Luxury Balls not saved")
+        boot(game,aether_skull,"aether_skull_v01_cold",f"{nonce},{aether_skull_cold},6067,4",aether_skull_env,1,timeout=150)
+        require(sha(aether_skull_save)==aether_skull_sha and sha(house_save)==house_sha,"Aether rescue modified prior house proof")
+        print(aether_skull_mark,flush=True)
+        print(aether_skull_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

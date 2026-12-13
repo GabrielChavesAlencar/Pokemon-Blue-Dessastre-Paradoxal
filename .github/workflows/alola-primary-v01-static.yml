@@ -502,3 +502,7 @@ jobs:
           assert [s["size"] for s in rooms]==[[26,16],[20,15]]
           print("ALOLA_PRIMARY_V01_AETHER_HOUSE_INTERIOR_APPROVED_OWNER_OK")
           PY
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_aether_house_skull.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house_skull.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house_skull_native.rb
