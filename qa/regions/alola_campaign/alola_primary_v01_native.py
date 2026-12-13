@@ -106,6 +106,7 @@ from alola_primary_v01_poni_wilds import mount as mount_poni_wilds
 from alola_primary_v01_poni_wild_encounters import trial as trial_poni_grass
 from alola_primary_v01_poni_wilds_trainers import mount as mount_poni_trainers
 from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
+from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4366,6 +4367,32 @@ def main():
         require(sha(poni_items_save)==poni_items_sha and sha(poni_trainers_save)==poni_trainers_sha,"poni_pickups modified the earlier save")
         print(poni_items_mark,flush=True)
         print(poni_items_cold,flush=True)
+        poni_berry_blob,poni_berry_legs=mount_poni_berries(poni_wilds_path.read_bytes(),tiles[route_slot])
+        poni_wilds_path.write_bytes(poni_berry_blob)
+        issued[poni_wilds_path.name.casefold()]=sha(poni_wilds_path)
+        for tag,leg in poni_berry_legs.items():
+            (data/f"alola-primary-v01-poni-berries-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_poni_berry_piles.rb","alola_primary_v01_poni_berry_piles_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        poni_berries_runner=runner/"blue-alola-primary-poni-berries-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (poni_berries_runner/subdir).mkdir(parents=True)
+        poni_berries_save=poni_berries_runner/"saves"/poni_items_save.name
+        shutil.copyfile(poni_items_save,poni_berries_save)
+        require(sha(poni_berries_save)==poni_items_sha,"poni_berries needs authentic previous checkpoint")
+        poni_berries_env=dict(env,APPDATA=str(poni_berries_runner/"appdata"),LOCALAPPDATA=str(poni_berries_runner/"local"),
+                        USERPROFILE=str(poni_berries_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(poni_berries_runner))
+        poni_berries_mark="ALOLA_PRIMARY_V01_PONI_DAILY_BERRIES_NATIVE_OK"
+        poni_berries_cold="ALOLA_PRIMARY_V01_PONI_DAILY_BERRIES_REOPEN_OK"
+        boot(game,poni_berries_runner,"poni_berries_v01",f"{nonce},{poni_berries_mark},6074,16",poni_berries_env,1,timeout=630)
+        poni_berries_sha=sha(poni_berries_save)
+        require(poni_berries_sha!=poni_items_sha and list((poni_berries_runner/"saves").iterdir())==[poni_berries_save],
+                "poni_berries did not produce a single checkpoint")
+        boot(game,poni_berries_runner,"poni_berries_v01_cold",f"{nonce},{poni_berries_cold},6074,16",poni_berries_env,1,timeout=170)
+        require(sha(poni_berries_save)==poni_berries_sha and sha(poni_items_save)==poni_items_sha,"poni_berries modified the earlier save")
+        print(poni_berries_mark,flush=True)
+        print(poni_berries_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

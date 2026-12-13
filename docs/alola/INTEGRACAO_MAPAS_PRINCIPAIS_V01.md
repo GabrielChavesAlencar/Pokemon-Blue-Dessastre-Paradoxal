@@ -542,3 +542,6 @@ Elwood, Cara/Douglas, Lindsey, Kekoa e Fil usam as equipes de USUM; a dupla prec
 
 ### Objetos de Poni Wilds e Poni Beach
 Rare Candy oculta, Max Potion, Dusk Stone e adesivo no muro foram posicionados na versão de USUM, e Poni Beach recebeu Max Repel. Um item que não cabe na bolsa fica onde estava; o adesivo salva separadamente. Pérolas regeneráveis, minigame de Mantine e os montes de frutas não foram tratados como itens de coleta única. [Poni Wilds, itens de USUM](https://www.serebii.net/pokearth/alola/poniwilds.shtml).
+
+### Três montes de frutas em Poni Wilds
+Os três grupos usam os itens de USUM, podendo começar com Salac, Petaya ou Liechi no monte grande. Crabrawler Lv. 41–44 fica separado da tabela de grama e a batalha permite captura. A coleta só é registrada após todos os itens caberem; a vitória não é repetida no mesmo dia. O próximo dia regenera a pilha; voltar o relógio não entrega outra coleta. A frequência de pilhas grandes é adaptação (não afirma chances extraídas da ROM); este estágio protege os três montes com Crabrawler. [Frutíferas de Poni Wilds](https://bulbapedia.bulbagarden.net/wiki/Poni_Wilds#Berry_piles).

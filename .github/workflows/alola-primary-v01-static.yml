@@ -726,3 +726,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_pickups.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_pickups_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_berry_piles.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_berry_piles_native.rb
