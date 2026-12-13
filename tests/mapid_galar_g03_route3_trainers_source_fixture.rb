@@ -52,7 +52,8 @@ end
 i=TestRoute3Interpreter.new
 $game_system=Struct.new(:map_interpreter).new(i)
 $player=Struct.new(:id).new(7)
-$PokemonGlobal=Struct.new(:partner).new(nil)
+Route3FixtureGlobal=Struct.new(:partner)
+$PokemonGlobal=Route3FixtureGlobal.new(nil)
 o=->{[$PokemonGlobal,$player,$player.id,8]}
 $trials=0
 check=->(key,interpreter){key==:rei && interpreter.equal?(i) && $game_map.map_id==7013}
