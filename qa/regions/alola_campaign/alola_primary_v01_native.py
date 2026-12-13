@@ -59,6 +59,7 @@ from alola_primary_v01_wela_trial import mount as mount_wela_trial
 from alola_primary_v01_dividing_peak import mount as mount_dividing_peak
 from alola_primary_v01_lush_corridor import mount as mount_lush_corridor
 from alola_primary_v01_lush_forage import mount as mount_lush_forage
+from alola_primary_v01_lush_totem import mount as mount_lush_totem
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2692,6 +2693,33 @@ def main():
         require(sha(forage_save)==forage_sha and sha(lush_save)==lush_sha,"foraging touched earlier Jungle save")
         print(forage_mark,flush=True)
         print(forage_cold,flush=True)
+        totem_map,totem_legs=mount_lush_totem(lush_path.read_bytes(),tiles[route_slot])
+        lush_path.write_bytes(totem_map)
+        issued[lush_path.name.casefold()]=sha(lush_path)
+        for tag,leg in totem_legs.items():
+            (data/f"alola-primary-v01-lush-totem-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_owned_wild.rb","alola_primary_v01_lush_totem.rb","alola_primary_v01_lush_totem_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        lurantis=runner/"blue-alola-primary-lush-totem-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (lurantis/subdir).mkdir(parents=True)
+        lurantis_save=lurantis/"saves"/forage_save.name
+        shutil.copyfile(forage_save,lurantis_save)
+        require(sha(lurantis_save)==forage_sha,"Lurantis requires authentic cooking and forage receipts")
+        lurantis_env=dict(env,APPDATA=str(lurantis/"appdata"),LOCALAPPDATA=str(lurantis/"local"),
+                        USERPROFILE=str(lurantis/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(lurantis))
+        lurantis_mark="ALOLA_PRIMARY_V01_MALLOW_LURANTIS_NATIVE_OK"
+        lurantis_cold="ALOLA_PRIMARY_V01_MALLOW_LURANTIS_REOPEN_OK"
+        boot(game,lurantis,"lush_totem_v01",f"{nonce},{lurantis_mark},6048,16",lurantis_env,1,timeout=510)
+        lurantis_sha=sha(lurantis_save)
+        require(lurantis_sha!=forage_sha and list((lurantis/"saves").iterdir())==[lurantis_save],
+                "Lurantis or lab request missing")
+        boot(game,lurantis,"lush_totem_v01_cold",f"{nonce},{lurantis_cold},6048,16,lurantis_env,1,timeout=180)
+        require(sha(lurantis_save)==lurantis_sha and sha(forage_save)==forage_sha,
+                "Lurantis altered earlier ingredient save")
+        print(lurantis_mark,flush=True)
+        print(lurantis_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

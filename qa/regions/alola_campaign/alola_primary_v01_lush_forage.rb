@@ -131,7 +131,11 @@ module BlueAlolaV01LushForage
         record(row,cooking:true)
         return @outcome=:cooking
       end
-      @outcome=:prepared
+      if defined?(BlueAlolaV01LushTotem)
+        @outcome=BlueAlolaV01LushTotem.handover
+      else
+        @outcome=:prepared
+      end
     end
   end
 end
