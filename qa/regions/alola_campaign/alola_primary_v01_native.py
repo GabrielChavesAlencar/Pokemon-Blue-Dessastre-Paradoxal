@@ -108,6 +108,7 @@ from alola_primary_v01_poni_wilds_trainers import mount as mount_poni_trainers
 from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
 from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
 from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
+from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4449,6 +4450,44 @@ def main():
         require(sha(machamp_save)==machamp_sha and sha(ancient_poni_save)==ancient_poni_sha,"machamp_shove modified the earlier save")
         print(machamp_mark,flush=True)
         print(machamp_cold,flush=True)
+        hope_maps,hope_legs=mount_poni_hope((maps_root/"poni_breaker_coast_usum_v01.json").read_bytes(),
+            (maps_root/"poni_hope_exterior_usum_v01.json").read_bytes(),reg,tiles[route_slot],index,snap(data),ancient_poni_path.read_bytes())
+        ancient_poni_path.write_bytes(hope_maps[6075])
+        issued[ancient_poni_path.name.casefold()]=sha(ancient_poni_path)
+        for mid,label in ((6076,b"[Alola QA] Poni Breaker Coast"),(6077,b"[Alola QA] Hope exterior")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(hope_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        poni_coast_path=data/"Map6076.rxdata"
+        hope_exterior_path=data/"Map6077.rxdata"
+        for tag,leg in hope_legs.items():
+            (data/f"alola-primary-v01-poni-hope-approach-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_poni_hope_approach.rb","alola_primary_v01_poni_hope_approach_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        hope_approach_runner=runner/"blue-alola-primary-poni-hope-approach-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (hope_approach_runner/subdir).mkdir(parents=True)
+        hope_approach_save=hope_approach_runner/"saves"/machamp_save.name
+        shutil.copyfile(machamp_save,hope_approach_save)
+        require(sha(hope_approach_save)==machamp_sha,"poni_hope_approach needs authentic previous checkpoint")
+        hope_approach_env=dict(env,APPDATA=str(hope_approach_runner/"appdata"),LOCALAPPDATA=str(hope_approach_runner/"local"),
+                        USERPROFILE=str(hope_approach_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hope_approach_runner))
+        hope_approach_mark="ALOLA_PRIMARY_V01_PONI_COAST_HOPE_APPROACH_NATIVE_OK"
+        hope_approach_cold="ALOLA_PRIMARY_V01_PONI_COAST_HOPE_APPROACH_REOPEN_OK"
+        boot(game,hope_approach_runner,"poni_hope_approach_v01",f"{nonce},{hope_approach_mark},6077,3",hope_approach_env,1,timeout=360)
+        hope_approach_sha=sha(hope_approach_save)
+        require(hope_approach_sha!=machamp_sha and list((hope_approach_runner/"saves").iterdir())==[hope_approach_save],
+                "poni_hope_approach did not produce a single checkpoint")
+        boot(game,hope_approach_runner,"poni_hope_approach_v01_cold",f"{nonce},{hope_approach_cold},6077,3",hope_approach_env,1,timeout=170)
+        require(sha(hope_approach_save)==hope_approach_sha and sha(machamp_save)==machamp_sha,"poni_hope_approach modified the earlier save")
+        print(hope_approach_mark,flush=True)
+        print(hope_approach_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

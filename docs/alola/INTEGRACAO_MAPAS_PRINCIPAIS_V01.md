@@ -551,3 +551,6 @@ A ligação com Poni Wilds usa os últimos tiles secos na divisa compartilhada d
 
 ### Ride Pager: registro de Machamp
 A avó de Hapu registra Machamp após indicar as Ruínas da Esperança. O Ride Pager monta/desmonta em 6075 e a licença persiste sem persistir a montaria. Não foi criada uma pedra só para a demonstração: o botão de empurrar fica reservado ao quebra-cabeça real das ruínas, a ser montado no setor próprio. A escolha de Tauros, Charizard, Sharpedo, Mudsdale e Stoutland não muda nos mapas anteriores.
+
+### Costa e aproximação às Ruínas da Esperança (6076/6077)
+A passagem sul de Ancient Poni Path leva à costa quando Machamp já está registrado. O último tile seco a leste da costa conecta ao corredor exterior das ruínas, com retornos em ambos os trajetos. Lillie e Mudsdale aguardam do lado de fora; a porta interna não pode ser usada até montar o quebra-cabeça. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).

@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 73,
+    "code_started": 75,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -395,17 +395,19 @@
       "key": "exteriors-48",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Ancient Poni Path montado em 6075 com retorno a Poni Wilds, Hapu/Mudsdale e orientação da avó. Licença de Machamp Shove e montagem via Ride Pager programadas. Pendem costa, blocos no santuário, eventos opcionais, fauna e Game.exe."
+      "review": "Ancient Poni Path montado em 6075 com retorno a Poni Wilds, Hapu/Mudsdale e orientação da avó. Licença de Machamp Shove e montagem via Ride Pager programadas. Costa ligada; pendem blocos no santuário, eventos opcionais, fauna e Game.exe."
     },
     {
       "key": "exteriors-49",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Trecho costeiro aprovado e passagens de ida/volta entre Ancient Poni Path e ruínas. Pendem treinadores, encontros, itens e Game.exe."
     },
     {
       "key": "exteriors-50",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Exterior aprovado, chegada de Lillie e Mudsdale e porta interna ainda fechada. Pendem interior, itens e Game.exe."
     },
     {
       "key": "exteriors-51",
