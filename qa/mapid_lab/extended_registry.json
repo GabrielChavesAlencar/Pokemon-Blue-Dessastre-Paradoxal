@@ -11444,6 +11444,18 @@
           "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
         ]
       ]
+    },
+    "alola:usum:heahea_dimensional_research_lab": {
+      "owner": "alola",
+      "id": 6099,
+      "state": "reserved",
+      "evidence": "alola:dimensional-lab:qa-art-9ff1b388dd3d7870a96fe30ce67738455e38c780",
+      "history": [
+        [
+          "reserved",
+          "alola:dimensional-lab:qa-art-9ff1b388dd3d7870a96fe30ce67738455e38c780"
+        ]
+      ]
     }
   },
   "quarantine": {}

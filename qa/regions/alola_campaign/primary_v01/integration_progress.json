@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 34,
+    "code_started": 35,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -42,13 +42,13 @@
       "key": "routes-05",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Rancho/Brooklet, Gladion, Hau e passagens altas para Rota 8/Lush Jungle programados. Treinadores, Centro, selvagens e a descida de mão única pendentes."
+      "review": "Rancho/Brooklet, Gladion, Hau, passagens Rota 8/Lush Jungle e salto nativo descendente no roteiro. Pendem Centro, treinadores, itens, selvagens e teste."
     },
     {
       "key": "routes-06",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada do Rancho, Hapu, Drowzee e saída a Royal programados. Pendentes Heahea leste, ramal de Paniola, itens/treinadores e selvagens."
+      "review": "Entrada do Rancho, Hapu e passagens a Royal Avenue/Heahea leste programadas. Pendem ramal de Paniola, outros itens/treinadores, selvagens e teste."
     },
     {
       "key": "routes-07",
@@ -195,7 +195,7 @@
       "key": "exteriors-15",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Porto, aviso de Lillie, Dexio/Sina, cura e Full Restore programados. Falta saída real para Rota 4, adesivos, serviços e interiores."
+      "review": "Porto, hotel, Rota 4, entrada leste de Rota 6 e porta do Laboratório Dimensional programados. Acessos Diglett e Hano, serviços, itens e testes pendentes."
     },
     {
       "key": "exteriors-16",
@@ -496,8 +496,9 @@
     },
     {
       "key": "interiors-10",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Reserva QA 6099, saguão, elevador e conversa de Burnet/Kukui/Lillie/Hau programados. Falta prova Game.exe e vínculo ao acesso de Diglett."
     },
     {
       "key": "interiors-11",

@@ -963,10 +963,12 @@
       "key": "interiors-10",
       "group": "interiors",
       "label": "Laboratório de Pesquisa Dimensional",
-      "owner_refs": [],
+      "owner_refs": [
+        6099
+      ],
       "art_commit": "9ff1b388dd3d7870a96fe30ce67738455e38c780",
       "art_path": "docs/alola/interiores-lote-v01/10-lab-dimensional.json",
-      "game_status": "no_separate_id_confirmed"
+      "game_status": "qa_reserved_candidate"
     },
     {
       "key": "interiors-11",

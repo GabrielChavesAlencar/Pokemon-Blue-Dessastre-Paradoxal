@@ -60,6 +60,7 @@ from alola_primary_v01_dividing_peak import mount as mount_dividing_peak
 from alola_primary_v01_lush_corridor import mount as mount_lush_corridor
 from alola_primary_v01_lush_forage import mount as mount_lush_forage
 from alola_primary_v01_lush_totem import mount as mount_lush_totem
+from alola_primary_v01_dimensional_lab import mount as mount_dimensional_lab
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2720,6 +2721,45 @@ def main():
                 "Lurantis altered earlier ingredient save")
         print(lurantis_mark,flush=True)
         print(lurantis_cold,flush=True)
+        r6_path=data/"Map6015.rxdata"
+        lab_city=data/"Map6002.rxdata"
+        lab_maps,lab_legs=mount_dimensional_lab(r5_path.read_bytes(),r6_path.read_bytes(),lab_city.read_bytes(),
+            (maps_root/"heahea_dimensional_lab_usum_v01.json").read_bytes(),reg,
+            tiles[route_slot],tiles[home_slot],index,snap(data))
+        for i,dest in ((6015,r6_path),(6002,lab_city)):
+            dest.write_bytes(lab_maps[i])
+            issued[dest.name.casefold()]=sha(dest)
+        dim_path=data/"Map6099.rxdata"
+        with dim_path.open("xb") as out:
+            out.write(lab_maps[6099])
+        issued[dim_path.name.casefold()]=sha(dim_path)
+        index[6099]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Laboratorio Dimensional","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in lab_legs.items():
+            (data/f"alola-primary-v01-dimension-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_dimensional_lab.rb","alola_primary_v01_dimensional_lab_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        dim=runner/"blue-alola-primary-dimensional-lab-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (dim/subdir).mkdir(parents=True)
+        dim_save=dim/"saves"/lurantis_save.name
+        shutil.copyfile(lurantis_save,dim_save)
+        require(sha(dim_save)==lurantis_sha,"Burnet's lab needs an authentic Kukui request")
+        dim_env=dict(env,APPDATA=str(dim/"appdata"),LOCALAPPDATA=str(dim/"local"),
+                     USERPROFILE=str(dim/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(dim))
+        dim_mark="ALOLA_PRIMARY_V01_BURNET_DIMENSIONAL_LAB_NATIVE_OK"
+        dim_cold="ALOLA_PRIMARY_V01_BURNET_DIMENSIONAL_LAB_REOPEN_OK"
+        boot(game,dim,"dimensional_lab_v01",f"{nonce},{dim_mark},6099,7",dim_env,1,timeout=410)
+        dim_sha=sha(dim_save)
+        require(dim_sha!=lurantis_sha and list((dim/"saves").iterdir())==[dim_save],
+                "Burnet visit or one-way return not proved")
+        boot(game,dim,"dimensional_lab_v01_cold",f"{nonce},{dim_cold},6099,7",dim_env,1,timeout=180)
+        require(sha(dim_save)==dim_sha and sha(lurantis_save)==lurantis_sha,"Burnet altered the earlier jungle save")
+        print(dim_mark,flush=True)
+        print(dim_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
