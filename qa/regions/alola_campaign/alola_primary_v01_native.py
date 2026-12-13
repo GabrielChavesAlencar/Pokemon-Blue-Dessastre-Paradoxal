@@ -102,6 +102,7 @@ from alola_primary_v01_aether_guzma import mount as mount_aether_guzma
 from alola_primary_v01_aether_mansion import mount as mount_aether_mansion
 from alola_primary_v01_aether_lusamine import mount as mount_aether_lusamine
 from alola_primary_v01_aether_depart_poni import mount as mount_aether_depart_poni
+from alola_primary_v01_poni_wilds import mount as mount_poni_wilds
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -4244,6 +4245,44 @@ def main():
         require(sha(poni_arrival_save)==poni_arrival_sha and sha(aether_lusamine_save)==aether_lusamine_sha,"aether_depart_poni modified the earlier save")
         print(poni_arrival_mark,flush=True)
         print(poni_arrival_cold,flush=True)
+        poni_maps,poni_legs=mount_poni_wilds((maps_root/"poni_wilds_usum_v01.json").read_bytes(),
+            (maps_root/"poni_beach_usum_v01.json").read_bytes(),reg,tiles[route_slot],index,snap(data),seafolk_path.read_bytes())
+        seafolk_path.write_bytes(poni_maps[6009])
+        issued[seafolk_path.name.casefold()]=sha(seafolk_path)
+        for mid,label in ((6074,b"[Alola QA] Poni Wilds"),(6073,b"[Alola QA] Poni Beach")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(poni_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        poni_wilds_path=data/"Map6074.rxdata"
+        poni_beach_path=data/"Map6073.rxdata"
+        for tag,leg in poni_legs.items():
+            (data/f"alola-primary-v01-poni-wilds-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_poni_wilds.rb","alola_primary_v01_poni_wilds_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        poni_wilds_runner=runner/"blue-alola-primary-poni-wilds-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (poni_wilds_runner/subdir).mkdir(parents=True)
+        poni_wilds_save=poni_wilds_runner/"saves"/poni_arrival_save.name
+        shutil.copyfile(poni_arrival_save,poni_wilds_save)
+        require(sha(poni_wilds_save)==poni_arrival_sha,"poni_wilds needs authentic previous checkpoint")
+        poni_wilds_env=dict(env,APPDATA=str(poni_wilds_runner/"appdata"),LOCALAPPDATA=str(poni_wilds_runner/"local"),
+                        USERPROFILE=str(poni_wilds_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(poni_wilds_runner))
+        poni_wilds_mark="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_NATIVE_OK"
+        poni_wilds_cold="ALOLA_PRIMARY_V01_PONI_WILDS_BEACH_REOPEN_OK"
+        boot(game,poni_wilds_runner,"poni_wilds_v01",f"{nonce},{poni_wilds_mark},6074,2",poni_wilds_env,1,timeout=350)
+        poni_wilds_sha=sha(poni_wilds_save)
+        require(poni_wilds_sha!=poni_arrival_sha and list((poni_wilds_runner/"saves").iterdir())==[poni_wilds_save],
+                "poni_wilds did not produce a single checkpoint")
+        boot(game,poni_wilds_runner,"poni_wilds_v01_cold",f"{nonce},{poni_wilds_cold},6074,2",poni_wilds_env,1,timeout=170)
+        require(sha(poni_wilds_save)==poni_wilds_sha and sha(poni_arrival_save)==poni_arrival_sha,"poni_wilds modified the earlier save")
+        print(poni_wilds_mark,flush=True)
+        print(poni_wilds_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

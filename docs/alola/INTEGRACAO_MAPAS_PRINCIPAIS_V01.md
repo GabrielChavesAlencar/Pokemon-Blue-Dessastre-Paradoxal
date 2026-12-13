@@ -530,3 +530,6 @@ Após Lillie confrontar Lusamine, a batalha usa seus cinco Pokémon de USUM no L
 
 ### Amanhecer em Aether e primeira chegada a Poni (6009)
 Lillie encerra a noite; Gladion indica o cais e entrega uma única Master Ball. Se a bolsa estiver cheia, o item pode ser buscado depois sem travar a viagem. A balsa parte das docas de Aether e chega ao píer sul aprovado de Seafolk Village, com volta pelo mesmo circuito. Lillie e Mina encaminham ao interior para buscar Hapu, mas a saída norte não transfere antes da montagem de Poni Wilds. Mina usa sprite provisório já disponível. Pescaria, barcos de comércio e outros serviços ainda não foram ligados. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).
+
+### Primeiras travessias de Poni: Wilds (6074) e Beach (6073)
+A indicação da Mina libera a saída norte de Seafolk. A praia fica como desvio e tem volta física, sem obrigar o jogador a ir até lá. Onde a borda desenhada é sólida, a passagem fica no último tile seco dentro da saída aprovada; nenhuma camada de arte foi alterada. Ancient Poni Path continua fechado até sua própria montagem. Encontros, treinadores e itens vêm na etapa seguinte. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).

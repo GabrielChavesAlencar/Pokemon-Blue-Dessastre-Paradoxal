@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 70,
+    "code_started": 72,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -377,17 +377,19 @@
       "key": "exteriors-45",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Chegada por balsa, retorno a Aether, Lillie e indicação de Hapu com Mina programados em 6009. Pendem Poni Wilds, interiores, NPCs opcionais, pescaria, itens e Game.exe."
+      "review": "Chegada por balsa, retorno a Aether, Lillie e indicação de Hapu com Mina programados em 6009. Saída norte para Poni Wilds programada. Pendem interiores, NPCs opcionais, pescaria, itens e Game.exe."
     },
     {
       "key": "exteriors-46",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Praia aprovada montada com conexão física opcional a Poni Wilds. Pendem Mantine Surf, itens e Game.exe."
     },
     {
       "key": "exteriors-47",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada/retorno de Seafolk e desvio para Poni Beach programados, com acesso leste ainda bloqueado. Pendem treinadores, fauna, frutíferas, itens e Game.exe."
     },
     {
       "key": "exteriors-48",
