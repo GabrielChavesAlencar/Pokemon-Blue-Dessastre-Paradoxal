@@ -1,0 +1,59 @@
+name: Galar G02 - stage the two approved railway halls
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_g02_station_pair_layers.py
+      - .github/workflows/galar-g02-station-pair-layers.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-station-pair-layers
+  cancel-in-progress: false
+jobs:
+  stage-railway-halls:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout only the two approved station rooms
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_g02_interiors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.json
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.png
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.json
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.png
+      - name: Compile both independently layered halls with no warps or services
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/g02-deps"
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/g02-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g02_station_pair_layers.py \
+            approved_g02_interiors/docs/galar/interiores-v1 \
+            "$archive" "$RUNNER_TEMP/g02-station-halls"
+      - name: Upload only proof JSON, no source art or native payload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-station-pair-layers-receipt
+          path: ${{ runner.temp }}/g02-station-halls/receipt.json
+          if-no-files-found: error
+          retention-days: 7
