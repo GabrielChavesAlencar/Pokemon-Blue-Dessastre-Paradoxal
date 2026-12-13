@@ -112,7 +112,12 @@ module BlueAlolaV01NanuGrandTrial
     def gladion
       @outcome=:blocked
       return unless state && state>=2 && owns?(:gladion)
-      return @outcome=:already_requested if rescue_ferry_ready?
+      if rescue_ferry_ready?
+        if defined?(BlueAlolaV01AetherRescueDock) && BlueAlolaV01AetherRescueDock.ready_to_board?
+          return @outcome=BlueAlolaV01AetherRescueDock.board
+        end
+        return @outcome=:already_requested
+      end
       say("Gladion: Lillie e Nebby estão em Aether Paradise. Hau e eu vamos com você.")
       set(3)
       @outcome=:rescue_requested

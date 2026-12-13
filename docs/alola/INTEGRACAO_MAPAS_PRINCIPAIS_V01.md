@@ -500,3 +500,6 @@ A missão de Yungoos era uma distração: Hau relata que Plumeria levou Lillie e
 
 ### Grande prova de Nanu, no cais de Malie
 Malie se torna destino de Charizard só depois de uma visita real; o pátio da Aether House é um ponto de partida, sem alterar o Ride Pager de Mudsdale ou Sharpedo. Nanu traz Sableye e Krokorok Lv. 43 e Persian de Alola Lv. 44 com Darkinium Z e o anel de Z válido para o motor. A vitória cura a equipe e permite recolher Darkinium Z e o selo de Ula'ula uma vez. Gladion pede o resgate em Aether Paradise; o barco ainda não sai nesta etapa. A prova futura checa a elegibilidade Z de Persian, sem afirmar que ela já foi exercitada no motor.
+
+### Segunda visita a Aether Paradise: balsa e docas
+Após Nanu e a solicitação de resgate, Gladion oferece a travessia com Hau. A recusa mantém o jogador em Malie. O barco desembarca no mesmo MapID 6088; os funcionários substituem a recepção da primeira viagem por seis duelos. As vitórias ficam registradas separadamente; o elevador só volta a mover para 1F após as seis, e o jardim não vira um atalho. O ramo ainda não contém os itens de B1F, o duelo de Faba nem os laboratórios; o teste real de barco e duelos está preparado, não executado. [Detonado USUM, parte 21](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).

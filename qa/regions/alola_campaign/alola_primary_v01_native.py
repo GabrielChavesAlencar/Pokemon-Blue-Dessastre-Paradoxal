@@ -92,6 +92,7 @@ from alola_primary_v01_shady_roof import mount as mount_shady_roof
 from alola_primary_v01_shady_guzma import mount as mount_shady_guzma
 from alola_primary_v01_aether_gladion import mount as mount_aether_gladion
 from alola_primary_v01_nanu_trial import mount as mount_nanu_trial
+from alola_primary_v01_aether_rescue_dock import mount as mount_aether_rescue_dock
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3925,6 +3926,32 @@ def main():
                 "Nanu trial rewrote the prior Aether House proof")
         print(nanu_mark,flush=True)
         print(nanu_cold,flush=True)
+        rescue_dock_map,rescue_dock_legs=mount_aether_rescue_dock(dock_path.read_bytes(),tiles[home_slot])
+        dock_path.write_bytes(rescue_dock_map)
+        issued[dock_path.name.casefold()]=sha(dock_path)
+        for tag,leg in rescue_dock_legs.items():
+            (data/f"alola-primary-v01-rescue-dock-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_rescue_dock.rb","alola_primary_v01_aether_rescue_dock_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        dock_runner=runner/"blue-alola-primary-aether-rescue-dock-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (dock_runner/subdir).mkdir(parents=True)
+        dock_save=dock_runner/"saves"/nanu_save.name
+        shutil.copyfile(nanu_save,dock_save)
+        require(sha(dock_save)==nanu_sha,"second Aether visit needs authentic Nanu checkpoint")
+        dock_env=dict(env,APPDATA=str(dock_runner/"appdata"),LOCALAPPDATA=str(dock_runner/"local"),
+                      USERPROFILE=str(dock_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(dock_runner))
+        dock_mark="ALOLA_PRIMARY_V01_AETHER_RESCUE_DOCK_NATIVE_OK"
+        dock_cold="ALOLA_PRIMARY_V01_AETHER_RESCUE_DOCK_REOPEN_OK"
+        boot(game,dock_runner,"aether_rescue_dock_v01",f"{nonce},{dock_mark},6088,9",dock_env,1,timeout=680)
+        dock_sha=sha(dock_save)
+        require(dock_sha!=nanu_sha and list((dock_runner/"saves").iterdir())==[dock_save],
+                "Aether rescue did not write a single confined checkpoint")
+        boot(game,dock_runner,"aether_rescue_dock_v01_cold",f"{nonce},{dock_cold},6088,9",dock_env,1,timeout=160)
+        require(sha(dock_save)==dock_sha and sha(nanu_save)==nanu_sha,"Aether rescue modified an earlier checkpoint")
+        print(dock_mark,flush=True)
+        print(dock_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

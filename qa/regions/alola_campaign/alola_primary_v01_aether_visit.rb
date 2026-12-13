@@ -39,6 +39,9 @@ module BlueAlolaV01AetherVisit
       n=state
       *args,dest,min=PORTS.fetch(key)
       return false unless n && n>=min && ready? && !$PokemonGlobal.surfing
+      if defined?(BlueAlolaV01AetherRescueDock) && BlueAlolaV01AetherRescueDock.embarked?
+        return false if key==:into_conservation || (key==:into_reception && !BlueAlolaV01AetherRescueDock.cleared?)
+      end
       e=X.actor(*args)
       e && e.character_name.empty? && e.opacity==0 &&
         L.exact_commands?(e.list,[111,201,412,0],[[12,"BlueAlolaV01AetherVisit.#{key}?"],dest,[],[]])
