@@ -69,6 +69,7 @@ from alola_primary_v01_aether_visit import mount as mount_aether_visit
 from alola_primary_v01_first_nihilego import mount as mount_first_nihilego
 from alola_primary_v01_ulaula_arrival import mount as mount_ulaula_arrival
 from alola_primary_v01_malie_library import mount as mount_malie_library
+from alola_primary_v01_hokulani_bus import mount as mount_hokulani_bus
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3110,6 +3111,43 @@ def main():
         require(sha(library_save)==library_sha and sha(malie_save)==malie_sha,"library changed earlier Malie Garden save")
         print(library_mark,flush=True)
         print(library_cold,flush=True)
+        hokulani_maps,hokulani_legs=mount_hokulani_bus(malie_city.read_bytes(),
+            {i:(maps_root/p).read_bytes() for i,p in ((6019,"route10_usum_v01.json"),(6059,"mount_hokulani_usum_v01.json"))},
+            reg,tiles[route_slot],index,snap(data))
+        malie_city.write_bytes(hokulani_maps[6006])
+        issued[malie_city.name.casefold()]=sha(malie_city)
+        for mid,label in ((6019,b"[Alola QA] Rota 10"),(6059,b"[Alola QA] Monte Hokulani")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(hokulani_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in hokulani_legs.items():
+            (data/f"alola-primary-v01-hokulani-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_hokulani_bus.rb","alola_primary_v01_hokulani_bus_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        hokulani=runner/"blue-alola-primary-hokulani-bus-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (hokulani/subdir).mkdir(parents=True)
+        hokulani_save=hokulani/"saves"/library_save.name
+        shutil.copyfile(library_save,hokulani_save)
+        require(sha(hokulani_save)==library_sha,"Hokulani needs the genuine Library/Kukui handoff")
+        hokulani_env=dict(env,APPDATA=str(hokulani/"appdata"),LOCALAPPDATA=str(hokulani/"local"),
+                          USERPROFILE=str(hokulani/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hokulani))
+        hokulani_mark="ALOLA_PRIMARY_V01_HOKULANI_BUS_MOLAYNE_NATIVE_OK"
+        hokulani_cold="ALOLA_PRIMARY_V01_HOKULANI_BUS_MOLAYNE_REOPEN_OK"
+        boot(game,hokulani,"hokulani_bus_v01",f"{nonce},{hokulani_mark},6059,7",hokulani_env,1,timeout=515)
+        hokulani_sha=sha(hokulani_save)
+        require(hokulani_sha!=library_sha and list((hokulani/"saves").iterdir())==[hokulani_save],
+                "Hokulani bus and Steelium Z receipt missing")
+        boot(game,hokulani,"hokulani_bus_v01_cold",f"{nonce},{hokulani_cold},6059,7",hokulani_env,1,timeout=200)
+        require(sha(hokulani_save)==hokulani_sha and sha(library_save)==library_sha,"Hokulani touched earlier Library save")
+        print(hokulani_mark,flush=True)
+        print(hokulani_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

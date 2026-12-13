@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[hokulani_bus_v01 hokulani_bus_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_hokulani_bus_native"
+      return AlolaPrimaryV01HokulaniBusProbe.run(phase,nonce,saves,profile)
+    end
     if %w[malie_library_v01 malie_library_v01_cold].include?(phase)
       require_relative "alola_primary_v01_malie_library_native"
       return AlolaPrimaryV01MalieLibraryProbe.run(phase,nonce,saves,profile)

@@ -426,3 +426,7 @@ Wicke oferece o barco de Ula'ula depois do encontro de Nihilego e da entrega de 
 ### Biblioteca de Malie
 
 Depois de falar com Kukui no jardim, Lillie apresenta a ida à biblioteca. Os dois andares aprovados foram montados juntos na reserva 6102 só do QA, com a escada separando os andares. A porta segue a fachada existente. Acerola encontra A Luz de Alola e a conversa registra o passo para a Rota 10. Os outros eventos/itens da biblioteca e os acessos à Rota 10 continuam pendentes. A prova física e de reabertura foi escrita, não executada.
+
+### Rota 10 e ônibus para o Monte Hokulani
+
+Após a leitura em Malie, Rota 10 e o Monte Hokulani usam as matrizes aprovadas. Houndour e Golbat dos recrutas são batalhas distintas, em ordem, antes de Kukui liberar o ponto. O ônibus pede confirmação; as paradas do cume e da base retornam pela estrada autorizada. No cume Kukui comenta a futura Liga, e Molayne dá Steelium Z somente uma vez. A entrada do observatório e os Charjabug continuam para a próxima etapa. Roteiro Game.exe e reabertura foram escritos, não executados. [Detonado USUM do monte](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/mount-hokulani).
