@@ -1,0 +1,178 @@
+"""Hosted native rail proof after the exact Galar opening/Band sequence."""
+from contextlib import contextmanager
+import importlib
+import inspect
+import json
+import os
+from pathlib import Path
+import sys
+
+import galar_g02_native_hop_band_qa as quest
+from galar_g02_rail_native_pack import RAIL_IDS, RAIL_CONTACTS, audit, compile_events
+early=quest.early
+base=early.base
+R=base.ROOT
+z=base.z
+F=R/"qa/mapid_lab"
+RAIL=R/"approved_g02_rail"
+OUTSIDE=R/"approved_galar_rail_exteriors/docs/mapas-aprovados/galar/exteriores-v3"
+INSIDE=R/"approved_galar_home/docs/galar/interiores-v1"
+MARKER="MAPID_GALAR_G02_NATIVE_FIRST_RAIL_WILD_MEETUP_ROUNDTRIP_OK"
+OLD_ASSEMBLE=quest.assemble
+OLD_OVERLAY=quest.overlay
+OLD_EXTEND=early.extend
+OLD_PATCH=early.patch
+archive=None
+proofs=None
+
+def digest_manifest(manifest):
+    mk=lambda h,fields:[[k,*[v[f] for f in fields]] for k,v in sorted(h.items())]
+    data=["galar.wedgehurst.center-route2-magnolia.v1",mk(manifest["maps"],("id","size","sha256")),
+          mk(manifest["transitions"],("depart","arrive","facing","contact")),list(sorted(manifest["actors"].items())),35,
+          manifest["regional_list_digest"]]
+    manifest["contract_digest"]=base.sha(base.packed(data))
+    names=("catalog_digest","regional_list_digest","stock_dex_digest","file_a_digest","contract_digest")
+    return ("\n".join([manifest["maps"][k]["sha256"] for k in ("r01","town","lab","center","r02","magnolia")]+
+             [manifest[k] for k in names])+"\n").encode()
+
+def extend(game,profile,changed,added,manifest):
+    changed,added,manifest=OLD_EXTEND(game,profile,changed,added,manifest)
+    root=profile/"rail-staged"
+    root.mkdir()
+    sys.path.insert(0,str(RAIL/"qa/mapid_lab"))
+    halls=importlib.import_module("galar_g02_station_pair_layers")
+    meetup=importlib.import_module("galar_g02_meetup_layers")
+    sonia=importlib.import_module("galar_g02_sonia_native_pages")
+    pack=importlib.import_module("galar_g02_six_map_bundle")
+    hs=root/"halls";ms=root/"meetup"
+    halls.stage(INSIDE,archive,hs)
+    meetup.stage(OUTSIDE,archive,ms)
+    for f,prior in ((hs/"receipt.json",proofs[0]),(ms/"receipt.json",proofs[1])):
+        actual=json.loads(f.read_bytes())
+        # Passage and geometry must be byte-identical across runners. The
+        # donor PNG encoding is not relied upon for role identity here.
+        base.check(actual==prior,"exact approved railway/meadow compilation differs")
+    idx=game/"Data/MapInfos.rxdata"
+    roles=game/"Data/Tilesets.rxdata"
+    rows=base.loads(changed[idx])
+    catalog=base.loads(changed[roles])
+    audit(RAIL_IDS,game,rows,base.loads,base.check)
+    reg=json.loads((RAIL/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
+    base.check(not any(row["id"]==7099 for row in reg.values()),"test Wild Area hall collides with registry")
+    # A detached Wedgehurst template with Lab/Center/R02 doors already in
+    # place; the inherited cold runner seeds its native Leon separately.
+    tfile=profile/"g02-town-template.rxdata"
+    raw={"city":added[tfile],"wedgehurst_hall":(hs/"wedgehurst.rxdata").read_bytes(),
+         "wild_hall":(hs/"wild_area.rxdata").read_bytes(),"meetup":(ms/"meetup-candidate.rxdata").read_bytes()}
+    atlas={
+       "wedgehurst_hall":(hs/"wedgehurst-role.rxdata",hs/"wedgehurst-atlas.png"),
+       "wild_hall":(hs/"wild_area-role.rxdata",hs/"wild_area-atlas.png"),
+       "meetup":(ms/"meetup-role.rxdata",ms/"meetup-atlas.png"),
+    }
+    refs={"city":catalog[base.loads(raw["city"]).attrs["@tileset_id"]]}
+    for role,(src,png) in atlas.items():
+        refs[role]=base.loads(src.read_bytes())[1]
+    authored=compile_events(sonia,base.check,pack.check_cell,raw,refs)
+    added[tfile]=authored["city"]
+    manifest["maps"]["town"]["sha256"]=base.sha(authored["city"])
+    rail={"city":manifest["maps"]["town"].copy()}
+    for role,(src,png) in atlas.items():
+        mid=RAIL_IDS[role]
+        stage=base.loads(authored[role])
+        item=refs[role]
+        id_=len(catalog)
+        item.attrs["@id"]=id_
+        stage.attrs["@tileset_id"]=id_
+        path=game/"Graphics"/"Tilesets"/(item.attrs["@tileset_name"].decode()+".png")
+        base.check(not path.exists() and path not in added and all(v is None or
+                   v.attrs.get("@tileset_name")!=item.attrs["@tileset_name"] for v in catalog),
+                   "rail role path already in the native catalog")
+        added[path]=png.read_bytes()
+        f=game/"Data"/f"Map{mid}.rxdata"
+        added[f]=base.serialize(stage,extra_classes=sonia.RULES)
+        rail[role]=dict(id=mid,size=[stage.attrs["@width"],stage.attrs["@height"]],sha256=base.sha(added[f]))
+        rows[mid]=base.obj("RPG::MapInfo",name=("Galar QA "+role).encode(),parent_id=7001,
+                          order=max(x.attrs["@order"] for x in rows.values())+1,expanded=False,scroll_x=0,scroll_y=0)
+        catalog.append(item)
+    changed[idx]=base.serialize(rows)
+    changed[roles]=base.serialize(catalog)
+    manifest["catalog_digest"]=base.sha(changed[roles])
+    added[profile/"g02-manifest.sha"]=digest_manifest(manifest)
+    lines=[[k,x["id"],*x["size"],x["sha256"]] for k,x in sorted(rail.items())]
+    edges=[[k,eid,src,dst,*xy,*at,face,reverse] for k,(src,dst,eid,xy,at,face,reverse) in sorted(RAIL_CONTACTS.items())]
+    seal="galar:first-rail:v1\n"+"\n".join(",".join(map(str,v)) for v in lines+edges)
+    added[profile/"g02-rail-seal.sha"]=(base.sha(seal.encode())+"\n").encode()
+    added[profile/"g02-rail-map.tsv"]=("\n".join("\t".join(map(str,v)) for v in lines)+"\n").encode()
+    return changed,added,manifest
+
+@contextmanager
+def patch(game,profile,staged):
+    with OLD_PATCH(game,profile,staged) as env:
+        yield dict(env,BLUE_GALAR_G02_RAIL_FILE=base.sha((profile/"g02-rail-map.tsv").read_bytes()),
+             BLUE_GALAR_G02_RAIL_SEAL=(profile/"g02-rail-seal.sha").read_text(encoding="ascii").strip())
+
+def assemble(path):
+    raw=OLD_ASSEMBLE(path).decode("utf8")
+    raw=z.once(raw,'staged.events.keys.sort==[7241,7243,7251]','staged.events.keys.sort==[7241,7243,7251,7300]')
+    raw=z.once(raw,'    @seeded_station=tree(native)',"""
+    rail=staged.events.fetch(7300)
+    raise "wrong native railway frontage" unless [rail.id,rail.x,rail.y,rail.name]==
+      [7300,14,40,"GALAR_FIRST_RAIL_TOWN_ENTRY"] &&
+      rail.pages.first.list.map(&:code)==[111,201,0,412,0]
+    native.events[7300]=rail
+    late=RPG::Event::Page.new
+    late.condition.self_switch_valid=true
+    late.condition.self_switch_ch="A"
+    late.trigger=0
+    late.through=true
+    late.list=[RPG::EventCommand.new(0,0,[])]
+    e.pages.push(late)
+    @seeded_station=tree(native)""")
+    raw=z.once(raw,'                       7251=>[55,5,"GALAR_G01I_TO_ROUTE2",""],',
+          '                       7251=>[55,5,"GALAR_G01I_TO_ROUTE2",""],7300=>[14,40,"GALAR_FIRST_RAIL_TOWN_ENTRY",""],')
+    raw=z.once(raw,'      e && e.map_id==map.map_id && [e.x,e.y]==[x,y] && e.name==name &&',
+        '      graphic="" if role==:town && id==BlueGalarG01R::STATION[:id] && BlueGalarG02NativeRail.forecourt_released?\n      e && e.map_id==map.map_id && [e.x,e.y]==[x,y] && e.name==name &&')
+    raw=z.once(raw,'    BlueGalarG02NativeStory.open(c,@profile)',
+        '    BlueGalarG02NativeStory.open(c,@profile)\n    BlueGalarG02NativeRail.setup(@profile)')
+    raw=z.once(raw,'    need(c.stage==:arrived_wedgehurst && native_colors>4,"G02 crossing not authenticated/rendered")',
+        '    need(c.stage==:arrived_wedgehurst && native_colors>4,"G02 crossing not authenticated/rendered")\n    BlueGalarG02NativeRail.prove_early_block')
+    raw=z.once(raw,'    g02_center_and_magnolia(c)\n    g02_walk(16,46)',
+        '    g02_center_and_magnolia(c)\n    g02_native_roundtrip_rail\n    g02_walk(16,46)')
+    raw=z.once(raw,'\\\"hop_band_native\\\":#{@g02_hop_band_native==true},',
+        '\\\"hop_band_native\\\":#{@g02_hop_band_native==true},\\\"first_rail_native\\\":#{@g02_first_rail_native==true},')
+    rail=(R/"scripts/regions/GalarFirstRailJourney.rb").read_text(encoding="utf8")
+    rail=z.once(rail,'  PINS={}.freeze','  PINS=(ENV["BLUE_GALAR_G02_RAIL_SEAL"] ? {ENV.fetch("BLUE_GALAR_G02_RAIL_SEAL")=>ENV.fetch("BLUE_GALAR_G02_RAIL_SEAL")} : {}).freeze')
+    rail=z.once(rail,'      require "digest"\n',"")
+    rail=z.once(rail,'Digest::SHA256.hexdigest((["galar:first-rail:v1"]+maps+edges).join("\\n"))',
+        'BlueGalarG01Y.sha256((["galar:first-rail:v1"]+maps+edges).join("\\n"))')
+    return ("\n".join((raw,rail,(F/"galar_g02_native_first_rail.rb").read_text(encoding="utf8")))).encode()
+
+def overlay(source):
+    raw=OLD_OVERLAY(source)
+    raw=z.once(raw,'proc.wait(timeout=550 if mode=="weald_continue"','proc.wait(timeout=725 if mode=="weald_continue"')
+    return z.once(raw,'"schema":"galar-g02-native-route02-hop-band-v1"',
+       '"schema":"galar-g02-native-first-rail-roundtrip-v1","native_first_rail_and_meetup":True,"temporary_wild_station_map_id":7099,"motostoke_reached":False')
+
+def native_resume(game,profile,compile_pid,warm_pid,exe,staged):
+    src=inspect.getsource(early.OLD_NATIVE_RESUME)
+    src=z.once(src,'r["balls"]==proof["balls_before"]+5',
+        'r.get("story_prefix_native") is True and r.get("hop_band_native") is True and r.get("first_rail_native") is True and r["balls"]==proof["balls_before"]+25')
+    ns=dict(vars(z))
+    exec(compile(src,"galar-same-owner-first-rail-roundtrip","exec"),ns)
+    return ns["y_resume"](game,profile,compile_pid,warm_pid,exe,staged)
+
+def main(argv):
+    global archive,proofs
+    base.checked_repo(RAIL,"dec73a9eb11d29200c350edaf74ad339c93a9557")
+    folder=Path(os.environ["RUNNER_TEMP"])
+    proofs=[json.loads((folder/k/"receipt.json").read_bytes()) for k in ("g02-rail-halls","g02-meetup-spot")]
+    hop=json.loads((folder/"g02-hop-band/blue-galar-g02-route02-hop-band.json").read_bytes())
+    base.check(hop.get("commit")=="c3fff687851cfe4e32f3d2a670d2d7d66a110472" and
+          hop.get("native_hop_battle_and_star_band_exchange") is True and
+          hop.get("base_restored") is True and hop.get("installer") is False,"wrong accepted Hop/Band witness")
+    archive=Path(argv[4]).resolve(strict=True)
+    early.extend,early.patch=extend,patch
+    quest.assemble,quest.overlay,quest.native_resume,quest.MARKER=assemble,overlay,native_resume,MARKER
+    quest.main(argv)
+
+if __name__=="__main__":main(sys.argv[1:])
