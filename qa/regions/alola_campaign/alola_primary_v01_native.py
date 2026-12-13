@@ -2715,7 +2715,7 @@ def main():
         lurantis_sha=sha(lurantis_save)
         require(lurantis_sha!=forage_sha and list((lurantis/"saves").iterdir())==[lurantis_save],
                 "Lurantis or lab request missing")
-        boot(game,lurantis,"lush_totem_v01_cold",f"{nonce},{lurantis_cold},6048,16,lurantis_env,1,timeout=180)
+        boot(game,lurantis,"lush_totem_v01_cold",f"{nonce},{lurantis_cold},6048,16",lurantis_env,1,timeout=180)
         require(sha(lurantis_save)==lurantis_sha and sha(forage_save)==forage_sha,
                 "Lurantis altered earlier ingredient save")
         print(lurantis_mark,flush=True)
