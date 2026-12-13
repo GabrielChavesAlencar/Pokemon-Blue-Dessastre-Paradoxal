@@ -350,3 +350,7 @@ Nas matrizes aprovadas, a saída sul do Rancho abre quando os dois Sudowoodo rec
 ### Battle Royal Dome: saguão e arena
 
 Os dois setores aprovados foram mantidos sem alterar suas matrizes. Ambos usam o dono existente MapID 6056, separados por parede e por uma transferência explícita de ida e volta. A porta exterior é o tile real de entrada na fachada, não o marcador da praça. O acesso à arena exige a apresentação do Mascarado (sprite provisório de Kanto), após a vitória autêntica sobre Skull na Rota 6. A batalha de quatro lados, Kiawe e a Rota 7 continuam fechados. Roteiro de Game.exe para percorrer e reabrir os setores foi escrito, não executado.
+
+### Battle Royal: demonstração jogável candidata
+
+A demonstração é um duelo de quatro lados com Rockruff (Mascarado), Type: Null (Gladion), a evolução correta do inicial de Hau e um Pokémon do jogador. Os três oponentes podem se enfrentar; a rodada termina no primeiro desmaio, mesmo que o jogador perca, e só então registra o resultado. Cancelar não avança. Usa tipos e estatísticas do jogo sem gastar os PP, PS, XP e itens da equipe real. Como o combate padrão organiza dois lados, o simulador é separado: o protótipo tem ataques, precisão, prioridade, Protect e Normalium Z, mas não pretende implementar todos os efeitos, habilidades, itens ou apresentação visual do combate nativo. Ainda falta prova em Game.exe, ligar Kiawe e a Rota 7 e programar a modalidade repetível. [Referência USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_9).

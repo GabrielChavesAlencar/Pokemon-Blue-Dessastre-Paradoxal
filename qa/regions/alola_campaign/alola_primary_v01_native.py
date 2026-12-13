@@ -2465,6 +2465,29 @@ def main():
         require(sha(royal_dome_save)==royal_dome_sha and sha(route6_save)==route6_sha,"Battle Royal altered a prior save")
         print(royal_dome_mark,flush=True)
         print(royal_dome_cold,flush=True)
+        for name in ("alola_primary_v01_royal_round.rb","alola_primary_v01_royal_practice.rb",
+                     "alola_primary_v01_royal_practice_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        royal_practice=runner/"blue-alola-primary-royal-practice-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (royal_practice/subdir).mkdir(parents=True)
+        royal_practice_save=royal_practice/"saves"/royal_dome_save.name
+        shutil.copyfile(royal_dome_save,royal_practice_save)
+        require(sha(royal_practice_save)==royal_dome_sha,"Royal practice needs the authentic arena arrival")
+        royal_practice_env=dict(env,APPDATA=str(royal_practice/"appdata"),LOCALAPPDATA=str(royal_practice/"local"),
+                               USERPROFILE=str(royal_practice/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(royal_practice))
+        royal_practice_mark="ALOLA_PRIMARY_V01_ROYAL_FOUR_WAY_NATIVE_OK"
+        royal_practice_cold="ALOLA_PRIMARY_V01_ROYAL_FOUR_WAY_REOPEN_OK"
+        boot(game,royal_practice,"royal_practice_v01",f"{nonce},{royal_practice_mark},6056,4",royal_practice_env,1,timeout=350)
+        royal_practice_sha=sha(royal_practice_save)
+        require(royal_practice_sha!=royal_dome_sha and list((royal_practice/"saves").iterdir())==[royal_practice_save],
+                "No physical four-way demo receipt")
+        boot(game,royal_practice,"royal_practice_v01_cold",f"{nonce},{royal_practice_cold},6056,4",
+             royal_practice_env,1,timeout=130)
+        require(sha(royal_practice_save)==royal_practice_sha and sha(royal_dome_save)==royal_dome_sha,
+                "Royal demonstration touched a previous save")
+        print(royal_practice_mark,flush=True)
+        print(royal_practice_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

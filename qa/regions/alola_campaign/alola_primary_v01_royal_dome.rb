@@ -63,8 +63,8 @@ module BlueAlolaV01RoyalDome
     def demonstration
       @outcome=:blocked
       return unless introduced? && owns?(:demonstration)
-      say("A demonstração do Battle Royal ainda não está disponível nesta candidata.")
-      @outcome=:not_programmed
+      @outcome=BlueAlolaV01RoyalPractice.invoke
+      return @outcome
     end
   end
 end

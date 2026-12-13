@@ -482,7 +482,7 @@
       "key": "interiors-08",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Saguão e arena com trajetos recíprocos, apresentação do Mascarado e MapID 6056 programados. O combate Royal e a saída para Rota 7 ainda não foram implementados."
+      "review": "Saguão, arena e demonstração Royal de quatro lados programados; falta validar motor e completar Kiawe, serviços, revanche e ligações."
     },
     {
       "key": "interiors-09",

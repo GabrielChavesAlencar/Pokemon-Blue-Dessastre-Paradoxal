@@ -208,3 +208,7 @@ jobs:
           assert len(owned_art((root/"royal_dome_usum_v01.json").read_bytes(),reg))==2
           print("ALOLA_PRIMARY_V01_ROYAL_DOME_APPROVED_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_royal_round.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_royal_practice.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_royal_practice_native.rb
