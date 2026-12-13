@@ -796,3 +796,15 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_skull_gate.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_skull_gate_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_entry.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_vast_poni_entry_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_vast_poni_entry import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text())
+          assert source((root/"vast_poni_canyon_usum_v01.json").read_bytes(),reg)["size"]==[52,43]
+          print("ALOLA_PRIMARY_V01_VAST_PONI_ENTRY_APPROVED_OWNER_OK")
+          PY

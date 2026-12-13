@@ -572,3 +572,6 @@ Após os três resgates, um Exeggutor transporta o jogador entre pé e topo do p
 
 ### Retorno de Exeggutor e bloqueio Skull em Ancient Poni Path
 Os recrutas usam as equipes de **USUM**: Ekans Lv. 45, depois Fomantis, Mareanie, Houndour, Golbat e Raticate de Alola, todos Lv. 45 (não as equipes de Sun/Moon). Plumeria pede o resgate de Guzma, oferece um Poisonium Z, e Lillie cura uma vez. O prêmio pode ser retirado depois se a bolsa estiver cheia. O mapa do cânion ainda é uma etapa separada. [Tabela de USUM](https://bulbapedia.bulbagarden.net/wiki/Ancient_Poni_Path#Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon_2), [golpes](https://www.serebii.net/pokearth/alola/ancientponipath.shtml).
+
+### Entrada de Vast Poni Canyon (6079)
+A saída norte exige a flauta e a sequência de recrutas/Plumeria/Lillie. No setor baixo do cânion, Hapu leva ao último duelo de Dulse ou Soliera, com Poipole Lv. 49. Lillie cura e oferece um Max Revive com resgate posterior se faltar espaço. Cavernas, pontes, trial e altar continuam selados até seus setores próprios. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_24).
