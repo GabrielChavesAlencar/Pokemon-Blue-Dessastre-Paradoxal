@@ -104,6 +104,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g01b-postwick-wedgehurst-eight-receipt
-          path: ${{ runner.temp }}/galar-wedgehurst-cohort/receipt.json
+          path: ${{ runner.temp }}/galar-postwick-wedgehurst-eight/receipt.json
           if-no-files-found: error
           retention-days: 7
