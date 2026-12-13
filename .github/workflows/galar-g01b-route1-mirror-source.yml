@@ -1,0 +1,54 @@
+name: Galar G01B - rebind five exact Route 1 pickup and Wooloo pages
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-route1-mirror-source.yml'
+      - 'qa/mapid_lab/galar_g01b_route1_candidate_mirror.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1c9516b23d127d02fb2647360f3e10ca7ed9a93d
+          path: pinned_route_mirror
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02a_route01_native_events.rb
+            /scripts/regions/GalarRoute01Pickups.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ef143c4154f6d99b51ef3fadb8ec10ed93cb4586
+          path: pinned_mom_pickup_gate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarRoute01PostWealdSourceGate.rb
+      - name: Generate candidate-only scoped event bridge from the exact six-role proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49134022617" | jq -e --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha=="bce8f5df7d88565a7e462bc7d55a4aea471a5e86" and .path==".github/workflows/galar-g01b-wedgehurst-six-assembly-source.yml" and .repository.full_name==$repo and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16684229167" | jq -e '.expired==false and .digest=="sha256:e784db48d7bcf5bc8d31c83bf5461fad3eb976bc2fe2f570d72f50d5573592ae" and .name=="galar-g01b-wedgehurst-six-roles-receipt" and .size_in_bytes==1544 and .workflow_run.id==49134022617' >/dev/null
+          inputs="$RUNNER_TEMP/galar-six-roles-proof"
+          gh run download 49134022617 --repo "$GITHUB_REPOSITORY" --name galar-g01b-wedgehurst-six-roles-receipt --dir "$inputs"
+          revision="$(jq -er '.maps.r01.sha256' "$inputs/receipt.json")"
+          python3 qa/mapid_lab/galar_g01b_route1_candidate_mirror.py pinned_route_mirror pinned_mom_pickup_gate "$revision" "$RUNNER_TEMP/galar-route1-mirror"
+      - name: Upload source receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-route1-mirror-receipt
+          path: ${{ runner.temp }}/galar-route1-mirror/receipt.json
+          if-no-files-found: error
+          retention-days: 7
