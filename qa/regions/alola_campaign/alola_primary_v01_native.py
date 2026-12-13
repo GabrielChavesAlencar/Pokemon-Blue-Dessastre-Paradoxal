@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_megalo_tower import mount as mount_megalo_tower
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4925,6 +4926,41 @@ def main():
         require(sha(ultra_city_save)==ultra_city_sha and sha(altar_save)==altar_sha,"ultra_warp_ride modified the earlier save")
         print(ultra_city_mark,flush=True)
         print(ultra_city_cold,flush=True)
+        tower_city,tower_blob,tower_legs=mount_megalo_tower((maps_root/"megalo_tower_usum_v01.json").read_bytes(),
+            reg,tiles[home_slot],tiles[route_slot],index,snap(data),ultra_city_path.read_bytes())
+        ultra_city_path.write_bytes(tower_city)
+        issued[ultra_city_path.name.casefold()]=sha(ultra_city_path)
+        megalo_tower_path=data/"Map6093.rxdata"
+        with megalo_tower_path.open("xb") as out:
+            out.write(tower_blob)
+        issued[megalo_tower_path.name.casefold()]=sha(megalo_tower_path)
+        index[6093]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Megalo Tower","@parent_id":6092,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in tower_legs.items():
+            (data/f"alola-primary-v01-megalo-tower-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_megalo_tower.rb","alola_primary_v01_megalo_tower_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        megalo_tower_runner=runner/"blue-alola-primary-megalo-tower-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (megalo_tower_runner/subdir).mkdir(parents=True)
+        megalo_tower_save=megalo_tower_runner/"saves"/ultra_city_save.name
+        shutil.copyfile(ultra_city_save,megalo_tower_save)
+        require(sha(megalo_tower_save)==ultra_city_sha,"megalo_tower needs authentic previous checkpoint")
+        megalo_tower_env=dict(env,APPDATA=str(megalo_tower_runner/"appdata"),LOCALAPPDATA=str(megalo_tower_runner/"local"),
+                        USERPROFILE=str(megalo_tower_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(megalo_tower_runner))
+        megalo_tower_mark="ALOLA_PRIMARY_V01_MEGALO_TOWER_ELEVATOR_NATIVE_OK"
+        megalo_tower_cold="ALOLA_PRIMARY_V01_MEGALO_TOWER_ELEVATOR_REOPEN_OK"
+        boot(game,megalo_tower_runner,"megalo_tower_v01",f"{nonce},{megalo_tower_mark},6093,3",megalo_tower_env,1,timeout=350)
+        megalo_tower_sha=sha(megalo_tower_save)
+        require(megalo_tower_sha!=ultra_city_sha and list((megalo_tower_runner/"saves").iterdir())==[megalo_tower_save],
+                "megalo_tower did not produce a single checkpoint")
+        boot(game,megalo_tower_runner,"megalo_tower_v01_cold",f"{nonce},{megalo_tower_cold},6093,3",megalo_tower_env,1,timeout=170)
+        require(sha(megalo_tower_save)==megalo_tower_sha and sha(ultra_city_save)==ultra_city_sha,"megalo_tower modified the earlier save")
+        print(megalo_tower_mark,flush=True)
+        print(megalo_tower_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

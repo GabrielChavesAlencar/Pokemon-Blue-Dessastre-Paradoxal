@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[megalo_tower_v01 megalo_tower_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_megalo_tower_native"
+      return AlolaPrimaryV01MegaloTowerProbe.run(phase,nonce,saves,profile)
+    end
     if %w[ultra_warp_ride_v01 ultra_warp_ride_v01_cold].include?(phase)
       require_relative "alola_primary_v01_ultra_warp_ride_native"
       return AlolaPrimaryV01UltraWarpRideProbe.run(phase,nonce,saves,profile)

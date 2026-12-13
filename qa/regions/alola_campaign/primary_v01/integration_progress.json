@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 81,
+    "code_started": 82,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -618,8 +618,9 @@
     },
     {
       "key": "interiors-25",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada da torre, dois setores aprovados e elevador real programados. Pendem Ultra Necrozma, recompensa/retorno e Game.exe."
     },
     {
       "key": "interiors-26",

@@ -596,3 +596,6 @@ Dragonium Z libera a escadaria, e Lillie toca a flauta oposta à do jogador. Neb
 
 ### Primeira Ultra Warp Ride e Ultra Megalopolis
 A viagem de história usa a montaria emprestada da edição oposta. A adaptação de QA usa setas no teclado, três faixas, orbes de energia, obstáculos e fendas brancas. Perder a fenda ou cancelar mantém o jogador no altar, sem conceder montaria. As fendas brancas da primeira viagem chegam à mesma Ultra Megalopolis (6092) e ao encontro na praça. A física tem teste leve de código; a tela e o fluxo do Game.exe foram preparados, ainda não executados. A torre permanece fechada. [Ultra Warp Ride de USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25#Ultra_Warp_Ride).
+
+### Megalo Tower (6093)
+A praça de Ultra Megalopolis conecta ao saguão aprovado. O elevador chega à plataforma em um setor separado do mesmo MapID, com ida e volta e sem passagem por fora. O ponto de aproximação ao chefe ainda não inicia combate; Ultra Necrozma e restauração da luz são a próxima etapa.
