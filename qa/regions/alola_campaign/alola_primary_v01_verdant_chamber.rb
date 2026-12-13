@@ -33,8 +33,11 @@ module BlueAlolaV01VerdantChamber
 
   def self.chamber?
     m=load_data("Data/Map6097.rxdata")
-    m && [m.width,m.height]==[22,19] && m.events.keys==[1] && m.encounter_list.empty? &&
+    return false unless m && [m.width,m.height]==[22,19] && m.encounter_list.empty? &&
       exact_page?(m.events[1],EXIT_NAME,EXIT,:can_return,OUT_TARGET)
+    ids=m.events.keys.sort
+    ids==[1] || (ids==[1,2] && defined?(BlueAlolaV01VerdantTotem) &&
+      BlueAlolaV01VerdantTotem.exact_page?(m.events[2]))
   rescue Errno::ENOENT
     false
   end

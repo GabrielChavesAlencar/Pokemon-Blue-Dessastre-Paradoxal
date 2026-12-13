@@ -40,6 +40,7 @@ from alola_primary_v01_verdant_second_den import mount as mount_second_den
 from alola_primary_v01_verdant_skull import mount as mount_verdant_skull
 from alola_primary_v01_verdant_final_den import mount as mount_verdant_final_den
 from alola_primary_v01_verdant_chamber import MAP as CHAMBER, mount as mount_verdant_chamber, reserve_room
+from alola_primary_v01_verdant_totem import mount as mount_verdant_totem
 from alola_primary_v01_hauoli_bureau import KEY as BUREAU_KEY, CENTER_KEY, SCHOOL_KEY
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
@@ -1550,6 +1551,31 @@ def main():
                 not (data/"Map6012.rxdata").exists(),"chamber roundtrip wrote progress outside its own QA save")
         print(chamber_mark,flush=True)
         print(chamber_cold,flush=True)
+        totem_blob=mount_verdant_totem(chamber_path.read_bytes(),cave_sheet)
+        chamber_path.write_bytes(totem_blob)
+        issued[chamber_path.name.casefold()]=sha(chamber_path)
+        for name in ("alola_primary_v01_verdant_totem.rb","alola_primary_v01_verdant_totem_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        totem=runner/"blue-alola-primary-verdant-totem-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (totem/subdir).mkdir(parents=True)
+        totem_save=totem/"saves"/chamber_save.name
+        shutil.copyfile(chamber_save,totem_save)
+        require(sha(totem_save)==chamber_sha,"Totem cannot start without a proven native chamber entry")
+        totem_env=dict(env,APPDATA=str(totem/"appdata"),LOCALAPPDATA=str(totem/"local"),
+                       USERPROFILE=str(totem/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(totem))
+        totem_mark="ALOLA_PRIMARY_V01_VERDANT_TOTEM_NATIVE_OK"
+        totem_cold="ALOLA_PRIMARY_V01_VERDANT_TOTEM_REOPEN_OK"
+        boot(game,totem,"verdant_totem_v01",f"{nonce},{totem_mark},{CHAMBER},1",totem_env,1,timeout=440)
+        totem_sha=sha(totem_save)
+        require(totem_sha!=chamber_sha and list((totem/"saves").iterdir())==[totem_save],
+                "Totem victory did not produce its own save")
+        boot(game,totem,"verdant_totem_v01_cold",f"{nonce},{totem_cold},{CHAMBER},1",totem_env,1,timeout=220)
+        require(sha(totem_save)==totem_sha and sha(chamber_save)==chamber_sha and sha(final_save)==final_sha and
+                sha(cave_path)==issued[cave_path.name.casefold()] and not (data/"Map6012.rxdata").exists(),
+                "Totem test altered the pre-trial save/geometry or Rota 3")
+        print(totem_mark,flush=True)
+        print(totem_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1570,7 +1596,7 @@ def main():
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
-        "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":False,
+        "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":True,"verdant_totem_native":True,"verdant_totem_cold":True,"verdant_totem_sos_count":1,"verdant_totem_route3_open":False,
         "route2_recon_native_dialogue":True,"route2_recon_cold":True,"route2_recon_battles":0,
         "berry_fields_surface_pickups":4,"berry_fields_surface_sticker":True,"berry_fields_surface_cold":True,
         "berry_fields_native":True,"berry_fields_cold":True,"berry_fields_oran_sitrus_once":True,
