@@ -189,6 +189,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mantine_course.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Mantine Surf course syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mantine_crossing.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Mantine Surf crossing syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mantine_crossing_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Mantine Surf proof syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_photo_club.rb
           if ($LASTEXITCODE -ne 0) { throw 'Photo Club syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_photo_club_native.rb

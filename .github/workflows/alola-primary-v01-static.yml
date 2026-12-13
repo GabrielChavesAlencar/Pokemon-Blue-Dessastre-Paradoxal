@@ -107,3 +107,27 @@ jobs:
           assert source(p.read_bytes(), r)["size"] == [25, 18]
           print("ALOLA_PRIMARY_V01_PHOTO_CLUB_APPROVED_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mantine_crossing.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mantine_crossing_native.rb
+          ruby -I qa/regions/alola_campaign -ralola_primary_v01_mantine_course -e '
+            q=BlueAlolaV01MantineCourse::Run.new
+            250.times { q.tick(0.1,6); break if q.complete }
+            raise "incomplete course" unless q.complete && q.result.completed && q.result.time < 30
+            raise "cancellation failed" if BlueAlolaV01MantineCourse::Run.new.result(false).completed
+            r=BlueAlolaV01MantineCourse::Run.new
+            47.times { r.tick(0.1,0) }
+            r.tick(0.1,6,true)
+            raise "wave trick not scored" unless r.tricks==1 && r.score>0
+            puts "ALOLA_PRIMARY_V01_MANTINE_COURSE_RULES_OK"
+          '
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_mantine_crossing import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          b,c=source((root/"heahea_beach_usum_v01.json").read_bytes(),(root/"heahea_city_usum_v01.json").read_bytes(),reg)
+          assert [b["map_id"],c["map_id"]]==[6041,6002]
+          print("ALOLA_PRIMARY_V01_HEAHEA_APPROVED_ART_OWNERS_OK")
+          PY

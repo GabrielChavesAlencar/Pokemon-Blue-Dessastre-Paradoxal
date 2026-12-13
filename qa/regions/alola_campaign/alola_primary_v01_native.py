@@ -43,6 +43,7 @@ from alola_primary_v01_route3_return import mount as mount_route3_return
 from alola_primary_v01_iki_grand_trial import mount as mount_iki_grand_trial
 from alola_primary_v01_tauros_iki import mount as mount_tauros_iki
 from alola_primary_v01_photo_club import mount as mount_photo_club, approaches as photo_approaches
+from alola_primary_v01_mantine_crossing import mount as mount_mantine, approaches as mantine_approaches
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2080,6 +2081,55 @@ def main():
                 sha(hauoli_path)==issued[hauoli_path.name.casefold()],"Photo Club changed an older save or map")
         print(photo_mark,flush=True)
         print(photo_cold,flush=True)
+        require(all(sha(p)==issued[p.name.casefold()] for p in (route2_path,beach_path,hauoli_path)),
+                "Mantine needs the authentic west entrance to Big Wave")
+        for rel,size,digest in (
+            ("Graphics/Characters/Followers/MANTINE.png",5008,"2aa567e9e58a123b2c52a4dea4c7b9ebb0434fb2"),
+            ("Graphics/Characters/Followers/PYUKUMUKU.png",3416,"bc13efaa8eaeac72ed16571e622554e60729f71c"),
+        ):
+            sprite=(game/rel).read_bytes()
+            require(len(sprite)==size and sha1(f"blob {size}\0".encode("ascii")+sprite).hexdigest()==digest,
+                    "wrong Mantine or Pyukumuku field artwork")
+        akala_maps,mantine_legs=mount_mantine(beach_path.read_bytes(),
+            (maps_root/"heahea_beach_usum_v01.json").read_bytes(),(maps_root/"heahea_city_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],index,snap(data))
+        mantine_legs.update(mantine_approaches(hauoli_path.read_bytes(),route2_path.read_bytes(),tiles[route_slot]))
+        beach_path.write_bytes(akala_maps[6035])
+        issued[beach_path.name.casefold()]=sha(beach_path)
+        for mid,label in ((6041,b"[Alola QA] Heahea Beach"),(6002,b"[Alola QA] Heahea City")):
+            dst=data/f"Map{mid}.rxdata"
+            with dst.open("xb") as out:
+                out.write(akala_maps[mid])
+            issued[dst.name.casefold()]=sha(dst)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in mantine_legs.items():
+            (data/f"alola-primary-v01-mantine-crossing-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_mantine_course.rb","alola_primary_v01_mantine_crossing.rb",
+                     "alola_primary_v01_mantine_crossing_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        mantine=runner/"blue-alola-primary-mantine-core-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (mantine/subdir).mkdir(parents=True)
+        mantine_save=mantine/"saves"/photo_save.name
+        shutil.copyfile(photo_save,mantine_save)
+        require(sha(mantine_save)==photo_sha,"Mantine needs the genuine Photo Club invitation")
+        mantine_env=dict(env,APPDATA=str(mantine/"appdata"),LOCALAPPDATA=str(mantine/"local"),
+                         USERPROFILE=str(mantine/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(mantine))
+        mantine_mark="ALOLA_PRIMARY_V01_MANTINE_AKALA_NATIVE_OK"
+        mantine_cold="ALOLA_PRIMARY_V01_MANTINE_AKALA_REOPEN_OK"
+        boot(game,mantine,"mantine_crossing_v01",f"{nonce},{mantine_mark},6002,3",mantine_env,1,timeout=267)
+        mantine_sha=sha(mantine_save)
+        require(mantine_sha!=photo_sha and list((mantine/"saves").iterdir())==[mantine_save],
+                "Mantine did not save its genuine Akala arrival")
+        boot(game,mantine,"mantine_crossing_v01_cold",f"{nonce},{mantine_cold},6002,3",mantine_env,1,timeout=185)
+        require(sha(mantine_save)==mantine_sha and sha(photo_save)==photo_sha and
+                sha(beach_path)==issued[beach_path.name.casefold()],"Mantine changed earlier maps or saves")
+        print(mantine_mark,flush=True)
+        print(mantine_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

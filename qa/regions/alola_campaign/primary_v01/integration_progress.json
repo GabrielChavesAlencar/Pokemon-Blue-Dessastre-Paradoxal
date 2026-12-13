@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 18,
+    "code_started": 20,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -182,13 +182,15 @@
     },
     {
       "key": "exteriors-14",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Arte, chegada com Mantine, saída sul e escada leste bloqueada programadas. Itens, serviços e retorno de Mantine pendentes."
     },
     {
       "key": "exteriors-15",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Arte e ida/volta pelo acesso oeste da praia programadas. Cenas do porto, Dexio/Sina, itens e saídas pendentes."
     },
     {
       "key": "exteriors-16",
