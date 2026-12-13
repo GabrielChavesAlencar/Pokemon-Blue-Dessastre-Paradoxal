@@ -83,6 +83,7 @@ from alola_primary_v01_aether_house_skull import mount as mount_aether_skull
 from alola_primary_v01_megamart_approach import mount as mount_megamart_approach
 from alola_primary_v01_megamart_trial import mount as mount_megamart_trial
 from alola_primary_v01_mimikyu_trial import mount as mount_mimikyu_trial
+from alola_primary_v01_po_town_request import mount as mount_po_request
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3610,6 +3611,38 @@ def main():
                 "Mimikyu changed the prior photo proof")
         print(mimikyu_mark,flush=True)
         print(mimikyu_cold,flush=True)
+        po_request_paths={i:data/f"Map{i}.rxdata" for i in (6007,6024,6067,6103)}
+        request_maps,request_paths=mount_po_request({i:p.read_bytes() for i,p in po_request_paths.items()},
+            tiles[route_slot],tiles[home_slot])
+        for i,v in request_maps.items():
+            target=po_request_paths[i]
+            target.write_bytes(v)
+            issued[target.name.casefold()]=sha(target)
+        for tag,(mid,leg) in request_paths.items():
+            (data/f"alola-primary-v01-po-request-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_po_town_request.rb","alola_primary_v01_po_town_request_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Characters/NPC_B2W2_Grimsley.png").is_file(),"regional Grimsley sprite missing")
+        po_request=runner/"blue-alola-primary-po-request-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (po_request/subdir).mkdir(parents=True)
+        po_request_save=po_request/"saves"/mimikyu_save.name
+        shutil.copyfile(mimikyu_save,po_request_save)
+        require(sha(po_request_save)==mimikyu_sha,"Po Town request needs authentic Ghostium Z")
+        po_request_env=dict(env,APPDATA=str(po_request/"appdata"),LOCALAPPDATA=str(po_request/"local"),
+                            USERPROFILE=str(po_request/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(po_request))
+        po_request_mark="ALOLA_PRIMARY_V01_PO_TOWN_REQUEST_GRIMSLEY_NATIVE_OK"
+        po_request_cold="ALOLA_PRIMARY_V01_PO_TOWN_REQUEST_GRIMSLEY_REOPEN_OK"
+        boot(game,po_request,"po_request_v01",f"{nonce},{po_request_mark},6024,3",po_request_env,1,timeout=645)
+        po_request_sha=sha(po_request_save)
+        require(po_request_sha!=mimikyu_sha and list((po_request/"saves").iterdir())==[po_request_save],
+                "Plumeria, Yungoos and Sharpedo receipt not saved")
+        boot(game,po_request,"po_request_v01_cold",f"{nonce},{po_request_cold},6024,3",po_request_env,1,timeout=150)
+        require(sha(po_request_save)==po_request_sha and sha(mimikyu_save)==mimikyu_sha,
+                "Po Town request altered prior Mimikyu proof")
+        print(po_request_mark,flush=True)
+        print(po_request_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

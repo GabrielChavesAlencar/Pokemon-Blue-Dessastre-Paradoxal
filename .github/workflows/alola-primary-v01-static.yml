@@ -536,3 +536,7 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_mimikyu_trial.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_mimikyu_trial_native.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_megamart_wild.rb
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_po_town_request.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_po_town_request.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_po_town_request_native.rb
