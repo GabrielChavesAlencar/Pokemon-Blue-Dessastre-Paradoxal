@@ -93,10 +93,12 @@ def startup(scripts):
     source=zlib.decompress(main[0][2]).decode("utf8")
     before="    PluginManager.runPlugins"
     later="    Game.initialize"
-    need(source.count(before)==1 and source.count(later)==1 and source.index(before)<source.index(later),
+    gameplay="    Game.set_up_system"
+    need(source.count(before)==1 and source.count(later)==1 and source.count(gameplay)==1 and source.index(before)<source.index(later)<source.index(gameplay),
          "O ponto de entrada desta versão do jogo é diferente. Não foi alterado.")
     source=source.replace(before,'    load "Data/alola_android_preview.rb"\n    BlueAlolaAndroidPreview.seal_storage!\n'+before)
     source=source.replace(later,"    BlueAlolaAndroidPreview.install!\n"+later)
+    source=source.replace(gameplay,"    BlueAlolaAndroidPreview.install_encounters!\\n"+gameplay)
     main[0][2]=RubyString(zlib.compress(source.encode("utf8")))
     return b"\x04\x08"+dump(rows)
 

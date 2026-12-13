@@ -15,7 +15,8 @@ class TestAlolaAndroidPreview(unittest.TestCase):
         self.assertLess(code.index(b"seal_storage!"),code.index(b"PluginManager.runPlugins"))
         self.assertLess(code.index(b"PluginManager.runPlugins"),code.index(b"install!"))
         self.assertLess(code.index(b"install!"),code.index(b"Game.initialize"))
-        self.assertIn(b"Game.set_up_system",code)
+        self.assertLess(code.index(b"Game.initialize"),code.index(b"install_encounters!"))
+        self.assertLess(code.index(b"install_encounters!"),code.index(b"Game.set_up_system"))
         broken=b"\x04\x08"+dump([[0,RubyString(b"Main"),RubyString(zlib.compress(b""))]])
         with self.assertRaises(ValueError): v.startup(broken)
 

@@ -36,6 +36,7 @@ Dir.mktmpdir("alola-save-test") do |tmp|
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,tmp) # simulate plugin resetting it at load time.
     BlueAlolaAndroidPreview.install!
+    BlueAlolaAndroidPreview.install_encounters!
     a=SaveData.get_full_path("File A")
     b=SaveData.get_full_path("File A - Rota 1 (Melemele)")
     need(File.dirname(a)==BlueAlolaAndroidPreview.root && File.dirname(b)==BlueAlolaAndroidPreview.root)

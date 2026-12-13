@@ -33,6 +33,8 @@ module BlueAlolaAndroidPreview
       p=SaveData.send(:get_full_path,"File A")
       raise "Alola QA: save slot escaped preview" unless allowed?(p)
       Game.singleton_class.prepend(NewGame) unless Game.singleton_class.ancestors.include?(NewGame)
+    end
+    def install_encounters!
       AlolaPrimaryZones.load_table("Data/alola-primary-v01-6010-zones.csv")
       AlolaPrimaryZones.install!
     end
