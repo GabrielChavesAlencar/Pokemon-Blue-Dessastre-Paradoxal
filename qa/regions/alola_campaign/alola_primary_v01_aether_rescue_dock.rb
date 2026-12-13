@@ -12,7 +12,7 @@ module BlueAlolaV01AetherRescueDock
   FIELD=:@blue_alola_v01_aether_rescue_dock_wins
   HOOK=:blue_alola_v01_aether_rescue_dock
   ENTER=:blue_alola_v01_aether_rescue_dock_enter
-  TYPE={man: :ALOLAN_USUM_AETHERDOCKMAN,woman: :ALOLAN_USUM_AETHERDOCKWOMAN}.freeze
+  TYPE={man: :ALOLAN_USUM_AETHER_FOUNDATION_EMPLOYEE_MAN,woman: :ALOLAN_USUM_AETHER_FOUNDATION_EMPLOYEE_WOMAN}.freeze
   ACTORS={
     loading: [4,[30,16],[30,17],"Aether: corredor de desembarque",:man],
     crates: [5,[21,12],[21,13],"Aether: pilhas de caixas",:woman],
@@ -89,9 +89,9 @@ module BlueAlolaV01AetherRescueDock
         !$game_temp.battle_rules.empty? || BattleCreationHelperMethods.skip_battle?
       gender=ACTORS[key][4]
       type=TYPE.fetch(gender)
+      return @outcome=:missing_catalog unless pbResolveBitmap("Graphics/Trainers/#{type}")
       unless GameData::TrainerType.exists?(type)
         GameData::TrainerType.register(id:type,real_name:"Fundação Aether",gender:(gender==:man ? 0 : 1),base_money:48,skill_level:48)
-        # A dedicated battle portrait is not required; the actor keeps the verified overworld sprite.
       end
       roster=TEAM.fetch(key).map do |species,form,level,sex|
         next unless GameData::Species.exists?(species) && GameData::Species.get_species_form(species,form).form==form

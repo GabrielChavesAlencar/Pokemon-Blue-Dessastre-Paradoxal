@@ -93,6 +93,7 @@ from alola_primary_v01_shady_guzma import mount as mount_shady_guzma
 from alola_primary_v01_aether_gladion import mount as mount_aether_gladion
 from alola_primary_v01_nanu_trial import mount as mount_nanu_trial
 from alola_primary_v01_aether_rescue_dock import mount as mount_aether_rescue_dock
+from alola_primary_v01_aether_rescue_faba import mount as mount_aether_rescue_faba
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3952,6 +3953,38 @@ def main():
         require(sha(dock_save)==dock_sha and sha(nanu_save)==nanu_sha,"Aether rescue modified an earlier checkpoint")
         print(dock_mark,flush=True)
         print(dock_cold,flush=True)
+        faba_dock,faba_hall,faba_legs=mount_aether_rescue_faba(dock_path.read_bytes(),conservation_path.read_bytes(),tiles[home_slot])
+        for dest,blob in ((dock_path,faba_dock),(conservation_path,faba_hall)):
+            dest.write_bytes(blob)
+            issued[dest.name.casefold()]=sha(dest)
+        for tag,leg in faba_legs.items():
+            (data/f"alola-primary-v01-aether-faba-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_rescue_faba.rb","alola_primary_v01_aether_rescue_faba_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        faba_portrait=game/"Graphics/Trainers/ALOLAN_USUM_AETHER_BRANCH_CHIEF.png"
+        if not faba_portrait.exists():
+            placeholder=game/"Graphics/Trainers/ALOLAN_USUM_AETHER_FOUNDATION_EMPLOYEE_MAN.png"
+            with faba_portrait.open("xb") as out:
+                out.write(placeholder.read_bytes())
+        faba_runner=runner/"blue-alola-primary-aether-rescue-faba-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (faba_runner/subdir).mkdir(parents=True)
+        faba_save=faba_runner/"saves"/dock_save.name
+        shutil.copyfile(dock_save,faba_save)
+        require(sha(faba_save)==dock_sha,"Faba needs genuine dock victory checkpoint")
+        faba_env=dict(env,APPDATA=str(faba_runner/"appdata"),LOCALAPPDATA=str(faba_runner/"local"),
+                      USERPROFILE=str(faba_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(faba_runner))
+        faba_mark="ALOLA_PRIMARY_V01_AETHER_FABA_AND_DOCK_ITEMS_NATIVE_OK"
+        faba_cold="ALOLA_PRIMARY_V01_AETHER_FABA_AND_DOCK_ITEMS_REOPEN_OK"
+        boot(game,faba_runner,"aether_rescue_faba_v01",f"{nonce},{faba_mark},6089,6",faba_env,1,timeout=480)
+        faba_sha=sha(faba_save)
+        require(faba_sha!=dock_sha and list((faba_runner/"saves").iterdir())==[faba_save],
+                "Faba did not keep a single new safe save")
+        boot(game,faba_runner,"aether_rescue_faba_v01_cold",f"{nonce},{faba_cold},6089,6",faba_env,1,timeout=160)
+        require(sha(faba_save)==faba_sha and sha(dock_save)==dock_sha,"Faba altered the receipt of the dock")
+        print(faba_mark,flush=True)
+        print(faba_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -503,3 +503,6 @@ Malie se torna destino de Charizard só depois de uma visita real; o pátio da A
 
 ### Segunda visita a Aether Paradise: balsa e docas
 Após Nanu e a solicitação de resgate, Gladion oferece a travessia com Hau. A recusa mantém o jogador em Malie. O barco desembarca no mesmo MapID 6088; os funcionários substituem a recepção da primeira viagem por seis duelos. As vitórias ficam registradas separadamente; o elevador só volta a mover para 1F após as seis, e o jardim não vira um atalho. O ramo ainda não contém os itens de B1F, o duelo de Faba nem os laboratórios; o teste real de barco e duelos está preparado, não executado. [Detonado USUM, parte 21](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
+
+### Itens do cais e primeira luta contra Faba (1F)
+Rare Candy, X Sp. Atk e o TM06 regional de Toxic ficam no mesmo cais e não se perdem com a bolsa cheia. O TM06 global não é modificado. Faba usa Hypno Lv. 43; derrota não libera o elevador de B2F. Este trecho prepara o sinal de vitória, não abre B2F por atalho. O retrato de batalha e sprite de campo são provisoriamente os de funcionário Aether já existentes no projeto. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).

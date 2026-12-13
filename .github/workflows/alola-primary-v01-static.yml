@@ -631,3 +631,6 @@ jobs:
           assert len(ACTORS)==6 and {v[0] for v in ACTORS.values()}==set(range(4,10))
           print("ALOLA_PRIMARY_V01_AETHER_RESCUE_DOCK_SOURCE_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_rescue_faba.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_rescue_faba_native.rb
