@@ -32,7 +32,9 @@ def catalog_test():
     cfg=json.loads((HERE/'primary_v01/catalog.json').read_text())
     assert cfg['release_enabled'] is False
     assert Counter(x['group'] for x in cfg['entries'])==dict(routes=17,exteriors=61,interiors=26)
-    assert sum(not x['owner_refs'] for x in cfg['entries'])==7
+    assert sum(not x['owner_refs'] for x in cfg['entries'])==6
+    photo = next(x for x in cfg['entries'] if x['key']=='interiors-26')
+    assert photo['owner_refs']==[6098] and reg['alola:usum:hauoli_photo_club']['id']==6098
     assert len({x['key'] for x in cfg['entries']})==104
     assert all(i in alola and allrefs[i]==1 for x in cfg['entries'] for i in x['owner_refs'])
     assert all(x['art_path'].startswith('docs/alola/') and '..' not in x['art_path'].split('/')

@@ -4,6 +4,7 @@ on:
     branches: [qa/alola-mapas-principais-v01]
     paths:
       - 'qa/regions/alola_campaign/**'
+      - 'qa/mapid_lab/extended_registry.json'
       - '.github/workflows/alola-primary-v01-static.yml'
   workflow_dispatch:
 permissions:
@@ -94,3 +95,15 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_grand_trial_native.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_tauros_iki.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_tauros_iki_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_photo_club.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_photo_club_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_photo_club import source
+          r = json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          p = Path("qa/regions/alola_campaign/primary_v01/photo_club_usum_v01.json")
+          assert source(p.read_bytes(), r)["size"] == [25, 18]
+          print("ALOLA_PRIMARY_V01_PHOTO_CLUB_APPROVED_ART_OWNER_OK")
+          PY

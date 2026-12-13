@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[photo_club_v01 photo_club_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_photo_club_native"
+      return AlolaPrimaryV01PhotoClubProbe.run(phase,nonce,saves,profile)
+    end
     if %w[tauros_iki_v01 tauros_iki_v01_cold].include?(phase)
       require_relative "alola_primary_v01_tauros_iki_native"
       return AlolaPrimaryV01TaurosIkiProbe.run(phase,nonce,saves,profile)

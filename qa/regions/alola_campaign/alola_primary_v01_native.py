@@ -42,6 +42,7 @@ from alola_primary_v01_route3_bridge import stage as stage_route3_bridge
 from alola_primary_v01_route3_return import mount as mount_route3_return
 from alola_primary_v01_iki_grand_trial import mount as mount_iki_grand_trial
 from alola_primary_v01_tauros_iki import mount as mount_tauros_iki
+from alola_primary_v01_photo_club import mount as mount_photo_club, approaches as photo_approaches
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2040,6 +2041,45 @@ def main():
                 "Tauros changed a previous save or approved Iki")
         print(tauros_mark,flush=True)
         print(tauros_cold,flush=True)
+        require(all(sha(p)==issued[p.name.casefold()] for p in (town,route_map,hauoli_path)),
+                "Photo Club needs the approved home island and Hau'oli City")
+        photo_maps,photo_legs=mount_photo_club(hauoli_path.read_bytes(),
+            (maps_root/"photo_club_usum_v01.json").read_bytes(),reg,tiles[route_slot],tiles[home_slot],index,snap(data))
+        photo_legs.update(photo_approaches(town.read_bytes(),route_map.read_bytes(),photo_maps[6001],tiles[route_slot]))
+        hauoli_path.write_bytes(photo_maps[6001])
+        issued[hauoli_path.name.casefold()]=sha(hauoli_path)
+        photo_path=data/"Map6098.rxdata"
+        with photo_path.open("xb") as out:
+            out.write(photo_maps[6098])
+        issued[photo_path.name.casefold()]=sha(photo_path)
+        index[6098]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Photo Club","@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in photo_legs.items():
+            (data/f"alola-primary-v01-photo-club-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_photo_club.rb","alola_primary_v01_photo_club_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        photo=runner/"blue-alola-primary-photo-club-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (photo/subdir).mkdir(parents=True)
+        photo_save=photo/"saves"/tauros_save.name
+        shutil.copyfile(tauros_save,photo_save)
+        require(sha(photo_save)==tauros_sha,"Photo Club needs the genuine Hala-era save")
+        photo_env=dict(env,APPDATA=str(photo/"appdata"),LOCALAPPDATA=str(photo/"local"),
+                       USERPROFILE=str(photo/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(photo))
+        photo_mark="ALOLA_PRIMARY_V01_PHOTO_CLUB_NATIVE_OK"
+        photo_cold="ALOLA_PRIMARY_V01_PHOTO_CLUB_REOPEN_OK"
+        boot(game,photo,"photo_club_v01",f"{nonce},{photo_mark},6001,2",photo_env,1,timeout=270)
+        photo_sha=sha(photo_save)
+        require(photo_sha!=tauros_sha and list((photo/"saves").iterdir())==[photo_save],
+                "Photo Club did not save Hau's suggestion")
+        boot(game,photo,"photo_club_v01_cold",f"{nonce},{photo_cold},6001,2",photo_env,1,timeout=155)
+        require(sha(photo_save)==photo_sha and sha(tauros_save)==tauros_sha and
+                sha(hauoli_path)==issued[hauoli_path.name.casefold()],"Photo Club changed an older save or map")
+        print(photo_mark,flush=True)
+        print(photo_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
