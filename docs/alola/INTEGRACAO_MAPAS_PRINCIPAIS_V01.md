@@ -599,3 +599,6 @@ A viagem de história usa a montaria emprestada da edição oposta. A adaptaçã
 
 ### Megalo Tower (6093)
 A praça de Ultra Megalopolis conecta ao saguão aprovado. O elevador chega à plataforma em um setor separado do mesmo MapID, com ida e volta e sem passagem por fora. O ponto de aproximação ao chefe ainda não inicia combate; Ultra Necrozma e restauração da luz são a próxima etapa.
+
+### Ultra Necrozma na plataforma
+O confronto utiliza a forma Ultra no nível 60, Neuroforce, seus quatro golpes e aura de +1 em cinco atributos, sem SOS, fuga ou captura. O perfil Psíquico/Dragão só vale para o inimigo deste evento: nem o catálogo do Blue nem seus outros encontros mudam. Derrota permite nova tentativa; só a vitória encerra o evento e restaura a luz. O sprite de campo é a base já disponível, provisória. O roteiro futuro de Game.exe cobre derrota, revanche, tipagem efetiva, vitória e reabertura. Poipole e o retorno ainda não estão nesta rodada. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_25#VS_Necrozma_2).

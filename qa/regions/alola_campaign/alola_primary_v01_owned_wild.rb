@@ -31,16 +31,18 @@ module BlueAlolaV01OwnedWild
     def sos_payload(spec)
       spec.merge(moves:spec.fetch(:moves).map { |id| Pokemon::Move.new(id) })
     end
-    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false)
+    def play(tag,spec,owner:,aura:nil,allies:[],masked:false,adaptive_sos:false,types:nil)
       armed=false
       return :unavailable unless !active? && owner.call && !$DEBUG &&
         $player.able_party.any? && !$game_temp.player_transferring && $game_temp.battle_rules.empty? &&
         !BattleCreationHelperMethods.skip_battle?
       return :missing_catalog if adaptive_sos && (!aura || allies.length!=2)
+      return :missing_catalog if types && (types.length!=2 || types.uniq.size!=2 || types.any? { |type| !GameData::Type.exists?(type) })
       p=build(spec)
       return :missing_catalog unless p && allies.length<=2 && allies.all? { |ally| valid_ally?(ally) }
       origin=$PokemonGlobal
       @tag,@seed,@owner,@spec,@allies=tag,p,owner,spec,allies
+      @fixed_types=types&.dup&.freeze
       @masked=masked
       @adaptive_sos=adaptive_sos
       @seed.name="???" if @masked
@@ -70,7 +72,7 @@ module BlueAlolaV01OwnedWild
       if armed
         EventHandlers.remove(:on_end_battle,HOOK)
         $game_temp.clear_battle_rules
-        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=nil
+        @tag=@seed=@owner=@spec=@allies=@joined=@battle=@engaged=@decision=@called=@masked=@adaptive_sos=@fixed_types=nil
       end
     end
 
@@ -79,11 +81,19 @@ module BlueAlolaV01OwnedWild
       c.prepend(SceneHook) unless c.ancestors.include?(SceneHook)
       Battle.prepend(MaskedRecords) unless Battle.ancestors.include?(MaskedRecords)
       Battle::Battler.prepend(AdaptiveSOS) unless Battle::Battler.ancestors.include?(AdaptiveSOS)
+      Pokemon.prepend(FixedTypes) if @fixed_types && !Pokemon.ancestors.include?(FixedTypes)
       return if @installed
       MidbattleHandlers.add(:midbattle_scripts,MID,proc { |b,_i,_j,trigger|
         BlueAlolaV01OwnedWild.first_ally(b) if trigger=="RoundStartCommand_1_foe"
       })
       @installed=true
+    end
+
+    # Only the instance allocated for this one battle (including its engine copy).
+    def scripted_types(mon)
+      return unless @fixed_types && active? && mon.personalID==@seed.personalID &&
+        mon.species==@seed.species && mon.form==@seed.form
+      @fixed_types.dup
     end
 
     def keep_fixed?(b,args)
@@ -102,6 +112,7 @@ module BlueAlolaV01OwnedWild
         b.wildBattle? && p.one? && first.personalID==@seed.personalID &&
         [first.species,first.form,first.level,first.ability_id,first.moves.map(&:id),first.item_id]==
           @spec.values_at(0,1,2,4,5,6)
+      raise "scripted wild battle lost its local type profile" if @fixed_types && first.types!=@fixed_types
       b.disablePokeBalls=true
       raise "scripted wild encounter can be fled" if b.canRun
       @engaged=b
@@ -159,6 +170,11 @@ module BlueAlolaV01OwnedWild
     def ended(b,v)
       raise "unowned trial result" unless @engaged.equal?(b) && @decision.nil? && b.decision==v
       @decision=v
+    end
+  end
+  module FixedTypes
+    def types
+      BlueAlolaV01OwnedWild.scripted_types(self) || super
     end
   end
   module Witness

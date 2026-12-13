@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_ultra_necrozma import mount as mount_ultra_necrozma
 from alola_primary_v01_megalo_tower import mount as mount_megalo_tower
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
@@ -4961,6 +4962,28 @@ def main():
         require(sha(megalo_tower_save)==megalo_tower_sha and sha(ultra_city_save)==ultra_city_sha,"megalo_tower modified the earlier save")
         print(megalo_tower_mark,flush=True)
         print(megalo_tower_cold,flush=True)
+        megalo_tower_path.write_bytes(mount_ultra_necrozma(megalo_tower_path.read_bytes(),tiles[home_slot]))
+        issued[megalo_tower_path.name.casefold()]=sha(megalo_tower_path)
+        for name in ("alola_primary_v01_ultra_necrozma.rb","alola_primary_v01_ultra_necrozma_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        ultra_boss_runner=runner/"blue-alola-primary-ultra-necrozma-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (ultra_boss_runner/subdir).mkdir(parents=True)
+        ultra_boss_save=ultra_boss_runner/"saves"/megalo_tower_save.name
+        shutil.copyfile(megalo_tower_save,ultra_boss_save)
+        require(sha(ultra_boss_save)==megalo_tower_sha,"ultra_necrozma needs authentic previous checkpoint")
+        ultra_boss_env=dict(env,APPDATA=str(ultra_boss_runner/"appdata"),LOCALAPPDATA=str(ultra_boss_runner/"local"),
+                        USERPROFILE=str(ultra_boss_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(ultra_boss_runner))
+        ultra_boss_mark="ALOLA_PRIMARY_V01_ULTRA_NECROZMA_NATIVE_OK"
+        ultra_boss_cold="ALOLA_PRIMARY_V01_ULTRA_NECROZMA_REOPEN_OK"
+        boot(game,ultra_boss_runner,"ultra_necrozma_v01",f"{nonce},{ultra_boss_mark},6093,4",ultra_boss_env,1,timeout=560)
+        ultra_boss_sha=sha(ultra_boss_save)
+        require(ultra_boss_sha!=megalo_tower_sha and list((ultra_boss_runner/"saves").iterdir())==[ultra_boss_save],
+                "ultra_necrozma did not produce a single checkpoint")
+        boot(game,ultra_boss_runner,"ultra_necrozma_v01_cold",f"{nonce},{ultra_boss_cold},6093,4",ultra_boss_env,1,timeout=170)
+        require(sha(ultra_boss_save)==ultra_boss_sha and sha(megalo_tower_save)==megalo_tower_sha,"ultra_necrozma modified the earlier save")
+        print(ultra_boss_mark,flush=True)
+        print(ultra_boss_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
