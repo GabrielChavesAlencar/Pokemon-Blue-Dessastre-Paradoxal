@@ -1,0 +1,38 @@
+name: Galar G02 - isolate six Route 2 trainers and Hop parties
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'qa/mapid_lab/galar_route02_pbs/trainer*_galar_route02.txt'
+      - 'qa/mapid_lab/galar_g02_route02_trainer_pbs.py'
+      - '.github/workflows/galar-g02-route02-trainer-pbs.yml'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-route02-trainer-pbs
+  cancel-in-progress: false
+jobs:
+  route2-trainer-pbs:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: verified_decades_route2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /PBS/pokemon.txt
+            /PBS/pokemon_forms.txt
+            /PBS/moves.txt
+            /PBS/items.txt
+            /PBS/trainer_types.txt
+            /PBS/trainers.txt
+      - name: Validate exact isolated rivals, parties, moves and unscaled base prizes
+        run: python3 qa/mapid_lab/galar_g02_route02_trainer_pbs.py verified_decades_route2/PBS

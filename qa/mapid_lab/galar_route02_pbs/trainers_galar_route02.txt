@@ -1,0 +1,33 @@
+# Route 2 Sword/Shield source parties. Native Journey scaling and payout not certified yet.
+[BLUE_GALAR_R02_YOUNGSTER,Jake]
+Pokemon = SKWOVET,6
+    Moves = TACKLE,TAILWHIP
+[BLUE_GALAR_R02_LASS,Lauren]
+Pokemon = CHEWTLE,6
+    Moves = TACKLE
+[BLUE_GALAR_R02_YOUNGSTER,Benjamin]
+Pokemon = BLIPBUG,5
+    Moves = STRUGGLEBUG
+Pokemon = NICKIT,7
+    Moves = TAILWHIP,QUICKATTACK
+[BLUE_GALAR_R02_HOP,Hop]
+Pokemon = WOOLOO,6
+    Moves = TACKLE,GROWL
+Pokemon = ROOKIDEE,5
+    Moves = LEER,PECK
+Pokemon = SOBBLE,8
+    Moves = POUND,GROWL,WATERGUN
+[BLUE_GALAR_R02_HOP,Hop,1]
+Pokemon = WOOLOO,6
+    Moves = TACKLE,GROWL
+Pokemon = ROOKIDEE,5
+    Moves = LEER,PECK
+Pokemon = GROOKEY,8
+    Moves = SCRATCH,GROWL,BRANCHPOKE
+[BLUE_GALAR_R02_HOP,Hop,2]
+Pokemon = WOOLOO,6
+    Moves = TACKLE,GROWL
+Pokemon = ROOKIDEE,5
+    Moves = LEER,PECK
+Pokemon = SCORBUNNY,8
+    Moves = TACKLE,GROWL,EMBER

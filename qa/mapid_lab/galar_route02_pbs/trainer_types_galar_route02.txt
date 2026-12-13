@@ -1,0 +1,13 @@
+# Galar-only scratch source. Install neither these rows nor their sprite aliases globally.
+[BLUE_GALAR_R02_YOUNGSTER]
+Name = Jovem
+Gender = Male
+BaseMoney = 60
+[BLUE_GALAR_R02_LASS]
+Name = Garota
+Gender = Female
+BaseMoney = 84
+[BLUE_GALAR_R02_HOP]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 80
