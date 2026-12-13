@@ -1,0 +1,11 @@
+# First Water Mode fight and subsequent Outer Spikemuth battle.
+# No reusable entry/reward is installed in other Galar routes.
+[BLUE_GALAR_ROUTE9_YELL,Recruta]
+Pokemon = LINOONE,39
+    Form = 1
+Pokemon = PANGORO,40
+[BLUE_GALAR_ROUTE9_MARNIE,Marnie]
+Pokemon = LIEPARD,42
+Pokemon = TOXICROAK,43
+Pokemon = SCRAFTY,43
+Pokemon = MORPEKO,44

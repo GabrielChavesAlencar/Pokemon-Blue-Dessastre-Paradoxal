@@ -1,0 +1,8 @@
+[BLUE_GALAR_ROUTE9_YELL]
+Name = Recruta da Team Yell
+Gender = Male
+BaseMoney = 80
+[BLUE_GALAR_ROUTE9_MARNIE]
+Name = Treinadora Pokémon
+Gender = Female
+BaseMoney = 80
