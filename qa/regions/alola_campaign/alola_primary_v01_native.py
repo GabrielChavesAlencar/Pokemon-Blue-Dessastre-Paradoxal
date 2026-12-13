@@ -1669,11 +1669,17 @@ def main():
         capture_cold="ALOLA_PRIMARY_V01_VERDANT_CAPTURE_REOPEN_OK"
         boot(game,capture,"verdant_capture_v01",f"{nonce},{capture_mark},{VERDANT},4",capture_env,1,timeout=290)
         capture_sha=sha(capture_save)
-        witness=capture/"verdant-caught-session.json"
+        witness=capture/"verdant-caught-session.csv"
         require(witness.is_file() and capture_sha!=post_sha and list((capture/"saves").iterdir())==[capture_save],
                 "Verdant native catch did not write its own witness/save")
-        caught=json.loads(witness.read_text(encoding="utf8"))
-        require(caught["nonce"]==nonce and caught["position"][0]==VERDANT and caught["caught"][4]=="QUICKBALL",
+        rows=witness.read_text(encoding="ascii").splitlines()
+        require(len(rows)>=4 and rows[0]==nonce,"Verdant witness came from a different session")
+        position=tuple(map(int,rows[1].split(",")))
+        party=tuple(map(int,rows[2].split(",")))
+        uid,species,form,level,ball=rows[3].split(",")
+        caught={"caught":[int(uid),species,int(form),int(level),ball]}
+        require(position in ((VERDANT,15,26),(VERDANT,16,26)) and party and party[-1]==int(uid)
+                and ball=="QUICKBALL" and int(level)>0,
                 "Verdant native capture witness did not match the staged floor and item")
         boot(game,capture,"verdant_capture_v01_cold",f"{nonce},{capture_cold},{VERDANT},4",capture_env,1,timeout=210)
         require(sha(capture_save)==capture_sha and sha(post_save)==post_sha and sha(wild_save)==post_sha and

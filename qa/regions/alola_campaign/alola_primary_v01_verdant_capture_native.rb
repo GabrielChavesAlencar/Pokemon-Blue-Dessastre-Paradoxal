@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require "json"
 require_relative "alola_primary_v01_verdant_wild_native"
 
 # QA harness only. The scene supplies menu choices, while movement,
@@ -194,6 +193,15 @@ module AlolaPrimaryV01VerdantCaptureProbe
     $scene=old
   end
 
+  # mkxp's embedded Ruby does not bundle json. Serialize only controlled IDs
+  # and numbers; cold boot must reproduce exactly the same capture witness.
+  def self.witness(nonce,caught)
+    lines=[nonce,pos.join(","),$player.party.map(&:personalID).join(","),
+      [caught.personalID,caught.species,caught.form,caught.level,caught.poke_ball].join(",")]
+    lines.concat(INV.inventory.map { |id,qty| [id.to_s,qty] }.sort.map { |id,qty| [id,qty].join(",") })
+    lines.join("\n")+"\n"
+  end
+
   def self.run(phase,nonce,saves,profile)
     AlolaPrimaryV01LillieProbe.ensure_stone_catalog
     slot=File.expand_path(SaveData.get_full_path("File A"))
@@ -206,7 +214,7 @@ module AlolaPrimaryV01VerdantCaptureProbe
     Game.load(original)
     need(BlueAlolaV01VerdantPostRecon.state&.fetch("seen") && !File.exist?("Data/Map6012.rxdata"),
       "Verdant capture requires the post-trial clear and sealed Route 3")
-    sidecar=File.join(profile,"verdant-caught-session.json")
+    sidecar=File.join(profile,"verdant-caught-session.csv")
     fence=File.join(profile,phase+"-fence")
     Dir.mkdir(fence)
     AlolaIkiSeamSaveBoundary.install!
@@ -214,12 +222,9 @@ module AlolaPrimaryV01VerdantCaptureProbe
     $player.autosave_steps=0
     $game_system.encounter_disabled=true
     if phase=="verdant_capture_v01_cold"
-      record=JSON.parse(File.binread(sidecar))
       caught=$player.party.last
-      need(record["nonce"]==nonce && pos==record["position"] && caught &&
-        record["caught"]==[caught.personalID,caught.species.to_s,caught.form,caught.level,caught.poke_ball.to_s] &&
-        $player.party.map(&:personalID)==record["party"] && $player.owned?(caught.species) &&
-        INV.inventory.transform_keys(&:to_s)==record["bag"] && W.rows_here &&
+      need(caught && File.binread(sidecar)==witness(nonce,caught) &&
+        $player.owned?(caught.species) && W.rows_here &&
         File.binread(slot)==before && Dir.empty?(fence),"caught Pokémon, Pokédex, inventory or location did not survive reopening")
       File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,COLD,W::MAP,4].join(","))
       puts COLD
@@ -263,9 +268,7 @@ module AlolaPrimaryV01VerdantCaptureProbe
       Dir.empty?(fence) && File.binread(slot)==before,"capture did not preserve the authentic team, bag or save")
     $game_system.encounter_disabled=false
     need(Game.save("File A",safe:true),"could not save the genuine native capture")
-    File.binwrite(sidecar,JSON.generate({"nonce"=>nonce,"position"=>pos,"party"=>$player.party.map(&:personalID),
-      "caught"=>[caught.personalID,caught.species.to_s,caught.form,caught.level,caught.poke_ball.to_s],
-      "bag"=>INV.inventory.transform_keys(&:to_s)}))
+    File.binwrite(sidecar,witness(nonce,caught))
     File.binwrite("Data/alola-home6027-#{phase}.txt",[nonce,MARKER,W::MAP,4].join(","))
     puts MARKER
   rescue StandardError => error
