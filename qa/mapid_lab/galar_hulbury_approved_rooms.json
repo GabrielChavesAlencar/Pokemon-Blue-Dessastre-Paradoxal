@@ -1,0 +1,241 @@
+{
+  "12-hulbury-lobby-v1": {
+    "tag": "lobby",
+    "doors": [
+      [
+        [
+          12,
+          17
+        ],
+        [
+          12,
+          16
+        ],
+        2
+      ],
+      [
+        [
+          12,
+          2
+        ],
+        [
+          12,
+          3
+        ],
+        8
+      ]
+    ],
+    "cells": 257,
+    "witness": [
+      13,
+      15
+    ],
+    "dock": 13,
+    "pins": [
+      "eeb906529d33100706960a351e3957731a5e845c",
+      "6e4b110a4fe9a1f9496b58123d37701369673b8a"
+    ],
+    "grid": [
+      26,
+      18
+    ],
+    "portals": {
+      "Entrada sul · hulbury": [
+        12,
+        17
+      ],
+      "Acesso norte · passarelas de válvulas": [
+        12,
+        2
+      ]
+    },
+    "landmarks": [
+      [
+        8,
+        7
+      ],
+      [
+        18,
+        7
+      ]
+    ]
+  },
+  "12-hulbury-mission-v1": {
+    "tag": "mission",
+    "doors": [
+      [
+        [
+          16,
+          35
+        ],
+        [
+          16,
+          34
+        ],
+        2
+      ],
+      [
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          1
+        ],
+        8
+      ]
+    ],
+    "cells": 488,
+    "witness": [
+      9,
+      20,
+      21,
+      16,
+      16,
+      27,
+      23
+    ],
+    "dock": 33,
+    "pins": [
+      "2220f4245799db73c45cbe231ec587e275468f9c",
+      "37f394c983a432a810cf1e0c4322e0612d1d517c"
+    ],
+    "grid": [
+      34,
+      36
+    ],
+    "portals": {
+      "Entrada sul · primeiro lance": [
+        16,
+        35
+      ],
+      "Porta norte · arena de Nessa": [
+        16,
+        0
+      ]
+    },
+    "landmarks": [
+      [
+        20,
+        29
+      ],
+      [
+        27,
+        25
+      ],
+      [
+        25,
+        22
+      ],
+      [
+        19,
+        21
+      ],
+      [
+        12,
+        22
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        16,
+        11
+      ]
+    ]
+  },
+  "12-hulbury-arena-v1": {
+    "tag": "arena",
+    "doors": [
+      [
+        [
+          19,
+          28
+        ],
+        [
+          19,
+          27
+        ],
+        2
+      ]
+    ],
+    "cells": 390,
+    "witness": [
+      11,
+      16
+    ],
+    "dock": 0,
+    "pins": [
+      "4109fd781738dd788295d05fee4f158a3c0a239e",
+      "67daddef4b0f741d376ffaea97b9b24adfbb6dcb"
+    ],
+    "grid": [
+      40,
+      29
+    ],
+    "portals": {
+      "Túnel sul · desafiante": [
+        19,
+        28
+      ]
+    },
+    "landmarks": [
+      [
+        20,
+        17
+      ],
+      [
+        20,
+        12
+      ]
+    ]
+  },
+  "13-captains-table-v1": {
+    "tag": "captains_table",
+    "doors": [
+      [
+        [
+          13,
+          21
+        ],
+        [
+          13,
+          20
+        ],
+        2
+      ]
+    ],
+    "cells": 346,
+    "witness": [
+      15,
+      12
+    ],
+    "dock": 0,
+    "pins": [
+      "f6d87bdf642a8f91d7abca3bbb02b71af473a679",
+      "58aa25af9fb2f70f40151eb77b80f470bb026b46"
+    ],
+    "grid": [
+      29,
+      22
+    ],
+    "portals": {
+      "Entrada sul · Hulbury": [
+        13,
+        21
+      ]
+    },
+    "landmarks": [
+      [
+        21,
+        13
+      ],
+      [
+        12,
+        9
+      ]
+    ]
+  }
+}
