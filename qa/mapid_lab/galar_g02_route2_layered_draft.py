@@ -23,6 +23,30 @@ def painted(mode,default=0):
     z=Image.new(mode,SIZE,default)
     return z,ImageDraw.Draw(z)
 
+def complete_pine_positions(ref):
+    first=pre.match_pines(ref)
+    rgb=ref[::2,::2]
+    witness=rgb[569:615,571:601]
+    wanted=np.zeros(witness.shape[:2],dtype=bool)
+    for c in pre.TREE_COLORS:
+        wanted|=np.all(witness==c,axis=-1)
+    pre.need(int(wanted.sum())==1080,"approved silhouette changes")
+    strong={(x,y) for x,y,_ in first}
+    # Three visible trees whose upper anchor pixel is hidden by neighbors.
+    # Match their remaining exact witness pixels independently, with no
+    # approved/composited pixel ever used in the native donor art.
+    extra=((72,350,984),(668,531,821),(773,36,762))
+    for x,y,score in extra:
+        compare=rgb[y:y+46,x:x+30]
+        pre.need((x,y) not in strong and compare.shape==witness.shape and
+            int(np.count_nonzero(np.all(compare[wanted]==witness[wanted],axis=-1)))==score and
+            not np.all(compare[1,14]==witness[1,14]),"occluded pine witness or exact placement drifted")
+        first.append((x,y,score))
+        strong.add((x,y))
+    pre.need(len(first)==len(strong)==56,"all 56 approved tree positions must be distinct and accounted")
+    return first
+
+
 def rendered(model,atlas,ref):
     yy,xx=np.mgrid[:SIZE[1],:SIZE[0]]
     rng=np.random.default_rng(7012)
@@ -102,7 +126,7 @@ def rendered(model,atlas,ref):
     pine=atlas.crop(recipe.TREE)
     pine=pine.crop(pine.getbbox()).resize((30,46),Image.Resampling.NEAREST)
     tree_mask, tm=painted("L")
-    positions=pre.match_pines(np.asarray(ref)[:,:,:3])
+    positions=complete_pine_positions(np.asarray(ref)[:,:,:3])
     for x,y,score in sorted(positions,key=lambda p:[p[1],p[0]]):
         pre.need(0<=x<=SIZE[0]-30 and 0<=y<=SIZE[1]-46 and score>=500,"tree would be cut")
         props.alpha_composite(pine,(x,y))
@@ -131,6 +155,8 @@ def collision(masks):
     pre.need(pre.MAG_STAND in d and all(p in d for p in pre.BRIDGE_POINTS) and
              all(p not in d for p in (*pre.WATER_ONLY,(15,18),(35,16))),
              "re-authored path did not retain all safe crossing/door witnesses")
+    pre.need([d[w] for w in pre.BRIDGE_POINTS]==[30,33,36] and d[pre.MAG_STAND]==62,
+             "the three bridge waypoints and intended 62-step approach must match the approval")
     stable=set(d)
     flags=[[15]*W for _ in range(H)]
     for x,y in stable:
@@ -161,12 +187,12 @@ def stage(art,archive,out):
        "map_sha256":pre.sha(body),"source_mask_dry":351,"draft_walkable":len(new),
        "sha256_atlas":pre.sha(recipe.png(p)),"new_bridge_distances":[new[x] for x in pre.BRIDGE_POINTS],
        "new_stand_distance":new[pre.MAG_STAND],"draft_grass_cells":len(tall),"trees_placed":len(trees),
-       "source_trees_declared":56,"trees_not_traceable":3,"mean_rgb_error":round(float(diff.mean()),4),
+       "source_trees_declared":56,"occluded_anchor_witnesses":3,"mean_rgb_error":round(float(diff.mean()),4),
        "approved_art_sha256":pre.IMAGE_SHA,"native_game":False,"art_ready":False,
        "active_warps":0,"encounters":0,"installer":False}
     (out/"receipt.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     print(f"MAPID_GALAR_G02_R02_LAYERED_DRAFT_OK connected={len(new)} steps={new[pre.MAG_STAND]} "
-          f"grass={len(tall)} trees=53/56 native=false mounted=false")
+          f"grass={len(tall)} trees=56/56 native=false mounted=false")
 
 if __name__=="__main__":
     if len(sys.argv)!=4:raise SystemExit("usage: route2-layers APPROVED_ART DONOR QA_SCRATCH")
