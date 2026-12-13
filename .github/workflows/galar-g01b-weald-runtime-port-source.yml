@@ -1,0 +1,50 @@
+name: Galar G01B - port scoped Weald runtime and the Mom receipt fence
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-weald-runtime-port-source.yml'
+      - 'qa/mapid_lab/galar_g01b_weald_runtime_port.py'
+      - 'scripts/regions/GalarWealdOpeningPortV2.rb'
+      - 'tests/mapid_galar_g01b_weald_opening_port_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  verify-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e6b9c5b0af90d4f049ba0a557cfffdb48eba2fc5
+          path: exact_weald_chapter
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarWealdChapter.rb
+            /scripts/regions/GalarWealdBattleRuntime.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9e071dc8fc266431637d352417e3f2c4c9e4331e
+          path: exact_weald_native
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarWealdNativeRecovery.rb
+            /scripts/battle_polish/Journey.rb
+      - name: Compile only the source bridge and fixture-check the same-save Mom requirement
+        run: |
+          set -eu
+          python3 qa/mapid_lab/galar_g01b_weald_runtime_port.py exact_weald_chapter exact_weald_native "$RUNNER_TEMP/galar-weald-runtime-port"
+          ruby tests/mapid_galar_g01b_weald_opening_port_fixture.rb
+      - name: Upload digests only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-weald-runtime-port-receipt
+          path: ${{ runner.temp }}/galar-weald-runtime-port/receipt.json
+          if-no-files-found: error
+          retention-days: 7
