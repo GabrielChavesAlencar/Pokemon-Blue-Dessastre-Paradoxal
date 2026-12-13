@@ -22,3 +22,5 @@ jobs:
         run: |
           python3 -m pip install --user Pillow==11.3.0
           python3 -B qa/unova_campaign/test_mount_unova_r01_v5.py
+      - name: Check the original artwork hash intake list
+        run: python3 -B qa/unova_campaign/intake_approved_unova_art.py

@@ -9,3 +9,9 @@ O compilador `qa/unova_campaign/mount_unova_r01_v5.py` cria um delta para uma pa
 **Entrada pendente:** PNG bruto da Rota 1 V5, com SHA-256 `17e7952dd09c224583e544c3e070e32fe5865b903fc5910b82929d32ebd96969`. O comparativo tem outra assinatura e não serve como mapa. O ramo original de aprovação arquivou a malha e um verificador, não o PNG ou o projeto editável. O teste com uma imagem sintética prova apenas a montagem do delta e as portas, não a aprovação da arte ou o motor.
 
 Antes de marcar o mapa como montado, exigir a imagem aprovada, saída compilada em cópia QA com registro dos arquivos alterados e teste de consistência das duas idas e voltas. Depois, em rodada Windows autorizada, conferir travessia e retorno, medidor, bloqueio de credencial, encontro na grama e recarga. A montagem não promove o resultado à `main` ou ao Android. 
+
+## Recebimento dos PNGs aprovados em lote
+
+O [índice de assinaturas](FONTES_VISUAIS_PARA_MONTAGEM.json) lista candidatos de 75 desenhos. Nos outros três (Tubeline Bridge, exterior de Victory Road e pátio da Liga), a fonte não declara assinatura de PNG aproveitável: é necessária a fonte de edição ou nova comprovação. Não confundir um hash de composição, de uma variante alternativa ou de referência com o mapa bruto. Só a Rota 1 tem, no catálogo atual, a malha de caminhabilidade aprovada inteira já identificada.
+
+A auditoria `python3 qa/unova_campaign/intake_approved_unova_art.py --folder <pasta-exportada>` encontra correspondências pelo conteúdo, independentemente do nome e de subpastas. Não altera nada, não lê saves e não envia arquivos. Mesmo uma correspondência não conta como montagem; cada mapa ainda precisa de camadas/passabilidade, donos e eventos preservados.
