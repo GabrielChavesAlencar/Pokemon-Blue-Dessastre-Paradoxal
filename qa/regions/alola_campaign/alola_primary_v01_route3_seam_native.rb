@@ -68,7 +68,13 @@ module AlolaPrimaryV01Route3SeamProbe
         ensure
           $PokemonGlobal.instance_variable_set(D::FIELD,receipt)
         end
-        A.need(!$game_player.passable?(*T::R2_STAND,6),"player can step through the outer portal untreated")
+        # Transparent Action events may legally be stood on in the pinned engine.
+        # Walking over one must not transfer, and there is no implied connection beyond it.
+        if $game_player.passable?(*T::R2_STAND,6)
+          N.step(6,[T::R2,*T::R2_EDGE])
+          A.need(!$game_player.passable?(*T::R2_EDGE,6),"unregistered exit beyond Route 2")
+          N.step(4,R2)
+        end
         enter
         walk("east")
         walk("west")

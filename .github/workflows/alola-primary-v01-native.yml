@@ -189,6 +189,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber.rb" }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_verdant_chamber_native.rb
           if ($LASTEXITCODE -ne 0) { throw "Ruby syntax failed: alola_primary_v01_verdant_chamber_native.rb" }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_bridge.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 3 bridge syntax failed.' }
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_bridge_native.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 3 bridge probe syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau.rb
           if ($LASTEXITCODE -ne 0) { throw 'Route 3 Hau syntax failed.' }
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau_native.rb

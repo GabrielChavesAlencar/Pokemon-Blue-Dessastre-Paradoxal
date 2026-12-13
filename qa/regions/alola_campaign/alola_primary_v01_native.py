@@ -38,6 +38,7 @@ from alola_primary_v01_meadow_path import mount as mount_meadow_path
 from alola_primary_v01_seaward_rescue import mount as mount_seaward_rescue
 from alola_primary_v01_melemele_wild import stage as stage_melemele_wild
 from alola_primary_v01_route3_hau import mount as mount_route3_hau
+from alola_primary_v01_route3_bridge import stage as stage_route3_bridge
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1910,6 +1911,32 @@ def main():
                 "Route 3 Hau changed a predecessor save or map")
         print(rival_mark,flush=True)
         print(rival_cold,flush=True)
+        require(sha(route3_path)==issued[route3_path.name.casefold()],"Route 3 bridge needs unchanged geometry")
+        bridge_legs=stage_route3_bridge(route3_path.read_bytes(),tiles[route_slot])
+        for tag,leg in bridge_legs.items():
+            (data/f"alola-primary-v01-route3-bridge-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route3_bridge.rb","alola_primary_v01_route3_bridge_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route3_bridge=runner/"blue-alola-primary-route3-bridge-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route3_bridge/subdir).mkdir(parents=True)
+        route3_bridge_save=route3_bridge/"saves"/route3_hau_save.name
+        shutil.copyfile(route3_hau_save,route3_bridge_save)
+        require(sha(route3_bridge_save)==rival_sha,"Route 3 bridge needs victory over Hau and Kukui's advice")
+        route3_bridge_env=dict(env,APPDATA=str(route3_bridge/"appdata"),LOCALAPPDATA=str(route3_bridge/"local"),
+                              USERPROFILE=str(route3_bridge/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route3_bridge))
+        r3_bridge_mark="ALOLA_PRIMARY_V01_ROUTE3_BRIDGE_NATIVE_OK"
+        r3_bridge_cold="ALOLA_PRIMARY_V01_ROUTE3_BRIDGE_REOPEN_OK"
+        boot(game,route3_bridge,"route3_bridge_v01",f"{nonce},{r3_bridge_mark},6012,6",route3_bridge_env,1,timeout=230)
+        r3_bridge_sha=sha(route3_bridge_save)
+        require(r3_bridge_sha!=rival_sha and list((route3_bridge/"saves").iterdir())==[route3_bridge_save],
+                "Route 3 bridge did not save its midspan checkpoint")
+        boot(game,route3_bridge,"route3_bridge_v01_cold",f"{nonce},{r3_bridge_cold},6036,6",route3_bridge_env,1,timeout=185)
+        require(sha(route3_bridge_save)==r3_bridge_sha and sha(route3_hau_save)==rival_sha and
+                sha(route3_path)==issued[route3_path.name.casefold()],"Route 3 crossing wrote a previous save or terrain")
+        print(r3_bridge_mark,flush=True)
+        print(r3_bridge_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -85,3 +85,6 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_hau_native.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_kukui_z_demo_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_bridge.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_bridge_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_seam_native.rb
