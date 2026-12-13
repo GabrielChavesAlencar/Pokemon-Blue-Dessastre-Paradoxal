@@ -421,11 +421,23 @@ module BlueGalarBudewDisposableSetup
     # level-up/autolearn and stats, no opponent changes or chosen outcome.
     mon.level=12
     mon.reset_moves
+    # The pinned Decades data can put more than four moves at Lv1.
+    # Keep one real level-up action for each scenario on this QA party.
+    level_legal=mon.getMoveList.select{|level,id| level>0 && level<=mon.level && GameData::Move.try_get(id)}.map(&:last)
+    statuses=BlueGalarBudewNativeDriver::STATUS_ONLY
+    attacks=BlueGalarBudewNativeDriver::ATTACK
+    [statuses,attacks].each do |options|
+      next unless (mon.moves.map(&:id)&options).empty?
+      picked=(options&level_legal).first
+      raise "no level-legal Hotel QA action for #{mon.species}; candidates=#{level_legal.inspect}" unless picked
+      mon.learn_move(picked)
+    end
     mon.calc_stats
     mon.heal
-    raise "test Pokémon cannot make a legal non-attacking turn" if
-      (mon.moves.map(&:id)&BlueGalarBudewNativeDriver::STATUS_ONLY).empty?
-    BlueGalarG01R.checkpoint("hotel-disposable-trained-starter-level12")
+    known=mon.moves.map(&:id)
+    raise "invalid prepared Hotel QA move set #{mon.species}: #{known.inspect}" unless
+      !(known&statuses).empty? && !(known&attacks).empty? && (known-level_legal).empty?
+    BlueGalarG01R.checkpoint("hotel-disposable-trained-#{mon.species}-level12-#{known.join(',')}")
   end
 
   def self.damage_for_loss
