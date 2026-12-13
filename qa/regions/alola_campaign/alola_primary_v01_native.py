@@ -74,6 +74,7 @@ from alola_primary_v01_hokulani_observatory import mount as mount_hokulani_obs
 from alola_primary_v01_sophocles_trial import mount as mount_sophocles_trial
 from alola_primary_v01_malie_guzma import mount as mount_malie_guzma
 from alola_primary_v01_route11 import mount as mount_route11
+from alola_primary_v01_mudsdale import mount as mount_mudsdale
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3285,6 +3286,44 @@ def main():
         print(f"Route 11 grass={len(eleven_grass)}")
         print(eleven_mark,flush=True)
         print(eleven_cold,flush=True)
+        twelve_maps,twelve_paths=mount_mudsdale((maps_root/"route12_usum_v01.json").read_bytes(),
+            eleven_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        eleven_path.write_bytes(twelve_maps[6020])
+        issued[eleven_path.name.casefold()]=sha(eleven_path)
+        twelve_path=data/"Map6021.rxdata"
+        with twelve_path.open("xb") as out:
+            out.write(twelve_maps[6021])
+        issued[twelve_path.name.casefold()]=sha(twelve_path)
+        index[6021]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Rota 12","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in twelve_paths.items():
+            (data/f"alola-primary-v01-mudsdale-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for asset in ("NPC_USUM_HAPU","Followers/MUDSDALE"):
+            require((game/"Graphics/Characters"/(asset+".png")).is_file(),"Hapu or Mudsdale sprite absent")
+        for name in ("alola_primary_v01_mudsdale.rb","alola_primary_v01_mudsdale_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        twelve=runner/"blue-alola-primary-mudsdale-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (twelve/subdir).mkdir(parents=True)
+        twelve_save=twelve/"saves"/eleven_save.name
+        shutil.copyfile(eleven_save,twelve_save)
+        require(sha(twelve_save)==eleven_sha,"Route 12 needs the authentic Route 11 gate")
+        twelve_env=dict(env,APPDATA=str(twelve/"appdata"),LOCALAPPDATA=str(twelve/"local"),
+                        USERPROFILE=str(twelve/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(twelve))
+        twelve_mark="ALOLA_PRIMARY_V01_ROUTE12_HAPU_GALLOP_NATIVE_OK"
+        twelve_cold="ALOLA_PRIMARY_V01_ROUTE12_HAPU_GALLOP_REOPEN_OK"
+        boot(game,twelve,"mudsdale_v01",f"{nonce},{twelve_mark},6021,2",twelve_env,1,timeout=375)
+        twelve_sha=sha(twelve_save)
+        require(twelve_sha!=eleven_sha and list((twelve/"saves").iterdir())==[twelve_save],
+                "Mudsdale license receipt not persisted")
+        boot(game,twelve,"mudsdale_v01_cold",f"{nonce},{twelve_cold},6021,2",twelve_env,1,timeout=310)
+        require(sha(twelve_save)==twelve_sha and sha(eleven_save)==eleven_sha,
+                "Mudsdale changed prior Route 11 proof")
+        print(twelve_mark,flush=True)
+        print(twelve_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

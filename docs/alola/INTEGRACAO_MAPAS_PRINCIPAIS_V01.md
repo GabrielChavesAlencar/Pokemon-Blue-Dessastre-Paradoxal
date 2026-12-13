@@ -444,3 +444,6 @@ Depois de Sophocles, o ônibus volta pela Rota 10. Kukui recebe a máscara de Mo
 
 ### Rota 11 (6020, USUM)
 A matriz Kanto aprovada foi ligada a Malie pelo sul, com volta pelo mesmo acesso. Foram programados cura pelo guia, quatro batalhas (Alyssa e Sho em dupla), oito itens no mapa, TM66 de Alvaro e encontros diurnos/noturnos nas 92 células de grama alcançáveis verificadas na compilação local. Rota 12 ficou fechada até a montagem separada. Ainda pendem Roto Prize Money, SOS/Island Scan e verificação no motor. [Fonte visual aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/tree/alola/redesign-route-11/docs/alola/rota-11-v01).
+
+### Rota 12: Electrium Z, Hapu e Galope de Mudsdale (6021, USUM)
+A saída leste da Rota 11 verifica Electrium Z e o estágio anterior. Hapu registra o galope no Ride Pager existente, sem dar outro item nem mudar o sistema de bicicleta. A colisão exige Mudsdale montado em quatro células de passagem comprovadas na matriz aprovada; o trajeto de volta usa a mesma superfície. Blush, praia e Rota 13 seguem fechados até suas próprias etapas. Sem Game.exe nesta rodada.

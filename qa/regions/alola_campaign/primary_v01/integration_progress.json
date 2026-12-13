@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 54,
+    "code_started": 55,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -78,12 +78,13 @@
       "key": "routes-11",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Malie, guia de cura, quatro grupos de treinadores, oito itens no mapa, TM66 e encontros diurnos/noturnos programados. Pendem portão de Rota 12, Roto Prize Money, SOS/Island Scan e prova no motor."
+      "review": "Malie, guia, quatro grupos de treinadores, oito itens, TM66, encontros diurnos/noturnos e portão para Rota 12 programados. Pendem Roto Prize Money, SOS/Island Scan e teste no motor."
     },
     {
       "key": "routes-12",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Passagem da Rota 11 após Electrium Z, encontro com Hapu, licença no Ride Pager e travessia de Mudsdale programados. Restam treinadores, itens, encontros, saídas, e teste em Game.exe."
     },
     {
       "key": "routes-13",

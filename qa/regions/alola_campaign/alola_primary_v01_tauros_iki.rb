@@ -115,6 +115,8 @@ module BlueAlolaV01TaurosCharge
         next false unless item==PAGER
         if defined?(BlueAlolaV01CharizardGlide) && BlueAlolaV01CharizardGlide.eligible?
           BlueAlolaV01CharizardGlide.open_pager
+        elsif defined?(BlueAlolaV01MudsdaleTrail) && BlueAlolaV01MudsdaleTrail.route12?
+          BlueAlolaV01MudsdaleTrail.use_pager
         elsif defined?(BlueAlolaV01StoutlandSearch) && BlueAlolaV01StoutlandSearch.ranch?
           BlueAlolaV01StoutlandSearch.use_pager
         else

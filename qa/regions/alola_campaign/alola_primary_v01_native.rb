@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[mudsdale_v01 mudsdale_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_mudsdale_native"
+      return AlolaPrimaryV01MudsdaleProbe.run(phase,nonce,saves,profile)
+    end
     if %w[route11_v01 route11_v01_cold].include?(phase)
       require_relative "alola_primary_v01_route11_native"
       return AlolaPrimaryV01Route11Probe.run(phase,nonce,saves,profile)
