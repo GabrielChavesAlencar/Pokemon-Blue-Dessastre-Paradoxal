@@ -81,6 +81,13 @@ module BlueGalarWedgehurstChapter
       r = current
       r && r[:step] >= 7 && dex_registered_live?
     end
+    # The canonical chapter record already requires the real Weald/Mom
+    # witness and same-owner starter. A stock Dex unlock by itself is not Sonia.
+    def route1_wild_ready?
+      r=current
+      !!(r && r[:step]>=3 && dex_registered_live? && verified_map?($game_map,:r01))
+    end
+
     def stage
       r = current
       r && STATES.fetch(r[:step])

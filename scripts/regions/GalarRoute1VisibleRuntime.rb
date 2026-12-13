@@ -99,6 +99,19 @@ module BlueGalarRoute1VisibleRuntime
       end
     end
 
+    # Source receipts may be produced only while this runtime is executing
+    # its own verified offer or contact; remote/UI callers have no receipt path.
+    def authentic_source_receipt?(phase,receipt)
+      return false unless @step && receipt.is_a?(Hash)
+      case phase
+      when :visible_actor
+        @request && receipt==@request.merge(stock_visible_candidate:true)
+      when :visible_contact
+        @contact && receipt.equal?(@contact)
+      else false
+      end
+    end
+
     def clear!
       return false unless @layer && @layer.leave
       @visible=nil

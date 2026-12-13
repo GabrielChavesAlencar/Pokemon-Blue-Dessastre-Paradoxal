@@ -1,0 +1,30 @@
+name: Galar G01B - bind encounters to signed Sonia progression
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-encounter-boundary-source.yml'
+      - 'scripts/regions/GalarWedgehurstChapter.rb'
+      - 'scripts/regions/GalarRoute1VisibleRuntime.rb'
+      - 'scripts/regions/GalarRoute1InstallBoundary.rb'
+      - 'tests/mapid_galar_route1_opening_encounter_gate_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify signed town Dex release, denial and local-only binding
+        shell: pwsh
+        run: |
+          @('scripts/regions/GalarWedgehurstChapter.rb','scripts/regions/GalarRoute1VisibleRuntime.rb','scripts/regions/GalarRoute1InstallBoundary.rb') | ForEach-Object {
+            ruby -c $_
+            if ($LASTEXITCODE -ne 0) { throw 'Invalid Route 1 story boundary source' }
+          }
+          ruby tests/mapid_galar_route1_opening_encounter_gate_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Route 1 gate allowed an unsigned or foreign Dex' }
