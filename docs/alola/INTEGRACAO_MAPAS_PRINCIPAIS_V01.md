@@ -390,3 +390,7 @@ Rota 6 e Heahea agora possuem caminho recíproco por marcos aprovados. O retorno
 ### Túnel do Diglett e início da Rota 9
 
 Burnet libera a etapa do Túnel do Diglett, onde Olivia orienta o jogador. Hau atua como parceiro provisório da dupla nativa contra Ekans e Salandit, com seu próprio grupo USUM e Z-Crystal da evolução de inicial correta; sua presença é retirada ao sair da luta. Vitória abre a passagem, sem depender de espaço para Max Ether. Looker recebe o jogador na Rota 9 e entrega Thunder Stone uma vez. Konikoni, Memorial Hill e o posto permanecem sem vínculo nesta etapa. A prova de quatro treinadores reais no motor, recebimentos e reabertura está programada, não executada. [USUM Parte 11](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_11).
+
+### Konikoni: joalheria e carta de Olivia
+
+A rua sul de Konikoni recebe quem vem pela Rota 9 depois de Looker. O desenho aprovado tem árvores decorativas diante da porta exata da fachada, então o acesso desta candidata é mediado por um atendente na calçada contígua; não foi cortada nenhuma árvore nem foi inventada uma porta invisível. A joalheria aprovada usa 6100 somente no ramo QA, após conferir o registro e a vaga na fixture. Probopass dá a carta de Olivia e uma Max Potion única; mochila cheia não apaga a carta. Comércio e acesso a Memorial Hill ainda pendentes. [Guia USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/konikoni-city).

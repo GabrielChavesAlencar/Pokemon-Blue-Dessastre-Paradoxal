@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 37,
+    "code_started": 39,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -66,7 +66,7 @@
       "key": "routes-09",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Saída do túnel e Looker/Thunder Stone programados. Restam posto/Ditto, demais NPCs, itens, selvagens, Konikoni e Memorial Hill."
+      "review": "Chegada do túnel, Looker/Thunder Stone e conexão recíproca de Konikoni programadas. Restam posto/Ditto, itens/treinadores, selvagens e Memorial Hill."
     },
     {
       "key": "routes-10",
@@ -247,8 +247,9 @@
     },
     {
       "key": "exteriors-24",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada por Rota 9, passeio pela rua sul e atendimento para a joalheria programados. Pendentes serviços, mirante/ramais, itens e teste."
     },
     {
       "key": "exteriors-25",
@@ -509,8 +510,9 @@
     },
     {
       "key": "interiors-12",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Reserva QA 6100, interior aprovado, Probopass, carta de Olivia e Max Potion programados. Comércio e teste pendentes."
     },
     {
       "key": "interiors-13",
