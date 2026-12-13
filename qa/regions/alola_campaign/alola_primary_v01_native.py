@@ -94,6 +94,7 @@ from alola_primary_v01_aether_gladion import mount as mount_aether_gladion
 from alola_primary_v01_nanu_trial import mount as mount_nanu_trial
 from alola_primary_v01_aether_rescue_dock import mount as mount_aether_rescue_dock
 from alola_primary_v01_aether_rescue_faba import mount as mount_aether_rescue_faba
+from alola_primary_v01_aether_rescue_labs import mount as mount_aether_rescue_labs
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3985,6 +3986,41 @@ def main():
         require(sha(faba_save)==faba_sha and sha(dock_save)==dock_sha,"Faba altered the receipt of the dock")
         print(faba_mark,flush=True)
         print(faba_cold,flush=True)
+        b2f_hall,b2f_blob,b2f_legs=mount_aether_rescue_labs((maps_root/"aether_first_visit_usum_v01.json").read_bytes(),
+            reg,tiles[home_slot],index,snap(data),conservation_path.read_bytes())
+        conservation_path.write_bytes(b2f_hall)
+        issued[conservation_path.name.casefold()]=sha(conservation_path)
+        b2f_path=data/"Map6090.rxdata"
+        with b2f_path.open("xb") as out:
+            out.write(b2f_blob)
+        issued[b2f_path.name.casefold()]=sha(b2f_path)
+        index[6090]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Aether secret labs","@parent_id":6089,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in b2f_legs.items():
+            (data/f"alola-primary-v01-aether-labs-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_aether_rescue_labs.rb","alola_primary_v01_aether_rescue_labs_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        b2f_runner=runner/"blue-alola-primary-aether-b2f-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (b2f_runner/subdir).mkdir(parents=True)
+        b2f_save=b2f_runner/"saves"/faba_save.name
+        shutil.copyfile(faba_save,b2f_save)
+        require(sha(b2f_save)==faba_sha,"Aether basement needs authentic Faba victory")
+        b2f_env=dict(env,APPDATA=str(b2f_runner/"appdata"),LOCALAPPDATA=str(b2f_runner/"local"),
+                      USERPROFILE=str(b2f_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(b2f_runner))
+        b2f_mark="ALOLA_PRIMARY_V01_AETHER_B2F_MAX_REVIVE_NATIVE_OK"
+        b2f_cold="ALOLA_PRIMARY_V01_AETHER_B2F_MAX_REVIVE_REOPEN_OK"
+        boot(game,b2f_runner,"aether_rescue_labs_v01",f"{nonce},{b2f_mark},6090,6",b2f_env,1,timeout=270)
+        b2f_sha=sha(b2f_save)
+        require(b2f_sha!=faba_sha and list((b2f_runner/"saves").iterdir())==[b2f_save],
+                "Aether basement proof did not write a confined checkpoint")
+        boot(game,b2f_runner,"aether_rescue_labs_v01_cold",f"{nonce},{b2f_cold},6090,6",b2f_env,1,timeout=170)
+        require(sha(b2f_save)==b2f_sha and sha(faba_save)==faba_sha,"Aether B2F rewrote the Faba save")
+        print(b2f_mark,flush=True)
+        print(b2f_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

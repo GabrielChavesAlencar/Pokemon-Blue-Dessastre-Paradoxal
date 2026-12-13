@@ -506,3 +506,6 @@ Após Nanu e a solicitação de resgate, Gladion oferece a travessia com Hau. A 
 
 ### Itens do cais e primeira luta contra Faba (1F)
 Rare Candy, X Sp. Atk e o TM06 regional de Toxic ficam no mesmo cais e não se perdem com a bolsa cheia. O TM06 global não é modificado. Faba usa Hypno Lv. 43; derrota não libera o elevador de B2F. Este trecho prepara o sinal de vitória, não abre B2F por atalho. O retrato de batalha e sprite de campo são provisoriamente os de funcionário Aether já existentes no projeto. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).
+
+### Laboratórios B2F (6090): acesso e recepção de Hau
+Após vencer Faba, o mesmo elevador usado para conservação durante a primeira visita passa a descer ao B2F. Corredor e salas A/B são setores fisicamente separados da arte aprovada, sem outro MapID. Hau entrega um Max Revive após dividir a investigação com Gladion; bolsa cheia adia só o item, não a conversa. As duas salas ainda ficam fechadas até receberem seus bloqueios, batalhas e pistas. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_21).

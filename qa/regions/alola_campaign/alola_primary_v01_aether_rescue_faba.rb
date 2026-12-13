@@ -99,6 +99,7 @@ module BlueAlolaV01AetherRescueFaba
       return @outcome=:retry if d==2
       A.need(d==1,"Faba did not lose the actual battle")
       $PokemonGlobal.instance_variable_set(FIELD,true)
+      BlueAlolaV01AetherRescueLabs.refresh_hall if defined?(BlueAlolaV01AetherRescueLabs)
       $game_self_switches[[6089,6,"B"]]=false
       $game_map.need_refresh=true
       say("Faba: O elevador pode levá-los aos laboratórios do subsolo.")
