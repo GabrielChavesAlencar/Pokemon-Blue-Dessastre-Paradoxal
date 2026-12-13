@@ -1,0 +1,49 @@
+name: Unova - montar Rota 1 V5 com arte aprovada
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-r01-v5-static.yml'
+      - 'qa/unova_campaign/mount_unova_r01_v5.py'
+      - 'qa/unova_campaign/stage_unova_r01_v5_ci.py'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar apenas os dados da base QA pinada e o PNG bruto
+        env:
+          DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          ART_REV: e0634cace8f5f201a2d0552fda00ac2b610820cf
+        run: |
+          set -eu
+          stock="$RUNNER_TEMP/unova-v5-stock"
+          git init --quiet "$stock"
+          git -C "$stock" sparse-checkout init --cone
+          git -C "$stock" sparse-checkout set Data
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
+          git -C "$stock" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
+          curl --fail --silent --show-error --location --retry 2 "https://raw.githubusercontent.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/$ART_REV/docs/mapas-aprovados/unova/lotes-iniciais/routes/r01-v5/Unova-Rota-1-V5-mapa-32px.png" -o "$RUNNER_TEMP/unova-r01-v5.png"
+          printf '%s  %s\n' 17e7952dd09c224583e544c3e070e32fe5865b903fc5910b82929d32ebd96969 "$RUNNER_TEMP/unova-r01-v5.png" | sha256sum -c -
+      - name: Montar arte e conferir conexões sem rodar o motor
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/stage_unova_r01_v5_ci.py --stock "$RUNNER_TEMP/unova-v5-stock" --work "$RUNNER_TEMP/unova-v5-build" --approved "$RUNNER_TEMP/unova-r01-v5.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-r01-v5-static-receipt
+          path: ${{ runner.temp }}/unova-v5-build/r01-v5-static-receipt.json
+          retention-days: 30
+          if-no-files-found: error
