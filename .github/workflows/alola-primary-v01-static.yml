@@ -932,3 +932,5 @@ jobs:
           assert outside["size"]==[52,43] and [s["size"] for s in caves]==[[35,26],[37,30]]
           print("ALOLA_PRIMARY_V01_LANAKILA_APPROVED_SLOPE_AND_CAVES_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_lanakila_pass.rb

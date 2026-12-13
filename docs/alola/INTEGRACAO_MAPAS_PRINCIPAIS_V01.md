@@ -632,3 +632,6 @@ Só após receber Fairium Z, a balsa existente anuncia a revisita e Hapu aparece
 
 ### Escadaria de Lanakila, Gladion e a caverna baixa
 A escadaria de Tapu Village só abre após Hapu e leva ao recorte inferior do mapa aprovado (6112, filho da montanha). Gladion muda a Memory de Silvally conforme o inicial e entrega um PP Max; perder não abre a caverna. As duas cavernas aprovadas ficam em 6071 com divisor sólido. A saída da primeira fica fechada até existir um mapa próprio para a cratera; o pico da Liga não pode ser alcançado a pé pelo fundo cinza da prévia. Sem Game.exe nesta etapa.
+
+### Lanakila: patamares, cratera e pico
+Os dois exteriores intermediários e a cratera não faziam parte da prévia aprovada. No ramo de QA, foram desenhados com os tiles de Kanto para ligar as cavernas no percurso de USUM, sem copiar a imagem de referência. São setores provisórios de 6113 e precisam de revisão visual. O pico 6114 recorta a parte direita da arte aprovada, isolada da base. O caminho usa caverna inferior → patamar intermediário → cratera → caverna de gelo → patamar alto → elevador → pico. Checagem de colisão geométrica e regras de ida/volta local passaram em fixture; não executadas no Game.exe. A captura de Necrozma é opcional e ainda não está ativa. [Mapa USUM](https://pente.koro-pokemon.com/usum/map-ranakira-mountain.shtml).

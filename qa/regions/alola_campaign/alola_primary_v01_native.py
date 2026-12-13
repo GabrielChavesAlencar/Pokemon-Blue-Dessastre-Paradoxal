@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_lanakila_pass import mount as mount_lanakila_pass
 from alola_primary_v01_lanakila_base import mount as mount_lanakila_base
 from alola_primary_v01_hapu_grand_trial import mount as mount_hapu_grand_trial
 from alola_primary_v01_mina_totem import mount as mount_mina_totem
@@ -5191,6 +5192,23 @@ def main():
                 "@expanded":False,"@scroll_x":0,"@scroll_y":0})
         infos.write_bytes(serialize(index))
         shutil.copy2(Path(__file__).with_name("alola_primary_v01_lanakila.rb"),data/"alola_primary_v01_lanakila.rb")
+        high_pass=mount_lanakila_pass((maps_root/"lanakila_outside_usum_v01.json").read_bytes(),
+            (maps_root/"lanakila_caves_usum_v01.json").read_bytes(),reg,tiles[route_slot],canyon_sheet,
+            index,snap(data),lanakila_cave_path.read_bytes())
+        lanakila_cave_path.write_bytes(high_pass[6071])
+        issued[lanakila_cave_path.name.casefold()]=sha(lanakila_cave_path)
+        lanakila_crater_path=data/"Map6113.rxdata"
+        lanakila_summit_path=data/"Map6114.rxdata"
+        for mid,target,label,parent in ((6113,lanakila_crater_path,b"Cratera e patamares de Lanakila",6071),
+                                        (6114,lanakila_summit_path,b"Pico de Lanakila",6113)):
+            with target.open("xb") as out:
+                out.write(high_pass[mid])
+            issued[target.name.casefold()]=sha(target)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] "+label,"@parent_id":parent,
+                "@order":max(v.attrs["@order"] for v in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        shutil.copy2(Path(__file__).with_name("alola_primary_v01_lanakila_pass.rb"),data/"alola_primary_v01_lanakila_pass.rb")
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

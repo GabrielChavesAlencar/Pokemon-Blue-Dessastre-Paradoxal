@@ -11612,6 +11612,30 @@
           "alola:lanakila:qa-child-of-6071:approved-lower-exterior-v01"
         ]
       ]
+    },
+    "alola:usum:mount_lanakila_middle_and_crater": {
+      "owner": "alola",
+      "id": 6113,
+      "state": "reserved",
+      "evidence": "alola:lanakila:qa-child-of-6071:qa-topology-intermediate-terraces-crater",
+      "history": [
+        [
+          "reserved",
+          "alola:lanakila:qa-child-of-6071:qa-topology-intermediate-terraces-crater"
+        ]
+      ]
+    },
+    "alola:usum:mount_lanakila_summit": {
+      "owner": "alola",
+      "id": 6114,
+      "state": "reserved",
+      "evidence": "alola:lanakila:qa-child-of-6071:approved-summit-exterior-v01",
+      "history": [
+        [
+          "reserved",
+          "alola:lanakila:qa-child-of-6071:approved-summit-exterior-v01"
+        ]
+      ]
     }
   },
   "quarantine": {}
