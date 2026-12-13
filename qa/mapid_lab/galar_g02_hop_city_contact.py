@@ -23,11 +23,11 @@ def reachable(mask,start,blocked=None):
 
 def stage(root,out):
     body=(root/"city-candidate.rxdata").read_bytes()
-    role=lab.gon.loads((root/"city-role.rxdata").read_bytes())[1]
+    role=lab.loads((root/"city-role.rxdata").read_bytes())[1]
     receipt=json.loads((root/"receipt.json").read_bytes())
     pin=sha256(body).hexdigest()
     need(receipt["candidate_map_hash"]==pin and receipt["approved_art_hash"]==PIN_PNG and
-         receipt["reserved_map"]==7002 and not lab.gon.loads(body).attrs["@events"],
+         receipt["reserved_map"]==7002 and not lab.loads(body).attrs["@events"],
          "candidate is not the pristine certified city")
     check_cell(body,role,CAP,ROUTE3_APPROACH,4)
     mask=flags(body,role)
