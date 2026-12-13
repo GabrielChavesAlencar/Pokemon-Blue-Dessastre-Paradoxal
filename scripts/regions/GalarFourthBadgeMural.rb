@@ -58,6 +58,10 @@ module BlueGalarFourthBadgeMural
       when :opal_win
         return false unless snapshot[:mural] && !snapshot[:opal] && receipt[:result]==1 && receipt[:leader]==:OPAL
         write(snapshot,opal:true)
+      when :opal_badge
+        return false unless snapshot[:opal] && !snapshot[:opal_badge] &&
+          receipt[:badge]==:GALAR_FAIRY_BADGE
+        write(snapshot,opal_badge:true)
       else
         false
       end
@@ -68,6 +72,9 @@ module BlueGalarFourthBadgeMural
     end
     def through_glimwood?
       !!read&.fetch(:mural)
+    end
+    def opal_badge?
+      !!read&.fetch(:opal_badge)
     end
     def direct_to_stow_arena?
       row=read
@@ -81,7 +88,7 @@ module BlueGalarFourthBadgeMural
     def read
       return nil unless $PokemonGlobal.equal?(@meta) && $player.equal?(@player) && $player.id==@owner
       defaults={schema:1,owner:@owner,starter:@starter,edition:@edition,course:nil,defeated:[].freeze,
-                mission_done:false,leader_won:false,badge:false,mural:false,opal:false}.freeze
+                mission_done:false,leader_won:false,badge:false,mural:false,opal:false,opal_badge:false}.freeze
       return defaults unless @meta.instance_variable_defined?(KEY)
       row=@meta.instance_variable_get(KEY)
       return nil unless row.is_a?(Hash) && row.keys.sort==defaults.keys.sort &&
@@ -89,10 +96,10 @@ module BlueGalarFourthBadgeMural
       f=row[:defeated]
       return nil unless f.is_a?(Array) && f==f.uniq.sort && (f-COURSES).empty? &&
         (row[:course].nil?||COURSES.include?(row[:course])) &&
-        [:mission_done,:leader_won,:badge,:mural,:opal].all?{|k|row[k]==true||row[k]==false} &&
+        [:mission_done,:leader_won,:badge,:mural,:opal,:opal_badge].all?{|k|row[k]==true||row[k]==false} &&
         (!row[:mission_done]||(row[:course].nil? && f==COURSES)) &&
         (!row[:leader_won]||row[:mission_done]) && (!row[:badge]||row[:leader_won]) &&
-        (!row[:mural]||row[:badge]) && (!row[:opal]||row[:mural])
+        (!row[:mural]||row[:badge]) && (!row[:opal]||row[:mural]) && (!row[:opal_badge]||row[:opal])
       row
     end
     def write(old,**delta)

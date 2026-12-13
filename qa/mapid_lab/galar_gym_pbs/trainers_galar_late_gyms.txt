@@ -1,0 +1,22 @@
+# Main gym teams. Cup rematches have their own trainer IDs and routes.
+[BLUE_GALAR_GORDIE,Gordie]
+Pokemon = BARBARACLE,40
+Pokemon = SHUCKLE,40
+Pokemon = STONJOURNER,41
+Pokemon = COALOSSAL,42
+[BLUE_GALAR_MELONY,Melony]
+Pokemon = FROSMOTH,40
+Pokemon = DARMANITAN,40
+    Form = 2
+Pokemon = EISCUE,41
+Pokemon = LAPRAS,42
+[BLUE_GALAR_PIERS,Piers]
+Pokemon = SCRAFTY,44
+Pokemon = MALAMAR,45
+Pokemon = SKUNTANK,45
+Pokemon = OBSTAGOON,46
+[BLUE_GALAR_RAIHAN,Raihan]
+Pokemon = GIGALITH,46
+Pokemon = FLYGON,47
+Pokemon = SANDACONDA,46
+Pokemon = DURALUDON,48
