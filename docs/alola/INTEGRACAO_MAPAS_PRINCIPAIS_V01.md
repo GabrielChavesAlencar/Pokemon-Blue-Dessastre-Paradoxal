@@ -485,3 +485,6 @@ Faba avisa da Team Skull ao entrar pelo caminho de madeira. O prado conecta Rota
 
 ### Portão de Po Town (Rota 17 → 6008)
 A batalha do portão usa dois adversários nativos, Pawniard e Scraggy Lv. 36. A derrota permite revanche; uma vitória não abre por si só a cidade. Nanu aparece após a dupla e autoriza a entrada. A faixa aprovada de Po Town liga a entrada à fachada de Shady House, fechada até sua etapa. Guardas da própria vila, Centro, itens, cercas, interior e Game.exe seguem pendentes. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).
+
+### Shady House (6070): andares e senhas de USUM
+Os três setores aprovados usam Mansion interior, com térreo e andar de pistas ligados pela escada. As respostas de Ultra Sun/Ultra Moon são Poison Jab, Bounsweet, Tapu Cocoa e **Não**. A versão Sun/Moon não libera a porta. O pacote aprovado não contém a varanda/telhado: a sala de Guzma fica isolada até ligar a passagem correspondente, sem atalho. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/shady-house).

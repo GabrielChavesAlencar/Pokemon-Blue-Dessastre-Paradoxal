@@ -87,6 +87,7 @@ from alola_primary_v01_po_town_request import mount as mount_po_request
 from alola_primary_v01_sharpedo import mount as mount_sharpedo
 from alola_primary_v01_po_town_corridor import mount as mount_po_corridor
 from alola_primary_v01_po_town_gate import mount as mount_po_gate
+from alola_primary_v01_shady_clues import mount as mount_shady_clues
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3761,6 +3762,41 @@ def main():
                 "Po Town gate rewrote the prior Route 17 save")
         print(po_gate_mark,flush=True)
         print(po_gate_cold,flush=True)
+        shady_maps,shady_paths=mount_shady_clues((maps_root/"shady_house_usum_v01.json").read_bytes(),
+            po_town_path.read_bytes(),reg,tiles[route_slot],tiles[mansion_slots[0]],index,snap(data))
+        po_town_path.write_bytes(shady_maps[6008])
+        issued[po_town_path.name.casefold()]=sha(po_town_path)
+        shady_path=data/"Map6070.rxdata"
+        with shady_path.open("xb") as out:
+            out.write(shady_maps[6070])
+        issued[shady_path.name.casefold()]=sha(shady_path)
+        index[6070]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Shady House","@parent_id":6008,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in shady_paths.items():
+            (data/f"alola-primary-v01-shady-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_shady_clues.rb","alola_primary_v01_shady_clues_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        shady=runner/"blue-alola-primary-shady-clues-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (shady/subdir).mkdir(parents=True)
+        shady_save=shady/"saves"/po_gate_save.name
+        shutil.copyfile(po_gate_save,shady_save)
+        require(sha(shady_save)==po_gate_sha,"Shady House needs authentic Po Town arrival")
+        shady_env=dict(env,APPDATA=str(shady/"appdata"),LOCALAPPDATA=str(shady/"local"),
+                       USERPROFILE=str(shady/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(shady))
+        shady_mark="ALOLA_PRIMARY_V01_SHADY_USUM_PASSWORDS_NATIVE_OK"
+        shady_cold="ALOLA_PRIMARY_V01_SHADY_USUM_PASSWORDS_REOPEN_OK"
+        boot(game,shady,"shady_clues_v01",f"{nonce},{shady_mark},6070,7",shady_env,1,timeout=480)
+        shady_sha=sha(shady_save)
+        require(shady_sha!=po_gate_sha and list((shady/"saves").iterdir())==[shady_save],
+                "Shady House password receipt not persisted")
+        boot(game,shady,"shady_clues_v01_cold",f"{nonce},{shady_cold},6070,7",shady_env,1,timeout=275)
+        require(sha(shady_save)==shady_sha and sha(po_gate_save)==po_gate_sha,"Shady altered the previous Po Town proof")
+        print(shady_mark,flush=True)
+        print(shady_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
