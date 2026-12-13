@@ -35,7 +35,15 @@ def audit(geometry, png=None):
     end = (nx,ny+1)
     if {start, end} - cells or (nx,ny) in cells:
         raise ValueError("Visual anchors disagree with reference road")
-    def dist(a, target, honor_ledges):
+    # Flanks measured from the approved PNG: west of the lowest ledge,
+    # east of both upper ledges, without opening terraces or the north.
+    flank_rects = [(17,34,18,38),(17,34,20,34),(17,38,20,38),
+                   (43,15,43,23),(41,15,43,15),(41,23,43,23)]
+    flank_cells = {(i,j) for x,y,X,Y in flank_rects for i in range(x,X+1) for j in range(y,Y+1)}
+    candidate = cells | flank_cells
+    if (nx,ny) in candidate or any(y==0 or y>=42 or x<=0 or x>=63 for x,y in flank_cells):
+        raise ValueError("Visual flank proposal opens an edge or reaches Strength")
+    def dist(a, target, honor_ledges, allowed=cells):
         seen = {a}; q = deque([(a,0)])
         while q:
             (x,y),steps = q.popleft()
@@ -43,7 +51,7 @@ def audit(geometry, png=None):
                 return steps
             for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
                 n = (x+dx,y+dy)
-                if n not in cells or n in seen:
+                if n not in allowed or n in seen:
                     continue
                 if honor_ledges and dy < 0 and any(lo <= x+.5 <= hi and y-.5 < row < y+.5
                         for lo,hi,row in p["south_only_visual_ledges"]):
@@ -54,7 +62,11 @@ def audit(geometry, png=None):
             "scanned_approved_png":png is not None,"road_cells":len(cells),
             "north_ignoring_ledges":dist(start,end,False),
             "north_with_candidate_one_way_ledges":dist(start,end,True),
-            "south_with_candidate_one_way_ledges":dist(end,start,True)}
+            "south_with_candidate_one_way_ledges":dist(end,start,True),
+            "flank_grid_cells_added":len(candidate-cells),
+            "north_with_candidate_flanks":dist(start,end,True,candidate),
+            "south_with_candidate_flanks":dist(end,start,True,candidate),
+            "candidate_flanks_mounted":False}
 
 if __name__ == "__main__":
     print(json.dumps(audit(json.loads(SOURCE.read_bytes()),

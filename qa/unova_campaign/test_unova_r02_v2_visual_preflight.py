@@ -12,3 +12,7 @@ class Route2V2(unittest.TestCase):
         self.assertIsNone(proof["north_with_candidate_one_way_ledges"])
         self.assertFalse(proof["bound_events"])
         self.assertFalse(proof["north_activated"])
+        self.assertEqual(proof["flank_grid_cells_added"], 21)
+        self.assertEqual(proof["north_with_candidate_flanks"], 82)
+        self.assertEqual(proof["south_with_candidate_flanks"], 72)
+        self.assertFalse(proof["candidate_flanks_mounted"])

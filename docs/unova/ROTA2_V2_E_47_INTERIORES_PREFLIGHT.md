@@ -34,3 +34,7 @@ O índice do arquivo fornece 47 PNGs e 46 geometrias visuais, sem atribuir MapID
 | 39–47 | Andares e salas do Castelo de N | 4040 permanece reserva do complexo, sem ativar acesso ou encontro |
 
 Nenhum MapID foi criado, alterado ou consumido nesta análise. Usar os brindes, diálogos, guardas e ligações da montagem de QA como referência; as fichas de arte por si só não os implementam.
+
+### Alternativa lateral medida na arte V2
+
+A proposta estática usa 21 células adicionais, medidas ao lado das bordas visuais na arte aprovada: flanco oeste no desnível baixo e flanco leste nos dois desníveis altos. Dá 82 passos ao norte e 72 de volta respeitando as bordas de mão única. A saída norte e Strength seguem fechados. Ainda exige encaixar os eventos de Accumula/Bianca/tênis e conferir o limite do atlas. Não conta como montagem.
