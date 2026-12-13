@@ -536,3 +536,6 @@ A indicação da Mina libera a saída norte de Seafolk. A praia fica como desvio
 
 ### Fauna de grama em Poni Wilds
 A tabela de USUM usa Lv. 41–44 com Granbull 20%, Pelipper 30%, Gastrodon East 10%, Furfrou 20% e Inkay 20%. O código só habilita o encontro nas células de grama verificadas, não em passagens, praia ou trilha. O Crabrawler das frutíferas e Greninja de Island Scan não foram misturados na tabela regular. A amostra nativa permanece preparada para o lote final. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).
+
+### Poni Wilds: treinadores e prêmio de Julia
+Elwood, Cara/Douglas, Lindsey, Kekoa e Fil usam as equipes de USUM; a dupla precisa de dois Pokémon aptos e não concede um parceiro inventado. Lindsey tem Toxapex com Poisonium Z. Julia só luta depois dos cinco desafios e usa as quatro formas de Oricorio Lv. 46 com Focus Sash; entrega uma Focus Sash, com resgate posterior se faltar espaço. Cara e Julia usam sprites provisórios já presentes no jogo. Os encontros selvagens e os mapas não foram trocados para montar os treinadores. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_22).

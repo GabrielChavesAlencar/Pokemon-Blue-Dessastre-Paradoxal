@@ -720,3 +720,6 @@ jobs:
           assert data(a.read_bytes())["levels"]==[41,44]
           print("ALOLA_PRIMARY_V01_PONI_WILDS_USUM_GRASS_TABLE_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_wilds_trainers.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_poni_wilds_trainers_native.rb
