@@ -35,7 +35,9 @@ def stage(faces,inside,seed,pins,out):
             and meta[y][x]==kind and meta[v][u]=="P" and flags[at] and flags[stand]
             and all(not p&bit and tag!=10 for p,tag in flags[stand]) and
             (key=="burn_heal" or all(not p&back for p,_ in flags[at]))
-            and any(t==10 for _,t in flags[at])==(kind=="G"),"optional contact is not on signed Route 3 habitat")
+            and all(t!=10 for _,t in flags[at]),
+            f"optional {key} lacks its signed visual habitat/action stance: {at=} {stand=} "
+            f"flags={flags.get(at)} stand_flags={flags.get(stand)}")
         label="GALAR_R03_OPTIONAL_"+key.upper()+(" HiddenItem" if key=="burn_heal" else "")
         call=f"BlueGalarRoute3Optionals.interact(:{key},self) if defined?(BlueGalarRoute3Optionals)".encode()
         ev=pages.action(eid,x,y,label,[pages.cmd(355,0,call),pages.cmd(0,0)],sprite)
@@ -79,7 +81,7 @@ def stage(faces,inside,seed,pins,out):
     sheet.save(out/"BlueGalarRoute3HealerQA.png")
     proof={"map":7013,"parent_pages":sorted(old),"new_optional_pages":sorted(optionals),
            "candidate":sha256(compiled).hexdigest(),"base":sha256(body).hexdigest(),"dry_walk_steps":64,
-           "story_warps_changed":False,"native":False,"installer":False,
+           "story_warps_changed":False,"native_grass_activated":False,"native":False,"installer":False,
            "references":["https://marriland.com/sword-shield/walkthrough/grass-badge/route-3/",
                          "https://www.serebii.net/pokearth/galar/route3.shtml"]}
     (out/"route3-optionals-receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
