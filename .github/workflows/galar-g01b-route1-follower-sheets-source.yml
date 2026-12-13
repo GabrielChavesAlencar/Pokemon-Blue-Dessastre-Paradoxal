@@ -1,0 +1,49 @@
+name: Galar G01B - stage four attributed visible Route 1 sheets
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-route1-follower-sheets-source.yml'
+      - 'qa/mapid_lab/galar_g01b_field_sprite_stage.py'
+      - 'scripts/regions/GalarRoute1FieldSheetBinding.rb'
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Manurocker95/Pok-mon-Essentials-20.1-with-Elite-Battle-DX
+          ref: 0434b8ac0d4ac587d622ce66abf473f1cf09bafd
+          path: approved_follower_reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Graphics/Characters/Followers/NICKIT.png
+      - name: Verify pinned frames without game runtime
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          ruby -c scripts/regions/GalarRoute1FieldSheetBinding.rb
+          python3 -m venv "$RUNNER_TEMP/sprite-venv"
+          py="$RUNNER_TEMP/sprite-venv/bin/python"
+          "$py" -m pip install Pillow==13.0.0
+          "$py" qa/mapid_lab/galar_g01b_field_sprite_stage.py approved_follower_reference "$RUNNER_TEMP/galar-r01-sheets"
+      - name: Upload hashes and authorship verification only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-route1-field-sheets-receipt
+          path: ${{ runner.temp }}/galar-r01-sheets/receipt.json
+          if-no-files-found: error
+          retention-days: 7
