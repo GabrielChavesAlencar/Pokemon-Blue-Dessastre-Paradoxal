@@ -394,3 +394,7 @@ Burnet libera a etapa do Túnel do Diglett, onde Olivia orienta o jogador. Hau a
 ### Konikoni: joalheria e carta de Olivia
 
 A rua sul de Konikoni recebe quem vem pela Rota 9 depois de Looker. O desenho aprovado tem árvores decorativas diante da porta exata da fachada, então o acesso desta candidata é mediado por um atendente na calçada contígua; não foi cortada nenhuma árvore nem foi inventada uma porta invisível. A joalheria aprovada usa 6100 somente no ramo QA, após conferir o registro e a vaga na fixture. Probopass dá a carta de Olivia e uma Max Potion única; mochila cheia não apaga a carta. Comércio e acesso a Memorial Hill ainda pendentes. [Guia USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/konikoni-city).
+
+### Memorial Hill, Akala Outskirts e Ruínas da Vida
+
+A carta de Olivia autoriza Memorial Hill. O representante Aether pede ajuda com Slowpoke; a vitória sobre o recruta abre Akala Outskirts. Plumeria, com Golbat Nv.26 e Salandit Nv.27, bloqueia a passagem ao exterior das Ruínas da Vida até a vitória. Lillie cura uma vez antes de Olivia. O interior da ruína continua fechado; a grande prova de Olivia e o caminho a Hano são etapas separadas. Sprites alternativos de Aether e Plumeria são provisórios. Geometria e donos foram auditados; a prova física foi escrita, não executada.

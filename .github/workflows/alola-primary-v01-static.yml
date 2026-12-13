@@ -306,3 +306,17 @@ jobs:
                             (root/"olivia_jewellery_usum_v01.json").read_bytes(),reg))=={6005,6100}
           print("ALOLA_PRIMARY_V01_KONIKONI_JEWELLERY_ART_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_life_corridor.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_life_corridor_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_life_corridor import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          raw={i:(root/p).read_bytes() for i,p in (
+            (6051,"memorial_hill_usum_v01.json"),(6052,"akala_outskirts_usum_v01.json"),(6053,"ruins_life_usum_v01.json"))}
+          assert set(source(raw,reg))=={6051,6052,6053}
+          print("ALOLA_PRIMARY_V01_AKALA_LIFE_CORRIDOR_ART_OWNER_OK")
+          PY

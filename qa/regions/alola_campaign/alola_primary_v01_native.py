@@ -63,6 +63,7 @@ from alola_primary_v01_lush_totem import mount as mount_lush_totem
 from alola_primary_v01_dimensional_lab import mount as mount_dimensional_lab
 from alola_primary_v01_diglett_route9 import mount as mount_diglett_route9
 from alola_primary_v01_konikoni_shop import mount as mount_konikoni_shop
+from alola_primary_v01_life_corridor import mount as mount_life_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2842,6 +2843,47 @@ def main():
                 "Konikoni changed earlier Route 9 save")
         print(konikoni_mark,flush=True)
         print(konikoni_cold,flush=True)
+        life_maps,life_legs=mount_life_corridor(r9_path.read_bytes(),
+            {i:(maps_root/p).read_bytes() for i,p in (
+                (6051,"memorial_hill_usum_v01.json"),(6052,"akala_outskirts_usum_v01.json"),(6053,"ruins_life_usum_v01.json"))},
+            reg,tiles[route_slot],index,snap(data))
+        r9_path.write_bytes(life_maps[6018])
+        issued[r9_path.name.casefold()]=sha(r9_path)
+        for mid,label in ((6051,b"[Alola QA] Memorial Hill"),(6052,b"[Alola QA] Akala Outskirts"),(6053,b"[Alola QA] Ruinas da Vida")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(life_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        art=(game/"Graphics/Trainers/ALOLAN_USUM_SKULL_GRUNT_WOMAN.png").read_bytes()
+        with (game/"Graphics/Trainers/ALOLA_V01_PLUMERIA_QA.png").open("xb") as out:
+            out.write(art)
+        for tag,leg in life_legs.items():
+            (data/f"alola-primary-v01-life-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_life_corridor.rb","alola_primary_v01_life_corridor_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        life=runner/"blue-alola-primary-life-corridor-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (life/subdir).mkdir(parents=True)
+        life_save=life/"saves"/konikoni_save.name
+        shutil.copyfile(konikoni_save,life_save)
+        require(sha(life_save)==konikoni_sha,"Memorial Hill needs the authenticated Olivia letter")
+        life_env=dict(env,APPDATA=str(life/"appdata"),LOCALAPPDATA=str(life/"local"),
+                      USERPROFILE=str(life/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(life))
+        life_mark="ALOLA_PRIMARY_V01_MEMORIAL_PLUMERIA_LIFE_NATIVE_OK"
+        life_cold="ALOLA_PRIMARY_V01_MEMORIAL_PLUMERIA_LIFE_REOPEN_OK"
+        boot(game,life,"life_corridor_v01",f"{nonce},{life_mark},6053,8",life_env,1,timeout=530)
+        life_sha=sha(life_save)
+        require(life_sha!=konikoni_sha and list((life/"saves").iterdir())==[life_save],
+                "Memorial Hill or Plumeria did not authenticate the exterior Ruins arrival")
+        boot(game,life,"life_corridor_v01_cold",f"{nonce},{life_cold},6053,8",life_env,1,timeout=220)
+        require(sha(life_save)==life_sha and sha(konikoni_save)==konikoni_sha,"Memorial altered the earlier letter save")
+        print(life_mark,flush=True)
+        print(life_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

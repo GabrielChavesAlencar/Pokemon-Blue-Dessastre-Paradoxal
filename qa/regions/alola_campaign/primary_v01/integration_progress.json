@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 39,
+    "code_started": 42,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -66,7 +66,7 @@
       "key": "routes-09",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Chegada do túnel, Looker/Thunder Stone e conexão recíproca de Konikoni programadas. Restam posto/Ditto, itens/treinadores, selvagens e Memorial Hill."
+      "review": "Saída do túnel, Looker e conexões Konikoni/Memorial Hill programadas. Restam posto/Ditto, itens, treinadores e selvagens."
     },
     {
       "key": "routes-10",
@@ -253,18 +253,21 @@
     },
     {
       "key": "exteriors-25",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entradas da Rota 9 e saída para Outskirts, pedido Aether e luta por Slowpoke programados. Restam treinadores, itens, selvagens e motor."
     },
     {
       "key": "exteriors-26",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Passagens para Memorial Hill/Ruínas e batalha de Plumeria programadas. Restam outros treinadores, itens, selvagens e motor."
     },
     {
       "key": "exteriors-27",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Chegada exterior após Plumeria, Lillie, cura e ponto de Olivia programados. Grande prova, recompensas e teste motor pendentes."
     },
     {
       "key": "exteriors-28",
