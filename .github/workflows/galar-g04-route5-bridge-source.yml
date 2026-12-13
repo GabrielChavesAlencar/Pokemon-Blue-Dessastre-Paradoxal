@@ -1,0 +1,52 @@
+name: Galar G04 - author the signed Route 5 bridge and habitat
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g04-route5-bridge-source.yml'
+      - 'qa/mapid_lab/galar_g04_route5_bridge_stage.py'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_route5
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/05-rota-05-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/05-rota-05-v3.png
+      - name: Write the signed Route 5 bridge and tall grass
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g04_route5_bridge_stage.py approved_route5/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g04-route5-bridge"
+      - name: Publish geometry hashes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g04-route5-bridge-room-proofs
+          path: ${{ runner.temp }}/galar-g04-route5-bridge/receipt.json
+          if-no-files-found: error
+          retention-days: 7
