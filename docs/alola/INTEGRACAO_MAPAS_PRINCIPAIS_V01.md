@@ -406,3 +406,7 @@ A batalha ocorre no exterior das Ruínas da Vida após a cura de Lillie. O time 
 ### Charizard Glide regional
 
 O Ride Pager oferece Charizard após o registro autêntico de Kiawe. A candidata usa a transferência/animação de voo do motor sem inserir Charizard na equipe, limita destino a exteriores já visitados, checa a vaga física de pouso, não atravessa regiões e conserva as opções de Tauros/Stoutland onde elas já existiam. O roteiro de QA cobre recusa de interiores/IDs externos, cancelar e pousar em Heahea depois de Olivia, sem tocar em saves reais. Voo ainda não testado no Game.exe; destinos adicionais não foram habilitados automaticamente.
+
+### Hano Grand Resort, praia e convite de Faba
+
+A ponte usa o acesso leste já desenhado de Heahea e funciona após a vitória e recompensa de Olivia. O resort e a praia usam seus próprios MapIDs aprovados; o salão aprovado, que referenciava o dono 6054, tem uma reserva filha 6101 só na candidata QA, porque usa o tileset Mansion interior e não substitui o exterior. Hau e Faba ficam no salão, com o convite inicial sem embarque prematuro. Serviços da praia, itens e barco ficam pendentes. A prova física de Heahea, praia, saguão, convite e volta ainda não rodou no Game.exe. [USUM parte 13](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Ultra_Sun_and_Ultra_Moon/Part_13).

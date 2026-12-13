@@ -64,6 +64,7 @@ from alola_primary_v01_dimensional_lab import mount as mount_dimensional_lab
 from alola_primary_v01_diglett_route9 import mount as mount_diglett_route9
 from alola_primary_v01_konikoni_shop import mount as mount_konikoni_shop
 from alola_primary_v01_life_corridor import mount as mount_life_corridor
+from alola_primary_v01_hano_resort import mount as mount_hano_resort, ATLAS as HANO_MANSION_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2924,6 +2925,48 @@ def main():
         require(sha(glide_save)==glide_sha and sha(olivia_save)==olivia_sha,"Charizard altered earlier Ruins profile")
         print(glide_mark,flush=True)
         print(glide_cold,flush=True)
+        mansion_slots=[i for i,t in enumerate(tiles) if t is not None and getattr(t,"attrs",{}).get("@tileset_name")==b"Mansion interior"]
+        require(len(mansion_slots)==1 and sha256(atlas(mansion_slots[0])).hexdigest()==HANO_MANSION_ATLAS,
+                "Hano Mansion interior atlas differs from the approved artwork")
+        hano_maps,hano_legs=mount_hano_resort(lab_city.read_bytes(),
+            {i:(maps_root/p).read_bytes() for i,p in (
+                (6054,"hano_resort_usum_v01.json"),(6055,"hano_beach_usum_v01.json"),(6101,"hano_lobby_usum_v01.json"))},
+            reg,tiles[route_slot],tiles[mansion_slots[0]],index,snap(data))
+        lab_city.write_bytes(hano_maps[6002])
+        issued[lab_city.name.casefold()]=sha(lab_city)
+        for mid,label in ((6054,b"[Alola QA] Hano Grand Resort"),(6055,b"[Alola QA] Hano Beach"),(6101,b"[Alola QA] Hano lobby")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(hano_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        require((game/"Graphics/Characters/NPC_USUM_Aether_Foundation_Employee_Man.png").is_file(),"missing Faba QA fallback")
+        for tag,leg in hano_legs.items():
+            (data/f"alola-primary-v01-hano-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_hano_resort.rb","alola_primary_v01_hano_resort_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        hano=runner/"blue-alola-primary-hano-resort-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (hano/subdir).mkdir(parents=True)
+        hano_save=hano/"saves"/glide_save.name
+        shutil.copyfile(glide_save,hano_save)
+        require(sha(hano_save)==glide_sha,"Faba needs authentic Heahea after Olivia")
+        hano_env=dict(env,APPDATA=str(hano/"appdata"),LOCALAPPDATA=str(hano/"local"),
+                      USERPROFILE=str(hano/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hano))
+        hano_mark="ALOLA_PRIMARY_V01_HANO_FABA_NATIVE_OK"
+        hano_cold="ALOLA_PRIMARY_V01_HANO_FABA_REOPEN_OK"
+        boot(game,hano,"hano_resort_v01",f"{nonce},{hano_mark},6101,4",hano_env,1,timeout=420)
+        hano_sha=sha(hano_save)
+        require(hano_sha!=glide_sha and list((hano/"saves").iterdir())==[hano_save],
+                "Faba invitation did not persist after approved hotel entry")
+        boot(game,hano,"hano_resort_v01_cold",f"{nonce},{hano_cold},6101,4",hano_env,1,timeout=190)
+        require(sha(hano_save)==hano_sha and sha(glide_save)==glide_sha,"Hano altered earlier Heahea flight save")
+        print(hano_mark,flush=True)
+        print(hano_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

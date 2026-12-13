@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 42,
+    "code_started": 45,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -196,7 +196,7 @@
       "key": "exteriors-15",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Porto, hotel, Rota 4, entrada leste de Rota 6 e porta do Laboratório Dimensional programados. Acessos Diglett e Hano, serviços, itens e testes pendentes."
+      "review": "Porto/hotel/Dexio, Rota 4, Rota 6, Laboratório Dimensional, Diglett e ponte a Hano programados. Serviços/itens e Game.exe pendentes."
     },
     {
       "key": "exteriors-16",
@@ -271,13 +271,15 @@
     },
     {
       "key": "exteriors-28",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Ponte leste de Heahea, fachada e ligação ao saguão/praia programadas. Pendem serviços, itens e teste."
     },
     {
       "key": "exteriors-29",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada/retorno do Resort e passeio em areia programados. Pendem Pyukumuku, Surf, itens, treinadores/selvagens e teste."
     },
     {
       "key": "exteriors-30",
@@ -519,8 +521,9 @@
     },
     {
       "key": "interiors-13",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Saguão 6101 (filho QA do resort 6054), Hau e convite de Faba programados. Pendem transporte, serviços, itens e teste."
     },
     {
       "key": "interiors-14",

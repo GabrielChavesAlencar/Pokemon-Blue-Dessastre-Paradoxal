@@ -40,6 +40,9 @@ def catalog_test():
     jewellery = next(x for x in cfg['entries'] if x['key']=='interiors-12')
     assert jewellery['owner_refs']==[6100] and jewellery['game_status']=='qa_reserved_candidate'
     assert reg['alola:usum:olivia_jewellery']['id']==6100
+    hano = next(x for x in cfg['entries'] if x['key']=='interiors-13')
+    assert hano['owner_refs']==[6054,6101] and hano['game_status']=='qa_reserved_candidate'
+    assert reg['alola:usum:hano_resort_lobby']['id']==6101
     photo = next(x for x in cfg['entries'] if x['key']=='interiors-26')
     assert photo['owner_refs']==[6098] and reg['alola:usum:hauoli_photo_club']['id']==6098
     assert len({x['key'] for x in cfg['entries']})==104
