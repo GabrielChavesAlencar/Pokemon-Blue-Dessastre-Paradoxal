@@ -11,10 +11,10 @@ module BlueAlolaV01MeadowPath
   LILLIE_NAME="Alola V01: Lillie no Prado"
   LILLIE_SPRITE="AlolaV01LillieKanto"
   PORTS={
-    into_meadow:[6012,[43,44],2,[21,18],[22,18],4,"Alola V01: Rota 3 para Prado",[0,6036,46,10,4,0]],
-    into_route:[6036,[48,36],1,[47,10],[46,10],6,"Alola V01: Prado para Rota 3",[0,6012,22,18,6,0]],
-    into_cave:[6036,[48,36],3,[9,30],[10,30],4,"Alola V01: Prado para Seaward Cave",[0,6037,2,8,6,0]],
-    out_cave:[6037,[34,27],1,[1,8],[2,8],4,"Alola V01: Seaward para Prado",[0,6036,10,30,6,0]],
+    into_meadow:[6012,[43,44],2,[21,17],[21,18],8,"Alola V01: Rota 3 para Prado",[0,6036,46,10,4,0]],
+    into_route:[6036,[48,36],1,[47,10],[46,10],6,"Alola V01: Prado para Rota 3",[0,6012,21,18,2,0]],
+    into_cave:[6036,[48,36],3,[8,29],[8,30],8,"Alola V01: Prado para Seaward Cave",[0,6037,2,8,6,0]],
+    out_cave:[6037,[34,27],1,[1,8],[2,8],4,"Alola V01: Seaward para Prado",[0,6036,8,30,2,0]],
   }.freeze
 
   def self.state
