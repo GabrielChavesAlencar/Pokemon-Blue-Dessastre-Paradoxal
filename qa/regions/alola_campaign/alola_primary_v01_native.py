@@ -50,6 +50,7 @@ from alola_primary_v01_paniola_story import mount as mount_paniola_story
 from alola_primary_v01_stoutland_search import mount as mount_stoutland_search
 from alola_primary_v01_route5_story import mount as mount_route5_story
 from alola_primary_v01_brooklet_lana import mount as mount_brooklet_lana
+from alola_primary_v01_brooklet_trial import mount as mount_brooklet_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2357,6 +2358,35 @@ def main():
         require(sha(lana_save)==lana_sha and sha(route5_save)==route5_sha,"Lapras altered a prior QA save")
         print(lana_mark,flush=True)
         print(lana_cold,flush=True)
+        trial_hill,trial_legs=mount_brooklet_trial(hill_path.read_bytes(),tiles[route_slot])
+        hill_path.write_bytes(trial_hill)
+        issued[hill_path.name.casefold()]=sha(hill_path)
+        for label in ("NPC_SM_Wishiwashi","object_ARAQUANID"):
+            require((game/f"Graphics/Characters/{label}.png").is_file(),f"missing Brooklet character {label}")
+        for tag,leg in trial_legs.items():
+            (data/f"alola-primary-v01-trial-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_brooklet_trial.rb","alola_primary_v01_brooklet_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        brooklet_trial=runner/"blue-alola-primary-brooklet-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (brooklet_trial/subdir).mkdir(parents=True)
+        brooklet_trial_save=brooklet_trial/"saves"/lana_save.name
+        shutil.copyfile(lana_save,brooklet_trial_save)
+        require(sha(brooklet_trial_save)==lana_sha,"Brooklet trial needs the authenticated Lapras save")
+        brooklet_trial_env=dict(env,APPDATA=str(brooklet_trial/"appdata"),LOCALAPPDATA=str(brooklet_trial/"local"),
+                        USERPROFILE=str(brooklet_trial/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(brooklet_trial))
+        brooklet_trial_mark="ALOLA_PRIMARY_V01_BROOKLET_TRIAL_NATIVE_OK"
+        brooklet_trial_cold="ALOLA_PRIMARY_V01_BROOKLET_TRIAL_REOPEN_OK"
+        boot(game,brooklet_trial,"brooklet_trial_v01",f"{nonce},{brooklet_trial_mark},6045,12",brooklet_trial_env,1,timeout=500)
+        brooklet_trial_sha=sha(brooklet_trial_save)
+        require(brooklet_trial_sha!=lana_sha and list((brooklet_trial/"saves").iterdir())==[brooklet_trial_save],
+                "no verified Brooklet victory and reward save")
+        boot(game,brooklet_trial,"brooklet_trial_v01_cold",f"{nonce},{brooklet_trial_cold},6045,12",brooklet_trial_env,1,timeout=160)
+        require(sha(brooklet_trial_save)==brooklet_trial_sha and sha(lana_save)==lana_sha,
+                "Brooklet trial altered an earlier QA save")
+        print(brooklet_trial_mark,flush=True)
+        print(brooklet_trial_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

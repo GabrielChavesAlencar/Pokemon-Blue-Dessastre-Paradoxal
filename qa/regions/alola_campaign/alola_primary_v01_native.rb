@@ -301,6 +301,10 @@ module AlolaHomeNative
     SaveData.const_set(:SAVE_DIR,saves.freeze)
     SaveData.initialize_bootup_values
     phase = ENV.fetch("BLUE_ALOLA_HOME6027_PHASE")
+    if %w[brooklet_trial_v01 brooklet_trial_v01_cold].include?(phase)
+      require_relative "alola_primary_v01_brooklet_trial_native"
+      return AlolaPrimaryV01BrookletTrialProbe.run(phase,nonce,saves,profile)
+    end
     if %w[brooklet_lana_v01 brooklet_lana_v01_cold].include?(phase)
       require_relative "alola_primary_v01_brooklet_lana_native"
       return AlolaPrimaryV01BrookletLanaProbe.run(phase,nonce,saves,profile)

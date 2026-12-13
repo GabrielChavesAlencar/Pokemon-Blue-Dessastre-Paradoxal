@@ -179,3 +179,7 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_brooklet_lana.py qa/regions/alola_campaign/alola_primary_v01_native.py
           ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_lana.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_lana_native.rb
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_brooklet_trial.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_trial_native.rb
