@@ -90,3 +90,5 @@ jobs:
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_seam_native.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_return.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_route3_return_native.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_grand_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_iki_grand_trial_native.rb

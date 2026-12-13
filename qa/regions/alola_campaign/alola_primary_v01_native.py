@@ -40,6 +40,7 @@ from alola_primary_v01_melemele_wild import stage as stage_melemele_wild
 from alola_primary_v01_route3_hau import mount as mount_route3_hau
 from alola_primary_v01_route3_bridge import stage as stage_route3_bridge
 from alola_primary_v01_route3_return import mount as mount_route3_return
+from alola_primary_v01_iki_grand_trial import mount as mount_iki_grand_trial
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1971,6 +1972,39 @@ def main():
                 "Route 3 return changed an earlier save or previously mounted entry")
         print(route3_return_mark,flush=True)
         print(route3_return_cold,flush=True)
+        require(sha(town)==issued[town.name.casefold()],"Grand Trial needs the already approved Iki")
+        grand_map,grand_legs=mount_iki_grand_trial(town.read_bytes(),tiles[route_slot])
+        town.write_bytes(grand_map)
+        issued[town.name.casefold()]=sha(town)
+        grand_graphic=(game/"Graphics/Trainers/GENTLEMAN.png").read_bytes()
+        require(len(grand_graphic)==2166 and sha1(b"blob 2166\0"+grand_graphic).hexdigest()=="b2f7921723193ed2e6b8d5b6079fa4517c82d325",
+                "wrong provisional Hala trainer art")
+        with (game/"Graphics/Trainers/ALOLA_V01_KAHUNA_QA.png").open("xb") as out:
+            out.write(grand_graphic)
+        for tag,leg in grand_legs.items():
+            (data/f"alola-primary-v01-iki-grand-trial-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_iki_grand_trial.rb","alola_primary_v01_iki_grand_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        grand=runner/"blue-alola-primary-iki-grand-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (grand/subdir).mkdir(parents=True)
+        grand_save=grand/"saves"/route3_return_save.name
+        shutil.copyfile(route3_return_save,grand_save)
+        require(sha(grand_save)==route3_return_sha,"Hala needs the native return from Route 3")
+        grand_env=dict(env,APPDATA=str(grand/"appdata"),LOCALAPPDATA=str(grand/"local"),
+                       USERPROFILE=str(grand/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(grand))
+        grand_mark="ALOLA_PRIMARY_V01_IKI_GRAND_TRIAL_NATIVE_OK"
+        grand_cold="ALOLA_PRIMARY_V01_IKI_GRAND_TRIAL_REOPEN_OK"
+        boot(game,grand,"iki_grand_trial_v01",f"{nonce},{grand_mark},6000,3",grand_env,1,timeout=270)
+        grand_sha=sha(grand_save)
+        require(grand_sha!=route3_return_sha and list((grand/"saves").iterdir())==[grand_save],
+                "Grand Trial did not write a disposable reward checkpoint")
+        boot(game,grand,"iki_grand_trial_v01_cold",f"{nonce},{grand_cold},6000,3",grand_env,1,timeout=185)
+        require(sha(grand_save)==grand_sha and sha(route3_return_save)==route3_return_sha and
+                sha(town)==issued[town.name.casefold()],"Hala changed an earlier save or the approved Iki")
+        print(grand_mark,flush=True)
+        print(grand_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
