@@ -566,3 +566,6 @@ Depois da cerimônia, o chefe de Seafolk leva o jogador à ilha aprovada 6078. A
 
 ### Três resgates de Exeggutor
 Cada Exeggutor aciona um Pinsir selvagem próprio (dois Lv. 42, um Lv. 43). Fuga/derrota não contam; vencer ou capturar libera apenas o Exeggutor correspondente. Após os três, Lillie orienta a procurar o que consegue erguer o jogador. O teste de captura nativa está preparado, não executado. [Eventos selvagens de USUM](https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon).
+
+### Flauta de Exeggutor Island
+Após os três resgates, um Exeggutor transporta o jogador entre pé e topo do patamar. A flauta do pedestal requer confirmar a retirada: Sun Flute em Ultra Sun, Moon Flute em Ultra Moon. A outra fica com Lillie. Os itens usam IDs regionais e não substituem as flautas normais do Blue. Se a bolsa estiver cheia, a flauta fica no lugar. A saída retorna a Seafolk de barco, sem liberar o cânion antes de sua ligação.

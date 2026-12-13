@@ -790,3 +790,6 @@ jobs:
 
           ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_rescue.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_rescue_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_flute.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_exeggutor_flute_native.rb

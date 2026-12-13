@@ -112,6 +112,7 @@ from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
 from alola_primary_v01_hapu_ceremony import mount as mount_hapu_ceremony
 from alola_primary_v01_exeggutor_ferry import mount as mount_exeggutor_ferry
 from alola_primary_v01_exeggutor_rescue import mount as mount_exeggutor_rescue
+from alola_primary_v01_exeggutor_flute import mount as mount_exeggutor_flute
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4621,6 +4622,32 @@ def main():
         require(sha(exeggutor_rescue_save)==exeggutor_rescue_sha and sha(exeggutor_ferry_save)==exeggutor_ferry_sha,"exeggutor_rescue modified the earlier save")
         print(exeggutor_rescue_mark,flush=True)
         print(exeggutor_rescue_cold,flush=True)
+        flute_blob,flute_legs=mount_exeggutor_flute(exeggutor_path.read_bytes(),tiles[route_slot])
+        exeggutor_path.write_bytes(flute_blob)
+        issued[exeggutor_path.name.casefold()]=sha(exeggutor_path)
+        for tag,leg in flute_legs.items():
+            (data/f"alola-primary-v01-exeggutor-flute-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_exeggutor_flute.rb","alola_primary_v01_exeggutor_flute_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        exeggutor_flute_runner=runner/"blue-alola-primary-exeggutor-flute-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (exeggutor_flute_runner/subdir).mkdir(parents=True)
+        exeggutor_flute_save=exeggutor_flute_runner/"saves"/exeggutor_rescue_save.name
+        shutil.copyfile(exeggutor_rescue_save,exeggutor_flute_save)
+        require(sha(exeggutor_flute_save)==exeggutor_rescue_sha,"exeggutor_flute needs authentic previous checkpoint")
+        exeggutor_flute_env=dict(env,APPDATA=str(exeggutor_flute_runner/"appdata"),LOCALAPPDATA=str(exeggutor_flute_runner/"local"),
+                        USERPROFILE=str(exeggutor_flute_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(exeggutor_flute_runner))
+        exeggutor_flute_mark="ALOLA_PRIMARY_V01_EXEGGUTOR_EDITION_FLUTE_NATIVE_OK"
+        exeggutor_flute_cold="ALOLA_PRIMARY_V01_EXEGGUTOR_EDITION_FLUTE_REOPEN_OK"
+        boot(game,exeggutor_flute_runner,"exeggutor_flute_v01",f"{nonce},{exeggutor_flute_mark},6009,8",exeggutor_flute_env,1,timeout=410)
+        exeggutor_flute_sha=sha(exeggutor_flute_save)
+        require(exeggutor_flute_sha!=exeggutor_rescue_sha and list((exeggutor_flute_runner/"saves").iterdir())==[exeggutor_flute_save],
+                "exeggutor_flute did not produce a single checkpoint")
+        boot(game,exeggutor_flute_runner,"exeggutor_flute_v01_cold",f"{nonce},{exeggutor_flute_cold},6009,8",exeggutor_flute_env,1,timeout=170)
+        require(sha(exeggutor_flute_save)==exeggutor_flute_sha and sha(exeggutor_rescue_save)==exeggutor_rescue_sha,"exeggutor_flute modified the earlier save")
+        print(exeggutor_flute_mark,flush=True)
+        print(exeggutor_flute_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
