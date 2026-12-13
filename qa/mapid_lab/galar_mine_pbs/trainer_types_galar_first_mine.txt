@@ -1,0 +1,4 @@
+[BLUE_GALAR_MINE_BEDE]
+Name = Treinador Pokémon
+Gender = Male
+BaseMoney = 120

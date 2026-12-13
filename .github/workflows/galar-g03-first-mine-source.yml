@@ -1,0 +1,30 @@
+name: "Galar G03 - Route 3 and first Mine source only"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g03-first-mine-source.yml'
+      - 'scripts/regions/GalarFirstMineStory.rb'
+      - 'qa/mapid_lab/galar_mine_pbs/**'
+permissions:
+  contents: read
+concurrency:
+  group: galar-g03-mine-source
+  cancel-in-progress: false
+jobs:
+  static:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check Ruby, new trainer source and dormant behavior
+        shell: pwsh
+        run: |
+          ruby -c scripts/regions/GalarFirstMineStory.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid first Mine module' }
+          ruby -I . -r scripts/regions/GalarFirstMineStory.rb -e "m=BlueGalarFirstMineStory; abort if m.active; entries=File.read('qa/mapid_lab/galar_mine_pbs/trainers_galar_first_mine.txt').scan(/^Pokemon = ([A-Z]+),([0-9]+)$/).map{|id,level|[id.to_sym,level.to_i,0]}; abort unless entries==m::TEAM"
+          if ($LASTEXITCODE -ne 0) { throw 'First Mine authoring contract mismatch' }
+          Write-Output 'MAPID_GALAR_G03_FIRST_MINE_SOURCE_ONLY_OK native=false installer=false'

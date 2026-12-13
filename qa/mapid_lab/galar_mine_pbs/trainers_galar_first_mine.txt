@@ -1,0 +1,6 @@
+# First encounter, not Hulbury or later Bede. Authored levels are
+# source references; do not change shared scaling to fit this row.
+[BLUE_GALAR_MINE_BEDE,Bede]
+Pokemon = SOLOSIS,13
+Pokemon = GOTHITA,15
+Pokemon = HATENNA,16
