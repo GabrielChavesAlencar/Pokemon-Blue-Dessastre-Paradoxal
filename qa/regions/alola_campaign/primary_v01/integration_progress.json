@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 26,
+    "code_started": 28,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -46,8 +46,9 @@
     },
     {
       "key": "routes-06",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada do Rancho, Hapu, Drowzee e saída a Royal programados. Pendentes Heahea leste, ramal de Paniola, itens/treinadores e selvagens."
     },
     {
       "key": "routes-07",
@@ -210,7 +211,7 @@
       "key": "exteriors-18",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Entrada, Mallow, montaria e farejo programados com três itens do pasto. Faltam demais itens, treinadores e selvagens."
+      "review": "Entrada, Mallow, Stoutland e portão dos Sudowoodo após Lana programados. Pendentes Ultra Recon/Poipole, Mystic Water, outros itens, treinadores e selvagens."
     },
     {
       "key": "exteriors-19",
@@ -220,8 +221,9 @@
     },
     {
       "key": "exteriors-20",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada/retorno pela Rota 6 e caminho para fachada programados. Pendentes interior do Domo, Rota 7, serviços, NPCs e itens."
     },
     {
       "key": "exteriors-21",

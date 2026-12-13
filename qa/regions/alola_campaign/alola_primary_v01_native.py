@@ -51,6 +51,7 @@ from alola_primary_v01_stoutland_search import mount as mount_stoutland_search
 from alola_primary_v01_route5_story import mount as mount_route5_story
 from alola_primary_v01_brooklet_lana import mount as mount_brooklet_lana
 from alola_primary_v01_brooklet_trial import mount as mount_brooklet_trial
+from alola_primary_v01_route6_corridor import mount as mount_route6_corridor
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -2387,6 +2388,46 @@ def main():
                 "Brooklet trial altered an earlier QA save")
         print(brooklet_trial_mark,flush=True)
         print(brooklet_trial_cold,flush=True)
+        route6_maps,route6_legs=mount_route6_corridor(ranch_path.read_bytes(),hill_path.read_bytes(),
+            (data/"Map6014.rxdata").read_bytes(),(maps_root/"route6_usum_v01.json").read_bytes(),
+            (maps_root/"royal_avenue_usum_v01.json").read_bytes(),reg,tiles[route_slot],index,snap(data))
+        ranch_path.write_bytes(route6_maps[6043])
+        issued[ranch_path.name.casefold()]=sha(ranch_path)
+        for mid,label in ((6015,b"[Alola QA] Rota 6"),(6004,b"[Alola QA] Royal Avenue")):
+            dest=data/f"Map{mid}.rxdata"
+            with dest.open("xb") as out:
+                out.write(route6_maps[mid])
+            issued[dest.name.casefold()]=sha(dest)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for sprite in ("NPC_USUM_HAPU","object_SUDOWOODO"):
+            require((game/f"Graphics/Characters/{sprite}.png").is_file(),f"missing pinned character {sprite}")
+        for tag,leg in route6_legs.items():
+            (data/f"alola-primary-v01-route6-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route6_corridor.rb","alola_primary_v01_route6_corridor_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        route6=runner/"blue-alola-primary-route6-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (route6/subdir).mkdir(parents=True)
+        route6_save=route6/"saves"/brooklet_trial_save.name
+        shutil.copyfile(brooklet_trial_save,route6_save)
+        require(sha(route6_save)==brooklet_trial_sha,"Route 6 needs the authenticated Lana receipt")
+        route6_env=dict(env,APPDATA=str(route6/"appdata"),LOCALAPPDATA=str(route6/"local"),
+                        USERPROFILE=str(route6/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(route6))
+        route6_mark="ALOLA_PRIMARY_V01_HAPU_ROYAL_NATIVE_OK"
+        route6_cold="ALOLA_PRIMARY_V01_HAPU_ROYAL_REOPEN_OK"
+        boot(game,route6,"route6_corridor_v01",f"{nonce},{route6_mark},6004,4",route6_env,1,timeout=460)
+        route6_sha=sha(route6_save)
+        require(route6_sha!=brooklet_trial_sha and list((route6/"saves").iterdir())==[route6_save],
+                "Route 6 did not save verified Royal Avenue arrival")
+        boot(game,route6,"route6_corridor_v01_cold",f"{nonce},{route6_cold},6004,4",route6_env,1,timeout=200)
+        require(sha(route6_save)==route6_sha and sha(brooklet_trial_save)==brooklet_trial_sha,
+                "Route 6 altered an earlier QA save")
+        print(route6_mark,flush=True)
+        print(route6_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

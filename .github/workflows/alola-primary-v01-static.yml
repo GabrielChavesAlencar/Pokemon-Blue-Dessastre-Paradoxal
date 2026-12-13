@@ -183,3 +183,16 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_brooklet_trial.py
           ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_trial.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_brooklet_trial_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route6_corridor.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_route6_corridor_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_route6_corridor import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          raw={6015:(root/"route6_usum_v01.json").read_bytes(),6004:(root/"royal_avenue_usum_v01.json").read_bytes()}
+          assert set(source(raw,reg))=={6015,6004}
+          print("ALOLA_PRIMARY_V01_ROUTE6_ROYAL_ART_OWNERS_OK")
+          PY
