@@ -34,6 +34,7 @@ from alola_primary_v01_berry_fields_items import mount as mount_berry_items
 from alola_primary_v01_route2_recon import mount as mount_recon
 from alola_primary_v01_kukui_z_demo import mount as mount_kukui_z_demo
 from alola_primary_v01_route3_seam import mount as mount_route03
+from alola_primary_v01_meadow_path import mount as mount_meadow_path
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -1782,6 +1783,48 @@ def main():
                 "Route 3 changed an older save or approved terrain")
         print(route3_mark,flush=True)
         print(route3_cold,flush=True)
+        maps_root=Path(__file__).with_name("primary_v01")
+        require(sha(route3_path)==issued[route3_path.name.casefold()],"Meadow requires the approved Route 3")
+        corridor,corridor_legs=mount_meadow_path(route3_path.read_bytes(),
+            (maps_root/"melemele_meadow_usum_v01.json").read_bytes(),(maps_root/"seaward_cave_usum_v01.json").read_bytes(),
+            reg,tiles[route_slot],cave_sheet,index,snap(data))
+        route3_path.write_bytes(corridor[6012])
+        issued[route3_path.name.casefold()]=sha(route3_path)
+        for mid,label in ((6036,b"Prado de Melemele"),(6037,b"Seaward Cave")):
+            dst=data/f"Map{mid}.rxdata"
+            with dst.open("xb") as out:
+                out.write(corridor[mid])
+            issued[dst.name.casefold()]=sha(dst)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,leg in corridor_legs.items():
+            map_id=6012 if tag=="route3" else 6037 if tag in ("rope","nebby","back-cave") else 6036
+            (data/f"alola-primary-v01-meadow-path-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(direction,map_id,x,y))) for direction,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_meadow_path.rb","alola_primary_v01_meadow_path_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        meadow=runner/"blue-alola-primary-meadow-path-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (meadow/subdir).mkdir(parents=True)
+        meadow_save=meadow/"saves"/route3_save.name
+        shutil.copyfile(route3_save,meadow_save)
+        require(sha(meadow_save)==route3_sha,"Meadow needs a native Route 3 arrival")
+        meadow_env=dict(env,APPDATA=str(meadow/"appdata"),LOCALAPPDATA=str(meadow/"local"),
+                        USERPROFILE=str(meadow/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(meadow))
+        meadow_mark="ALOLA_PRIMARY_V01_MEADOW_PATH_NATIVE_OK"
+        meadow_cold="ALOLA_PRIMARY_V01_MEADOW_PATH_REOPEN_OK"
+        boot(game,meadow,"meadow_path_v01",f"{nonce},{meadow_mark},6036,4",meadow_env,1,timeout=250)
+        meadow_sha=sha(meadow_save)
+        require(meadow_sha!=route3_sha and list((meadow/"saves").iterdir())==[meadow_save],
+                "Meadow did not write a disposable save")
+        boot(game,meadow,"meadow_path_v01_cold",f"{nonce},{meadow_cold},6036,4",meadow_env,1,timeout=215)
+        require(sha(meadow_save)==meadow_sha and sha(route3_save)==route3_sha and
+                sha(route3_path)==issued[route3_path.name.casefold()] and sha(cave_path)==issued[cave_path.name.casefold()],
+                "Meadow path changed an earlier save or map")
+        print(meadow_mark,flush=True)
+        print(meadow_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -33,13 +33,19 @@ module BlueAlolaV01Route3Seam
     e=map.events[1]
     p=e && e.pages.first
     @verified=!!([map.width,map.height]==[43,44] && map.tileset_id==load_data(route2).tileset_id &&
-      map.events.keys==[1] && map.encounter_list.empty? && e && [e.name,e.x,e.y]==[R3_NAME,*R3_EDGE] &&
+      known_events?(map.events) && map.encounter_list.empty? && e && [e.name,e.x,e.y]==[R3_NAME,*R3_EDGE] &&
       e.pages.length==1 && p.trigger==0 && p.graphic.opacity==0 &&
       L.exact_commands?(p.list,[111,201,412,0],expected(:can_return,R3_ARGS)))
     @stamp=stamp
     @verified
   rescue Errno::ENOENT,TypeError,NoMethodError,ArgumentError
     false
+  end
+
+  def self.known_events?(events)
+    return true if events.keys==[1]
+    events.keys.sort==[1,2] && defined?(BlueAlolaV01MeadowPath) &&
+      BlueAlolaV01MeadowPath.exact_page?(events[2],:into_meadow)
   end
 
   def self.can_enter?

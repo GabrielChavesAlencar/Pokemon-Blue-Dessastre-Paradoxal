@@ -1,0 +1,567 @@
+{
+  "schema": "blue-alola-primary-progress-v01",
+  "denominator": 104,
+  "edition": "USUM",
+  "reference": "catalog.json",
+  "summary": {
+    "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
+    "code_started": 17,
+    "code_full_certified": 0,
+    "engine_started": 14,
+    "engine_full_certified": 0,
+    "main_published": 0
+  },
+  "areas": [
+    {
+      "key": "routes-01",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48788387072,
+      "review": "Faltam checagem de todos os setores de encontros e primeiro Grubbin de história."
+    },
+    {
+      "key": "routes-02",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48924645152,
+      "review": "Faltam inventário total de treinadores/itens e conciliação do conteúdo do Centro e acessos."
+    },
+    {
+      "key": "routes-03",
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada oeste programada. Pendentes treinadores, itens, encontros, travessia sul e história."
+    },
+    {
+      "key": "routes-04",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-05",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-06",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-07",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-08",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-09",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-10",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-11",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-12",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-13",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-14",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-15",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-16",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "routes-17",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-01",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48898233889,
+      "review": "Faltam conciliar todos os acessos/serviços e eventos previstos nos quatro setores de Hau’oli."
+    },
+    {
+      "key": "exteriors-02",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48855114217,
+      "review": "Falta o grande desafio de Hala e os marcos pós-prova."
+    },
+    {
+      "key": "exteriors-03",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48820692042,
+      "review": "Falta conciliar o restante dos itens e a conexão das Ruínas na etapa prevista."
+    },
+    {
+      "key": "exteriors-04",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-05",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48881424820,
+      "review": "Falta fechar o inventário de eventos da escola e seus acessos."
+    },
+    {
+      "key": "exteriors-06",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-07",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-08",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48970117885,
+      "review": "Superfície tem itens e presentes provados; não há certificação integral do conjunto."
+    },
+    {
+      "key": "exteriors-09",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48959015933,
+      "review": "Falta conciliar Mantine Surf e acessos condicionados, inclusive Sandy Cave."
+    },
+    {
+      "key": "exteriors-10",
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Planta, passagens e pedido de Lillie programados; faltam itens, selvagens e arco completo."
+    },
+    {
+      "key": "exteriors-11",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-12",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-13",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-14",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-15",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-16",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-17",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-18",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-19",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-20",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-21",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-22",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-23",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-24",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-25",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-26",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-27",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-28",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-29",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-30",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-31",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-32",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-33",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-34",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-35",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-36",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-37",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-38",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-39",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-40",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-41",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-42",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-43",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-44",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-45",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-46",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-47",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-48",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-49",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-50",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-51",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-52",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-53",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-54",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-55",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-56",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-57",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-58",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-59",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-60",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "exteriors-61",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-01",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48760467542,
+      "review": "Abertura e porta provadas; roteiro completo da mãe e revisão integral pendentes."
+    },
+    {
+      "key": "interiors-02",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48861631205,
+      "review": "Visita/Rotom testados; falta fechar revisão de conteúdo e instalação no jogo principal."
+    },
+    {
+      "key": "interiors-03",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48878622263,
+      "review": "Só o primeiro Centro tem interior tutorial provado; o conjunto inclui outros Centros."
+    },
+    {
+      "key": "interiors-04",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48887553225,
+      "review": "Térreo e lutas testados; falta fechar checklist do conjunto e resolver a vinculação canônica do interior."
+    },
+    {
+      "key": "interiors-05",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 48901426241,
+      "review": "Visita/Poké Finder provados; MapID descartável ainda não é o vínculo definitivo."
+    },
+    {
+      "key": "interiors-06",
+      "code": "partial",
+      "engine": "partial",
+      "engine_run": 49085953223,
+      "review": "Roteiro e captura validados em etapas; variante Ultra Moon e outros encontros previstos pendentes."
+    },
+    {
+      "key": "interiors-07",
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Planta, ida/volta e Corda de Fuga programadas; faltam encontros, Furfrou e resgate."
+    },
+    {
+      "key": "interiors-08",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-09",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-10",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-11",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-12",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-13",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-14",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-15",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-16",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-17",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-18",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-19",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-20",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-21",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-22",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-23",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-24",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-25",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    },
+    {
+      "key": "interiors-26",
+      "code": "not_tracked",
+      "engine": "not_certified"
+    }
+  ]
+}

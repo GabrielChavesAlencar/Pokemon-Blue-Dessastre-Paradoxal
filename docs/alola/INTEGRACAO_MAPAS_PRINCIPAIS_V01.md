@@ -293,3 +293,11 @@ Por decisão de Gabriel, primeiro concluir a programação, mantendo as checagen
 **Rota 3 v02 — entrada oeste programada, não validada no motor.** Matriz aprovada de 43×44, Kanto FRLG Outside, MapID 6012 já reservado, importada sem redesenho. Passagem recíproca entre Rota 2 (39,3) e Rota 3 (0,13), com chegadas nos tiles internos e confirmação do evento real de Kukui antes de entrar. A testemunha integrada verifica negativa antes da cena, continuidade da entrada de Verdant, caminhada, ida/volta e reabertura. A Rota 3 ainda não tem o restante do conteúdo nem abre o Prado, a ponte ou o retorno sul à Rota 1.
 
 Checagem de partida: 104 entradas aprovadas visualmente; 14 têm alguma prova de Game.exe, faltam 90 para esse mesmo critério. Isso não é porcentagem de roteiro implementado. Nenhuma área avançou para a distribuição principal neste commit.
+
+### Rota 3 → Prado de Melemele → Seaward Cave (programação)
+- Matrizes aprovadas **6036** (48×36, Kanto Outside) e **6037** (34×27, Caves), sem novo ID. Portas recíprocas Rota 3 (21,18) ↔ Prado (47,10), Prado (9,30) ↔ caverna (1,8). Nenhum atalho para Kala’e.
+- Lillie pede que procure Nebby no Prado. Até a conversa, a toca não libera a caverna; a volta é preservada. Corda de Fuga no interior tem página de coleta única; não é o gatilho do resgate.
+- Próximos eventos desse trecho: Dulse/Soliera e Furfrou, resgate de Nebby, cura de Lillie e batalha de Hau. Encontros e demais itens ainda não estão completos. Só fonte e caminhabilidade calculada até aqui; os roteiros nativos aguardam a bateria integrada.
+- Referências: [detonado USUM Rota 3](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/alola-route-3) e [Parte 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_4).
+
+A contagem revisada está em [integration_progress.json](../../qa/regions/alola_campaign/primary_v01/integration_progress.json). Conta-se 17/104 áreas com programação iniciada e 14/104 com ao menos um teste no motor. O checklist integral ainda não certificou nenhuma entrada como completa; não é uma invalidação dos testes individuais já feitos. As 104 aprovações visuais não entram em nenhum dos dois numeradores.

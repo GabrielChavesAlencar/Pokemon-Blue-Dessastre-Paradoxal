@@ -41,3 +41,14 @@ jobs:
           assert [(k, v["owner"], v["state"]) for k, v in maps.items() if v["id"] == seam.R3] == [(seam.KEY, "alola", "reserved")]
           print("ALOLA_PRIMARY_V01_ROUTE3_APPROVED_ART_OWNER_OK")
           PY
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          import alola_primary_v01_meadow_path as path
+          root = Path("qa/regions/alola_campaign/primary_v01")
+          p, q = (root / "melemele_meadow_usum_v01.json").read_bytes(), (root / "seaward_cave_usum_v01.json").read_bytes()
+          path.assets(p, q)
+          registry = json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          path.owners(registry, {}, [])
+          print("ALOLA_PRIMARY_V01_MEADOW_SEAWARD_ART_OWNERS_OK")
+          PY
