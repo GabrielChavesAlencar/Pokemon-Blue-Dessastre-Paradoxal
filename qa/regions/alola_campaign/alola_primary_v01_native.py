@@ -4429,6 +4429,26 @@ def main():
         require(sha(ancient_poni_save)==ancient_poni_sha and sha(poni_berries_save)==poni_berries_sha,"ancient_poni_path modified the earlier save")
         print(ancient_poni_mark,flush=True)
         print(ancient_poni_cold,flush=True)
+        for name in ("alola_primary_v01_machamp_shove.rb","alola_primary_v01_machamp_shove_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        machamp_runner=runner/"blue-alola-primary-machamp-shove-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (machamp_runner/subdir).mkdir(parents=True)
+        machamp_save=machamp_runner/"saves"/ancient_poni_save.name
+        shutil.copyfile(ancient_poni_save,machamp_save)
+        require(sha(machamp_save)==ancient_poni_sha,"machamp_shove needs authentic previous checkpoint")
+        machamp_env=dict(env,APPDATA=str(machamp_runner/"appdata"),LOCALAPPDATA=str(machamp_runner/"local"),
+                        USERPROFILE=str(machamp_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(machamp_runner))
+        machamp_mark="ALOLA_PRIMARY_V01_MACHAMP_PAGER_NATIVE_OK"
+        machamp_cold="ALOLA_PRIMARY_V01_MACHAMP_PAGER_REOPEN_OK"
+        boot(game,machamp_runner,"machamp_shove_v01",f"{nonce},{machamp_mark},6075,4",machamp_env,1,timeout=260)
+        machamp_sha=sha(machamp_save)
+        require(machamp_sha!=ancient_poni_sha and list((machamp_runner/"saves").iterdir())==[machamp_save],
+                "machamp_shove did not produce a single checkpoint")
+        boot(game,machamp_runner,"machamp_shove_v01_cold",f"{nonce},{machamp_cold},6075,4",machamp_env,1,timeout=170)
+        require(sha(machamp_save)==machamp_sha and sha(ancient_poni_save)==ancient_poni_sha,"machamp_shove modified the earlier save")
+        print(machamp_mark,flush=True)
+        print(machamp_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

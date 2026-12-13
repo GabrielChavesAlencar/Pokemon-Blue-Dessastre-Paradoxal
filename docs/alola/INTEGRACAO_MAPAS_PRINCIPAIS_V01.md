@@ -548,3 +548,6 @@ Os três grupos usam os itens de USUM, podendo começar com Salac, Petaya ou Lie
 
 ### Ancient Poni Path (6075) e encontro com Hapu
 A ligação com Poni Wilds usa os últimos tiles secos na divisa compartilhada do desenho aprovado. Hapu conta que Poni ainda não tem kahuna e sai com Mudsdale. Sua avó aponta o caminho às Ruínas da Esperança; Machamp Shove e a ligação à costa ainda não são concedidos por esta etapa. Os acessos norte e leste continuam fechados. [Detonado USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/ancient-poni-path).
+
+### Ride Pager: registro de Machamp
+A avó de Hapu registra Machamp após indicar as Ruínas da Esperança. O Ride Pager monta/desmonta em 6075 e a licença persiste sem persistir a montaria. Não foi criada uma pedra só para a demonstração: o botão de empurrar fica reservado ao quebra-cabeça real das ruínas, a ser montado no setor próprio. A escolha de Tauros, Charizard, Sharpedo, Mudsdale e Stoutland não muda nos mapas anteriores.

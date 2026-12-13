@@ -742,3 +742,6 @@ jobs:
           assert j["size"]==[52,43] and j["map_id"]==6075
           print("ALOLA_PRIMARY_V01_ANCIENT_PONI_APPROVED_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_machamp_shove.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_machamp_shove_native.rb

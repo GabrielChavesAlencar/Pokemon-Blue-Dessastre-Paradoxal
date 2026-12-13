@@ -45,7 +45,8 @@ def mount(raw,reg,t,index,files,wilds):
                         repeats=key=="grandma")})
     f=d-{(e.attrs["@x"],e.attrs["@y"]) for e in m.attrs["@events"].values()}
     legs={"hapu":path((2,31),(17,21),f),"grandma":path((17,21),(15,22),f),
-          "south":path((15,22),(27,41),f),"return":path((27,41),(2,31),f)}
+          "south":path((15,22),(27,41),f),"return":path((27,41),(2,31),f),
+          "from_south":path((27,41),(15,22),f)}
     out1,out2=serialize(w,extra_classes=CLASSES),serialize(m,extra_classes=CLASSES)
     need(loads(out1)==w and loads(out2)==m and layout(w)==shape and all(w.attrs["@events"][i]==v for i,v in old.items()),
          "Ancient Poni path cannot alter earlier Wilds events or art")

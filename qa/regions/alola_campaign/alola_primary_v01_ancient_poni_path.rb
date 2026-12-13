@@ -57,11 +57,16 @@ module BlueAlolaV01AncientPoniPath
     def grandma
       @outcome=:blocked
       return unless state && owns?(:grandma)
-      return @outcome=:already_guided if coast_ready?
+      if coast_ready?
+        if defined?(BlueAlolaV01MachampShove)
+          return @outcome=BlueAlolaV01MachampShove.register
+        end
+        return @outcome=:already_guided
+      end
       return unless state==1
       say("Avó de Hapu: As Ruínas da Esperança ficam depois da costa, ao sul daqui.")
       $PokemonGlobal.instance_variable_set(FIELD,2)
-      @outcome=:guided
+      @outcome=defined?(BlueAlolaV01MachampShove) ? BlueAlolaV01MachampShove.register : :guided
     end
   end
 end
