@@ -84,6 +84,7 @@ from alola_primary_v01_megamart_approach import mount as mount_megamart_approach
 from alola_primary_v01_megamart_trial import mount as mount_megamart_trial
 from alola_primary_v01_mimikyu_trial import mount as mount_mimikyu_trial
 from alola_primary_v01_po_town_request import mount as mount_po_request
+from alola_primary_v01_sharpedo import mount as mount_sharpedo
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3643,6 +3644,44 @@ def main():
                 "Po Town request altered prior Mimikyu proof")
         print(po_request_mark,flush=True)
         print(po_request_cold,flush=True)
+        route15_path=data/"Map6024.rxdata"
+        sharpedo_maps,sharpedo_paths=mount_sharpedo((maps_root/"route16_usum_v01.json").read_bytes(),
+            route15_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        route15_path.write_bytes(sharpedo_maps[6024])
+        issued[route15_path.name.casefold()]=sha(route15_path)
+        sixteen_path=data/"Map6025.rxdata"
+        with sixteen_path.open("xb") as out:
+            out.write(sharpedo_maps[6025])
+        issued[sixteen_path.name.casefold()]=sha(sixteen_path)
+        index[6025]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Rota 16","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in sharpedo_paths.items():
+            (data/f"alola-primary-v01-sharpedo-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_sharpedo.rb","alola_primary_v01_sharpedo_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Characters/Followers/SHARPEDO.png").is_file(),"Sharpedo ride sprite missing")
+        sharpedo=runner/"blue-alola-primary-sharpedo-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (sharpedo/subdir).mkdir(parents=True)
+        sharpedo_save=sharpedo/"saves"/po_request_save.name
+        shutil.copyfile(po_request_save,sharpedo_save)
+        require(sha(sharpedo_save)==po_request_sha,"Sharpedo passage needs authentic Grimsley")
+        sharpedo_env=dict(env,APPDATA=str(sharpedo/"appdata"),LOCALAPPDATA=str(sharpedo/"local"),
+                        USERPROFILE=str(sharpedo/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(sharpedo))
+        sharpedo_mark="ALOLA_PRIMARY_V01_SHARPEDO_WATER_ROUTE16_NATIVE_OK"
+        sharpedo_cold="ALOLA_PRIMARY_V01_SHARPEDO_WATER_ROUTE16_REOPEN_OK"
+        boot(game,sharpedo,"sharpedo_v01",f"{nonce},{sharpedo_mark},6025,1",sharpedo_env,1,timeout=460)
+        sharpedo_sha=sha(sharpedo_save)
+        require(sharpedo_sha!=po_request_sha and list((sharpedo/"saves").iterdir())==[sharpedo_save],
+                "Sharpedo marine crossing or Route 16 arrival not persisted")
+        boot(game,sharpedo,"sharpedo_v01_cold",f"{nonce},{sharpedo_cold},6025,1",sharpedo_env,1,timeout=400)
+        require(sha(sharpedo_save)==sharpedo_sha and sha(po_request_save)==po_request_sha,
+                "Sharpedo modified any earlier save")
+        print(sharpedo_mark,flush=True)
+        print(sharpedo_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

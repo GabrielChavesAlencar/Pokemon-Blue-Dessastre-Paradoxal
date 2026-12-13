@@ -476,3 +476,6 @@ Mimikyu Nv. 35 usa Disguise, Lum Berry e a aura nativa de +1 nos cinco atributos
 
 ### Segunda visita à Aether House e Grimsley
 Após Ghostium Z, a volta ao pátio aciona a revanche de Plumeria (Golbat Lv. 37 e Salazzle Lv. 38). A criança na recepção pede o resgate de Yungoos em Po Town. Grimsley registra Sharpedo Jet junto à praia, depois do jogo de moeda, sem duplicar o Ride Pager. O registro não abre por si só a água nem a Rota 16: a travessia nativa e as rochas são a próxima fase. [Detonado USUM, parte 19](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_19).
+
+### Sharpedo Jet e Rota 16 (6025)
+Com a licença de Grimsley, o Ride Pager inicia o Surf nativo no ponto de embarque da Rota 15. O caminho costeiro usa água real da matriz e não permite subir a pé; há uma rocha quebrável ao acelerar. Desembarcar na praia norte libera a passagem para a Rota 16. A volta e a persistência da rocha e do desbloqueio foram incluídas na prova futura. Centro, base Æther e Ula’ula Meadow ainda não começam nesta rodada.

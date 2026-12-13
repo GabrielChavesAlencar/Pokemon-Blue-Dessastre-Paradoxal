@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 63,
+    "code_started": 64,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -102,12 +102,13 @@
       "key": "routes-15",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Trecho seco, Aether House, Grimsley e licença de Sharpedo programados. Pendem travessia, rochas, Rota 16, treinadores/itens/selvagens e Game.exe."
+      "review": "Caminhos secos, Grimsley, transporte Sharpedo, rocha e encontro com a Rota 16 programados. Pendem opcionais de praia, pesca e fauna, treinadores e Game.exe."
     },
     {
       "key": "routes-16",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada e retorno pela Rota 15 após Sharpedo, trilha interna até o limite do prado. Pendem Centro, base Aether, frutas, encontros, Ula’ula Meadow e Game.exe."
     },
     {
       "key": "routes-17",
