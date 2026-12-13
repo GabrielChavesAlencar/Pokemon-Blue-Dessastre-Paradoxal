@@ -441,3 +441,6 @@ Os três circuitos têm grade 3×3, quatro rotações anti-horárias, reinício 
 
 ### Retorno ao Jardim de Malie (USUM)
 Depois de Sophocles, o ônibus volta pela Rota 10. Kukui recebe a máscara de Molayne uma vez e apresenta Guzma, com Golisopod e Masquerain no nível 34. Após derrota há nova tentativa; a vitória habilita o próximo trecho. Kukui entrega o cristal da evolução do inicial sem duplicar ou bloquear o corredor se a bolsa lotar. A matriz aprovada não muda e nenhum MapID novo é usado. Rota 11 não montada nesta rodada. [Detonado USUM, parte 17](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_17). Provas de motor preparadas, não executadas.
+
+### Rota 11 (6020, USUM)
+A matriz Kanto aprovada foi ligada a Malie pelo sul, com volta pelo mesmo acesso. Foram programados cura pelo guia, quatro batalhas (Alyssa e Sho em dupla), oito itens no mapa, TM66 de Alvaro e encontros diurnos/noturnos nas 92 células de grama alcançáveis verificadas na compilação local. Rota 12 ficou fechada até a montagem separada. Ainda pendem Roto Prize Money, SOS/Island Scan e verificação no motor. [Fonte visual aprovada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/tree/alola/redesign-route-11/docs/alola/rota-11-v01).

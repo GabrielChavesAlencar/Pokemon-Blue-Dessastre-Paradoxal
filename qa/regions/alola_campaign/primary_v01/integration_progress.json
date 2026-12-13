@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 53,
+    "code_started": 54,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -76,8 +76,9 @@
     },
     {
       "key": "routes-11",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Malie, guia de cura, quatro grupos de treinadores, oito itens no mapa, TM66 e encontros diurnos/noturnos programados. Pendem portão de Rota 12, Roto Prize Money, SOS/Island Scan e prova no motor."
     },
     {
       "key": "routes-12",
@@ -286,7 +287,7 @@
       "key": "exteriors-30",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Chegada de Aether, Hau, jardim, Outer Cape, Lillie e biblioteca programados. Rotas 10/11, serviços, itens e Game.exe pendentes."
+      "review": "Chegada de Aether, Hau, jardim, Outer Cape, Lillie, biblioteca e passagens às Rotas 10/11 programadas. Serviços, itens e Game.exe pendentes."
     },
     {
       "key": "exteriors-31",

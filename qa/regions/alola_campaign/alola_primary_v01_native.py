@@ -73,6 +73,7 @@ from alola_primary_v01_hokulani_bus import mount as mount_hokulani_bus
 from alola_primary_v01_hokulani_observatory import mount as mount_hokulani_obs
 from alola_primary_v01_sophocles_trial import mount as mount_sophocles_trial
 from alola_primary_v01_malie_guzma import mount as mount_malie_guzma
+from alola_primary_v01_route11 import mount as mount_route11
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3247,6 +3248,43 @@ def main():
                 "Guzma modified earlier Hokulani proof")
         print(guzma_mark,flush=True)
         print(guzma_cold,flush=True)
+        eleven_maps,eleven_paths,eleven_grass=mount_route11((maps_root/"route11_usum_v01.json").read_bytes(),
+            malie_city.read_bytes(),garden_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        malie_city.write_bytes(eleven_maps[6006])
+        issued[malie_city.name.casefold()]=sha(malie_city)
+        eleven_path=data/"Map6020.rxdata"
+        with eleven_path.open("xb") as out:
+            out.write(eleven_maps[6020])
+        issued[eleven_path.name.casefold()]=sha(eleven_path)
+        index[6020]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Rota 11","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in eleven_paths.items():
+            (data/f"alola-primary-v01-route11-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_route11.rb","alola_primary_v01_route11_wild.rb","alola_primary_v01_route11_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        eleven=runner/"blue-alola-primary-route11-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (eleven/subdir).mkdir(parents=True)
+        eleven_save=eleven/"saves"/guzma_save.name
+        shutil.copyfile(guzma_save,eleven_save)
+        require(sha(eleven_save)==guzma_sha,"Route 11 needs authentic Malie victory")
+        eleven_env=dict(env,APPDATA=str(eleven/"appdata"),LOCALAPPDATA=str(eleven/"local"),
+                        USERPROFILE=str(eleven/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(eleven))
+        eleven_mark="ALOLA_PRIMARY_V01_ROUTE11_TRAINERS_PICKUPS_NATIVE_OK"
+        eleven_cold="ALOLA_PRIMARY_V01_ROUTE11_TRAINERS_PICKUPS_REOPEN_OK"
+        boot(game,eleven,"route11_v01",f"{nonce},{eleven_mark},6020,15",eleven_env,1,timeout=605)
+        eleven_sha=sha(eleven_save)
+        require(eleven_sha!=guzma_sha and list((eleven/"saves").iterdir())==[eleven_save],
+                "Route 11 guide, trainer and item receipts not persisted")
+        boot(game,eleven,"route11_v01_cold",f"{nonce},{eleven_cold},6020,15",eleven_env,1,timeout=220)
+        require(sha(eleven_save)==eleven_sha and sha(guzma_save)==guzma_sha,
+                "Route 11 changed prior Malie save")
+        print(f"Route 11 grass={len(eleven_grass)}")
+        print(eleven_mark,flush=True)
+        print(eleven_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
