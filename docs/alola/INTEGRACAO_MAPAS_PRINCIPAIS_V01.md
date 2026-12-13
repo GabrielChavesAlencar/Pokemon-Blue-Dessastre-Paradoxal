@@ -464,3 +464,6 @@ O MapID 6067 mantém pátio e fachada; 6103, reservado no registro antes de usar
 
 ### Lillie e Team Skull no pátio da Aether House
 A estreia da cena depende de Acerola, no interior, indicar a prova. O recruta de Drowzee Lv. 33 aceita revanche e só sai após vitória. As cinco Luxury Balls de Lillie podem ser retiradas depois se a bolsa estiver cheia, sem travar a história ou duplicar o prêmio. A Rota 14 ainda não é compilada nesta rodada. [Roteiro USUM](https://www.thonky.com/pokemon-ultra-sun-ultra-moon/tapu-village).
+
+### Rota 14 e pátio do Megamart (6023 e 6066, USUM)
+A vitória em defesa de Lillie libera a Rota 14 pelo sul de Tapu. Acerola explica o Poké Finder; o litoral oferece uma Max Potion e acesso pelas escadas até a fachada do Megamart. O setor marítimo permanece separado do caminho de terra, e a porta interna fica fechada até instalar a prova. Pendem Frillish, demais itens/treinadores e a validação nativa em lote.

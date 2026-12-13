@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 60,
+    "code_started": 62,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -94,8 +94,9 @@
     },
     {
       "key": "routes-14",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Acesso de Tapu após a defesa de Lillie, guia Acerola, Max Potion e escada do Megamart programados. Pendem Frillish, treinadores, pesca, nado, demais itens e Game.exe."
     },
     {
       "key": "routes-15",
@@ -328,8 +329,9 @@
     },
     {
       "key": "exteriors-37",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Escada e pátio conectados à Rota 14; fachada e acesso fechado antes da prova. Pendem interior, repórter pós-Nanu e Game.exe."
     },
     {
       "key": "exteriors-38",

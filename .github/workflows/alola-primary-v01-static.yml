@@ -506,3 +506,15 @@ jobs:
           python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_aether_house_skull.py
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house_skull.rb
           ruby -c qa/regions/alola_campaign/alola_primary_v01_aether_house_skull_native.rb
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_megamart_approach.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_megamart_approach_native.rb
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          from alola_primary_v01_megamart_approach import source
+          root=Path("qa/regions/alola_campaign/primary_v01")
+          reg=json.loads(Path("qa/mapid_lab/extended_registry.json").read_text(encoding="utf-8"))
+          assert set(source({i:(root/n).read_bytes() for i,n in ((6023,"route14_usum_v01.json"),(6066,"megamart_exterior_usum_v01.json"))},reg))=={6023,6066}
+          print("ALOLA_PRIMARY_V01_ROUTE14_MEGAMART_APPROVED_OWNERS_OK")
+          PY

@@ -80,6 +80,7 @@ from alola_primary_v01_tapu_village import mount as mount_tapu_village
 from alola_primary_v01_aether_approach import mount as mount_aether_approach
 from alola_primary_v01_aether_house import mount as mount_aether_house
 from alola_primary_v01_aether_house_skull import mount as mount_aether_skull
+from alola_primary_v01_megamart_approach import mount as mount_megamart_approach
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3504,6 +3505,44 @@ def main():
         require(sha(aether_skull_save)==aether_skull_sha and sha(house_save)==house_sha,"Aether rescue modified prior house proof")
         print(aether_skull_mark,flush=True)
         print(aether_skull_cold,flush=True)
+        megamart_maps,megamart_paths=mount_megamart_approach(
+            {i:(maps_root/name).read_bytes() for i,name in ((6023,"route14_usum_v01.json"),(6066,"megamart_exterior_usum_v01.json"))},
+            tapu_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        tapu_path.write_bytes(megamart_maps[6007])
+        issued[tapu_path.name.casefold()]=sha(tapu_path)
+        for mid,label in ((6023,b"[Alola QA] Rota 14"),(6066,b"[Alola QA] Megamart exterior")):
+            target=data/f"Map{mid}.rxdata"
+            with target.open("xb") as out:
+                out.write(megamart_maps[mid])
+            issued[target.name.casefold()]=sha(target)
+            index[mid]=RubyObject("RPG::MapInfo",{"@name":label,"@parent_id":0,
+                "@order":max(m.attrs["@order"] for m in index.values())+1,
+                "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in megamart_paths.items():
+            (data/f"alola-primary-v01-megamart-approach-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_megamart_approach.rb","alola_primary_v01_megamart_approach_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        m_approach=runner/"blue-alola-primary-megamart-approach-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (m_approach/subdir).mkdir(parents=True)
+        m_approach_save=m_approach/"saves"/aether_skull_save.name
+        shutil.copyfile(aether_skull_save,m_approach_save)
+        require(sha(m_approach_save)==aether_skull_sha,"Route 14 needs authentic Lillie rescue")
+        m_approach_env=dict(env,APPDATA=str(m_approach/"appdata"),LOCALAPPDATA=str(m_approach/"local"),
+                            USERPROFILE=str(m_approach/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(m_approach))
+        m_approach_mark="ALOLA_PRIMARY_V01_ROUTE14_ACEROLA_MEGAMART_NATIVE_OK"
+        m_approach_cold="ALOLA_PRIMARY_V01_ROUTE14_ACEROLA_MEGAMART_REOPEN_OK"
+        boot(game,m_approach,"megamart_approach_v01",f"{nonce},{m_approach_mark},6066,2",m_approach_env,1,timeout=530)
+        m_approach_sha=sha(m_approach_save)
+        require(m_approach_sha!=aether_skull_sha and list((m_approach/"saves").iterdir())==[m_approach_save],
+                "Route 14 and Megamart physical proof not saved")
+        boot(game,m_approach,"megamart_approach_v01_cold",f"{nonce},{m_approach_cold},6066,2",m_approach_env,1,timeout=260)
+        require(sha(m_approach_save)==m_approach_sha and sha(aether_skull_save)==aether_skull_sha,
+                "Megamart approach modified the Aether rescue proof")
+        print(m_approach_mark,flush=True)
+        print(m_approach_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
