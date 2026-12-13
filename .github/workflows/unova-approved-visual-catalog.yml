@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/unova/REDESENHOS_APROVADOS_202612.json'
       - 'qa/unova_campaign/check_approved_visual_catalog.py'
+      - 'qa/unova_campaign/*unova_r01_v5.py'
       - '.github/workflows/unova-approved-visual-catalog.yml'
 permissions:
   contents: read
@@ -17,3 +18,7 @@ jobs:
           persist-credentials: false
       - name: Verify pinned geometry, provenance and source blobs
         run: python3 -B qa/unova_campaign/check_approved_visual_catalog.py
+      - name: Verify exact-atlas staging and original warp retention on a synthetic QA fixture
+        run: |
+          python3 -m pip install --user Pillow==11.3.0
+          python3 -B qa/unova_campaign/test_mount_unova_r01_v5.py
