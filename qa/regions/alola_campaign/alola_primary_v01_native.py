@@ -121,6 +121,7 @@ from alola_primary_v01_vast_poni_final_valley import mount as mount_vast_poni_fi
 from alola_primary_v01_captainless_trial import mount as mount_captainless_trial
 from alola_primary_v01_altar_ceremony import mount as mount_poni_altar
 from alola_primary_v01_ultra_warp_ride import mount as mount_ultra_warp_ride
+from alola_primary_v01_mina_trial import mount as mount_mina_trial
 from alola_primary_v01_mina_houseboat import mount as mount_mina_houseboat
 from alola_primary_v01_ultra_return import mount as mount_ultra_return
 from alola_primary_v01_ultra_necrozma import mount as mount_ultra_necrozma
@@ -5047,6 +5048,35 @@ def main():
         require(sha(mina_studio_save)==mina_studio_sha and sha(ultra_back_save)==ultra_back_sha,"mina_houseboat modified the earlier save")
         print(mina_studio_mark,flush=True)
         print(mina_studio_cold,flush=True)
+        mina_blob,mina_leg=mount_mina_trial(mina_houseboat_path.read_bytes(),tiles[home_slot])
+        mina_houseboat_path.write_bytes(mina_blob)
+        issued[mina_houseboat_path.name.casefold()]=sha(mina_houseboat_path)
+        (data/"alola-primary-v01-mina-trial-walk.csv").write_text(
+            "\n".join(",".join(map(str,row)) for row in mina_leg)+"\n",encoding="ascii")
+        mina_donor=game/"Graphics/Trainers/LASS.png"
+        require(mina_donor.is_file(),"Authorized Kanto Mina placeholder not in the game fixture")
+        with (game/"Graphics/Trainers/ALOLA_V01_MINA_QA.png").open("xb") as out:
+            out.write(mina_donor.read_bytes())
+        for name in ("alola_primary_v01_mina_trial.rb","alola_primary_v01_mina_trial_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        mina_pink_runner=runner/"blue-alola-primary-mina-trial-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (mina_pink_runner/subdir).mkdir(parents=True)
+        mina_pink_save=mina_pink_runner/"saves"/mina_studio_save.name
+        shutil.copyfile(mina_studio_save,mina_pink_save)
+        require(sha(mina_pink_save)==mina_studio_sha,"mina_trial needs authentic previous checkpoint")
+        mina_pink_env=dict(env,APPDATA=str(mina_pink_runner/"appdata"),LOCALAPPDATA=str(mina_pink_runner/"local"),
+                        USERPROFILE=str(mina_pink_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(mina_pink_runner))
+        mina_pink_mark="ALOLA_PRIMARY_V01_MINA_PINK_PETAL_NATIVE_OK"
+        mina_pink_cold="ALOLA_PRIMARY_V01_MINA_PINK_PETAL_REOPEN_OK"
+        boot(game,mina_pink_runner,"mina_trial_v01",f"{nonce},{mina_pink_mark},6111,3",mina_pink_env,1,timeout=560)
+        mina_pink_sha=sha(mina_pink_save)
+        require(mina_pink_sha!=mina_studio_sha and list((mina_pink_runner/"saves").iterdir())==[mina_pink_save],
+                "mina_trial did not produce a single checkpoint")
+        boot(game,mina_pink_runner,"mina_trial_v01_cold",f"{nonce},{mina_pink_cold},6111,3",mina_pink_env,1,timeout=170)
+        require(sha(mina_pink_save)==mina_pink_sha and sha(mina_studio_save)==mina_studio_sha,"mina_trial modified the earlier save")
+        print(mina_pink_mark,flush=True)
+        print(mina_pink_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

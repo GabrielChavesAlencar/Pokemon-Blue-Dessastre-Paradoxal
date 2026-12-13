@@ -894,3 +894,6 @@ jobs:
           assert source((root/"mina_houseboat_usum_v01.json").read_bytes(),reg)["size"]==[23,18]
           print("ALOLA_PRIMARY_V01_MINA_HOUSEBOAT_APPROVED_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mina_trial.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_mina_trial_native.rb

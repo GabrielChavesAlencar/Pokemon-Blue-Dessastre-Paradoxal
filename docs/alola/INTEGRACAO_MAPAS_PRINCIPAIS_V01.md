@@ -608,3 +608,6 @@ Depois da vitória, Phyco (US) ou Zossie (UM) oferece Poipole Lv. 40 uma vez, se
 
 ### Casa-barco de Mina (6111)
 O interior aprovado nº 23 não tinha ID. A reserva técnica é filha de Seafolk Village (6009) e não toca a travessia do S.S. Magikarp. A saída leva ao mesmo cais leste; a entrada só abre após voltar e receber a recompensa no altar. O Ride Pager permite o voo ao píer já visitado, não diretamente ao interior. Próximos eventos: batalha com Mina, sete pétalas e Totem Ribombee. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_26#Mina's_trial).
+
+### Início da prova de Mina
+Mina começa na casa-barco com Mawile, Granbull e Ribombee, nível 51, habilidades, golpes e Fairium Z do detonado de USUM. Derrota permite revanche; vitória e entrega da Pétala Rosa são passos separados para preservar a entrega com bolsa cheia. O retrato provisório usa o sprite Kanto permitido; os próximos eventos são os capitães, não atalhos para Hapu. O percurso interno passou na checagem de geometria; o Game.exe correspondente ainda não rodou.
