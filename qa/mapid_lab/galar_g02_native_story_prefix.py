@@ -5,6 +5,7 @@ profile. Only the early tutorial/balls and the Magnolia conversation/heal
 are active. No claimant, battle result, gift flag or user save is forged.
 """
 from contextlib import contextmanager
+import importlib
 import inspect
 import json
 import os
