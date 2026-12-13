@@ -771,3 +771,6 @@ jobs:
           assert len(RAIL_A)==5 and RAIL_B==[(10,12),(11,12),(11,11),(11,10)]
           print("ALOLA_PRIMARY_V01_HOPE_PUZZLE_CHILD_OWNER_OK")
           PY
+
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hapu_ceremony.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_hapu_ceremony_native.rb

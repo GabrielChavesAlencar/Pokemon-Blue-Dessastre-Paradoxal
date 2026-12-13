@@ -109,6 +109,7 @@ from alola_primary_v01_poni_pickups import mount as mount_poni_pickups
 from alola_primary_v01_poni_berry_piles import mount as mount_poni_berries
 from alola_primary_v01_ancient_poni_path import mount as mount_ancient_poni
 from alola_primary_v01_poni_hope_approach import mount as mount_poni_hope
+from alola_primary_v01_hapu_ceremony import mount as mount_hapu_ceremony
 from alola_primary_v01_poni_stone_puzzle import mount as mount_hope_puzzle, isolated_floor as isolated_hope_floor, ATLAS as HOPE_RUINS_ATLAS
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
@@ -4531,6 +4532,32 @@ def main():
         require(sha(hope_puzzle_save)==hope_puzzle_sha and sha(hope_approach_save)==hope_approach_sha,"poni_stone_puzzle modified the earlier save")
         print(hope_puzzle_mark,flush=True)
         print(hope_puzzle_cold,flush=True)
+        hapu_blob,hapu_legs=mount_hapu_ceremony(hope_inner_path.read_bytes(),hope_sheet)
+        hope_inner_path.write_bytes(hapu_blob)
+        issued[hope_inner_path.name.casefold()]=sha(hope_inner_path)
+        for tag,leg in hapu_legs.items():
+            (data/f"alola-primary-v01-hapu-ceremony-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,row)) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_hapu_ceremony.rb","alola_primary_v01_hapu_ceremony_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        hapu_runner=runner/"blue-alola-primary-hapu-ceremony-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (hapu_runner/subdir).mkdir(parents=True)
+        hapu_save=hapu_runner/"saves"/hope_puzzle_save.name
+        shutil.copyfile(hope_puzzle_save,hapu_save)
+        require(sha(hapu_save)==hope_puzzle_sha,"hapu_ceremony needs authentic previous checkpoint")
+        hapu_env=dict(env,APPDATA=str(hapu_runner/"appdata"),LOCALAPPDATA=str(hapu_runner/"local"),
+                        USERPROFILE=str(hapu_runner/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(hapu_runner))
+        hapu_mark="ALOLA_PRIMARY_V01_HAPU_CEREMONY_FLIGHT_NATIVE_OK"
+        hapu_cold="ALOLA_PRIMARY_V01_HAPU_CEREMONY_FLIGHT_REOPEN_OK"
+        boot(game,hapu_runner,"hapu_ceremony_v01",f"{nonce},{hapu_mark},6009,7",hapu_env,1,timeout=320)
+        hapu_sha=sha(hapu_save)
+        require(hapu_sha!=hope_puzzle_sha and list((hapu_runner/"saves").iterdir())==[hapu_save],
+                "hapu_ceremony did not produce a single checkpoint")
+        boot(game,hapu_runner,"hapu_ceremony_v01_cold",f"{nonce},{hapu_cold},6009,7",hapu_env,1,timeout=170)
+        require(sha(hapu_save)==hapu_sha and sha(hope_puzzle_save)==hope_puzzle_sha,"hapu_ceremony modified the earlier save")
+        print(hapu_mark,flush=True)
+        print(hapu_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")

@@ -557,3 +557,6 @@ A passagem sul de Ancient Poni Path leva à costa quando Machamp já está regis
 
 ### Quebra-cabeça de Machamp nas Ruínas da Esperança
 O registro mantém 6077 no exterior e prova a reserva do filho 6108 para os dois setores internos. O tileset compartilhado bloqueava até o piso; um alias exclusivo abre só o tile de piso 384 sem tocar na paleta original. Dois desenhos de pedra viram blocos móveis e um encaixe foi ajustado à coluna já transitável. Machamp precisa empurrar o primeiro bloco ao norte, o próximo a leste e depois ao norte até o encaixe. A câmara exige as duas etapas e guarda o estado ao salvar. Hapu, os eventos da cerimônia e a balsa seguinte ainda não foram ligados nesta rodada. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).
+
+### Cerimônia de Hapu e retorno a Seafolk
+Tapu Fini reconhece Hapu após o puzzle. A Pedra Cintilante fica com ela; não há captura de Tapu Fini nem item indevido no inventário. O diálogo distingue a flauta que Lillie já tem e a que falta conforme Ultra Sun ou Ultra Moon. Após sair das ruínas, Charizard pode levar o jogador ao píer já visitado de Seafolk, sem criar um atalho a Exeggutor. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_23).
