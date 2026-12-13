@@ -1,8 +1,9 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill].freeze
   ALLOWED={
+    white_hill:{station_to_r10:[7033,7020],r10_to_station:[7020,7033]},
     ceremony:{lobby_arena:[7101,7103],arena_lobby:[7103,7101]},
     galar_taxi:{motostoke_to_wedgehurst:[7002,7001],wedgehurst_to_motostoke:[7001,7002]},
     first_mine:{
