@@ -52,14 +52,15 @@ module BlueGalarWedgehurstChapter
   # Engine bootstrap only, not a title-menu query and not a save initializer.
   # A partially installed observer is inert because active remains nil. The
   # encounter registrar must use its supplied gate before enabling producers.
-  def self.attach_prepared_preview!(manifest_sha256, **options)
-    return false if @contract || @preview_attempted || !block_given?
+  def self.attach_prepared_preview!(manifest_sha256, outer_ready: -> { true }, **options)
+    return false if @contract || @preview_attempted || !block_given? || !outer_ready.is_a?(Proc)
     candidate = build_contract!(manifest_sha256, **options)
     @preview_attempted = true
     @preview_pending = candidate
     return false unless install_native_observers!
-    armed = -> { @contract.equal?(candidate) && native_observers_installed? }
+    armed = -> { active.equal?(candidate) && native_observers_installed? }
     return false unless yield(candidate,armed)==true
+    @ready_scope = outer_ready
     @contract = candidate
     true
   ensure
@@ -67,7 +68,9 @@ module BlueGalarWedgehurstChapter
   end
 
   def self.active
-    @contract
+    @contract if !@ready_scope || @ready_scope.call==true
+  rescue StandardError
+    nil
   end
 
   module NativeDoorScene

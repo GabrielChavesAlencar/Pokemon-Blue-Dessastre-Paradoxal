@@ -26,20 +26,22 @@ module BlueGalarApprovedOpening
   # The runner fixture creates bindings only in its isolated test process.
   # The product has no caller for this method yet. A future mount must verify
   # event IDs/sprites, collision and reciprocal edges on actual compiled files.
-  def attach!(meeting:, yard:)
+  def attach!(meeting:, yard:, scope_ready: -> { true })
+    raise ArgumentError, "invalid opening scope" unless scope_ready.is_a?(Proc)
     raise ArgumentError, "already attached" if @actors
     built = { meeting: checked_binding(meeting,7001), yard: checked_binding(yard,7000) }.freeze
     EventHandlers.add(:on_leave_map, :blue_galar_b01_depart,
                       proc { |target_id, target_map| left(target_id,target_map) })
     EventHandlers.add(:on_enter_map, :blue_galar_b01_arrive,
                       proc { |previous_id| entered(previous_id) })
+    @scope_ready = scope_ready
     @actors = built
   end
 
   # Wire only from the genuine Galar New Game flow, after it creates the house
   # map and player/global metadata. Do not call from agent travel or Continue.
   def start_prologue!
-    return false unless @actors && $game_map && $game_map.map_id == 7021 &&
+    return false unless @actors && @scope_ready&.call == true && $game_map && $game_map.map_id == 7021 &&
                         $player && $player.party.empty? && $PokemonGlobal &&
                         !$PokemonGlobal.instance_variable_defined?(STATE_IVAR)
     write_state(:opening,nil)
@@ -146,7 +148,7 @@ module BlueGalarApprovedOpening
   end
 
   def state
-    return nil unless $PokemonGlobal && $player &&
+    return nil unless @scope_ready&.call == true && $PokemonGlobal && $player &&
                       $PokemonGlobal.instance_variable_defined?(STATE_IVAR)
     s = $PokemonGlobal.instance_variable_get(STATE_IVAR)
     return nil unless s.is_a?(Hash) && s.size == 4 && [:owner_id,:phase,:schema,:starter].all? { |k| s.key?(k) } &&

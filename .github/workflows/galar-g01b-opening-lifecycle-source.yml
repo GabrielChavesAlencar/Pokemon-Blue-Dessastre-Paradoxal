@@ -1,0 +1,36 @@
+name: Galar G01B - check candidate boot lifecycle and cold-save isolation
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g01b-opening-lifecycle-source.yml'
+      - 'scripts/regions/GalarOpeningLifecycleV2.rb'
+      - 'scripts/regions/GalarApprovedOpening.rb'
+      - 'tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Isolated Ruby contract checks, not launching the game
+        run: |
+          set -euo pipefail
+          ruby -c scripts/regions/GalarOpeningLifecycleV2.rb
+          ruby -c scripts/regions/GalarApprovedOpening.rb
+          {
+            ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb failed
+            ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb success
+          } | tee "$RUNNER_TEMP/galar-opening-lifecycle-receipt.txt"
+      - name: Record source check outcomes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-opening-lifecycle-receipt
+          path: ${{ runner.temp }}/galar-opening-lifecycle-receipt.txt
+          if-no-files-found: error
+          retention-days: 7

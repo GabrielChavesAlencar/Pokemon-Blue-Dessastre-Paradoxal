@@ -4,11 +4,11 @@ require "json"
 module BlueGalarWedgehurstPreviewBinding
   ROLES=[:center,:lab,:magnolia,:r01,:r02,:town].freeze
   CENTER_QA=7098
-  def self.attach!(payload:,pin:,verify_blob:,verify_map:,verify_dex:,owner_weald:,start_encounters:)
+  def self.attach!(payload:,pin:,verify_blob:,verify_map:,verify_dex:,owner_weald:,start_encounters:,outer_ready: -> { true })
     return false if @attached || @attempted || !defined?(BlueGalarWedgehurstChapter) ||
       !defined?(Scene_Map) || !defined?(PokemonMapFactory) || !defined?(EventHandlers) ||
       !Scene_Map.method_defined?(:transfer_player) || !PokemonMapFactory.method_defined?(:setCurrentMap) ||
-      ![verify_blob,verify_map,verify_dex,owner_weald,start_encounters].all?{|f|f.is_a?(Proc)} ||
+      ![verify_blob,verify_map,verify_dex,owner_weald,start_encounters,outer_ready].all?{|f|f.is_a?(Proc)} ||
       !hex?(pin) || !payload.is_a?(String) || verify_blob.call(payload,pin)!=true
     data=JSON.parse(payload)
     return false unless data.is_a?(Hash)&&data["qa_center"]==CENTER_QA&&data["native"]==false&&
@@ -40,7 +40,7 @@ module BlueGalarWedgehurstPreviewBinding
       row&&row[:sha256]==map_sha&&verify_map.call(live,role,row[:id],map_sha)==true
     }
     bound=BlueGalarWedgehurstChapter.attach_prepared_preview!(data["chapter_readiness_digest"],
-      maps:maps,transitions:ports,actors:actors,dex_index:35,dex_sha256:data["dex_list_sha256"],
+      outer_ready:outer_ready,maps:maps,transitions:ports,actors:actors,dex_index:35,dex_sha256:data["dex_list_sha256"],
       attest_map:attest,attest_dex:verify_dex,read_weald:owner_weald) do |chapter,armed|
       start_encounters.call(chapter,maps[:r01],armed)==true
     end
