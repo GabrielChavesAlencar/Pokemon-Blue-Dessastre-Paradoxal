@@ -1,0 +1,47 @@
+name: Galar G01B - link the signed Wedgehurst candidate boot scope
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g01b-wedgehurst-boot-link-source.yml'
+      - 'qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py'
+      - 'scripts/regions/GalarWedgehurstPreviewBinding.rb'
+      - 'tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  link:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Link three signed receipts without redownloading the art or opening the game
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          pins="$RUNNER_TEMP/galar-boot-pins"
+          mkdir "$pins"
+          proof() {
+            id="$1"; sha="$2"; workflow="$3"; a="$4"; bytes="$5"; checksum="$6"; n="$7"; sub="$8"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg s "$sha" --arg w "$workflow" --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha==$s and .path==$w and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$a" | jq -e --arg d "$checksum" --arg n "$n" --argjson b "$bytes" --argjson id "$id" '.expired==false and .digest==$d and .name==$n and .size_in_bytes==$b and .workflow_run.id==$id' >/dev/null
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --name "$n" --dir "$pins/$sub"
+          }
+          proof 49134022617 bce8f5df7d88565a7e462bc7d55a4aea471a5e86 .github/workflows/galar-g01b-wedgehurst-six-assembly-source.yml 16684229167 1544 sha256:e784db48d7bcf5bc8d31c83bf5461fad3eb976bc2fe2f570d72f50d5573592ae galar-g01b-wedgehurst-six-roles-receipt rooms
+          proof 49130907951 d2917d867fe14962953a29238174e8eb776efd40 .github/workflows/galar-g01b-route1-detached-composition.yml 16682833859 1143 sha256:1c4dd661e94f477b9a792097a9c59e515b15be6a51e1bfdcacd2e378536c2adf galar-g01b-route1-detached-composition-receipt route
+          proof 49132521620 d42f7f4778cd8f00acaf454403c25c1f4698691d .github/workflows/galar-g01b-route1-catalog-delta-source.yml 16683726999 767 sha256:a3c419dcf33c7abe8f013ff70c4ac842f6164247f411a6729b0fab5b09ab2ad2 galar-g01b-route1-catalog-delta-receipt catalog
+          python3 qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py "$pins/rooms/receipt.json" "$pins/route/receipt.json" "$pins/catalog/receipt.json" "$RUNNER_TEMP/galar-wedgehurst-boot"
+          ruby tests/mapid_galar_g01b_wedgehurst_boot_link_fixture.rb "$RUNNER_TEMP/galar-wedgehurst-boot"
+      - name: Upload only boot hashes and identities
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g01b-wedgehurst-boot-link-receipt
+          path: ${{ runner.temp }}/galar-wedgehurst-boot/receipt.json
+          if-no-files-found: error
+          retention-days: 7
