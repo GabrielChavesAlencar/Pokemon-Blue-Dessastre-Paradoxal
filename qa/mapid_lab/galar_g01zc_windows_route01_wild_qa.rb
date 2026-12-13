@@ -364,6 +364,39 @@ module BlueGalarG01LWindows
     end
   end
 
+  # The whole battle is synchronous inside Game_Player#update, after the
+  # movement itself has completed. Exclude just the one observed battle frame
+  # from the four-second motion budget; keep the stock position/idle checks.
+  def self.g01zc_drive_battle_step(dir,pilot,expected_finishes)
+    before=pos
+    p=$game_player
+    dx,dy,_=VECS.fetch(dir)
+    dest=[before[0],before[1]+dx,before[2]+dy]
+    need(idle? && $game_map.valid?(dest[1],dest[2]) &&
+         p.passable?(before[1],before[2],dir),"wild witness step is not a legal native input")
+    p.move_generic(dir,true)
+    deadline=System.uptime+4
+    while p.moving? || p.jumping?
+      Graphics.update
+      Input.update
+      update_start=System.uptime
+      finishes_before=pilot.finished
+      need(update_start<deadline,"native player motion timed out before encounter")
+      p.update
+      update_end=System.uptime
+      if finishes_before==expected_finishes-1 && pilot.finished==expected_finishes
+        deadline+=update_end-update_start
+        BlueGalarG01W.progress("g01zc-native-battle-frame-returned")
+      end
+      need(update_end<deadline,"native player motion timed out outside encounter")
+    end
+    $scene.updateMaps
+    $scene.updateSpritesets
+    Graphics.update
+    need(pos==dest && idle?,"wild witness did not return to the same native field tile")
+    @moves+=1
+  end
+
   # Single native launch witness. The deterministic encounter row exists only
   # inside one verified completed step in this disposable Game.exe process.
   # No production type, spawn rate, map row, or provider is registered.
@@ -446,7 +479,7 @@ module BlueGalarG01LWindows
       BlueGalarG01W.progress("g01zc-native-completed-step-row-armed")
     end
     begin
-      trace.enable { drive(dir) }
+      trace.enable { g01zc_drive_battle_step(dir,pilot,finishes+1) }
     ensure
       restore.call
       pilot.kind=nil
