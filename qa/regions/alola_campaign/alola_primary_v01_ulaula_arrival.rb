@@ -159,7 +159,12 @@ module BlueAlolaV01UlaulaArrival
       @outcome=:blocked
       n=state
       return unless n && n>=2 && owns?(:kukui)
-      return @outcome=:already_guided if n==3
+      if n==3
+        if defined?(BlueAlolaV01MalieGuzma) && BlueAlolaV01MalieGuzma.ready_for_return?
+          return @outcome=BlueAlolaV01MalieGuzma.kukui
+        end
+        return @outcome=:already_guided
+      end
       say("Kukui: Seu próximo desafio é no Observatório Hokulani. Pegue o ônibus na Rota 10.")
       say("Kukui: Lillie está na cidade procurando um livro na biblioteca de Malie.")
       update(3)

@@ -423,3 +423,7 @@ jobs:
             end
             puts "ALOLA_PRIMARY_V01_ROLLER_THREE_SOLUTIONS_OK"
           '
+
+          python3 -m py_compile qa/regions/alola_campaign/alola_primary_v01_malie_guzma.py
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_malie_guzma.rb
+          ruby -c qa/regions/alola_campaign/alola_primary_v01_malie_guzma_native.rb

@@ -72,6 +72,7 @@ from alola_primary_v01_malie_library import mount as mount_malie_library
 from alola_primary_v01_hokulani_bus import mount as mount_hokulani_bus
 from alola_primary_v01_hokulani_observatory import mount as mount_hokulani_obs
 from alola_primary_v01_sophocles_trial import mount as mount_sophocles_trial
+from alola_primary_v01_malie_guzma import mount as mount_malie_guzma
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3215,6 +3216,37 @@ def main():
                 "Sophocles altered earlier Charjabug profile")
         print(sophocles_mark,flush=True)
         print(sophocles_cold,flush=True)
+        garden_path=data/"Map6057.rxdata"
+        guzma_map,guzma_paths=mount_malie_guzma(garden_path.read_bytes(),malie_city.read_bytes(),
+            (data/"Map6019.rxdata").read_bytes(),summit_path.read_bytes(),observ_path.read_bytes(),tiles[route_slot],tiles[home_slot])
+        garden_path.write_bytes(guzma_map)
+        issued[garden_path.name.casefold()]=sha(garden_path)
+        for tag,(mid,leg) in guzma_paths.items():
+            (data/f"alola-primary-v01-guzma-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for kind,asset in (("Characters","NPC_USUM_Guzma"),("Trainers","ALOLAN_USUM_GUZMA")):
+            require((game/"Graphics"/kind/(asset+".png")).is_file(),"original regional Guzma asset missing")
+        for name in ("alola_primary_v01_malie_guzma.rb","alola_primary_v01_malie_guzma_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        guzma=runner/"blue-alola-primary-malie-guzma-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (guzma/subdir).mkdir(parents=True)
+        guzma_save=guzma/"saves"/sophocles_save.name
+        shutil.copyfile(sophocles_save,guzma_save)
+        require(sha(guzma_save)==sophocles_sha,"Guzma needs authentic Sophocles victory and mask")
+        guzma_env=dict(env,APPDATA=str(guzma/"appdata"),LOCALAPPDATA=str(guzma/"local"),
+                       USERPROFILE=str(guzma/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(guzma))
+        guzma_mark="ALOLA_PRIMARY_V01_MALIE_GUZMA_MASK_NATIVE_OK"
+        guzma_cold="ALOLA_PRIMARY_V01_MALIE_GUZMA_MASK_REOPEN_OK"
+        boot(game,guzma,"malie_guzma_v01",f"{nonce},{guzma_mark},6057,8",guzma_env,1,timeout=525)
+        guzma_sha=sha(guzma_save)
+        require(guzma_sha!=sophocles_sha and list((guzma/"saves").iterdir())==[guzma_save],
+                "Guzma victory, mask return, or starter crystal not saved")
+        boot(game,guzma,"malie_guzma_v01_cold",f"{nonce},{guzma_cold},6057,8",guzma_env,1,timeout=150)
+        require(sha(guzma_save)==guzma_sha and sha(sophocles_save)==sophocles_sha,
+                "Guzma modified earlier Hokulani proof")
+        print(guzma_mark,flush=True)
+        print(guzma_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
