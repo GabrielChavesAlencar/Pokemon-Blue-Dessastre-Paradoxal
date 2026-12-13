@@ -1,0 +1,9 @@
+# MapID 7013 — Route 3. Land's step chance deliberately inherits stock.
+[7013,0]
+Land
+   35,ROOKIDEE,8,13
+   20,MACHOP,8,13
+   20,PANCHAM,8,13
+   15,MUDBRAY,8,13
+    9,KLINK,8,13
+    1,SIZZLIPEDE,8,13
