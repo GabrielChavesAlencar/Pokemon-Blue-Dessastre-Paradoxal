@@ -56,7 +56,7 @@ def assemble(probe):
       r'\"duplicate_mom_denied\":true,\"map_sha256\":\"#{@g01y_digest}\",\"early_dry_steps\":26,\"late_bypass_steps\":44,'+
       r'\"late_grass_steps\":#{@g01y_grass_steps},\"potion_once\":1,\"paralyze_heal_once\":2,\"position\":#{pos.inspect.gsub('+"' ','')"+r'},')
     script=once(script,r'\"late_grass_steps\":#{@g01y_grass_steps},',
-        r'\"late_grass_steps\":#{@g01y_grass_steps},\"boundary_checked\":#{@g01za_dry && @g01za_grass},\"native_step_observed\":#{@g01zb_step==true},\"turn_distinct_observed\":#{@g01zb_turn==true},\"qa_native_wild_battle\":#{@g01zc_hidden==true},')
+        r'\"late_grass_steps\":#{@g01y_grass_steps},\"boundary_checked\":#{@g01za_dry && @g01za_grass},\"native_step_observed\":#{@g01zb_step==true},\"turn_distinct_observed\":#{@g01zb_turn==true},\"qa_native_wild_battle\":#{@g01zc_hidden==true},\"hidden_selected_level\":#{@g01zc_selected_level},\"hidden_effective_level\":#{@g01zc_effective_level},')
     detached=probe.with_name("galar_g01za_detached_encounter_scope.rb").read_bytes()
     check(v.blob(detached)=="2e9a4c8278929d54ad23510193f94b195ef81f20","Detached unsigned method source changed")
     return script.encode("utf8")+b"\n"+detached+b"\n"+(
@@ -217,7 +217,7 @@ def y_resume(game,profile,compile_pid,warm_pid,exe,staged):
         check(cold_pid not in (compile_pid,warm_pid,seal_pid) and
               all(r[k] is True for k in ("same_owner","same_individual","rescue_only_on_load",
                   "post_mom_gate_eligible","route_pages_mounted","duplicate_mom_denied","autosave_untouched")) and
-              r["boundary_checked"] is True and r["native_step_observed"] is True and r["turn_distinct_observed"] is True and r["qa_native_wild_battle"] is True and r["chapter_return"] is True and r["mom_receipt"] is True and
+              r["boundary_checked"] is True and r["native_step_observed"] is True and r["turn_distinct_observed"] is True and r["qa_native_wild_battle"] is True and r["hidden_selected_level"]==2 and r["hidden_effective_level"]==3 and r["chapter_return"] is True and r["mom_receipt"] is True and
               r["stock_title_loads"]==1 and r["writes"]==0 and
               r["balls"]==proof["balls_before"]+5 and r["map_sha256"]==revision and
               r["potion_once"]==1 and r["paralyze_heal_once"]==2 and
@@ -255,7 +255,7 @@ def overlay(src):
     s=once(s,'"predecessor_run":W_RUN,"predecessor_commit":W_ANCESTOR,',
            '"predecessor_run":49035391910,"predecessor_commit":"9e071dc8fc266431637d352417e3f2c4c9e4331e",')
     s=once(s,'"route01_pages_mounted":False,"route01_pickups_tested":False,"encounters_tested":False,',
-           '"route01_pages_mounted":True,"route01_pickups_tested":True,"encounters_tested":False,"disposable_hidden_battle_witness":True,"production_encounters_activated":False,')
+           '"route01_pages_mounted":True,"route01_pickups_tested":True,"encounters_tested":False,"disposable_hidden_battle_witness":True,"hidden_selected_level":persistence["file_a"]["hidden_selected_level"],"hidden_effective_level":persistence["file_a"]["hidden_effective_level"],"production_encounters_activated":False,')
     s=once(s,'"repeat_Mom_denied=true real_gate_passed=true route_pages_mounted=false no_cold_writes=true installer=false",flush=True)',
            '"phase=Route1 actors=5 early=26 late=44 Potion=1 ParalyzeHeal=2 duplicate_denied=true no_cold_writes=true installer=false",flush=True)')
     return s

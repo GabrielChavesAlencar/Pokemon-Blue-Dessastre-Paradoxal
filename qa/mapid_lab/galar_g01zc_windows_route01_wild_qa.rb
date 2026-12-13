@@ -440,6 +440,8 @@ module BlueGalarG01LWindows
     need(Battle.ancestors.include?(BlueGalarG01V::BattleTap),"native wild observer has not been mounted")
     count,starts,finishes=pilot.records.length,pilot.started,pilot.finished
     party=owner.party.dup
+    scaled_level=BlueCampaign.wild_level(party)
+    need(BlueCampaign.active? && scaled_level==3,"unexpected Journey wild level for the exact disposable party")
     preballs=$bag.quantity(:POKEBALL)
     mounted=false
     mount_count=0
@@ -453,7 +455,13 @@ module BlueGalarG01LWindows
       end
     end
     step_depth=0
+    original_choices=[]
     trace=TracePoint.new(:call,:return) do |tp|
+      if tp.event==:return && tp.method_id==:choose_wild_pokemon &&
+         tp.defined_class==PokemonEncounters && tp.self.equal?(e) && mounted && step_depth==1
+        picked=tp.return_value
+        original_choices<<(picked.is_a?(Array) ? picked.dup.freeze : picked)
+      end
       next unless tp.method_id==:update_event_triggering && tp.self.equal?(p)
       if tp.event==:return
         restore.call if mounted && step_depth==1
@@ -492,17 +500,20 @@ module BlueGalarG01LWindows
     proof=pilot.records[count]
     checks={one_mount:mount_count==1,one_record:pilot.records.length==count+1,
       one_start:pilot.started==starts+1,one_finish:pilot.finished==finishes+1,
-      scope:proof && proof[0]==:route01_hidden_qa,exact_foe:proof && proof[1]==[:SKWOVET,2],
+      scope:proof && proof[0]==:route01_hidden_qa, stock_selection:original_choices==[[:SKWOVET,2]],
+      journey_battle_foe:proof && proof[1]==[:SKWOVET,scaled_level],
       result:proof && proof[2]==3,native_menu_receipt:commands==[3],
       field_tile:pos==[7011,*dest],party:owner.party==party,balls:$bag.quantity(:POKEBALL)==preballs,
       fixture_removed:!board.key?(ticket),manager_restored:!e.has_encounter_type?(:Land)}
-    BlueGalarG01W.progress("g01zc-native-battle-postconditions=#{checks.inspect} foe_result=#{proof && proof[1,2]}")
+    BlueGalarG01W.progress("g01zc-native-battle-postconditions=#{checks.inspect} chosen=#{original_choices.inspect} foe_result=#{proof && proof[1,2]}")
     need(checks.values.all?,"native wild battle postconditions failed: #{checks.reject{|_,ok|ok}.keys.join(',')}")
     drive(rev)
     need(pos==[7011,*origin] && pilot.records.length==count+1 && !board.key?(ticket),
          "return after battle triggered a second encounter or left the path")
     @g01zc_hidden=true
-    BlueGalarG01R.checkpoint("g01zc-native-hidden-skwovet-level-2-battle-and-escape")
+    @g01zc_selected_level=original_choices.fetch(0).fetch(1)
+    @g01zc_effective_level=proof.fetch(1).fetch(1)
+    BlueGalarG01R.checkpoint("g01zc-native-hidden-skwovet-stock-2-journey-3-and-escape")
   end
 
   def self.g01y_late_route
