@@ -42,6 +42,7 @@ from alola_primary_v01_verdant_final_den import mount as mount_verdant_final_den
 from alola_primary_v01_verdant_chamber import MAP as CHAMBER, mount as mount_verdant_chamber, reserve_room
 from alola_primary_v01_verdant_totem import mount as mount_verdant_totem
 from alola_primary_v01_verdant_reward import mount as mount_verdant_reward
+from alola_primary_v01_verdant_post_recon import mount as mount_verdant_post_recon
 from alola_primary_v01_hauoli_bureau import KEY as BUREAU_KEY, CENTER_KEY, SCHOOL_KEY
 from alola_primary_v01_verdant_bridge import walk as walk_verdant_bridge
 from alola_primary_v01_hauoli_north import mount_north
@@ -1606,6 +1607,35 @@ def main():
                 "Ilima reward changed a predecessor save, map geometry or the Route 3 gate")
         print(reward_mark,flush=True)
         print(reward_cold,flush=True)
+        post_blob,post_legs=mount_verdant_post_recon(cave_path.read_bytes(),cave_sheet)
+        cave_path.write_bytes(post_blob)
+        issued[cave_path.name.casefold()]=sha(cave_path)
+        for tag,leg in post_legs.items():
+            (data/f"alola-primary-v01-verdant-post-recon-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,(dir,VERDANT,x,y))) for dir,x,y in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_verdant_post_recon.rb","alola_primary_v01_verdant_post_recon_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        post=runner/"blue-alola-primary-verdant-post-recon-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (post/subdir).mkdir(parents=True)
+        post_save=post/"saves"/reward_save.name
+        shutil.copyfile(reward_save,post_save)
+        require(sha(post_save)==reward_sha,"post-Recon cannot start without Ilima's native reward")
+        post_env=dict(env,APPDATA=str(post/"appdata"),LOCALAPPDATA=str(post/"local"),
+                      USERPROFILE=str(post/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(post))
+        post_mark="ALOLA_PRIMARY_V01_VERDANT_POST_RECON_NATIVE_OK"
+        post_cold="ALOLA_PRIMARY_V01_VERDANT_POST_RECON_REOPEN_OK"
+        boot(game,post,"verdant_post_recon_v01",f"{nonce},{post_mark},{VERDANT},1",post_env,1,timeout=320)
+        post_sha=sha(post_save)
+        require(post_sha!=reward_sha and list((post/"saves").iterdir())==[post_save],
+                "post-Recon did not write its own save")
+        boot(game,post,"verdant_post_recon_v01_cold",f"{nonce},{post_cold},{VERDANT},1",post_env,1,timeout=220)
+        require(sha(post_save)==post_sha and sha(reward_save)==reward_sha and sha(totem_save)==totem_sha and
+                sha(chamber_path)==issued[chamber_path.name.casefold()] and
+                sha(cave_path)==issued[cave_path.name.casefold()] and not (data/"Map6012.rxdata").exists(),
+                "post-Recon changed predecessor saves, proved maps or the Route 3 gate")
+        print(post_mark,flush=True)
+        print(post_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
@@ -1626,6 +1656,8 @@ def main():
         "verdant_first_den_native_battles":2,"verdant_first_den_cold":True,
         "verdant_offer_native":True,"verdant_offer_cold":True,"verdant_trial_exit_locked":True,
         "route2_center_hau_native":True,"route2_center_hau_cold":True,"route2_center_hau_revives":3,
+        "verdant_post_recon_native":True,"verdant_post_recon_cold":True,
+        "verdant_post_recon_battles":0,"verdant_post_recon_exit_to_route2":True,"verdant_post_recon_route3_open":False,
         "verdant_reward_native":True,"verdant_reward_cold":True,"verdant_reward_normalium":1,
         "verdant_reward_great_balls":10,"verdant_reward_kept_route3_sealed":True,
         "verdant_gallery_native":True,"verdant_gallery_cold":True,"verdant_totem_open":True,"verdant_totem_native":True,"verdant_totem_cold":True,"verdant_totem_sos_count":1,"verdant_totem_route3_open":False,
