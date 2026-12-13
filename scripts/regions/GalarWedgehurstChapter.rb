@@ -49,6 +49,38 @@ module BlueGalarWedgehurstChapter
     @contract
   end
 
+  # Stock RPGXP setup emits the new Game_Map object before initialization,
+  # then emits on_enter_map before Scene_Map transfers the player's coordinates.
+  # Observe both ends; never use a separately preloaded clone for this identity.
+  module NativeDoorScene
+    def transfer_player(*args,&block)
+      contract=BlueGalarWedgehurstChapter.active
+      temp=$game_temp
+      frame=nil
+      if contract && temp && temp.player_transferring
+        frame=contract.enter_native_door_frame!(
+          [temp.player_new_map_id,temp.player_new_x,temp.player_new_y,temp.player_new_direction],self,$map_factory)
+      end
+      begin
+        result=super
+        contract.finish_native_door_frame!(frame,self,$map_factory) if frame
+        result
+      ensure
+        contract.cancel_native_door_frame!(frame) if frame
+      end
+    end
+  end
+
+  def self.install_native_door_observer!
+    return false unless @contract&.native_sonia_doors?
+    return true if @native_door_observer
+    Scene_Map.prepend(NativeDoorScene)
+    EventHandlers.add(:on_leave_map,:blue_galar_sonia_prefix_actual_new_map,proc do |id,map|
+      active&.observe_uninitialized_door_map!(id,map,$scene,$map_factory)
+    end)
+    @native_door_observer=true
+  end
+
   class Contract
     def initialize(maps:, transitions:, actors:, dex_index:, dex_sha256:, attest_map:, attest_dex:, read_weald:, scope: :full)
       raise ArgumentError, "invalid chapter scope" unless [:full,:sonia_prefix_v1].include?(scope)
@@ -129,6 +161,70 @@ module BlueGalarWedgehurstChapter
       true
     end
 
+    # The event command decides whether to execute stock command 201. This
+    # intent is transient, does not transfer and does not update the save.
+    def native_sonia_doors?
+      sonia_prefix?
+    end
+
+    def authorize_native_door!(key,interpreter)
+      return false unless native_sonia_doors? && [:to_lab,:from_lab].include?(key) &&
+        !@native_door_frame
+      @native_door_intent=nil
+      return false unless $scene && $map_factory && $game_temp &&
+        !$game_temp.in_battle && !$game_temp.player_transferring &&
+        !$game_temp.message_window_showing && !$game_temp.transition_processing
+      token=current
+      source,dest,min,_,_=TRANSITIONS.fetch(key)
+      edge=@edges.fetch(key)
+      return false unless token && token[:step]>=min && (token[:step]<3 || dex_registered_live?) &&
+        genuine_action?(source,edge[:contact],event_name(key),interpreter)
+      # Planned target must be the installed peer attested separately by the
+      # scene callback; the exact four stock transfer parameters are locked now.
+      expected=[@maps.fetch(dest)[:id],*edge[:arrive],edge[:facing]].freeze
+      @native_door_intent=[key,token,$player,$PokemonGlobal,$game_player,
+                           $game_map,$scene,$map_factory,expected].freeze
+      true
+    end
+
+    def enter_native_door_frame!(request,scene,factory)
+      intent,@native_door_intent=@native_door_intent,nil
+      return nil if !intent || @native_door_frame || !current_native_door_intent?(intent,scene,factory,true)
+      return nil unless request==intent.last && scene.equal?($scene) && factory.equal?($map_factory)
+      handle=Object.new.freeze
+      @native_door_frame={handle:handle,intent:intent,dest:nil,invalid:false}
+      handle
+    end
+
+    def observe_uninitialized_door_map!(id,map,scene,factory)
+      frame=@native_door_frame
+      return false unless frame
+      intent=frame.fetch(:intent)
+      if frame[:invalid] || frame[:dest] || !current_native_door_intent?(intent,scene,factory,true) ||
+         !map || map.equal?($game_map) || map.map_id!=0 || id!=intent.last.first
+        frame[:invalid]=true
+        return false
+      end
+      frame[:dest]=map
+      true
+    end
+
+    def finish_native_door_frame!(handle,scene,factory)
+      frame=@native_door_frame
+      return false unless handle && frame && handle.equal?(frame[:handle])
+      @native_door_frame=nil
+      intent=frame.fetch(:intent)
+      return false unless !frame[:invalid] && frame[:dest] && frame[:dest].equal?($game_map) &&
+        current_native_door_intent?(intent,scene,factory,false)
+      key,record,owner,meta,_,source= intent
+      @pending=[key,record,owner,meta,source,frame[:dest]].freeze
+      arrived!(source.map_id)
+    end
+
+    def cancel_native_door_frame!(handle)
+      @native_door_frame=nil if @native_door_frame && handle && handle.equal?(@native_door_frame[:handle])
+    end
+
     def arrived!(previous_map_id)
       token,@pending=@pending,nil
       return false unless token
@@ -204,6 +300,19 @@ module BlueGalarWedgehurstChapter
     def sonia_prefix?
       @scope==:sonia_prefix_v1
     end
+    def current_native_door_intent?(intent,scene,factory,before_transfer)
+      key,record,owner,meta,avatar,source,expected_scene,expected_factory,_=intent
+      return false unless current==record && owner.equal?($player) && meta.equal?($PokemonGlobal) &&
+        avatar.equal?($game_player) && expected_scene.equal?(scene) && scene.equal?($scene) &&
+        expected_factory.equal?(factory) && factory.equal?($map_factory) &&
+        (record[:step]<3 || dex_registered_live?)
+      return true unless before_transfer
+      role=TRANSITIONS.fetch(key)[0]
+      edge=@edges.fetch(key)
+      source.equal?($game_map) && verified_map?($game_map,role) &&
+        [$game_player.x,$game_player.y,$game_player.direction]==edge[:depart]+[edge[:facing]]
+    end
+
     def keys?(h,*keys)
       h.is_a?(Hash) && h.size==keys.size && keys.all? { |k| h.key?(k) }
     end

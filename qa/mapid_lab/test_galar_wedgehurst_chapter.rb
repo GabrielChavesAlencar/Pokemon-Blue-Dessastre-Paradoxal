@@ -325,3 +325,55 @@ $player,$PokemonGlobal=Marshal.load(Marshal.dump([$player,$PokemonGlobal]))
 check(prefix.stage==:exited_lab && prefix.route1_wooloo_release?,"cold prefix read failed")
 check(prefix.sonia!(select(:lab,PREFIX_ACTORS[:sonia]))==:already_registered,"repeat prefix granted data again")
 puts "MAPID_GALAR_G02_SONIA_PREFIX_OK roles=3 edges=4 dex_grant=1 later_gates=closed mounted_events=0 native=false"
+
+# Door-transfer staging modeled on the real stock source ordering, not a Game.exe proof:
+# authorize at the real contact, observe new blank Game_Map in setup, then finish
+# only when the very same object has initialized and the avatar has landed.
+def scratch_prefix_world
+  new_slot
+  $scene=Object.new
+  $map_factory=Object.new
+  $game_temp=Struct.new(:in_battle,:player_transferring,:message_window_showing,:transition_processing).new(false,false,false,false)
+  $fixture_maps=PREFIX_ROLES.to_h{|k,s|[k,M.new(s[:id],*s[:size],{},s[:sha256])]}
+  PREFIX_EDGES.each do |k,row|
+    event(I::TRANSITIONS.fetch(k)[0],row[:contact],"GALAR_G01I_#{k.to_s.upcase}") if row[:contact]
+  end
+  event(:lab,PREFIX_ACTORS.fetch(:sonia),I::ACTORS.fetch(:sonia)[1])
+  mark_starter!
+  mark_weald!
+  p=prefix
+  prefix_cross(p,:from_route1,:arrived_wedgehurst)
+  p
+end
+native=scratch_prefix_world
+check(!I.install_native_door_observer!,"unsigned branch installed global hook")
+row=PREFIX_EDGES[:to_lab]
+go=[7024,14,16,8]
+check(!native.authorize_native_door!(:to_lab,select(:town,row[:contact],exact:false)),"forged native Action")
+check(native.authorize_native_door!(:to_lab,select(:town,row[:contact])),"legitimate door failed to queue")
+check(!native.enter_native_door_frame!([7024,15,16,8],$scene,$map_factory) &&
+      !native.enter_native_door_frame!(go,$scene,$map_factory),"wrong/consumed queue remained active")
+check(native.authorize_native_door!(:to_lab,select(:town,row[:contact])),"exact queue was not retryable")
+frame=native.enter_native_door_frame!(go,$scene,$map_factory)
+lab=$fixture_maps.fetch(:lab)
+lab.map_id=0
+check(frame && native.observe_uninitialized_door_map!(7024,lab,$scene,$map_factory),"real blank target not bound")
+lab.map_id=7024
+$game_map=lab
+check(!native.arrived!(7001) && native.stage==:arrived_wedgehurst,"early on_enter claimed door landing")
+$game_player.x,$game_player.y=14,16
+check(native.finish_native_door_frame!(frame,$scene,$map_factory) && native.stage==:entered_lab &&
+      !native.finish_native_door_frame!(frame,$scene,$map_factory),"native Door phase transition or one-shot was wrong")
+check(native.sonia!(select(:lab,PREFIX_ACTORS[:sonia]))==:registered,"authorized new map did not permit Sonia")
+door=PREFIX_EDGES[:from_lab]
+check(native.authorize_native_door!(:from_lab,select(:lab,door[:contact])),"real Lab exit intent failed")
+frame=native.enter_native_door_frame!([7001,45,36,2],$scene,$map_factory)
+town=$fixture_maps.fetch(:town)
+town.map_id=0
+check(native.observe_uninitialized_door_map!(7001,town,$scene,$map_factory),"back door object not bound")
+town.map_id=7001
+$game_map=town.dup
+$game_player.x,$game_player.y=45,36
+check(!native.finish_native_door_frame!(frame,$scene,$map_factory) && native.stage==:received_dex,
+      "cloned map improperly advanced the chapter")
+puts "MAPID_GALAR_G02_NATIVE_DOOR_ORDER_FIXTURE_OK initialized_target=same early_enter_denied=true cloned_target_denied=true native=false"
