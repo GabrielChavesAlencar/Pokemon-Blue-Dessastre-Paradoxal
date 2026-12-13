@@ -98,7 +98,7 @@ def startup(scripts):
          "O ponto de entrada desta versão do jogo é diferente. Não foi alterado.")
     source=source.replace(before,'    load "Data/alola_android_preview.rb"\n    BlueAlolaAndroidPreview.seal_storage!\n'+before)
     source=source.replace(later,"    BlueAlolaAndroidPreview.install!\n"+later)
-    source=source.replace(gameplay,"    BlueAlolaAndroidPreview.install_encounters!\\n"+gameplay)
+    source=source.replace(gameplay,"    BlueAlolaAndroidPreview.install_encounters!\n"+gameplay)
     main[0][2]=RubyString(zlib.compress(source.encode("utf8")))
     return b"\x04\x08"+dump(rows)
 
