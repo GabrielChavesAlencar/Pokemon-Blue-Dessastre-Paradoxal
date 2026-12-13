@@ -5,7 +5,7 @@
   "reference": "catalog.json",
   "summary": {
     "criteria": "Programação concluída exige checklist explícito de mapa, conexões, NPCs, itens, encontros e roteiro (onde aplicável). Teste completo exige evidência de toda a checklist no Game.exe. Provas parciais e revisão pendente ficam separadas.",
-    "code_started": 66,
+    "code_started": 67,
     "code_full_certified": 0,
     "engine_started": 14,
     "engine_full_certified": 0,
@@ -114,7 +114,7 @@
       "key": "routes-17",
       "code": "partial",
       "engine": "not_certified",
-      "review": "Chegada pelo prado, posto visível, trilha ao portão e encontros de grama comum. Pendem guardas, Po Town, terreno alto, frutas, chuva, itens e Game.exe."
+      "review": "Prado, posto, trilha, fauna comum, dupla Pawniard/Scraggy e Nanu programados. Pendem treinadores normais, terreno alto, frutas, chuva, itens e Game.exe."
     },
     {
       "key": "exteriors-01",
@@ -364,8 +364,9 @@
     },
     {
       "key": "exteriors-43",
-      "code": "not_tracked",
-      "engine": "not_certified"
+      "code": "partial",
+      "engine": "not_certified",
+      "review": "Entrada e retorno pelo portão após dois guardas e conversa de Nanu, caminho à fachada da Shady House programados. Pendem cercas e guardas da vila, Centro, itens, interior e teste."
     },
     {
       "key": "exteriors-44",

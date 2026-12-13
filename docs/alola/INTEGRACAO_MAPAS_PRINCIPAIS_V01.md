@@ -482,3 +482,6 @@ Com a licença de Grimsley, o Ride Pager inicia o Surf nativo no ponto de embarq
 
 ### Prado de Ula'ula e Rota 17 (6068 e 6026)
 Faba avisa da Team Skull ao entrar pelo caminho de madeira. O prado conecta Rota 16 e Rota 17 e tem Repeat Ball, Adrenaline Orb e encontros limitados aos 14 grupos de flores identificados na matriz. A Rota 17 ganhou grama comum, posto visível e trilha até a entrada de Po Town. O portão continua fechado até a batalha em dupla e a entrada com Nanu; o Lago não abre por esse trabalho. [Roteiro USUM, parte 19](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_19).
+
+### Portão de Po Town (Rota 17 → 6008)
+A batalha do portão usa dois adversários nativos, Pawniard e Scraggy Lv. 36. A derrota permite revanche; uma vitória não abre por si só a cidade. Nanu aparece após a dupla e autoriza a entrada. A faixa aprovada de Po Town liga a entrada à fachada de Shady House, fechada até sua etapa. Guardas da própria vila, Centro, itens, cercas, interior e Game.exe seguem pendentes. [Detonado USUM](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Ultra_Sun_and_Ultra_Moon/Part_20).

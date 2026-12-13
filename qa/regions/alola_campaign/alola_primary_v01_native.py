@@ -86,6 +86,7 @@ from alola_primary_v01_mimikyu_trial import mount as mount_mimikyu_trial
 from alola_primary_v01_po_town_request import mount as mount_po_request
 from alola_primary_v01_sharpedo import mount as mount_sharpedo
 from alola_primary_v01_po_town_corridor import mount as mount_po_corridor
+from alola_primary_v01_po_town_gate import mount as mount_po_gate
 from alola_primary_v01_verdant_gallery import MAP as VERDANT, mount as mount_verdant, palette as verdant_palette
 from alola_primary_v01_route2_center_hau import mount as mount_center_hau
 from alola_primary_v01_verdant_offer import mount as mount_verdant_offer
@@ -3722,6 +3723,44 @@ def main():
         print(f"Ula'ula Meadow authorized flower cells={len(red_flowers)}")
         print(po_corridor_mark,flush=True)
         print(po_corridor_cold,flush=True)
+        seventeen_path=data/"Map6026.rxdata"
+        town_maps,town_paths=mount_po_gate((maps_root/"po_town_exterior_usum_v01.json").read_bytes(),
+            seventeen_path.read_bytes(),reg,tiles[route_slot],index,snap(data))
+        seventeen_path.write_bytes(town_maps[6026])
+        issued[seventeen_path.name.casefold()]=sha(seventeen_path)
+        po_town_path=data/"Map6008.rxdata"
+        with po_town_path.open("xb") as out:
+            out.write(town_maps[6008])
+        issued[po_town_path.name.casefold()]=sha(po_town_path)
+        index[6008]=RubyObject("RPG::MapInfo",{"@name":b"[Alola QA] Po Town","@parent_id":0,
+            "@order":max(m.attrs["@order"] for m in index.values())+1,
+            "@expanded":False,"@scroll_x":0,"@scroll_y":0})
+        infos.write_bytes(serialize(index))
+        for tag,(mid,leg) in town_paths.items():
+            (data/f"alola-primary-v01-po-gate-{tag}.csv").write_text(
+                "\n".join(",".join(map(str,[mid,*row])) for row in leg)+"\n",encoding="ascii")
+        for name in ("alola_primary_v01_po_town_gate.rb","alola_primary_v01_po_town_gate_native.rb"):
+            shutil.copy2(Path(__file__).with_name(name),data/name)
+        require((game/"Graphics/Characters/NPC_USUM_Nanu.png").is_file(),"regional Nanu field sprite missing")
+        po_gate=runner/"blue-alola-primary-po-gate-profile"
+        for subdir in ("appdata","local","home","saves"):
+            (po_gate/subdir).mkdir(parents=True)
+        po_gate_save=po_gate/"saves"/po_corridor_save.name
+        shutil.copyfile(po_corridor_save,po_gate_save)
+        require(sha(po_gate_save)==po_corridor_sha,"Po Town gate needs authentic Faba and Route 17")
+        po_gate_env=dict(env,APPDATA=str(po_gate/"appdata"),LOCALAPPDATA=str(po_gate/"local"),
+                         USERPROFILE=str(po_gate/"home"),BLUE_ALOLA_HOME6027_PROFILE=str(po_gate))
+        po_gate_mark="ALOLA_PRIMARY_V01_PO_TOWN_GUARDS_NANU_NATIVE_OK"
+        po_gate_cold="ALOLA_PRIMARY_V01_PO_TOWN_GUARDS_NANU_REOPEN_OK"
+        boot(game,po_gate,"po_gate_v01",f"{nonce},{po_gate_mark},6008,2",po_gate_env,1,timeout=520)
+        po_gate_sha=sha(po_gate_save)
+        require(po_gate_sha!=po_corridor_sha and list((po_gate/"saves").iterdir())==[po_gate_save],
+                "Po Town double battle and Nanu gate receipt not persisted")
+        boot(game,po_gate,"po_gate_v01_cold",f"{nonce},{po_gate_cold},6008,2",po_gate_env,1,timeout=250)
+        require(sha(po_gate_save)==po_gate_sha and sha(po_corridor_save)==po_corridor_sha,
+                "Po Town gate rewrote the prior Route 17 save")
+        print(po_gate_mark,flush=True)
+        print(po_gate_cold,flush=True)
     finally:
         plugin_cache.write_bytes(stock_cache)
     require(plugin_cache.read_bytes()==stock_cache,"scratch plugin cache changed")
