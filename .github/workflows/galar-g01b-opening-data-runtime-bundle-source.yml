@@ -19,6 +19,7 @@ on:
       - 'tests/mapid_galar_route1_cohort_seal_source_fixture.rb'
       - 'qa/mapid_lab/galar_g02_full_runtime_closure.py'
       - 'qa/mapid_lab/galar_g02_route2_on_windows_cohort.py'
+      - 'qa/mapid_lab/galar_g02_full_r02_world.py'
 permissions:
   contents: read
 concurrency:
@@ -96,6 +97,7 @@ jobs:
             /Data/species.dat
             /Data/moves.dat
             /Data/abilities.dat
+            /Data/items.dat
             /Graphics/Characters/Followers/SKWOVET.png
             /Graphics/Characters/Followers/ROOKIDEE.png
             /Graphics/Characters/Followers/WOOLOO.png
@@ -197,10 +199,19 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/006_Item.rb
             /Data/Scripts/010_Data/002_PBS data/013_Encounter.rb
             /Data/Scripts/010_Data/001_Hardcoded data/013_EncounterType.rb
             /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
             /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - name: Checkout just the already tested Route 2 reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c3fff687851cfe4e32f3d2a670d2d7d66a110472
+          path: approved_r02_catalog_reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/mapid_lab/galar_g02_native_route02_catalog.rb
       - name: Materialize nine maps and three verified page overlays without running the game
         env:
           PYTHONUTF8: '1'
@@ -271,6 +282,10 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_route02_story_pages.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 approved_g02_interiors/docs/galar/interiores-v1 "$archive" "$RUNNER_TEMP/g02-approved-five-actions"
           "$py" qa/mapid_lab/galar_g02_route2_on_windows_cohort.py "$RUNNER_TEMP/g02-embedded-world" "$RUNNER_TEMP/g02-approved-five-actions" "$RUNNER_TEMP/g02-route2-assembled"
           ruby -c "$RUNNER_TEMP/g02-route2-assembled/GalarRoute2Story.inert.rb"
+          ruby qa/mapid_lab/galar_g02_route2_compiled_catalog_batch.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/galar-hop-compiled" approved_r02_catalog_reference "$RUNNER_TEMP/g02-expanded-catalog"
+          "$py" qa/mapid_lab/galar_g02_full_r02_world.py "$RUNNER_TEMP/g02-embedded-world" "$RUNNER_TEMP/g02-route2-assembled" "$RUNNER_TEMP/g02-expanded-catalog" "$RUNNER_TEMP/g02-r02-combined-world"
+          ruby qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb "$RUNNER_TEMP/g02-r02-combined-world"
+          for src in "$RUNNER_TEMP/g02-r02-combined-world/Runtime"/*.rb; do ruby -c "$src"; done
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -294,5 +309,6 @@ jobs:
             ${{ runner.temp }}/g02-windows-rail-tree/receipt.json
             ${{ runner.temp }}/g02-embedded-world/receipt.json
             ${{ runner.temp }}/g02-route2-assembled/receipt.json
+            ${{ runner.temp }}/g02-r02-combined-world/receipt.json
           if-no-files-found: error
           retention-days: 7
