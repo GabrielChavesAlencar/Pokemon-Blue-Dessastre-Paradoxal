@@ -1,0 +1,43 @@
+name: Unova - preparar cinco interiores sem MapID
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-approved-unbound-geometry.yml'
+      - 'qa/unova_campaign/prepare_unova_unbound_geometry.py'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [striaton-school-v1, striaton-fennel-v1, nimbasa-south-gate-v1, unova-castelia-north-gate, unova-drayden-story-room]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir áreas internas sem atribuir MapIDs
+        env:
+          CASE: ${{ matrix.case }}
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/prepare_unova_unbound_geometry.py --case "$CASE" --initial .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --late .unova-approved/docs/mapas-aprovados/unova/interiores-lote-47-v1 --out "$RUNNER_TEMP/unova-geom-$CASE.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-approved-unbound-geometry-${{ matrix.case }}-static-receipt
+          path: ${{ runner.temp }}/unova-geom-${{ matrix.case }}.json
+          retention-days: 30
+          if-no-files-found: error
