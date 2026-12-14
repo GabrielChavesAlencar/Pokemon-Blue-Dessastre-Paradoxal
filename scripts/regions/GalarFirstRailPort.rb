@@ -28,4 +28,52 @@ module BlueGalarFirstRailPort
     }
     {same_starter:starter,legitimate_band:band,attest_map:map,station_leon_release:station_leon_release}.freeze
   end
+  # Called only by an attested Windows scratch host after it signs the two
+  # stock pages. The switch is virtual only for the exact actor's refresh;
+  # no saved or temporary self-switch is written.
+  LEON_SWITCH=[7001,2,"A".freeze].freeze
+
+  def self.install_leon_visibility!(city_sha:,verify_pages:,attest_city:,release:)
+    return false if @leon_binding || !defined?(Game_Event) || !defined?(Game_SelfSwitches) ||
+      !city_sha.is_a?(String) || !city_sha.match?(/\A[a-f0-9]{64}\z/) ||
+      ![verify_pages,attest_city,release].all?{|p|p.is_a?(Proc)} ||
+      !Game_Event.method_defined?(:refresh) || !Game_SelfSwitches.method_defined?(:[])
+    Game_Event.prepend(LeonRefresh)
+    Game_SelfSwitches.prepend(LeonRead)
+    @leon_binding=[city_sha.dup.freeze,verify_pages,attest_city,release].freeze
+    true
+  end
+
+  def self.with_leon_refresh(actor)
+    thread=Thread.current
+    previous=thread[:blue_galar_rail_leon_refresh]
+    thread[:blue_galar_rail_leon_refresh]=nil
+    if @leon_binding && (town=$game_map) && town.map_id==7001 &&
+       town.events[2].equal?(actor) && actor.map_id==7001 && actor.id==2 &&
+       actor.name=="GALAR_B01_LEON_STATION" && [actor.x,actor.y]==[14,41] &&
+       $game_self_switches.is_a?(Game_SelfSwitches)
+      sha,pages,attest,release=@leon_binding
+      if attest.call(town,sha)==true && pages.call(actor)==true
+        bit=(release.call(town,actor,sha)==true)
+        thread[:blue_galar_rail_leon_refresh]=[$game_self_switches,bit].freeze
+      end
+    end
+    yield
+  ensure
+    thread[:blue_galar_rail_leon_refresh]=previous if thread
+  end
+
+  module LeonRefresh
+    def refresh(*args,&block)
+      BlueGalarFirstRailPort.with_leon_refresh(self){super(*args,&block)}
+    end
+  end
+
+  module LeonRead
+    def [](key)
+      frame=Thread.current[:blue_galar_rail_leon_refresh]
+      return frame[1] if frame && frame[0].equal?(self) && key==LEON_SWITCH
+      super
+    end
+  end
 end

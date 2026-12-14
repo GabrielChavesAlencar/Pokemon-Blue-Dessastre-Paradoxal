@@ -39,3 +39,61 @@ ck(!b.call(meta))
 ck(Marshal.dump(meta)==before)
 puts "MAPID_GALAR_G02_STATION_LEON_PHASE_GATE_OK keeps_early_contact=true paired_with_band=true writes=0 native=false"
 puts "MAPID_GALAR_G02_FIRST_RAIL_PORT_SOURCE_OK prior_native_anchor=49094103778 same_owner=true native=false"
+
+# Simulate the stock refresh reading the signed late page's self switch.
+class Game_SelfSwitches
+  def initialize;@data={};end
+  def [](key);@data[key]==true;end
+  def []=(key,value);@data[key]=value;end
+end
+class Game_Event
+  attr_reader :map_id,:id,:name,:x,:y,:hidden,:other_switch
+  attr_accessor :nested,:explode
+  def initialize(id,name,x,y)
+    @map_id,@id,@name,@x,@y=7001,id,name,x,y
+  end
+  def refresh
+    raise "fixture refresh error" if @explode
+    @nested.refresh if @nested
+    @hidden=$game_self_switches[[7001,2,"A"]]
+    @other_switch=$game_self_switches[[7001,2,"B"]]
+    :stock_return
+  end
+end
+$game_self_switches=Game_SelfSwitches.new
+$game_self_switches[[7001,2,"B"]]=true
+real_leon=Game_Event.new(2,"GALAR_B01_LEON_STATION",14,41)
+other=Game_Event.new(7241,"other event",8,6)
+city.events[2]=real_leon
+city.events[7241]=other
+real_leon.nested=other
+sig=true
+ck(BlueGalarFirstRailPort.install_leon_visibility!(city_sha:"f"*64,
+  verify_pages:->(a){a.equal?(real_leon)&&sig},
+  attest_city:->(town,hash){town.equal?(city)&&hash=="f"*64},
+  release:release))
+serialized_switches=Marshal.dump($game_self_switches)
+ck(real_leon.refresh==:stock_return&&!real_leon.hidden&&real_leon.other_switch)
+armed=true
+ck(real_leon.refresh==:stock_return&&real_leon.hidden&&!other.hidden)
+ck(!$game_self_switches[[7001,2,"A"]]&&Marshal.dump($game_self_switches)==serialized_switches)
+ck(Marshal.dump(real_leon).is_a?(String))
+receipt=band.merge(owner_id:13)
+ck(real_leon.refresh==:stock_return&&!real_leon.hidden)
+receipt=band
+sig=false
+ck(real_leon.refresh==:stock_return&&!real_leon.hidden)
+sig=true
+BlueRegions.region="KANTO"
+ck(real_leon.refresh==:stock_return&&!real_leon.hidden)
+BlueRegions.region="GALAR"
+other.explode=true
+begin
+  real_leon.refresh
+  ck(false)
+rescue RuntimeError => e
+  ck(e.message=="fixture refresh error")
+end
+ck(Thread.current[:blue_galar_rail_leon_refresh].nil? &&
+  Marshal.dump($game_self_switches)==serialized_switches)
+puts "MAPID_GALAR_G02_LEON_VIRTUAL_PAGE_SOURCE_OK no_switch_writes=true scoped=true native=false"
