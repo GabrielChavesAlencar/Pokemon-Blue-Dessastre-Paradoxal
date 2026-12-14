@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g04-sealed-four-interiors.yml'
       - 'qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py'
+      - 'scripts/regions/GalarHammerlockeVaultCast.rb'
+      - 'qa/mapid_lab/galar_g04_vault_sonia_stage.py'
 permissions:
   contents: read
 jobs:
@@ -51,10 +53,14 @@ jobs:
           download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
           PY
           "$py" qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py approved_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/galar-stow-course-source.json" "$RUNNER_TEMP/galar-g04-interiors"
+          ruby -c scripts/regions/GalarHammerlockeVaultCast.rb
+          "$py" qa/mapid_lab/galar_g04_vault_sonia_stage.py "$RUNNER_TEMP/galar-g04-interiors" "$RUNNER_TEMP/g04-vault-sonia"
       - name: Upload only collision and image receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g04-sealed-four-interiors-receipt
-          path: ${{ runner.temp }}/galar-g04-interiors/receipt.json
+          path: |
+            ${{ runner.temp }}/galar-g04-interiors/receipt.json
+            ${{ runner.temp }}/g04-vault-sonia/receipt.json
           if-no-files-found: error
           retention-days: 7
