@@ -30,11 +30,11 @@ RUNTIME_SCOPED=("GalarWealdBattleRuntime.rb","GalarWealdChapter.rb","GalarWealdN
 CURRENT_SCOPED=("GalarOpeningLifecycleV2.rb","GalarApprovedOpening.rb","GalarFirstHopBattle.rb",
  "GalarSoniaDexSaveGuard.rb","GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb",
  "GalarRoute1SpriteHost.rb","GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb",
- "GalarRoute1VisibleBattle.rb","GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb")
+ "GalarRoute1VisibleBattle.rb","GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb","GalarRoute1InstallBoundary.rb")
 ROUTE1_MIRROR=("GalarRoute01NativePages.rb","GalarRoute01Pickups.rb","GalarRoute01PostWealdSourceGate.rb")
 ROUTE1_ORDER=("GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb","GalarRoute1SpriteHost.rb",
  "GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb","GalarRoute1VisibleBattle.rb",
- "GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb")+ROUTE1_MIRROR
+ "GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb","GalarRoute1InstallBoundary.rb")+ROUTE1_MIRROR
 
 def need(ok,e):
     if not ok:raise ValueError(e)

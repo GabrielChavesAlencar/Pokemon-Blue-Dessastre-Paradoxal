@@ -1,0 +1,48 @@
+# Candidate-only Route 1 preflight. No code loading or hook registration here.
+require "json"
+module BlueGalarRoute1CohortSeal
+  SCHEMA="blue-galar-route1-window-source-cohort-v1".freeze
+  ORDER=%w[GalarRoute1EncounterSource.rb GalarRoute1FieldSheetBinding.rb GalarRoute1SpriteHost.rb
+    GalarRoute1VisibleActors.rb GalarRoute1VisiblePopulation.rb GalarRoute1VisibleBattle.rb
+    GalarRoute1VisibleRuntime.rb GalarRoute1EncounterNativeBinding.rb GalarRoute1InstallBoundary.rb
+    GalarRoute01NativePages.rb GalarRoute01Pickups.rb GalarRoute01PostWealdSourceGate.rb].freeze
+  EVENTS=[7261,7262,7263,7264,7265].freeze
+  KEYS=%w[schema map_id map_sha256 encounter_data_sha256 event_ids generated_binding_sha256
+    generated_receipt_sha256 scripts candidate_load_order executable_activation native].sort.freeze
+
+  def self.prepare(manifest:, pin:, opening_files:, digest:, read:)
+    return nil unless digest.is_a?(Proc) && read.is_a?(Proc) && opening_files.is_a?(Hash) &&
+      hex?(pin) && manifest.is_a?(String) && manifest.bytesize.between?(1,32768) && digest.call(manifest)==pin
+    row=JSON.parse(manifest)
+    return nil unless row.is_a?(Hash) && row.keys.sort==KEYS && row["schema"]==SCHEMA &&
+      row["map_id"]==7011 && row["event_ids"]==EVENTS && row["candidate_load_order"]==ORDER &&
+      row["executable_activation"].equal?(false) && row["native"].equal?(false) &&
+      row["scripts"].is_a?(Hash) && row["scripts"].keys.sort==ORDER.sort &&
+      row["scripts"].values.all?{|h|hex?(h)} &&
+      %w[map_sha256 encounter_data_sha256 generated_binding_sha256 generated_receipt_sha256].all?{|k|hex?(row[k])}
+    data={"Data/Map7011.rxdata"=>row["map_sha256"],"Data/encounters.dat"=>row["encounter_data_sha256"]}
+    return nil unless data.all?{|name,sha|opening_files[name]==sha&&check(read,digest,name,sha,16*1024*1024)}
+    scripts=ORDER.to_h do |name|
+      body=check(read,digest,"Runtime/"+name,row["scripts"][name],100_000)
+      return nil unless body
+      [name,body.dup.freeze]
+    end
+    pickup=scripts.fetch("GalarRoute01Pickups.rb")
+    revision='REVISION_PINS = {"'+row["map_sha256"]+'"=>"'+row["generated_binding_sha256"]+'"}.freeze'
+    return nil unless pickup.scan(revision).size==1
+    {map_id:7011,map_sha256:row["map_sha256"].dup.freeze,
+     stock_encounter_sha256:row["encounter_data_sha256"].dup.freeze,event_ids:EVENTS,
+     runtime_order:ORDER,verified_scripts:scripts.freeze,native:false}.freeze
+  rescue StandardError
+    nil
+  end
+
+  def self.check(read,digest,name,sha,max)
+    body=read.call(name)
+    body if body.is_a?(String)&&body.bytesize.between?(1,max)&&digest.call(body)==sha
+  end
+  def self.hex?(value)
+    value.is_a?(String)&&value.match?(/\A[a-f0-9]{64}\z/)
+  end
+  private_class_method :hex?,:check
+end

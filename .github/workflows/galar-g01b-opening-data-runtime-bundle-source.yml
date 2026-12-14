@@ -214,6 +214,7 @@ jobs:
           python3 qa/mapid_lab/galar_g01b_route1_candidate_mirror.py pinned_route_mirror pinned_mom_pickup_gate "$revision" "$RUNNER_TEMP/galar-route1-mirror"
           ruby tests/mapid_galar_route1_single_step_composition_fixture.rb
           python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-route1-mirror" "$RUNNER_TEMP/galar-opening-data-bundle"
+          ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb "$RUNNER_TEMP/galar-opening-data-bundle"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
