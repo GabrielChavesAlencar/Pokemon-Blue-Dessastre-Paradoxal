@@ -55,21 +55,29 @@ def stage(art,seed,roads,seats,out):
     legal=set()
     skipped=[]
     candidates=[]
+    sealed_contacts=set()
     for index,g in enumerate(groups(grass),1):
         borders=set().union(*(adjacent(p) for p in g))&road
         trial=road|legal|g
-        verdict=(not borders or not borders<=set(normal) or bool(borders&(early|protected|blocked)) or
+        entrances=borders&set(normal)
+        verdict=(not entrances or bool(entrances&(early|protected|blocked)) or
                  walk(EAST,trial,blocked).get(WEST)!=97 or walk(EAST,trial,set()).get(WEST)!=97)
         if verdict:
             skipped.append({"group":index,"cells":len(g)})
             continue
         legal|=g
-        candidates.append({"group":index,"cells":len(g),"road_entries":sorted(borders)})
+        isolated=borders-entrances
+        for cell in isolated:
+            for grass_cell in adjacent(cell)&g:
+                sealed_contacts.add((cell,grass_cell))
+                sealed_contacts.add((grass_cell,cell))
+        candidates.append({"group":index,"cells":len(g),"road_entries":sorted(entrances),
+                           "road_contacts_kept_sealed":sorted(isolated)})
     lab.need(legal and not legal&(road|early|protected|blocked),"no safe habitat in approved grass")
     traversable=road|legal
     flags=[[15]*w for _ in range(h)]
     for x,y in traversable:
-        flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in traversable)
+        flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in traversable or ((x,y),(x+dx,y+dy)) in sealed_contacts)
     _,tpl,tables=lab.donor_interior(seed)
     image=Image.open(io.BytesIO(png)).convert("RGBA")
     layers=visual.render_layers(image,road,grass,w,h)
