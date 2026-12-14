@@ -21,13 +21,13 @@ GROUPS={
 VISUAL_PATCHES={
     "celestial-tower-1f-v1":(188,339,243,394),
     "celestial-tower-2f-v1":(148,346,205,370),
-    "celestial-tower-3f-v1":(249,328,280,348),
+    "celestial-tower-3f-v1":(238,322,296,353),
     "unova-celestial-tower-4f":(102,323,144,351),
     "unova-celestial-tower-roof":(334,213,378,240),
     "driftveil-clay-lobby-v1":(144,232,177,306),
     "driftveil-clay-shaft-v1":(145,284,206,299),
     "driftveil-clay-arena-v1":(54,68,179,106),
-    "chargestone-1f-v1":(94,763,125,841),
+    "chargestone-1f-v1":(73,756,127,854),
     "chargestone-b1f-v1":(525,113,628,135),
 }
 
