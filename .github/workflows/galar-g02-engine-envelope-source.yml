@@ -1,0 +1,42 @@
+name: "Galar G02 - embedded Windows envelope primitives"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - 'qa/mapid_lab/galar_rail_engine_envelope.rb'
+      - 'tests/mapid_galar_rail_engine_envelope_fixture.rb'
+      - '.github/workflows/galar-g02-engine-envelope-source.yml'
+      - 'qa/mapid_lab/galar_g02_engine_envelope_stage.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          ruby -c qa/mapid_lab/galar_rail_engine_envelope.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid embedded envelope' }
+          ruby tests/mapid_galar_rail_engine_envelope_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Embedded receipt comparison failed' }
+      - shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python qa/mapid_lab/galar_g02_engine_envelope_stage.py scripts/regions qa/mapid_lab/galar_rail_engine_envelope.rb "$env:RUNNER_TEMP/galar-env-stage"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not stage the embedded runtime copies' }
+          Get-ChildItem "$env:RUNNER_TEMP/galar-env-stage" -Filter *.rb | ForEach-Object {
+            ruby -c $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Staged Ruby source is invalid: $($_.Name)" }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-embedded-envelope-receipt
+          path: ${{ runner.temp }}/galar-env-stage/receipt.json
+          if-no-files-found: error
+          retention-days: 7
