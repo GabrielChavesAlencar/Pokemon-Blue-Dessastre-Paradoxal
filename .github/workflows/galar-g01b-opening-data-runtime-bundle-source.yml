@@ -110,6 +110,7 @@ jobs:
           sparse-checkout: |
             /qa/mapid_lab/galar_weald_v2_event_blueprint.rb
             /scripts/regions/GalarWealdChapter.rb
+            /scripts/regions/GalarWealdBattleRuntime.rb
       - name: Pinned cast reference used only by the isolated builder
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
