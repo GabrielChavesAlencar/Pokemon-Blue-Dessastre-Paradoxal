@@ -1,0 +1,56 @@
+name: Unova - montar Wellspring 1F aprovado em QA
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-wellspring-approved-static.yml'
+      - 'qa/unova_campaign/mount_unova_wellspring_static.py'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova/lotes-iniciais
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar apenas os dados da base QA pinada
+        env:
+          DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+        run: |
+          set -eu
+          stock="$RUNNER_TEMP/unova-v5-stock"
+          git init --quiet "$stock"
+          git -C "$stock" sparse-checkout init --cone
+          git -C "$stock" sparse-checkout set Data
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
+          git -C "$stock" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
+      - name: Obter arquivo histórico FRLG usado nas provas de portas
+        run: |
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 \
+            'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' \
+            -o "$RUNNER_TEMP/unova-frlg.rar"
+      - name: Montar arte e conferir conexões sem rodar o motor
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/mount_unova_wellspring_static.py --stock "$RUNNER_TEMP/unova-v5-stock" --work "$RUNNER_TEMP/unova-wellspring" --archive .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --frlg "$RUNNER_TEMP/unova-frlg.rar"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-wellspring-approved-static-receipt
+          path: ${{ runner.temp }}/unova-wellspring/receipt.json
+          retention-days: 30
+          if-no-files-found: error
