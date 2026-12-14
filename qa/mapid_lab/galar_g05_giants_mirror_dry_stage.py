@@ -36,7 +36,14 @@ def stage(approved,seed,out):
     ck(all(counts[q]>=350 for q in [*NORTH[:2],*SOUTH[:2]]),"the four approved road-cap cells lack dry art")
     # The central lane follows the reference. No arbitrary lawn, lake,
     # grass patches, west Dusty Bowl branch or south lake shores are armed.
-    allowed={(x,y) for (x,y),n in counts.items() if 9<=x<=17 and 1<=y<=44 and n>=350}
+    # Row windows follow the continuous north/south road on the signed image.
+    # Junctions at rows 20-24 and 28-36 still have painted side branches;
+    # those pixels are not part of this corridor's seal.
+    profile=((1,8,15,16),(9,13,14,15),(14,18,14,15),
+             (19,25,14,15),(26,29,13,15),(30,32,12,13),
+             (33,42,11,12),(43,44,11,13))
+    allowed={(x,y) for y0,y1,x0,x1 in profile for y in range(y0,y1+1)
+             for x in range(x0,x1+1) if counts[x,y]>=350}
     active=set(lab.distances(NORTH[1],allowed))
     if SOUTH[1] not in active or not 45<=len(active)<=110:
         # Show exact painted coverage without changing any collision or gate.
