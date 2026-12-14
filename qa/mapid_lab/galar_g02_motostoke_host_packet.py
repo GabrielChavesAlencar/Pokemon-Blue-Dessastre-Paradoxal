@@ -29,7 +29,9 @@ def stage(world,rail,south,controller,out):
     sr,s=read_receipt(south)
     cr,c=read_receipt(controller)
     digest=sha(wr)
-    ck((w["candidate_maps"]==18 or w["candidate_maps"]==22 and w.get("rekeyed_first_mine")) and w["rekeyed_motostoke"] is True and not any(w[k] for k in (
+    ck((w["candidate_maps"]==18 or w["candidate_maps"]==22 and w.get("rekeyed_first_mine") or
+        w["candidate_maps"]==24 and w.get("rekeyed_first_mine") and w.get("rekeyed_hulbury") and
+        w.get("typed_route5_installed_in_candidate") and not w.get("expanded_boot_permitted")) and w["rekeyed_motostoke"] is True and not any(w[k] for k in (
        "native","mounted","installer","launcher_linked","motostoke_source_armed")) and
        r["world_sha256"]==s["world_sha256"]==c["revision"]==digest and s["rail_seal"]==r["rail"] and
        c["south_source_manifest_sha256"]==sha(sr) and not any(c[k] for k in ("native","actual_execution","installed","installer")) and

@@ -37,7 +37,9 @@ def stage(world,south,city,motostoke,out):
     cv=json.loads((city/"receipt.json").read_bytes())
     mot=(motostoke/"receipt.json").read_bytes(); v=json.loads(mot)
     delta=json.loads(load_checked(world,"Runtime/motostoke-world-delta.json",w["files"]["Runtime/motostoke-world-delta.json"]))
-    ck((w["candidate_maps"]==18 or w["candidate_maps"]==22 and w.get("rekeyed_first_mine")) and w["rekeyed_motostoke"] and not w["motostoke_source_armed"] and
+    ck((w["candidate_maps"]==18 or w["candidate_maps"]==22 and w.get("rekeyed_first_mine") or
+        w["candidate_maps"]==24 and w.get("rekeyed_first_mine") and w.get("rekeyed_hulbury") and
+        w.get("typed_route5_installed_in_candidate") and not w.get("expanded_boot_permitted")) and w["rekeyed_motostoke"] and not w["motostoke_source_armed"] and
        delta["motostoke_doors"]==sha(mot) and a["world_sha256"]==revision and
        [a[k] for k in ("native","installer","armed")]==[False,False,False],
        "must use exact re-signed augmented world and original Motostoke casts")

@@ -25,19 +25,21 @@ def init(world,acts,meetup,out):
     d=json.loads(load_checked(world,dk,w["files"][dk]))
     ck(d["source_proofs"]["actions"]==sha((acts/"receipt.json").read_bytes()) and
        d["source_proofs"]["meetup"]==sha((meetup/"receipt.json").read_bytes()),"wrong southern seat receipts")
-    ck(w["rekeyed_south"] is True and w["candidate_maps"] in (15,18,22) and w["south_source_armed"] is False and
+    ck(w["rekeyed_south"] is True and w["candidate_maps"] in (15,18,22,24) and w["south_source_armed"] is False and
        not any(w[k] for k in ("native","installer","launcher_linked")) and not a["armed"] and
        a["prepared"]==6 and s["event"]==7330,"wrong phase input")
     # The authoritative overlay replaces mount hashes only. Keep every seat,
     # destination and actor identity from the exact approved dry source.
     m={role["id"]:role["map_sha256"] for role in d["roles"].values()}
-    if w["candidate_maps"] in (18,22):
+    if w["candidate_maps"] in (18,22,24):
         rel="Runtime/motostoke-world-delta.json"
         proof=json.loads(load_checked(world,rel,w["files"][rel]))
         row=proof["changed"]["Data/Map7002.rxdata"]
         ck(w.get("rekeyed_motostoke") is True and row["before"]==m[7002],"wrong first city rekey")
         m[7002]=row["after"]
-        if w["candidate_maps"]==22:
+        if w["candidate_maps"] in (22,24):
+            ck(w["candidate_maps"]==22 or w.get("rekeyed_hulbury") and w.get("typed_route5_installed_in_candidate")
+               and not w.get("expanded_boot_permitted"),"24-map city lacks the scoped extension")
             rel="Runtime/mine-world-delta.json"
             mine=json.loads(load_checked(world,rel,w["mine_world_delta_sha256"]))
             post=mine["delta"]["Data/Map7002.rxdata"]

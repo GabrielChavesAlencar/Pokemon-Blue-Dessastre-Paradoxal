@@ -56,6 +56,8 @@ on:
       - 'qa/mapid_lab/galar_g03_hulbury_24_rekey.py'
       - 'qa/mapid_lab/galar_g03_hulbury_24_story_pins.py'
       - 'qa/mapid_lab/galar_g03_route5_typed_catalog.rb'
+      - 'scripts/regions/GalarHulburyActivation.rb'
+      - 'qa/mapid_lab/galar_g03_hulbury_activation_inputs.py'
       - 'scripts/regions/GalarTurffieldRoute5Gate.rb'
       - 'tests/mapid_galar_g03_turffield_route5_gate_fixture.rb'
       - 'qa/mapid_lab/galar_cup_story_rosters.json'
@@ -454,6 +456,15 @@ jobs:
           ruby -c "$RUNNER_TEMP/g03-24-story-pins/GalarTurffieldRoute5Gate.rb"
           ruby qa/mapid_lab/galar_g03_hulbury_scratch_host_check.rb "$RUNNER_TEMP/g03-24-story-pins/hulbury-cast.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-doors.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-contacts.json"
           ruby qa/mapid_lab/galar_g03_route5_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-route5-typed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_activation_inputs.py "$RUNNER_TEMP/g03-24-map-rekeyed" "$RUNNER_TEMP/g03-route5-typed" "$RUNNER_TEMP/g03-24-story-pins" "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-24-activation"
+          ruby -c "$RUNNER_TEMP/g03-24-activation/GalarHulburyActivation.rb"
+          late="$RUNNER_TEMP/g03-24-map-typed"
+          "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
+          "$py" qa/mapid_lab/galar_g02_motostoke_controller_seals.py "$late" "$RUNNER_TEMP/g03-24-south-seals" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g03-24-motostoke-controllers"
+          "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$late" "$RUNNER_TEMP/g03-24-rail-seals"
+          "$py" qa/mapid_lab/galar_g02_motostoke_host_packet.py "$late" "$RUNNER_TEMP/g03-24-rail-seals" "$RUNNER_TEMP/g03-24-south-seals" "$RUNNER_TEMP/g03-24-motostoke-controllers" "$RUNNER_TEMP/g03-24-common-packet"
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$late" pinned_essentials "$RUNNER_TEMP/g03-24-route2-wild"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-mine-runtime-seals"
           for src in "$RUNNER_TEMP/g03-mine-runtime-seals"/*.rb; do ruby -c "$src"; done
           full="$RUNNER_TEMP/g03-22-map-rekeyed"
@@ -526,5 +537,8 @@ jobs:
             ${{ runner.temp }}/g03-24-map-rekeyed/receipt.json
             ${{ runner.temp }}/g03-24-story-pins/receipt.json
             ${{ runner.temp }}/g03-route5-typed/receipt.json
+            ${{ runner.temp }}/g03-24-activation/receipt.json
+            ${{ runner.temp }}/g03-24-activation/host-source.json
+            ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7

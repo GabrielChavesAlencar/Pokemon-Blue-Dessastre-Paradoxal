@@ -21,11 +21,19 @@ def stage(candidate,out):
       and not out.exists(),"fresh hosted scratch only")
     raw=(candidate/"receipt.json").read_bytes();w=json.loads(raw)
     revision=sha(raw);pins=w["files"]
-    ck(w["candidate_maps"]==22 and w["rekeyed_first_mine"] and not any(w[k] for k in
+    expanded=w["candidate_maps"]==24 and w.get("rekeyed_hulbury") and w.get("typed_route5_installed_in_candidate") and not w.get("expanded_boot_permitted")
+    ck((w["candidate_maps"]==22 or expanded) and w["rekeyed_first_mine"] and not any(w[k] for k in
        ("native","installer","mounted","launcher_linked","first_mine_source_armed")),"wrong sealed 22-map candidate")
     delta=json.loads(load_checked(candidate,"Runtime/mine-world-delta.json",w["mine_world_delta_sha256"]))
     refs={key:pins[f"Data/Map{mid}.rxdata"] for key,mid in MAPS.items()}
-    ck(delta["approved_maps"]==refs and delta["guarded_actions"]==8,"changed verified Mine layout")
+    expects=delta["approved_maps"].copy()
+    if expanded:
+        h=json.loads(load_checked(candidate,"Runtime/hulbury-world-delta.json",w["hulbury_delta_sha256"]))
+        row=h["delta"]["Data/Map7003.rxdata"]
+        ck(h["maps"]==24 and h["guarded"]==4 and row["before"]==expects["turffield"] and
+           row["after"]==refs["turffield"] and not h["new_mount"],"unauthenticated east Turffield page")
+        expects["turffield"]=row["after"]
+    ck(expects==refs and delta["guarded_actions"]==8,"changed verified Mine layout")
     maps={key:native.loads(load_checked(candidate,f"Data/Map{mid}.rxdata",refs[key])).attrs for key,mid in MAPS.items()}
     for key,(room,event,cap,stand,face,peer) in PAIR.items():
         obj=maps[room]["@events"][event].attrs
