@@ -305,7 +305,15 @@
         ]
       ],
       "ace": "DURALUDON",
-      "transform": "gigantamax"
+      "transform": "gigantamax",
+      "native_opening": {
+        "format": "single",
+        "species": "TORKOAL",
+        "ability": "DROUGHT",
+        "observed_weather": "Sun",
+        "reference": "https://www.youtube.com/watch?v=tFmP9gNzp4w",
+        "dynamax_mounted": false
+      }
     },
     {
       "role": "energy_plant_rose",

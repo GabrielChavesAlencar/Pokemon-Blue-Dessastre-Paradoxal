@@ -12,6 +12,7 @@ module GameData
     def self.each_main;end
   end
   class Species;end
+  class Ability;end
 end
 
 def check(v,msg);raise msg unless v;end
@@ -58,6 +59,10 @@ r.group_by{|x|x["role"]}.each do |name,lines|
         "unexpected team shape "+name)
     check(x["ace"]==(roles.fetch(name)||rivals[i])&&x["party"].last[0]==x["ace"]&&
       x["transform"]==(name=="wyndon_semifinal_hop" ? "dynamax" : "gigantamax"),"wrong ace or transform cue")
+    expect={"format"=>"single","species"=>"TORKOAL","ability"=>"DROUGHT","observed_weather"=>"Sun",
+      "reference"=>"https://www.youtube.com/watch?v=tFmP9gNzp4w","dynamax_mounted"=>false}
+    check(name=="wyndon_finals_raihan" ? (x["native_opening"]==expect&&x["party"].first==["TORKOAL",53]) :
+       !x.key?("native_opening"),"opening weather attached to the wrong fight")
     if name=="wyndon_champion_leon"
       check(x["party"][-2][0]==leon[i]&&x["party"][3][0]==%w[SEISMITOAD MRRIME RHYPERIOR][i],
         "incorrect champion variant")
@@ -65,6 +70,7 @@ r.group_by{|x|x["role"]}.each do |name,lines|
   end
 end
 puts "MAPID_GALAR_G06_CHAMPION_CUP_STORY_ROSTERS_OK roles=10 parties=14 editions=2 native=false"
+puts "MAPID_GALAR_G06_WYNDON_RAIHAN_OPENING_SOURCE_OK format=single torkoal=DROUGHT ability_mounted=false native=false"
 exit if ARGV==["--source-only"]
 
 world,stock,engine,out=ARGV
@@ -82,8 +88,11 @@ check(raw.bytesize.between?(1,65536),"bad prior world receipt size")
 w=JSON.parse(raw)
 check(w.values_at("native","mounted","installer")==[false,false,false],"prior source already live")
 species=Marshal.load(read_pin(stock,"Data/species.dat","ee2e2fe4380a1d07ae63d44aa03e4d40ea1c5f2d",git:true))
+abilities=Marshal.load(read_pin(stock,"Data/abilities.dat","9530a79f615f89518861135fe5abec4f4bf9b995",git:true))
+check(abilities.key?(:DROUGHT),"stock battle engine has no Drought")
 types={}
 parties={}
+raihan_opening=nil
 r.each do |row|
   role=row.fetch("role");tag=:"BLUE_GALAR_CUP_#{role.upcase}"
   # BaseMoney is the existing adaptation's neutral payout multiplier.
@@ -92,11 +101,18 @@ r.each do |row|
     base_money:80,pbs_file_suffix:"galar_cup_story")
   ver=row["player_starter"] ? choice.index(row["player_starter"]) : 0
   key=[tag,row["name"],ver]
-  team=row["party"].map do |entry|
+  team=row["party"].each_with_index.map do |entry,poke_index|
     sp,level,form=entry;id=sp.to_sym
     check(species.key?(id)&&(!form||species.values.any?{|v|v.instance_variable_get(:@species)==id&&
       v.instance_variable_get(:@form)==form}),"missing signed stock species/form "+sp)
-    {species:id,level:level}.merge(form ? {form:form} : {})
+    obj={species:id,level:level}.merge(form ? {form:form} : {})
+    if role=="wyndon_finals_raihan"&&poke_index==0
+      slot=species.fetch(:TORKOAL).instance_variable_get(:@abilities)&.index(:DROUGHT)
+      check(id==:TORKOAL&&slot.is_a?(Integer),"Drought is not a legal exact stock ability for Torkoal")
+      obj.merge!(ability: :DROUGHT,ability_index:slot)
+      raihan_opening={format:"single",species:id,ability: :DROUGHT,ability_index:slot,weather_rule:"stock ability only"}
+    end
+    obj
   end
   check(!parties.key?(key),"duplicate late-game trainer")
   parties[key]=GameData::Trainer.new(id:key,trainer_type:tag,real_name:row["name"],version:ver,
@@ -110,11 +126,18 @@ receipt={"trainer_types.dat"=>types,"trainers.dat"=>parties}.to_h do |f,entries|
   before=Marshal.load(read_pin(world,rel,old))
   check((before.keys&entries.keys).empty?,"shadowing an existing story trainer: "+f)
   data=Marshal.dump(before.merge(entries));a=Marshal.load(data)
+  if f=="trainers.dat"
+    row=a.fetch([:BLUE_GALAR_CUP_WYNDON_FINALS_RAIHAN,"Raihan",0])
+    check(row.pokemon.first.values_at(:species,:ability,:ability_index)==
+      [:TORKOAL,:DROUGHT,raihan_opening.fetch(:ability_index)]&&
+      row.pokemon.drop(1).none?{|m|m.key?(:ability)},"unexpected weather assignment")
+  end
   check(a.size==before.size+entries.size&&before.all?{|k,v|Marshal.dump(v)==Marshal.dump(a.fetch(k))},
     "stock trainer changed")
   File.binwrite(File.join(out,f),data)
   [f,{before:old,after:sha(data),new:entries.size}]
 end
 File.write(File.join(out,"receipt.json"),JSON.generate({source:sha(raw),files:receipt,armed:false,
-  runtime_dynamax:false,native:false,installer:false,mounted:false})+"\n")
+  raihan_opening:raihan_opening,runtime_weather_executed:false,runtime_dynamax:false,native:false,installer:false,mounted:false})+"\n")
 puts "MAPID_GALAR_G06_CHAMPION_CUP_TYPED_CATALOG_OK roles=10 parties=14 no_stock_changes=true native=false"
+puts "MAPID_GALAR_G06_WYNDON_RAIHAN_DROUGHT_TYPED_OK lead=TORKOAL ability=DROUGHT no_weather_override=true native=false"
