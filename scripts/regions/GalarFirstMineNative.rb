@@ -4,7 +4,7 @@
 module BlueGalarFirstMineNative
   MAPS={city:7002,r03:7013,mine:7026,r04:7014,turffield:7003}.freeze
   DOORS={
-    motostoke_to_r03:[:city,7350,[0,13],[1,13],4,:r03_to_motostoke],
+    motostoke_to_r03:[:city,7360,[0,13],[1,13],4,:r03_to_motostoke],
     r03_to_motostoke:[:r03,7351,[57,28],[56,28],6,:motostoke_to_r03],
     r03_to_mine:[:r03,7352,[19,0],[19,1],8,:mine_to_r03],
     mine_to_r03:[:mine,7353,[32,44],[32,43],2,:r03_to_mine],
