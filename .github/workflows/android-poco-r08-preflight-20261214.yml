@@ -1,0 +1,19 @@
+name: Android POCO Route 8 read-only preflight
+on:
+  push:
+    branches: ['qa/android-poco-r08-preflight-20261214']
+    paths: ['android/poco-r08-preflight/**', '.github/workflows/android-poco-r08-preflight-20261214.yml']
+permissions:
+  contents: read
+jobs:
+  route8-mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check exact mirror and Route 8 dry geometry
+        run: |
+          python3 android/poco-20261213/verify_delta.py
+          python3 android/poco-r08-preflight/audit_r08.py
