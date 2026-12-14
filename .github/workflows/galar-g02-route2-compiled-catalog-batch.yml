@@ -1,0 +1,60 @@
+name: Galar G02 - compile Route 2 additions above the first Hop
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g02-route2-compiled-catalog-batch.yml'
+      - 'qa/mapid_lab/galar_g02_route2_compiled_catalog_batch.rb'
+permissions:
+  contents: read
+jobs:
+  compile-trainers:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_g02_catalog
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/trainers.dat
+            /Data/trainer_types.dat
+            /Data/species.dat
+            /Data/moves.dat
+            /Data/abilities.dat
+            /Data/items.dat
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: ea7b5d56d2436591160983c4e641a2ceee2d875a
+          path: pinned_essentials
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/006_Item.rb
+            /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
+            /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c3fff687851cfe4e32f3d2a670d2d7d66a110472
+          path: approved_r02_catalog_reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/mapid_lab/galar_g02_native_route02_catalog.rb
+      - run: |
+          set -eu
+          ruby qa/mapid_lab/galar_g01b_compile_first_hop.rb signed_g02_catalog pinned_essentials "$RUNNER_TEMP/g02-base-hop"
+          ruby qa/mapid_lab/galar_g02_route2_compiled_catalog_batch.rb signed_g02_catalog pinned_essentials "$RUNNER_TEMP/g02-base-hop" approved_r02_catalog_reference "$RUNNER_TEMP/g02-expanded-catalog"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-route2-expanded-catalog-receipt
+          path: ${{ runner.temp }}/g02-expanded-catalog/receipt.json
+          if-no-files-found: error
+          retention-days: 7
