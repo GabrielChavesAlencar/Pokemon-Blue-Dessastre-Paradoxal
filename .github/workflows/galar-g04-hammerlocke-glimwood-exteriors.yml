@@ -9,6 +9,7 @@ on:
       - 'qa/mapid_lab/galar_g04_hammerlocke_final_join.py'
       - 'qa/mapid_lab/galar_g05_giants_mirror_dry_stage.py'
       - 'qa/mapid_lab/galar_g05_stony_east_dry_stage.py'
+      - 'qa/mapid_lab/galar_g05_stony_mirror_pair.py'
       - 'scripts/regions/GalarNorthCityGate.rb'
       - 'tests/mapid_galar_g04_hammerlocke_north_scope_fixture.rb'
       - 'qa/mapid_lab/galar_g04_hammerlocke_road_seats.py'
@@ -122,6 +123,7 @@ jobs:
           ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/g04-final-vault-fixture"
           "$py" qa/mapid_lab/galar_g05_giants_mirror_dry_stage.py "$faces" "$seed" "$RUNNER_TEMP/g05-giants-mirror-dry"
           "$py" qa/mapid_lab/galar_g05_stony_east_dry_stage.py "$faces" "$seed" "$RUNNER_TEMP/g05-stony-east-dry"
+          "$py" qa/mapid_lab/galar_g05_stony_mirror_pair.py "$RUNNER_TEMP/g05-stony-east-dry" "$RUNNER_TEMP/g05-giants-mirror-dry" "$RUNNER_TEMP/g05-stony-mirror-pair"
       - name: Upload only verification receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -140,5 +142,6 @@ jobs:
             ${{ runner.temp }}/g04-hammerlocke-final/vault-receipt.json
             ${{ runner.temp }}/g05-giants-mirror-dry/receipt.json
             ${{ runner.temp }}/g05-stony-east-dry/receipt.json
+            ${{ runner.temp }}/g05-stony-mirror-pair/receipt.json
           if-no-files-found: error
           retention-days: 7
