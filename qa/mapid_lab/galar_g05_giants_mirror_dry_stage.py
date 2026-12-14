@@ -68,7 +68,9 @@ def stage(approved,seed,out):
        (flags[t]&15)==masks[(i//W)%H][i%W] and tt[t]!=10 for i,t in enumerate(tiles) if t),"bad collision or encounters")
     check_cell(raw,role,*NORTH); check_cell(raw,role,*SOUTH)
     out.mkdir()
-    sheet=visual.png(atlas); tileset=lab.gon.serialize([None,role])
+    buffer=io.BytesIO()
+    atlas.save(buffer,format="PNG",optimize=False)
+    sheet=buffer.getvalue(); tileset=lab.gon.serialize([None,role])
     for file,data in (("Map7052.rxdata",raw),("role.rxdata",tileset),(name+".png",sheet)):(out/file).write_bytes(data)
     report={"map":7052,"north":NORTH,"south":SOUTH,"walkable":len(active),"map_sha256":sha(raw),"role_sha256":sha(tileset),
         "atlas_sha256":sha(sheet),"active_transfers":0,"encounters":False,"native":False,"installer":False}
