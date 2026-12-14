@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-signed-action-transit-source.yml'
       - 'scripts/regions/GalarNativeActionTransit.rb'
+      - 'scripts/regions/GalarHulburyArrival.rb'
+      - 'tests/mapid_galar_g03_hulbury_arrival_source_fixture.rb'
       - 'tests/mapid_galar_native_action_transit_fixture.rb'
 permissions:
   contents: read
@@ -23,4 +25,6 @@ jobs:
           ruby -c scripts/regions/GalarNativeActionTransit.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid Galar Action observer source' }
           ruby tests/mapid_galar_native_action_transit_fixture.rb
+          ruby -c scripts/regions/GalarHulburyArrival.rb
+          ruby tests/mapid_galar_g03_hulbury_arrival_source_fixture.rb
           if ($LASTEXITCODE -ne 0) { throw 'Galar signed native Action receiver fixture failed' }
