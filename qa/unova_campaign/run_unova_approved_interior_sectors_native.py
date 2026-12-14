@@ -12,6 +12,11 @@ from mount_unova_r01_v5 import loads
 import mount_unova_late_gyms_static as gyms
 import mount_unova_shared_interiors_static as shared
 import mount_unova_late_sector_groups_static as floors
+import mount_unova_city_annexes_static as annexes
+import mount_unova_offgrid_towers_static as ruins
+import mount_unova_victory_caves_static as victory
+import mount_unova_alder_temple_static as alder
+import mount_unova_lenora_basement_static as lenora
 import run_unova_approved_dry_routes_native as native
 
 HERE=Path(__file__).parent
@@ -19,11 +24,36 @@ GROUPS={
     "gyms":("skyla","brycen","iris","clay"),
     "caves":("chargestone","twist"),
     "towers":("celestial","elite"),
+    "annexes":("annex-pinwheel","annex-cold","annex-castelia","lenora"),
+    "victory":("victory",),
+    "ruins":("dragonspiral","relic"),
+    "league":("alder",),
 }
 
 
 def case_sources(case,stock,w,initial,late):
-    if case in gyms.SPECS:
+    selected=None
+    if case.startswith("annex-"):
+        key=case.removeprefix("annex-")
+        annexes.compose(key,initial,stock,w)
+        expected=annexes.SPECS[key][0]
+        selected=set(annexes.SPECS[key][-1])
+    elif case in ruins.GROUPS:
+        ruins.compose(case,late,stock,w)
+        expected=ruins.GROUPS[case][0]
+    elif case=="victory":
+        victory.build(initial,late,stock,w)
+        expected=4074
+        selected={f"unova-victory-road-{n}f" for n in range(1,8)}
+    elif case=="alder":
+        alder.build(initial,late,stock,w)
+        expected=4045
+        selected={"unova-liga-recepcao","unova-liga-camara-sob-praca",alder.SLUG}
+    elif case=="lenora":
+        lenora.build(initial,stock,w)
+        expected=4036
+        selected={"nacrene-lenora-v1"}
+    elif case in gyms.SPECS:
         build(case,stock,w,late,spec=gyms.SPECS[case],layout_adapter=gyms.compiled,late_source=True)
         expected=gyms.SPECS[case][0]
     elif case in shared.GROUPS:
@@ -35,7 +65,7 @@ def case_sources(case,stock,w,initial,late):
         expected=floors.GROUPS[case][0]
     spec=json.loads((w/"receipt.json").read_bytes())
     mid=spec["mapid"]
-    need(mid==expected and mid!=4040 and spec["outside_access_open"] is False,
+    need(mid==expected and mid!=4040 and not spec.get("outside_access_open",False),
          "Incorrect MapID or a world access in a detached interior")
     src={f.relative_to(w/"overlay").as_posix():f.read_bytes()
          for f in (w/"overlay").rglob("*") if f.is_file()}
@@ -65,25 +95,32 @@ def case_sources(case,stock,w,initial,late):
         sectors=[{"slug":case,"spawn":spec["spawn"],"source_sha256":spec["approved_sha256"],
                   "dry_cells":len(walk),"targets":spec["interior_approaches"]}]
     for sector in sectors:
-        slug=sector["slug"]
+        slug=sector.get("slug",sector.get("sector"))
         need(re.fullmatch(r"[a-z0-9-]+",slug) is not None and slug not in items,"Unexpected sector name")
+        if sector["spawn"] is None:
+            need(sector["dry_cells"]==0,"Closed art has an unexpected walkable footprint")
+            continue
         spawn=tuple(sector["spawn"])
         accessible=route(walk,spawn)
         need(spawn in accessible and len(accessible)==sector["dry_cells"] and len(accessible)>1 and
              not seen.intersection(accessible),"Sector footprint leaked or has no walking witness")
         seen.update(accessible)
+        if selected is not None and slug not in selected:
+            continue
         targets=sector.get("targets")
         if targets is None:
             spot=max(accessible,key=lambda pt:(abs(pt[0]-spawn[0])+abs(pt[1]-spawn[1]),pt))
             targets=[list(spot)]
         need(all(tuple(pt) in accessible and tuple(pt)!=spawn for pt in targets),"Unexpected walking target")
-        digest=sector["source_sha256"]
+        digest=sector.get("source_sha256",sector.get("approved_sha256"))
         need(re.fullmatch(r"[0-9a-f]{64}",digest) is not None,"Missing approved sector digest")
         config="BLUE_UNOVA_NEUTRAL_ROUTE="+json.dumps([mid,spec["grid"],spawn,targets,len(spec["pages"])])
         main="\n".join((cb.replace(hook,""),helper,config,probe)).encode("utf-8")
         items[slug]=(src,main,{**spec,"approved_sha256":digest},targets)
     if spec.get("sectors"):
         need(seen==walk,"An approved confined floor was omitted")
+    if selected is not None:
+        need(set(items)==selected,"An intended new interior was not selected")
     return items
 
 
