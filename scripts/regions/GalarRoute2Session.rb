@@ -71,7 +71,7 @@ module BlueGalarRoute2Session
     def opening_receipt(meta)
       row=starter_receipt(meta)
       chapter=@opening.call
-      row && chapter&&chapter.respond_to?(:route2_ready?)&&chapter.route2_ready?==true&&
+      row && chapter&&chapter.respond_to?(:route2_ready?)&&chapter.route2_ready? == true&&
         {owner_id:row[:owner_id],starter_personal_id:row[:personal_id],starter:row[:species],center_complete:true}.freeze
     end
     def authenticate(map,i,owner)
