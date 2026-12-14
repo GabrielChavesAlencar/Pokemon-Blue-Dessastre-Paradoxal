@@ -8,10 +8,10 @@ def check(v,s);raise s unless v;end
 end
 examples=[
   ' [null,true,false,0,-9,{"cidade":"Cerimônia","grupos":[7000,7012]}] ',
-  '{"escapes":"\\u00e7\\ud83d\\ude80","a":"\\t\\n\\r\\b\\f\\\"\\/"}',
+  '{"escapes":"\\u00e7\\ud83d\\ude80","a":"\\t\\n\\r\\b\\f\"\\/"}',
   '{"asset":"Graphics/Tilesets/Galar.png","record":["sword",false,7001,{"zero":0}]}'
 ]
-examples.each{|raw|check(out.parse(raw)==JSON.parse(raw),"embedded parser mismatch")}
+examples.each{|raw|check(JSON.parse(raw)==out.parse(raw),"embedded parser mismatch")}
 bad=['{"dup":1,"dup":2}','{"dup":1,"\\u0064up":2}','[01]','[1.0]','[1e2]','[2,]','{"x":true,}',
      'false false','"\\ud800"','"\\udc00"',"\"\xff\"".b,'['*28+'0'+']'*28,'x'*262145]
 bad.each do |raw|
