@@ -7,7 +7,7 @@ module BlueGalarRailEngineEnvelope
 end
 r=JSON.parse(File.binread(File.join(result,"receipt.json")))
 def need(ok,why);raise why unless ok;end
-need(r["grass"].size==95&&!r["armed"]&&!r["field_methods_active"]&&r["spawn_rate"].nil?,"wrong candidate source")
+need(r["grass"].size==r["effective_ground_grass"]&&r["original_any_layer_grass"]==95&&!r["armed"]&&!r["field_methods_active"]&&r["spawn_rate"].nil?,"wrong candidate source")
 MockGrass=Struct.new(:map_id,:tag) do
   def terrain_tag(*);Struct.new(:id).new(tag);end
 end

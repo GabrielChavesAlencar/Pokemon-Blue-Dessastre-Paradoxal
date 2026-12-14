@@ -83,13 +83,15 @@ def stage(south,lift,interiors,archive,out):
     new_lobby=pages.mount_only_pages(lobby,actors({"lobby_registrar":tile}))
     (out/"Map7002.candidate.rxdata").write_bytes(new_city)
     (out/"lobby.candidate.rxdata").write_bytes(new_lobby)
+    exact_rooms={k:{label:sha((room/(k+suf)).read_bytes()) for label,suf in
+      (("role_sha256","-role.rxdata"),("atlas_sha256","-atlas.png"))} for k in room_info["rooms"]}
     proof={}
     for k,(xy,st,f) in (*city_contacts.items(),("lobby_registrar",tile)):
         eid,sprite=CAST[k]
         proof[k]=dict(role="motostoke_lobby" if k=="lobby_registrar" else "city",id=eid,
             action=xy,stand=st,face=f,sprite=sprite)
     (out/"receipt.json").write_text(json.dumps(dict(city={"id":7002,"base":sha(raw),"candidate":sha(new_city)},
-        lobby={"id":None,"base":sha(lobby),"candidate":sha(new_lobby)},contacts=proof,
+        lobby={"id":None,"base":sha(lobby),"candidate":sha(new_lobby)},contacts=proof,room_assets=exact_rooms,
         preserved_city_actions=[7336,7345,7346],lower_to_upper_walk=False,city_inn_active=False,
         stadium_active=False,placeholder_art=["center_sonia","lobby_registrar"],native=False,armed=False,installer=False),
         sort_keys=True,indent=2)+"\n",encoding="utf-8")

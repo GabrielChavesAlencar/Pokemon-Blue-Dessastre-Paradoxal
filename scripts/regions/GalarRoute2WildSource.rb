@@ -12,8 +12,8 @@ module BlueGalarRoute2WildSource
 
   def self.prepare(revision:,map_pin:,grass:,width:,height:,verify:,eligible:,edition:)
     return nil unless PINS.key?(revision)&&map_pin.is_a?(String)&&map_pin.match?(/\A[0-9a-f]{64}\z/)&&
-      [width,height].all?{|n|n.is_a?(Integer)&&n.between?(12,512)}&&grass.is_a?(Array)&&grass.size==95&&
-      grass.uniq.size==95&&grass.all?{|t|t.is_a?(Array)&&t.size==2&&t.all?{|n|n.is_a?(Integer)&&n>=0}&&
+      [width,height].all?{|n|n.is_a?(Integer)&&n.between?(12,512)}&&grass.is_a?(Array)&&grass.size.between?(1,95)&&
+      grass.uniq.size==grass.size&&grass.all?{|t|t.is_a?(Array)&&t.size==2&&t.all?{|n|n.is_a?(Integer)&&n>=0}&&
         t[0]<width&&t[1]<height}&&[verify,eligible,edition].all?{|p|p.is_a?(Proc)}
     signature=BlueGalarRailEngineEnvelope.sha256((["galar:route2:wild:v1",map_pin,"#{width},#{height}"]+
       grass.sort.map{|p|p.join(",")}).join("\n"))

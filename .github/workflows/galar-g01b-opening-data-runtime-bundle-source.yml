@@ -42,6 +42,12 @@ on:
       - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
       - 'scripts/regions/GalarRoute2WildSource.rb'
       - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
+      - 'qa/mapid_lab/galar_g02_south_delta.py'
+      - 'qa/mapid_lab/galar_g02_motostoke_first_visit_pages.py'
+      - 'scripts/regions/GalarRoute2WildSource.rb'
+      - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
+      - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
+      - 'qa/mapid_lab/galar_g02_motostoke_world_compose.py'
 permissions:
   contents: read
 concurrency:
@@ -237,6 +243,8 @@ jobs:
             /Data/Scripts/010_Data/002_PBS data/006_Item.rb
             /Data/Scripts/010_Data/002_PBS data/013_Encounter.rb
             /Data/Scripts/010_Data/001_Hardcoded data/013_EncounterType.rb
+            /Data/Scripts/010_Data/001_Hardcoded data/011_TerrainTag.rb
+            /Data/Scripts/004_Game classes/004_Game_Map.rb
             /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
             /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
       - name: Checkout just the already tested Route 2 reference
@@ -342,8 +350,9 @@ jobs:
           for source in "$RUNNER_TEMP/g02-south-arm"/*.rb; do ruby -c "$source"; done
           "$py" qa/mapid_lab/galar_g02_motostoke_hotel_ceremony.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony"
           ruby -c scripts/regions/GalarMotostokeEntry.rb
-          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-route2-wild"
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-south-rekeyed" pinned_essentials "$RUNNER_TEMP/g02-route2-wild"
           ruby qa/mapid_lab/galar_g02_route2_wild_fixture.rb "$RUNNER_TEMP/g02-route2-wild"
+          "$py" qa/mapid_lab/galar_g02_motostoke_world_compose.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g02-motostoke-catalog" signed_stock_subset "$RUNNER_TEMP/g02-motostoke-merged"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -379,5 +388,6 @@ jobs:
             ${{ runner.temp }}/g02-south-arm/receipt.json
             ${{ runner.temp }}/g02-motostoke-hotel-ceremony/receipt.json
             ${{ runner.temp }}/g02-route2-wild/receipt.json
+            ${{ runner.temp }}/g02-motostoke-merged/receipt.json
           if-no-files-found: error
           retention-days: 7

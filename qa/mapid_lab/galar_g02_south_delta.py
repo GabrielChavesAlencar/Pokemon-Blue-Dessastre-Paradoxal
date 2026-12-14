@@ -33,7 +33,7 @@ def load_checked(base,rel,want):
     ck(sha(raw)==want,"asset identity mismatch: "+rel)
     return raw
 
-def audit_stock(dir_,witness):
+def audit_stock(dir_,witness,watch=PEERS):
     # Reuse exact stock preimage semantics and expand its watched set.
     ref=witness["stock_commit"]
     def git(*v):return subprocess.check_output(["git","-C",str(dir_),*v])
@@ -61,7 +61,7 @@ def audit_stock(dir_,witness):
         m=re.fullmatch(r"Data/Map(\d+)\.rxdata",path)
         if m:
             number+=1
-            ck(int(m[1]) not in PEERS,"new candidate map is present in stock data")
+            ck(int(m[1]) not in watch,"new candidate map is present in stock data")
             for e in M.loads(b).attrs["@events"].values():
                 for p in e.attrs["@pages"]:
                     for cmd in p.attrs["@list"]:
@@ -70,14 +70,14 @@ def audit_stock(dir_,witness):
                         x=cmd.attrs["@parameters"]
                         ck(len(x)>=2 and not (x[0]==0 and x[1] in PEERS),"stock Action targets new candidate")
         elif path in ("Data/MapInfos.rxdata","Data/map_metadata.dat"):
-            ck(not PEERS&set(M.loads(b)),"new candidate overlaps stock definitions")
+            ck(not watch&set(M.loads(b)),"new candidate overlaps stock definitions")
         elif path=="Data/map_connections.dat":
-            ck(all(not PEERS&{e[0],e[3]} for e in M.loads(b)),"stock connection already links new candidate")
+            ck(all(not watch&{e[0],e[3]} for e in M.loads(b)),"stock connection already links new candidate")
         elif path.startswith("PBS/"):
-            ck(not re.search(r"(?<!\d)(?:7002|7039|7042)(?!\d)",b.decode("utf-8-sig")),"stock metadata conflicts")
+            ck(not re.search(r"(?<!\d)(?:"+"|".join(map(str,sorted(watch)))+r")(?!\d)",b.decode("utf-8-sig")),"stock metadata conflicts")
     ck([number,commands,inventory.hexdigest()]==[207,1123,witness["inventory_sha256"]],"did not audit all original stock maps")
     return {"checked_map_count":number,"fixed_or_variable_commands":commands,"source_inventory_sha256":inventory.hexdigest(),
-            "southern_ids_absent_in_stock":sorted(PEERS),"dynamic_script_transfers_claimed":False}
+            "southern_ids_absent_in_stock":sorted(watch),"dynamic_script_transfers_claimed":False}
 
 def stage(world,land,actions,sonia,stock,out):
     root=Path(os.environ["RUNNER_TEMP"]).resolve()
