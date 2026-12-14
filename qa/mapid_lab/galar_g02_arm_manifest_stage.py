@@ -58,11 +58,13 @@ def build(world,out):
     hop=b"defined?(BlueGalarFirstHopBattle) && BlueGalarFirstHopBattle.authored_opponents?(args[4])"
     r02=b"defined?(BlueGalarRoute2HopCheckpoint) && BlueGalarRoute2HopCheckpoint.authored_opponents?(args[4])"
     r03=b"defined?(BlueGalarMotostokeHopOpponent) && BlueGalarMotostokeHopOpponent.authored_opponents?(args[4])"
-    campaign=swap(campaign,hop,b"("+hop+b") || ("+r02+b") || ("+r03+b")")
+    bede=b"defined?(BlueGalarFirstMineBedeOpponent) && BlueGalarFirstMineBedeOpponent.authored_opponents?(args[4])"
+    campaign=swap(campaign,hop,b"("+hop+b") || ("+r02+b") || ("+r03+b") || ("+bede+b")")
     line=b"      value=super\n      return value unless BlueCampaign.active?"
     cash=b"      return value if defined?(BlueGalarRoute2HopCheckpoint) && BlueGalarRoute2HopCheckpoint.authored_payout?(self)\n"
     r03_cash=b"      return value if defined?(BlueGalarMotostokeHopOpponent) && BlueGalarMotostokeHopOpponent.authored_payout?(self)\n"
-    result["Campaign.route2-qa.rb"]=swap(campaign,line,b"      value=super\n"+cash+r03_cash+b"      return value unless BlueCampaign.active?")
+    bede_cash=b"      return value if defined?(BlueGalarFirstMineBedeOpponent) && BlueGalarFirstMineBedeOpponent.authored_payout?(self)\n"
+    result["Campaign.route2-qa.rb"]=swap(campaign,line,b"      value=super\n"+cash+r03_cash+bede_cash+b"      return value unless BlueCampaign.active?")
     out.mkdir()
     for k,v in result.items():
         ck(b"require \"digest\"" not in v and b"require \"json\"" not in v,"foreign embedded dependency "+k)

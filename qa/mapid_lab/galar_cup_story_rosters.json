@@ -1,0 +1,448 @@
+{
+  "schema": "galar-cup-base-story-rosters-v1",
+  "reference_sections": {
+    "cup": "https://www.serebii.net/swordshield/championcup.shtml",
+    "tower": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_17",
+    "rose": "https://dexvoyage.com/bosses/sword-shield/chairman-rose/"
+  },
+  "roles": 14,
+  "rows": [
+    {
+      "role": "wyndon_semifinal_marnie",
+      "name": "Marnie",
+      "gender": "female",
+      "edition": "both",
+      "party": [
+        [
+          "LIEPARD",
+          47
+        ],
+        [
+          "TOXICROAK",
+          47
+        ],
+        [
+          "SCRAFTY",
+          47
+        ],
+        [
+          "MORPEKO",
+          48
+        ],
+        [
+          "GRIMMSNARL",
+          49
+        ]
+      ],
+      "ace": "GRIMMSNARL",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_semifinal_hop",
+      "name": "Hop",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "DUBWOOL",
+          48
+        ],
+        [
+          "CORVIKNIGHT",
+          48
+        ],
+        [
+          "PINCURCHIN",
+          47
+        ],
+        [
+          "SNORLAX",
+          47
+        ],
+        [
+          "INTELEON",
+          49
+        ]
+      ],
+      "ace": "INTELEON",
+      "transform": "dynamax",
+      "player_starter": "GROOKEY"
+    },
+    {
+      "role": "wyndon_semifinal_hop",
+      "name": "Hop",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "DUBWOOL",
+          48
+        ],
+        [
+          "CORVIKNIGHT",
+          48
+        ],
+        [
+          "PINCURCHIN",
+          47
+        ],
+        [
+          "SNORLAX",
+          47
+        ],
+        [
+          "RILLABOOM",
+          49
+        ]
+      ],
+      "ace": "RILLABOOM",
+      "transform": "dynamax",
+      "player_starter": "SCORBUNNY"
+    },
+    {
+      "role": "wyndon_semifinal_hop",
+      "name": "Hop",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "DUBWOOL",
+          48
+        ],
+        [
+          "CORVIKNIGHT",
+          48
+        ],
+        [
+          "PINCURCHIN",
+          47
+        ],
+        [
+          "SNORLAX",
+          47
+        ],
+        [
+          "CINDERACE",
+          49
+        ]
+      ],
+      "ace": "CINDERACE",
+      "transform": "dynamax",
+      "player_starter": "SOBBLE"
+    },
+    {
+      "role": "rose_tower_oleana",
+      "name": "Oleana",
+      "gender": "female",
+      "edition": "both",
+      "party": [
+        [
+          "FROSLASS",
+          50
+        ],
+        [
+          "TSAREENA",
+          50
+        ],
+        [
+          "SALAZZLE",
+          50
+        ],
+        [
+          "MILOTIC",
+          51
+        ],
+        [
+          "GARBODOR",
+          52
+        ]
+      ],
+      "ace": "GARBODOR",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_finals_bede",
+      "name": "Bede",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "MAWILE",
+          51
+        ],
+        [
+          "GARDEVOIR",
+          51
+        ],
+        [
+          "RAPIDASH",
+          52,
+          1
+        ],
+        [
+          "HATTERENE",
+          53
+        ]
+      ],
+      "ace": "HATTERENE",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_finals_nessa",
+      "name": "Nessa",
+      "gender": "female",
+      "edition": "both",
+      "party": [
+        [
+          "GOLISOPOD",
+          51
+        ],
+        [
+          "PELIPPER",
+          51
+        ],
+        [
+          "BARRASKEWDA",
+          52
+        ],
+        [
+          "SEAKING",
+          52
+        ],
+        [
+          "DREDNAW",
+          53
+        ]
+      ],
+      "ace": "DREDNAW",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_finals_bea",
+      "name": "Bea",
+      "gender": "female",
+      "edition": "sword",
+      "party": [
+        [
+          "HAWLUCHA",
+          52
+        ],
+        [
+          "GRAPPLOCT",
+          52
+        ],
+        [
+          "SIRFETCHD",
+          53
+        ],
+        [
+          "FALINKS",
+          53
+        ],
+        [
+          "MACHAMP",
+          54
+        ]
+      ],
+      "ace": "MACHAMP",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_finals_allister",
+      "name": "Allister",
+      "gender": "male",
+      "edition": "shield",
+      "party": [
+        [
+          "DUSKNOIR",
+          52
+        ],
+        [
+          "CHANDELURE",
+          52
+        ],
+        [
+          "CURSOLA",
+          53
+        ],
+        [
+          "POLTEAGEIST",
+          53
+        ],
+        [
+          "GENGAR",
+          54
+        ]
+      ],
+      "ace": "GENGAR",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_finals_raihan",
+      "name": "Raihan",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "TORKOAL",
+          53
+        ],
+        [
+          "GOODRA",
+          54
+        ],
+        [
+          "TURTONATOR",
+          54
+        ],
+        [
+          "FLYGON",
+          54
+        ],
+        [
+          "DURALUDON",
+          55
+        ]
+      ],
+      "ace": "DURALUDON",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "energy_plant_rose",
+      "name": "Rose",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "ESCAVALIER",
+          55
+        ],
+        [
+          "FERROTHORN",
+          55
+        ],
+        [
+          "PERRSERKER",
+          55
+        ],
+        [
+          "KLINKLANG",
+          56
+        ],
+        [
+          "COPPERAJAH",
+          57
+        ]
+      ],
+      "ace": "COPPERAJAH",
+      "transform": "gigantamax"
+    },
+    {
+      "role": "wyndon_champion_leon",
+      "name": "Leon",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "AEGISLASH",
+          62
+        ],
+        [
+          "DRAGAPULT",
+          62
+        ],
+        [
+          "HAXORUS",
+          63
+        ],
+        [
+          "SEISMITOAD",
+          64
+        ],
+        [
+          "CINDERACE",
+          64
+        ],
+        [
+          "CHARIZARD",
+          65
+        ]
+      ],
+      "ace": "CHARIZARD",
+      "transform": "gigantamax",
+      "player_starter": "GROOKEY"
+    },
+    {
+      "role": "wyndon_champion_leon",
+      "name": "Leon",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "AEGISLASH",
+          62
+        ],
+        [
+          "DRAGAPULT",
+          62
+        ],
+        [
+          "HAXORUS",
+          63
+        ],
+        [
+          "MRRIME",
+          64
+        ],
+        [
+          "INTELEON",
+          64
+        ],
+        [
+          "CHARIZARD",
+          65
+        ]
+      ],
+      "ace": "CHARIZARD",
+      "transform": "gigantamax",
+      "player_starter": "SCORBUNNY"
+    },
+    {
+      "role": "wyndon_champion_leon",
+      "name": "Leon",
+      "gender": "male",
+      "edition": "both",
+      "party": [
+        [
+          "AEGISLASH",
+          62
+        ],
+        [
+          "DRAGAPULT",
+          62
+        ],
+        [
+          "HAXORUS",
+          63
+        ],
+        [
+          "RHYPERIOR",
+          64
+        ],
+        [
+          "RILLABOOM",
+          64
+        ],
+        [
+          "CHARIZARD",
+          65
+        ]
+      ],
+      "ace": "CHARIZARD",
+      "transform": "gigantamax",
+      "player_starter": "SOBBLE"
+    }
+  ],
+  "native": false,
+  "source_scope": "story teams only; ace intent is descriptive, not a globally enabled battle flag; base forms unless numbered; no rematches, items, or moves invented"
+}

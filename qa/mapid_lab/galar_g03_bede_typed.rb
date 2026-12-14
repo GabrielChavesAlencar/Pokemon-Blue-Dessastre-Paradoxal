@@ -8,6 +8,7 @@ module GameData
   module InstanceMethods
     def get_property_for_PBS(_);nil;end
   end
+  class Item;end
   module Stat
     def self.each_main;end
   end
@@ -30,6 +31,7 @@ need(ENV["GITHUB_ACTIONS"]=="true"&&File.realpath(File.dirname(out))==temp&&
   File.realpath(File.dirname(world))==temp&&!File.symlink?(world)&&!File.exist?(out)&&!File.symlink?(out),
   "use fresh hosted scratch only")
 {
+  "006_Item.rb"=>"94ac69921fb4a3c22c730d5155d3a559a3d6afb5",
   "014_TrainerType.rb"=>"ec3ac2a158ca924543033775f236e99f31b216ab",
   "015_Trainer.rb"=>"7c50a1f353ce87be5b3c83c0b9e4320c6ada6582"
 }.each{|file,hash|
@@ -55,7 +57,13 @@ need(raw==[[:SOLOSIS,13],[:GOTHITA,15],[:HATENNA,16]]&&roster.lines.any?{|l|l.st
 skills=[%i[ENDEAVOR CONFUSION],%i[PSYBEAM TICKLE POUND],%i[CONFUSION ROUND DISARMINGVOICE]]
 need(skills.flatten.all?{|m|moves.key?(m)}&&raw.all?{|sp,_|species.key?(sp)},"species or moves missing from stock")
 team=raw.zip(skills).map{|(sp,lv),actions|{species:sp,level:lv,moves:actions}}
+rope=:BLUE_GALAR_ESCAPE_ROPE
+rope_data=GameData::Item.new(id:rope,real_name:"Corda de Fuga de Galar",real_name_plural:"Cordas de Fuga de Galar",
+  pocket:8,price:0,field_use:2,flags:["KeyItem"],consumable:false,
+  real_description:"Corda reutilizável para voltar à entrada da Mina de Galar.",pbs_file_suffix:"galar_first_mine")
+need(rope_data.is_key_item?&&!rope_data.consumed_after_use?&&rope_data.field_use==2,"wrong regional rope")
 entries={
+ "items.dat"=>[rope,rope_data],
  "trainer_types.dat"=>[tag,GameData::TrainerType.new(id:tag,real_name:"Treinador Pokémon",gender:0,
     base_money:120,pbs_file_suffix:"galar_first_mine")],
  "trainers.dat"=>[key,GameData::Trainer.new(id:key,trainer_type:tag,real_name:"Bede",version:0,

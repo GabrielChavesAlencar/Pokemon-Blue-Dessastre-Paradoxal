@@ -7,9 +7,9 @@ module BlueGalarFirstMineCampaignBinding
     mine_to_r04:[2,3],r04_to_mine:[3,0],r04_to_turffield:[3,4],turffield_to_r04:[4,0]}
       .transform_values(&:freeze).freeze
 
-  def self.mount!(revision:,maps:,actors:,isolated:,attest:,starter:,hop_won:,battle:,rope_item:,rope_authorize:,rope_travel:)
-    return false if @active||!PINS.key?(revision)||![isolated,attest,starter,hop_won,battle,rope_authorize,rope_travel]
-      .all?{|fn|fn.is_a?(Proc)}||isolated.call!=true||!maps.is_a?(Hash)||!actors.is_a?(Hash)||
+  def self.mount!(revision:,maps:,actors:,isolated:,attest:,starter:,hop_won:,battle:nil,rope_item:,rope_authorize:,rope_travel:)
+    return false if @active||!PINS.key?(revision)||![isolated,attest,starter,hop_won,rope_authorize,rope_travel]
+      .all?{|fn|fn.is_a?(Proc)}||(battle&&!battle.is_a?(Proc))||isolated.call!=true||!maps.is_a?(Hash)||!actors.is_a?(Hash)||
       maps.keys.sort!=BlueGalarFirstMineNative::MAPS.keys.sort||actors.keys.sort!=BlueGalarFirstMineNative::ACTORS.keys.sort||
       !maps.values.all?{|p|p.is_a?(String)&&p.match?(/\A[0-9a-f]{64}\z/)}
     return false unless actors.values.all?{|r|r.is_a?(Array)&&r.length==3&&r.first(2).all?{|xy|
@@ -36,12 +36,21 @@ module BlueGalarFirstMineCampaignBinding
       @story=BlueGalarFirstMineStory.configure!(pins:pins,rope_item:item,verify:method(:evidence).to_proc,
         starter:@starter,hop_won:@hop,travel:@rope_travel)
       return false unless @story
+      if !@battle
+        @battle=BlueGalarFirstMineBedeOpponent.bind(verify_contact:method(:bede_contact?).to_proc,
+          verify_owner:->(identity){owner==identity})
+        return false unless @battle
+      end
       return false unless BlueGalarNativeActionTransit.configure!(scope: :first_mine,cohort:@revision,
         verify:method(:step_proof).to_proc,accepted:method(:accepted).to_proc)==true
       BlueGalarFirstMineNative.configure!(pins:@maps,owner:method(:owner).to_proc,
         maps:method(:verify_map).to_proc,approved_actors:@actors,precondition:method(:permitted).to_proc,
         arm_transfer:->(ticket){BlueGalarNativeActionTransit.arm(:first_mine,ticket)},on_contact:method(:contact).to_proc)
       @ready=true
+    end
+    def rope_available?
+      who=owner
+      who&&(rank(who)||-1)>=2&&$game_map&&verify_map($game_map,:mine,@maps[:mine])&&@story.rope_available?==true
     end
     def rope?(native_request)
       who=owner
@@ -115,6 +124,12 @@ module BlueGalarFirstMineCampaignBinding
       next_rank=STEPS[t[:token]][1]
       who[0].instance_variable_set(STORE,[1,who[2],who[3],next_rank].freeze) if next_rank>rank(who)
       true
+    end
+    def bede_contact?(live,i,who)
+      return false unless owner==who&&verify_map(live,:mine,@maps[:mine])&&$game_player
+      at,stand,face=@actors.fetch(:first_mine_bede)
+      e=i.get_self
+      e&&[e.x,e.y]==at&&[$game_player.x,$game_player.y,$game_player.direction]==[*stand,face]
     end
     def contact(token,who,i)
       dep=rank(who)

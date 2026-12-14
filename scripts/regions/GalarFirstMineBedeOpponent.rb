@@ -26,17 +26,21 @@ module BlueGalarFirstMineBedeOpponent
       actual=foe.party.map{|p|[p.species,p.level,p.form]}
       return nil unless foe.trainer_type==TYPE&&foe.items.empty?&&actual==roster
       return nil unless pbConfirmMessage("Bede: Quero ver o que você sabe fazer.")&&same?(who,i)
-      txn={foe:foe,who:who,i:i,observed:[]}
+      txn={foe:foe,who:who,i:i,starts:0,observed:[]}
       @running=txn
+      EventHandlers.add(:on_start_battle,:blue_galar_first_mine_native_bede,proc{
+        txn[:starts]+=1 if @running.equal?(txn)&&same?(who,i)
+      })
       EventHandlers.add(:on_end_battle,:blue_galar_first_mine_native_bede,proc{|decision,can_lose,*|
         txn[:observed]<<decision if @running.equal?(txn)&&can_lose==true&&same?(who,i)
       })
       setBattleRule("single","canLose","cannotRun","setStyle","outcomeVar",0)
       result=TrainerBattle.start(foe)
-      return nil unless result==true&&txn[:observed]==[1]&&same?(who,i)
+      return nil unless result==true&&txn[:starts]==1&&txn[:observed]==[1]&&same?(who,i)
       {player:who[1],trainer:key,roster:actual.map(&:freeze).freeze,stock_result:1,from_native_battle:true}.freeze
     ensure
       if txn&&@running.equal?(txn)
+        EventHandlers.remove(:on_start_battle,:blue_galar_first_mine_native_bede)
         EventHandlers.remove(:on_end_battle,:blue_galar_first_mine_native_bede)
         $game_temp.clear_battle_rules if $game_temp
         @running=nil

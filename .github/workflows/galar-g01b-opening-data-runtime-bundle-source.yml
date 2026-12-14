@@ -41,6 +41,10 @@ on:
       - 'scripts/regions/GalarMotostokeEntry.rb'
       - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
       - 'scripts/regions/GalarRoute2HiddenEncounters.rb'
+      - 'scripts/regions/GalarMineReusableRope.rb'
+      - 'scripts/regions/GalarFirstMineCampaignBinding.rb'
+      - 'qa/mapid_lab/galar_g03_mine_runtime_seals.py'
+      - 'qa/mapid_lab/galar_g03_mine_world_rekey.py'
       - 'scripts/regions/GalarRoute2WildSource.rb'
       - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
       - 'qa/mapid_lab/galar_g02_south_delta.py'
@@ -412,6 +416,9 @@ jobs:
           verify_receipt 49104370904 007c968a1a9ba0d0435f62c80475b4645d8e4986 .github/workflows/galar-post-ceremony-sealed-layouts.yml 16672560130 909 sha256:4cb18f2d65c126befbd33dc5dd334868877f49e5b9ccce0d03cee273822cc940 galar-post-ceremony-sealed-source-receipt sealed
           ruby qa/mapid_lab/galar_g03_bede_typed.rb "$RUNNER_TEMP/g02-motostoke-world" pinned_essentials signed_stock_subset "$RUNNER_TEMP/g03-bede-typed"
           "$py" qa/mapid_lab/galar_g03_mine_world_port.py "$RUNNER_TEMP/g02-motostoke-world" signed_stock_subset signed_stock_subset approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 approved_g02_interiors/docs/galar/interiores-v1 "$RUNNER_TEMP/g02-original.rar" "$pinned" "$RUNNER_TEMP/g03-bede-typed" "$RUNNER_TEMP/g03-22-map-corridor"
+          "$py" qa/mapid_lab/galar_g03_mine_world_rekey.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g03-22-map-corridor" "$RUNNER_TEMP/g03-22-map-rekeyed"
+          "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-mine-runtime-seals"
+          for src in "$RUNNER_TEMP/g03-mine-runtime-seals"/*.rb; do ruby -c "$src"; done
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -456,5 +463,7 @@ jobs:
             ${{ runner.temp }}/g02-r02-wild-final/receipt.json
             ${{ runner.temp }}/g03-bede-typed/receipt.json
             ${{ runner.temp }}/g03-22-map-corridor/receipt.json
+            ${{ runner.temp }}/g03-22-map-rekeyed/receipt.json
+            ${{ runner.temp }}/g03-mine-runtime-seals/receipt.json
           if-no-files-found: error
           retention-days: 7

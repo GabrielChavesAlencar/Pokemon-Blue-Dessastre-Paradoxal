@@ -106,6 +106,11 @@ module BlueGalarFirstMineStory
 
     # Delegates to a signed native receiver. Never writes a global escape point
     # or sets player coordinates. Consumption is prohibited for this Galar gift.
+    def rope_available?
+      who=identity
+      who&&$game_map&&$game_map.map_id==MINE&&$bag&&$bag.has?(@item)&&
+        read(who)&.values_at(:rope,:mine_entered)==[true,true]
+    end
     def use_rope(receipt)
       who=identity
       return false unless who && $game_map && $game_map.map_id==MINE && $bag && $bag.has?(@item) &&
