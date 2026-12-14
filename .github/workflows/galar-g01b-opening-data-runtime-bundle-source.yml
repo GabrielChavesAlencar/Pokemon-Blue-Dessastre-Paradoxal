@@ -9,6 +9,7 @@ on:
       - 'qa/mapid_lab/galar_g02_rail_cohort.py'
       - 'qa/mapid_lab/galar_g02_final_scratch_world_audit.py'
       - 'qa/mapid_lab/galar_g02_windows_rail_tree.py'
+      - 'qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb'
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
       - 'scripts/regions/GalarRoute1CohortSeal.rb'
       - 'scripts/regions/GalarRoute1CandidateBoot.rb'
@@ -258,6 +259,7 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_rail_cohort.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city" "$RUNNER_TEMP/g02-rail-combined"
           "$py" qa/mapid_lab/galar_g02_final_scratch_world_audit.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json"
           "$py" qa/mapid_lab/galar_g02_windows_rail_tree.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json" "$RUNNER_TEMP/g02-windows-rail-tree"
+          ruby qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb "$RUNNER_TEMP/g02-windows-rail-tree"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
