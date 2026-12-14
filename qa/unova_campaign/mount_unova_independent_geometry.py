@@ -151,6 +151,19 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
             need(reg["key"] == owner and reg[id_field] == mid and reg["state"] == "reserved",
                  "Approved specific registry fields did not prove ownership")
             claimed = {mid,owner}
+        projection_records={
+            "icirrus-moor-v2": ("registry","moor_id","moor_key"),
+            "marvelous-bridge-v1": ("contract","id","key"),
+            "anville-town-v1": ("registration","mapid","key"),
+            "giant-chasm-exterior-v1": ("registry",None,"key"),
+        }
+        if not claimed and slug in projection_records:
+            record_name,id_field,key_field=projection_records[slug]
+            record=g[record_name]
+            recorded_id=record[id_field] if id_field else g["reserved_mapid"]
+            need(recorded_id==mid and record[key_field]==owner,
+                 "Exact projected MapID record did not identify the approved location")
+            claimed={mid,owner}
         if not claimed and isinstance(g.get("registry"),dict):
             reg=g["registry"]
             need(reg.get("key",reg.get("symbol"))==owner and reg.get("id")==mid,
