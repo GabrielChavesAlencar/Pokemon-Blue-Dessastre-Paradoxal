@@ -56,7 +56,7 @@ module BlueGalarRoute6LandGate
     end
     private
     def live_position
-      return nil unless @armed.call==true&&@ledger.road_open?==true&&$game_map&&$game_player&&$game_temp&&
+      return nil unless @armed.call == true && (@ledger.road_open? == true) && $game_map && $game_player && $game_temp&&
         !$game_temp.in_battle&&!$game_temp.player_transferring
       [$game_player.x,$game_player.y].freeze
     end
