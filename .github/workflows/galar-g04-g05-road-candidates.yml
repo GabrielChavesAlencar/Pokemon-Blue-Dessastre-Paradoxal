@@ -9,6 +9,8 @@ on:
       - 'qa/mapid_lab/galar_g04_route6_story_cast.py'
       - 'qa/mapid_lab/galar_g04_route6_land_habitat.py'
       - 'qa/mapid_lab/galar_g04_route6_grass_cast_combine.py'
+      - 'scripts/regions/GalarRoute6LandGate.rb'
+      - 'qa/mapid_lab/galar_g04_route6_land_gate_check.rb'
 permissions:
   contents: read
 jobs:
@@ -58,6 +60,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_route6_story_cast.py "$RUNNER_TEMP/galar-6-9-roads" "$RUNNER_TEMP/g04-route6-story-seats.json" "$RUNNER_TEMP/g04-route6-cast"
           "$py" qa/mapid_lab/galar_g04_route6_land_habitat.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-6-9-roads" "$RUNNER_TEMP/g04-route6-story-seats.json" "$RUNNER_TEMP/g04-route6-habitat"
           "$py" qa/mapid_lab/galar_g04_route6_grass_cast_combine.py "$RUNNER_TEMP/g04-route6-habitat" "$RUNNER_TEMP/g04-route6-cast" "$RUNNER_TEMP/g04-route6-story-seats.json" "$RUNNER_TEMP/g04-route6-combined"
+          ruby -c scripts/regions/GalarRoute6LandGate.rb
+          ruby qa/mapid_lab/galar_g04_route6_land_gate_check.rb "$RUNNER_TEMP/g04-route6-habitat/receipt.json" "$RUNNER_TEMP/g04-route6-combined/receipt.json"
       - name: Upload receipt only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
