@@ -15,6 +15,8 @@ jobs:
           persist-credentials: false
       - name: Verify archived POCO source
         run: python3 android/poco-20261213/verify_delta.py
+      - name: Exercise no-copy inventory and metadata fixtures
+        run: python3 -m unittest discover -s tests -p 'test_android_poco_bgm_audit.py' -v
       - name: Audit all indexed maps and stage Rock Tunnel correction
         run: python3 scripts/music/audit_poco_map_bgm.py --output "$RUNNER_TEMP/android-bgm-audit"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

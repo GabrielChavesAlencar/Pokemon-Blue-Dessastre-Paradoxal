@@ -122,6 +122,40 @@ def stock(raw):
     return result
 
 
+def inventory(path):
+    """Names and lengths only; a byte inventory does not prove playable audio."""
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError("Audio inventory must be an object with relative names as keys")
+    for name, size in value.items():
+        if type(size) is not int or size < 0 or "\\" in name or ":" in name or any(
+            part in {"", ".", ".."} for part in name.split("/")
+        ):
+            raise ValueError("Invalid name or size in relative audio inventory")
+    return {name: size for name, size in value.items()
+            if PurePosixPath(name).suffix.lower() in AUDIO_EXT}
+
+
+def map_metadata(raw):
+    if not raw:
+        return {}
+    records = loads(raw)
+    if not isinstance(records, dict):
+        raise ValueError("Unexpected compiled map_metadata.dat shape")
+    result = {}
+    for mid, record in records.items():
+        if not isinstance(mid, int):
+            raise ValueError("Unexpected compiled map metadata ID")
+        item = attrs(record)
+        if getattr(record, "name", None) != "GameData::MapMetadata":
+            raise ValueError("Unexpected compiled map metadata class")
+        flag = item.get("@dark_map")
+        if flag is not None and type(flag) is not bool:
+            raise ValueError(f"Unexpected compiled darkness flag for {mid}")
+        result[mid] = {"dark_map": bool(flag), "dark_map_attribute_present": "@dark_map" in item}
+    return result
+
+
 def locate(audio, cue, exact):
     if not cue or "\\" in cue or ":" in cue or any(
         part in {"", ".", ".."} for part in cue.split("/")
@@ -147,7 +181,7 @@ def locate(audio, cue, exact):
     return "asset_missing"
 
 
-def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=()):
+def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=(), metadata=None):
     scope, tracks = kanto(raw_cues)
     by_symbol = {symbol: tracks[mid] for mid, (symbol, skip) in scope.items()
                  if not skip and mid in tracks}
@@ -170,6 +204,7 @@ def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=())
                 error = str(exc)
         symbol, preserved = scope.get(mid, ("", False))
         row = {"id": mid, "name": text(attrs(info).get("@name")),
+               "compiled_metadata": None if metadata is None else metadata.get(mid),
                "region_by_id": region, "original_metadata": original, "stock_error": error,
                "map_body_in_input": map_data is not None, "symbol": symbol,
                "preserved_kanto_map": preserved, "runtime_overlays_need_review": list(overlays)}
@@ -243,7 +278,7 @@ def load_archive():
     return files, cfg["maps_in_index"]
 
 
-def inspect(out, game):
+def inspect(out, game, audio_inventory=None):
     if game:
         game = game.resolve()
         def read(name):
@@ -253,10 +288,19 @@ def inspect(out, game):
         audio = {p.relative_to(audio_root).as_posix(): p.stat().st_size
                  for p in audio_root.rglob("*") if p.suffix.lower() in AUDIO_EXT and
                  p.is_file() and p.resolve().is_relative_to(game)} if audio_root.is_dir() else None
-        index = loads(read("Data/MapInfos.rxdata"))
+        if audio_inventory:
+            audio = inventory(audio_inventory)
+        raw_index = read("Data/MapInfos.rxdata")
+        index = loads(raw_index)
+        compiled = read("Data/map_metadata.dat")
         overlays = [path.relative_to(game).as_posix() for path in (game / "Data").glob("blue-mapid-poco-av/*.rb")]
-        return audit(index, read, read("Data/blue-kanto-music.txt"), audio,
-                     styles(read("Data/blue-music.rxdata")), "provided_game_tree", overlays)
+        result = audit(index, read, read("Data/blue-kanto-music.txt"), audio,
+                       styles(read("Data/blue-music.rxdata")), "provided_game_tree", overlays,
+                       metadata=map_metadata(compiled) if compiled is not None else None)
+        result["map_index_sha256"] = sha256(raw_index).hexdigest()
+        result["compiled_map_metadata_sha256"] = sha256(compiled).hexdigest() if compiled else None
+        result["audio_evidence"] = "names_and_sizes_only" if audio_inventory else "scanned_local_filenames_and_sizes"
+        return result
     files, count = load_archive()
     index = loads(files["Data/MapInfos.rxdata"])
     if len(index) != count or not set(TARGET) <= index.keys():
@@ -272,12 +316,18 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--game", type=Path, help="No-save full build source; omit to audit archived delta")
     cli.add_argument("--output", type=Path, required=True, help="New empty directory outside the game")
+    cli.add_argument("--audio-inventory", type=Path,
+                     help="Use a JSON object of Audio/BGM-relative names to lengths rather than copying tracks")
+    cli.add_argument("--require-complete", action="store_true",
+                     help="Fail if any native map under this exact index is absent/unreadable or no BGM inventory is available")
     args = cli.parse_args()
+    if not args.game and (args.audio_inventory or args.require_complete):
+        cli.error("--audio-inventory and --require-complete need --game")
     out = args.output.resolve()
     if args.game and out.is_relative_to(args.game.resolve()):
         cli.error("Output cannot be inside the game")
     out.mkdir(parents=True, exist_ok=False)
-    result = inspect(out, args.game)
+    result = inspect(out, args.game, args.audio_inventory)
     with (out / "android-bgm-audit.json").open("x", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
@@ -285,6 +335,10 @@ def main():
     for row in result["maps"]:
         if row["id"] in TARGET:
             print(json.dumps(row, ensure_ascii=False))
+    if args.require_complete and (result["map_bodies_available"] != result["map_count"] or
+                                  any(row["stock_error"] for row in result["maps"]) or
+                                  not result["assets_available"]):
+        raise SystemExit("Incomplete collection; review the report; not an all-map audit")
 
 
 if __name__ == "__main__":

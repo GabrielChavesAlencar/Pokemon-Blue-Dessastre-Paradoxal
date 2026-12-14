@@ -30,3 +30,19 @@ python3 scripts/music/audit_poco_map_bgm.py --game /caminho/build --output /tmp/
 Esse modo é somente leitura na compilação: não lê saves, inventaria BGM nativo e manifesto Kanto, sinaliza arquivos inexistentes/capitalização/volume zero/abafamento explícito e aponta eventos contendo comandos de áudio ou scripts que precisam de análise. A ausência de autoplay pode indicar herança do mapa anterior ou música acionada por evento; não é motivo para sobrescrever silêncio de propósito. Overlays Lua/Ruby e decisões dinâmicas de região precisam de revisão independente. Presença de arquivo não prova que o decoder do JoiPlay toca o arquivo.
 
 Validação no aparelho quando houver autorização: conferir retorno da Rota 9→10, Centro Pokémon, entrada do Rock Tunnel, 1F→B1F e volta nas duas direções; confirmar tema correto e não apenas som ambiente. Manter o File B intacto.
+
+## Auditoria completa sem copiar a biblioteca de músicas
+
+Não confundir a [oficina de 991 mapas](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48354350315), que o GitHub recria **antes da compilação nativa**, com a instalação JoiPlay de 996 IDs. O delta verificado contém 53 mapas, não um jogo inteiro; a atualização de áudio mais recente do POCO foi feita por cabo e não faz parte desse delta. Não juntar arquivos de uma compilação Windows ou de outra versão só porque os IDs coincidem.
+
+Quando houver autorização para ligar o POCO, identifique a instalação JoiPlay em uso, feche o jogo, confirme que não há atualizador escrevendo e confira o mesmo índice antes e depois da coleta. Use armazenamento temporário isolado e uma lista positiva de caminhos. Colete `Data/MapInfos.rxdata` e exatamente o `Data/MapNNN[N].rxdata` de cada ID do índice; não colete um diretório inteiro. Colete também, se presentes: `Data/blue-kanto-music.txt`, `Data/blue-music.rxdata`, `Data/map_metadata.dat`, `Data/metadata.dat`, `Data/Scripts.rxdata`, `Data/PluginScripts.rxdata` e os adaptadores de áudio realmente carregados pelo boot, como os arquivos `.rb` selecionados de `Data/blue-mapid-poco-av/`. Não leia ou copie `Game.rxdata`, arquivos manuais/automáticos, backups ou outros perfis. Valide MapInfos, scripts e configurações por SHA-256; mantenha a coleta privada.
+
+Para `Audio/BGM`, registre somente nomes relativos exatos e tamanhos em bytes, sem mover/copiar faixas, em JSON como `{"Kanto/1-34. Mt. Moon.mp3":123456}`. Preserve a capitalização e inclua arquivos vazios para que sejam sinalizados. Rode:
+
+```sh
+python3 scripts/music/audit_poco_map_bgm.py --game /caminho/snapshot-sem-saves \
+  --audio-inventory /caminho/bgm-inventory.json --require-complete \
+  --output /tmp/mapid-bgm-completo
+```
+
+Com `--require-complete`, a falta de qualquer mapa do índice, erro no parser ou ausência de inventário retorna erro. Isso não certifica sons como reproduzidos: o auditor mostra o estado por ID e separa pistas nativas, eventos e sobreposições que ainda exigem revisão. Quando `Data/map_metadata.dat` está disponível, o relatório também mostra o `dark_map` compilado (não testa existência do sprite de escuridão durante jogo). Teste no JoiPlay com volume de mídia audível e sem salvar: R9 → R10 → Centro, Rota 10 → Rock Tunnel 1F → B1F → retorno, e cuidado com música puxada por evento e silêncio intencional.
