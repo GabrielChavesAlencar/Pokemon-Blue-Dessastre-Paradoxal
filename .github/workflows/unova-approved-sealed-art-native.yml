@@ -1,0 +1,116 @@
+name: Unova - testar só a arte selada no Game.exe
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-approved-sealed-art-native.yml'
+permissions:
+  contents: read
+concurrency:
+  group: unova-approved-sealed-art-native
+  cancel-in-progress: true
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: |
+            docs/mapas-aprovados/unova/lotes-iniciais
+            docs/mapas-aprovados/unova/interiores-lote-47-v1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar Data e PBS da base QA pinada
+        env:
+          DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+        run: |
+          set -eu
+          stock="$RUNNER_TEMP/unova-v5-stock"
+          git init --quiet "$stock"
+          git -C "$stock" sparse-checkout init --cone
+          git -C "$stock" sparse-checkout set Data PBS
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
+          git -C "$stock" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
+      - name: Validar lotes em isolamento e conferir os MapIDs
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          for grupo in dragonspiral-art badge-gates-art; do
+            python qa/unova_campaign/run_unova_approved_sealed_art_native.py --case "$grupo" --stock "$RUNNER_TEMP/unova-v5-stock" --initial .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --late .unova-approved/docs/mapas-aprovados/unova/interiores-lote-47-v1 --preflight "$RUNNER_TEMP/unova-sealed-art-$grupo"
+          done
+  native:
+    needs: preflight
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [dragonspiral-art, badge-gates-art]
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: .
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      GIT_CONFIG_KEY_1: core.eol
+      GIT_CONFIG_VALUE_1: lf
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: |
+            docs/mapas-aprovados/unova/lotes-iniciais
+            docs/mapas-aprovados/unova/interiores-lote-47-v1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - name: Testar pixels no motor sem mover o jogador ou abrir portais
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow indisponível' }
+          python qa/unova_campaign/run_unova_approved_sealed_art_native.py --case "${{ matrix.group }}" --stock "$env:RUNNER_TEMP/blue-mapid-donor" --initial .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --late .unova-approved/docs/mapas-aprovados/unova/interiores-lote-47-v1 --mesa "$env:RUNNER_TEMP/blue-mapid-mesa" --receipt "$env:RUNNER_TEMP/blue-unova-sealed-art-${{ matrix.group }}.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: unova-sealed-art-${{ matrix.group }}
+          path: ${{ runner.temp }}/blue-unova-sealed-art-${{ matrix.group }}.json
+          if-no-files-found: warn
+          retention-days: 14
