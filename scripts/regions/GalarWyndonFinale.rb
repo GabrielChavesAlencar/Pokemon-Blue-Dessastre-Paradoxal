@@ -34,15 +34,21 @@ module BlueGalarWyndonFinale
     finals_raihan: :wyndon_finals_raihan,chairman_rose: :energy_plant_rose,champion_leon: :wyndon_champion_leon
   }.freeze
 
-  def self.bind(owner:,edition:,galar_eight_badges:,verify:,rose_line:nil)
+  def self.bind(owner:,edition:,galar_eight_badges:,verify:,rose_line:nil,tower_rooms:nil)
     return nil unless EDITION.key?(edition)&&[owner,galar_eight_badges,verify].all?{|cb|cb.is_a?(Proc)}
     return nil if rose_line && ![:key_valid_for_chapter?,:progress?,:elevator_can_start?].all?{|f|rose_line.respond_to?(f)}
-    Story.new(owner,edition,galar_eight_badges,verify,rose_line)
+    if tower_rooms
+      return nil unless tower_rooms.is_a?(Hash)&&tower_rooms.keys.sort==[:elevator,:office]&&
+        tower_rooms.values.all?{|m|m.is_a?(Integer)&&m.between?(7000,7999)&&!MAP.values.include?(m)}&&
+        tower_rooms.values.uniq.size==2&&rose_line
+      tower_rooms=tower_rooms.dup.freeze
+    end
+    Story.new(owner,edition,galar_eight_badges,verify,rose_line,tower_rooms)
   end
 
   class Story
-    def initialize(owner,edition,badges,verify,rose_line)
-      @owner,@edition,@badge,@verify,@rose_line=owner,edition,badges,verify,rose_line
+    def initialize(owner,edition,badges,verify,rose_line,tower_rooms)
+      @owner,@edition,@badge,@verify,@rose_line,@tower_rooms=owner,edition,badges,verify,rose_line,tower_rooms
     end
 
     def next_event
@@ -76,7 +82,10 @@ module BlueGalarWyndonFinale
       when :tower_key
         @rose_line&.key_valid_for_chapter?(witness)==true
       when :tower_elevator
-        witness[:map]==MAP.fetch(where)&&@rose_line&.elevator_can_start?(witness)==true
+        witness[:map]==(@tower_rooms ? @tower_rooms.fetch(:elevator) : MAP.fetch(where))&&
+          @rose_line&.elevator_can_start?(witness)==true
+      when :oleana,:leon_reunited
+        witness[:map]==(@tower_rooms ? @tower_rooms.fetch(:office) : MAP.fetch(where))
       else
         witness[:map]==MAP.fetch(where)
       end

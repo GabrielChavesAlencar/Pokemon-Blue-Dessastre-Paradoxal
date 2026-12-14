@@ -27,24 +27,42 @@ def certify(folder,slug,bands,cuts,mid,side):
         row=cut["global_south_row"]
         ck(row==bx,"wrong declared seam row")
         options=[]
-        for x in cut["reciprocal_dry_candidates_x"]:
-            nn=(x,north.h-2); nc=(x,north.h-1)
-            sc=(x,0); sn=(x,1)
-            if any(p in m.grass or m.flags.get(p,15)==15 for m,p in [(north,nn),(north,nc),(south,sc),(south,sn)]):
+        rejects={"not_dry":0,"not_sealed":0,"not_contiguous":0}
+        candidates=cut["reciprocal_dry_candidates_x"]
+        required=cut.get("story_crossing_required",False)
+        permitted=cut.get("original_required_candidates",[]) if required else candidates
+        for x in permitted:
+            nc=(x,north.h-1);sc=(x,0)
+            if any(p in m.grass or m.flags.get(p,15)==15 for m,p in ((north,nc),(south,sc))):
+                rejects["not_dry"]+=1
                 continue
-            if not(north.flags[nc]&1 and south.flags[sc]&8):continue
-            no=north.distances(nn); so=south.distances(sn)
-            if nc not in no or sc not in so:continue
-            ck(no[nc]==1 and so[sc]==1,"cap not adjacent")
-            options.append((min(len(no),len(so)),abs(x-(north.w//2)),x,nn,nc,sn,sc))
+            if not(north.flags[nc]&1 and south.flags[sc]&8):
+                rejects["not_sealed"]+=1
+                continue
+            def contact_options(plane,cap):
+                ret=[]
+                for face,dx,dy,_out,_in in dry.DIR:
+                    stand=cap[0]-dx,cap[1]-dy
+                    if plane.seat(stand,cap):
+                        seen=plane.distances(stand)
+                        if seen.get(cap)==1:ret.append((len(seen),stand,face))
+                return sorted(ret,key=lambda r:(-r[0],r[1],r[2]))
+            left=contact_options(north,nc);right=contact_options(south,sc)
+            if not left or not right:
+                rejects["not_contiguous"]+=1
+                continue
+            a,nn,nface=left[0];b,sn,sface=right[0]
+            options.append((min(a,b),abs(x-(north.w//2)),x,nn,nc,sn,sc,nface,sface))
         # Never fake a passage by creating a dry bit through a fence or lake.
         if not options:
-            proposals.append({"boundary_row":row,"status":"sealed_no_contiguous_dry_stands"})
+            proposals.append({"boundary_row":row,"status":"sealed_no_contiguous_dry_stands",
+              "required":required,"original_bridges":len(candidates),"qualified_original":len(permitted),"rejected":rejects})
             continue
-        count,_distance,x,nn,nc,sn,sc=min(options,key=lambda x:(-x[0],x[1],x[2]))
-        proposals.append({"boundary_row":row,"directional_caps":[{"band":i,"stand":nn,"cap":nc,"face":2,
+        count,_distance,x,nn,nc,sn,sc,nface,sface=min(options,key=lambda x:(-x[0],x[1],x[2]))
+        proposals.append({"boundary_row":row,"required":required,"original_bridges":len(candidates),
+          "qualified_original":len(permitted),"rejected":rejects,"directional_caps":[{"band":i,"stand":nn,"cap":nc,"face":nface,
                  "target_band":i+1,"target_stand":sn,"landing_face":2},
-              {"band":i+1,"stand":sn,"cap":sc,"face":8,"target_band":i,"target_stand":nn,"landing_face":8}],
+              {"band":i+1,"stand":sn,"cap":sc,"face":sface,"target_band":i,"target_stand":nn,"landing_face":8}],
           "dry_side_component_min":count,"existing_collision_kept":True,"map_ids_assigned":False,"x":x})
     return proposals
 def stage(exteriors,roads,vault,out):
@@ -61,9 +79,12 @@ def stage(exteriors,roads,vault,out):
     for slug,row in rd["rooms"].items():
         pending[slug]=certify(roads,slug,row["bands"],row["sealed_seam_candidates"],row["reserved_id"],"road")
     count=sum("directional_caps" in r for proof in pending.values() for r in proof)
-    ck(count>0,"no authored dry seam survived exact corridor inputs")
+    missing=[(name,r) for name,reports in pending.items() for r in reports if r.get("required") and not r.get("directional_caps")]
     answer={"schema":"galar-hammerlocke-corridor-band-source-v1","reviewed":pending,"source_vault":sha((vault/"receipt.json").read_bytes()),
-      "paired":count,"assigned_map_ids":0,"geometry_changed":False,"native":False,"installer":False}
+      "paired":count,"missing_required":missing,"assigned_map_ids":0,"geometry_changed":False,"native":False,"installer":False}
     out.write_text(json.dumps(answer,sort_keys=True)+"\n",encoding="utf8")
+    for name,reports in pending.items():
+        print("band_audit",name,[(r["boundary_row"],r.get("required"),r.get("original_bridges"),r.get("rejected")) for r in reports])
+    ck(count>0 and not missing,"missing exact protected band stance; inspect reported rejection counts")
     print("MAPID_GALAR_G04_G05_SIGNED_BAND_ACTION_STANCES_OK pairs=%d native=false ids=0"%count)
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

@@ -105,7 +105,11 @@ def stage(art,seed,out):
         for x,y in cells:
             flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in cells)
         pictures=earlier.render_layers(im,cells,set(),w,h)
-        groups,seams=split_bands(pictures,flags,cells,w,h)
+        protect=None
+        if role_key=="hammerlocke":
+            endpoints=[anchor,*target,approach[0]]
+            protect=(min(y for x,y in endpoints),max(y for x,y in endpoints),frozenset(reach))
+        groups,seams=split_bands(pictures,flags,cells,w,h,protect)
         proof=[]
         for i,(lo,hi,count) in enumerate(groups):
             masks=[r[:] for r in flags[lo:hi]]

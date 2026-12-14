@@ -4,6 +4,7 @@ Ground not labelled road stays blocked. Height, grass, water and all routing
 must be handled by separate signed adapters, never inferred from a flat mask.
 """
 from collections import deque
+from functools import lru_cache
 from hashlib import sha256
 import io
 import json
@@ -37,7 +38,7 @@ def distances(begin,cells):
 # Pack into the stock atlas budget. Only oversized maps get detached
 # horizontal bands. Keep the exact full-board image and original movement
 # proof; never allocate more live map IDs here.
-def split_bands(layers,flags,road,w,h):
+def split_bands(layers,flags,road,w,h,protected=None):
     token_rows=[]
     for y in range(h):
         by_x=[]
@@ -46,6 +47,7 @@ def split_bands(layers,flags,road,w,h):
             by_x.append(tuple((tile.tobytes(),int(z==2)) for z,tile in tiles if tile.getbbox()))
         token_rows.append(by_x)
 
+    @lru_cache(maxsize=None)
     def count(lo,hi):
         tokens=set()
         for y in range(lo,hi):
@@ -59,6 +61,25 @@ def split_bands(layers,flags,road,w,h):
         return [x for x in range(1,w-1) if (x,y-1) in road and (x,y) in road and
                 not flags[y-1][x]&1 and not flags[y][x]&8]
 
+    def required_at(y):
+        return protected is not None and protected[0]<y<=protected[1]
+
+    def dry_stands(y):
+        if not required_at(y) or y<2 or y+1>=h:
+            return []
+        component=protected[2]
+        def legal(cap,side):
+            cx,cy=cap
+            for bit,dx,dy,back in ((1,0,1,8),(2,-1,0,4),(4,1,0,2),(8,0,-1,1)):
+                q=cx-dx,cy-dy
+                if q not in component or ((q[1]<y)!=side):
+                    continue
+                if not (flags[q[1]][q[0]]&bit or flags[cy][cx]&back):return True
+            return False
+        return [x for x in bridges(y) if (x,y-1) in component and (x,y) in component and
+            legal((x,y-1),True) and legal((x,y),False)]
+
+    @lru_cache(maxsize=None)
     def divide(lo,hi):
         variants=count(lo,hi)
         if variants<3700:
@@ -69,11 +90,26 @@ def split_bands(layers,flags,road,w,h):
         # bands. Edge rows are explicitly sealed until peer proof is mounted.
         span=max(1,(hi-lo)//6)
         cuts=list(range(max(lo+1,midd-span),min(hi,midd+span+1)))
-        picked=min(cuts,key=lambda y:(len(bridges(y)),abs(y-midd),y))
-        return divide(lo,picked)+divide(picked,hi)
+        if protected is None:
+            picked=min(cuts,key=lambda y:(len(bridges(y)),abs(y-midd),y))
+            return divide(lo,picked)+divide(picked,hi)
+        # When a required route crosses this boundary, retain its exact
+        # painted component and two in-band stances. No north/south flags
+        # are modified to make an unusable cut legal.
+        cuts=list(range(lo+3,hi-2))
+        choices=[y for y in cuts if not required_at(y) or dry_stands(y)]
+        for y in sorted(choices,key=lambda y:(abs(y-midd),len(bridges(y)),y)):
+            a=divide(lo,y);b=divide(y,hi)
+            if a is not None and b is not None:return a+b
+        return None
     groups=divide(0,h)
-    return groups, [{"global_south_row":lo,"reciprocal_dry_candidates_x":bridges(lo)}
-                    for lo,_,_ in groups[1:]]
+    lab.need(groups is not None,"atlas budget cannot retain the exact certified required lane")
+    if protected is None:
+        return groups, [{"global_south_row":lo,"reciprocal_dry_candidates_x":bridges(lo)}
+                        for lo,_,_ in groups[1:]]
+    return groups,[{"global_south_row":lo,"reciprocal_dry_candidates_x":bridges(lo),
+      "story_crossing_required":required_at(lo),"original_required_candidates":dry_stands(lo)}
+      for lo,_,_ in groups[1:]]
 
 def stage(art,seed,out):
     gates.registry()
@@ -105,7 +141,9 @@ def stage(art,seed,out):
             flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in road)
         visible_grass={(x,y) for y in range(1,h-1) for x in range(1,w-1) if mask[y][x]=="G"}
         layers=previous.render_layers(im,road,visible_grass,w,h)
-        groups,seams=split_bands(layers,flags,road,w,h)
+        targets=[origin]+[p for p,steps in dests if steps is not None]
+        protected=(min(y for x,y in targets),max(y for x,y in targets),frozenset(witness)) if len(targets)>1 else None
+        groups,seams=split_bands(layers,flags,road,w,h,protected)
         proofs=[]
         for i,(lo,hi,variants) in enumerate(groups,1):
             band_flags=[r[:] for r in flags[lo:hi]]

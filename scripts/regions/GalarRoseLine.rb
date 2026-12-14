@@ -9,8 +9,9 @@ module BlueGalarRoseLine
   ].map{|team|team.map(&:freeze).freeze}.freeze
   def self.bind(owner:,roles:,chapter_ready:,verify:)
     keys=[:hunter_city,:station_concourse,:monorail_landing,:tower]
+    keys<<:tower_elevator if roles.is_a?(Hash)&&roles.key?(:tower_elevator)
     return nil unless [owner,chapter_ready,verify].all?{|f|f.is_a?(Proc)}&&
-      roles.is_a?(Hash)&&roles.keys.sort==keys.sort&&roles.values.uniq.size==4&&
+      roles.is_a?(Hash)&&roles.keys.sort==keys.sort&&roles.values.uniq.size==keys.size&&
       roles.values.all?{|n|n.is_a?(Integer)&&n.between?(7000,7999)}&&
       roles[:tower]==7037&&!roles.values.include?(7033)
     Story.new(owner,roles.dup.freeze,chapter_ready,verify)
@@ -86,7 +87,7 @@ module BlueGalarRoseLine
     def elevator_can_start?(r)
       o=identity
       row=o&&read(o)
-      !!(row&&row[:guard]&&signed?(:elevator,:tower,r,o))
+      !!(row&&row[:guard]&&signed?(:elevator,@roles.key?(:tower_elevator) ? :tower_elevator : :tower,r,o))
     end
 
     private

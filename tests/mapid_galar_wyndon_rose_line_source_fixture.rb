@@ -44,6 +44,15 @@ ck(!s.tower_guard_won(wit(:guard,guard.merge(result:2))))
 ck(s.tower_guard_won(wit(:guard,guard))&&s.elevator_can_start?(wit(:elevator)))
 $PokemonGlobal=Marshal.load(Marshal.dump($PokemonGlobal));s=bind.call
 ck(s.elevator_can_start?(wit(:elevator)))
+# Discrete approved rooms cannot accidentally share the guard's map ID.
+separate=BlueGalarRoseLine.bind(owner:owner,roles:roles.merge(tower_elevator:7160),
+  chapter_ready:->(*_){true},verify:->(phase,r,_,_){r[:authorized]==phase})
+ck(separate&&!separate.elevator_can_start?(wit(:elevator)))
+$game_map=Struct.new(:map_id).new(7160)
+ck(separate.elevator_can_start?(wit(:elevator)))
+ck(!BlueGalarRoseLine.bind(owner:owner,roles:roles.merge(tower_elevator:7037),
+  chapter_ready:->(*_){true},verify:->(*_){true}))
 $player.id=13
-ck(!s.elevator_can_start?(wit(:elevator)))
+ck(!separate.elevator_can_start?(wit(:elevator)))
+puts "MAPID_GALAR_G06_ROSE_TOWER_ELEVATOR_DISTINCT_ROOM_OK native=false"
 puts "MAPID_GALAR_G06_WYNDON_ROSE_LINE_SOURCE_OK hunts=3 native=false installer=false"
