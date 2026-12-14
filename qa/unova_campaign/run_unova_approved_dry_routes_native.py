@@ -60,7 +60,7 @@ def assemble(case,stock,work,archive):
     return sources,main,spec,targets
 
 
-def run_case(case, stock, work, archive, runner, prepared=None):
+def run_case(case, stock, work, archive, runner, prepared=None, verifier=None, marker=MARKER):
     src,main,spec,targets=prepared if prepared is not None else assemble(case,stock,work,archive)
     src=src.copy()
     controls={"Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/Scripts.rxdata"}
@@ -90,12 +90,15 @@ def run_case(case, stock, work, archive, runner, prepared=None):
             err=profile/"error.txt"
             raise RuntimeError((err if err.is_file() else log).read_text("utf-8",errors="replace")[-5000:])
         lines=proof.read_text("utf-8").splitlines()
-        last=",".join(map(str,[spec["mapid"],*targets[-1]]))
-        need(lines[:3]==[nonce,MARKER,last] and len(lines)==3+len(targets) and
-             all(tuple(map(int,row.split(",")[:2]))==tuple(p) and int(row.split(",")[-1])>0
-                 for row,p in zip(lines[3:],targets)),"Incomplete route witness")
+        if verifier is not None:
+            verifier(lines,nonce)
+        else:
+            last=",".join(map(str,[spec["mapid"],*targets[-1]]))
+            need(lines[:3]==[nonce,MARKER,last] and len(lines)==3+len(targets) and
+                 all(tuple(map(int,row.split(",")[:2]))==tuple(p) and int(row.split(",")[-1])>0
+                     for row,p in zip(lines[3:],targets)),"Incomplete route witness")
         need(all(p.read_bytes()==src[rel] for rel,p in paths.items()),"Engine mutated route input")
-        print(MARKER,case,spec["mapid"],flush=True)
+        print(marker,case,spec["mapid"],flush=True)
         return {"case":case,"id":spec["mapid"],"approved_sha256":spec["approved_sha256"],"native":lines[2:]}
     finally:
         for rel,path in paths.items():

@@ -53,6 +53,7 @@ def case_sources(case,stock,w,initial,late):
         expected=dict(zip(provisional.CASES,ids))[case]
         area=case
     elif case=="bianca":
+        w=Path(os.environ["RUNNER_TEMP"]).resolve()/"blue-unova-bianca-neutral-native"
         bianca.build(initial,stock,w)
         expected=4078
         area="bianca"
