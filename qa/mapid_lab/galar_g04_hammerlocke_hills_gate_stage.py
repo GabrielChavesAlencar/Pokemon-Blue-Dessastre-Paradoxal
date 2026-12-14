@@ -39,8 +39,11 @@ def stage(approved,seed,out):
     ck(counts[stand]>=530,"unsafe north gate stand")
     paths={p for p,n in counts.items() if n>=350}-{NORTH[0]}
     candidates=lab.distances(stand,paths)
-    ck(len(candidates)>=45 and any(x<=13 and y>=24 for x,y in candidates) and
-       any(x>=48 and y>=19 for x,y in candidates),"painted road no longer makes a four-connected approach")
+    # Exact color inspection on the pinned board found only 28/1024
+    # safe road pixels at the southwestern bottleneck. Do not turn its
+    # adjacent trees/cliff into walkable cells to force a second exit.
+    ck(len(candidates)==76 and (52,21) in candidates and (11,26) not in candidates,
+       "pinned dry northeast-to-southeast approach changed")
     active=set(candidates)
     masks=[[15]*w for _ in range(h)]
     for x,y in active:
@@ -59,7 +62,7 @@ def stage(approved,seed,out):
     rt=lab.gon.serialize([None,role]);img=lab.visual.png(atlas)
     for f,data in (("Map7055.rxdata",body),("role.rxdata",rt),(name+".png",img)):(out/f).write_bytes(data)
     (out/"receipt.json").write_text(json.dumps({"map":MID,"map_sha256":sha(body),"role_sha256":sha(rt),
-      "atlas_sha256":sha(img),"walkable":len(active),"north":NORTH,"active_transfers":0,"encounters":False,"native":False,
+      "atlas_sha256":sha(img),"walkable":len(active),"north":NORTH,"active_transfers":0,"southwest_sealed":True,"encounters":False,"native":False,
       "installer":False},sort_keys=True)+"\n")
     print("MAPID_GALAR_G04_HAMMERLOCKE_HILLS_GATE_ROAD_SOURCE_OK map=7055 north_gate=true dry_only=true native=false")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))
