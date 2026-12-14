@@ -23,6 +23,30 @@ def main_code(callbacks,story):
     field=(HERE.parent/"mapid_lab/unova_lab_native_fieldwork.rb").read_text("utf-8")
     split=field.index("  def self.run(config)")
     helper=field[:split]+"end\n"
+    # The generic walk probe avoids every event cell. Route 2 intentionally
+    # puts the shoes trigger in the only lane, so allow only this verified,
+    # completed touch event through planning. Native passability still applies.
+    helper=replace(helper,
+        '    blocked = $game_map.events.values.map { |event| [event.x, event.y] } - [target]',
+        '''    blocked = $game_map.events.values.map { |event| [event.x, event.y] } - [target]
+    if $game_map.map_id==4047 && BlueUnovaBiancaScene.progress &&
+       BlueUnovaBiancaScene.progress[BlueUnovaRoute2Shoes::DONE]
+      shoes=$game_map.events.fetch(2)
+      require!(shoes.trigger==1 && [shoes.x,shoes.y]==[22,40],"Wrong completed shoes trigger")
+      blocked.delete([shoes.x,shoes.y])
+    end''')
+    helper=replace(helper,
+        '      require!(System.uptime < deadline, "Movimento não terminou")\n    end\n  end',
+        '''      require!(System.uptime < deadline, "Movimento não terminou")
+    end
+    if position==[4047,22,40] && BlueUnovaBiancaScene.progress &&
+       BlueUnovaBiancaScene.progress[BlueUnovaRoute2Shoes::DONE]
+      shoes=$game_map.events.fetch(2)
+      finish_interaction(shoes.id) if shoes.starting
+      require!($player.has_running_shoes && BlueUnovaBiancaScene.progress[BlueUnovaRoute2Shoes::DONE],
+               "Crossing the completed trigger lost the reward")
+    end
+  end''')
     test=(HERE/"un02_route2_native.rb").read_text("utf-8")
     for a,b in (
         ('a.name=="N Accumula BW1 QA"','a.name=="N BW1 QA"'),
