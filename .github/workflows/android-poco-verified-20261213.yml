@@ -1,0 +1,23 @@
+name: Verify the POCO Android delta
+on:
+  push:
+    branches: [android/poco-verified-20261213]
+    paths:
+      - 'android/poco-20261213/**'
+      - '.github/workflows/android-poco-verified-20261213.yml'
+permissions:
+  contents: read
+jobs:
+  delta:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/android/poco-verified-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /android/poco-20261213
+      - name: Verify the archive and refuse save files
+        run: python3 android/poco-20261213/verify_delta.py

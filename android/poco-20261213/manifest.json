@@ -1,0 +1,511 @@
+{
+  "artifact": {
+    "bytes": 1858310,
+    "git_blob_sha": "a60f4cdeaf8b74a69ecbda46dbb3254f949a60e5",
+    "name": "mapid-poco-20261213.tar.gz",
+    "sha256": "ac9252d9b986ececdd53ff2e9ee26f7bd0000e71b532af35a8b8631c0bcfbd72"
+  },
+  "compiled_game_script_sections": 405,
+  "files": {
+    "Data/Map2000.rxdata": {
+      "bytes": 3492,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "6dd4ba07008909d08b64428c379459d635c29e20dd87fe0ddbf38da72ca8ee59"
+    },
+    "Data/Map2001.rxdata": {
+      "bytes": 6909,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "fb2eca82e3a776b9ee04d28092bdfdd2cf6f502b343cf719ad29d1d665ade0d6"
+    },
+    "Data/Map2006.rxdata": {
+      "bytes": 2677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "249e52bb25041d6eab43c05d89ce24626d35802ab095980414efbf2415a04e18"
+    },
+    "Data/Map2010.rxdata": {
+      "bytes": 5677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "ef50339c8e6688503d7aa59cab3e8106fe081b23f39473fd532f71a4e7fadd6e"
+    },
+    "Data/Map2035.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "a218c158ba5028f89f959bca3bb830ef53a63aab38b28e6a816c2b06a8b6992a"
+    },
+    "Data/Map2042.rxdata": {
+      "bytes": 2677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "e808a3fed23edfc869840cda639c8bcfe56d658364d71bada876329b31b43aa5"
+    },
+    "Data/Map2047.rxdata": {
+      "bytes": 2677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "b2f3e29cd0a4d3beb08ad9730f723971119962c3ec6a2200e9f74fcd71bdb1d0"
+    },
+    "Data/Map2052.rxdata": {
+      "bytes": 2677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "807a8f8f430a7c1a4092c85b4a092b63576851ce0121e16ac8eed25fd64fc5b6"
+    },
+    "Data/Map2058.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "a002816d238dfb164514be86542f0ee37e1d806991511f634f4710fad761e633"
+    },
+    "Data/Map2077.rxdata": {
+      "bytes": 31765,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "bb71f612afb9c7940bd63ee00a822ea659bc6d3a67a27a96899a6f0d3310c109"
+    },
+    "Data/Map2095.rxdata": {
+      "bytes": 6277,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "7a00825649a2654aba4176cc1200d397c58b3050eada33a9afd3bd2004dc63f4"
+    },
+    "Data/Map2109.rxdata": {
+      "bytes": 33878,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "9a0c84634a1565291c539162d8815ce325928b29352c0a0e31329ee3b6d75696"
+    },
+    "Data/Map2112.rxdata": {
+      "bytes": 14677,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "f3499854320ec9fd3e03c48e4775f5e230be16219f8a1b3960018d55488d8120"
+    },
+    "Data/Map2114.rxdata": {
+      "bytes": 12277,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "acff53f7c376b4f6a2a3ccd120d0a3784d11a7bf911153a0493eed8692a35c7c"
+    },
+    "Data/Map2120.rxdata": {
+      "bytes": 12277,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "35c9647d193c49f5e1dbdd3595646484fbccb7f6708ed0c1c5d0138b1aaabb79"
+    },
+    "Data/Map2122.rxdata": {
+      "bytes": 7477,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "b701301de5b0fc91728b075b1a7448e7ceec1598926228407d3e9a980770b3a7"
+    },
+    "Data/Map2143.rxdata": {
+      "bytes": 16285,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "f14598ba016cd2cb2a2d53a8d676c58b4ae8a8b29ca9f0d18c5cbc63461193c0"
+    },
+    "Data/Map2150.rxdata": {
+      "bytes": 12373,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "9460f1ce2f980c7df854edc8caa13bc71e08eb0cba293e1e512ef1314a0d8ca4"
+    },
+    "Data/Map2151.rxdata": {
+      "bytes": 12625,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "d77aceddc7728536f0fd9b061f545e0f07df95e11ce4065674fff5bd7463ea4c"
+    },
+    "Data/Map2153.rxdata": {
+      "bytes": 8917,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "35c0d21cd5c43e9fae52c1f29846bf10bea6832cff257b5c149371f60bb94f4d"
+    },
+    "Data/Map2154.rxdata": {
+      "bytes": 13249,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "f93ed7f61888257892526e1c4fa170eba319f4f91d35ac5a3a24438479990947"
+    },
+    "Data/Map2155.rxdata": {
+      "bytes": 11347,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "68b06cad36c2154e3c2cc47ae7c7353e60e312421f89e82fcc6fc98fc9bdeb3b"
+    },
+    "Data/Map2156.rxdata": {
+      "bytes": 10681,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "e7fbbd3f067da32bddab79ffdcbf13c49b0e4fbc05c2adafd5764f39c7fbd224"
+    },
+    "Data/Map2157.rxdata": {
+      "bytes": 5425,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "2800709dcedaa2186fed010b937b74271b76c04c4915cfd4a2d1c1a87a0fb4d3"
+    },
+    "Data/Map2158.rxdata": {
+      "bytes": 7957,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "505ac0ede650dd5074cefddaaf8d1706de1a65c5dbbad16336fc9cf4ae9c6765"
+    },
+    "Data/Map2159.rxdata": {
+      "bytes": 5425,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "3a783318445ae9fd1d1445980aaf302aa4247d65d0d9334a1671e8618e258004"
+    },
+    "Data/Map2160.rxdata": {
+      "bytes": 7009,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "7d49169a95fe7bddc44784260e4e6ccdffe333174bbe4509ff5ad7e821b5d3c6"
+    },
+    "Data/Map2161.rxdata": {
+      "bytes": 12949,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "9ef340dd933f0b2edf3597ac41f4bb0b4d763a50a05508a669fd9de8e2fd4a2f"
+    },
+    "Data/Map2191.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "cb93b0ff0f50ccd4e856006b2977d6da652c3725f18a5c31e523f378e9f442d5"
+    },
+    "Data/Map2192.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "abdcbdce8b28e27fe94e2ff5110e8ec8ea977b86e655eaeaf99362ec960f6fb2"
+    },
+    "Data/Map2193.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "d4f43dfca18cd6b5da4d57bf214b78150a6a61aede690988fe5eb6a93e514262"
+    },
+    "Data/Map2194.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "b36314d4af8f36c4cfb8419f00c032302c1b9e5d4f1911e3cf49b80b31ac683b"
+    },
+    "Data/Map2195.rxdata": {
+      "bytes": 5077,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "d0bfa1ab0d769f8962876c490bfdd02c9891fa8133cf8b05d1772042a02052fb"
+    },
+    "Data/Map2196.rxdata": {
+      "bytes": 11797,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "61998614ca3ebba6f03d3d5ac506f81bd565e4e3f2b65f38c7442d2b4c9dcf47"
+    },
+    "Data/Map5009.rxdata": {
+      "bytes": 4678,
+      "origin": "kalos-services",
+      "sha256": "7196110d9a423a9c67ddac979800b1ab59ed9367029c49bcdafb1e700284b7dc"
+    },
+    "Data/Map5011.rxdata": {
+      "bytes": 9327,
+      "origin": "kalos-routes",
+      "sha256": "f464fa9edd8a1216a89975e297cbd943e3cbe0b29ce14b5d092d5a8a544276c8"
+    },
+    "Data/Map5016.rxdata": {
+      "bytes": 7279,
+      "origin": "kalos-services",
+      "sha256": "ff2c80a327e31a06bf279cf0db2c763922881fa35c7db662108c272f8c0990aa"
+    },
+    "Data/Map5026.rxdata": {
+      "bytes": 4672,
+      "origin": "kalos-services",
+      "sha256": "7080884a5abfbec0bf9365ba79764dbeadfdaee1992101ab9b57b120c4370eea"
+    },
+    "Data/Map5027.rxdata": {
+      "bytes": 4675,
+      "origin": "kalos-services",
+      "sha256": "62a8daa8faac186cb7855a0038ef50eff6a164b986d734ed8323fa14573d3612"
+    },
+    "Data/Map5028.rxdata": {
+      "bytes": 4687,
+      "origin": "kalos-services",
+      "sha256": "7447fea0a3d1d310fd10f67420a7bc1c033df34ede5da55df0d2e1659d321233"
+    },
+    "Data/Map5034.rxdata": {
+      "bytes": 4644,
+      "origin": "kalos-services",
+      "sha256": "fb188544987176ca10cc2e888372bf062d81a859c0816b32f33d32709c4106fe"
+    },
+    "Data/Map5038.rxdata": {
+      "bytes": 4709,
+      "origin": "kalos-services",
+      "sha256": "d5a9a00098cd939ac80a5b46ddea546ac5d1be41fd787b5a50a5d92fe2ec7d9e"
+    },
+    "Data/Map5047.rxdata": {
+      "bytes": 8850,
+      "origin": "kalos-services",
+      "sha256": "6eb834803a191a59a69bb2ab2c1e7fd36d7549993aa723a0009a4315b73ea8e8"
+    },
+    "Data/Map5115.rxdata": {
+      "bytes": 34523,
+      "origin": "kalos-routes",
+      "sha256": "f5f2d9bc3c64e9ce24951e390759876337962d4cc79411a57000c64f069e03bb"
+    },
+    "Data/Map5120.rxdata": {
+      "bytes": 15558,
+      "origin": "kalos-routes",
+      "sha256": "b549585fa0346c00eb44d23664cc1814fcdeacff97c5ecf60e6223e7ab022eb6"
+    },
+    "Data/Map5128.rxdata": {
+      "bytes": 56259,
+      "origin": "kalos-routes",
+      "sha256": "005054b7b375c657c10d3a389add743fcbf22177dd1b76cc9f8adc34f437ab32"
+    },
+    "Data/Map5130.rxdata": {
+      "bytes": 208379,
+      "origin": "kalos-routes",
+      "sha256": "0481c97c5ca15e471165c9f4602719dc24370c353916c7aeea214e05a4a4eebb"
+    },
+    "Data/Map5139.rxdata": {
+      "bytes": 6036,
+      "origin": "kalos-services",
+      "sha256": "48f0e615720bc257f7eea802fbecd4e49c943487ad41da3113b32652a0fd010b"
+    },
+    "Data/Map6010.rxdata": {
+      "bytes": 31736,
+      "origin": "alola-shared-preview",
+      "sha256": "c8a97423c3e7083eac92412f5cb8862b485ef6e8ee710449ae7406e63601fb7e"
+    },
+    "Data/Map6027.rxdata": {
+      "bytes": 7396,
+      "origin": "alola-shared-preview",
+      "sha256": "898d01a55b93b83810d69d0f126d746e36999b98eccafc2d37e70645b84b5dca"
+    },
+    "Data/Map7000.rxdata": {
+      "bytes": 10377,
+      "origin": "galar-shared-preview",
+      "sha256": "5de67e4424cf4112bad420192c57ce5fef5f1bc010974d2e8003b3dff42336c6"
+    },
+    "Data/Map7001.rxdata": {
+      "bytes": 16071,
+      "origin": "galar-shared-preview",
+      "sha256": "864dada275f8858078ac29796b66c4183b761a8760ee6ab472ede576e96e959d"
+    },
+    "Data/Map7011.rxdata": {
+      "bytes": 4959,
+      "origin": "galar-shared-preview",
+      "sha256": "c03c25d19c7480e47b2ed4b10281640c23a1c74620dbc57288c5ad72743d25a1"
+    },
+    "Data/MapInfos.rxdata": {
+      "bytes": 116581,
+      "origin": "alola-shared-preview",
+      "sha256": "2a45c6a97fb8fd43e3d94fbfe045ce7c9fcbd30632f96f8892405774c0f788cb"
+    },
+    "Data/Scripts.rxdata": {
+      "bytes": 1078745,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "2133d47058cef4041522c25df5234178976358baf354f4acbc454ecc74aec426"
+    },
+    "Data/Tilesets.rxdata": {
+      "bytes": 1847006,
+      "origin": "galar-shared-preview",
+      "sha256": "b331d589e6671d8080f2bed75e8fbc56f0a2af8669c7eef58359eac0d4dcc569"
+    },
+    "Data/alola-primary-v01-6010-zones.csv": {
+      "bytes": 1932,
+      "origin": "alola-shared-preview",
+      "sha256": "8f381ea7a21ce41ecf36d566cce89baeff73892f3e856dfd7eda0a4f8fe7bb33"
+    },
+    "Data/alola_primary_v01_native_zones.rb": {
+      "bytes": 3601,
+      "origin": "alola-shared-preview",
+      "sha256": "e27930cd966d55684ce91f6d48b6f0b562b75031826c1f2c5b1ed3c57a3be9a7"
+    },
+    "Data/alola_starter_delivery.rb": {
+      "bytes": 1849,
+      "origin": "alola-shared-preview",
+      "sha256": "0540d8e9bf8fd41609b5d7f8d8053b8304c4af1e6637d040a5123203c12216b5"
+    },
+    "Data/alola_starter_event.rb": {
+      "bytes": 2955,
+      "origin": "alola-shared-preview",
+      "sha256": "bf28fc3a7e4b5f1a52e5965a7fccf557267ea8d943b750d70d10d6dbc3d91dfd"
+    },
+    "Data/alola_starter_transaction.rb": {
+      "bytes": 1986,
+      "origin": "alola-shared-preview",
+      "sha256": "2e1674da94da55392b90bbbd90e9cf1e13d5edcd1c7089ebee764ff1bd4bb04e"
+    },
+    "Data/blue-alola-shared-android.rb": {
+      "bytes": 8307,
+      "origin": "alola-shared-preview",
+      "sha256": "d080798bf91b6d565771311865ab5fa2858eba38f5b6b8a2eae6015d11c1a1b7"
+    },
+    "Data/blue-galar-android-preview.rb": {
+      "bytes": 8828,
+      "origin": "alola-shared-preview",
+      "sha256": "8be7e874d11db7bd37d2ad7d8c66295c52468f98f1225b3209cb744380494615"
+    },
+    "Data/blue-kalos-android-port/KalosAndroidPort.rb": {
+      "bytes": 5068,
+      "origin": "kalos-trainer-type",
+      "sha256": "dd0fd89f7187e37236ad388d45afff3c2e0414961261171b6e4b3eedb9c83b9b"
+    },
+    "Data/blue-kalos-android-port/KalosAndroidXYHordes.rb": {
+      "bytes": 6008,
+      "origin": "kalos-routes",
+      "sha256": "243adf7c67aec350eef7e9e0ee0dace41ce1bc5e70114cecccc6f28ac859a108"
+    },
+    "Data/blue-kalos-android-port/KalosAndroidXYRuntime.rb": {
+      "bytes": 14054,
+      "origin": "kalos-routes",
+      "sha256": "5620ce66fd5c15d0315750aa69124046a6e24b541013e3f2b707b42b8945a8f9"
+    },
+    "Data/blue-kalos-android-port/verified-inputs.txt": {
+      "bytes": 6704,
+      "origin": "alola-shared-preview",
+      "sha256": "b195e25034f6936c9316b5bf9d20d3867f744dfe75b69b8fa8019efbfb1515fa"
+    },
+    "Data/blue-kalos-win-r04-native-boot.txt": {
+      "bytes": 66406,
+      "origin": "alola-shared-preview",
+      "sha256": "1d4ef1333ebfbca5d17f8197fee8ce6f213f0a599793264cabb44ca821892199"
+    },
+    "Data/blue-kanto-music.txt": {
+      "bytes": 12633,
+      "origin": "kanto-route9-10-reconstructed",
+      "sha256": "204a52d5975bd8890093d3dfe68377d04c667211f5969e16b31b72d846173e88"
+    },
+    "Data/blue-mapid-hoenn-android-candidate.json": {
+      "bytes": 1324,
+      "origin": "hoenn-local-resign",
+      "sha256": "8eb8d8f65d37fb248d4f27f511b7ff3947ec09e820bf4a1853116f4c977f557e"
+    },
+    "Data/blue-mapid-hoenn-android-candidate.rb": {
+      "bytes": 25596,
+      "origin": "alola-shared-preview",
+      "sha256": "32739c9e9764e6da8d77f3543a0897c6d6dd18e54d68fe3c9228696cf3c51dea"
+    },
+    "Data/blue-mapid-kalos-final-routes-stage/KalosFinalRoutes.rb": {
+      "bytes": 6915,
+      "origin": "kalos-routes",
+      "sha256": "deb69fc694296f869ad08189ffd60be0f2f75431ca5096a74f1a753320661b49"
+    },
+    "Data/blue-mapid-kalos-final-routes-stage/encounters_final_x.txt": {
+      "bytes": 4161,
+      "origin": "kalos-routes",
+      "sha256": "fc1d3a7a75f9907a664e0d74462c6fbf5793952a44cb72d0b446e4331be24504"
+    },
+    "Data/blue-mapid-kalos-final-routes-stage/encounters_final_y.txt": {
+      "bytes": 4165,
+      "origin": "kalos-routes",
+      "sha256": "f5922604a43d077724d099b6d7bab69d2a63e262894f0eadf499957ed730e740"
+    },
+    "Data/blue-mapid-kalos-power-prism-stage/encounters_r14_x.txt": {
+      "bytes": 897,
+      "origin": "kalos-routes",
+      "sha256": "5abd7df163d3e9417635aeef2d9006883d1209a7898e1c4f178b907db4e447ad"
+    },
+    "Data/blue-mapid-kalos-power-prism-stage/encounters_r14_y.txt": {
+      "bytes": 897,
+      "origin": "kalos-routes",
+      "sha256": "5abd7df163d3e9417635aeef2d9006883d1209a7898e1c4f178b907db4e447ad"
+    },
+    "Data/blue-mapid-kalos-r12-stage/encounters_kalos_r12_x.txt": {
+      "bytes": 1541,
+      "origin": "kalos-routes",
+      "sha256": "777a39507161089d54bbe2651181902de2d83b831cab2b74ee8a3b646d98341b"
+    },
+    "Data/blue-mapid-kalos-r12-stage/encounters_kalos_r12_y.txt": {
+      "bytes": 1554,
+      "origin": "kalos-routes",
+      "sha256": "fbb5c31f9b5ce15e2cdfb3c1b1cfd0a5f32a09599fbf81b12883015fd69554ce"
+    },
+    "Data/blue-mapid-kalos-xy-hordes/hordes_x.txt": {
+      "bytes": 5441,
+      "origin": "kalos-routes",
+      "sha256": "acf326efbfaacc9ec6a21225ee9910a7c8967f8ba78e345403954eb56a0b06c3"
+    },
+    "Data/blue-mapid-kalos-xy-hordes/hordes_y.txt": {
+      "bytes": 5500,
+      "origin": "kalos-routes",
+      "sha256": "d243c82b7d4ff561cea88430dc4d561123782c38f0594d22db8705399a389e49"
+    },
+    "Data/blue-mapid-kalos-xy-stage/encounters_x.txt": {
+      "bytes": 4440,
+      "origin": "kalos-routes",
+      "sha256": "e4bd94149652425b55d637abcedfd3bc0cf02d549e7517d4c3ca1e506f5b725a"
+    },
+    "Data/blue-mapid-kalos-xy-stage/encounters_y.txt": {
+      "bytes": 4442,
+      "origin": "kalos-routes",
+      "sha256": "2cef68f814193199b4c6cfd1a580dd31f559b0aa82bd719d2f7cdcdbb5eb5339"
+    },
+    "Data/kalos-android-boot.rb": {
+      "bytes": 3903,
+      "origin": "alola-shared-preview",
+      "sha256": "db398a8ca7a42dde8dc17cac541653f0ced3366c9af8a7abe931888af3236cbd"
+    },
+    "Data/kalos-android-title.rb": {
+      "bytes": 9859,
+      "origin": "alola-shared-preview",
+      "sha256": "b7bd13ac596e6ce5ef9f3a5ea7754dea4a9c12971791693d1604392f9e69b760"
+    },
+    "Data/kalos-local-seal-sha256.txt": {
+      "bytes": 64,
+      "origin": "alola-shared-preview",
+      "sha256": "59f56801fa106a608674f6b8c392da0892e8bff207a8785fb63c49184e2b15fb"
+    },
+    "Data/kalos-local-seal.rb": {
+      "bytes": 81607,
+      "origin": "alola-shared-preview",
+      "sha256": "32341324b31f362e4727839532da939c88b3abd5f00523f70877fb76f38e78ea"
+    },
+    "Data/map_connections.dat": {
+      "bytes": 2257,
+      "origin": "galar-shared-preview",
+      "sha256": "dcbba4f59334f24985ce06c3315389c216feb1d03866c2d4c092765193889b70"
+    },
+    "Graphics/Characters/AlolaV01ItemBallKanto.png": {
+      "bytes": 1118,
+      "origin": "alola-shared-preview",
+      "sha256": "749ce201df023237c76a5a1621ff21aa474ae04f6f6cb50aa051e43afe10fc7d"
+    },
+    "Graphics/Characters/AlolaV01MeowthKanto.png": {
+      "bytes": 1649,
+      "origin": "alola-shared-preview",
+      "sha256": "97060cda1dd0dda55c72cde6480562bf0fcb8a3eeaf5f1641fbce7a14f6b8528"
+    },
+    "Graphics/Characters/AlolaV01MomKanto.png": {
+      "bytes": 2353,
+      "origin": "alola-shared-preview",
+      "sha256": "9ebe8327298629e8d32bde59f5956db29cc77c4b0ea3444e5898ab45fe85135d"
+    },
+    "Graphics/Tilesets/BlueLab_hoenn_RSE_Outside_Android_Compact.png": {
+      "bytes": 96084,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "43f264c3596acadb0e874364c5947fe41db3261b5ce47be0582073d7dbc8b602"
+    },
+    "Graphics/Tilesets/Kalos_XP_Compact_234.png": {
+      "bytes": 35252,
+      "origin": "kalos-routes",
+      "sha256": "3d8b82f87196ff3e2d88f326336b3026e4059038c71509e9e19848ced82d7bfa"
+    },
+    "Graphics/Tilesets/Kalos_XP_Compact_252.png": {
+      "bytes": 33967,
+      "origin": "kalos-routes",
+      "sha256": "3eb940ef70ade5c7bedc96a9a9f96a3242d2ab25709e03972dc3d5dc6013af60"
+    },
+    "Graphics/Tilesets/QA_Galar_Peer_7000.png": {
+      "bytes": 63086,
+      "origin": "galar-shared-preview",
+      "sha256": "31862a7b0aab038f4688ba2c1b8451b118db495b28a635a2fedc8c8d8cbca341"
+    },
+    "Graphics/Tilesets/QA_Galar_Peer_7001.png": {
+      "bytes": 92050,
+      "origin": "galar-shared-preview",
+      "sha256": "748dd676f7f717186451ff3d93f5652ee22f3469efd59c10f6ec78693821853f"
+    },
+    "Graphics/Tilesets/QA_Galar_Peer_7011.png": {
+      "bytes": 236587,
+      "origin": "galar-shared-preview",
+      "sha256": "722674c93a6b0072d7719325ba3a085ed34a82bade714c630bbf6222706d3318"
+    },
+    "PBS/map_connections.txt": {
+      "bytes": 1222,
+      "origin": "galar-shared-preview",
+      "sha256": "557d4a6463838dd1b854166c00ca859f4ec99825103244fd067e0cc968a52dbf"
+    },
+    "mkxp.json": {
+      "bytes": 384,
+      "origin": "hoenn-kalos-audio",
+      "sha256": "40ff0a329f1a4123777ec2987be3f276dd5d3c47510d73eb604cbe0ae1e821ba"
+    }
+  },
+  "format": "mapid-android-delta-v1",
+  "maps_in_index": 996,
+  "sources": {
+    "alola-shared-preview": "5458e246e1a7ee9b3400629e68eac8cb911c979805f5be8784bb5dce43d0e362",
+    "galar-shared-preview": "e1fdac93ef96f50708eb3bafd3dc067682a58b9e29199907a81cf7544d3e8081",
+    "hoenn-kalos-audio": "621c4bbaf65525e5f740a57ec466384dda49bd9c18f95cf81880d1659aebd154",
+    "kalos-routes": "823c5eed3f0f5e9fab8a204b93fe289ee4a363ff64958e9cc89d64ab2062971e",
+    "kalos-services": "81257c199240e898e3491a2a46248f736dffab58f6c3fd11a87348d1a488c2dc",
+    "kalos-trainer-type": "cb2e5bf49ff70278a4e9e7f29ea446fd0787938a9e7fb1874051c156017a1be8"
+  }
+}
