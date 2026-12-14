@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/galar_g04_g05_road_candidates.py'
       - 'qa/mapid_lab/galar_g04_route6_story_seats.py'
       - 'qa/mapid_lab/galar_g04_route6_story_cast.py'
+      - 'qa/mapid_lab/galar_g04_route6_land_habitat.py'
 permissions:
   contents: read
 jobs:
@@ -54,6 +55,7 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_g05_road_candidates.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-6-9-roads"
           "$py" qa/mapid_lab/galar_g04_route6_story_seats.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$RUNNER_TEMP/galar-6-9-roads" "$RUNNER_TEMP/g04-route6-story-seats.json"
           "$py" qa/mapid_lab/galar_g04_route6_story_cast.py "$RUNNER_TEMP/galar-6-9-roads" "$RUNNER_TEMP/g04-route6-story-seats.json" "$RUNNER_TEMP/g04-route6-cast"
+          "$py" qa/mapid_lab/galar_g04_route6_land_habitat.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-6-9-roads" "$RUNNER_TEMP/g04-route6-story-seats.json" "$RUNNER_TEMP/g04-route6-habitat"
       - name: Upload receipt only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -62,5 +64,6 @@ jobs:
             ${{ runner.temp }}/galar-6-9-roads/receipt.json
             ${{ runner.temp }}/g04-route6-story-seats.json
             ${{ runner.temp }}/g04-route6-cast/receipt.json
+            ${{ runner.temp }}/g04-route6-habitat/receipt.json
           if-no-files-found: error
           retention-days: 7
