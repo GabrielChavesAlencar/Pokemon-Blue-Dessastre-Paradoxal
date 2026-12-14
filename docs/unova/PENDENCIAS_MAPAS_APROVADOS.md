@@ -1,6 +1,6 @@
 # Unova BW1: montagem dos redesenhos e pendências de integração
 
-14/12/2026: **125/125 desenhos aprovados compilados em cópias descartáveis de QA**. Não são 125 mapas acessíveis nem uma instalação única. A maioria das provas abrange somente trechos secos e bloqueios preservados. **Game.exe: 1/125** com a arte nova (Rota 1, [#49168462410](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49168462410)). Nenhum novo destino, encontro ou retorno foi aberto na campanha principal ou no Android.
+14/12/2026: **125/125 desenhos aprovados compilados em cópias descartáveis de QA**. Não são 125 mapas acessíveis nem uma instalação única. A maioria das provas abrange somente trechos secos e bloqueios preservados. **Game.exe: 6/125** com a arte nova ([#49272598063](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49272598063)): quarto e térreo de Nuvema, cidade, laboratório, Rota 1 e Centro de Accumula, 12 travessias e duas reaberturas de save descartável. O exterior de Accumula ainda usava geometria antiga e o NPC de viagem da campanha não entrou no ensaio. Nenhum novo destino, encontro ou retorno foi aberto na campanha principal ou no Android.
 
 ## Últimos 14 ambientes
 
@@ -11,5 +11,5 @@
 ## Próximos critérios
 
 1. Consolidar as provas e as dependências de mapa, portas e eventos sem substituir registros compartilhados inteiros nem trocar IDs de campanha. Validar ida e volta e preservar os guardas, inclusive os bloqueios da Bianca e de Juniper.
-2. Combinar uma vaga de Windows no GitHub Actions para a primeira rodada de motor. Usar uma cópia descartável, sem saves pessoais, sem POCO, sem main e sem publicar instalador. Corrigir e repetir apenas a rodada que falhar.
+2. Preparar o exterior de Accumula como sétimo mapa do piloto e combinar vaga para provar a renderização e as duas ligações de ida e volta. Usar uma cópia descartável, sem saves pessoais, sem POCO, sem main e sem publicar instalador. Corrigir e repetir apenas a rodada que falhar.
 3. O **MapID 4040 continua reservado**. Provar a nova geometria e o acesso antes de ativar o clímax. Só então validar a escolha entre Reshiram e Zekrom, o clímax com N e Ghetsis e o retorno ao mesmo local, após Elite 4 e Alder, para encontrar o outro. [Os ensaios antigos do Castelo](UN09_CASTLE_GATES_QA.md) não certificam as artes novas.
