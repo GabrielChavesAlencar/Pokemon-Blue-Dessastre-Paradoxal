@@ -4,8 +4,18 @@ module UnovaAccumulaLiveProbe
     File.open(File.join(ENV.fetch("BLUE_MAPID_PROFILE"),"accumula-raster.txt"),"ab") { |f| f.puts(line) }
   end
 
+  # Stock initializes the renderer with an early virtual update before
+  # the approved layer has made its sprites. Exempt that constructor call only.
+  def initialize(*args, &block)
+    @unova_probe_initializing=true
+    super
+  ensure
+    @unova_probe_initializing=false
+  end
+
   def update(*args, &block)
     value=super
+    return value if @unova_probe_initializing
     return value unless @map.map_id==4005 && @map.tileset_name=="UnovaApprovedTown4005"
     chunks=@unova_qa_chunks
     raise "Accumula raster missing at runtime" unless chunks && chunks.length==9
