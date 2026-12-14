@@ -45,7 +45,7 @@ def cave_mask(g):
     # Route 3 entry is the only transition in this QA slice. No bridge,
     # no Surf/B1F rescue logic, and no alternate exit to the south shelf.
     need({DOOR,(27,6),(22,6),(24,11)}<=opened,"Dry approach is disconnected")
-    need((27,21) in allowed and (27,21) not in opened and not opened&(water|south),
+    need((26,21) in allowed and (26,21) not in opened and not opened&(water|south),
          "A dry shortcut to the southwest stair or water was introduced")
     need(all(0<x<32 and 0<y<27 for x,y in opened),"Unexpected outer boundary opening")
     return opened,water,south
