@@ -24,7 +24,7 @@ SHARED = {
     "UNDERGROUND_SOUTH": "PEWTER_CITY", "ROUTE_5": "ROUTE_3",
     "ROUTE_6": "ROUTE_3", "UNDERGROUND_TUNNEL": "ROUTE_1",
 }
-AUDIO_EXT = {".ogg", ".mp3", ".wav", ".mid", ".midi", ".m4a", ".flac", ".opus"}
+AUDIO_EXT = {".ogg", ".mp3", ".wav", ".mid", ".midi", ".m4a", ".flac", ".opus", ".wma"}
 REGIONS = ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola",
            "Galar", "Paldea", "Décadas"]
 
@@ -163,10 +163,11 @@ def locate(audio, cue, exact):
         return "invalid_cue"
     if audio is None:
         return "asset_tree_not_available"
-    path = PurePosixPath(cue)
     if cue in audio and audio[cue]:
         return "present_exact"
-    if not exact and not path.suffix:
+    # Native lookup appends extensions even when the cue contains periods.
+    # The inventory is evidence of candidate files, not of JoiPlay decoding.
+    if not exact:
         found = [name for name, n in audio.items()
                  if n and PurePosixPath(name).suffix.lower() in AUDIO_EXT
                  and str(PurePosixPath(name).with_suffix("")) == cue]
@@ -191,11 +192,10 @@ def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=(),
         if not isinstance(mid, int) or mid < 0:
             raise ValueError("Unexpected map index key")
         region = REGIONS[mid // 1000] if mid // 1000 < len(REGIONS) else "Especial/fora da faixa"
-        map_data = None
-        for digits in (3, 4):
-            map_data = reader("Data/Map" + f"{mid:0{digits}d}" + ".rxdata")
-            if map_data is not None:
-                break
+        canonical = f"Data/Map{mid:03d}.rxdata"
+        map_data = reader(canonical)
+        alternate = f"Data/Map{mid:04d}.rxdata"
+        alternate_available = alternate != canonical and reader(alternate) is not None
         original, error = {}, None
         if map_data is not None:
             try:
@@ -206,7 +206,8 @@ def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=(),
         row = {"id": mid, "name": text(attrs(info).get("@name")),
                "compiled_metadata": None if metadata is None else metadata.get(mid),
                "region_by_id": region, "original_metadata": original, "stock_error": error,
-               "map_body_in_input": map_data is not None, "symbol": symbol,
+               "map_body_in_input": map_data is not None, "canonical_map_path": canonical,
+               "noncanonical_map_copy": alternate if alternate_available else None, "symbol": symbol,
                "preserved_kanto_map": preserved, "runtime_overlays_need_review": list(overlays)}
         style = style_rows.get(mid)
         cue = None
@@ -234,6 +235,9 @@ def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=(),
                 origin, path, volume, exact = cue
                 row.update(config_source=origin, cue=path, volume=volume,
                            result="configured_volume_zero" if volume == 0 else locate(audio, path, exact))
+                if origin == "native":
+                    night = path + "_n"
+                    row["optional_native_night"] = {"cue": night, "state": locate(audio, night, False)}
             elif map_data is None:
                 row["result"] = "map_body_not_available"
             elif error:
@@ -247,6 +251,7 @@ def audit(index, reader, raw_cues, audio, style_rows, known_source, overlays=(),
     return dict(input_kind=known_source, map_count=len(rows),
                 map_bodies_available=sum(row["map_body_in_input"] for row in rows),
                 assets_available=audio is not None,
+                noncanonical_map_copies=sum(row["noncanonical_map_copy"] is not None for row in rows),
                 outcomes=Counter(row["result"] for row in rows),
                 by_region=region_counts, maps=rows,
                 notes=["Static evidence only; present files are not proof of decoding, playback or device volume.",
@@ -281,9 +286,17 @@ def load_archive():
 def inspect(out, game, audio_inventory=None):
     if game:
         game = game.resolve()
+        data = game / "Data"
+        if data.is_symlink() or not data.is_dir() or not data.resolve().is_relative_to(game):
+            raise ValueError("Missing or non-local Data directory")
+        # Enforce Android filename spelling even when the snapshot is inspected on Windows.
+        names = {entry.name: entry for entry in data.iterdir()}
         def read(name):
-            path = game / name
-            return path.read_bytes() if path.is_file() and path.resolve().is_relative_to(game) else None
+            parts = PurePosixPath(name).parts
+            if len(parts) != 2 or parts[0] != "Data":
+                return None
+            path = names.get(parts[1])
+            return path.read_bytes() if path and not path.is_symlink() and path.is_file() and path.resolve().is_relative_to(game) else None
         audio_root = game / "Audio/BGM"
         audio = {p.relative_to(audio_root).as_posix(): p.stat().st_size
                  for p in audio_root.rglob("*") if p.suffix.lower() in AUDIO_EXT and
@@ -291,6 +304,8 @@ def inspect(out, game, audio_inventory=None):
         if audio_inventory:
             audio = inventory(audio_inventory)
         raw_index = read("Data/MapInfos.rxdata")
+        if raw_index is None:
+            raise ValueError("Canonical Data/MapInfos.rxdata is absent")
         index = loads(raw_index)
         compiled = read("Data/map_metadata.dat")
         overlays = [path.relative_to(game).as_posix() for path in (game / "Data").glob("blue-mapid-poco-av/*.rb")]
