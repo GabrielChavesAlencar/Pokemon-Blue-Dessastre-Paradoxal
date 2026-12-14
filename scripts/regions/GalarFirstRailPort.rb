@@ -63,6 +63,28 @@ module BlueGalarFirstRailPort
     thread[:blue_galar_rail_leon_refresh]=previous if thread
   end
 
+  # Map setup can refresh events before the factory selects the new map.
+  # Refresh this single certified actor again at the verified entry edge.
+  # The Magnolia controller may call the same method after it awards the band.
+  def self.attach_leon_entry_refresh!
+    return false unless @leon_binding && !@leon_entry && defined?(EventHandlers)
+    EventHandlers.add(:on_enter_map,:blue_galar_station_leon_refresh,proc{|_previous|refresh_current_leon!})
+    @leon_entry=true
+  end
+
+  def self.refresh_current_leon!
+    return false if Thread.current[:blue_galar_rail_leon_refresh] || !@leon_binding
+    town=$game_map
+    return false unless town && town.map_id==7001
+    actor=town.events[2]
+    return false unless actor.is_a?(Game_Event) && actor.id==2 && actor.map_id==7001 &&
+      actor.name=="GALAR_B01_LEON_STATION" && [actor.x,actor.y]==[14,41]
+    sha,pages,attest,_release=@leon_binding
+    return false unless attest.call(town,sha)==true && pages.call(actor)==true
+    actor.refresh
+    true
+  end
+
   module LeonRefresh
     def refresh(*args,&block)
       BlueGalarFirstRailPort.with_leon_refresh(self){super(*args,&block)}

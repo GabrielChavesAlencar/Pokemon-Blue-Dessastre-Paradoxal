@@ -97,3 +97,28 @@ end
 ck(Thread.current[:blue_galar_rail_leon_refresh].nil? &&
   Marshal.dump($game_self_switches)==serialized_switches)
 puts "MAPID_GALAR_G02_LEON_VIRTUAL_PAGE_SOURCE_OK no_switch_writes=true scoped=true native=false"
+
+module EventHandlers
+  @hooks={}
+  def self.add(event,name,fn);@hooks[[event,name]]=fn;end
+  def self.enter_from(previous)
+    @hooks.fetch([:on_enter_map,:blue_galar_station_leon_refresh]).call(previous)
+  end
+end
+other.explode=false
+ck(BlueGalarFirstRailPort.attach_leon_entry_refresh!)
+ck(!BlueGalarFirstRailPort.attach_leon_entry_refresh!)
+# Cold factory rehydration: distinct native objects, same town and owner.
+cold_leon=Marshal.load(Marshal.dump(real_leon))
+city=city.class.new(7001,{2=>cold_leon})
+$game_map=city
+real_leon=cold_leon
+ck(EventHandlers.enter_from(7023)==true&&cold_leon.hidden)
+$player=$player.class.new(13)
+ck(EventHandlers.enter_from(7001)==true&&!cold_leon.hidden)
+$player=$player.class.new(12)
+ck(BlueGalarFirstRailPort.refresh_current_leon!&&cold_leon.hidden)
+$game_map=city.class.new(7002,{2=>cold_leon})
+ck(!EventHandlers.enter_from(7001)&&cold_leon.hidden)
+ck(Marshal.dump($game_self_switches)==serialized_switches)
+puts "MAPID_GALAR_G02_LEON_ENTRY_REFRESH_SOURCE_OK cold_owner_checked=true no_switch_writes=true native=false"
