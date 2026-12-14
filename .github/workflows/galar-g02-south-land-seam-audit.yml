@@ -5,6 +5,9 @@ on:
     paths:
       - qa/mapid_lab/galar_g02_south_land_seam_audit.py
       - .github/workflows/galar-g02-south-land-seam-audit.yml
+      - qa/mapid_lab/galar_g02_south_land_actions.py
+      - scripts/regions/GalarSouthTrail.rb
+      - tests/mapid_galar_south_land_gate_fixture.rb
 permissions:
   contents: read
 concurrency:
@@ -54,10 +57,14 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_south_land_seam_audit.py \
             approved_g02_exteriors/docs/mapas-aprovados/galar/exteriores-v3 \
             "$archive" "$RUNNER_TEMP/g02-south-land"
+          "$py" qa/mapid_lab/galar_g02_south_land_actions.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions"
+          ruby tests/mapid_galar_south_land_gate_fixture.rb "$RUNNER_TEMP/g02-south-actions"
       - name: Upload only proof JSON, no source art or native payload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g02-south-land-seam-audit-receipt
-          path: ${{ runner.temp }}/g02-south-land/receipt.json
+          path: |
+            ${{ runner.temp }}/g02-south-land/receipt.json
+            ${{ runner.temp }}/g02-south-actions/receipt.json
           if-no-files-found: error
           retention-days: 7

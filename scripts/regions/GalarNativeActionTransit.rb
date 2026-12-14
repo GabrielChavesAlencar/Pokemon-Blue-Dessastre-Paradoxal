@@ -1,12 +1,15 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land].freeze
   HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   HULBURY_WEST=[1,31,4].freeze
   ROUTE5_RETURN=[7015,82,14,4].freeze
   ALLOWED={
+    south_land:{meetup_to_rolling:[7038,7039],rolling_to_meetup:[7039,7038],
+      rolling_to_east:[7039,7042],east_to_rolling:[7042,7039],
+      east_to_motostoke:[7042,7002],motostoke_to_east:[7002,7042]},
     hulbury_approach:{route5_to_hulbury:[7015,7004],hulbury_to_route5:[7004,7015]},
     white_hill:{station_to_r10:[7033,7020],r10_to_station:[7020,7033]},
     ceremony:{lobby_arena:[7101,7103],arena_lobby:[7103,7101]},
@@ -35,6 +38,8 @@ module BlueGalarNativeActionTransit
     EventHandlers.add(:on_leave_map,:blue_galar_signed_action_transit,proc{|mid,map|before_map(mid,map)})
     @installed=true
   end
+
+  def self.installed?;@installed==true;end
 
   def self.arm(scope,ticket)
     return false unless @installed && !@pending && !@frame && ticket.is_a?(Hash) && ticket.frozen?
