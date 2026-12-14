@@ -38,6 +38,13 @@ def stage(approved,seed,out):
     # grass patches, west Dusty Bowl branch or south lake shores are armed.
     allowed={(x,y) for (x,y),n in counts.items() if 9<=x<=17 and 1<=y<=44 and n>=350}
     active=set(lab.distances(NORTH[1],allowed))
+    if SOUTH[1] not in active or not 45<=len(active)<=110:
+        # Show exact painted coverage without changing any collision or gate.
+        for y in range(H):
+            road_row={str(x):counts[x,y] for x in range(5,24) if counts[x,y]>=200}
+            active_row=sorted(x for x,yy in active if yy==y)
+            print(f"MIRROR_PAINT_ROW y={y} connected={active_row} painted={json.dumps(road_row, separators=(',',':'))}",flush=True)
+        print(f"MIRROR_PAINT_SUMMARY north_rgb={road} active={len(active)} south_connected={SOUTH[1] in active}",flush=True)
     ck(SOUTH[1] in active and 45<=len(active)<=110 and all((y in range(1,H-1) and 9<=x<=17) for x,y in active),
        "road needs a visibly safe four-way north-south corridor")
     masks=[[15]*W for _ in range(H)]
