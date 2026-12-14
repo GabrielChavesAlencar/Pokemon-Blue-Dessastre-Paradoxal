@@ -13,7 +13,7 @@ from mount_unova_frontiers_static import compiled as original_mask
 PATCHES={
     1:(361,372,471,449), 2:(102,252,179,290), 3:(146,321,298,347),
     4:(231,988,318,1028), 5:(137,202,191,266), 6:(281,105,363,153),
-    7:(119,145,267,174),
+    7:(137,112,256,171),
 }
 def caves(late):
     result=[]
