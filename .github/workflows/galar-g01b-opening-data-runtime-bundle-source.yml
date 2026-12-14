@@ -21,6 +21,8 @@ on:
       - 'qa/mapid_lab/galar_g02_route2_on_windows_cohort.py'
       - 'qa/mapid_lab/galar_g02_full_r02_world.py'
       - 'qa/mapid_lab/galar_g02_arm_manifest_stage.py'
+      - 'scripts/regions/GalarRoute2RailBridge.rb'
+      - 'qa/mapid_lab/galar_g02_route2_rail_bridge.rb'
 permissions:
   contents: read
 concurrency:
@@ -289,6 +291,7 @@ jobs:
           for src in "$RUNNER_TEMP/g02-r02-combined-world/Runtime"/*.rb; do ruby -c "$src"; done
           "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
           for src in "$RUNNER_TEMP/g02-arm-ready"/*.rb; do ruby -c "$src"; done
+          ruby qa/mapid_lab/galar_g02_route2_rail_bridge.rb "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
