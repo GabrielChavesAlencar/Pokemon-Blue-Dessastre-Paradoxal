@@ -85,6 +85,13 @@ def stage(exteriors,roads,vault,out):
     out.write_text(json.dumps(answer,sort_keys=True)+"\n",encoding="utf8")
     for name,reports in pending.items():
         print("band_audit",name,[(r["boundary_row"],r.get("required"),r.get("original_bridges"),r.get("rejected")) for r in reports])
-    ck(count>0 and not missing,"missing exact protected band stance; inspect reported rejection counts")
+    unhandled=[(name,r["boundary_row"]) for name,rows in pending.items() for r in rows
+      if r.get("required") and not r.get("directional_caps")]
+    ck(not missing and not unhandled,"missing exact protected band stance; inspect reported rejection counts")
+    if count==0:
+        ck(all(not rows for name,rows in pending.items() if name!="09-rota-09-v2") and
+           all(not r["required"] and r["original_bridges"]==0 for r in pending["09-rota-09-v2"]),
+           "no valid dry pair and no certified intentional closure")
+        print("MAPID_GALAR_G04_G05_INTENTIONAL_BAND_CLOSURE_OK route9_kept_closed=true native=false")
     print("MAPID_GALAR_G04_G05_SIGNED_BAND_ACTION_STANCES_OK pairs=%d native=false ids=0"%count)
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

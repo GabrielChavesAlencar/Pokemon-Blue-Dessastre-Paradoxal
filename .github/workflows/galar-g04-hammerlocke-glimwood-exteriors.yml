@@ -8,6 +8,9 @@ on:
       - 'qa/mapid_lab/galar_g04_hammerlocke_road_seats.py'
       - 'qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py'
       - 'qa/mapid_lab/galar_g04_g05_band_action_stances.py'
+      - 'qa/mapid_lab/galar_g04_hammerlocke_road_actions.py'
+      - 'scripts/regions/GalarHammerlockeRoadGate.rb'
+      - 'tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb'
       - 'scripts/regions/GalarVaultEntrance.rb'
       - 'scripts/regions/GalarNativeActionTransit.rb'
       - 'tests/mapid_galar_g04_vault_gate_fixture.rb'
@@ -84,6 +87,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/galar-vault-base" "$RUNNER_TEMP/galar-vault-sonia" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors"
           ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/galar-vault-doors"
           "$py" qa/mapid_lab/galar_g04_g05_band_action_stances.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_road_actions.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json" "$RUNNER_TEMP/g04-hammerlocke-road-actions"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-road-actions"
       - name: Upload only verification receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -94,5 +99,6 @@ jobs:
             ${{ runner.temp }}/g04-hammerlocke-road-seats.json
             ${{ runner.temp }}/galar-vault-doors/receipt.json
             ${{ runner.temp }}/g04-band-action-stances.json
+            ${{ runner.temp }}/g04-hammerlocke-road-actions/receipt.json
           if-no-files-found: error
           retention-days: 7
