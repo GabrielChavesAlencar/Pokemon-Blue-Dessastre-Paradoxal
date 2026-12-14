@@ -6,6 +6,7 @@ on:
       - '.github/workflows/galar-g01b-opening-data-runtime-bundle-source.yml'
       - 'qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py'
       - 'qa/mapid_lab/galar_g02_signed_rail_city.py'
+      - 'qa/mapid_lab/galar_g02_rail_cohort.py'
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
       - 'scripts/regions/GalarRoute1CohortSeal.rb'
       - 'scripts/regions/GalarRoute1CandidateBoot.rb'
@@ -252,6 +253,7 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_meetup_layers.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$meetup"
           "$py" qa/mapid_lab/galar_g02_first_rail_public_pair.py "$halls" "$meetup" "$halls/public-pair.json"
           "$py" qa/mapid_lab/galar_g02_signed_rail_city.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city"
+          "$py" qa/mapid_lab/galar_g02_rail_cohort.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city" "$RUNNER_TEMP/g02-rail-combined"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -270,5 +272,6 @@ jobs:
             ${{ runner.temp }}/g02-signed-rail-city/rebased-wedgehurst.json
             ${{ runner.temp }}/g02-signed-rail-city/station-leon-late-page-receipt.json
             ${{ runner.temp }}/g02-signed-rail-city/rebased-wedgehurst-with-leon-page.json
+            ${{ runner.temp }}/g02-rail-combined/receipt.json
           if-no-files-found: error
           retention-days: 7
