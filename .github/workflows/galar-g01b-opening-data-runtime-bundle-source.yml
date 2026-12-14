@@ -25,6 +25,7 @@ on:
       - 'qa/mapid_lab/galar_g02_route2_rail_bridge.rb'
       - 'qa/mapid_lab/galar_g02_windows_opening_host.rb'
       - 'qa/mapid_lab/galar_g02_windows_boot_package.py'
+      - 'qa/mapid_lab/galar_g02_south_delta.py'
 permissions:
   contents: read
 concurrency:
@@ -66,6 +67,12 @@ jobs:
             /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
             /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.json
             /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
       - name: Authenticate approved home, lab and Center layouts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -113,6 +120,7 @@ jobs:
             /PBS/map_connections.txt
             /PBS/regional_dexes.txt
             /PBS/pokemon.txt
+            /PBS/items.txt
             /Data/Map*.rxdata
             /Data/map_metadata.dat
             /PBS/map_metadata.txt
@@ -297,6 +305,10 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_windows_boot_package.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready" "$RUNNER_TEMP/g02-windows-boot-ready"
           ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/GalarWindowsOpening.rb"
           ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/launch-entry.rb"
+          "$py" qa/mapid_lab/galar_g02_south_land_seam_audit.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$RUNNER_TEMP/g02-south-land"
+          "$py" qa/mapid_lab/galar_g02_south_land_actions.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions"
+          "$py" qa/mapid_lab/galar_g02_meetup_box_link.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" signed_stock_subset/PBS/items.txt "$RUNNER_TEMP/g02-meetup-sonia"
+          "$py" qa/mapid_lab/galar_g02_south_delta.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" signed_stock_subset "$RUNNER_TEMP/g02-south-delta"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -323,5 +335,6 @@ jobs:
             ${{ runner.temp }}/g02-r02-combined-world/receipt.json
             ${{ runner.temp }}/g02-arm-ready/receipt.json
             ${{ runner.temp }}/g02-windows-boot-ready/windows-bootstrap-plan.json
+            ${{ runner.temp }}/g02-south-delta/receipt.json
           if-no-files-found: error
           retention-days: 7
