@@ -16,6 +16,8 @@ from stage import serialize
 from unova_r02_v2_visual_preflight import inside
 
 CASES = {
+    "striaton": (4066, "unova:bw:striaton_city", "striaton-v1", (77,28)),
+    "skyarrow": (4065, "unova:bw:skyarrow_bridge", "skyarrow-v1", (43,79)),
     "r05": (4050, "unova:bw:route_05", "r05-v1", (68,34)),
     "striaton-gym": (4067, "unova:bw:striaton_gym", "striaton-gym-v1", (18,32)),
 }
@@ -30,6 +32,46 @@ def box(x,y,b):
     return b[0] <= x <= b[2] and b[1] <= y <= b[3]
 
 def layout(case, g, w, h):
+    if case == "striaton":
+        p=g["geometry"]
+        scale=p["uniform_transform"]
+        def plaza(x,y):
+            gx,gy=x*32/scale,y*32/scale
+            if not (0 < x < w-1 and 0 < y < h-1):
+                return False
+            if not inside(gx,gy,p["dry_walks"]["main_city"]):
+                return False
+            if any(inside(gx,gy,a) for a in p["water"].values()):
+                return False
+            return not any(box(x*32,y*32,(*a["native_pos"],
+                a["native_pos"][0]+a["native_dimensions"][0],
+                a["native_pos"][1]+a["native_dimensions"][1])) for a in p["building_facades"].values())
+        walk=points(w,h,plaza)
+        spawn=(47,12)
+        reach=route(walk,spawn)
+        need({(42,11),(54,12),(53,18)} <= reach, "Striaton plaza approaches disconnected")
+        need(not any(y in (0,h-1) or x in (0,w-1) for x,y in walk),"Striaton boundary opened")
+        return walk,spawn,{"confirmed_walkable_component":len(reach),"scope":"urban plaza; garden and bridges not connected",
+            "route2_open":False,"route3_open":False,"dreamyard_open":False,"gym_door_open":False}
+    if case == "skyarrow":
+        p=g["geometry"]
+        sx,sy=p["guide_to_preview_xy"]
+        left,top,_,_=p["guide_crop"]
+        width=p["pedestrian_width_guide_px"]
+        gx,first=p["pedestrian_deck_center_north"][0]
+        _,end=p["pedestrian_deck_center_north"][1]
+        def straight(x,y):
+            px,py=left+x*32/sx,top+y*32/sy
+            return abs(px-gx)<width/2 and first<=py<=end
+        walk=points(w,h,straight)
+        spawn=(18,64)
+        reach=route(walk,spawn)
+        need((18,2) in reach and reach==walk,"Skyarrow straight pedestrian deck disconnected")
+        need(all(0<y<h-1 and 0<x<w-1 for x,y in walk),"Skyarrow outer boundary opened")
+        return walk,spawn,{"confirmed_walkable_component":len(reach),
+            "scope":"straight pedestrian deck; spiral apron transition not activated",
+            "lower_vehicle_road_open":False,"pinwheel_open":False,"castelia_open":False}
+
     if case == "r05":
         s=g["shape"]
         forbidden=lambda x,y: (inside(x,y,s["water"]) or
@@ -75,7 +117,12 @@ def build(case,stock,work,archive):
     gbytes=gpath.read_bytes()
     need(sha256(gbytes).hexdigest()==entry["geometry"]["sha256"],"Approved geometry digest changed")
     g=json.loads(gbytes)
-    need(g.get("id",g.get("mapid"))==mid,"Geometry assigned to wrong MapID")
+    if case == "skyarrow":
+        need(g["registry"]["symbol"]==owner and g["registry"]["id"]==mid,"Wrong bridge geometry owner")
+    elif case == "striaton":
+        need(g["id"]==owner and g["history"]["mapid"]==mid,"Wrong city geometry owner")
+    else:
+        need(g.get("id",g.get("mapid"))==mid,"Geometry assigned to wrong MapID")
     art,=entry["art"]
     raw=(archive/art["file"]).read_bytes()
     need(sha256(raw).hexdigest()==art["sha256"],"Approved artwork digest changed")
