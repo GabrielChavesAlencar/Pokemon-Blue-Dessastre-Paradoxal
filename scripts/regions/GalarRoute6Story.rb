@@ -30,6 +30,7 @@ module BlueGalarRoute6Story
   class Ledger
     def initialize(owner,vault,verify);@owner,@vault,@verify=owner,vault,verify;end
     def allow_entry?;!current.nil?;end
+    def pending;o=current;n=o&&stage(o);n&&ORDER.fetch(n,nil);end
     def road_open?;o=current;!!(o&&stage(o)==ORDER.size);end
     def record!(key,p)
       return false if @busy||!p.is_a?(Hash)
