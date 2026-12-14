@@ -13,7 +13,7 @@ ENTRIES={
     "moor":((29,34),{(29,33),(30,35)},"dry shelf only; no mire, seasons or Route 8 connection"),
     "marvelous":((32,6),{(16,5),(46,6)},"west span agency-free; no booths, gate or post-League unlock"),
     "anville":((10,51),{(7,50),(13,53)},"arrival platform; no subway, trains, below-deck route or stairs"),
-    "giant-chasm":((49,42),{(46,42),(51,43)},"dry lower valley sample; no pond trigger, threshold or Kyurem"),
+    "giant-chasm":((49,42),{(49,44),(51,43)},"dry lower valley sample; no pond trigger, threshold or Kyurem"),
 }
 def compiled(case,g,w,h):
     p=g.get("geometry",g.get("art_geometry",{}))
@@ -49,6 +49,8 @@ def compiled(case,g,w,h):
     start,ends,scope=ENTRIES[case]
     safe=route(points(w,h,lambda x,y: 1<x<w-1 and 1<y<h-1 and allowed(x,y)),start)
     need(start in safe and ends<=safe,"Disconnected approach: "+str(ends-safe))
+    if case=="giant-chasm":
+        need((46,42) not in safe,"Grass-edge cell must stay blocked in the dry sample")
     need(all(0<x<w-1 and 0<y<h-1 for x,y in safe),"Unexpected external border access")
     return safe,start,{"scope":scope,"outside_access_open":False,"interior_approaches":sorted(ends)}
 

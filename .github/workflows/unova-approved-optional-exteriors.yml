@@ -1,4 +1,4 @@
-name: Unova - montar brejo, Marvelous Bridge, Anville e Giant Chasm
+name: Unova - rechecar apenas Giant Chasm
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [moor, marvelous, anville, giant-chasm]
+        # The other three cases passed in run 49245064037; retry only the blocked case.
+        case: [giant-chasm]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
