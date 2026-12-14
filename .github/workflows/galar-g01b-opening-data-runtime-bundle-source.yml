@@ -130,6 +130,25 @@ jobs:
             /Graphics/Characters/Object ball.png
             /Graphics/Pokemon/Front/ZACIAN.png
             /Graphics/Pokemon/Front/ZAMAZENTA.png
+      - name: Exact historic Route 1 pages and pickup recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1c9516b23d127d02fb2647360f3e10ca7ed9a93d
+          path: pinned_route_mirror
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02a_route01_native_events.rb
+            /scripts/regions/GalarRoute01Pickups.rb
+      - name: Exact same-owner post-Weald pickup gate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ef143c4154f6d99b51ef3fadb8ec10ed93cb4586
+          path: pinned_mom_pickup_gate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarRoute01PostWealdSourceGate.rb
       - name: Exact Weald recovery and scoped Journey sources
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -191,11 +210,16 @@ jobs:
           python3 qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py "$nine/cohort/receipt.json" "$r1" "$RUNNER_TEMP/galar-r1-compiled/receipt.json" "$RUNNER_TEMP/galar-wedgehurst-bound"
           ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb failed
           ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb success
-          python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-opening-data-bundle"
+          revision="$(jq -er '.maps.r01.sha256' "$nine/cohort/receipt.json")"
+          python3 qa/mapid_lab/galar_g01b_route1_candidate_mirror.py pinned_route_mirror pinned_mom_pickup_gate "$revision" "$RUNNER_TEMP/galar-route1-mirror"
+          ruby tests/mapid_galar_route1_single_step_composition_fixture.rb
+          python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-route1-mirror" "$RUNNER_TEMP/galar-opening-data-bundle"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g01b-opening-data-runtime-bundle-receipt
-          path: ${{ runner.temp }}/galar-opening-data-bundle/receipt.json
+          path: |
+            ${{ runner.temp }}/galar-opening-data-bundle/receipt.json
+            ${{ runner.temp }}/galar-opening-data-bundle/opening_route1_boot_candidate.json
           if-no-files-found: error
           retention-days: 7

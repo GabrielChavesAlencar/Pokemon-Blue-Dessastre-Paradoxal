@@ -29,7 +29,12 @@ RUNTIME_SCOPED=("GalarWealdBattleRuntime.rb","GalarWealdChapter.rb","GalarWealdN
  "GalarWealdOpeningPortV2.rb","Journey.rb")
 CURRENT_SCOPED=("GalarOpeningLifecycleV2.rb","GalarApprovedOpening.rb","GalarFirstHopBattle.rb",
  "GalarSoniaDexSaveGuard.rb","GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb",
- "GalarRoute1SpriteHost.rb")
+ "GalarRoute1SpriteHost.rb","GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb",
+ "GalarRoute1VisibleBattle.rb","GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb")
+ROUTE1_MIRROR=("GalarRoute01NativePages.rb","GalarRoute01Pickups.rb","GalarRoute01PostWealdSourceGate.rb")
+ROUTE1_ORDER=("GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb","GalarRoute1SpriteHost.rb",
+ "GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb","GalarRoute1VisibleBattle.rb",
+ "GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb")+ROUTE1_MIRROR
 
 def need(ok,e):
     if not ok:raise ValueError(e)
@@ -40,7 +45,7 @@ def raw(p):
     need(p.is_file() and not p.is_symlink() and 0<p.stat().st_size<=16*1024*1024,"not a bounded plain input "+p.name)
     return p.read_bytes()
 
-def stage(nine,hop,catalog,weald,chapter,donor,old_port,out):
+def stage(nine,hop,catalog,weald,chapter,donor,old_port,mirror,out):
     root=Path(__file__).resolve().parents[2]
     need(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and
          out.parent.is_dir() and not out.resolve().is_relative_to(root),"fresh hosted scratch only")
@@ -103,6 +108,30 @@ def stage(nine,hop,catalog,weald,chapter,donor,old_port,out):
         script_hash[label]=put(package+label,raw(weald/label),w["files"][label],resource=False)
     for label in CURRENT_SCOPED:
         script_hash[label]=put(package+label,raw(root/"scripts/regions"/label),resource=False)
+    mirror_bytes=raw(mirror/"receipt.json")
+    mirror_proof=json.loads(mirror_bytes)
+    map7011=pins["Data/Map7011.rxdata"]
+    def hex64(s):return isinstance(s,str) and len(s)==64 and all(x in "0123456789abcdef" for x in s)
+    need(mirror_proof["map"]==7011 and mirror_proof["map_sha256"]==map7011 and
+      mirror_proof["event_ids"]==MAPS[7011] and set(mirror_proof["files"])==set(ROUTE1_MIRROR) and
+      mirror_proof["mirrors_only_changed_flags"] is True and mirror_proof["lifecycle_gate_required"] is True and
+      mirror_proof["native"] is False and mirror_proof["installer"] is False and
+      hex64(mirror_proof["binding_sha256"]) and all(hex64(v) for v in mirror_proof["files"].values()),
+      "mirror does not match the exact five-page Route 1 candidate")
+    for label in ROUTE1_MIRROR:
+        source_bytes=raw(mirror/label)
+        if label=="GalarRoute01Pickups.rb":
+            pinmap=f'REVISION_PINS = {{"{map7011}"=>"{mirror_proof["binding_sha256"]}"}}.freeze'.encode()
+            need(source_bytes.count(pinmap)==1,"unbound or incorrectly pinned Route 1 pickup source")
+        script_hash[label]=put(package+label,source_bytes,mirror_proof["files"][label],resource=False)
+    need(all(label in script_hash for label in ROUTE1_ORDER),"Route 1 runtime dependencies are incomplete")
+    route_part={"schema":"blue-galar-route1-window-source-cohort-v1","map_id":7011,
+      "map_sha256":map7011,"encounter_data_sha256":pins["Data/encounters.dat"],
+      "event_ids":MAPS[7011],"generated_binding_sha256":mirror_proof["binding_sha256"],
+      "generated_receipt_sha256":sha(mirror_bytes),"scripts":{k:script_hash[k] for k in ROUTE1_ORDER},
+      "candidate_load_order":list(ROUTE1_ORDER),"executable_activation":False,"native":False}
+    route_bytes=(json.dumps(route_part,sort_keys=True,separators=(",",":"))+"\n").encode()
+    (out/"opening_route1_boot_candidate.json").write_bytes(route_bytes)
     for label,pin in (("GalarWedgehurstChapter.rb","signed_chapter_code_sha"),
                   ("GalarWedgehurstPreviewBinding.rb","activation_code_sha")):
         script_hash[label]=put(package+label,raw(chapter/label),b[pin],resource=False)
@@ -118,6 +147,8 @@ def stage(nine,hop,catalog,weald,chapter,donor,old_port,out):
     (out/"opening_manifest_candidate.json").write_bytes(packed)
     proof={"maps":sorted(EXPECTED_MAPS),"runtime_scripts":script_hash,
       "manifest_candidate_sha256":sha(packed),"wedgehurst_data_sha256":chapter_pin,"hashed_resources":len(pins),
+      "route1_boot_candidate_sha256":sha(route_bytes),"route1_generated_pages_sha256":sha(mirror_bytes),
+      "route1_script_count":len(ROUTE1_ORDER),"route1_page_count":len(MAPS[7011]),
       "trainer_rows_added":3,"wild_rows_added":1,"preserved_previous_stock_records":True,
       "lifecycle_callback_loaded":False,"natural_producers_loaded":False,"new_game_enabled":False,
       "native":False,"installer":False}
