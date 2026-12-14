@@ -1,0 +1,46 @@
+name: Galar G04 - compile the two Route 6 native trainer parties
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g04-route6-trainers-source.yml'
+      - 'qa/mapid_lab/galar_g04_route6_trainer_compile.rb'
+permissions:
+  contents: read
+jobs:
+  compile-trainers:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_r6_catalog
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/trainers.dat
+            /Data/trainer_types.dat
+            /Data/species.dat
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: ea7b5d56d2436591160983c4e641a2ceee2d875a
+          path: pinned_essentials
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
+            /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - run: ruby qa/mapid_lab/galar_g04_route6_trainer_compile.rb signed_r6_catalog pinned_essentials "$RUNNER_TEMP/galar-route6-trainers"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g04-route6-trainer-catalog-receipt
+          path: ${{ runner.temp }}/galar-route6-trainers/receipt.json
+          if-no-files-found: error
+          retention-days: 7
