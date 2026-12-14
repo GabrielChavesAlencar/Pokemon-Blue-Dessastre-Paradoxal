@@ -38,7 +38,7 @@ def stage(exteriors,roads,out):
         lab.need(len(le)==1,"edge not contained in a single signed band")
         i,d=le[0]
         lo,hi=d[span]
-        name=f"hammerlocke-{i}" if city else f"{slug}-band-{i}"
+        name=f"hammerlocke-{i}" if city else f"{slug}-band-{i+1}"
         body=(root/(name+".rxdata")).read_bytes()
         role=(root/(name+"-role.rxdata")).read_bytes()
         atlas=(root/(name+"-atlas.png")).read_bytes()
