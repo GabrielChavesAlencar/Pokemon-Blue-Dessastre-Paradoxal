@@ -1,0 +1,36 @@
+name: Paldea - auditar artes e preparar raster do piloto
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/stage_approved_opening_art.py'
+      - '.github/workflows/paldea-approved-opening-art.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .paldea-approved
+          sparse-checkout: docs/mapas-aprovados/paldea
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar 164 entradas e preparar a arte do piloto
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/paldea_campaign/stage_approved_opening_art.py --archive .paldea-approved/docs/mapas-aprovados/paldea --registry qa/mapid_lab/extended_registry.json --out "$RUNNER_TEMP/paldea-approved-opening"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-opening-art-receipt
+          path: ${{ runner.temp }}/paldea-approved-opening/receipt.json
+          if-no-files-found: error
+          retention-days: 14
