@@ -3,7 +3,7 @@
 module BlueGalarHulburyStory
   MAP=7004
   KEY=:@blue_galar_hulbury_story_v1
-  ORDER=[:nessa_lighthouse,:hop_after_nessa,:rose_and_sonia_lunch].freeze
+  ORDER=[:nessa_lighthouse,:rose_and_sonia_lunch,:hop_after_nessa].freeze
 
   def self.bind(owner:,arrival:,water_badge:,contact:)
     return nil unless [owner,arrival,water_badge,contact].all?{|fn|fn.is_a?(Proc)}
@@ -23,8 +23,10 @@ module BlueGalarHulburyStory
       done=row[:done]
       case destination
       when :stadium_mission then done.include?(:nessa_lighthouse)
-      when :captains_table then done.include?(:hop_after_nessa)&&@badge.call(id)==true
-      when :mine2 then done.last==:rose_and_sonia_lunch&&@badge.call(id)==true
+      when :captains_table then done.include?(:nessa_lighthouse)&&@badge.call(id)==true
+      when :retaliate_reward then done.include?(:rose_and_sonia_lunch)&&@badge.call(id)==true
+      when :hop_briefing then done.last==:rose_and_sonia_lunch&&@badge.call(id)==true
+      when :mine2 then done.last==:hop_after_nessa&&@badge.call(id)==true
       else false
       end
     end
@@ -50,8 +52,13 @@ module BlueGalarHulburyStory
 
     private
     def prerequisites?(event,id)
-      return @badge.call(id)==true if event==:rose_and_sonia_lunch
-      return false unless $game_map&&$game_map.map_id==MAP
+      return false unless $game_map
+      if event==:rose_and_sonia_lunch
+        # The geometry role will be certified by the restaurant attestor;
+        # mere exterior travel or a synthetic badge is not a lunch receipt.
+        return $game_map.map_id!=MAP&&@badge.call(id)==true
+      end
+      return false unless $game_map.map_id==MAP
       event==:nessa_lighthouse ? @arrival.call(id)==true : @badge.call(id)==true
     end
 

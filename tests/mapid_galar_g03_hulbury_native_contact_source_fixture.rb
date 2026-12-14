@@ -61,10 +61,12 @@ attested=true
 complete=false
 mutate=nil
 calls=[]
+lunch_proof=nil
 params={payload:raw,pin:pin,actor_ids:ids,verify_map:->(map,geo,seats) {
           attested&&map.equal?(city)&&geo==expected_geometry&&
             seats.transform_values{|r|r.fetch(:event_id)}==ids },
         owner:owner,arrival:->(_){arrived},water_badge:->(_){badge},outer_ready:-> {armed},
+        attest_lunch:->(p,_){p.equal?(lunch_proof)},
         dialogue:->(k,_,_) {
           calls<<k
           $game_player.direction=($game_player.direction==2 ? 4 : 2) if mutate==:face
@@ -109,8 +111,16 @@ ck(flow.interact!(nessa,i)==:progressed&&flow.mission_entry_ready?&&
 i=stand.call(hop)
 ck(flow.interact!(hop,i)==:blocked)
 badge=true
-ck(flow.interact!(hop,i)==:progressed&&flow.lunch_prerequisite?&&flow.interact!(hop,i)==:blocked)
+ck(flow.interact!(hop,i)==:blocked&&flow.lunch_prerequisite?&&!flow.story_allowed?(:mine2))
 ck(flow.interact!(:rose_and_sonia_lunch,i)==:blocked)
+lunch_proof={owner:$player.id,starter:0x12345678,completed:true,map:7300,role: :captains_table}.freeze
+ck(!flow.record_lunch!(lunch_proof)) # Exterior can't complete the scene.
+$game_map=M.new(7300,10,10,{})
+ck(!flow.record_lunch!(lunch_proof.dup.freeze)&&flow.record_lunch!(lunch_proof)&&!flow.record_lunch!(lunch_proof))
+ck(flow.story_allowed?(:retaliate_reward)&&!flow.story_allowed?(:mine2))
+$game_map=city
+i=stand.call(hop)
+ck(flow.interact!(hop,i)==:progressed&&flow.story_allowed?(:mine2)&&flow.interact!(hop,i)==:blocked)
 packed=Marshal.dump($PokemonGlobal)
 $PokemonGlobal=Marshal.load(packed)
 ck(flow.mission_entry_ready?&&flow.lunch_prerequisite?&&Marshal.dump($PokemonGlobal)==packed)

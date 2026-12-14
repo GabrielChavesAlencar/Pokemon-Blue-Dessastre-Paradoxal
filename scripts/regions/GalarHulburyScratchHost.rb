@@ -6,7 +6,7 @@ require "json"
 module BlueGalarHulburyScratchHost
   IDS={nessa_lighthouse:7521,hop_after_nessa:7522}.freeze
   def self.prepare(cast:,cast_pin:,doors:,doors_pin:,contacts:,contacts_pin:,owner:,attest_role:,
-                   forward_action:,west_action:,route_leave:,water_badge:,dialogue:,isolated:)
+                   forward_action:,west_action:,route_leave:,water_badge:,dialogue:,isolated:,attest_lunch:nil)
     return nil unless [owner,attest_role,forward_action,west_action,route_leave,water_badge,dialogue,isolated].all?{|p|p.is_a?(Proc)} &&
       isolated.call==true
     a=decode(cast,cast_pin)
@@ -31,7 +31,7 @@ module BlueGalarHulburyScratchHost
     return nil unless bridge
     controller=BlueGalarHulburyNativeContacts.prepare(payload:contacts,pin:contacts_pin,actor_ids:IDS,
       owner:owner,arrival:bridge.method(:arrived?).to_proc,water_badge:water_badge,dialogue:dialogue,
-      outer_ready:ready,verify_map:->(m,geometry,seats){
+      outer_ready:ready,attest_lunch:attest_lunch,verify_map:->(m,geometry,seats){
         geometry==c.values_at("map_sha256","role_sha256","atlas_sha256")&&seats.keys.sort==IDS.keys.sort&&
           as_role.call(m,:hulbury,cast_pin)
       })

@@ -23,10 +23,17 @@ ck(story.record!(expected,proof)&&story.allow?(:stadium_mission)&&!story.record!
 expected=:hop_after_nessa
 ck(!story.record!(expected,proof)&&!story.allow?(:captains_table))
 badge=true
-ck(!story.record!(:rose_and_sonia_lunch,proof)&&!story.allow?(:mine2))
-ck(story.record!(expected,proof)&&story.allow?(:captains_table)&&!story.allow?(:mine2))
+ck(story.allow?(:captains_table)&&!story.record!(expected,proof)&&!story.allow?(:mine2))
 expected=:rose_and_sonia_lunch
-ck(story.record!(expected,proof)&&story.allow?(:mine2)&&!story.record!(expected,proof))
+ck(!story.record!(expected,proof)) # The city exterior cannot stand in for the meal.
+$game_map.map_id=7300             # Synthetic restaurant ID, not a reservation.
+ck(!story.record!(:hop_after_nessa,proof)&&!story.allow?(:mine2))
+ck(story.record!(expected,proof)&&story.allow?(:retaliate_reward)&&story.allow?(:captains_table)&&
+  story.allow?(:hop_briefing)&&!story.allow?(:mine2)&&!story.record!(expected,proof))
+expected=:hop_after_nessa
+ck(!story.record!(expected,proof))
+$game_map.map_id=7004
+ck(story.record!(expected,proof)&&!story.allow?(:hop_briefing)&&story.allow?(:mine2)&&!story.record!(expected,proof))
 packed=Marshal.dump(s)
 $PokemonGlobal=Marshal.load(packed)
 ck(story.allow?(:mine2)&&Marshal.dump($PokemonGlobal)==packed)
@@ -35,4 +42,4 @@ ck(!story.allow?(:mine2))
 badge=true
 $player=Struct.new(:id).new(74)
 ck(!story.allow?(:mine2))
-puts "MAPID_GALAR_G03_HULBURY_STORY_SEQUENCE_SOURCE_OK ordered_receipts=3 native=false installer=false"
+puts "MAPID_GALAR_G03_HULBURY_STORY_SEQUENCE_SOURCE_OK ordered_receipts=3 badge_lunch_hop=true native=false installer=false"

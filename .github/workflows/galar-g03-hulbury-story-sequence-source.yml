@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g03-hulbury-story-sequence-source.yml'
       - 'scripts/regions/GalarHulburyStory.rb'
+      - 'scripts/regions/GalarHulburyRetaliateGift.rb'
+      - 'tests/mapid_galar_g03_hulbury_retaliate_source_fixture.rb'
       - 'tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb'
 permissions:
   contents: read
@@ -20,8 +22,11 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/regions/GalarHulburyStory.rb
+            /scripts/regions/GalarHulburyRetaliateGift.rb
+            /tests/mapid_galar_g03_hulbury_retaliate_source_fixture.rb
             /tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb
       - name: Match signed sequence and reject invalid or repeated contacts
         run: |
           ruby -c scripts/regions/GalarHulburyStory.rb
           ruby tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb
+          ruby tests/mapid_galar_g03_hulbury_retaliate_source_fixture.rb

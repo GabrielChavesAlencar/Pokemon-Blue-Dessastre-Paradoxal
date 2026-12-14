@@ -13,7 +13,7 @@ module BlueGalarHulburyActivation
     hulbury_to_route5:[7004,7520,[0,31],[1,31,4],7015,"GALAR_HULBURY_WEST_ROUTE5"]}.freeze
 
   def self.prepare(world:,world_pin:,packet_pin:,read:,load_source:,decode:,isolated:,starter:,
-                   grass_badge:,water_badge:,bike_status:,grant_land:,bag:,dialogue:,attest_foe:)
+                   grass_badge:,water_badge:,bike_status:,grant_land:,bag:,dialogue:,attest_foe:,attest_lunch:nil)
     return nil unless [read,load_source,decode,isolated,starter,grass_badge,water_badge,bike_status,
       grant_land,bag,dialogue,attest_foe].all?{|p|p.is_a?(Proc)}&&isolated.call==true&&
       world.values_at("candidate_maps","rekeyed_hulbury","hulbury_source_armed","native","installer","mounted")==
@@ -100,7 +100,7 @@ module BlueGalarHulburyActivation
         forward_action:->(i,_,w){short.call==w&&actor.call(:route5_to_hulbury,i)},
         west_action:->(i,_,w){short.call==w&&actor.call(:hulbury_to_route5,i)},
         route_leave:BlueGalarRoute5NativePages.method(:leave?).to_proc,
-        water_badge:water_badge,dialogue:dialogue,isolated:isolated)
+        water_badge:water_badge,dialogue:dialogue,isolated:isolated,attest_lunch:attest_lunch)
       next false unless qualified&&qualified.mount!(ensure_transit:BlueGalarNativeActionTransit.method(:installed?).to_proc)&&
         BlueGalarTurffieldRoute5Gate.publish!(gate)
       ready=true

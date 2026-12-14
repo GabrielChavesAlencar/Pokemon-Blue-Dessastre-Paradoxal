@@ -57,6 +57,8 @@ on:
       - 'qa/mapid_lab/galar_g03_hulbury_24_story_pins.py'
       - 'qa/mapid_lab/galar_g03_route5_typed_catalog.rb'
       - 'scripts/regions/GalarHulburyActivation.rb'
+      - 'qa/mapid_lab/galar_g03_hulbury_retaliate_catalog.rb'
+      - 'scripts/regions/GalarHulburyRetaliateGift.rb'
       - 'qa/mapid_lab/galar_g03_hulbury_activation_inputs.py'
       - 'scripts/regions/GalarTurffieldRoute5Gate.rb'
       - 'tests/mapid_galar_g03_turffield_route5_gate_fixture.rb'
@@ -458,6 +460,7 @@ jobs:
           ruby qa/mapid_lab/galar_g03_route5_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-route5-typed"
           "$py" qa/mapid_lab/galar_g03_hulbury_activation_inputs.py "$RUNNER_TEMP/g03-24-map-rekeyed" "$RUNNER_TEMP/g03-route5-typed" "$RUNNER_TEMP/g03-24-story-pins" "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-24-activation"
           ruby -c "$RUNNER_TEMP/g03-24-activation/GalarHulburyActivation.rb"
+          ruby qa/mapid_lab/galar_g03_hulbury_retaliate_catalog.rb "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-hulbury-retaliate"
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -539,6 +542,7 @@ jobs:
             ${{ runner.temp }}/g03-route5-typed/receipt.json
             ${{ runner.temp }}/g03-24-activation/receipt.json
             ${{ runner.temp }}/g03-24-activation/host-source.json
+            ${{ runner.temp }}/g03-hulbury-retaliate/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7
