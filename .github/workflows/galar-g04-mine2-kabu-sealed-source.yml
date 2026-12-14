@@ -10,6 +10,7 @@ on:
       - 'qa/mapid_lab/galar_g03_mine2_kabu_actions.py'
       - 'scripts/regions/GalarKabuMissionHost.rb'
       - 'scripts/regions/GalarKabuOutcomeWitness.rb'
+      - 'scripts/regions/GalarKabuStockContest.rb'
       - 'tests/mapid_galar_g03_kabu_outcome_source_fixture.rb'
       - 'scripts/regions/GalarMine2SceneBridge.rb'
       - 'tests/mapid_galar_g03_kabu_capture_fixture.rb'
@@ -44,6 +45,7 @@ jobs:
           ruby -c scripts/regions/GalarMine2Story.rb
           ruby tests/mapid_galar_g04_mine2_second_visit_source_fixture.rb
           ruby -c scripts/regions/GalarKabuOutcomeWitness.rb
+          ruby -c scripts/regions/GalarKabuStockContest.rb
           ruby tests/mapid_galar_g03_kabu_outcome_source_fixture.rb
           python3 -m venv "$RUNNER_TEMP/exact-mapo"
           py="$RUNNER_TEMP/exact-mapo/bin/python"
