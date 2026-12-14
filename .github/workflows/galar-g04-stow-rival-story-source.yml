@@ -1,0 +1,22 @@
+name: Galar G04 - Stow-on-Side rival and Opal handoff
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g04-stow-rival-story-source.yml'
+      - 'scripts/regions/GalarStowRivalStory.rb'
+      - 'tests/mapid_galar_g04_stow_rival_story_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  stow-rival-source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c scripts/regions/GalarStowRivalStory.rb
+          ruby tests/mapid_galar_g04_stow_rival_story_fixture.rb
