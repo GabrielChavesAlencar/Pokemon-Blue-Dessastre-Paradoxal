@@ -14,16 +14,20 @@ import mount_unova_route7_to_9_static as mid
 import mount_unova_route10_to_12_static as late
 import mount_unova_route13_to_16_static as coast
 import mount_unova_route17_18_village_mistralton as shores
+import mount_unova_city_and_yard_static as yards
+import mount_unova_midwestern_cities_static as cities
+import mount_unova_gym_entrances_static as entrances
 from run_unova_approved_opening_batch import native
 
 HERE=Path(__file__).parent
 MARKER="UNOVA_NEUTRAL_APPROVED_ROUTE_NATIVE_OK"
 GROUPS={"early":("r05","r06","r07"),"middle":("r08","r09","r10"),"late":("r11","r12"),
-        "coast":("r13","r14","r15"),"forest":("r16","r17","r18"),"town":("village","mistralton")}
+        "coast":("r13","r14","r15"),"forest":("r16","r17","r18"),"town":("village","mistralton"),
+        "yards":tuple(yards.SPECS),"cities":tuple(cities.SPECS),"entrances":tuple(entrances.SPECS)}
 
 
 def assemble(case,stock,work,archive):
-    source=next((mod for mod in (early,mid,late,coast,shores) if case in mod.SPECS),None)
+    source=next((mod for mod in (early,mid,late,coast,shores,yards,cities,entrances) if case in mod.SPECS),None)
     if source:
         build(case,stock,work,archive,spec=source.SPECS[case],layout_adapter=source.compiled)
     else:
