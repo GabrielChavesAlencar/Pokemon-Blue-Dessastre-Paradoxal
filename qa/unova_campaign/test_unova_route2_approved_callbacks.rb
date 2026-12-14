@@ -1,5 +1,8 @@
 # Load the exact staged callbacks with no engine, battles or saves.
 class Spriteset_Map; end
+class Battle
+  class Scene; end
+end
 load ARGV.fetch(0)
 Map=Struct.new(:map_id)
 Person=Struct.new(:x,:y,:dir,:has_running_shoes)
