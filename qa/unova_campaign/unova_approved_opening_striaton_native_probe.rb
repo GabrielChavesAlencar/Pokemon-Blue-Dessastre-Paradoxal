@@ -27,6 +27,10 @@ module BlueUnovaOpeningStriatonQA
   ACC_IN={"source"=>4005,"event"=>3,"threshold"=>[0,11],"destination"=>4047,"arrival"=>[23,40]}.freeze
   ACC_OUT={"source"=>4047,"event"=>1,"threshold"=>[24,40],"destination"=>4005,"arrival"=>[1,11]}.freeze
 
+  def self.progress(profile,label)
+    File.open(File.join(profile,"stage.txt"),"ab") { |f| f.puts(label) }
+  end
+
   def self.physical_actor(id, approach)
     QA.path_to(approach).each { |d| QA.step(d) }
     $game_player.turn_up
@@ -46,6 +50,7 @@ module BlueUnovaOpeningStriatonQA
     QA.require!(File.dirname(saves).downcase==profile.downcase && Dir.empty?(saves),"Not a new scratch profile")
     SaveData.send(:remove_const,:SAVE_DIR)
     SaveData.const_set(:SAVE_DIR,saves.freeze)
+    progress(profile,"initialize Game before New Game")
     Game.initialize
     Game.set_up_system
     infos=load_data("Data/MapInfos.rxdata")
@@ -54,11 +59,13 @@ module BlueUnovaOpeningStriatonQA
     spawn,links=BLUE_UNOVA_OPENING_CONFIG
     doors=links.map { |r| %w[source event threshold destination arrival].zip(r).to_h }
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=[4002,*spawn]
+    progress(profile,"New Game at Nuvema")
     Game.start_new
     $game_system.encounter_disabled=true
     $player.has_running_shoes=false
     scene=Scene_Map.new
     $scene=scene
+    progress(profile,"create initial sprites")
     scene.createSpritesets
     Graphics.transition(0)
     QA.require!(QA.position==[4002,*spawn],"Wrong Nuvema spawn")
@@ -115,22 +122,28 @@ module BlueUnovaOpeningStriatonQA
       mon.moves.replace([Pokemon::Move.new(:BRICKBREAK)])
       mon
     end
-    File.binwrite(File.join(profile,"stage.txt"),"Nuvema via Route 1 to Accumula")
-    walked=doors.first(2).map { |d| QA.cross(scene,d) }
+    progress(profile,"Nuvema via Route 1 to Accumula")
+    walked=doors.first(2).map do |d|
+      progress(profile,"outbound #{d.values_at(\"source\",\"destination\").join(\"->\")}")
+      QA.cross(scene,d)
+    end
     pages(scene,:@unova_qa_chunks,9)
     QA.start_door(ACC_IN)
     QA.finish_interaction(3)
     QA.require!(QA.position==[4005,0,11],"Route 2 opened before battle")
-    File.binwrite(File.join(profile,"stage.txt"),"N loss/retry")
+    progress(profile,"N loss/retry")
     $player.party.replace([weak.call])
+    progress(profile,"N loss battle")
     physical_actor(6,[16,16])
     QA.require!($blue_unova_gate_results==[["N",2]] && !record.key?(n),"N loss granted access")
     QA.start_door(ACC_IN)
     QA.finish_interaction(3)
     QA.require!(QA.position==[4005,0,11],"Defeat opened Route 2")
+    progress(profile,"N revenge battle")
     $player.party.replace([strong.call(:MACHOP)])
     physical_actor(6,[16,16])
     QA.require!($blue_unova_gate_results.last==["N",1] && record[n],"Native N victory missing")
+    progress(profile,"N cleared, enter Route 2")
     walked<<QA.cross(scene,ACC_IN)
     pages(scene,:@unova_route2_qa_chunks,16)
     QA.require!(!$player.has_running_shoes && !record.key?(shoes),"Shoes seeded")
@@ -138,15 +151,17 @@ module BlueUnovaOpeningStriatonQA
     QA.require!($game_map.events.fetch(2).starting,"Shoes did not start by touch")
     QA.finish_interaction(2)
     QA.require!($player.has_running_shoes && record[shoes] && !BlueUnovaRoute2Shoes.play,"Shoes not unique")
-    File.binwrite(File.join(profile,"stage.txt"),"Bianca loss/retry and Striaton")
+    progress(profile,"Bianca loss/retry and Striaton")
     $player.party.replace([weak.call])
     physical_actor(3,[51,4])
     QA.require!($blue_unova_gate_results.last==["Bianca",2] && !record.key?(b),"Bianca loss granted access")
     deny
+    progress(profile,"Bianca revenge battle")
     $player.party.replace([strong.call(:SNIVY)])
     physical_actor(3,[51,4])
     QA.require!($blue_unova_gate_results==[["N",2],["N",1],["Bianca",2],["Bianca",1]] &&
       record[n] && record[b],"Actual victories missing")
+    progress(profile,"Bianca cleared, enter Striaton")
     walked<<QA.cross(scene,GO)
     pages(scene,:@unova_qa_chunks4066,10)
     scene.dispose
@@ -156,10 +171,12 @@ module BlueUnovaOpeningStriatonQA
     scene=Scene_Map.new
     $scene=scene
     scene.createSpritesets
+    progress(profile,"reopen passed, enter gym")
     walked<<QA.cross(scene,GYM)
     pages(scene,:@unova_qa_chunks4067,4)
     walked<<QA.cross(scene,PLAZA)
     QA.path_to([53,25]).each { |d| QA.step(d) }
+    progress(profile,"return to Nuvema")
     walked<<QA.cross(scene,BACK)
     walked<<QA.cross(scene,ACC_OUT)
     walked.concat(doors.last(2).map { |d| QA.cross(scene,d) })
@@ -183,6 +200,13 @@ begin
   end
   PluginManager.singleton_class.prepend(BlueUnovaApprovedSeamNoModal)
   PluginManager.runPlugins
+  module BlueUnovaUnexpectedPromptQA
+    private
+    def pbMessage(message,*args,&block)
+      raise "Unexpected blocking message during opening QA: #{message.to_s[0,160]}"
+    end
+  end
+  Object.prepend(BlueUnovaUnexpectedPromptQA)
   Spriteset_Map.prepend(UnovaApprovedAccumulaRasterQA)
   Spriteset_Map.prepend(UnovaApprovedRoute2RasterQA)
   Spriteset_Map.prepend(UnovaGeometry4066RasterQA)

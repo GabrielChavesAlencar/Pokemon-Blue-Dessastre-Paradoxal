@@ -99,14 +99,22 @@ def run(stock,mesa,receipt,archive, build_main=main_code, verify=None):
     env={k:v for k,v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN","SECRET"))}
     env.update(BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,APPDATA=str(profile/"appdata"),
                LOCALAPPDATA=str(profile/"localappdata"),USERPROFILE=str(profile),GALLIUM_DRIVER="llvmpipe",ALSOFT_DRIVERS="null")
-    with (profile/"native.log").open("xb") as log:
-        rc=subprocess.run([str(stock/"Game.exe")],cwd=stock,env=env,stdin=subprocess.DEVNULL,stdout=log,
-                          stderr=subprocess.STDOUT,timeout=300,check=False).returncode
+    logpath=profile/"native.log"
+    try:
+        with logpath.open("xb") as log:
+            rc=subprocess.run([str(stock/"Game.exe")],cwd=stock,env=env,stdin=subprocess.DEVNULL,
+                              stdout=log,stderr=subprocess.STDOUT,timeout=480 if verify else 300).returncode
+    except subprocess.TimeoutExpired as exc:
+        trace=profile/"stage.txt"
+        phase=trace.read_text("utf-8",errors="replace")[-4000:] if trace.is_file() else "before proof bootstrap"
+        output=logpath.read_text("utf-8",errors="replace")[-4000:]
+        raise RuntimeError("Native runner exceeded time at: "+phase+"\n"+output) from exc
     witness=profile/"proof.txt"
     if rc!=0 or not witness.is_file():
-        stage=profile/"error.txt"
-        if not stage.is_file(): stage=profile/"stage.txt"
-        raise RuntimeError("Route 2/Striaton Windows QA failed: "+(stage.read_text("utf-8",errors="replace") if stage.is_file() else str(rc)))
+        stage=profile/"stage.txt"
+        error=profile/"error.txt"
+        details=[x.read_text("utf-8",errors="replace")[-4000:] for x in (stage,error,logpath) if x.is_file()]
+        raise RuntimeError("Route 2/Striaton Windows QA failed: "+str(rc)+"\n"+"\n".join(details))
     values=witness.read_text(encoding="utf-8").splitlines()
     if verify:
         result=verify(values,nonce)
