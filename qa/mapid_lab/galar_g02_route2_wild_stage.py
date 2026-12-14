@@ -100,11 +100,14 @@ def stage(world,engine,out):
     armed=script.replace(b"  PINS={}.freeze",f'  PINS={{"{scope}"=>"{mask}"}}.freeze'.encode(),1)
     out.mkdir()
     (out/Path(ROLE).name).write_bytes(armed)
+    hidden=(ROOT/"scripts/regions/GalarRoute2HiddenEncounters.rb").read_bytes()
+    ck(0<len(hidden)<100000 and b"module BlueGalarRoute2HiddenEncounters" in hidden,"unexpected hidden encounter port")
+    (out/"GalarRoute2HiddenEncounters.rb").write_bytes(hidden)
     (out/"receipt.json").write_text(json.dumps(dict(map=MAP,map_sha256=pin,revision=scope,grass=grass,
       effective_ground_grass=len(grass),original_any_layer_grass=len(raw_grass),
       grass_shadowed=[xy for xy in raw_grass if xy not in grass],active_bridge_grass=len(bridge_grass),
       size=[xs,ys],scope="z_r0201, z_r0201_ground",conditional_species_share=True,spawn_rate=None,
       slots_last_area_supplied=False,field_methods_active=False,native=False,armed=False,installer=False,
-      script_sha256=sha(armed)),sort_keys=True)+"\n",encoding="utf-8")
+      script_sha256=sha(armed),hidden_loader_sha256=sha(hidden)),sort_keys=True)+"\n",encoding="utf-8")
     print("MAPID_GALAR_G02_ROUTE2_EFFECTIVE_GRASS_SCOPE_OK effective=%d raw=95 bridges=%d native=false"%(len(grass),len(bridge_grass)))
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

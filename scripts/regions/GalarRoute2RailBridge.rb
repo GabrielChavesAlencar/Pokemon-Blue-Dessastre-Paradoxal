@@ -71,6 +71,14 @@ module BlueGalarRoute2RailBridge
   def self.starter_receipt(meta);@mounted_session&.starter_receipt(meta) if @published==true;end
   def self.band_receipt(meta);@mounted_session&.band_receipt(meta) if @published==true;end
 
+  def self.wild_ready?(meta,owner)
+    @published==true&&owner.equal?($player)&&@mounted_session&.wild_ready?(meta)==true
+  end
+
+  def self.verify_wild_map?(map,id,pin)
+    @published==true&&id==7012&&map&&map.equal?($game_map)&&map.map_id==id&&@witness.verify_live(map,pin)==true
+  end
+
   def self.hex?(p);p.is_a?(String)&&p.match?(/\A[0-9a-f]{64}\z/);end
   def self.pinned?(b,p,limit)
     b.is_a?(String)&&b.bytesize.between?(1,limit)&&hex?(p)&&BlueGalarRailEngineEnvelope.sha256(b)==p

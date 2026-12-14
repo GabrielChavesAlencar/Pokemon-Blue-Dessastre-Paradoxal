@@ -39,18 +39,22 @@ module BlueGalarMotostokeHopOpponent
       return nil unless foe.trainer_type==TYPE&&foe.items.empty?&&foe.party.map{|m|[m.species,m.level]}==requested
       return nil unless pbConfirmMessage("Hop: Bora ver quanto a gente cresceu desde a última batalha?")
       return nil unless same?(owner,i,version)
-      frame={owner:owner,interpreter:i,foe:foe,version:version,decisions:[]}
+      frame={owner:owner,interpreter:i,foe:foe,version:version,starts:0,decisions:[]}
       @match=frame
+      EventHandlers.add(:on_start_battle,:blue_galar_signed_r03_hop,proc{
+        frame[:starts]+=1 if @match.equal?(frame)&&same?(owner,i,version)
+      })
       EventHandlers.add(:on_end_battle,:blue_galar_signed_r03_hop,proc{|decision,can_lose,*|
         frame[:decisions]<<decision if @match.equal?(frame)&&can_lose==true&&same?(owner,i,version)
       })
       setBattleRule("single","canLose","cannotRun","setStyle","outcomeVar",0)
       finished=TrainerBattle.start(foe)
-      return nil unless finished==true&&frame[:decisions]==[1]&&same?(owner,i,version)
+      return nil unless finished==true&&frame[:starts]==1&&frame[:decisions]==[1]&&same?(owner,i,version)
       owner[0].instance_variable_set(STORE,proof)
       result(player,version)
     ensure
       if frame&&@match.equal?(frame)
+        EventHandlers.remove(:on_start_battle,:blue_galar_signed_r03_hop)
         EventHandlers.remove(:on_end_battle,:blue_galar_signed_r03_hop)
         $game_temp.clear_battle_rules if $game_temp
         @match=nil

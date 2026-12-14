@@ -7,7 +7,7 @@ module BlueGalarWindowsOpening
   WORLDFILES=%w[Runtime/GalarOpeningBootHost.rb Runtime/opening-manifest-with-rail.json
     Runtime/opening-receipt-with-rail.json].freeze
 
-  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:,motostoke_plan_pin:nil)
+  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:,motostoke_plan_pin:nil,route2_wild_pin:nil)
     return false if @attempted
     base=verified_dir(game)
     context=verified_dir(profile)
@@ -116,10 +116,28 @@ module BlueGalarWindowsOpening
     return false unless opened&&title_bridge.is_a?(Module)&&
       BlueGalarOpeningLifecycleV2.preview_spawn==START&&mount.call==true
     return false if expanded&&southern.call!=true
+    return false if route2_wild_pin&&(!expanded||!wire_r02_wild(base,world,world_pin,route2_wild_pin,loading,guard,edition))
     BlueRegionStart.singleton_class.prepend(title_bridge)
     @complete=true
   rescue StandardError
     false
+  end
+
+  def self.wire_r02_wild(base,world,revision,pin,loading,guard,edition)
+    path="Activation/Route2Wild/"
+    raw=read(base,path+"receipt.json",24000)
+    r=sealed(raw,pin,24000)
+    return false unless r&&r.values_at("map","revision","map_sha256","native","armed","field_methods_active")==
+      [7012,revision,world["files"]["Data/Map7012.rxdata"],false,false,false]&&
+      r["grass"].is_a?(Array)&&r["grass"].size==r["effective_ground_grass"]&&r["size"].is_a?(Array)&&r["size"].size==2
+    {"GalarRoute2WildSource.rb"=>"script_sha256","GalarRoute2HiddenEncounters.rb"=>"hidden_loader_sha256"}.each do |f,k|
+      script=read(base,path+f,100000)
+      return false unless pinned?(script,r[k],100000)&&loading.call(f,script)==true
+    end
+    source=BlueGalarRoute2WildSource.prepare(revision:revision,map_pin:r["map_sha256"],grass:r["grass"],
+      width:r["size"][0],height:r["size"][1],verify:BlueGalarRoute2RailBridge.method(:verify_wild_map?).to_proc,
+      eligible:BlueGalarRoute2RailBridge.method(:wild_ready?).to_proc,edition:->(_owner){edition})
+    source&&BlueGalarRoute2HiddenEncounters.install!(table:source,isolated:guard)==true
   end
 
   def self.verified_dir(path)
@@ -151,5 +169,5 @@ module BlueGalarWindowsOpening
     maps=files.keys.grep(/\AData\/Map[0-9]{4}\.rxdata\z/)
     maps.size==count&&files.all?{|name,pin|pinned?(read(base,name,MAX_ASSET),pin,MAX_ASSET)}
   end
-  private_class_method :verified_dir,:under?,:read,:hex?,:pinned?,:sealed,:scoped_assets_ok?
+  private_class_method :wire_r02_wild,:verified_dir,:under?,:read,:hex?,:pinned?,:sealed,:scoped_assets_ok?
 end

@@ -67,6 +67,10 @@ module BlueGalarRoute2Session
       row
     end
 
+    def wild_ready?(meta)
+      opening_receipt(meta)&&[:tutorial_finished,:magnolia_healed,:endorsed,:star_granted,:band_ready].include?(@contract.stage)
+    end
+
     private
     def opening_receipt(meta)
       row=starter_receipt(meta)

@@ -21,9 +21,10 @@ def exact(dir_,p,h,limit=16*1024*1024):
     guard(digest(raw)==h,"cohort bytes changed "+p)
     return raw
 
-def plan(world,arm,out,motostoke=None):
+def plan(world,arm,out,motostoke=None,wild=None):
     runner=Path(os.environ.get("RUNNER_TEMP","/")).resolve()
-    guard(os.getenv("GITHUB_ACTIONS")=="true" and all(r.resolve().parent==runner and not r.is_symlink() for r in (world,arm,out,*((motostoke,) if motostoke else ()))) and
+    paths=[p for p in (world,arm,out,motostoke,wild) if p is not None]
+    guard(os.getenv("GITHUB_ACTIONS")=="true" and all(p.resolve().parent==runner and not p.is_symlink() for p in paths) and
       not out.exists(),"new hosted scratch only")
     w=(world/"receipt.json").read_bytes(); a=(arm/"receipt.json").read_bytes()
     world_index,arm_index=json.loads(w),json.loads(a)
@@ -66,9 +67,23 @@ def plan(world,arm,out,motostoke=None):
         extra["Activation/Motostoke/receipt.json"]=mod
         extra["Activation/Motostoke/host-packet.json"]=packet
         packet_pin=digest(packet)
+    wild_pin=None
+    if wild:
+        guard(motostoke is not None,"wild program must extend the sealed 18-map world")
+        raw=(wild/"receipt.json").read_bytes()
+        guard(0<len(raw)<=24000,"invalid wild receipt")
+        proof=json.loads(raw)
+        guard([proof[k] for k in ("map","revision","map_sha256","native","armed","field_methods_active")]==
+          [7012,digest(w),world_index["files"]["Data/Map7012.rxdata"],False,False,False] and
+          proof["effective_ground_grass"]==len(proof["grass"])==95,"wrong Route 2 step program")
+        prefix="Activation/Route2Wild/"
+        extra[prefix+"receipt.json"]=raw
+        for fname,key in (("GalarRoute2WildSource.rb","script_sha256"),("GalarRoute2HiddenEncounters.rb","hidden_loader_sha256")):
+            extra[prefix+fname]=exact(wild,fname,proof[key],100000)
+        wild_pin=digest(raw)
     bootstrap={
        "world":digest(w),"activation":digest(a),"bridge":digest(bridge),
-       "engine":digest(engine),"loader":digest(host),"candidate_maps":count,"motostoke_packet_sha256":packet_pin,"windows_executable_launched":False,
+       "engine":digest(engine),"loader":digest(host),"candidate_maps":count,"motostoke_packet_sha256":packet_pin,"route2_hidden_sha256":wild_pin,"windows_executable_launched":False,
        "campaign_plugin_source_sha256":digest(guards["Campaign.route2-qa.rb"]),
        "journey_plugin_source_sha256":digest(resources["Runtime/Journey.rb"]),
        "mode":mode,"installer":False,"save_files":0}
@@ -101,7 +116,7 @@ keep_isolated_save_path=false
 begin
   raise 'isolated combined Galar boot refused' unless BlueGalarWindowsOpening.boot!(game:root,
     profile:profile,nonce:ENV.fetch('BLUE_GALAR_L_NONCE'),edition:{'sword'=>:sword,'shield'=>:shield}.fetch(ENV.fetch('BLUE_GALAR_EDITION')),
-    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@',motostoke_plan_pin:@MOTOSTOKE@)
+    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@',motostoke_plan_pin:@MOTOSTOKE@,route2_wild_pin:@R02WILD@)
   ready=BlueRegionStart.galar_spawn
   raise 'wrong candidate title spawn' unless ready==[7021,7,7] && Dir.empty?(saves)
   File.open(File.join(profile,'g02-booted.json'),'xb'){|f|
@@ -120,6 +135,7 @@ end
     for marker,key in (("@HOST@","loader"),("@WORLD@","world"),("@ARM@","activation"),("@BRIDGE@","bridge")):
         launcher=launcher.replace(marker,bootstrap[key])
     launcher=launcher.replace('@MODE@',mode).replace('@MOTOSTOKE@',repr(packet_pin) if packet_pin else 'nil')
+    launcher=launcher.replace('@R02WILD@',repr(wild_pin) if wild_pin else 'nil')
     launcher=launcher.encode("utf-8")
     bootstrap["launch_entry"]=digest(launcher)
     out.mkdir()
@@ -131,5 +147,6 @@ end
         with f.open("xb") as fd:fd.write(body)
     (out/"windows-bootstrap-plan.json").write_text(json.dumps(bootstrap,sort_keys=True)+"\n",encoding="utf-8")
     print(f"MAPID_GALAR_G02_WINDOWS_BOOT_INPUTS_OK maps={count} campaign_plugin=1 journey_plugin=1 native=false saves=0")
+    if wild_pin:print("MAPID_GALAR_G02_ROUTE2_HIDDEN_WINDOWS_SOURCE_READY grass=95 rate=essentials_land native=false")
 
 if __name__=="__main__":plan(*map(Path,sys.argv[1:]))
