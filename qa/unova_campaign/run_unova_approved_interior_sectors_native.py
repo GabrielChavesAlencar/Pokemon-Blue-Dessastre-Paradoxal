@@ -17,6 +17,10 @@ import mount_unova_offgrid_towers_static as ruins
 import mount_unova_victory_caves_static as victory
 import mount_unova_alder_temple_static as alder
 import mount_unova_lenora_basement_static as lenora
+import mount_unova_exterior_complexes_static as complexes
+import mount_unova_unbound_scratch_static as provisional
+import mount_unova_bianca_approved_scratch as bianca
+import mount_unova_castle_neutral_scratch as castle
 import run_unova_approved_dry_routes_native as native
 
 HERE=Path(__file__).parent
@@ -28,12 +32,37 @@ GROUPS={
     "victory":("victory",),
     "ruins":("dragonspiral","relic"),
     "league":("alder",),
+    "exteriors":tuple("exterior-"+k for k in complexes.SPECS),
+    "temporary":(*provisional.CASES,"bianca"),
+    "castle":("castle-catalog",),
 }
 
 
 def case_sources(case,stock,w,initial,late):
     selected=None
-    if case.startswith("annex-"):
+    area=None
+    if case.startswith("exterior-"):
+        key=case.removeprefix("exterior-")
+        complexes.compose(key,initial,late,stock,w)
+        expected=complexes.SPECS[key][0]
+        area=complexes.SPECS[key][3]
+    elif case in provisional.CASES:
+        w=Path(os.environ["RUNNER_TEMP"]).resolve()/("blue-unbound-native-"+case)
+        provisional.stage(case,initial,late,stock,w)
+        ids=json.loads((w/"id-audit.json").read_bytes())["unclaimed_in_scanned_inputs"]
+        expected=dict(zip(provisional.CASES,ids))[case]
+        area=case
+    elif case=="bianca":
+        bianca.build(initial,stock,w)
+        expected=4078
+        area="bianca"
+    elif case=="castle-catalog":
+        w=Path(os.environ["RUNNER_TEMP"]).resolve()/"blue-castle-neutral-native"
+        castle.stage(late,stock,w)
+        ids=json.loads((w/"slot-audit.json").read_bytes())["unclaimed_in_scanned_inputs"]
+        expected=ids[len(provisional.CASES)]
+        need(expected!=4040,"Never use the reserved Castle ID in the neutral QA")
+    elif case.startswith("annex-"):
         key=case.removeprefix("annex-")
         annexes.compose(key,initial,stock,w)
         expected=annexes.SPECS[key][0]
@@ -91,11 +120,21 @@ def case_sources(case,stock,w,initial,late):
     items={}
     seen=set()
     sectors=spec.get("sectors")
+    if spec.get("parts"):
+        sectors=[]
+        for j,part in enumerate(spec["parts"],1):
+            x,y=part["source_bounds_px"][:2]
+            cells={(a+x//32+2,b+y//32+2) for a,b in part["review_cells"]}
+            need(cells<=walk,"An unassigned interior drifted outside its approved walking mask")
+            label=case if len(spec["parts"])==1 else f"{case}-part-{j}"
+            sectors.append({"slug":label,"spawn":min(cells),"dry_cells":len(cells),
+                            "source_sha256":spec["approved_sha256"]})
     if not sectors:
         sectors=[{"slug":case,"spawn":spec["spawn"],"source_sha256":spec["approved_sha256"],
-                  "dry_cells":len(walk),"targets":spec["interior_approaches"]}]
+                  "dry_cells":len(walk),"targets":spec.get("interior_approaches")}]
     for sector in sectors:
-        slug=sector.get("slug",sector.get("sector"))
+        slug=sector.get("slug") or sector.get("sector") or sector.get("approval")
+        slug=slug.removesuffix(".png")
         need(re.fullmatch(r"[a-z0-9-]+",slug) is not None and slug not in items,"Unexpected sector name")
         if sector["spawn"] is None:
             need(sector["dry_cells"]==0,"Closed art has an unexpected walkable footprint")
@@ -105,7 +144,7 @@ def case_sources(case,stock,w,initial,late):
         need(spawn in accessible and len(accessible)==sector["dry_cells"] and len(accessible)>1 and
              not seen.intersection(accessible),"Sector footprint leaked or has no walking witness")
         seen.update(accessible)
-        if selected is not None and slug not in selected:
+        if sector.get("previous_interior") or (selected is not None and slug not in selected):
             continue
         targets=sector.get("targets")
         if targets is None:
@@ -116,8 +155,8 @@ def case_sources(case,stock,w,initial,late):
         need(re.fullmatch(r"[0-9a-f]{64}",digest) is not None,"Missing approved sector digest")
         config="BLUE_UNOVA_NEUTRAL_ROUTE="+json.dumps([mid,spec["grid"],spawn,targets,len(spec["pages"])])
         main="\n".join((cb.replace(hook,""),helper,config,probe)).encode("utf-8")
-        items[slug]=(src,main,{**spec,"approved_sha256":digest},targets)
-    if spec.get("sectors"):
+        items[slug]=(src,main,{**spec,"approved_sha256":digest,"approved_area":area or slug},targets)
+    if spec.get("sectors") or spec.get("parts"):
         need(seen==walk,"An approved confined floor was omitted")
     if selected is not None:
         need(set(items)==selected,"An intended new interior was not selected")
@@ -157,5 +196,7 @@ if __name__=="__main__":
             subprocess.run(["ruby","-c",str(path)],check=True)
     else:
         def execute(case,stock,scratch,initial,runner):
-            return native.run_case(case,stock,scratch,initial,runner,prepared=plans[case])
+            result=native.run_case(case,stock,scratch,initial,runner,prepared=plans[case])
+            result["approved_area"]=plans[case][2]["approved_area"]
+            return result
         native.run(selected,a.stock,a.initial,a.mesa,a.receipt,case_runner=execute)
