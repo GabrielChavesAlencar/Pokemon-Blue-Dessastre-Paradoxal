@@ -1,12 +1,13 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads,:turffield_route5].freeze
   HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   HULBURY_WEST=[1,31,4].freeze
   ROUTE5_RETURN=[7015,82,14,4].freeze
   ALLOWED={
+    turffield_route5:{turffield_to_route5:[7003,7015],route5_to_turffield:[7015,7003]},
     hammerlocke_roads:{city_west:[7005,7016],route6_east:[7016,7005],city_east:[7005,7017],route7_west:[7017,7005]},
     hammerlocke_vault:{enter:[7005,7034],leave:[7034,7005]},
     motostoke_entry:{visit_lobby:[7002,7101],leave_lobby:[7101,7002],visit_budew:[7002,7102],leave_budew:[7102,7002]},
@@ -109,6 +110,12 @@ module BlueGalarNativeActionTransit
   # Reserve only the authored arrival geometry, never an event ID. The
   # reviewed host must still verify the live Action, badge, and Route 5 ledger.
   def self.scope_position?(scope,token,target)
+    if scope==:turffield_route5
+      x=[$game_player.x,$game_player.y,$game_player.direction]
+      return target==[7015,1,12,6]&&x==[60,33,6] if token==:turffield_to_route5
+      return target==[7003,60,33,4]&&x==[1,12,4] if token==:route5_to_turffield
+      return false
+    end
     return true unless scope==:hulbury_approach
     x=[$game_player.x,$game_player.y,$game_player.direction]
     case token

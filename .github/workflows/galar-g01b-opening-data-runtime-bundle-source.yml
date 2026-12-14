@@ -53,6 +53,7 @@ on:
       - 'qa/mapid_lab/galar_kabu_competitor_rosters.json'
       - 'qa/mapid_lab/galar_g03_turffield_route5_ports.py'
       - 'scripts/regions/GalarTurffieldRoute5Gate.rb'
+      - 'tests/mapid_galar_g03_turffield_route5_gate_fixture.rb'
       - 'qa/mapid_lab/galar_cup_story_rosters.json'
       - 'qa/mapid_lab/galar_g03_mine_world_rekey.py'
       - 'scripts/regions/GalarRoute2WildSource.rb'
@@ -441,6 +442,7 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_route5_hulbury_east_action.py "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-route5-east"
           "$py" qa/mapid_lab/galar_g03_turffield_route5_ports.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-turffield-route5-pair"
           ruby -c "$RUNNER_TEMP/g03-turffield-route5-pair/GalarTurffieldRoute5Gate.rb"
+          ruby tests/mapid_galar_g03_turffield_route5_gate_fixture.rb "$RUNNER_TEMP/g03-turffield-route5-pair"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-mine-runtime-seals"
           for src in "$RUNNER_TEMP/g03-mine-runtime-seals"/*.rb; do ruby -c "$src"; done
           full="$RUNNER_TEMP/g03-22-map-rekeyed"

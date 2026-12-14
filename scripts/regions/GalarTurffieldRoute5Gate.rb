@@ -27,7 +27,7 @@ module BlueGalarTurffieldRoute5Gate
       @pins=PINS.fetch(cohort)
     end
     def ready?
-      return false unless @is_isolated.call==true&&BlueGalarNativeActionTransit.installed?
+      return false unless @is_isolated.call==true&&defined?(BlueGalarNativeActionTransit)&&BlueGalarNativeActionTransit.installed?
       @bound ||= BlueGalarNativeActionTransit.configure!(scope:SCOPE,cohort:@cohort,
         verify:method(:phase).to_proc,accepted:method(:accept).to_proc)
       @bound==true
@@ -37,9 +37,9 @@ module BlueGalarTurffieldRoute5Gate
       row=SEATS[key]
       return false unless who&&row&&ready?&&origin_valid?(key,i,who)
       t={key:key,source:$game_map,target:row[4],identity:who,interpreter:i}.freeze
-      @ticket=t
+      prev,@ticket=@ticket,t
       return true if BlueGalarNativeActionTransit.arm(SCOPE,t)==true
-      @ticket=nil
+      @ticket=prev
       false
     end
     private
