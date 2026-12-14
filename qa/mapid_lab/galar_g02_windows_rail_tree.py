@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from galar_g02_rail_cohort import raw
-from galar_g02_signed_rail_city import packed
+from galar_g02_signed_rail_city import packed,rebind_wedge_pin
 import galar_g02_wedgehurst_lab_stage as lab
 
 RUNTIME=("GalarFirstRailJourney.rb","GalarFirstRailPort.rb","GalarStationLeonHost.rb",
@@ -55,7 +55,24 @@ def stage(opening,rail,world,out):
     # whole combined tileset/index. The rail peer files remain separate.
     for rel in (CITY,TILES,"Data/MapInfos.rxdata"):manifest["files"][rel]=sumof(files[rel])
     manifest["maps"]["7001"]=[2,7241,7243,7251,7300]
-    files["Runtime/wedgehurst_manifest.json"]=files["Runtime/wedgehurst-rail-manifest.candidate.json"]
+    raw_wedge=files["Runtime/wedgehurst_manifest.json"]
+    rebased_wedge=files["Runtime/wedgehurst-rail-manifest.candidate.json"]
+    first_wedge=json.loads(raw_wedge)
+    final_wedge=json.loads(rebased_wedge)
+    first_pin=first_wedge["chapter_readiness_digest"]
+    final_pin=final_wedge["chapter_readiness_digest"]
+    late=json.loads(files["Runtime/station-leon-late-page-receipt.json"])
+    lab.need(first_pin!=final_pin and rebind_wedge_pin(first_wedge)==first_pin and
+      rebind_wedge_pin(final_wedge)==final_pin==late["readiness_digest"],
+      "rail-ready Wedgehurst owner or map digests do not match")
+    chapter="GalarWedgehurstChapter.rb"
+    chapter_path="Runtime/"+chapter
+    pinned_line=lambda pin:f'  REVISIONS = {{"{pin}"=>true}}.freeze'.encode()
+    source=files[chapter_path]
+    lab.need(source.count(pinned_line(first_pin))==1 and source.count(final_pin.encode())==0,
+      "opening chapter is not pinned to the original exact Wedgehurst manifest")
+    files[chapter_path]=source.replace(pinned_line(first_pin),pinned_line(final_pin),1)
+    files["Runtime/wedgehurst_manifest.json"]=rebased_wedge
     raw_life=files["Runtime/"+LIFE]
     old=b"7001=>[2,7241,7243,7251]"
     lab.need(raw_life.count(old)==1,"ambiguous isolated Wedgehurst event contract")
@@ -66,6 +83,7 @@ def stage(opening,rail,world,out):
     receipt["manifest_candidate_sha256"]=sumof(remade)
     receipt["wedgehurst_data_sha256"]=sumof(files["Runtime/wedgehurst_manifest.json"])
     receipt["runtime_scripts"][LIFE]=sumof(files["Runtime/"+LIFE])
+    receipt["runtime_scripts"][chapter]=sumof(files[chapter_path])
     keep("Runtime/opening-manifest-with-rail.json",remade)
     keep("Runtime/opening-receipt-with-rail.json",packed(receipt)+b"\n")
     keep("Runtime/rail-cohort-receipt.json",cohort)
@@ -80,6 +98,7 @@ def stage(opening,rail,world,out):
     proof={"schema":"mapid-galar-g02-windows-rail-assembled-v1","nine_map_opening_sha256":sumof(remade),
       "unchanged_route1_sha256":old_receipt["route1_boot_candidate_sha256"],
       "old_opening_sha256":sumof(old_manifest),"combined_audit_sha256":sumof(world_bytes),
+      "chapter_readiness_pin_rebased":True,
       "rail_hooks":pins,"files":{k:sumof(v) for k,v in sorted(files.items())},
       "protected_stock_audit_needed":True,"launcher_linked":False,"native":False,"installer":False,"mounted":False}
     out.mkdir()
