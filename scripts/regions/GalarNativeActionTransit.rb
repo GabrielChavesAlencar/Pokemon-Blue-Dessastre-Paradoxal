@@ -1,7 +1,7 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads,:turffield_route5,:hulbury_interiors,:mine2_outskirts].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads,:turffield_route5,:hulbury_interiors,:mine2_outskirts,:kabu_mission_transit].freeze
   HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   HULBURY_WEST=[1,31,4].freeze
@@ -53,6 +53,15 @@ module BlueGalarNativeActionTransit
         qualified_routes[:lobby_to_mission][0],qualified_routes[:mission_to_arena][0]]==[7004,7004,lobby,mission]&&
         [7004,lobby,table,mission,arena].uniq.size==5
       qualified_routes=qualified_routes.transform_values{|r|r.dup.freeze}.freeze
+    elsif scope==:kabu_mission_transit
+      return false unless qualified_routes.is_a?(Hash)&&qualified_routes.keys.sort==
+        [:lobby_to_mission,:mission_to_arena,:mission_to_lobby]
+      first=qualified_routes[:lobby_to_mission]
+      return false unless first.is_a?(Array)&&first[1].is_a?(Integer)&&first[1].between?(7940,7959)
+      mid=first[1]
+      return false unless first==[7101,mid,16,26,8]&&
+        qualified_routes[:mission_to_lobby]==[mid,7101,12,3,2]&&qualified_routes[:mission_to_arena]==[mid,7103,19,27,8]
+      qualified_routes=qualified_routes.transform_values{|r|r.dup.freeze}.freeze
     else
       return false if qualified_routes
     end
@@ -79,7 +88,7 @@ module BlueGalarNativeActionTransit
     context=ticket[:identity]||ticket[:owner]
     interpreter=ticket[:interpreter]
     pair=if cfg&&source&&target.is_a?(Array)
-      if scope==:hulbury_interiors
+      if [:hulbury_interiors,:kabu_mission_transit].include?(scope)
         cfg[:qualified_routes][token]==[source.map_id,*target]
       else
         ALLOWED.fetch(scope)[token]==[source.map_id,target[0]]
