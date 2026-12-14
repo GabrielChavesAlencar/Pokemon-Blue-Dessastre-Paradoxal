@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 
 from PIL import Image
+from mount_unova_r01_v5 import GAME_CLASSES, ROOT, need, table, transfers
 from author_sinnoh_playable_j10 import build_rxdata
 from build_johto_events import command, event_page, ruby
 from compile_sinnoh_playable_j04 import passable_point
 from mount_nuvema_interiors_static import cells, route as reachable
-from mount_unova_r01_v5 import GAME_CLASSES, ROOT, need, table, transfers
 from mount_unova_accumula_raster_static import build as accumula, stage_script
 from server.ruby_marshal import loads
 from source_inventory import git_blob
@@ -78,7 +78,7 @@ def scripts():
     accumula_code=(loc/"mount_unova_accumula_raster_static.rb").read_text("utf-8")
     route_code=accumula_code.replace("Accumula","Route2").replace("4005","4047").replace(
         "UnovaApprovedTown4047","UnovaApprovedRoute24047").replace("(0...3)","(0...4)").replace(
-        "1152","2048").replace("1088","2048")
+        "1152","2048").replace("1088","2048").replace("unova_qa_", "unova_route2_qa_")
     need("MAP = 4047" in route_code and "UnovaApprovedRoute24047" in route_code and
          route_code.count("(0...4)")==2,"Route 2 raster is incorrectly scoped")
     return ("\n".join(raw.values())+"\n"+accumula_code+"\n"+route_code).encode("utf-8")
