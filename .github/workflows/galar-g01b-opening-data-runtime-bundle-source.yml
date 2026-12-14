@@ -23,6 +23,8 @@ on:
       - 'qa/mapid_lab/galar_g02_arm_manifest_stage.py'
       - 'scripts/regions/GalarRoute2RailBridge.rb'
       - 'qa/mapid_lab/galar_g02_route2_rail_bridge.rb'
+      - 'qa/mapid_lab/galar_g02_windows_opening_host.rb'
+      - 'qa/mapid_lab/galar_g02_windows_boot_package.py'
 permissions:
   contents: read
 concurrency:
@@ -292,6 +294,9 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
           for src in "$RUNNER_TEMP/g02-arm-ready"/*.rb; do ruby -c "$src"; done
           ruby qa/mapid_lab/galar_g02_route2_rail_bridge.rb "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
+          "$py" qa/mapid_lab/galar_g02_windows_boot_package.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready" "$RUNNER_TEMP/g02-windows-boot-ready"
+          ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/GalarWindowsOpening.rb"
+          ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/launch-entry.rb"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -317,5 +322,6 @@ jobs:
             ${{ runner.temp }}/g02-route2-assembled/receipt.json
             ${{ runner.temp }}/g02-r02-combined-world/receipt.json
             ${{ runner.temp }}/g02-arm-ready/receipt.json
+            ${{ runner.temp }}/g02-windows-boot-ready/windows-bootstrap-plan.json
           if-no-files-found: error
           retention-days: 7

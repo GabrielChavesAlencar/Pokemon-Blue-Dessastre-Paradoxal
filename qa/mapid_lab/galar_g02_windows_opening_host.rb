@@ -1,0 +1,130 @@
+# Hosted Windows boot for the signed Galar candidate only. Load this module
+# from the scratch executable's reviewed hook, never from a distributed game.
+module BlueGalarWindowsOpening
+  MAX_ASSET=16*1024*1024
+  START=[7021,7,7].freeze
+  PEERS=[7023,7038,7099].freeze
+  WORLDFILES=%w[Runtime/GalarOpeningBootHost.rb Runtime/opening-manifest-with-rail.json
+    Runtime/opening-receipt-with-rail.json].freeze
+
+  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:)
+    return false if @attempted
+    base=verified_dir(game)
+    context=verified_dir(profile)
+    runner=verified_dir(ENV["RUNNER_TEMP"])
+    guard=-> {
+      ENV["GITHUB_ACTIONS"]=="true"&&ENV["RUNNER_OS"]=="Windows"&&
+        [base,context,runner].all?&&!base.casecmp?(context)&&under?(runner,base)&&under?(runner,context)&&
+        File.realpath(Dir.pwd).casecmp?(base)&&File.file?(File.join(base,"Game.exe"))&&
+        %w[APPDATA LOCALAPPDATA USERPROFILE HOME].zip(%w[appdata local home home]).all?{|key,leaf|
+          actual=verified_dir(ENV[key]); expected=verified_dir(File.join(context,leaf))
+          actual&&expected&&under?(context,expected)&&actual.casecmp?(expected)
+        }&&
+        defined?(SaveData::SAVE_DIR)&&verified_dir(SaveData::SAVE_DIR.to_s)==verified_dir(File.join(context,"saves"))&&
+        File.directory?(File.join(context,"saves"))&&
+        nonce.is_a?(String)&&nonce.match?(/\A[0-9a-f]{24}\z/)&&nonce==ENV["BLUE_GALAR_L_NONCE"]&&
+        verified_dir(ENV["BLUE_GALAR_L_PROFILE"])==context&&ENV["BLUE_GALAR_L_MODE"]=="g02_exact_bundle"&&
+        !File.exist?(File.join(base,"Data","blue-compile-request.txt"))&&
+        !File.exist?(File.join(base,"Data","blue-galar-opening-qa-ready.txt"))
+    }
+    return false unless guard.call&&[:sword,:shield].include?(edition)&&
+      [world_pin,activation_pin,bridge_pin].all?{|v|hex?(v)}&&defined?(BlueGalarRailEngineEnvelope)&&
+      defined?(BlueRegionStart)&&defined?(Game)&&defined?(GameData)&&defined?(BlueJourney::WildTeams)&&
+      defined?(BlueCampaign::Teams)&&defined?(BlueCampaign::TrainerMoney)&&
+      defined?(Battle)&&defined?(NPCTrainer)
+    # Compile the pinned Journey and Campaign before running this hook; do
+    # not eval them twice or patch a different game's Battle classes.
+    journey_ready=-> {guard.call&&Battle.ancestors.include?(BlueCampaign::Teams)&&
+      NPCTrainer.ancestors.include?(BlueCampaign::TrainerMoney)&&Battle.ancestors.include?(BlueJourney::WildTeams)}
+    return false unless journey_ready.call
+    raw=read(base,"receipt.json",65536)
+    activated=read(base,"Activation/receipt.json",8192)
+    world=sealed(raw,world_pin,65536)
+    arm=sealed(activated,activation_pin,8192)
+    return false unless world&&arm&&arm["world_sha256"]==world_pin&&world["files"].is_a?(Hash)&&
+      scoped_assets_ok?(base,world)
+    read_scope=->(plane,rel) {
+      case plane
+      when :world then read(base,rel,MAX_ASSET) if world["files"].key?(rel)
+      when :activation then read(base,"Activation/#{rel}",100000) if arm["source_pins"].key?(rel)
+      end
+    }
+    world_boot=WORLDFILES.to_h do |path|
+      bytes=read_scope.call(:world,path)
+      return false unless pinned?(bytes,world["files"][path],100000)
+      [path,bytes]
+    end
+    bridge=read(base,"Activation/GalarRoute2RailBridge.rb",100000)
+    return false unless pinned?(bridge,bridge_pin,100000)
+    decode=->(buffer){Marshal.load(buffer)}
+    loading=->(name,bytes){
+      next false unless guard.call&&name.match?(/\AGalar[A-Za-z0-9]+\.rb\z/)&&bytes.frozen?
+      eval(bytes,TOPLEVEL_BINDING,name,1)
+      true
+    }
+    opened=false
+    # Boot publication accepts only the sealed stock index plus exactly six
+    # guarded peers. Map and graph bytes were checked by scoped_assets_ok?.
+    world_live=->(maps,digest,pin){
+      next false unless guard.call&&[maps[:city][:id],maps[:wedgehurst_hall][:id],maps[:meetup][:id],maps[:wild_hall][:id]]==
+        [7001,7023,7038,7099]&&digest==arm["rail"]&&pin==world["files"]["Runtime/rail-world-audit.json"]
+      idx=load_data("Data/MapInfos.rxdata")
+      graph=load_data("Data/map_connections.dat")
+      idx.is_a?(Hash)&&maps.values.all?{|r|idx.key?(r[:id])}&&graph.is_a?(Array)&&
+        graph.all?{|edge|edge.size>=6&&!PEERS.include?(edge[0])&&!PEERS.include?(edge[3])}
+    }
+    @attempted=true
+    return false unless loading.call("GalarOpeningBootHost.rb",world_boot[WORLDFILES[0]])&&
+      loading.call("GalarRoute2RailBridge.rb",bridge)
+    mount=BlueGalarRoute2RailBridge.prepare(root:base,read:read_scope,world:raw,world_pin:world_pin,
+      activation:activated,activation_pin:activation_pin,engine_load:loading,decode:decode,isolated:guard,
+      opening_ready:-> {opened&&BlueGalarOpeningLifecycleV2.preview_spawn==START},
+      world_live:world_live)
+    return false unless mount
+    # Do not register the title hook until both halves are ready. At this
+    # point boot runs synchronously before the real title can be entered.
+    title_bridge=nil
+    opened=BlueGalarOpeningBootHost.boot!(root:base,
+      manifest:world_boot[WORLDFILES[1]],manifest_pin:world["files"][WORLDFILES[1]],
+      receipt:world_boot[WORLDFILES[2]],receipt_pin:world["files"][WORLDFILES[2]],isolated:guard,
+      engine_load:loading,decode_asset:decode,live_dex:-> {load_data("Data/regional_dexes.dat")},
+      journey_ready:journey_ready,appearance:->(_starter){edition==:sword ? :ZACIAN : :ZAMAZENTA},
+      link_region:->(mod){title_bridge=mod;true},rng:Random.new)==true
+    return false unless opened&&title_bridge.is_a?(Module)&&
+      BlueGalarOpeningLifecycleV2.preview_spawn==START&&mount.call==true
+    BlueRegionStart.singleton_class.prepend(title_bridge)
+    @complete=true
+  rescue StandardError
+    false
+  end
+
+  def self.verified_dir(path)
+    return nil unless path.is_a?(String)&&File.directory?(path)&&!File.symlink?(path)
+    File.realpath(path)
+  end
+  def self.under?(root,path)
+    path.downcase.start_with?(root.downcase+File::SEPARATOR)
+  end
+  def self.read(base,relative,limit)
+    p=base
+    return nil unless relative.split("/").all?{|x|!x.empty?&&!%w[. ..].include?(x)&&
+      !x.include?("\\")&&!x.include?(":")&&(p=File.join(p,x))&&!File.symlink?(p)}
+    return nil unless File.file?(p)&&under?(base,File.realpath(p))&&File.size(p).between?(1,limit)
+    File.binread(p,limit+1).freeze
+  end
+  def self.hex?(p);p.is_a?(String)&&p.match?(/\A[0-9a-f]{64}\z/);end
+  def self.pinned?(b,p,limit)
+    b.is_a?(String)&&b.bytesize.between?(1,limit)&&hex?(p)&&BlueGalarRailEngineEnvelope.sha256(b)==p
+  end
+  def self.sealed(b,p,limit)
+    return nil unless pinned?(b,p,limit)
+    obj=BlueGalarRailEngineEnvelope.parse(b)
+    obj if obj.is_a?(Hash)
+  end
+  def self.scoped_assets_ok?(base,world)
+    files=world["files"].select{|name,_|name.start_with?("Data/")}
+    maps=files.keys.grep(/\AData\/Map[0-9]{4}\.rxdata\z/)
+    maps.size==12&&files.all?{|name,pin|pinned?(read(base,name,MAX_ASSET),pin,MAX_ASSET)}
+  end
+  private_class_method :verified_dir,:under?,:read,:hex?,:pinned?,:sealed,:scoped_assets_ok?
+end
