@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: unova-route2-v2-native
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   preflight:
     runs-on: ubuntu-latest
@@ -46,6 +46,7 @@ jobs:
         run: |
           python -m pip install Pillow==11.3.0
           python qa/unova_campaign/audit_unova_route2_next_batch.py --stock "$RUNNER_TEMP/unova-v5-stock" --work "$RUNNER_TEMP/unova-route2-native" --archive .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais
+          python qa/unova_campaign/run_unova_route2_v2_native.py --probe-preflight "$RUNNER_TEMP/unova-route2-native/road"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: unova-route2-native-preflight

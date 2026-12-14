@@ -25,6 +25,7 @@ def main_code(callbacks,story):
     helper=field[:split]+"end\n"
     test=(HERE/"un02_route2_native.rb").read_text("utf-8")
     for a,b in (
+        ('a.name=="N Accumula BW1 QA"','a.name=="N BW1 QA"'),
         ("path_to([20,15])","path_to([16,16])"),
         ("position==[4005,15,0]","position==[4005,0,11]"),
         ("infos.size==216","infos.size==215"),
@@ -159,6 +160,15 @@ def run(stock,mesa,receipt,archive):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    for n in ("stock","archive","mesa","receipt"): p.add_argument("--"+n,type=Path,required=True)
+    p.add_argument("--probe-preflight",type=Path)
+    for n in ("stock","archive","mesa","receipt"): p.add_argument("--"+n,type=Path)
     a=p.parse_args()
-    run(a.stock,a.mesa,a.receipt,a.archive)
+    if a.probe_preflight:
+        road=a.probe_preflight
+        target=road/"route2-v2-native-main.rb"
+        target.write_bytes(main_code((road/"route2-qa-source.rb").read_text("utf-8"),
+             (road/"route-baseline/pilot/Data/blue-mapid-ur03-story.rb").read_text("utf-8")))
+        subprocess.run(["ruby","-c",str(target)],check=True)
+    else:
+        need(all((a.stock,a.mesa,a.receipt,a.archive)),"Incomplete Windows QA paths")
+        run(a.stock,a.mesa,a.receipt,a.archive)
