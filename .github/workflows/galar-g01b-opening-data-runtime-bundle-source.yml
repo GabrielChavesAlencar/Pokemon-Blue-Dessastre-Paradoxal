@@ -81,6 +81,9 @@ on:
       - 'qa/mapid_lab/galar_g04_kabu_stadium_doors_fixture.rb'
       - 'qa/mapid_lab/galar_g04_kabu_arena_pages.py'
       - 'qa/mapid_lab/galar_g04_kabu_arena_fixture.rb'
+      - 'qa/mapid_lab/galar_g04_hammerlocke_hills_gate_stage.py'
+      - 'qa/mapid_lab/galar_g04_north_wild_story_fixture.rb'
+      - 'scripts/regions/GalarNorthWildStory.rb'
       - 'scripts/regions/GalarKabuArenaBattle.rb'
       - 'scripts/regions/GalarKabuDoorTransit.rb'
       - 'scripts/regions/GalarKabuDoorPolicy.rb'
@@ -186,6 +189,8 @@ jobs:
             /docs/mapas-aprovados/galar/exteriores-v3/05-rota-05-v3.png
             /docs/mapas-aprovados/galar/exteriores-v3/15-hulbury-v1.json
             /docs/mapas-aprovados/galar/exteriores-v3/15-hulbury-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.png
             /docs/mapas-aprovados/galar/exteriores-v3/23-motostoke-outskirts-v2.json
             /docs/mapas-aprovados/galar/exteriores-v3/23-motostoke-outskirts-v2.png
             /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
@@ -585,6 +590,8 @@ jobs:
           ruby qa/mapid_lab/galar_g04_kabu_stadium_doors_fixture.rb "$RUNNER_TEMP/g04-kabu-stadium-doors"
           "$py" qa/mapid_lab/galar_g04_kabu_arena_pages.py "$RUNNER_TEMP/g04-mine2-world-30" "$RUNNER_TEMP/g04-kabu-stadium-doors" approved_g02_interiors/docs/galar/interiores-v1 "$RUNNER_TEMP/g04-kabu-arena"
           ruby qa/mapid_lab/galar_g04_kabu_arena_fixture.rb
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_hills_gate_stage.py "$faces" "$donor" "$RUNNER_TEMP/g04-hammerlocke-hills"
+          ruby qa/mapid_lab/galar_g04_north_wild_story_fixture.rb
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -688,6 +695,7 @@ jobs:
             ${{ runner.temp }}/g04-kabu-room/receipt.json
             ${{ runner.temp }}/g04-kabu-stadium-doors/receipt.json
             ${{ runner.temp }}/g04-kabu-arena/receipt.json
+            ${{ runner.temp }}/g04-hammerlocke-hills/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7
