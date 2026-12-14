@@ -26,32 +26,64 @@ def stage(city,rooms,sonia,seats,out):
     row=ex["boards"][SLUG]
     ck(row["reserved_id"]==7005 and not ex["portals_open"] and actors["reserved_id"]==7034 and
        inside["rooms"][VAULT]["mapid"] is None and not routes["active_doors"],"role not detached or identity changed")
-    x,y=14,14
-    found=[(i,b) for i,b in enumerate(row["bands"]) if b["rows"][0]<=y<=b["rows"][1]-1]
-    ck(len(found)==1,"Vault turnout was lost in the signed bands")
-    i,b=found[0]; start=b["rows"][0]
-    city_name=f"hammerlocke-{i}"
-    city_plane=dry.Plane(city,city_name,city_name+".rxdata",7005,b["sha256"])
-    city_raw=(city/(city_name+".rxdata")).read_bytes()
-    stand=(14,14-start); cap=(14,13-start)
-    role=dry.GO.loads(city_plane.role)[1]
-    check_cell(city_raw,role,cap,stand,8)
-    # Never move an existing approach to make room for the story actor.
-    peers={tuple(v["local_stand"]) for v in routes["endpoints"].values()
-           if v["region_role_reservation"]==7005 and v["band"]==i}
-    ck(peers,"Vault sector must connect to a reviewed city street in this band")
+    # Match the south face of the approved Vault footprint x6..21,y6..13.
+    # Check the compiled layers, and prove the frontage leads to the
+    # already-reviewed roads even if a signed atlas seam separates them.
+    bands={}
+    for bi,block in enumerate(row["bands"]):
+        key=f"hammerlocke-{bi}"
+        band=dry.Plane(city,key,key+".rxdata",7005,block["sha256"])
+        lo,hi=block["rows"]
+        ck(band.h==hi-lo and band.w==88,"incorrect signed band geometry")
+        bands[bi]=(band,lo,hi)
+    flags={(x,y+lo):f for q,lo,_hi in bands.values() for (x,y),f in q.flags.items() if (x,y) not in q.grass}
+    seam={(x,s["global_south_row"]) for s in row["seam_candidates"] for x in s["reciprocal_dry_candidates_x"]}
+    streets={tuple(v["exact_stand"]) for v in routes["endpoints"].values() if v["region_role_reservation"]==7005}
+    ck(len(streets)==2,"expected the exact R6 and R7 approaches")
+    def walk(origin,blocked=()):
+        from collections import deque
+        ck(origin in flags and flags[origin]!=15,"invalid dry street origin")
+        done={origin:(0,0)}; queue=deque([origin])
+        while queue:
+            x,y=queue.popleft(); a=flags[x,y]
+            for f,dx,dy,outward,back in dry.DIR:
+                q=x+dx,y+dy
+                if q in done or q in blocked or flags.get(q,15)==15:continue
+                crossing=dx==0 and any(hi==max(y,q[1]) for _,_,hi in bands.values())
+                if crossing:
+                    if (x,max(y,q[1])) not in seam:continue
+                elif a&outward or flags[q]&back:continue
+                d,b=done[x,y]
+                done[q]=(d+1,b+int(crossing));queue.append(q)
+        return done
     options=[]
-    for cell,flags in city_plane.flags.items():
-        cx,cy=cell;delta=abs(cx-16)+abs(cy-(14-start))
-        if delta>5 or flags==15 or cell in peers or cell in (stand,cap):continue
-        reached=city_plane.distances(stand,(cap,cell))
-        if not peers<=reached.keys():continue
-        for face,dx,dy,_o,_b in dry.DIR:
-            talk=(cx-dx,cy-dy)
-            if talk in reached and talk not in peers and talk!=stand and city_plane.seat(talk,cell):
-                options.append((delta,reached[talk],cell,talk,face))
-    ck(options,"Raihan has no dry side contact on the exact approved band")
-    _,steps,actor,talk,facing=min(options)
+    for x in sorted(range(10,19),key=lambda x:(abs(x-14),x)):
+        for delta in range(3):
+            cy=13+delta
+            if (x,cy) not in flags or flags[x,cy]!=15 or flags.get((x,cy+1),15)==15:continue
+            for i,(city_plane,lo,hi) in bands.items():
+                if not lo<=cy<cy+1<hi:continue
+                cap=(x,cy-lo);stand=(x,cy+1-lo);start=lo;b=row["bands"][i]
+                city_name=f"hammerlocke-{i}"
+                city_raw=(city/(city_name+".rxdata")).read_bytes()
+                role=dry.GO.loads(city_plane.role)[1]
+                check_cell(city_raw,role,cap,stand,8)
+                if not streets<=walk((x,cy+1)).keys():continue
+                for cell,f in city_plane.flags.items():
+                    cx,yy=cell
+                    dist=abs(cx-x)+abs(yy-stand[1])
+                    if not 2<=dist<=6 or f==15 or cell in (stand,cap) or (cx,yy+lo) in streets:continue
+                    reached=walk((x,cy+1),((cx,yy+lo),))
+                    if not streets<=reached.keys():continue
+                    for face,dx,dy,_out,_back in dry.DIR:
+                        talk=(cx-dx,yy-dy); t=(talk[0],talk[1]+lo)
+                        if t in reached and t not in streets and talk!=stand and city_plane.seat(talk,cell):
+                            options.append((abs(x-14)+3*delta,dist,reached[t][0],i,stand,cap,cell,talk,face,
+                                            max(reached[s][1] for s in streets)))
+    ck(options,"No dry Vault south-frontage Action with a signed path to both streets; do not move collision")
+    _,_,steps,i,stand,cap,actor,talk,facing,seam_count=min(options)
+    b=row["bands"][i]
+    city_raw=(city/(f"hammerlocke-{i}.rxdata")).read_bytes()
     vault_base=(rooms/(VAULT+".rxdata")).read_bytes()
     vault_tile=dry.GO.loads((rooms/(VAULT+"-role.rxdata")).read_bytes())[1]
     ck(sha(vault_base)==inside["rooms"][VAULT]["map_hash"],"wrong sealed Vault interior")
@@ -78,6 +110,7 @@ def stage(city,rooms,sonia,seats,out):
       "enter":{"id":7541,"xy":cap,"stand":stand,"face":8,"destination":[7034,17,18,8]},
       "leave":{"id":7543,"xy":[17,19],"stand":[17,18],"face":2,"destination":[7005,*stand,2]},
       "source_road_seats":sha(seats.read_bytes()),"road_seats_preserved":True,"band_id_installed":False,
+      "street_walk_witness":{"streets":sorted(streets),"max_seams":seam_count,"seams_mounted":False},
       "route6_authorized":False,"native":False,"installer":False,"mounted":False}
     (out/"receipt.json").write_text(json.dumps(data,sort_keys=True)+"\n",encoding="utf-8")
     print("MAPID_GALAR_G04_HAMMERLOCKE_VAULT_ENTRIES_STAGED reciprocal=2 raihan=1 sonia_preserved=true native=false")
