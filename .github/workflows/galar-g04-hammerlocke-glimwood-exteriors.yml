@@ -9,6 +9,7 @@ on:
       - 'qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py'
       - 'qa/mapid_lab/galar_g04_g05_band_action_stances.py'
       - 'qa/mapid_lab/galar_g04_hammerlocke_road_actions.py'
+      - 'qa/mapid_lab/galar_g04_route6_roads_join.py'
       - 'scripts/regions/GalarHammerlockeRoadGate.rb'
       - 'tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb'
       - 'scripts/regions/GalarVaultEntrance.rb'
@@ -89,6 +90,16 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_g05_band_action_stances.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json"
           "$py" qa/mapid_lab/galar_g04_hammerlocke_road_actions.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json" "$RUNNER_TEMP/g04-hammerlocke-road-actions"
           ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-road-actions"
+          faces=approved_faces/docs/mapas-aprovados/galar/exteriores-v3
+          roads="$RUNNER_TEMP/g04-road-candidates"
+          seats="$RUNNER_TEMP/g04-route6-story-seats.json"
+          "$py" qa/mapid_lab/galar_g04_route6_story_seats.py "$faces" "$roads" "$seats"
+          "$py" qa/mapid_lab/galar_g04_route6_story_cast.py "$roads" "$seats" "$RUNNER_TEMP/g04-route6-cast"
+          "$py" qa/mapid_lab/galar_g04_route6_land_habitat.py "$faces" "$seed" "$roads" "$seats" "$RUNNER_TEMP/g04-route6-habitat"
+          "$py" qa/mapid_lab/galar_g04_route6_grass_cast_combine.py "$RUNNER_TEMP/g04-route6-habitat" "$RUNNER_TEMP/g04-route6-cast" "$seats" "$RUNNER_TEMP/g04-route6-combined"
+          "$py" qa/mapid_lab/galar_g04_route6_roads_join.py "$roads" "$RUNNER_TEMP/g04-route6-habitat" "$RUNNER_TEMP/g04-route6-combined" "$RUNNER_TEMP/g04-hammerlocke-road-actions" "$RUNNER_TEMP/g04-route6-joined"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-route6-joined"
+          ruby qa/mapid_lab/galar_g04_route6_land_gate_check.rb "$RUNNER_TEMP/g04-route6-habitat/receipt.json" "$RUNNER_TEMP/g04-route6-joined/land-receipt.json"
       - name: Upload only verification receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -100,5 +111,7 @@ jobs:
             ${{ runner.temp }}/galar-vault-doors/receipt.json
             ${{ runner.temp }}/g04-band-action-stances.json
             ${{ runner.temp }}/g04-hammerlocke-road-actions/receipt.json
+            ${{ runner.temp }}/g04-route6-joined/receipt.json
+            ${{ runner.temp }}/g04-route6-joined/land-receipt.json
           if-no-files-found: error
           retention-days: 7
