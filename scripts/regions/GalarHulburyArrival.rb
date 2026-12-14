@@ -15,10 +15,24 @@ module BlueGalarHulburyArrival
     Bridge.new(cohort,owner,verify_role,action,route_leave,outer_ready)
   end
 
+  # Activation belongs to the isolated, signed host; loading source cannot
+  # enable the east exit. A missing host leaves the compiled page inert.
+  def self.publish!(bridge)
+    return false unless !@published&&bridge.is_a?(Bridge)&&bridge.bound?
+    @published=bridge
+    true
+  end
+
+  def self.authorize!(interpreter)
+    @published && @published.authorize!(interpreter)==true
+  end
+
   class Bridge
     def initialize(pin,owner,role,action,departure,outer)
       @pin,@owner,@role,@action,@departure,@outer=pin.dup.freeze,owner,role,action,departure,outer
     end
+
+    def bound?;@bound==true;end
 
     def bind!
       return false if @bound||!defined?(BlueGalarNativeActionTransit)
