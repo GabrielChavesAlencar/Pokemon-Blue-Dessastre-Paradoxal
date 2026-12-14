@@ -17,26 +17,31 @@ import mount_unova_route17_18_village_mistralton as shores
 import mount_unova_city_and_yard_static as yards
 import mount_unova_midwestern_cities_static as cities
 import mount_unova_gym_entrances_static as entrances
+import mount_unova_frontiers_static as frontiers
+import mount_unova_offshoots_static as offshoots
+import mount_unova_optional_exteriors_static as optional
 from run_unova_approved_opening_batch import native
 
 HERE=Path(__file__).parent
 MARKER="UNOVA_NEUTRAL_APPROVED_ROUTE_NATIVE_OK"
 GROUPS={"early":("r05","r06","r07"),"middle":("r08","r09","r10"),"late":("r11","r12"),
         "coast":("r13","r14","r15"),"forest":("r16","r17","r18"),"town":("village","mistralton"),
-        "yards":tuple(yards.SPECS),"cities":tuple(cities.SPECS),"entrances":tuple(entrances.SPECS)}
+        "yards":tuple(yards.SPECS),"cities":tuple(cities.SPECS),"entrances":tuple(entrances.SPECS),
+        "frontiers":tuple(frontiers.SPECS),"offshoots":tuple(offshoots.SPECS),
+        "optional":tuple(optional.SPECS),"approaches":("nacrene","pinwheel","skyarrow")}
 
 
 def assemble(case,stock,work,archive):
-    source=next((mod for mod in (early,mid,late,coast,shores,yards,cities,entrances) if case in mod.SPECS),None)
+    source=next((mod for mod in (early,mid,late,coast,shores,yards,cities,entrances,frontiers,offshoots,optional) if case in mod.SPECS),None)
     if source:
         build(case,stock,work,archive,spec=source.SPECS[case],layout_adapter=source.compiled)
     else:
-        need(case=="r05","Unknown route")
+        need(case in ("r05","skyarrow"),"Unknown neutral area")
         build(case,stock,work,archive)
     spec=json.loads((work/"receipt.json").read_bytes())
     id=spec["mapid"]
-    targets=spec.get("interior_approaches") or [spec.get("far_apron")]
-    expected_id=source.SPECS[case][0] if source else 4050
+    targets=spec.get("interior_approaches") or ([[18,2]] if case=="skyarrow" else [spec.get("far_apron")])
+    expected_id=source.SPECS[case][0] if source else ({'r05':4050,'skyarrow':4065}[case])
     need(id==expected_id and all(t and t!=spec["spawn"] for t in targets),"Orphan waypoint or wrong MapID")
     cb=(work/"raster.rb").read_text("utf-8")
     hook=f"Spriteset_Map.prepend(UnovaGeometry{id}RasterQA)\n"
