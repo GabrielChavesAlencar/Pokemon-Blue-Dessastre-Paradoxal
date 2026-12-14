@@ -32,6 +32,16 @@ on:
       - 'scripts/regions/GalarMotostokeCityBridge.rb'
       - 'scripts/regions/GalarMotostokeLift.rb'
       - 'scripts/regions/GalarMotostokeFirstVisit.rb'
+      - 'scripts/regions/GalarNativeActionTransit.rb'
+      - 'qa/mapid_lab/galar_g02_south_delta.py'
+      - 'qa/mapid_lab/galar_g02_south_rekey.py'
+      - 'qa/mapid_lab/galar_g02_south_arm.py'
+      - 'qa/mapid_lab/galar_g02_south_rekeyed_witness.rb'
+      - 'qa/mapid_lab/galar_g02_motostoke_hotel_ceremony.py'
+      - 'scripts/regions/GalarMotostokeEntry.rb'
+      - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
+      - 'scripts/regions/GalarRoute2WildSource.rb'
+      - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
 permissions:
   contents: read
 concurrency:
@@ -326,6 +336,14 @@ jobs:
           ruby qa/mapid_lab/galar_g02_motostoke_typed_catalog.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/g02-expanded-catalog" "$RUNNER_TEMP/g02-motostoke-catalog"
           ruby -r ./scripts/regions/GalarMotostokeLift.rb -r ./scripts/regions/GalarMotostokeFirstVisit.rb -r ./scripts/regions/GalarMotostokeCityBridge.rb -e 'abort unless BlueGalarMotostokeLift::PINS.empty? && BlueGalarMotostokeFirstVisit::PINS.empty? && BlueGalarMotostokeCityBridge::PINS.empty? && !BlueGalarMotostokeLift.active && !BlueGalarMotostokeFirstVisit.active'
           "$py" qa/mapid_lab/galar_g02_south_delta.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" signed_stock_subset "$RUNNER_TEMP/g02-south-delta"
+          "$py" qa/mapid_lab/galar_g02_south_rekey.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-delta" "$RUNNER_TEMP/g02-south-rekeyed"
+          ruby qa/mapid_lab/galar_g02_south_rekeyed_witness.rb "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-rekeyed"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g02-south-arm"
+          for source in "$RUNNER_TEMP/g02-south-arm"/*.rb; do ruby -c "$source"; done
+          "$py" qa/mapid_lab/galar_g02_motostoke_hotel_ceremony.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony"
+          ruby -c scripts/regions/GalarMotostokeEntry.rb
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-route2-wild"
+          ruby qa/mapid_lab/galar_g02_route2_wild_fixture.rb "$RUNNER_TEMP/g02-route2-wild"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -357,5 +375,9 @@ jobs:
             ${{ runner.temp }}/g02-motostoke-first-visit/receipt.json
             ${{ runner.temp }}/g02-motostoke-story-inputs.json
             ${{ runner.temp }}/g02-motostoke-catalog/receipt.json
+            ${{ runner.temp }}/g02-south-rekeyed/receipt.json
+            ${{ runner.temp }}/g02-south-arm/receipt.json
+            ${{ runner.temp }}/g02-motostoke-hotel-ceremony/receipt.json
+            ${{ runner.temp }}/g02-route2-wild/receipt.json
           if-no-files-found: error
           retention-days: 7

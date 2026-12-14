@@ -198,6 +198,7 @@ def stage(world,land,actions,sonia,stock,out):
     (out/"receipt.json").write_bytes(pack(dict(schema="galar-south-delta-v1",base_world=sha(world_proof),map_count=seen,
       guarded_fixed_transfers=len(found),original_rail_transfers_held=6,added_south_transfers=6,roles=witness,
       changed={k:{"before":files[k],"after":sha(v)} for k,v in modified.items()},added={k:sha(v) for k,v in added.items()},
+      source_proofs={"land":sha(graw),"actions":sha(ar),"meetup":sha(sr)},
       rite="candidate_only",gate_armed=False,native=False,installer=False,original_connections_sha256=files[graphpath],
       stock_proof=stock_post,requires_final_boot_rekey=True)))
     print("MAPID_GALAR_G02_SOUTH_DELTA_STAGED maps=15 rail=6 southern=6 native=false armed=false")
