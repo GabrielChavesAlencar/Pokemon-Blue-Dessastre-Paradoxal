@@ -8,6 +8,8 @@ on:
       - 'qa/mapid_lab/galar_cup_story_rosters.json'
       - 'scripts/regions/GalarLateGymStory.rb'
       - 'scripts/regions/GalarWyndonFinale.rb'
+      - 'scripts/regions/GalarWyndonOpponentProof.rb'
+      - 'tests/mapid_galar_g06_cup_opponent_identity_source_fixture.rb'
       - 'scripts/regions/GalarRoseLine.rb'
       - 'tests/mapid_galar_g05_g06_story_source_fixture.rb'
       - 'qa/mapid_lab/galar_gym_pbs/*galar_late_gyms.txt'
@@ -37,3 +39,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Invalid Champion Cup roster source' }
           ruby tests/mapid_galar_g05_g06_story_source_fixture.rb
           if ($LASTEXITCODE -ne 0) { throw 'Late chapter or Wyndon source guard did not hold' }
+          ruby tests/mapid_galar_g06_cup_opponent_identity_source_fixture.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Champion Cup opponent identity mismatch' }

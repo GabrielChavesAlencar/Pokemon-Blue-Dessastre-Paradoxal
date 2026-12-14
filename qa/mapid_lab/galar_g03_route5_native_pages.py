@@ -72,7 +72,8 @@ def stage(stock,approved,archive,out):
     for name in PBS:
         keep("PBS/"+name,(Path(__file__).with_name("galar_gym_pbs")/name).read_bytes())
     (out/"Map7015.rxdata").write_bytes(final)
-    receipt={"map":7015,"map_sha256":lab.sha(final),"base_sha256":lab.sha(before),"contacts":SITES,
+    receipt={"map":7015,"map_sha256":lab.sha(final),
+       "role_sha256":lab.sha((out/"candidate-role.rxdata").read_bytes()),"base_sha256":lab.sha(before),"contacts":SITES,
        "grass_count":159,"dry_bridge":83,"stand_in_art":True,"candidate_files":artifacts,
        "pbs_compiled":False,"real_battles":False,"ports_mounted":False,"native":False,"installer":False}
     (out/"receipt.json").write_text(json.dumps(receipt,sort_keys=True)+"\n",encoding="utf8")
