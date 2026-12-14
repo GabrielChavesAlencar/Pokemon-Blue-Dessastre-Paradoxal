@@ -71,6 +71,7 @@ on:
       - 'scripts/regions/GalarRoute5WildSource.rb'
       - 'tests/mapid_galar_g04_route5_wild_catalog_fixture.rb'
       - 'qa/mapid_lab/galar_g04_mine2_trainer_catalog.rb'
+      - 'qa/mapid_lab/galar_g04_mine2_stock_art.py'
       - 'scripts/regions/GalarMine2BedeOpponent.rb'
       - 'qa/mapid_lab/galar_g04_mine2_bede_driver_fixture.rb'
       - 'qa/mapid_lab/galar_g04_route5_native_step_fixture.rb'
@@ -216,6 +217,21 @@ jobs:
           sparse-checkout: |
             /Data/MapInfos.rxdata
             /Data/encounters.dat
+            /Graphics/Characters/NPC_SWSH_Bede.png
+            /Graphics/Characters/NPC_SWSH_Worker_Man.png
+            /Graphics/Characters/NPC_SWSH_Worker_Woman.png
+            /Graphics/Characters/NPC_SWSH_Yell_Grunt_Woman.png
+            /Graphics/Characters/NPC_SWSH_Kabu.png
+            /Graphics/Characters/NPC_SWSH_Rain_Staff.png
+            /Graphics/Characters/NPC_SWSH_Yell_Grunt_Man.png
+            /Graphics/Characters/NPC_SWSH_Marnie.png
+            /Graphics/Trainers/GALARIAN_SWSH_BEDE.png
+            /Graphics/Trainers/GALARIAN_SWSH_WORKER_MAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_WORKER_WOMAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_YELL_GRUNT_WOMAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_YELL_GRUNT_MAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_RAILSTAFF.png
+            /Graphics/Trainers/GALARIAN_SWSH_MARNIE.png
             /Graphics/Characters/trainer_PSYCHIC_M.png
             /Graphics/Trainers/PSYCHIC_M.png
             /Graphics/Items/ESCAPEROPE.png
@@ -523,6 +539,7 @@ jobs:
           ruby qa/mapid_lab/galar_g04_mine2_trainer_catalog.rb "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g04-mine2-outskirts-30" pinned_essentials signed_stock_subset "$RUNNER_TEMP/g04-mine2-trainers"
           ruby -c scripts/regions/GalarMine2BedeOpponent.rb
           ruby qa/mapid_lab/galar_g04_mine2_bede_driver_fixture.rb
+          "$py" qa/mapid_lab/galar_g04_mine2_stock_art.py "$RUNNER_TEMP/g04-mine2-outskirts-30" "$RUNNER_TEMP/g04-mine2-trainers" signed_stock_subset "$RUNNER_TEMP/g04-mine2-stock-art"
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -617,6 +634,7 @@ jobs:
             ${{ runner.temp }}/g04-mine2-travel/receipt.json
             ${{ runner.temp }}/g04-route5-wild/receipt.json
             ${{ runner.temp }}/g04-mine2-trainers/receipt.json
+            ${{ runner.temp }}/g04-mine2-stock-art/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7

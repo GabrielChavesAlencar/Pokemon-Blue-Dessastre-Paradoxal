@@ -12,7 +12,7 @@ import galar_g04_mine2_kabu_sealed_stage as layout
 MINE={
  "bede":(7370,(20,12),"BlueGalarMineBedeQA"),
  "francis":(7371,(30,18),"BlueGalarMineWorkerQA"),
- "yvonne":(7372,(24,24),"BlueGalarMineWorkerQA"),
+ "yvonne":(7372,(24,24),"BlueGalarMineWorkerWomanQA"),
  "yell":(7373,(19,28),"BlueGalarMineYellQA"),
  "kabu":(7374,(28,44),"BlueGalarMineKabuQA"),
  "vincent":(7375,(34,36),"BlueGalarMineRailQA")
