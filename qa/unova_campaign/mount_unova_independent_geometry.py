@@ -106,8 +106,8 @@ def layout(case, g, w, h):
     return walk,spawn,{"closed_curtains":3,"answers_south_to_north":g["answers_south_to_north"],
         "confirmed_walkable_component":len(reach),"story_events_pending_rebinding":["type panels","leaders","badge"]}
 
-def build(case,stock,work,archive):
-    mid,owner,slug,grid=CASES[case]
+def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
+    mid,owner,slug,grid=spec or CASES[case]
     records=read_json(ROOT/"qa/mapid_lab/extended_registry.json")["maps"]
     keys={k:v["id"] for k,v in records.items() if v["owner"]=="unova" and v["state"]=="reserved"}
     need(len(keys)==len(set(keys.values())), "Duplicate MapID in central registry")
@@ -117,7 +117,9 @@ def build(case,stock,work,archive):
     gbytes=gpath.read_bytes()
     need(sha256(gbytes).hexdigest()==entry["geometry"]["sha256"],"Approved geometry digest changed")
     g=json.loads(gbytes)
-    if case == "skyarrow":
+    if spec is not None:
+        need(g.get("id",g.get("map_id")) in (mid,owner),"Wrong authored geometry owner")
+    elif case == "skyarrow":
         need(g["registry"]["symbol"]==owner and g["registry"]["id"]==mid,"Wrong bridge geometry owner")
     elif case == "striaton":
         need(g["id"]==owner and g["history"]["mapid"]==mid,"Wrong city geometry owner")
@@ -129,7 +131,7 @@ def build(case,stock,work,archive):
     image=Image.open(BytesIO(raw)).convert("RGBA")
     w,h=grid
     need(image.size==(w*32,h*32) and list(image.size)==art["dimensions_px"],"Approved grid changed")
-    walk,spawn,detail=layout(case,g,w,h)
+    walk,spawn,detail=(layout_adapter or layout)(case,g,w,h)
     data=stock/"Data"
     orig_tiles=loads((data/"Tilesets.rxdata").read_bytes())
     orig_infos=loads((data/"MapInfos.rxdata").read_bytes())
