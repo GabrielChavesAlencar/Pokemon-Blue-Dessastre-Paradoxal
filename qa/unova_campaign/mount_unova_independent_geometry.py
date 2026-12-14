@@ -215,6 +215,14 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None,late_source=Fa
     w,h=grid
     need(image.size==(w*32,h*32) and list(image.size)==art["dimensions_px"],"Approved grid changed")
     walk,spawn,detail=(layout_adapter or layout)(case,g,w,h)
+    return mount_image(mid, entry["title"], image, walk, spawn, detail, stock, work,
+                       art["sha256"])
+
+def mount_image(mid,title,image,walk,spawn,detail,stock,work,approved_digest):
+    w,h = image.width//32, image.height//32
+    grid = (w,h)
+    need(image.size==(w*32,h*32) and spawn in walk,"Wrong QA canvas or unsafe spawn")
+    need(all(0<x<w-1 and 0<y<h-1 for x,y in walk),"QA canvas border opened")
     data=stock/"Data"
     orig_tiles=loads((data/"Tilesets.rxdata").read_bytes())
     orig_infos=loads((data/"MapInfos.rxdata").read_bytes())
@@ -229,7 +237,7 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None,late_source=Fa
         "@priorities":table((386,1,1),[0]*386),"@terrain_tags":table((386,1,1),[0]*386)})
     tiles.append(t)
     info=deepcopy(next(iter(infos.values())))
-    info.attrs.update({"@name":(entry["title"]+" [QA]").encode(),"@parent_id":0,
+    info.attrs.update({"@name":(title+" [QA]").encode(),"@parent_id":0,
                        "@order":max(o.attrs["@order"] for o in infos.values())+1,
                        "@expanded":False,"@scroll_x":0,"@scroll_y":0})
     infos[mid]=info
@@ -280,7 +288,7 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None,late_source=Fa
         .replace("Accumula QA",f"Unova {mid} QA"))
     stage_script(data/"Scripts.rxdata",out/"Data/Scripts.rxdata",code.encode())
     (work/"raster.rb").write_text(code)
-    receipt={"mapid":mid,"mount_geometry_only":True,"approved_sha256":art["sha256"],
+    receipt={"mapid":mid,"mount_geometry_only":True,"approved_sha256":approved_digest,
         "spawn":spawn,"grid":grid,"open_cells":len(walk),"pages":pages,
         "external_transfers":0,"events_mounted":0,"engine_test":False,"campaign_changed":False,**detail}
     (work/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
