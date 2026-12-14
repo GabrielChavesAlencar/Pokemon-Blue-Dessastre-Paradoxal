@@ -36,3 +36,30 @@ no valid tag, prepare a separate exact map/signature terrain fix; never
 mark roads/bridge as encounters. Use a disposable save to observe a battle
 on eligible cells, verify XY species and unchanged road/bridge/Snorlax
 behavior, and check a cold launch before any canonical promotion.
+
+## Confirmed terrain blocker
+
+The exact archived tilesets have **no encounter tags on either route segment**:
+native tileset 232 has 455 zero-valued tags; tileset 233 has 499. The existing
+coordinate adapter has no R7 entry. The roster patch alone therefore will
+not make encounters appear, and must not be deployed as a full fix.
+
+`inspect_habitats.py <staged-readback>` verifies the two native maps, their
+atlases, the exact tilesets and the original runtime against the archived
+seal. It inventories the native terrain without writing to game files.
+After an actual visual comparison of the signed atlas against in-game crops,
+use `--review <json> --candidate <new-local-file>`. The review JSON has keys
+`"5112"` and `"5113"`, each with `allow` and `exclude` arrays. Each witness
+contains its `role`, integer `x`, `y`, topmost native `tile`, and exact
+three-layer `stack` (base to top). Allowed roles are `tall_grass`,
+`yellow_flowers`, `purple_flowers`; negative roles are `road`, `bridge`,
+`ordinary_lawn`. Confirm the patch using negative cells as well as positive
+cells. The tool rejects mismatched graphics evidence, impassable/event cells,
+duplicates, mixed habitat uses of the same tile, or a top tile shared with any
+reviewed negative tile. Source comparison of tile/pixel semantics still
+requires a human or image inspection; a label alone isn't proof.
+
+The result is an isolated Ruby candidate; no coordinates have been supplied.
+Add its runtime digest to the same port manifest as the roster patch and
+repin the boot installer only after the combined source/runtime checks.
+No save, map, atlas, compiled script or main installer is changed.
