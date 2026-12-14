@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g04-route6-story-source.yml'
       - 'scripts/regions/GalarRoute6Story.rb'
+      - 'scripts/regions/GalarRoute6NativeBattle.rb'
+      - 'tests/mapid_galar_g04_route6_native_battle_fixture.rb'
       - 'scripts/regions/GalarRoute6Cast.rb'
       - 'tests/mapid_galar_g04_route6_cast_fixture.rb'
       - 'tests/mapid_galar_g04_route6_story_fixture.rb'
@@ -24,3 +26,5 @@ jobs:
           ruby tests/mapid_galar_g04_route6_story_fixture.rb
           ruby -c scripts/regions/GalarRoute6Cast.rb
           ruby tests/mapid_galar_g04_route6_cast_fixture.rb
+          ruby -c scripts/regions/GalarRoute6NativeBattle.rb
+          ruby tests/mapid_galar_g04_route6_native_battle_fixture.rb
