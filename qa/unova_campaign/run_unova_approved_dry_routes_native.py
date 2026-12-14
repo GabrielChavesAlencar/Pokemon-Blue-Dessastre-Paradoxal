@@ -60,8 +60,9 @@ def assemble(case,stock,work,archive):
     return sources,main,spec,targets
 
 
-def run_case(case, stock, work, archive, runner):
-    src,main,spec,targets=assemble(case,stock,work,archive)
+def run_case(case, stock, work, archive, runner, prepared=None):
+    src,main,spec,targets=prepared if prepared is not None else assemble(case,stock,work,archive)
+    src=src.copy()
     controls={"Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/Scripts.rxdata"}
     paths={rel:stock/rel for rel in src}
     need(all(path.is_file()==(rel in controls) for rel,path in paths.items()),"Route fixture would overwrite stock")
@@ -104,7 +105,7 @@ def run_case(case, stock, work, archive, runner):
                 path.unlink()
 
 
-def run(cases,stock,archive,mesa,receipt):
+def run(cases,stock,archive,mesa,receipt,case_runner=run_case):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     stock=stock.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
@@ -124,7 +125,7 @@ def run(cases,stock,archive,mesa,receipt):
     passed,errors=[],{}
     for case in cases:
         try:
-            passed.append(run_case(case,stock,runner/("blue-unova-neutral-"+case),archive,runner))
+            passed.append(case_runner(case,stock,runner/("blue-unova-neutral-"+case),archive,runner))
         except Exception as error:
             errors[case]=str(error)
             print("UNOVA_NEUTRAL_ROUTE_NATIVE_FAILED",case,str(error),flush=True)
