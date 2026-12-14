@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Baixar apenas os dados da base QA pinada
+      - name: Baixar Data e PBS da base QA pinada
         env:
           DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
         run: |
@@ -36,7 +36,7 @@ jobs:
           stock="$RUNNER_TEMP/unova-v5-stock"
           git init --quiet "$stock"
           git -C "$stock" sparse-checkout init --cone
-          git -C "$stock" sparse-checkout set Data
+          git -C "$stock" sparse-checkout set Data PBS
           git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
           git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
           git -C "$stock" checkout -q --detach FETCH_HEAD
