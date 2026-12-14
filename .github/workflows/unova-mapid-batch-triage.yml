@@ -1,0 +1,36 @@
+name: Unova - separar os 125 mapas por evidência de MapID
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-mapid-batch-triage.yml'
+      - 'qa/unova_campaign/unova_verified_mapid_inventory.py'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar as artes pinadas e o registro central sem escrever no jogo
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/unova_verified_mapid_inventory.py --archive-checkout .unova-approved --receipt "$RUNNER_TEMP/unova-mapid-triage.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-mapid-batch-triage
+          path: ${{ runner.temp }}/unova-mapid-triage.json
+          retention-days: 30
+          if-no-files-found: error
