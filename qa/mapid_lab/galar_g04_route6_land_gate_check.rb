@@ -10,7 +10,9 @@ band=band.to_i
 $game_map=Object.new
 $game_player=Struct.new(:x,:y).new(*pt)
 $game_temp=Struct.new(:in_battle,:player_transferring).new(false,false)
-ledger=Struct.new(:road_open?).new(false)
+ledger=Struct.new(:road_open) do
+  def road_open?;road_open;end
+end.new(false)
 arm=true
 signature=true
 step=Object.new
