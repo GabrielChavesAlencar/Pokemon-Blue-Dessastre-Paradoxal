@@ -128,6 +128,7 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
             "nimbasa-v1": ("nimbasa_city", "registry_blob"),
             "driftveil-city-v1": ("reserved_city", "registry_blob"),
             "driftveil-drawbridge-v1": ("reserved_drawbridge", "registry_blob"),
+            "desert-resort-v1": ("mapid_desert", "registry_blob"),
         }
         if not claimed and slug in history_owner_fields:
             field, provenance = history_owner_fields[slug]
@@ -136,6 +137,20 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
                  "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
                  "Pinned historical record did not identify the approved location")
             claimed = {mid}
+        registry_forms = {
+            "dreamyard-exterior-v1": (("registry",), "map_id"),
+            "lostlorn-forest-v1": (("registry","location"), "id"),
+            "undella-town-v1": (("registry",), "map"),
+            "tubeline-bridge-v1": (("regional_record",), "id"),
+        }
+        if not claimed and slug in registry_forms:
+            path, id_field = registry_forms[slug]
+            reg = g
+            for field in path:
+                reg = reg[field]
+            need(reg["key"] == owner and reg[id_field] == mid and reg["state"] == "reserved",
+                 "Approved specific registry fields did not prove ownership")
+            claimed = {mid,owner}
         if not claimed and isinstance(g.get("registry"),dict):
             reg=g["registry"]
             need(reg.get("key",reg.get("symbol"))==owner and reg.get("id")==mid,
