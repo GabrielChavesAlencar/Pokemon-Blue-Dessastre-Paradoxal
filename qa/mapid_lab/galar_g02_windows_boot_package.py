@@ -21,9 +21,9 @@ def exact(dir_,p,h,limit=16*1024*1024):
     guard(digest(raw)==h,"cohort bytes changed "+p)
     return raw
 
-def plan(world,arm,out):
+def plan(world,arm,out,motostoke=None):
     runner=Path(os.environ.get("RUNNER_TEMP","/")).resolve()
-    guard(os.getenv("GITHUB_ACTIONS")=="true" and all(r.resolve().parent==runner and not r.is_symlink() for r in (world,arm,out)) and
+    guard(os.getenv("GITHUB_ACTIONS")=="true" and all(r.resolve().parent==runner and not r.is_symlink() for r in (world,arm,out,*((motostoke,) if motostoke else ()))) and
       not out.exists(),"new hosted scratch only")
     w=(world/"receipt.json").read_bytes(); a=(arm/"receipt.json").read_bytes()
     world_index,arm_index=json.loads(w),json.loads(a)
@@ -32,7 +32,9 @@ def plan(world,arm,out):
       "only untouched signed world")
     resources={p:exact(world,p,h) for p,h in world_index["files"].items()}
     guards={p:exact(arm,p,h,100000) for p,h in arm_index["source_pins"].items()}
-    guard(len([p for p in resources if p.startswith("Data/Map") and p[8:12].isdigit()])==12 and
+    count=18 if motostoke else 12
+    mode="g02_motostoke_exact_bundle" if motostoke else "g02_exact_bundle"
+    guard(len([p for p in resources if p.startswith("Data/Map") and p[8:12].isdigit()])==count and
       set(guards)=={"Campaign.route2-qa.rb","GalarFirstRailJourney.rb","GalarRoute2AfterBattle.rb",
                    "GalarRoute2HopCheckpoint.rb","GalarRoute2Session.rb","GalarRoute2Story.rb"} and
       "Runtime/Journey.rb" in resources,"wrong exact phase inputs")
@@ -41,15 +43,38 @@ def plan(world,arm,out):
     host=(ROOT/LOADER).read_bytes()
     guard(len(bridge)<25000 and len(host)<25000 and b"module BlueGalarWindowsOpening" in host,
           "unexpected scope of executable host")
+    extra={}
+    packet_pin=None
+    if motostoke:
+        packet=(motostoke/"host-packet.json").read_bytes()
+        row=json.loads(packet)
+        guard(row.get("schema")=="galar-g02-motostoke-windows-source-packet-v1" and
+          [row[k] for k in ("world","rail_activation","map_count","game_opened","installed","installer","save_files")]
+          ==[digest(w),digest(a),18,False,False,False,0] and world_index["rekeyed_motostoke"],
+          "not the exact Motostoke host packet")
+        mod=exact(motostoke,"receipt.json",row["motostoke_activation"],24000)
+        controller=json.loads(mod)
+        wanted={"GalarNativeActionTransit.rb","GalarSouthTrail.rb","GalarMeetupGift.rb","GalarMotostokeCityBridge.rb",
+          "GalarMotostokeFirstVisit.rb","GalarMotostokeLift.rb","GalarMotostokeEntry.rb","GalarBudewFirstNight.rb",
+          "GalarMotostokeCeremony.rb","GalarMotostokeArenaGate.rb","GalarCeremonyTransitBinding.rb",
+          "GalarMotostokeHopOpponent.rb","GalarSouthernCampaignBinding.rb"}
+        guard(controller["revision"]==digest(w) and set(controller["activation_sources"])==wanted,
+          "unexpected southern loader dependency closure")
+        extra={"Activation/Motostoke/"+n:exact(motostoke,n,h,100000) for n,h in controller["activation_sources"].items()}
+        extra["Activation/Motostoke/GalarMotostokeActivation.rb"]=exact(motostoke,"GalarMotostokeActivation.rb",
+          row["motostoke_loader"],100000)
+        extra["Activation/Motostoke/receipt.json"]=mod
+        extra["Activation/Motostoke/host-packet.json"]=packet
+        packet_pin=digest(packet)
     bootstrap={
        "world":digest(w),"activation":digest(a),"bridge":digest(bridge),
-       "engine":digest(engine),"loader":digest(host),"candidate_maps":12,"windows_executable_launched":False,
+       "engine":digest(engine),"loader":digest(host),"candidate_maps":count,"motostoke_packet_sha256":packet_pin,"windows_executable_launched":False,
        "campaign_plugin_source_sha256":digest(guards["Campaign.route2-qa.rb"]),
        "journey_plugin_source_sha256":digest(resources["Runtime/Journey.rb"]),
-       "mode":"g02_exact_bundle","installer":False,"save_files":0}
+       "mode":mode,"installer":False,"save_files":0}
     launcher="""# Generated for the hosted runner's disposable candidate only.
 raise 'not hosted Windows Galar QA' unless ENV['GITHUB_ACTIONS']=='true' &&
-  ENV['RUNNER_OS']=='Windows' && ENV['BLUE_GALAR_L_MODE']=='g02_exact_bundle'
+  ENV['RUNNER_OS']=='Windows' && ENV['BLUE_GALAR_L_MODE']=='@MODE@'
 root=File.realpath(Dir.pwd)
 runner=File.realpath(ENV.fetch('RUNNER_TEMP'))
 profile=File.realpath(ENV.fetch('BLUE_GALAR_L_PROFILE'))
@@ -72,33 +97,39 @@ eval(src,TOPLEVEL_BINDING,'GalarWindowsOpening.rb',1)
 old=SaveData::SAVE_DIR
 SaveData.send(:remove_const,:SAVE_DIR)
 SaveData.const_set(:SAVE_DIR,saves.freeze)
+keep_isolated_save_path=false
 begin
   raise 'isolated combined Galar boot refused' unless BlueGalarWindowsOpening.boot!(game:root,
     profile:profile,nonce:ENV.fetch('BLUE_GALAR_L_NONCE'),edition:{'sword'=>:sword,'shield'=>:shield}.fetch(ENV.fetch('BLUE_GALAR_EDITION')),
-    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@')
+    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@',motostoke_plan_pin:@MOTOSTOKE@)
   ready=BlueRegionStart.galar_spawn
   raise 'wrong candidate title spawn' unless ready==[7021,7,7] && Dir.empty?(saves)
   File.open(File.join(profile,'g02-booted.json'),'xb'){|f|
     f.write(BlueGalarRailEngineEnvelope.generate({'schema'=>'galar-g02-windows-boot-smoke-v1',
       'nonce'=>ENV.fetch('BLUE_GALAR_L_NONCE'),'spawn'=>ready,'saves'=>0,'gameplay'=>false,'installer'=>false})+"\\n")
   }
+  # Keep the dedicated save path for all 18-map observers, not just boot.
+  keep_isolated_save_path=ENV['BLUE_GALAR_L_MODE']=='g02_motostoke_exact_bundle'
 ensure
-  SaveData.send(:remove_const,:SAVE_DIR)
-  SaveData.const_set(:SAVE_DIR,old)
+  unless keep_isolated_save_path
+    SaveData.send(:remove_const,:SAVE_DIR)
+    SaveData.const_set(:SAVE_DIR,old)
+  end
 end
 """
     for marker,key in (("@HOST@","loader"),("@WORLD@","world"),("@ARM@","activation"),("@BRIDGE@","bridge")):
         launcher=launcher.replace(marker,bootstrap[key])
+    launcher=launcher.replace('@MODE@',mode).replace('@MOTOSTOKE@',repr(packet_pin) if packet_pin else 'nil')
     launcher=launcher.encode("utf-8")
     bootstrap["launch_entry"]=digest(launcher)
     out.mkdir()
     for rel,body in {**resources,**{"Activation/"+k:v for k,v in guards.items()},
-       "receipt.json":w,"Activation/receipt.json":a,"Activation/GalarRoute2RailBridge.rb":bridge,
+       **extra,"receipt.json":w,"Activation/receipt.json":a,"Activation/GalarRoute2RailBridge.rb":bridge,
        "Activation/GalarWindowsOpening.rb":host,"Activation/launch-entry.rb":launcher}.items():
         f=out/rel
         f.parent.mkdir(parents=True,exist_ok=True)
         with f.open("xb") as fd:fd.write(body)
     (out/"windows-bootstrap-plan.json").write_text(json.dumps(bootstrap,sort_keys=True)+"\n",encoding="utf-8")
-    print("MAPID_GALAR_G02_WINDOWS_BOOT_INPUTS_OK maps=12 campaign_plugin=1 journey_plugin=1 native=false saves=0")
+    print(f"MAPID_GALAR_G02_WINDOWS_BOOT_INPUTS_OK maps={count} campaign_plugin=1 journey_plugin=1 native=false saves=0")
 
 if __name__=="__main__":plan(*map(Path,sys.argv[1:]))

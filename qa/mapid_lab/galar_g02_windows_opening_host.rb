@@ -7,11 +7,13 @@ module BlueGalarWindowsOpening
   WORLDFILES=%w[Runtime/GalarOpeningBootHost.rb Runtime/opening-manifest-with-rail.json
     Runtime/opening-receipt-with-rail.json].freeze
 
-  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:)
+  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:,motostoke_plan_pin:nil)
     return false if @attempted
     base=verified_dir(game)
     context=verified_dir(profile)
     runner=verified_dir(ENV["RUNNER_TEMP"])
+    expanded=!motostoke_plan_pin.nil?
+    expected_mode=expanded ? "g02_motostoke_exact_bundle" : "g02_exact_bundle"
     guard=-> {
       ENV["GITHUB_ACTIONS"]=="true"&&ENV["RUNNER_OS"]=="Windows"&&
         [base,context,runner].all?&&!base.casecmp?(context)&&under?(runner,base)&&under?(runner,context)&&
@@ -23,7 +25,7 @@ module BlueGalarWindowsOpening
         defined?(SaveData::SAVE_DIR)&&verified_dir(SaveData::SAVE_DIR.to_s)==verified_dir(File.join(context,"saves"))&&
         File.directory?(File.join(context,"saves"))&&
         nonce.is_a?(String)&&nonce.match?(/\A[0-9a-f]{24}\z/)&&nonce==ENV["BLUE_GALAR_L_NONCE"]&&
-        verified_dir(ENV["BLUE_GALAR_L_PROFILE"])==context&&ENV["BLUE_GALAR_L_MODE"]=="g02_exact_bundle"&&
+        verified_dir(ENV["BLUE_GALAR_L_PROFILE"])==context&&ENV["BLUE_GALAR_L_MODE"]==expected_mode&&
         !File.exist?(File.join(base,"Data","blue-compile-request.txt"))&&
         !File.exist?(File.join(base,"Data","blue-galar-opening-qa-ready.txt"))
     }
@@ -42,7 +44,8 @@ module BlueGalarWindowsOpening
     world=sealed(raw,world_pin,65536)
     arm=sealed(activated,activation_pin,8192)
     return false unless world&&arm&&arm["world_sha256"]==world_pin&&world["files"].is_a?(Hash)&&
-      scoped_assets_ok?(base,world)
+      scoped_assets_ok?(base,world,expanded ? 18 : 12)&&
+      (expanded ? (world["rekeyed_motostoke"]==true&&world["motostoke_source_armed"]==false) : !world["rekeyed_motostoke"])
     read_scope=->(plane,rel) {
       case plane
       when :world then read(base,rel,MAX_ASSET) if world["files"].key?(rel)
@@ -62,6 +65,26 @@ module BlueGalarWindowsOpening
       eval(bytes,TOPLEVEL_BINDING,name,1)
       true
     }
+    southern=nil
+    if expanded
+      packet=sealed(read(base,"Activation/Motostoke/host-packet.json",8192),motostoke_plan_pin,8192)
+      return false unless packet&&packet["schema"]=="galar-g02-motostoke-windows-source-packet-v1"&&
+        packet.values_at("world","rail_activation","map_count","game_opened","installed","installer","save_files")==
+          [world_pin,activation_pin,18,false,false,false,0]
+      raw_loader=read(base,"Activation/Motostoke/GalarMotostokeActivation.rb",100000)
+      return false unless pinned?(raw_loader,packet["motostoke_loader"],100000)&&
+        loading.call("GalarMotostokeActivation.rb",raw_loader)==true
+      read_motostoke=->(path){
+        if path.start_with?("Motostoke/")
+          read(base,"Activation/#{path}",100000)
+        elsif world["files"].key?(path)
+          read(base,path,MAX_ASSET)
+        end
+      }
+      southern=BlueGalarMotostokeActivation.prepare(read:read_motostoke,load_source:loading,decode:decode,
+        isolated:guard,world:world,revision:world_pin,manifest_pin:packet["motostoke_activation"])
+      return false unless southern.is_a?(Proc)
+    end
     opened=false
     # Boot publication accepts only the sealed stock index plus exactly six
     # guarded peers. Map and graph bytes were checked by scoped_assets_ok?.
@@ -92,6 +115,7 @@ module BlueGalarWindowsOpening
       link_region:->(mod){title_bridge=mod;true},rng:Random.new)==true
     return false unless opened&&title_bridge.is_a?(Module)&&
       BlueGalarOpeningLifecycleV2.preview_spawn==START&&mount.call==true
+    return false if expanded&&southern.call!=true
     BlueRegionStart.singleton_class.prepend(title_bridge)
     @complete=true
   rescue StandardError
@@ -121,10 +145,11 @@ module BlueGalarWindowsOpening
     obj=BlueGalarRailEngineEnvelope.parse(b)
     obj if obj.is_a?(Hash)
   end
-  def self.scoped_assets_ok?(base,world)
-    files=world["files"].select{|name,_|name.start_with?("Data/")}
+  def self.scoped_assets_ok?(base,world,count)
+    files=world["files"].select{|name,_|name.start_with?("Data/")||
+      (count==18&&(name.start_with?("Graphics/")||name.start_with?("Audio/")))}
     maps=files.keys.grep(/\AData\/Map[0-9]{4}\.rxdata\z/)
-    maps.size==12&&files.all?{|name,pin|pinned?(read(base,name,MAX_ASSET),pin,MAX_ASSET)}
+    maps.size==count&&files.all?{|name,pin|pinned?(read(base,name,MAX_ASSET),pin,MAX_ASSET)}
   end
   private_class_method :verified_dir,:under?,:read,:hex?,:pinned?,:sealed,:scoped_assets_ok?
 end
