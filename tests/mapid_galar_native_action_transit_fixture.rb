@@ -44,6 +44,10 @@ owner=Object.new
 ok=lambda{|step,tx,o|verified<<step; o.equal?(owner)&&tx[:signed]==true}
 receiver=lambda{|r|record<<r; true}
 c(transit.configure!(scope: :ceremony,cohort:"a"*64,verify:ok,accepted:receiver))
+hulbury_gate=false
+c(transit.configure!(scope: :hulbury_approach,cohort:"b"*64,
+  verify:->(step,t,o){hulbury_gate && o.equal?(owner) && t[:signed]==true},
+  accepted:receiver))
 tx=lambda{|key,id|{key:key,source:$game_map,target:[id,19,27,8].freeze,
                    identity:owner,interpreter:$game_system.map_interpreter,signed:true}.freeze}
 c(!transit.arm(:ceremony,tx.call(:lobby_arena,7103)))
@@ -62,4 +66,33 @@ c($scene.transfer_player==:native_game_fixture_return)
 c(record.size==1 && record.first[:native_map].equal?($game_map) && record.first[:at]==[7103,19,27,8])
 c(verified==[:arm,:arm,:depart,:arrival])
 c(!transit.install!)
+# Exact layout seats: Route 5 east cap 77,23 / stand 76,23;
+# Hulbury west cap 0,31 / arrival 1,31 facing into town.
+$game_map=Room.new(7015)
+$game_player.x,$game_player.y,$game_player.direction=[76,23,6]
+h=->(target){tx.call(:route5_to_hulbury,7004).merge(target:target.freeze).freeze}
+c(!transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
+hulbury_gate=true
+c(!transit.arm(:hulbury_approach,h.call([7004,0,31,6])))
+c(!transit.arm(:hulbury_approach,h.call([7004,1,31,4])))
+$game_player.x=77
+c(!transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
+$game_player.x=76
+c(transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
+$game_temp.player_transferring=true
+$game_temp.player_new_map_id=7004
+$game_temp.player_new_x=1
+$game_temp.player_new_y=31
+$game_temp.player_new_direction=6
+$game_player.y=22
+c($scene.transfer_player==:native_game_fixture_return)
+c(record.size==1)
+$game_map=Room.new(7015)
+$game_player.x,$game_player.y,$game_player.direction=[76,23,6]
+c(transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
+$game_temp.player_transferring=true
+c($scene.transfer_player==:native_game_fixture_return)
+c(record.size==2 && record.last[:at]==[7004,1,31,6] &&
+  record.last[:scope]==:hulbury_approach && record.last[:owner].equal?(owner))
+puts "MAPID_GALAR_HULBURY_ROUTE5_ARRIVAL_SOURCE_OK mounted=false native=false"
 puts "MAPID_GALAR_SIGNED_TRANSIT_SOURCE_FIXTURE_OK native=false installer=false"

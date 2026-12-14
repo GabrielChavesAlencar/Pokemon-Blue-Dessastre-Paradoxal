@@ -1,8 +1,11 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach].freeze
+  HULBURY_SOURCE=[76,23,6].freeze
+  HULBURY_ARRIVAL=[7004,1,31,6].freeze
   ALLOWED={
+    hulbury_approach:{route5_to_hulbury:[7015,7004]},
     white_hill:{station_to_r10:[7033,7020],r10_to_station:[7020,7033]},
     ceremony:{lobby_arena:[7101,7103],arena_lobby:[7103,7101]},
     galar_taxi:{motostoke_to_wedgehurst:[7002,7001],wedgehurst_to_motostoke:[7001,7002]},
@@ -46,7 +49,7 @@ module BlueGalarNativeActionTransit
       $scene && $map_factory && $game_player && $game_temp &&
       !$game_temp.player_transferring && !$game_temp.in_battle &&
       $game_system && interpreter && interpreter.equal?($game_system.map_interpreter) &&
-      interpreter.running? && cfg[:verify].call(:arm,ticket,context)==true
+      interpreter.running? && scope_position?(scope,target) && cfg[:verify].call(:arm,ticket,context)==true
     @pending={scope:scope,cfg:cfg,ticket:ticket,owner:context,scene:$scene,factory:$map_factory,
               player:$game_player,source:source,target:target,interpreter:interpreter}.freeze
     true
@@ -58,7 +61,7 @@ module BlueGalarNativeActionTransit
       scene.equal?(planned[:scene]) && scene.equal?($scene) && factory.equal?(planned[:factory]) &&
       $game_player.equal?(planned[:player]) && $game_map.equal?(planned[:source]) &&
       $game_system && planned[:interpreter].equal?($game_system.map_interpreter) &&
-      planned[:interpreter].running? && planned[:target]==
+      planned[:interpreter].running? && scope_position?(planned[:scope],planned[:target]) && planned[:target]==
         [g.player_new_map_id,g.player_new_x,g.player_new_y,g.player_new_direction] &&
       planned[:cfg][:verify].call(:depart,planned[:ticket],planned[:owner])==true
     handle=Object.new
@@ -92,6 +95,14 @@ module BlueGalarNativeActionTransit
          role:$game_map.map_id,at:p[:target].dup.freeze,native_map:$game_map}.freeze
     p[:cfg][:accepted].call(cue)==true
   end
+
+  # Reserve only the authored arrival geometry, never an event ID. The
+  # reviewed host must still verify the live Action, badge, and Route 5 ledger.
+  def self.scope_position?(scope,target)
+    scope!=:hulbury_approach ||
+      (target==HULBURY_ARRIVAL && [$game_player.x,$game_player.y,$game_player.direction]==HULBURY_SOURCE)
+  end
+  private_class_method :scope_position?
 
   def self.close(handle)
     @frame=nil if @frame && @frame[:handle].equal?(handle)
