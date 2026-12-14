@@ -100,7 +100,7 @@ module BlueGalarNativeActionTransit
 
   # Reserve only the authored arrival geometry, never an event ID. The
   # reviewed host must still verify the live Action, badge, and Route 5 ledger.
-  def self.scope_position?(scope,target)
+  def self.scope_position?(scope,token,target)
     return true unless scope==:hulbury_approach
     x=[$game_player.x,$game_player.y,$game_player.direction]
     case token

@@ -49,6 +49,18 @@ module BlueGalarHulburyNativeContacts
   def self.point?(p);p.is_a?(Array)&&p.size==2&&p.zip(SIZE).all?{|v,n|v.is_a?(Integer)&&v>=0&&v<n};end
   private_class_method :hex?,:point?
 
+  # The mounted scratch host owns publication. Without it, authored
+  # Action pages remain inert and never run dialogue or story state.
+  def self.publish!(controller)
+    return false unless !@controller && controller.is_a?(Controller)
+    @controller=controller
+    true
+  end
+
+  def self.interact!(key,interpreter)
+    @controller ? @controller.interact!(key,interpreter) : :blocked
+  end
+
   class Controller
     def initialize(seats,geometry,verify,owner,arrival,badge,dialogue,ready)
       @seats,@geometry,@verify,@owner,@arrival,@badge,@dialogue,@ready=seats,geometry,verify,owner,arrival,badge,dialogue,ready

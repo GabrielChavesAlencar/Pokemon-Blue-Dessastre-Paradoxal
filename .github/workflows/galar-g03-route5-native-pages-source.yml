@@ -6,6 +6,8 @@ on:
       - '.github/workflows/galar-g03-route5-native-pages-source.yml'
       - 'qa/mapid_lab/galar_g03_route5_native_pages.py'
       - 'qa/mapid_lab/galar_g03_route5_hulbury_east_action.py'
+      - 'qa/mapid_lab/galar_g03_hulbury_cast_pages.py'
+      - 'scripts/regions/GalarHulburyNativeContacts.rb'
       - 'scripts/regions/GalarRoute5NativePages.rb'
       - 'qa/mapid_lab/galar_gym_pbs/*galar_route05_story.txt'
 permissions:
@@ -64,6 +66,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_route5_native_pages.py verified_route5_cast approved_route5/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g03-route5-native-pages"
           "$py" qa/mapid_lab/galar_g03_hulbury_port_stage.py approved_route5/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/g03-signed-hulbury"
           "$py" qa/mapid_lab/galar_g03_route5_hulbury_east_action.py "$RUNNER_TEMP/galar-g03-route5-native-pages" "$RUNNER_TEMP/g03-signed-hulbury" "$RUNNER_TEMP/g03-east-route5-action"
+          ruby -c scripts/regions/GalarHulburyNativeContacts.rb
+          "$py" qa/mapid_lab/galar_g03_hulbury_cast_pages.py "$RUNNER_TEMP/galar-g03-route5-native-pages" "$RUNNER_TEMP/g03-signed-hulbury" "$RUNNER_TEMP/g03-east-route5-action" "$RUNNER_TEMP/g03-hulbury-cast"
       - name: Publish geometry hashes only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -71,5 +75,6 @@ jobs:
           path: |
             ${{ runner.temp }}/galar-g03-route5-native-pages/receipt.json
             ${{ runner.temp }}/g03-east-route5-action/receipt.json
+            ${{ runner.temp }}/g03-hulbury-cast/receipt.json
           if-no-files-found: error
           retention-days: 7
