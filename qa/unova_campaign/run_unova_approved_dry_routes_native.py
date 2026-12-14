@@ -12,15 +12,18 @@ from mount_unova_independent_geometry import build, need
 import mount_unova_three_approved_corridors as early
 import mount_unova_route7_to_9_static as mid
 import mount_unova_route10_to_12_static as late
+import mount_unova_route13_to_16_static as coast
+import mount_unova_route17_18_village_mistralton as shores
 from run_unova_approved_opening_batch import native
 
 HERE=Path(__file__).parent
 MARKER="UNOVA_NEUTRAL_APPROVED_ROUTE_NATIVE_OK"
-GROUPS={"early":("r05","r06","r07"),"middle":("r08","r09","r10"),"late":("r11","r12")}
+GROUPS={"early":("r05","r06","r07"),"middle":("r08","r09","r10"),"late":("r11","r12"),
+        "coast":("r13","r14","r15"),"forest":("r16","r17","r18"),"town":("village","mistralton")}
 
 
 def assemble(case,stock,work,archive):
-    source=next((mod for mod in (early,mid,late) if case in mod.SPECS),None)
+    source=next((mod for mod in (early,mid,late,coast,shores) if case in mod.SPECS),None)
     if source:
         build(case,stock,work,archive,spec=source.SPECS[case],layout_adapter=source.compiled)
     else:
@@ -29,7 +32,8 @@ def assemble(case,stock,work,archive):
     spec=json.loads((work/"receipt.json").read_bytes())
     id=spec["mapid"]
     targets=spec.get("interior_approaches") or [spec.get("far_apron")]
-    need(id==4045+int(case[1:]) and all(t and t!=spec["spawn"] for t in targets),"Route orphan waypoint or ID")
+    expected_id=source.SPECS[case][0] if source else 4050
+    need(id==expected_id and all(t and t!=spec["spawn"] for t in targets),"Orphan waypoint or wrong MapID")
     cb=(work/"raster.rb").read_text("utf-8")
     hook=f"Spriteset_Map.prepend(UnovaGeometry{id}RasterQA)\n"
     need(cb.count(hook)==1,"Unexpected renderer hook")
