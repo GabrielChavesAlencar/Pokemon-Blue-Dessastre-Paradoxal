@@ -1,16 +1,17 @@
-# Route 2 owns only native completed walking steps on its 95 signed grass cells.
+# Signed Galar route adapters own only completed native walking steps.
 # Table weights follow Sword/Shield. The trigger frequency remains the stock
 # Essentials Land rule; it is not represented as an original retail rate.
 module BlueGalarRoute2HiddenEncounters
   MAP=7012
+  EXPECTED_HIDDEN_ROWS={7012=>5,7013=>6,7015=>7}.freeze
   def self.install!(table:,isolated:,map_id:MAP)
-    return false if ![7012,7013].include?(map_id)||!table.respond_to?(:table)||!isolated.is_a?(Proc)||isolated.call!=true||
+    return false if !EXPECTED_HIDDEN_ROWS.key?(map_id)||!table.respond_to?(:table)||!isolated.is_a?(Proc)||isolated.call!=true||
       !defined?(PokemonEncounters)||!defined?(Game_Player)||!Game_Player.method_defined?(:update_event_triggering)||
       !Game_Player.method_defined?(:turn_generic)||!Object.private_method_defined?(:pbOnStepTaken)||
       !Object.private_method_defined?(:pbBattleOnStepTaken)||!Object.private_method_defined?(:pbEncounter)
     @bindings||={}
     return false if @bindings.key?(map_id)
-    @bindings[map_id]={table:table,guard:isolated,expected_rows:map_id==7012 ? 5 : 6}.freeze
+    @bindings[map_id]={table:table,guard:isolated,expected_rows:EXPECTED_HIDDEN_ROWS.fetch(map_id)}.freeze
     unless @installed
       Game_Player.prepend(StepWitness)
       Object.prepend(EncounterGate)
