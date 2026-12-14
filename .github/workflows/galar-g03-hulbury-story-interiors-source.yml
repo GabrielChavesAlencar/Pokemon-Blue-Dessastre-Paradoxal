@@ -6,6 +6,9 @@ on:
       - '.github/workflows/galar-g03-hulbury-story-interiors-source.yml'
       - 'qa/mapid_lab/galar_g03_hulbury_story_interiors.py'
       - 'qa/mapid_lab/galar_hulbury_approved_rooms.json'
+      - 'qa/mapid_lab/galar_g03_hulbury_interior_actions.py'
+      - 'scripts/regions/GalarHulburyInteriorActions.rb'
+      - 'tests/mapid_galar_g03_hulbury_interior_actions_source_fixture.rb'
 permissions:
   contents: read
 jobs:
@@ -50,10 +53,15 @@ jobs:
           download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
           PY
           "$py" qa/mapid_lab/galar_g03_hulbury_story_interiors.py approved_hulbury/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/galar-g03-hulbury-story-interiors"
+          "$py" qa/mapid_lab/galar_g03_hulbury_interior_actions.py "$RUNNER_TEMP/galar-g03-hulbury-story-interiors" "$RUNNER_TEMP/galar-g03-hulbury-interior-actions"
+          ruby -c scripts/regions/GalarHulburyInteriorActions.rb
+          ruby tests/mapid_galar_g03_hulbury_interior_actions_source_fixture.rb "$RUNNER_TEMP/galar-g03-hulbury-interior-actions"
       - name: Publish geometry hashes only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g03-hulbury-story-interiors-room-proofs
-          path: ${{ runner.temp }}/galar-g03-hulbury-story-interiors/receipt.json
+          path: |
+            ${{ runner.temp }}/galar-g03-hulbury-story-interiors/receipt.json
+            ${{ runner.temp }}/galar-g03-hulbury-interior-actions/receipt.json
           if-no-files-found: error
           retention-days: 7

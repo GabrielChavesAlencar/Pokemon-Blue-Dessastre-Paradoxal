@@ -4,7 +4,9 @@ require "json"
 require_relative "../../scripts/regions/GalarHulburyRetaliateGift"
 module GameData
   module ClassMethodsSymbols;end
-  module InstanceMethods;end
+  module InstanceMethods
+    def get_property_for_PBS(_);nil;end
+  end
   class Move;end
 end
 def check(v,msg);raise ArgumentError,msg unless v;end
