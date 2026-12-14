@@ -106,13 +106,38 @@ def layout(case, g, w, h):
     return walk,spawn,{"closed_curtains":3,"answers_south_to_north":g["answers_south_to_north"],
         "confirmed_walkable_component":len(reach),"story_events_pending_rebinding":["type panels","leaders","badge"]}
 
-def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
+def build(case,stock,work,archive,*,spec=None,layout_adapter=None,late_source=False):
     mid,owner,slug,grid=spec or CASES[case]
     records=read_json(ROOT/"qa/mapid_lab/extended_registry.json")["maps"]
     keys={k:v["id"] for k,v in records.items() if v["owner"]=="unova" and v["state"]=="reserved"}
     need(len(keys)==len(set(keys.values())), "Duplicate MapID in central registry")
     need(keys.get(owner)==mid, "Wrong Unova owner")
-    entry,=[m for m in read_json(archive/"manifest.json")["maps"] if m["slug"]==slug]
+    if late_source:
+        expected = {
+            "unova-mistralton-gym-skyla": (
+                4033, "unova:bw:mistralton_gym", "un06_skyla_kanto_landings_layout.py",
+                ('"unova:bw:mistralton_gym"', '(4033,"unova","reserved")')),
+            "unova-icirrus-gym-brycen": (
+                4025, "unova:bw:icirrus_gym", "un06_brycen_ice_layout.py",
+                ('"unova:bw:icirrus_gym"', '("unova",4025,"reserved")')),
+            "unova-opelucid-gym-iris": (
+                4042, "unova:bw:opelucid_gym", "un07_opelucid_neutral_layout.py",
+                ('("opelucid_gym",4042)', '"map_reference":4042')),
+        }
+        expected_id, expected_owner, source, witnesses = expected[slug]
+        need((mid,owner)==(expected_id,expected_owner),"The late drawing was not mapped to its existing gym")
+        witness = (Path(__file__).parent/source).read_text()
+        need(all(s in witness for s in witnesses),"Legacy gym identity evidence changed")
+        draft,=[m for m in read_json(archive/"index.json")["maps"] if m["slug"]==slug]
+        need(draft["visual_status"]=="approved" and draft["mapid"] is None,
+             "Expected approved visual record whose MapID was not assigned")
+        png=draft["png"]
+        geom=draft["geometry"]
+        entry={"title":draft["title"],"art":[{"file":png["file"],"sha256":png["sha256"],
+                      "dimensions_px":[png["width_px"],png["height_px"]]}],
+               "geometry":{"staged_file":geom["file"],"sha256":geom["sha256"]}}
+    else:
+        entry,=[m for m in read_json(archive/"manifest.json")["maps"] if m["slug"]==slug]
     original=entry["geometry"].get("staged_file")
     evidence_root=archive if original else ROOT
     rel=original or entry["github_approval_geometry"]["geometry_path"]
@@ -121,7 +146,12 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     gbytes=gpath.read_bytes()
     need(sha256(gbytes).hexdigest()==entry["geometry"]["sha256"],"Approved geometry digest changed")
     g=json.loads(gbytes)
-    if spec is not None:
+    if late_source:
+        need(g["schema"]=="unova-visual-geometry-v1" and g["slug"]==slug and
+             g["map_id"] is None and g["art_sha256"]==entry["art"][0]["sha256"] and
+             tuple(g["visual_geometry"]["grid"])==grid,
+             "Visual evidence identity changed")
+    elif spec is not None:
         claimed={g[k] for k in ("id","map_id","mapid") if k in g}
         history_owner_fields = {
             "castelia-v1": ("castelia_city", "registry"),
@@ -177,7 +207,9 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     else:
         need(g.get("id",g.get("mapid"))==mid,"Geometry assigned to wrong MapID")
     art,=entry["art"]
-    raw=(archive/art["file"]).read_bytes()
+    art_path=(archive/art["file"]).resolve()
+    need(art_path.is_relative_to(archive.resolve()),"Artwork escaped approved archive")
+    raw=art_path.read_bytes()
     need(sha256(raw).hexdigest()==art["sha256"],"Approved artwork digest changed")
     image=Image.open(BytesIO(raw)).convert("RGBA")
     w,h=grid
