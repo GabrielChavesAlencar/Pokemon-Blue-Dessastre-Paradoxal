@@ -59,7 +59,21 @@ def run(stock,mesa,receipt,archive):
     def patch(stock_script,code):
         # Native Main remains the only entry point; the disposable layer loads
         # just before it, after the stock Spriteset_Map class is defined.
-        return base_patch(stock_script,SCRIPT.read_bytes()+b"\n"+probe+b"\n"+code)
+        raster=SCRIPT.read_bytes().replace(b"\\r\\n",b"\\n")
+        monitor=probe.replace(b"\\r\\n",b"\\n")
+        code=code.replace(b"\\r\\n",b"\\n")
+        early=b"Spriteset_Map.prepend(UnovaApprovedAccumulaRasterQA)\\n"
+        start=b"  PluginManager.runPlugins\\n"
+        need(raster.count(early)==1 and code.count(start)==1,
+             "Plugin boot or raster installation shape drifted")
+        # Event Indicators aliases initialize while plugins boot. Prepending
+        # before that captures the wrapper as its own alias and recurses.
+        raster=raster.replace(early,b"",1)
+        install=(b"  Spriteset_Map.prepend(UnovaApprovedAccumulaRasterQA)\\n"
+                 b"  Spriteset_Map.prepend(UnovaAccumulaLiveProbe)\\n"
+                 b"  Scene_Map.prepend(UnovaAccumulaSceneCapture)\\n")
+        code=code.replace(start,start+install,1)
+        return base_patch(stock_script,raster+b"\\n"+monitor+b"\\n"+code)
     extra={"approved_mounts":report["mounts"],"pages":9,"campaign_story_flags_not_bound":True}
     native.stage=stage
     native.patch=patch

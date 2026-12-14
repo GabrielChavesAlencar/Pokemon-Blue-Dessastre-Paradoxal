@@ -77,5 +77,3 @@ module UnovaAccumulaSceneCapture
     result
   end
 end
-Spriteset_Map.prepend(UnovaAccumulaLiveProbe)
-Scene_Map.prepend(UnovaAccumulaSceneCapture)
