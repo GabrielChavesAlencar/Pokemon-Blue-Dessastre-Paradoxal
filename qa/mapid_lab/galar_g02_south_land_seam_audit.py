@@ -11,7 +11,7 @@ import galar_g02_meetup_layers as meetup
 import galar_g02_motostoke_city_layers as city
 
 GO=land.GO
-DIR=((2,0,1,1,8),(4,-1,0,2,6),(6,1,0,4,4),(8,0,-1,8,2))
+DIR=((2,0,1,1,8),(4,-1,0,2,4),(6,1,0,4,2),(8,0,-1,8,1))
 PORTS=(("meetup","out","rolling","start"),
        ("rolling","end","east","start"),("east","end","city","in"))
 def sha(raw):return sha256(raw).hexdigest()
@@ -107,6 +107,9 @@ def build(approved,archive,out):
         one,two=seats[name][left],seats[name][right]
         walking[name]=(planes[name].distances(tuple(one["stand"]),[tuple(one["action"]),tuple(two["action"])])
                        .get(tuple(two["stand"])) if one and two else None)
+        if walking[name] is not None:
+            back=planes[name].distances(tuple(two["stand"]),[tuple(one["action"]),tuple(two["action"])])
+            need(back.get(tuple(one["stand"]))==walking[name],"dry traversal is not reciprocal")
     p=planes["city"]
     city_reach=p.distances(city.LOWER_ENTRY,[(55,61)])
     need(city.LOWER in city_reach and city.UPPER not in city_reach and

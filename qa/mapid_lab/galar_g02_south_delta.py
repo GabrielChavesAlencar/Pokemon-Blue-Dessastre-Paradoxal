@@ -183,11 +183,15 @@ def stage(world,land,actions,sonia,stock,out):
                 for cmd in cmds:
                     if cmd.attrs["@code"]!=201:continue
                     par=cmd.attrs["@parameters"]
-                    if par[0]!=0 or par[1] not in WATCH:continue
+                    if expected is None and (par[0]!=0 or par[1] not in WATCH):continue
+                    # A declared return to Wedgehurst is audited even though
+                    # the shared city is not an exclusively gated destination.
                     ck(expected==par and cmd.attrs["@indent"]==1 and k not in found and
                       [c.attrs["@code"] for c in cmds]==[111,201,0,412,0],"unexpected fixed route into a guarded map")
                     found.add(k)
-    ck(found==set(expects)|set(old_rails) and seen==15,"not all guarded doors in candidate index witnessed")
+    wanted=set(expects)|set(old_rails)
+    ck(found==wanted and seen==15,"candidate evidence gap: maps=%d missing=%r extras=%r"%
+       (seen,sorted(wanted-found),sorted(found-wanted)))
     out.mkdir()
     for rel,body in {**modified,**added}.items():
         p=out/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body)
