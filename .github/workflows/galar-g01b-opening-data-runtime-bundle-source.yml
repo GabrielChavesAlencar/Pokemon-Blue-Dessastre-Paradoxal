@@ -60,6 +60,7 @@ on:
       - 'qa/mapid_lab/galar_g03_hulbury_retaliate_catalog.rb'
       - 'qa/mapid_lab/galar_g03_hulbury_interior_id_proposal.py'
       - 'qa/mapid_lab/galar_g03_hulbury_dry_frontage.py'
+      - 'qa/mapid_lab/galar_g03_hulbury_28_map_delta.py'
       - 'qa/mapid_lab/galar_g03_first_three_typed_catalog.rb'
       - 'scripts/regions/GalarHulburyRetaliateGift.rb'
       - 'qa/mapid_lab/galar_g03_hulbury_activation_inputs.py'
@@ -476,6 +477,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_hulbury_story_interiors.py approved_g02_interiors/docs/galar/interiores-v1 "$donor" "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds"
           "$py" qa/mapid_lab/galar_g03_hulbury_dry_frontage.py "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-dry-frontage"
           ruby qa/mapid_lab/galar_g03_first_three_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-first-three-typed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_interior_actions.py "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-interior-action-bodies"
+          "$py" qa/mapid_lab/galar_g03_hulbury_28_map_delta.py "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-interior-action-bodies" "$RUNNER_TEMP/g03-hulbury-room-id-proposal" "$RUNNER_TEMP/g03-hulbury-dry-frontage" "$RUNNER_TEMP/g03-hulbury-28-map-delta"
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -561,6 +564,7 @@ jobs:
             ${{ runner.temp }}/g03-hulbury-room-id-proposal/receipt.json
             ${{ runner.temp }}/g03-first-three-typed/receipt.json
             ${{ runner.temp }}/g03-hulbury-dry-frontage/receipt.json
+            ${{ runner.temp }}/g03-hulbury-28-map-delta/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7

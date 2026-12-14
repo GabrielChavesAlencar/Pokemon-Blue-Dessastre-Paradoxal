@@ -32,7 +32,7 @@ def stage(world,approved_city,rooms,out):
     am=native.loads(approved_body).attrs
     original=native.loads(load_checked(approved_city,"HulburyRole.rxdata",c["role_sha256"]))[1]
     proof=flags(body,role)
-    ck(proof==flags(approved_body,original)&&m["@data"]==am["@data"] and
+    ck(proof==flags(approved_body,original) and m["@data"]==am["@data"] and
        not m["@encounter_list"] and set(m["@events"])=={7520,7521,7522},"actual signed city collision or cast changed")
     protected={(0,31),(1,31),(55,45),(54,45),tuple(bad["graphic"]),tuple(bad["would_stand"])}
     for info in c["story_contact_candidates"].values():
