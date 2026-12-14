@@ -113,7 +113,11 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     need(len(keys)==len(set(keys.values())), "Duplicate MapID in central registry")
     need(keys.get(owner)==mid, "Wrong Unova owner")
     entry,=[m for m in read_json(archive/"manifest.json")["maps"] if m["slug"]==slug]
-    gpath=ROOT/entry["github_approval_geometry"]["geometry_path"]
+    original=entry["geometry"].get("staged_file")
+    evidence_root=archive if original else ROOT
+    rel=original or entry["github_approval_geometry"]["geometry_path"]
+    gpath=(evidence_root/rel).resolve()
+    need(gpath.is_relative_to(evidence_root.resolve()),"Approved geometry escaped its evidence root")
     gbytes=gpath.read_bytes()
     need(sha256(gbytes).hexdigest()==entry["geometry"]["sha256"],"Approved geometry digest changed")
     g=json.loads(gbytes)
