@@ -1,6 +1,11 @@
 load ARGV.fetch(0)
 Puzzle=UnovaApprovedStriatonPanelsQA
-$game_map=Struct.new(:map_id,:tileset_name,:data).new(4067,"UnovaApprovedGeometry4067",{})
+class TableDouble < Hash
+  def []=(x,y,z,value)
+    super([x,y,z],value)
+  end
+end
+$game_map=Struct.new(:map_id,:tileset_name,:data).new(4067,"UnovaApprovedGeometry4067",TableDouble.new)
 $game_player=Struct.new(:x,:y).new(6,26)
 def proof(ok,msg); abort(msg) unless ok; end
 proof(!Puzzle.touch(0,0) && $game_map.data.empty?,"wrong fire answer changed the map")
