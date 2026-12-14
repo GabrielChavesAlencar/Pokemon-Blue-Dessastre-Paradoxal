@@ -41,7 +41,7 @@ jobs:
           git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
           git -C "$stock" checkout -q --detach FETCH_HEAD
           test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
-      - name: Montar arte e conferir conexões sem rodar o motor
+      - name: Validar lotes em isolamento e conferir os MapIDs
         env:
           PYTHONPATH: .
         run: |
