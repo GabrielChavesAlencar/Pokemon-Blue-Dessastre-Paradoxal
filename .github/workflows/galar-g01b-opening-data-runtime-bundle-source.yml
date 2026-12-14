@@ -67,6 +67,9 @@ on:
       - 'qa/mapid_lab/galar_g04_motostoke_outskirts_dry.py'
       - 'qa/mapid_lab/galar_g04_mine2_outskirts_30_delta.py'
       - 'qa/mapid_lab/galar_g04_mine2_travel_seals.py'
+      - 'qa/mapid_lab/galar_g04_route5_wild_seals.py'
+      - 'scripts/regions/GalarRoute5WildSource.rb'
+      - 'tests/mapid_galar_g04_route5_wild_catalog_fixture.rb'
       - 'scripts/regions/GalarMine2Travel.rb'
       - 'tests/mapid_galar_g04_mine2_travel_fixture.rb'
       - 'scripts/regions/GalarFirstGymRewardDesk.rb'
@@ -510,6 +513,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_mine2_travel_seals.py "$RUNNER_TEMP/g04-mine2-outskirts-30" "$RUNNER_TEMP/g04-mine2-travel"
           ruby -c scripts/regions/GalarMine2Travel.rb
           ruby tests/mapid_galar_g04_mine2_travel_fixture.rb "$RUNNER_TEMP/g04-mine2-travel"
+          "$py" qa/mapid_lab/galar_g04_route5_wild_seals.py "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g03-route5-native-pages" pinned_essentials "$RUNNER_TEMP/g04-route5-wild"
+          ruby tests/mapid_galar_g04_route5_wild_catalog_fixture.rb "$RUNNER_TEMP/g04-route5-wild" signed_stock_subset
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -602,6 +607,7 @@ jobs:
             ${{ runner.temp }}/g04-outskirts/receipt.json
             ${{ runner.temp }}/g04-mine2-outskirts-30/receipt.json
             ${{ runner.temp }}/g04-mine2-travel/receipt.json
+            ${{ runner.temp }}/g04-route5-wild/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7
