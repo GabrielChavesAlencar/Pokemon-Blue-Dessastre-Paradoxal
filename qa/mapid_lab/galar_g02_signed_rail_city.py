@@ -54,6 +54,35 @@ def structural_id_guard(root,base,map_catalog):
     lab.need(all(not (targets&{row[0],row[3]}) for row in
          lab.gon.loads((root/"Data/map_connections.dat").read_bytes())),"opening already touches a rail peer")
 
+def add_leon_clear_page(raw):
+    """Keep the exact early page; compile only a dormant, empty late page."""
+    stock=lab.gon.loads(raw)
+    body=deepcopy(stock)
+    events=body.attrs["@events"]
+    leon=events[2].attrs
+    early=deepcopy(leon["@pages"][0])
+    lab.need(len(leon["@pages"])==1 and leon["@name"]==b"GALAR_B01_LEON_STATION" and
+      (leon["@x"],leon["@y"])==(14,41) and not early.attrs["@through"],
+      "late page attached to the wrong Leon")
+    late=pages.action(2,14,41,"GALAR_B01_LEON_STATION",[pages.cmd(0,0)]).attrs["@pages"][0]
+    late.attrs["@through"]=True
+    late.attrs["@condition"].attrs["@self_switch_valid"]=True
+    leon["@pages"].append(late)
+    candidate=lab.gon.serialize(body,extra_classes=pages.RULES)
+    check=lab.gon.loads(candidate)
+    got=check.attrs["@events"][2].attrs["@pages"]
+    c=got[1].attrs["@condition"].attrs
+    lab.need(len(got)==2 and got[0]==early and got[1]==late and
+      c["@self_switch_valid"] and c["@self_switch_ch"]==b"A" and
+      not (c["@switch1_valid"] or c["@switch2_valid"] or c["@variable_valid"]) and
+      got[1].attrs["@through"] and got[1].attrs["@trigger"]==0 and
+      got[1].attrs["@graphic"].attrs["@character_name"]==b"" and
+      [x.attrs["@code"] for x in got[1].attrs["@list"]]==[0],
+      "late page is not a harmless gated empty page")
+    got.pop()
+    lab.need(check==stock,"adding the late page modified another event or tile")
+    return candidate
+
 def stage(opening,base,stations,meetup,out):
     tmp=Path(os.environ.get("RUNNER_TEMP","/")).resolve()
     lab.need(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and out.parent.resolve()==tmp and
@@ -148,6 +177,24 @@ def stage(opening,base,stations,meetup,out):
         "shared_approach_requires_phase_visibility_at_attach":True,"visibility_mounted":False}}
     (out/"receipt.json").write_bytes(packed(receipt)+b"\n")
     print("MAPID_GALAR_G02_SIGNED_RAIL_CITY_SCRATCH_OK maps=4 guarded_actions=6 early_events_unchanged=4 wild_hall_production_id=false mounted=false")
+
+    # Separate candidate from the existing rail witness and compiled map.
+    # The A key has an effect only when the scoped native consumer is mounted.
+    staged_leon_city=add_leon_clear_page(mounted["city"])
+    leon_wedge=deepcopy(rebased)
+    leon_wedge["maps"]["town"]["sha256"]=sha(staged_leon_city)
+    leon_wedge["chapter_readiness_digest"]=rebind_wedge_pin(leon_wedge)
+    lab.need(leon_wedge["chapter_readiness_digest"]!=rebased["chapter_readiness_digest"],
+             "late page failed to bind the city seal")
+    (out/"city-with-leon-page.candidate.rxdata").write_bytes(staged_leon_city)
+    (out/"rebased-wedgehurst-with-leon-page.json").write_bytes(packed(leon_wedge)+b"\n")
+    leon_receipt={"schema":"mapid-galar-g02-station-leon-late-page-v1","role":"city","map":7001,
+       "event":2,"actor":[14,41],"switch":"A","early_page_unchanged":True,
+       "late_page_empty":True,"late_page_through":True,"source_map_sha256":sha(mounted["city"]),
+       "candidate_map_sha256":sha(staged_leon_city),"readiness_digest":leon_wedge["chapter_readiness_digest"],
+       "mounted":False,"native":False,"installer":False}
+    (out/"station-leon-late-page-receipt.json").write_bytes(packed(leon_receipt)+b"\n")
+    print("MAPID_GALAR_G02_LEON_LATE_PAGE_SCRATCH_OK events_unchanged_except_one_page=true mounted=false native=false")
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))

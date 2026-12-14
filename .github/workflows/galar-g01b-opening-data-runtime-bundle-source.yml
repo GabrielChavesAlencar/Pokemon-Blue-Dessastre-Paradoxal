@@ -268,5 +268,7 @@ jobs:
           path: |
             ${{ runner.temp }}/g02-signed-rail-city/receipt.json
             ${{ runner.temp }}/g02-signed-rail-city/rebased-wedgehurst.json
+            ${{ runner.temp }}/g02-signed-rail-city/station-leon-late-page-receipt.json
+            ${{ runner.temp }}/g02-signed-rail-city/rebased-wedgehurst-with-leon-page.json
           if-no-files-found: error
           retention-days: 7
