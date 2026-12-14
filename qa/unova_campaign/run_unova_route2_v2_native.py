@@ -41,7 +41,7 @@ def main_code(callbacks,story):
     ):
         test=replace(test,a,b)
     test=replace(test,"    $game_system.encounter_disabled=true",
-        "    $game_system.encounter_disabled=true\\n    $player.has_running_shoes=false")
+        "    $game_system.encounter_disabled=true\n    $player.has_running_shoes=false")
     n="    receipts=[cross(scene,go)]"
     reward=n+"""
     require!(!$player.has_running_shoes && !BlueUnovaBiancaScene.progress.key?(BlueUnovaRoute2Shoes::DONE),
