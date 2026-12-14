@@ -34,6 +34,18 @@ module BlueGalarFirstThreeGyms
       ORDER.include?(gym) && row && row[:badges].include?(gym)
     end
 
+    def mission?(gym)
+      id=current
+      row=id&&state(id)
+      ORDER.include?(gym)&&row&&row[:missions].include?(gym)
+    end
+
+    def won?(gym)
+      id=current
+      row=id&&state(id)
+      ORDER.include?(gym)&&row&&row[:wins].include?(gym)
+    end
+
     # Mission completion and genuine leader victory are different receipts.
     def reward?(gym)
       id=current
