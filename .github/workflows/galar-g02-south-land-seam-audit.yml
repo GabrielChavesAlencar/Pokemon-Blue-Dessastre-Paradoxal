@@ -8,6 +8,9 @@ on:
       - qa/mapid_lab/galar_g02_south_land_actions.py
       - scripts/regions/GalarSouthTrail.rb
       - tests/mapid_galar_south_land_gate_fixture.rb
+      - qa/mapid_lab/galar_g02_meetup_box_link.py
+      - scripts/regions/GalarMeetupGift.rb
+      - tests/mapid_galar_meetup_gift_fixture.rb
 permissions:
   contents: read
 concurrency:
@@ -38,6 +41,15 @@ jobs:
             /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
             /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
             /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+      - name: Checkout the exact existing Box Link item definition
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: galar_box_link_base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /PBS/items.txt
       - name: Compile the dry corridor and check real passage flags
         env:
           PYTHONUTF8: '1'
@@ -59,6 +71,8 @@ jobs:
             "$archive" "$RUNNER_TEMP/g02-south-land"
           "$py" qa/mapid_lab/galar_g02_south_land_actions.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions"
           ruby tests/mapid_galar_south_land_gate_fixture.rb "$RUNNER_TEMP/g02-south-actions"
+          "$py" qa/mapid_lab/galar_g02_meetup_box_link.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" galar_box_link_base/PBS/items.txt "$RUNNER_TEMP/g02-meetup-sonia"
+          ruby tests/mapid_galar_meetup_gift_fixture.rb "$RUNNER_TEMP/g02-meetup-sonia"
       - name: Upload only proof JSON, no source art or native payload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -66,5 +80,6 @@ jobs:
           path: |
             ${{ runner.temp }}/g02-south-land/receipt.json
             ${{ runner.temp }}/g02-south-actions/receipt.json
+            ${{ runner.temp }}/g02-meetup-sonia/receipt.json
           if-no-files-found: error
           retention-days: 7

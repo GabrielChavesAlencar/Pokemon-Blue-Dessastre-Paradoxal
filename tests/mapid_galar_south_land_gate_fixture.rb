@@ -1,7 +1,7 @@
 require "json"
 require "digest"
-require_relative "../../scripts/regions/GalarNativeActionTransit"
-require_relative "../../scripts/regions/GalarSouthTrail"
+require_relative "../scripts/regions/GalarNativeActionTransit"
+require_relative "../scripts/regions/GalarSouthTrail"
 def ck(ok,msg);raise msg unless ok;end
 r=JSON.parse(File.binread(File.join(ARGV.fetch(0),"receipt.json")))
 ck(r["armed"]==false && r["prepared"]==6,"only complete unmounted dry fixture")
