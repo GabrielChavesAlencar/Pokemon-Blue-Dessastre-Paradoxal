@@ -44,3 +44,36 @@ Na cópia descartável, caminhar ida/volta 5074 ↔ 5076 ↔ 5123 sem Surf e ver
 o Centro separadamente. Se falhar, registrar qual transição, a posição, a
 mensagem e o evento do mapa. Consertar apenas o gatilho/piso identificado,
 mantendo controles de Lumiose, portas do Centro, escala e demais eventos.
+
+
+## Gerador condicional de um candidato
+
+`stage_direct_transfer.py` pode gerar somente um candidato **offline** para a
+variante em que um evento nativo que já existe manda ao destino errado. A
+fonte Windows revisada não atesta o arquivo em uso no POCO. **Ainda não há
+recibo de revisão dos cinco hashes Android nem candidato de jogo gerado.**
+Se a página estiver ausente, o piso estiver fechado, ou a geometria não for a
+nativa assinada (35×25, 25×18, 37×29), o gerador para sem produzir mapas.
+
+É necessária uma revisão independente da evidência: capturar os cinco hashes
+do diagnóstico, testemunhar piso e passagem de ida/volta dos quatro contatos,
+confirmar tilesets e titularidade do ID/evento, e registrar os parâmetros de
+origem da transferência. O recibo precisa ter `scope` igual a
+`Laverre-native-portals-v1`, `evidence` com a referência da verificação,
+`walk_verified_both_ways`, `all_four_contacts_checked` e
+`tilesets_confirmed` verdadeiros, `sha256` exatamente como o relatório e
+`edits` com apenas as entradas comprovadas (`map`, `trigger`, `event`,
+`before`, sendo `before` os seis operandos do comando nativo).
+
+    python qa/mapid_lab/poco_laverre_south/stage_direct_transfer.py <qa/Data> <recibo.json> <sha256-revisado> <saida-externa/qa-laverre-candidato>
+
+A saída nova contém somente o(s) arquivo(s) alterado(s) e um recibo antes/depois.
+Nenhum mapa inteiro é reserializado: só a faixa de operandos inteiros do comando
+201 é substituída, após verificar página única, sem condições, sem outros
+comandos, sem referências compartilhadas e destino errado comprovado. O
+comando de troca de mapas do aparelho não faz parte da ferramenta. Mesmo se
+o candidato for gerado, só promover após testar ida/volta no JoiPlay de QA.
+
+Fixture sintética, sem saves ou binários do projeto:
+
+    python qa/mapid_lab/poco_laverre_south/test_stage_direct_transfer.py
