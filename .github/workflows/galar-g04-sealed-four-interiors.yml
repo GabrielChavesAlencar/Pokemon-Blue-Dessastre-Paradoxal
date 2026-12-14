@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py'
       - 'scripts/regions/GalarHammerlockeVaultCast.rb'
       - 'qa/mapid_lab/galar_g04_vault_sonia_stage.py'
+      - 'qa/mapid_lab/galar_g04_stow_arena_stage.py'
 permissions:
   contents: read
 jobs:
@@ -28,6 +29,8 @@ jobs:
           sparse-checkout: |
             /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.json
             /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.png
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-arena-v1.json
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-arena-v1.png
             /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.json
             /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.png
             /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.json
@@ -55,6 +58,7 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py approved_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/galar-stow-course-source.json" "$RUNNER_TEMP/galar-g04-interiors"
           ruby -c scripts/regions/GalarHammerlockeVaultCast.rb
           "$py" qa/mapid_lab/galar_g04_vault_sonia_stage.py "$RUNNER_TEMP/galar-g04-interiors" "$RUNNER_TEMP/g04-vault-sonia"
+          "$py" qa/mapid_lab/galar_g04_stow_arena_stage.py approved_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g04-stow-arena"
       - name: Upload only collision and image receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -62,5 +66,6 @@ jobs:
           path: |
             ${{ runner.temp }}/galar-g04-interiors/receipt.json
             ${{ runner.temp }}/g04-vault-sonia/receipt.json
+            ${{ runner.temp }}/g04-stow-arena/receipt.json
           if-no-files-found: error
           retention-days: 7
