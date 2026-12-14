@@ -56,6 +56,12 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONPATH: .
+      # Approved geometry is pinned by raw SHA-256. Keep Git blob LF on Windows.
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      GIT_CONFIG_KEY_1: core.eol
+      GIT_CONFIG_VALUE_1: lf
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
