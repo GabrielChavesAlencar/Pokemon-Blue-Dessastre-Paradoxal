@@ -6,6 +6,8 @@ on:
       - qa/mapid_lab/galar_g02_station_pair_layers.py
       - qa/mapid_lab/galar_g02_first_rail_public_pair.py
       - scripts/regions/GalarFirstRailPort.rb
+      - scripts/regions/GalarStationLeonHost.rb
+      - tests/mapid_galar_g02_station_leon_host_fixture.rb
       - scripts/regions/GalarFirstRailJourney.rb
       - qa/mapid_lab/galar_g02_rail_native_pack.py
       - tests/mapid_galar_g02_first_rail_port_fixture.rb
@@ -30,6 +32,8 @@ jobs:
           test "$(git hash-object 'scripts/regions/GalarFirstRailJourney.rb')" = '41f65a86bd4e3e52d4fcd956c3b7052d6f3e6937'
           ruby -c scripts/regions/GalarFirstRailPort.rb
           ruby tests/mapid_galar_g02_first_rail_port_fixture.rb
+          ruby -c scripts/regions/GalarStationLeonHost.rb
+          ruby tests/mapid_galar_g02_station_leon_host_fixture.rb
       - name: Checkout only the two approved station rooms
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
