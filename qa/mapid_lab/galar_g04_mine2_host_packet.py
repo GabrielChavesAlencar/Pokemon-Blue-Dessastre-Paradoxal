@@ -32,7 +32,7 @@ def build(world,corridor,travel,out):
     scripts["GalarMine2SceneBridge.rb"]=load_checked(world,"CandidateOnly/GalarMine2SceneBridge.rb",scene)
     scripts["GalarMine2Travel.rb"]=load_checked(world,"CandidateOnly/GalarMine2Travel.rb",t["script"])
     packet=js({"scope":"galar-mine2-host-v1","consumer":"isolated","real_saves":False,"installer":False,
-       "maps":protected,"actors":actors,"scene_revision":w["mine_role_revision"],
+       "maps":protected,"actors":actors,"scene_revision":w["mine_revision"],
        "travel_revision":t["revision"],"travel_cohort":t["cohort"]})
     out.mkdir()
     (out/"host-packet.json").write_bytes(packet)
