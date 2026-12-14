@@ -15,7 +15,7 @@ GROUPS={
               ((1,(180,770,284,802)),(2,(188,570,316,608)),(3,(124,698,238,737)))}),
     "elite":(4022,"elite_four","Elite Four","un08_elite_neutral_landings.py",
             ('("elite_four",4022)','"reference_id":4022'),
-            {"unova-elite-shauntal":(303,326,435,375),"unova-elite-grimsley":(332,532,397,570),
+            {"unova-elite-shauntal":(303,326,435,375),"unova-elite-grimsley":(330,511,406,575),
              "unova-elite-caitlin":(255,1420,416,1485),"unova-elite-marshal":(417,420,513,474)}),
 }
 ELITE_KEYS={
