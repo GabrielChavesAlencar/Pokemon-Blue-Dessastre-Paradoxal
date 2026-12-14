@@ -102,7 +102,9 @@ def mount(stock, work, archive):
     accumula(stock,work,archive)
     overlay=work/"opening-overlay"
     data=overlay/"Data"
-    infos=loads((data/"MapInfos.rxdata").read_bytes())
+    infos=loads((work/"route-baseline/pilot/Data/MapInfos.rxdata").read_bytes())
+    need(set(range(4000,4007))<=infos.keys() and len(infos)==214,
+         "Wrong parent index for the seven-map historical QA pilot")
     tiles=loads((data/"Tilesets.rxdata").read_bytes())
     need(R2 not in infos and not (data/f"Map{R2}.rxdata").exists() and 4040 not in infos,
          "Route 2 or reserved castle unexpectedly mounted")
