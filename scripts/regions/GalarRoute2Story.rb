@@ -61,6 +61,16 @@ module BlueGalarRoute2Story
       !!(record && record[:step]==5)
     end
 
+    # Same-owner view of the genuine Magnolia exchange. No save change,
+    # battle permission, or item grant follows from reading this receipt.
+    def band_receipt(meta)
+      return nil unless meta && meta.equal?($PokemonGlobal)
+      record=current
+      return nil unless record && record[:step]==5
+      {schema:1,owner_id:record[:owner],starter_personal_id:record[:starter_id],
+       item: :BLUE_GALAR_DYNAMAXBAND,source: :magnolia_exchange}.freeze
+    end
+
     def progress!(key,interpreter)
       old=current
       return :wrong_scene unless old && SCENE.key?(key) && contact?(key,interpreter)
