@@ -69,7 +69,16 @@ module BlueUnovaApprovedRoute2StriatonSeamQA
     QA.require!(QA.position==[4066,54,11],"Wrong city arrival from gym")
     # Old or incomplete saves must still have an escape from Striaton.
     $PokemonGlobal.instance_variable_set(:@blue_unova_bw1_prologue,nil)
-    back=QA.cross(scene,BACK)
+    # The guard requires south-facing travel. A shortest path from the gym may
+    # arrive laterally at [53,26], which is intentionally not a departure.
+    QA.path_to([53,25]).each { |d| QA.step(d) }
+    QA.require!(QA.position==[4066,53,25] && $game_player.passable?(53,25,2),
+                "No physical route to the inside of the south entrance")
+    begin
+      back=QA.cross(scene,BACK)
+    rescue RuntimeError=>e
+      raise "Striaton return at #{QA.position.inspect} facing #{$game_player.direction}: #{e.message}"
+    end
     QA.require!(QA.position==[4047,51,1] && Dir.children(saves).any? { |s| s.start_with?("File A.") },
               "Striaton trapped an incomplete save or returned to the wrong place")
     lines=[ENV.fetch("BLUE_MAPID_NONCE"),"UNOVA_APPROVED_ROUTE2_STRIATON_SEAM_NATIVE_OK",
