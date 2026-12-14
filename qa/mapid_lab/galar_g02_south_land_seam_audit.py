@@ -44,6 +44,7 @@ class Plane:
             if any(tags[t]==10 for t in rows):self.grass.add(p)
     def seat(self,stand,cap):
         if not stand or not cap:return None
+        stand,cap=tuple(stand),tuple(cap) # JSON receipt coordinates are arrays.
         x,y=stand; a,b=cap
         face=next((f for f,dx,dy,_,_ in DIR if (a-x,b-y)==(dx,dy)),None)
         if face is None or self.flags.get(stand,15)==15 or stand in self.grass or cap not in self.flags or cap in self.grass:
