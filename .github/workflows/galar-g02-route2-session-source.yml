@@ -1,0 +1,29 @@
+name: Galar G02 - compose Route 2 chapter callbacks
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - 'scripts/regions/GalarRoute2Session.rb'
+      - 'tests/mapid_galar_g02_route2_session_fixture.rb'
+      - '.github/workflows/galar-g02-route2-session-source.yml'
+      - 'scripts/regions/GalarRoute2AfterBattle.rb'
+      - 'scripts/regions/GalarRoute2HopCheckpoint.rb'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          test "$(git hash-object scripts/regions/GalarRoute2AfterBattle.rb)" = 6dd9b7f7ae1ef5962e3de3861d5fe3649a92318c
+          test "$(git hash-object scripts/regions/GalarRoute2HopCheckpoint.rb)" = 55d58f7ee11445c1ec7b40631db892d37f174804
+          ruby -c scripts/regions/GalarRoute2AfterBattle.rb
+          ruby -c scripts/regions/GalarRoute2HopCheckpoint.rb
+          ruby -c scripts/regions/GalarRoute2Session.rb
+          ruby tests/mapid_galar_g02_route2_session_fixture.rb
