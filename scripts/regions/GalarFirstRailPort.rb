@@ -19,6 +19,13 @@ module BlueGalarFirstRailPort
         item: :BLUE_GALAR_DYNAMAXBAND,source: :magnolia_exchange}
     }
     map=->(value,role,sha){ready.call($PokemonGlobal)&&attest_map.call(value,role,sha)==true}
-    {same_starter:starter,legitimate_band:band,attest_map:map}.freeze
+    # Visibility data only: keep the early actor until this same owner
+    # completes the real exchange, and never mutate a switch or a save here.
+    station_leon_release=->(town,actor,sha){
+      town && town.equal?($game_map) && town.map_id==7001 && town.events[2].equal?(actor) &&
+        actor && actor.map_id==7001 && actor.name=="GALAR_B01_LEON_STATION" &&
+        [actor.x,actor.y]==[14,41] && map.call(town,:city,sha) && band.call($PokemonGlobal)==true
+    }
+    {same_starter:starter,legitimate_band:band,attest_map:map,station_leon_release:station_leon_release}.freeze
   end
 end

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/galar-g01b-opening-data-runtime-bundle-source.yml'
       - 'qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py'
+      - 'qa/mapid_lab/galar_g02_signed_rail_city.py'
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
       - 'scripts/regions/GalarRoute1CohortSeal.rb'
       - 'scripts/regions/GalarRoute1CandidateBoot.rb'
@@ -51,6 +52,8 @@ jobs:
             /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.png
             /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.json
             /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
       - name: Authenticate approved home, lab and Center layouts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -67,6 +70,10 @@ jobs:
             /docs/galar/interiores-v1/04-centro-pokemon-v1.png
             /docs/galar/interiores-v1/05-magnolia-v1.json
             /docs/galar/interiores-v1/05-magnolia-v1.png
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.json
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.png
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.json
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.png
       - name: Authenticate just the small Decades baseline files
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -229,6 +236,22 @@ jobs:
           python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-route1-mirror" "$RUNNER_TEMP/galar-opening-data-bundle"
           ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb "$RUNNER_TEMP/galar-opening-data-bundle"
           ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb built "$RUNNER_TEMP/galar-opening-data-bundle"
+      - name: Check proven railway pages on the signed city without mounting an installation
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          archive="$RUNNER_TEMP/g02-original.rar"
+          halls="$RUNNER_TEMP/g02-current-rail-halls"
+          meetup="$RUNNER_TEMP/g02-current-rail-meetup"
+          test "$(git hash-object 'qa/mapid_lab/galar_g02_rail_native_pack.py')" = '14d4e70e508ccae47bf108e841963b4b47ea04d4'
+          test "$(git hash-object 'scripts/regions/GalarFirstRailJourney.rb')" = '41f65a86bd4e3e52d4fcd956c3b7052d6f3e6937'
+          "$py" qa/mapid_lab/galar_g02_station_pair_layers.py approved_g02_interiors/docs/galar/interiores-v1 "$archive" "$halls"
+          "$py" qa/mapid_lab/galar_g02_meetup_layers.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$meetup"
+          "$py" qa/mapid_lab/galar_g02_first_rail_public_pair.py "$halls" "$meetup" "$halls/public-pair.json"
+          "$py" qa/mapid_lab/galar_g02_signed_rail_city.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -236,5 +259,14 @@ jobs:
           path: |
             ${{ runner.temp }}/galar-opening-data-bundle/receipt.json
             ${{ runner.temp }}/galar-opening-data-bundle/opening_route1_boot_candidate.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload only the separate railway-contact source witnesses
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-signed-rail-city-receipt
+          path: |
+            ${{ runner.temp }}/g02-signed-rail-city/receipt.json
+            ${{ runner.temp }}/g02-signed-rail-city/rebased-wedgehurst.json
           if-no-files-found: error
           retention-days: 7
