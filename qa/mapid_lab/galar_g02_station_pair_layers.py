@@ -156,6 +156,17 @@ def stage(approved,archive,out):
         watch={n:reach.get(tuple(xy)) for n,xy in published.items() if tuple(xy)!=cap}
         lab.need(caps=={(cap[0]+i,h-1) for i in (-1,0,1)} and len(reach)==len(path) and
                  watch and all(v is not None and v>0 for v in watch.values()),"disconnected public approach or unsealed border")
+        rail_key="frente_catracas" if which=="wedgehurst" else "chegada_das_catracas"
+        stand=tuple(published[rail_key])
+        platform=(stand[0],stand[1]-1)
+        landing=stand
+        expected=((11,5),(11,6),(11,6)) if which=="wedgehurst" else ((10,5),(10,6),(10,6))
+        lab.need((platform,stand,landing)==expected and stand in reach and landing in reach and
+                 platform not in path and visual[platform[1]][platform[0]]=="F",
+                 "train contact no longer matches the proven catraca and dry approach")
+        lab.need(land in lab.distances(landing,path),"arrival is trapped behind the train Action cell")
+        rail={'gate':platform,'interact_from':stand,'interact_facing':8,'arrival':landing,
+              'arrival_facing':2,'gate_active':False,'binding_live':False}
         flags=[[15]*w for _ in range(h)]
         for x,y in path:
             flags[y][x]=sum(bit for bit,dx,dy,_ in DIRS if (x+dx,y+dy) not in path)
@@ -174,8 +185,9 @@ def stage(approved,archive,out):
         diff=np.abs(rgb[:,:,:3]-np.asarray(ref,dtype=np.int16)[:,:,:3])
         rows[which]=dict(reserved_map_id=7023 if which=="wedgehurst" else None,approved_art_sha256=im,
             data_sha256=lab.sha(body),xy=land,door=cap,conditioned_service_anchors=watch,
-            connected_floor=len(path),visual_mean_error=round(float(diff.mean()),4),source_props=props)
+            connected_floor=len(path),rail_action=rail,visual_mean_error=round(float(diff.mean()),4),source_props=props)
     (out/"receipt.json").write_text(json.dumps(dict(halls=rows,warps=0,trains=0,native=False,installer=False),indent=2)+"\n",encoding="utf8")
+    print("MAPID_GALAR_G02_FIRST_RAIL_CONTACTS_OK approaches=2 arrivals_face_away=2 wild_area_id=false native=false")
     print("MAPID_GALAR_G02_RAIL_TWO_HALLS_STAGED_OK halls=2 visual_only_bounds_sealed=true wild_area_numberless=true trains=0 installer=false")
 
 if __name__=="__main__":

@@ -4,6 +4,11 @@ on:
     branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
     paths:
       - qa/mapid_lab/galar_g02_station_pair_layers.py
+      - qa/mapid_lab/galar_g02_first_rail_public_pair.py
+      - scripts/regions/GalarFirstRailPort.rb
+      - scripts/regions/GalarFirstRailJourney.rb
+      - qa/mapid_lab/galar_g02_rail_native_pack.py
+      - tests/mapid_galar_g02_first_rail_port_fixture.rb
       - .github/workflows/galar-g02-station-pair-layers.yml
 permissions:
   contents: read
@@ -19,6 +24,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Verify the first journey port stays scoped to the correct owner
+        run: |
+          test "$(git hash-object 'qa/mapid_lab/galar_g02_rail_native_pack.py')" = '14d4e70e508ccae47bf108e841963b4b47ea04d4'
+          test "$(git hash-object 'scripts/regions/GalarFirstRailJourney.rb')" = '41f65a86bd4e3e52d4fcd956c3b7052d6f3e6937'
+          ruby -c scripts/regions/GalarFirstRailPort.rb
+          ruby tests/mapid_galar_g02_first_rail_port_fixture.rb
       - name: Checkout only the two approved station rooms
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -31,6 +42,16 @@ jobs:
             /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.png
             /docs/galar/interiores-v1/07-wild-area-estacao-v1.json
             /docs/galar/interiores-v1/07-wild-area-estacao-v1.png
+      - name: Authenticate the approved Meetup Spot exterior
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_g02_meetup
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
       - name: Compile both independently layered halls with no warps or services
         env:
           PYTHONUTF8: '1'
@@ -50,10 +71,17 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_station_pair_layers.py \
             approved_g02_interiors/docs/galar/interiores-v1 \
             "$archive" "$RUNNER_TEMP/g02-station-halls"
+          "$py" qa/mapid_lab/galar_g02_meetup_layers.py \
+            approved_g02_meetup/docs/mapas-aprovados/galar/exteriores-v3 \
+            "$archive" "$RUNNER_TEMP/g02-first-rail-meetup"
+          "$py" qa/mapid_lab/galar_g02_first_rail_public_pair.py \
+            "$RUNNER_TEMP/g02-station-halls" "$RUNNER_TEMP/g02-first-rail-meetup" "$RUNNER_TEMP/g02-station-halls/public-pair.json"
       - name: Upload only proof JSON, no source art or native payload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g02-station-pair-layers-receipt
-          path: ${{ runner.temp }}/g02-station-halls/receipt.json
+          path: |
+            ${{ runner.temp }}/g02-station-halls/receipt.json
+            ${{ runner.temp }}/g02-station-halls/public-pair.json
           if-no-files-found: error
           retention-days: 7
