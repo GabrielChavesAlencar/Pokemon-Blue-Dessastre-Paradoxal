@@ -17,6 +17,7 @@ on:
       - 'scripts/regions/GalarOpeningAssetWitness.rb'
       - 'tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb'
       - 'tests/mapid_galar_route1_cohort_seal_source_fixture.rb'
+      - 'qa/mapid_lab/galar_g02_full_runtime_closure.py'
 permissions:
   contents: read
 concurrency:
@@ -104,6 +105,9 @@ jobs:
             /PBS/map_connections.txt
             /PBS/regional_dexes.txt
             /PBS/pokemon.txt
+            /Data/Map*.rxdata
+            /Data/map_metadata.dat
+            /PBS/map_metadata.txt
       - name: Use the accepted regional Dex compiler source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -260,6 +264,9 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_final_scratch_world_audit.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json"
           "$py" qa/mapid_lab/galar_g02_windows_rail_tree.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json" "$RUNNER_TEMP/g02-windows-rail-tree"
           ruby qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb "$RUNNER_TEMP/g02-windows-rail-tree"
+          "$py" qa/mapid_lab/galar_g02_rail_stock_audit.py signed_stock_subset "$RUNNER_TEMP/g02-stock-rail-closure.json"
+          "$py" qa/mapid_lab/galar_g02_full_runtime_closure.py "$RUNNER_TEMP/g02-windows-rail-tree" "$RUNNER_TEMP/g02-stock-rail-closure.json" qa/mapid_lab/galar_rail_engine_envelope.rb "$RUNNER_TEMP/g02-embedded-world"
+          for src in "$RUNNER_TEMP/g02-embedded-world/Runtime"/*.rb; do ruby -c "$src"; done
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -281,5 +288,6 @@ jobs:
             ${{ runner.temp }}/g02-rail-combined/receipt.json
             ${{ runner.temp }}/g02-final-scratch-world-audit.json
             ${{ runner.temp }}/g02-windows-rail-tree/receipt.json
+            ${{ runner.temp }}/g02-embedded-world/receipt.json
           if-no-files-found: error
           retention-days: 7

@@ -44,6 +44,46 @@ module BlueGalarRailEngineEnvelope
     Parser.new(raw.b).read
   end
 
+  # Exactly the ordered JSON formatting used by the existing proof helpers.
+  # Values in those receipts are bounded primitives, not arbitrary objects.
+  def generate(o,depth=0)
+    raise ArgumentError,"unsupported receipt value" if depth>24
+    case o
+    when String
+      s=o.dup.force_encoding(Encoding::UTF_8)
+      raise ArgumentError,"invalid receipt string" unless s.valid_encoding?
+      encoded=s.codepoints.map do |q|
+        case q
+        when 34,92 then "\\"+[q].pack("U")
+        when 8 then "\\b"
+        when 9 then "\\t"
+        when 10 then "\\n"
+        when 12 then "\\f"
+        when 13 then "\\r"
+        when 0..31 then "\\u%04x"%q
+        else [q].pack("U")
+        end
+      end.join
+      '"'+encoded+'"'
+    when Integer then o.to_s
+    when NilClass then "null"
+    when TrueClass then "true"
+    when FalseClass then "false"
+    when Array then "["+o.map{|i|generate(i,depth+1)}.join(",")+"]"
+    when Hash
+      raise ArgumentError,"invalid receipt key" unless o.keys.all?{|k|k.is_a?(String)}
+      "{"+o.map{|k,v|generate(k,depth+1)+":"+generate(v,depth+1)}.join(",")+"}"
+    else raise ArgumentError,"unsupported receipt value"
+    end
+  end
+
+  def file_sha256(path)
+    raise ArgumentError,"invalid candidate image" unless path.is_a?(String)&&File.file?(path)&&!File.symlink?(path)
+    raw=File.binread(path,16*1024*1024+1)
+    raise ArgumentError,"invalid candidate image size" unless raw.bytesize.between?(1,16*1024*1024)
+    sha256(raw)
+  end
+
   class Parser
     def initialize(bytes)
       @s=bytes; @pos=0
