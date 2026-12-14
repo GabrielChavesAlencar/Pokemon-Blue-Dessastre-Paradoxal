@@ -9,6 +9,8 @@ on:
       - scripts/regions/GalarStationLeonHost.rb
       - scripts/regions/GalarRailCohortWitness.rb
       - scripts/regions/GalarRailRuntimeBinding.rb
+      - scripts/regions/GalarRailScratchBoot.rb
+      - tests/mapid_galar_g02_rail_scratch_boot_fixture.rb
       - tests/mapid_galar_g02_rail_runtime_binding_fixture.rb
       - tests/mapid_galar_g02_rail_cohort_witness_fixture.rb
       - tests/mapid_galar_g02_station_leon_host_fixture.rb
@@ -42,6 +44,8 @@ jobs:
           ruby tests/mapid_galar_g02_rail_cohort_witness_fixture.rb
           ruby -c scripts/regions/GalarRailRuntimeBinding.rb
           ruby tests/mapid_galar_g02_rail_runtime_binding_fixture.rb
+          ruby -c scripts/regions/GalarRailScratchBoot.rb
+          ruby tests/mapid_galar_g02_rail_scratch_boot_fixture.rb
       - name: Checkout only the two approved station rooms
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
