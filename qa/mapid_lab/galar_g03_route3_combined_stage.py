@@ -106,6 +106,7 @@ def stage(base,faces,inside,seed,pins,out):
            "dry_story_path":64,"native":False,"installer":False,"gameplay_executed":False}
     (out/"receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
     print("MAPID_GALAR_G03_ROUTE3_COMBINED_AUTHORING_OK items=3 healer=1 trainers=6 grass=117 dry_walk=64 native=false")
+    return {**bodies,"r03":final},{**roles,"r03":role},proof
 
 if __name__=="__main__":
     stage(*map(Path,sys.argv[1:]))
