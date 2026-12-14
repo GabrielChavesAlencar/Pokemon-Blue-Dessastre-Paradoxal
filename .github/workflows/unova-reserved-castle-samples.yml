@@ -1,0 +1,43 @@
+name: Unova - revisar piso do Castelo de N sem o instalar
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-reserved-castle-samples.yml'
+      - 'qa/unova_campaign/prepare_unova_reserved_castle_collision.py'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [floors, rooms]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar piso seco nas artes
+        env:
+          CASE: ${{ matrix.case }}
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/prepare_unova_reserved_castle_collision.py --case "$CASE" --late .unova-approved/docs/mapas-aprovados/unova/interiores-lote-47-v1 --out "$RUNNER_TEMP/unova-geom-$CASE.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-reserved-castle-samples-${{ matrix.case }}-static-receipt
+          path: ${{ runner.temp }}/unova-geom-${{ matrix.case }}.json
+          retention-days: 30
+          if-no-files-found: error
