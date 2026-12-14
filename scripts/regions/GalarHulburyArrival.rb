@@ -7,12 +7,16 @@ module BlueGalarHulburyArrival
   SCOPE=:hulbury_approach
   TARGET=[7004,1,31,6].freeze
   STAND=[82,14,6].freeze
+  RETURN_KEY=:hulbury_to_route5
+  RETURN_TARGET=[7015,82,14,4].freeze
+  RETURN_STAND=[1,31,4].freeze
   KEY=:@blue_galar_hulbury_arrival_v1
 
-  def self.prepare(cohort:,owner:,verify_role:,action:,route_leave:,outer_ready:)
+  def self.prepare(cohort:,owner:,verify_role:,action:,route_leave:,outer_ready:,return_action:nil)
     return nil unless cohort.is_a?(String)&&cohort.match?(/\A[a-f0-9]{64}\z/)&&
       [owner,verify_role,action,route_leave,outer_ready].all?{|f|f.is_a?(Proc)}
-    Bridge.new(cohort,owner,verify_role,action,route_leave,outer_ready)
+    return nil unless return_action.nil?||return_action.is_a?(Proc)
+    Bridge.new(cohort,owner,verify_role,action,route_leave,outer_ready,return_action)
   end
 
   # Activation belongs to the isolated, signed host; loading source cannot
@@ -27,9 +31,13 @@ module BlueGalarHulburyArrival
     @published && @published.authorize!(interpreter)==true
   end
 
+  def self.return_west!(interpreter)
+    @published && @published.return_west!(interpreter)==true
+  end
+
   class Bridge
-    def initialize(pin,owner,role,action,departure,outer)
-      @pin,@owner,@role,@action,@departure,@outer=pin.dup.freeze,owner,role,action,departure,outer
+    def initialize(pin,owner,role,action,departure,outer,return_action)
+      @pin,@owner,@role,@action,@departure,@outer,@return=pin.dup.freeze,owner,role,action,departure,outer,return_action
     end
 
     def bound?;@bound==true;end
@@ -55,6 +63,16 @@ module BlueGalarHulburyArrival
         return false
       end
       true
+    end
+
+    def return_west!(i)
+      @ticket=nil
+      who=current
+      return false unless @bound&&who&&signed_return?(i,who)
+      @ticket={key:RETURN_KEY,source:$game_map,target:RETURN_TARGET,identity:who,interpreter:i}.freeze
+      return true if BlueGalarNativeActionTransit.arm(SCOPE,@ticket)==true
+      @ticket=nil
+      false
     end
 
     # Used by Nessa after the legitimate transfer and by cold Continue;
@@ -89,13 +107,21 @@ module BlueGalarHulburyArrival
       @departure.call(DESTINATION,proof)==true
     end
 
+    def signed_return?(i,who)
+      @return&&arrived?(who)&&$game_player&&
+        [$game_player.x,$game_player.y,$game_player.direction]==RETURN_STAND&&
+        $game_system&&i&&i.equal?($game_system.map_interpreter)&&i.running?&&
+        @return.call(i,$game_map,who)==true
+    end
+
     def verify_transit(step,ticket,who)
       return false unless @ticket.equal?(ticket)&&same?(who,current)
+      returning=ticket[:key]==RETURN_KEY
       case step
       when :arm,:depart
-        $game_map.equal?(ticket[:source])&&signed_departure?(ticket[:interpreter],who)
+        $game_map.equal?(ticket[:source])&&(returning ? signed_return?(ticket[:interpreter],who) : signed_departure?(ticket[:interpreter],who))
       when :arrival
-        $game_map&&$game_map.map_id==DESTINATION&&@role.call($game_map,:hulbury,@pin)==true
+        $game_map&&$game_map.map_id==ticket[:target][0]&&@role.call($game_map,(returning ? :route5 : :hulbury),@pin)==true
       else false
       end
     end
@@ -109,8 +135,11 @@ module BlueGalarHulburyArrival
       who=current
       return false unless pending&&cue.is_a?(Hash)&&cue[:ticket].equal?(pending)&&
         cue[:scope]==SCOPE&&cue[:cohort]==@pin&&same?(cue[:owner],who)&&cue[:source].equal?(pending[:source])&&
-        cue[:role]==DESTINATION&&cue[:at]==TARGET&&$game_map&&cue[:native_map].equal?($game_map)&&
-        @role.call($game_map,:hulbury,@pin)==true
+        cue[:role]==pending[:target][0]&&cue[:at]==pending[:target]&&$game_map&&cue[:native_map].equal?($game_map)
+      if pending[:key]==RETURN_KEY
+        return @role.call($game_map,:route5,@pin)==true&&who[0].instance_variable_get(KEY)==receipt(who)
+      end
+      return false unless @role.call($game_map,:hulbury,@pin)==true
       own=who[0]
       saved=receipt(who)
       return own.instance_variable_get(KEY)==saved if own.instance_variable_defined?(KEY)

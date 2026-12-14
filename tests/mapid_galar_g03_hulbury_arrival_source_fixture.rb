@@ -48,7 +48,7 @@ b=BlueGalarHulburyArrival.prepare(cohort:pin,owner:owner,
   verify_role:->(m,r,h){h==pin&&m.tag==:rail_verified&&m.map_id=={route5:7015,hulbury:7004}[r]},
   action:->(candidate,m,o){allowed_action&&candidate.equal?(i)&&m.map_id==7015&&o[3]==starter},
   route_leave:->(to,proof){done&&to==7004&&proof.values_at(:map,:to,:owner,:starter,:kind)==[7015,7004,11,21,:physical_door]},
-  outer_ready:->{outer})
+  outer_ready:->{outer},return_action:->(a,m,_){a.equal?(i)&&m.map_id==7004})
 ck(!BlueGalarHulburyArrival.authorize!(i)&&!BlueGalarHulburyArrival.publish!(b))
 ck(b&&b.bind!&&BlueGalarNativeActionTransit.install!)
 ck(BlueGalarHulburyArrival.publish!(b)&&!BlueGalarHulburyArrival.publish!(b))
@@ -79,4 +79,13 @@ ck(!b.arrived?(owner.call))
 starter=21
 $game_map.tag=:wrong
 ck(!b.arrived?(owner.call))
+$game_map.tag=:rail_verified
+$game_player.x,$game_player.y,$game_player.direction=[1,31,4]
+$game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y,$game_temp.player_new_direction=[7015,82,14,4]
+previous=Marshal.dump($PokemonGlobal)
+ck(BlueGalarHulburyArrival.return_west!(i))
+$game_temp.player_transferring=true
+ck($scene.transfer_player==:stock_return&&$game_map.map_id==7015&&!b.arrived?(owner.call))
+ck(Marshal.dump($PokemonGlobal)==previous)
+puts "MAPID_GALAR_G03_HULBURY_WEST_RETURN_SOURCE_OK same_owner=true writes=0 native=false"
 puts "MAPID_GALAR_G03_HULBURY_ARRIVAL_LEDGER_SOURCE_OK stock_transfer_fixture=true same_owner=true native=false"
