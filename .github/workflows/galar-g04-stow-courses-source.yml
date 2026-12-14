@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/galar-g04-stow-courses-source.yml'
       - 'scripts/regions/GalarStowSlideCourses.rb'
+      - 'scripts/regions/GalarStowMissionBinding.rb'
+      - 'tests/mapid_galar_g04_stow_mission_binding_fixture.rb'
+      - 'scripts/regions/GalarFourthBadgeMural.rb'
       - 'tests/mapid_galar_g04_stow_courses_fixture.rb'
 permissions:
   contents: read
@@ -23,4 +26,6 @@ jobs:
           ruby -c scripts/regions/GalarStowSlideCourses.rb
           if ($LASTEXITCODE -ne 0) { throw 'Invalid Stow slide course source' }
           ruby tests/mapid_galar_g04_stow_courses_fixture.rb
+          ruby -c scripts/regions/GalarStowMissionBinding.rb
+          ruby tests/mapid_galar_g04_stow_mission_binding_fixture.rb
           if ($LASTEXITCODE -ne 0) { throw 'Stow movement source fixture failed' }

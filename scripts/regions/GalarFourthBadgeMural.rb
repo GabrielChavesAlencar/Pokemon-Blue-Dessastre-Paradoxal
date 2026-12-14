@@ -76,6 +76,11 @@ module BlueGalarFourthBadgeMural
     def opal_badge?
       !!read&.fetch(:opal_badge)
     end
+    def course_status
+      row=read
+      row&&{course:row[:course],defeated:row[:defeated].dup.freeze,mission_done:row[:mission_done]}.freeze
+    end
+
     def direct_to_stow_arena?
       row=read
       !!(row && row[:mission_done] && !row[:leader_won])
