@@ -1,0 +1,27 @@
+name: Galar G03 - verify Hulbury story sequence source
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g03-hulbury-story-sequence-source.yml'
+      - 'scripts/regions/GalarHulburyStory.rb'
+      - 'tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  sequence:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarHulburyStory.rb
+            /tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb
+      - name: Match signed sequence and reject invalid or repeated contacts
+        run: |
+          ruby -c scripts/regions/GalarHulburyStory.rb
+          ruby tests/mapid_galar_g03_hulbury_story_sequence_source_fixture.rb
