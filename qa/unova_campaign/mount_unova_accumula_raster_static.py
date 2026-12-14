@@ -16,7 +16,7 @@ MAP=4005
 SCRIPT=Path(__file__).with_suffix(".rb")
 STOCK_SCENE_SHA="395a69d941c88c5e3965f69ca5c5db8e11190687981a5f322559bfe6a66d139c"
 
-def stage_script(stock, out):
+def stage_script(stock, out, source=None):
     evidence=scene_report(stock)
     scene,=[s for s in evidence if s["script"]=="Spriteset_Map" and s["sha256"]==STOCK_SCENE_SHA]
     api="\n".join(x for _,x in scene["api_lines"])
@@ -32,7 +32,7 @@ def stage_script(stock, out):
     need(len(indexes)==1,"Unexpected stock Main structure")
     idx=indexes[0]
     row=[max(r[0] for r in rows)+1,RubyString(b"Unova approved Accumula raster QA"),
-         RubyString(zlib.compress(SCRIPT.read_bytes()))]
+         RubyString(zlib.compress(SCRIPT.read_bytes() if source is None else source))]
     compiled=b"\x04\x08"+dump(rows[:idx]+[row]+rows[idx:])
     check=Marshal(compiled)
     actual=check.read()
