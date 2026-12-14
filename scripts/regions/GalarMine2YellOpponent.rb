@@ -5,10 +5,8 @@ module BlueGalarMine2YellOpponent
   EVENT=7373
   HOOK=:blue_galar_mine2_yell
   FOES=[[:BLUE_GALAR_MINE2_YELL_F,"Recruta",0],[:BLUE_GALAR_MINE2_YELL,"Recruta",0]].map(&:freeze).freeze
-  STARTERS={GROOKEY: :DRIZZILE,SCORBUNNY: :THWACKEY,SOBBLE: :RABOOT}.freeze
   def self.hop_party(starter)
-    s=STARTERS[starter]
-    s&&[[:WOOLOO,22],[:CORVISQUIRE,21],[s,24]].map(&:freeze).freeze
+    BlueGalarMine2Story.hop_party(starter)
   end
   def self.bind(contact:,owner:,initial_species:,hop:)
     return nil unless [contact,owner,initial_species,hop].all?{|f|f.is_a?(Proc)}
@@ -48,7 +46,8 @@ module BlueGalarMine2YellOpponent
         $game_temp.in_battle||$game_temp.player_transferring||$game_temp.waiting_trainer||
         !$game_temp.battle_rules.empty?||$PokemonGlobal.partner||!$player.party.any?(&:able?)
       owner=@owner.call
-      expected=BlueGalarMine2YellOpponent.hop_party(@initial.call(owner))
+      original=@initial.call(owner)
+      expected=BlueGalarMine2YellOpponent.hop_party(original)
       return nil unless expected
       ally=@hop.call(owner,expected)
       return nil unless ally.is_a?(NPCTrainer)&&ally.name=="Hop"&&ally.id.is_a?(Integer)&&ally.id!=$player.id&&
@@ -60,7 +59,7 @@ module BlueGalarMine2YellOpponent
       return nil unless same?(r)&&BlueGalarMine2YellOpponent.enter(self)
       g=$PokemonGlobal
       party=[ally.trainer_type,"Hop",ally.id,ally.party].freeze
-      @txn={request:r,party:party,foes:foes,prepared:[],ends:[]}
+      @txn={request:r,party:party,foes:foes,expected:expected,prepared:[],ends:[]}
       g.partner=party
       EventHandlers.add(:on_end_battle,HOOK,proc{|decision,can_lose,*|
         @txn[:ends]<<decision if @txn&&same?(r)&&g.partner.equal?(party)&&can_lose==true
@@ -71,7 +70,8 @@ module BlueGalarMine2YellOpponent
       @last={request:r,map:MAP,owner:r[:owner],starter:r[:starter],kind: :real_double_win,
         opponents:[:mine2_yell_a,:mine2_yell_b].freeze,foes:BlueGalarMine2Story::YELL,result:1,
         ally: :hop,battle_size:[2,2].freeze,ally_slots_distinct:true,ally_party_owner:ally.id,
-        ally_species:expected.map(&:first).freeze}.freeze
+        player_initial_species:original,ally_party:@txn[:prepared_party],
+        ally_species:@txn[:prepared_party].map(&:first).freeze}.freeze
     ensure
       if party&&@txn&&@txn[:party].equal?(party)
         g.partner=nil if g.partner.equal?(party)
@@ -88,9 +88,11 @@ module BlueGalarMine2YellOpponent
       foe=b.opponent
       ally=p && p[1]
       party=txn[:party]
+      snapshot=ally&&ally.party.map{|mon|[mon.species,mon.level].freeze}.freeze
+      txn[:prepared_party]=snapshot
       txn[:prepared]<<!!(same?(txn[:request])&&$PokemonGlobal.partner.equal?(party)&&
         b.sideSizes==[2,2]&&p.is_a?(Array)&&p.size==2&&p[0].equal?($player)&&ally&&ally.id==party[2]&&
-        ally.party.equal?(party[3])&&foe.is_a?(Array)&&foe.size==2&&foe.zip(txn[:foes]).all?{|a,c|a.equal?(c)}&&
+        ally.party.equal?(party[3])&&snapshot==txn[:expected]&&foe.is_a?(Array)&&foe.size==2&&foe.zip(txn[:foes]).all?{|a,c|a.equal?(c)}&&
         b.party1starts==[0,$player.party.size]&&b.party2starts==[0,txn[:foes].first.party.size])
     end
     def attest(r,result,owner)

@@ -75,7 +75,8 @@ check(!b.run(request),"player party installed as Hop")
 reuse_player=false
 receipt=b.run(request)
 check(receipt&&receipt[:ally_species]==[:WOOLOO,:CORVISQUIRE,:DRIZZILE]&&receipt[:ally_party_owner]==39&&
-  receipt[:battle_size]==[2,2]&&!b.attest(request,receipt.dup,owner)&&
+  receipt[:battle_size]==[2,2]&&receipt[:player_initial_species]==:GROOKEY&&
+  receipt[:ally_party]==[[:WOOLOO,22],[:CORVISQUIRE,21],[:DRIZZILE,24]]&&!b.attest(request,receipt.dup,owner)&&
   b.attest(request,receipt,owner)&&!b.attest(request,receipt,owner)&&$PokemonGlobal.partner.nil?,
   "ambiguous or replayed stock result")
 $PokemonGlobal=Struct.new(:partner).new

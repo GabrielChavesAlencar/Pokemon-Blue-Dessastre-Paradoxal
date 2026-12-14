@@ -7,7 +7,7 @@ $game_map=Struct.new(:map_id).new(7004)
 owner=->{[$PokemonGlobal,$player,19,202]}
 water=false
 roles={hulbury:7004,mine:7027,outskirts:7028,motostoke:7002,hotel:7102}
-bind=->{m.bind(owner:owner,roles:roles,water_badge:->(_){water},verify:->(key,r,*_){r[:signed]==key})}
+bind=->{m.bind(owner:owner,roles:roles,water_badge:->(_){water},initial_species:->(_){:GROOKEY},verify:->(key,r,*_){r[:signed]==key})}
 s=bind.call
 def packet(k,kind,values={})
   {owner:19,starter:202,map:$game_map.map_id,kind:kind,signed:k}.merge(values)
@@ -24,8 +24,11 @@ ck(!s.travel_permitted?(:mine_to_outskirts,out))
 be=packet(:bede,:real_trainer_win,opponent: :mine2_bede,roster:BlueGalarMine2Story::BEDE,real_battle:true,result:2)
 ck(!s.observe(:bede,be)&&s.observe(:bede,be.merge(result:1)))
 yell=packet(:yell,:real_double_win,opponents:[:mine2_yell_a,:mine2_yell_b],foes:BlueGalarMine2Story::YELL,result:1,
-  ally: :hop,battle_size:[2,2],ally_slots_distinct:true,ally_party_owner:60,ally_species:[:WOOLOO,:CORVISQUIRE])
-ck(!s.observe(:yell,yell.merge(ally_party_owner:19))&&s.observe(:yell,yell))
+  ally: :hop,battle_size:[2,2],ally_slots_distinct:true,ally_party_owner:60,player_initial_species: :GROOKEY,ally_party:[[:WOOLOO,22],[:CORVISQUIRE,21],[:DRIZZILE,24]],ally_species:[:WOOLOO,:CORVISQUIRE,:DRIZZILE])
+ck(!s.observe(:yell,yell.merge(ally_party_owner:19))&&
+   !s.observe(:yell,yell.merge(ally_party:yell[:ally_party].take(2)))&&
+   !s.observe(:yell,yell.merge(ally_party:[[:WOOLOO,22],[:CORVISQUIRE,21],[:RABOOT,24]]))&&
+   !s.observe(:yell,yell.merge(player_initial_species: :SOBBLE))&&s.observe(:yell,yell))
 ck(s.observe(:kabu,packet(:kabu,:completed_scene,speaker: :kabu,contact: :mine2_south_training,completed:true)))
 ck(s.travel_permitted?(:mine_to_outskirts,out)&&!s.kabu_mission_open?)
 $game_map.map_id=7028

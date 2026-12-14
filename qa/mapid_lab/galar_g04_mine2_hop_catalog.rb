@@ -5,6 +5,7 @@ require "fileutils"
 require "pathname"
 require_relative "../../scripts/regions/GalarMine2Story"
 require_relative "../../scripts/regions/GalarMine2YellOpponent"
+require_relative "../../scripts/regions/GalarMine2HopAlly"
 module GameData
   module ClassMethodsSymbols; end
   module InstanceMethods
@@ -15,6 +16,7 @@ module GameData
     def self.each_main;end
   end
   class Species;end
+  class Ability;end
   class Move;end
 end
 def need(v,text);raise text unless v;end
@@ -42,6 +44,7 @@ r=JSON.parse(receipt)
 need(r.values_at("native","installer","battles_mounted")==[false,false,false]&&r["rows"].size==7,"wrong catalog")
 species=Marshal.load(bytes(stock,"Data/species.dat","ee2e2fe4380a1d07ae63d44aa03e4d40ea1c5f2d",:git))
 moves=Marshal.load(bytes(stock,"Data/moves.dat","698261511dcc72b5403c39da2e9bea0d57d58ebc",:git))
+abilities=Marshal.load(bytes(stock,"Data/abilities.dat","9530a79f615f89518861135fe5abec4f4bf9b995",:git))
 type=:BLUE_GALAR_MINE2_HOP
 actor=GameData::TrainerType.new(id:type,real_name:"Treinador Pokémon",gender:0,
    base_money:0,pbs_file_suffix:"galar_mine2_hop_ally")
@@ -56,11 +59,9 @@ variants=[:GROOKEY,:SCORBUNNY,:SOBBLE].each_with_index.to_h
 regs=variants.to_h do |initial,version|
   team=BlueGalarMine2YellOpponent.hop_party(initial).map do |sp,level|
     ability,mv=skills.fetch(sp)
-    p=species[sp]
-    normal=p&&p.instance_variable_get(:@abilities)
-    slot=normal&.index(ability)
-    need(slot&&mv.uniq.size==4&&mv.all?{|m|moves.key?(m)},"invalid Hop move or ability: #{sp}")
-    {species:sp,level:level,gender:0,form:0,ability_index:slot,moves:mv}
+    need(species.key?(sp)&&abilities.key?(ability)&&BlueGalarMine2HopAlly::ABILITIES[sp]==ability&&
+      mv.uniq.size==4&&mv.all?{|m|moves.key?(m)},"invalid Hop move or ability: #{sp}")
+    {species:sp,level:level,gender:0,form:0,moves:mv}
   end
   k=[type,"Hop",version]
   record=GameData::Trainer.new(id:k,trainer_type:type,real_name:"Hop",version:version,items:[],pokemon:team,

@@ -1,3 +1,4 @@
+require_relative "../../scripts/regions/GalarMine2Story"
 require_relative "../../scripts/regions/GalarMine2YellOpponent"
 require_relative "../../scripts/regions/GalarMine2HopAlly"
 def check(ok,label);raise label unless ok;end
@@ -10,6 +11,8 @@ Meta=Struct.new(:episode)
 Player=Struct.new(:id,:party)
 Mon=Struct.new(:species,:level,:form,:owner) do
   def able?;true;end
+  def ability=(value);@override=value;end
+  def ability_id;@override;end
 end
 Holder=Struct.new(:id)
 NPCTrainer=Struct.new(:name,:trainer_type,:id,:party)
@@ -33,7 +36,7 @@ variants.each do |starter,v|
   a,b=[fn.call(who,expected),fn.call(who,expected)]
   check(a&&b&&a.trainer_type==h::TYPE&&a.party.size==3&&
     (a.party.map(&:object_id)&b.party.map(&:object_id)).empty?&&
-    a.party.all?{|m|m.owner.id!=who[2]},"ally reused party objects or player owner")
+    a.party.all?{|m|m.owner.id!=who[2]&&m.ability_id==h::ABILITIES[m.species]},"ally reused party objects or player owner")
   check(!fn.call(who,expected[0,2]),"truncated party accepted")
 end
 verified=false

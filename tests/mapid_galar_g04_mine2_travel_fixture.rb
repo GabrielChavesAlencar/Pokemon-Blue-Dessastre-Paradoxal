@@ -51,7 +51,7 @@ $map_factory=Object.new
 who=[$PokemonGlobal,$player,88,456].freeze
 badge=false;hop=false
 story=BlueGalarMine2Story.bind(owner:->{who},roles:BlueGalarMine2Story::FIXED.merge(hotel:7102),
-  water_badge:->(_){badge},verify:->(k,x,_,_){
+  water_badge:->(_){badge},initial_species:->(_){:GROOKEY},verify:->(k,x,_,_){
     if rows.key?(k)
       x[:native_ticket].is_a?(Hash)&&x[:native_ticket][:key]==k
     elsif [:entered,:outskirts,:motostoke].include?(k)
@@ -109,7 +109,7 @@ fixture=->(key,more){
 fixture.call(:bede,{kind: :real_trainer_win,opponent: :mine2_bede,roster:BlueGalarMine2Story::BEDE,result:1,real_battle:true})
 no.call(:mine_to_outskirts)
 fixture.call(:yell,{kind: :real_double_win,opponents:[:mine2_yell_a,:mine2_yell_b],foes:BlueGalarMine2Story::YELL,
-  result:1,ally: :hop,battle_size:[2,2],ally_slots_distinct:true,ally_party_owner:99,ally_species:[:WOOLOO,:CORVISQUIRE]})
+  result:1,ally: :hop,battle_size:[2,2],ally_slots_distinct:true,ally_party_owner:99,player_initial_species: :GROOKEY,ally_party:[[:WOOLOO,22],[:CORVISQUIRE,21],[:DRIZZILE,24]],ally_species:[:WOOLOO,:CORVISQUIRE,:DRIZZILE]})
 no.call(:mine_to_outskirts)
 fixture.call(:kabu,{kind: :completed_scene,speaker: :kabu,contact: :mine2_south_training,completed:true})
 ok.call(:mine_to_outskirts)
