@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g05-circhester-rooms.yml'
       - 'qa/mapid_lab/galar_g05_circhester_rooms.py'
+      - 'scripts/regions/GalarCirchesterTrapCourse.rb'
+      - 'tests/mapid_galar_g05_circhester_trap_adapter_fixture.rb'
 permissions:
   contents: read
 jobs:
@@ -54,6 +56,8 @@ jobs:
           download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
           PY
           "$py" qa/mapid_lab/galar_g05_circhester_rooms.py approved_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g05-circhester"
+          ruby -c scripts/regions/GalarCirchesterTrapCourse.rb
+          ruby tests/mapid_galar_g05_circhester_trap_adapter_fixture.rb "$RUNNER_TEMP/g05-circhester/receipt.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g05-circhester-rooms-receipt

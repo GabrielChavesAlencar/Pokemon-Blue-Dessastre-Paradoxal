@@ -96,7 +96,8 @@ def stage(approved,seed,out):
         rooms[slug]={"map_id":None,"size":[w,h],"entry":entry,"contacts":contacts,"sealed":thresholds,
             "steps_to_contacts":[reach[p] for p in contacts],"map_sha256":sha(body),
             "role_sha256":sha(ra),"atlas_sha256":sha(ar),"art_sha256":png_pin,"events":0,"warps":0,
-            "pit_art_candidates":sorted(PITS) if "-missao-" in slug else []}
+            "pit_art_candidates":sorted(PITS) if "-missao-" in slug else [],
+            "safe_cells":sorted(dry) if "-missao-" in slug else []}
     for name in ("arena","missao"):
         a,b=[rooms[f"19-circhester-estadio-{name}-{e}-v1"] for e in ("sword","shield")]
         lab.need(a["atlas_sha256"]!=b["atlas_sha256"],"editions cannot be distinguished")
