@@ -1,0 +1,25 @@
+name: Android MapID BGM audit (source only)
+on:
+  push:
+    branches: [qa/android-poco-bgm-audit-20261214]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify archived POCO source
+        run: python3 android/poco-20261213/verify_delta.py
+      - name: Audit all indexed maps and stage Rock Tunnel correction
+        run: python3 scripts/music/audit_poco_map_bgm.py --output "$RUNNER_TEMP/android-bgm-audit"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-bgm-audit-source
+          path: ${{ runner.temp }}/android-bgm-audit/
+          if-no-files-found: error
+          retention-days: 7
