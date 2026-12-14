@@ -124,7 +124,7 @@ module BlueUnovaOpeningStriatonQA
     end
     progress(profile,"Nuvema via Route 1 to Accumula")
     walked=doors.first(2).map do |d|
-      progress(profile,"outbound #{d.values_at(\"source\",\"destination\").join(\"->\")}")
+      progress(profile,"outbound "+d.values_at("source","destination").join("->"))
       QA.cross(scene,d)
     end
     pages(scene,:@unova_qa_chunks,9)
