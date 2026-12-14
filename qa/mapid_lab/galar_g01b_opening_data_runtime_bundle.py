@@ -27,7 +27,7 @@ CORE=("MapInfos.rxdata","Tilesets.rxdata","map_connections.dat","regional_dexes.
       "encounters.dat","trainer_types.dat","trainers.dat")
 RUNTIME_SCOPED=("GalarWealdBattleRuntime.rb","GalarWealdChapter.rb","GalarWealdNativeRecovery.rb",
  "GalarWealdOpeningPortV2.rb","Journey.rb")
-CURRENT_SCOPED=("GalarOpeningLifecycleV2.rb","GalarApprovedOpening.rb","GalarFirstHopBattle.rb",
+CURRENT_SCOPED=("GalarOpeningBootHost.rb","GalarOpeningAssetWitness.rb","GalarOpeningLifecycleV2.rb","GalarApprovedOpening.rb","GalarFirstHopBattle.rb",
  "GalarSoniaDexSaveGuard.rb","GalarRoute1CohortSeal.rb","GalarRoute1CandidateBoot.rb","GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb",
  "GalarRoute1SpriteHost.rb","GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb",
  "GalarRoute1VisibleBattle.rb","GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb","GalarRoute1InstallBoundary.rb")
@@ -133,6 +133,7 @@ def stage(nine,hop,catalog,weald,chapter,donor,old_port,mirror,out):
       "candidate_load_order":list(ROUTE1_ORDER),"executable_activation":False,"native":False}
     route_bytes=(json.dumps(route_part,sort_keys=True,separators=(",",":"))+"\n").encode()
     (out/"opening_route1_boot_candidate.json").write_bytes(route_bytes)
+    put(package+"opening_route1_boot_candidate.json",route_bytes,resource=False)
     for label,pin in (("GalarWedgehurstChapter.rb","signed_chapter_code_sha"),
                   ("GalarWedgehurstPreviewBinding.rb","activation_code_sha")):
         script_hash[label]=put(package+label,raw(chapter/label),b[pin],resource=False)

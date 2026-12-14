@@ -25,6 +25,47 @@ def sq_dist(x,y,a,b):
     ratio=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/length)) if length else 0
     return (x-a[0]-ratio*dx)**2+(y-a[1]-ratio*dy)**2
 
+def story_contacts(dry,entrance,mine,anchors,masks):
+    # Test proposed Action cells on the approved collision graph, including
+    # occupied actor squares. A dialogue may not become a compulsory roadblock.
+    protected={entrance,mine,*(cap for cap,_,_,_ in DOORS),*(stand for _,stand,_,_ in DOORS)}
+    role_targets=(("nessa_lighthouse","lighthouse","arrived_from_route5"),
+                  ("hop_after_nessa","stadium","water_badge"))
+    facing_for_bit={1:2,2:4,4:6,8:8}
+    found={}
+    occupied=set()
+    for role,frontage,story_gate in role_targets:
+        target=tuple(anchors[frontage]["on_road"])
+        nearby=[]
+        for actor in dry-protected-occupied:
+            gap=abs(actor[0]-target[0])+abs(actor[1]-target[1])
+            if actor==target or gap>4:
+                continue
+            for bit,dx,dy,reverse in lab.DIRS:
+                stand=(actor[0]-dx,actor[1]-dy)
+                if stand not in dry-protected-occupied:
+                    continue
+                if masks[stand[1]][stand[0]]&bit or masks[actor[1]][actor[0]]&reverse:
+                    continue
+                nearby.append((gap,stand[1],stand[0],actor,stand,facing_for_bit[bit]))
+        selected=None
+        for _,_,_,actor,stand,face in sorted(nearby):
+            reach=lab.distances(entrance,dry-occupied-{actor})
+            if reach.get(mine)!=67 or stand not in reach or any(tuple(r["stand"]) not in reach for r in found.values()):
+                continue
+            if target not in reach:
+                continue
+            selected=(actor,stand,face)
+            break
+        lab.need(selected is not None,"no unblocked approved Action contact near "+frontage)
+        actor,stand,face=selected
+        found[role]={"actor":actor,"stand":stand,"facing":face,"role":frontage,
+                     "requires":story_gate,"event_id":None,"action_active":False}
+        occupied.add(actor)
+        protected.add(stand)
+    lab.need(len({tuple(r["actor"]) for r in found.values()})==2,"city contact cells collide")
+    return found
+
 def stage(approved,archive,out):
     lab.need(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and out.parent.is_dir()
         and not out.resolve().is_relative_to(lab.gon.ROOT),"fresh hosted scratch required")
@@ -87,6 +128,7 @@ def stage(approved,archive,out):
     masks=[[15]*W for _ in range(H)]
     for x,y in dry:
         masks[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in dry)
+    contacts=story_contacts(dry,a,b,anchors,masks)
     _,template,tables=lab.donor_interior(archive)
     body,role,atlas=lab.layer.materialize(visual.render_layers(art,dry,set(),W,H),masks,
              set(),template,tables,1,"QA_Galar03_Hulbury")
@@ -107,11 +149,12 @@ def stage(approved,archive,out):
     (out/"QA_Galar03_Hulbury.png").write_bytes(im)
     proof={"map":7004,"map_sha256":lab.sha(body),"role_sha256":lab.sha(ro),"atlas_sha256":lab.sha(im),
        "connected_road":len(dry),"dry_steps":connected[b],"unconnected_fragments_excluded":len(stale),
-       "road_frontage_candidates":anchors,"lawn_bypass":[[x,y,c] for (x,y),c in zip(DRY_BYPASS,counts)],
+       "road_frontage_candidates":anchors,"story_contact_candidates":contacts,"lawn_bypass":[[x,y,c] for (x,y),c in zip(DRY_BYPASS,counts)],
        "restaurant_front_door_unusable":{"graphic":[27,28],"would_stand":[27,29],"water_pixels":576},
        "sealed_ports":DOORS,"town_events":0,"water_encounters_live":False,
        "native":False,"installer":False}
     (out/"receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
+    print("MAPID_GALAR_G03_HULBURY_STORY_CONTACT_CELLS_OK actors=2 main_walk=67 event_ids=0 native=false")
     print(f"MAPID_GALAR_G03_HULBURY_PORT_SOURCE_OK map=7004 doors=2 steps={connected[b]} landmarks={len(anchors)} native=false installer=false")
 
 if __name__=="__main__":

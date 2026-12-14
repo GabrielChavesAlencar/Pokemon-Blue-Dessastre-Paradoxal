@@ -8,6 +8,9 @@ on:
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
       - 'scripts/regions/GalarRoute1CohortSeal.rb'
       - 'scripts/regions/GalarRoute1CandidateBoot.rb'
+      - 'scripts/regions/GalarOpeningBootHost.rb'
+      - 'scripts/regions/GalarOpeningAssetWitness.rb'
+      - 'tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb'
       - 'tests/mapid_galar_route1_cohort_seal_source_fixture.rb'
 permissions:
   contents: read
@@ -25,6 +28,11 @@ jobs:
           persist-credentials: false
       - name: Reject incomplete Route 1 packages before building maps
         run: ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb
+      - name: Test candidate boot sequencing without engine or saves
+        run: |
+          ruby -c scripts/regions/GalarOpeningBootHost.rb
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb ok
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb wedge_failed
       - name: Authenticate Wedgehurst exterior reference and premises
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -220,6 +228,7 @@ jobs:
           ruby tests/mapid_galar_route1_single_step_composition_fixture.rb
           python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-route1-mirror" "$RUNNER_TEMP/galar-opening-data-bundle"
           ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb "$RUNNER_TEMP/galar-opening-data-bundle"
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb built "$RUNNER_TEMP/galar-opening-data-bundle"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
