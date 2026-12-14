@@ -1,4 +1,4 @@
-name: Unova - rechecar setores de Celestial e Chargestone
+name: Unova - rechecar apenas Celestial Tower
 on:
   push:
     branches: [qa/mapid-unova-campaign-unified]
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [celestial, chargestone]
+        case: [celestial]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

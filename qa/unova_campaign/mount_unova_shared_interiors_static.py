@@ -23,7 +23,7 @@ VISUAL_PATCHES={
     "celestial-tower-2f-v1":(148,346,205,370),
     "celestial-tower-3f-v1":(238,322,296,353),
     "unova-celestial-tower-4f":(102,323,144,351),
-    "unova-celestial-tower-roof":(334,213,378,240),
+    "unova-celestial-tower-roof":(320,193,379,246),
     "driftveil-clay-lobby-v1":(144,232,177,306),
     "driftveil-clay-shaft-v1":(145,284,206,299),
     "driftveil-clay-arena-v1":(54,68,179,106),
