@@ -123,6 +123,11 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     g=json.loads(gbytes)
     if spec is not None:
         claimed={g[k] for k in ("id","map_id","mapid") if k in g}
+        if not claimed and isinstance(g.get("registry"),dict):
+            reg=g["registry"]
+            need(reg.get("key",reg.get("symbol"))==owner and reg.get("id")==mid,
+                 "Registry-scripted evidence did not bind the expected owner")
+            claimed={mid,owner}
         need(bool(claimed) and claimed<={mid,owner},"Wrong or contradictory authored geometry owner")
     elif case == "skyarrow":
         need(g["registry"]["symbol"]==owner and g["registry"]["id"]==mid,"Wrong bridge geometry owner")
