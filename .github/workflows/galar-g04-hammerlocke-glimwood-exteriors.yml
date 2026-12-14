@@ -6,6 +6,7 @@ on:
       - '.github/workflows/galar-g04-hammerlocke-glimwood-exteriors.yml'
       - 'qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py'
       - 'qa/mapid_lab/galar_g04_hammerlocke_north_pages.py'
+      - 'qa/mapid_lab/galar_g04_hammerlocke_final_join.py'
       - 'scripts/regions/GalarNorthCityGate.rb'
       - 'tests/mapid_galar_g04_hammerlocke_north_scope_fixture.rb'
       - 'qa/mapid_lab/galar_g04_hammerlocke_road_seats.py'
@@ -108,6 +109,11 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_hammerlocke_hills_gate_stage.py "$faces" "$seed" "$RUNNER_TEMP/g04-hammerlocke-hills"
           "$py" qa/mapid_lab/galar_g04_hammerlocke_north_pages.py "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-hammerlocke-road-actions" "$RUNNER_TEMP/g04-hammerlocke-north"
           ruby tests/mapid_galar_g04_hammerlocke_north_scope_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-north"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_final_join.py "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g04-route6-joined" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-hammerlocke-final"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-final"
+          mkdir "$RUNNER_TEMP/g04-final-vault-fixture"
+          cp "$RUNNER_TEMP/g04-hammerlocke-final/vault-receipt.json" "$RUNNER_TEMP/g04-final-vault-fixture/receipt.json"
+          ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/g04-final-vault-fixture"
       - name: Upload only verification receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -122,5 +128,7 @@ jobs:
             ${{ runner.temp }}/g04-route6-joined/receipt.json
             ${{ runner.temp }}/g04-route6-joined/land-receipt.json
             ${{ runner.temp }}/g04-hammerlocke-north/receipt.json
+            ${{ runner.temp }}/g04-hammerlocke-final/receipt.json
+            ${{ runner.temp }}/g04-hammerlocke-final/vault-receipt.json
           if-no-files-found: error
           retention-days: 7
