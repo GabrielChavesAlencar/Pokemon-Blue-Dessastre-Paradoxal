@@ -12,8 +12,8 @@ import galar_g04_route5_bridge_stage as bridge
 from galar_g02_six_map_bundle import check_cell
 
 PORT=7515
-SOURCE_CAP=(77,23)
-SOURCE_STAND=(76,23)
+SOURCE_CAP=(83,14)
+SOURCE_STAND=(82,14)
 TARGET_CAP=(0,31)
 TARGET_STAND=(1,31)
 NAME="GALAR_R05_EAST_HULBURY"
@@ -36,7 +36,7 @@ def stage(route,destination,out):
       h["map"]==7004 and h["map_sha256"]==digest(town) and h["role_sha256"]==digest(town_role) and
       h["dry_steps"]==67 and not (h["native"] or h["installer"] or h["town_events"]),
       "stale route or port revision")
-    lab.need(bridge.OUT==SOURCE_STAND and hulbury.DOORS[0]==(TARGET_CAP,TARGET_STAND,4,7015),
+    lab.need(bridge.DOORS[1]==(SOURCE_CAP,SOURCE_STAND,6) and hulbury.DOORS[0]==(TARGET_CAP,TARGET_STAND,4,7015),
       "east-west contacts changed")
     check_cell(body,role,SOURCE_CAP,SOURCE_STAND,6)
     check_cell(town,lab.gon.loads(town_role)[1],TARGET_CAP,TARGET_STAND,4)

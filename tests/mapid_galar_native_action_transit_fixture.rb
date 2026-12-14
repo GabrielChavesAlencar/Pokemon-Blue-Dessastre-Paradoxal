@@ -66,29 +66,29 @@ c($scene.transfer_player==:native_game_fixture_return)
 c(record.size==1 && record.first[:native_map].equal?($game_map) && record.first[:at]==[7103,19,27,8])
 c(verified==[:arm,:arm,:depart,:arrival])
 c(!transit.install!)
-# Exact layout seats: Route 5 east cap 77,23 / stand 76,23;
+# Exact layout seats: Route 5 east cap 83,14 / stand 82,14;
 # Hulbury west cap 0,31 / arrival 1,31 facing into town.
 $game_map=Room.new(7015)
-$game_player.x,$game_player.y,$game_player.direction=[76,23,6]
+$game_player.x,$game_player.y,$game_player.direction=[82,14,6]
 h=->(target){tx.call(:route5_to_hulbury,7004).merge(target:target.freeze).freeze}
 c(!transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
 hulbury_gate=true
 c(!transit.arm(:hulbury_approach,h.call([7004,0,31,6])))
 c(!transit.arm(:hulbury_approach,h.call([7004,1,31,4])))
-$game_player.x=77
+$game_player.x=83
 c(!transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
-$game_player.x=76
+$game_player.x=82
 c(transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
 $game_temp.player_transferring=true
 $game_temp.player_new_map_id=7004
 $game_temp.player_new_x=1
 $game_temp.player_new_y=31
 $game_temp.player_new_direction=6
-$game_player.y=22
+$game_player.y=13
 c($scene.transfer_player==:native_game_fixture_return)
 c(record.size==1)
 $game_map=Room.new(7015)
-$game_player.x,$game_player.y,$game_player.direction=[76,23,6]
+$game_player.x,$game_player.y,$game_player.direction=[82,14,6]
 c(transit.arm(:hulbury_approach,h.call([7004,1,31,6])))
 $game_temp.player_transferring=true
 c($scene.transfer_player==:native_game_fixture_return)

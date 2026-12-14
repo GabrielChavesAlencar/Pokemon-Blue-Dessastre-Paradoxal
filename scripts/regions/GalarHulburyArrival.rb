@@ -6,7 +6,7 @@ module BlueGalarHulburyArrival
   PORT=:route5_to_hulbury
   SCOPE=:hulbury_approach
   TARGET=[7004,1,31,6].freeze
-  STAND=[76,23,6].freeze
+  STAND=[82,14,6].freeze
   KEY=:@blue_galar_hulbury_arrival_v1
 
   def self.prepare(cohort:,owner:,verify_role:,action:,route_leave:,outer_ready:)

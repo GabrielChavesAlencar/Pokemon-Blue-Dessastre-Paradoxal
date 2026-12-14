@@ -2,7 +2,7 @@
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
   SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach].freeze
-  HULBURY_SOURCE=[76,23,6].freeze
+  HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   ALLOWED={
     hulbury_approach:{route5_to_hulbury:[7015,7004]},

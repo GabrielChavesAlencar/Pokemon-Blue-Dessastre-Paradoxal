@@ -34,7 +34,7 @@ $game_temp=Temp.new(false,false,7004,1,31,6)
 $game_system=SystemState.new(Interp.new)
 $PokemonGlobal=Object.new
 $player=P.new(11)
-$game_player=Avatar.new(76,23,6)
+$game_player=Avatar.new(82,14,6)
 $game_map=W.new(7015,:rail_verified)
 pin="e"*64
 outer=true
@@ -63,7 +63,7 @@ $game_temp.player_transferring=true
 $game_temp.player_new_x=2
 ck($scene.transfer_player==:stock_return&&!b.arrived?(owner.call))
 $game_map=W.new(7015,:rail_verified)
-$game_player.x,$game_player.y,$game_player.direction=[76,23,6]
+$game_player.x,$game_player.y,$game_player.direction=[82,14,6]
 $game_temp.player_new_x=1
 ck(BlueGalarHulburyArrival.authorize!(i))
 $game_temp.player_transferring=true
