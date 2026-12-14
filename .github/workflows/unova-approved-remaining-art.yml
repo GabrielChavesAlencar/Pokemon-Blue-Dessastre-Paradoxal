@@ -1,0 +1,39 @@
+name: Unova - auditar identidade dos seis interiores e artes de N
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-approved-remaining-art.yml'
+      - 'qa/unova_campaign/audit_unova_pending_visual_bindings.py'
+      - 'docs/unova/PENDENCIAS_MAPAS_APROVADOS.md'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir fontes e validar apenas geometria de referência
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/audit_unova_pending_visual_bindings.py --initial .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --late .unova-approved/docs/mapas-aprovados/unova/interiores-lote-47-v1 --out "$RUNNER_TEMP/unova-pendentes.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-pending-visual-binding-receipt
+          path: ${{ runner.temp }}/unova-pendentes.json
+          retention-days: 30
+          if-no-files-found: error
