@@ -56,7 +56,7 @@ def payload(work):
     return items
 
 
-def run(stock,mesa,receipt,archive):
+def run(stock,mesa,receipt,archive, build_main=main_code, verify=None):
     runner=Path(os.environ["RUNNER_TEMP"]).resolve()
     stock=stock.resolve(strict=True)
     need(os.name=="nt" and os.getenv("GITHUB_ACTIONS")=="true" and
@@ -94,7 +94,7 @@ def run(stock,mesa,receipt,archive):
     profile.mkdir()
     for n in ("appdata","localappdata","saves"): (profile/n).mkdir()
     script=stock/"Data/Scripts.rxdata"
-    script.write_bytes(native.patch(script.read_bytes(),main_code(work)))
+    script.write_bytes(native.patch(script.read_bytes(),build_main(work)))
     nonce=secrets.token_hex(12)
     env={k:v for k,v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN","SECRET"))}
     env.update(BLUE_MAPID_PROFILE=str(profile),BLUE_MAPID_NONCE=nonce,APPDATA=str(profile/"appdata"),
@@ -108,16 +108,19 @@ def run(stock,mesa,receipt,archive):
         if not stage.is_file(): stage=profile/"stage.txt"
         raise RuntimeError("Route 2/Striaton Windows QA failed: "+(stage.read_text("utf-8",errors="replace") if stage.is_file() else str(rc)))
     values=witness.read_text(encoding="utf-8").splitlines()
-    crosses=("4047,4066,53,25,","4066,4067,8,30,","4067,4066,54,11,","4066,4047,51,1,")
-    need(len(values)==8 and values[:4]==[nonce,MARKER,"deny:4","4066,53,25"] and
-         all(row.startswith(prefix) and int(row.split(",")[-1])>0
-             for row,prefix in zip(values[4:],crosses)),"Incomplete native seam proof")
+    if verify:
+        result=verify(values,nonce)
+    else:
+        crosses=("4047,4066,53,25,","4066,4067,8,30,","4067,4066,54,11,","4066,4047,51,1,")
+        need(len(values)==8 and values[:4]==[nonce,MARKER,"deny:4","4066,53,25"] and
+             all(row.startswith(prefix) and int(row.split(",")[-1])>0
+                 for row,prefix in zip(values[4:],crosses)),"Incomplete native seam proof")
+        result={"marker":MARKER,"verified_denials":4,"native":values[3:],
+                "antecedent_victories_seeded":True,"campaign_changed":False,"user_saves_used":False}
     need(all(sha256(p.read_bytes()).hexdigest()==v for p,v in original.items()) and
          all((stock/rel).read_bytes()==raw for rel,raw in installed.items()),"Stock or candidate inputs changed")
-    receipt.write_text(json.dumps({"marker":MARKER,"verified_denials":4,"native":values[3:],
-        "antecedent_victories_seeded":True,"campaign_changed":False,"user_saves_used":False},
-        indent=2)+"\n",encoding="utf-8")
-    print(MARKER)
+    receipt.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+    print(result["marker"])
 
 
 if __name__=="__main__":
