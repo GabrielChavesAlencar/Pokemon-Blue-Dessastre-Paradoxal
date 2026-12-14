@@ -1,0 +1,51 @@
+name: MapID Android - Flash na bolsa e nas habilidades
+on:
+  push:
+    branches: ['qa/mapid-poco-flash-20261214']
+    paths:
+      - 'android/poco-flash-20261214/**'
+      - '.github/workflows/mapid-poco-flash-20261214.yml'
+permissions:
+  contents: read
+jobs:
+  flash:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-poco-flash-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: verified_menu
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /PBS/pokemon.txt
+            /Plugins/\[MUI_004\] Improved Field Skills/\[001\] Field Skills.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: pret/pokefirered
+          ref: ce6406d8c2eaf46d543c8a2606de0c3cb1951982
+          path: original_frlg
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /src/data/pokemon/tmhm_learnsets.h
+      - run: |
+          set -eu
+          root=android/poco-flash-20261214
+          boot=android/poco-20261213/sources/Data/kalos-android-boot.rb
+          test "$(git -C verified_menu hash-object 'Plugins/[MUI_004] Improved Field Skills/[001] Field Skills.rb')" = 4111944d1bc15d09f5539e8d6488b218542b2938
+          ruby -c "$root/BlueAndroidKantoFlash.rb"
+          ruby "$root/test_flash.rb" 'verified_menu/Plugins/[MUI_004] Improved Field Skills/[001] Field Skills.rb' verified_menu/PBS/pokemon.txt original_frlg/src/data/pokemon/tmhm_learnsets.h
+          python3 "$root/prepare.py" "$boot" "$(sha256sum "$boot" | cut -d ' ' -f1)" "$RUNNER_TEMP/poco-flash-candidate"
+          ruby -c "$RUNNER_TEMP/poco-flash-candidate/Data/kalos-android-boot.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: poco-flash-source-and-bootstrap-proof
+          path: ${{ runner.temp }}/poco-flash-candidate/receipt.json
+          if-no-files-found: error
+          retention-days: 7
