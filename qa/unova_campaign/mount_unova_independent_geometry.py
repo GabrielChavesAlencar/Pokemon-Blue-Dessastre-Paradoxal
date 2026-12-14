@@ -118,7 +118,8 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     need(sha256(gbytes).hexdigest()==entry["geometry"]["sha256"],"Approved geometry digest changed")
     g=json.loads(gbytes)
     if spec is not None:
-        need(g.get("id",g.get("map_id")) in (mid,owner),"Wrong authored geometry owner")
+        claimed={g[k] for k in ("id","map_id","mapid") if k in g}
+        need(bool(claimed) and claimed<={mid,owner},"Wrong or contradictory authored geometry owner")
     elif case == "skyarrow":
         need(g["registry"]["symbol"]==owner and g["registry"]["id"]==mid,"Wrong bridge geometry owner")
     elif case == "striaton":
