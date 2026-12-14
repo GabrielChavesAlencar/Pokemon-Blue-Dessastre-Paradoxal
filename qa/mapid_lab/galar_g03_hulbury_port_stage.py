@@ -153,6 +153,15 @@ def stage(approved,archive,out):
        "restaurant_front_door_unusable":{"graphic":[27,28],"would_stand":[27,29],"water_pixels":576},
        "sealed_ports":DOORS,"town_events":0,"water_encounters_live":False,
        "native":False,"installer":False}
+    npc_names={"nessa_lighthouse":"GALAR_HULBURY_NESSA_LIGHTHOUSE",
+               "hop_after_nessa":"GALAR_HULBURY_HOP_AFTER_NESSA"}
+    contact_pack={"schema":"mapid-galar-g03-hulbury-exterior-contacts-v1","map":7004,"size":[W,H],
+       "map_sha256":proof["map_sha256"],"role_sha256":proof["role_sha256"],"atlas_sha256":proof["atlas_sha256"],
+       "main_walk":proof["dry_steps"],"restaurant_active":False,"native":False,"installer":False,
+       "contacts":{k:{**v,"event_name":npc_names[k]} for k,v in contacts.items()}}
+    packed=(json.dumps(contact_pack,sort_keys=True,separators=(",",":"))+"\n").encode("utf8")
+    (out/"story-contact-blueprint.json").write_bytes(packed)
+    proof["story_contact_blueprint_sha256"]=sha256(packed).hexdigest()
     (out/"receipt.json").write_text(json.dumps(proof,sort_keys=True)+"\n",encoding="utf8")
     print("MAPID_GALAR_G03_HULBURY_STORY_CONTACT_CELLS_OK actors=2 main_walk=67 event_ids=0 native=false")
     print(f"MAPID_GALAR_G03_HULBURY_PORT_SOURCE_OK map=7004 doors=2 steps={connected[b]} landmarks={len(anchors)} native=false installer=false")

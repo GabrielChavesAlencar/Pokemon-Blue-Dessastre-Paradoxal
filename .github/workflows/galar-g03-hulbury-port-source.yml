@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g03-hulbury-port-source.yml'
       - 'qa/mapid_lab/galar_g03_hulbury_port_stage.py'
+      - 'scripts/regions/GalarHulburyNativeContacts.rb'
+      - 'tests/mapid_galar_g03_hulbury_native_contact_source_fixture.rb'
 permissions:
   contents: read
 jobs:
@@ -43,10 +45,16 @@ jobs:
           download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
           PY
           "$py" qa/mapid_lab/galar_g03_hulbury_port_stage.py approved_hulbury/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g03-hulbury-port"
+      - name: Check the two certified Action placements without mounting them
+        run: |
+          ruby -c scripts/regions/GalarHulburyNativeContacts.rb
+          ruby tests/mapid_galar_g03_hulbury_native_contact_source_fixture.rb "$RUNNER_TEMP/galar-g03-hulbury-port"
       - name: Publish geometry hashes only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g03-hulbury-port-room-proofs
-          path: ${{ runner.temp }}/galar-g03-hulbury-port/receipt.json
+          path: |
+            ${{ runner.temp }}/galar-g03-hulbury-port/receipt.json
+            ${{ runner.temp }}/galar-g03-hulbury-port/story-contact-blueprint.json
           if-no-files-found: error
           retention-days: 7
