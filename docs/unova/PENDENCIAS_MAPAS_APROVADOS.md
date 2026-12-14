@@ -1,23 +1,15 @@
-# Unova BW1: pendências dos redesenhos aprovados
+# Unova BW1: montagem dos redesenhos e pendências de integração
 
-Fotografia da montagem QA em 14/12/2026: **111/125 com alguma montagem estática em QA**, **14 sem montagem**, **1/125 com teste no Game.exe da arte nova** (Rota 1). A casa da Bianca usa somente o candidato histórico 4078 em cópia descartável: não tem reserva de produção, não modifica Nuvema e não abre portas. Nenhum novo destino foi liberado na campanha.
+14/12/2026: **125/125 desenhos aprovados compilados em cópias descartáveis de QA**. Não são 125 mapas acessíveis nem uma instalação única. A maioria das provas abrange somente trechos secos e bloqueios preservados. **Game.exe: 1/125** com a arte nova (Rota 1, [#49168462410](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49168462410)). Nenhum novo destino, encontro ou retorno foi aberto na campanha principal ou no Android.
 
-## Cinco interiores ainda sem identidade confirmada
+## Últimos 14 ambientes
 
-| Área | Evidência e condição para integrar |
-| --- | --- |
-| Escola dos Treinadores de Striaton | Aprovação visual sem dono central; não reutilizar 4067. Confirmar entrada da escola, retorno e mapa funcional. |
-| Sala de Fennel e Amanita | O ensaio de C-Gear demonstra lógica de história, não qual arquivo representa a casa; o desenho exclui 4066 e 4067 como donos diretos. Confirmar a escada e a volta. |
-| Portão sul de Nimbasa | O teste antigo confirma 4049 ↔ 4038 com Juniper, não o salão aprovado. Confirmar as duas portas do salão no BW1 sem abrir a Rota 5. |
-| Portão norte de Castelia | Aprovação visual sem MapID. Diferenciar a área interna da saída existente de Castelia e do corredor da Rota 4. Preservar o bloqueio da Bianca. |
-| Sala da história de Drayden | Aprovação visual com porta sul aproximada. Confirmar o acesso pela casa de Drayden antes de escolher um ID; não reaproveitar o ginásio de Iris por proximidade. |
+- **Cinco interiores sem MapID de campanha:** [#49271223507](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49271223507) auditou 207 mapas, o registro, três tabelas PBS e os destinos de transferências estáticas da base pinada. Não é uma auditoria do Android atual nem de scripts dinâmicos. [#49271429325](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49271429325) compilou Escola de Striaton, casa de Fennel (dois pisos), portão sul de Nimbasa, portão norte de Castelia e sala de Drayden em cinco cópias descartáveis. Os números temporários 4080–4084 **não** são reservas e não foram gravados no registro central. Todos os acessos e eventos continuam desligados.
+- **Nove setores do Castelo de N:** [#49271525311](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49271525311) compilou cinco andares, sala de Anthea e Concordia, laboratório, quarto de N e trono em um catálogo isolado de QA. Corredores e portais não se conectam de um setor ao outro. O piso de cinco andares passou em [#49271223483](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49271223483); o primeiro ensaio das salas não encontrava centros na faixa conservadora de piso. Somente essa rodada foi ajustada e repetida em [#49271339626](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49271339626).
+- **Arena de Lenora:** a [checagem #49265925627](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49265925627) compilou o salão como setor fechado no Ginásio de Nacrene (4036), preservando biblioteca e prateleira fechada. O museu (4037) não foi alterado. A luta e o caminho entre biblioteca e subsolo na nova geometria ainda não estão comprovados.
 
-## Arena de Lenora: montagem parcial verificada
+## Próximos critérios
 
-O [workflow estático #49265925627](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49265925627) compilou o salão aprovado como setor fechado de QA no complexo existente do Ginásio de Nacrene (4036), mantendo a biblioteca e sem alterar o museu (4037). A arena não ganhou MapID próprio. O bloqueio da prateleira segue fechado: ainda faltam provar o trajeto da biblioteca para o subsolo e religar o evento na nova geometria. Os ensaios anteriores do quebra-cabeça e da batalha usavam outra geometria e não contam como prova deste redesenho.
-
-## Nove ambientes do Castelo de N
-
-São cinco andares, a sala de Anthea e Concordia, o laboratório, o quarto de N e a sala do trono. O preflight confere as artes e projeta os pontos de referência do desenho, mas esses pontos ainda não são colisão, portas nem âncoras nativas no jogo.
-
-O MapID 4040 continua **reservado**. [As provas do Castelo antigo em QA](UN09_CASTLE_GATES_QA.md) usaram outro mapa temporário e não certificam os desenhos novos. As portas, o clímax com N e Ghetsis, a captura inicial e a volta pós-Elite 4 + Alder continuam fora desta montagem. Não declarar o Castelo instalado nem executar novos testes do motor durante a fase de montagem.
+1. Consolidar as provas e as dependências de mapa, portas e eventos sem substituir registros compartilhados inteiros nem trocar IDs de campanha. Validar ida e volta e preservar os guardas, inclusive os bloqueios da Bianca e de Juniper.
+2. Combinar uma vaga de Windows no GitHub Actions para a primeira rodada de motor. Usar uma cópia descartável, sem saves pessoais, sem POCO, sem main e sem publicar instalador. Corrigir e repetir apenas a rodada que falhar.
+3. O **MapID 4040 continua reservado**. Provar a nova geometria e o acesso antes de ativar o clímax. Só então validar a escolha entre Reshiram e Zekrom, o clímax com N e Ghetsis e o retorno ao mesmo local, após Elite 4 e Alder, para encontrar o outro. [Os ensaios antigos do Castelo](UN09_CASTLE_GATES_QA.md) não certificam as artes novas.
