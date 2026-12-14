@@ -45,7 +45,7 @@ def tile_for(world, x, y):
     w=world.attrs["@width"]
     return struct.unpack_from("<H",world.attrs["@data"].data,20+2*(y*w+x))[0]
 
-def mount_town(mid, worlds, tiles, archive):
+def mount_town(mid, worlds, tiles, archive, render_layers=create_layers):
     cfg=CONFIG[mid]
     world=worlds[mid]
     events=world.attrs["@events"]
@@ -77,7 +77,7 @@ def mount_town(mid, worlds, tiles, archive):
     w,h=cfg["size"]
     raw=(archive/cfg["art"]).read_bytes()
     need(sha256(raw).hexdigest()==cfg["sha"],"Town PNG signature differs")
-    layer,flags,art=create_layers(raw,walk,w,h)
+    layer,flags,art=render_layers(raw,walk,w,h)
     new_id=len(tiles); slug=f"UnovaApprovedTown{mid}"
     tile=deepcopy(tiles[world.attrs["@tileset_id"]])
     tile.attrs.update({"@id":new_id,"@name":slug.encode(),"@tileset_name":slug.encode(),
@@ -90,7 +90,8 @@ def mount_town(mid, worlds, tiles, archive):
     return slug,art,{"map":mid,"reconnected":changes,"sha":cfg["sha"],"size":cfg["size"],
               "later_campaign_npcs_and_guards": "not applied: must rebind against their actual campaign base"}
 
-def run(stock, work, archive, towns):
+def run(stock, work, archive, towns, renderers=None):
+    renderers = renderers or {}
     compile_all(stock,work,archive)
     out=work/"opening-overlay"
     worlds={mid:loads((out/f"Data/Map{mid}.rxdata").read_bytes()) for mid in range(4000,4007)}
@@ -102,7 +103,7 @@ def run(stock, work, archive, towns):
         cfg=CONFIG[mid]
         row=reg["unova:bw:"+cfg["key"]]
         need(row["id"]==mid and row["owner"]=="unova","Registry owner changed")
-        name,art,proof=mount_town(mid,worlds,tiles,archive)
+        name,art,proof=mount_town(mid,worlds,tiles,archive,renderers.get(mid,create_layers))
         (out/f"Graphics/Tilesets/{name}.png").write_bytes(art)
         records.append(proof)
     need(tiles[:len(prev)]==prev,"Previous tilesets changed")
