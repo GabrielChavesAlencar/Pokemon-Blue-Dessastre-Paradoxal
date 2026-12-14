@@ -1,0 +1,112 @@
+name: Unova - testar Rota 3 V1 e Wellspring 1F no Game.exe
+on:
+  push:
+    branches: [qa/mapid-unova-campaign-unified]
+    paths:
+      - '.github/workflows/unova-route3-wellspring-approved-native.yml'
+      - 'qa/unova_campaign/run_unova_route3_wellspring_approved_native.py'
+      - 'qa/unova_campaign/unova_approved_route3_wellspring_native_probe.rb'
+permissions:
+  contents: read
+concurrency:
+  group: unova-route3-wellspring-approved-native
+  cancel-in-progress: true
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .unova-approved
+          sparse-checkout: docs/mapas-aprovados/unova/lotes-iniciais
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar apenas os dados da base QA pinada
+        env:
+          DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+        run: |
+          set -eu
+          stock="$RUNNER_TEMP/unova-v5-stock"
+          git init --quiet "$stock"
+          git -C "$stock" sparse-checkout init --cone
+          git -C "$stock" sparse-checkout set Data
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
+          git -C "$stock" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
+      - name: Obter arquivo histórico FRLG usado nas provas de portas
+        run: |
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 150 --max-filesize 155411292 \
+            'https://drive.usercontent.google.com/download?id=1dsqD8lEJCz-lioEruRqQycWJLCUVxVtI&export=download&confirm=t' \
+            -o "$RUNNER_TEMP/blue-unova-un03-frlg.rar"
+      - name: Montar arte e conferir conexões sem rodar o motor
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/mount_unova_route3_approved_static.py --stock "$RUNNER_TEMP/unova-v5-stock" --work "$RUNNER_TEMP/unova-route3-approved" --archive .unova-approved/docs/mapas-aprovados/unova/lotes-iniciais --frlg "$RUNNER_TEMP/blue-unova-un03-frlg.rar"
+          ruby -c "$RUNNER_TEMP/unova-route3-approved/route3-source.rb"
+          ruby qa/unova_campaign/test_unova_route3_approved_callbacks.rb "$RUNNER_TEMP/unova-route3-approved/route3-source.rb"
+          python qa/unova_campaign/run_unova_route3_wellspring_approved_native.py --prepare "$RUNNER_TEMP/unova-route3-approved"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-r3-native-payload
+          path: ${{ runner.temp }}/unova-route3-approved/native-payload
+          if-no-files-found: error
+          retention-days: 1
+  native:
+    needs: preflight
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/mapid-unova-campaign-unified'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar fontes originais fixadas em pasta descartável
+        run: |
+          $donor = Join-Path $env:RUNNER_TEMP 'blue-mapid-donor'
+          if (Test-Path $donor) { throw 'Pasta doadora já existe' }
+          git init "$donor"
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C "$donor" -c core.longpaths=true -c http.sslBackend=openssl fetch --depth=1 'https://github.com/HazyCrazy/Pokemon-Decades.git' ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git fetch' }
+          git -C "$donor" -c core.longpaths=true checkout --detach ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout' }
+      - name: Preparar Mesa verificado no runner
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $archive = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'blue-mapid-mesa'
+          if ((Test-Path $archive) -or (Test-Path $dest)) { throw 'Mesa já existe' }
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto' }
+          & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Extração do Mesa falhou' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: unova-r3-native-payload
+          path: ${{ runner.temp }}/blue-unova-r3-payload
+      - name: Testar ida, volta e reabertura em Wellspring
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/unova_campaign/run_unova_route3_wellspring_approved_native.py --stock "$env:RUNNER_TEMP/blue-mapid-donor" --payload "$env:RUNNER_TEMP/blue-unova-r3-payload" --mesa "$env:RUNNER_TEMP/blue-mapid-mesa" --receipt "$env:RUNNER_TEMP/blue-unova-r3-receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unova-r3-wellspring-native-receipt
+          path: ${{ runner.temp }}/blue-unova-r3-receipt.json
+          if-no-files-found: error
+          retention-days: 14
