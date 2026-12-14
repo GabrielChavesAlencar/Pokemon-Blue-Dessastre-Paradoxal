@@ -1,12 +1,13 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault].freeze
   HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   HULBURY_WEST=[1,31,4].freeze
   ROUTE5_RETURN=[7015,82,14,4].freeze
   ALLOWED={
+    hammerlocke_vault:{enter:[7005,7034],leave:[7034,7005]},
     motostoke_entry:{visit_lobby:[7002,7101],leave_lobby:[7101,7002],visit_budew:[7002,7102],leave_budew:[7102,7002]},
     south_land:{meetup_to_rolling:[7038,7039],rolling_to_meetup:[7039,7038],
       rolling_to_east:[7039,7042],east_to_rolling:[7042,7039],

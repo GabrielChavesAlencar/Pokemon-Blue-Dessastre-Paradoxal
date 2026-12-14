@@ -6,6 +6,10 @@ on:
       - '.github/workflows/galar-g04-hammerlocke-glimwood-exteriors.yml'
       - 'qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py'
       - 'qa/mapid_lab/galar_g04_hammerlocke_road_seats.py'
+      - 'qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py'
+      - 'scripts/regions/GalarVaultEntrance.rb'
+      - 'scripts/regions/GalarNativeActionTransit.rb'
+      - 'tests/mapid_galar_g04_vault_gate_fixture.rb'
 permissions:
   contents: read
 jobs:
@@ -37,6 +41,22 @@ jobs:
             /docs/mapas-aprovados/galar/exteriores-v3/16-hammerlocke-v1.png
             /docs/mapas-aprovados/galar/exteriores-v3/24-glimwood-tangle-v2.json
             /docs/mapas-aprovados/galar/exteriores-v3/24-glimwood-tangle-v2.png
+      - name: Authenticate approved Vault and companion interior rooms
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_vault_rooms
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.png
+            /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.json
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.png
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.json
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.png
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.json
+            /docs/galar/interiores-v1/18-ballonlea-estadio-quiz-v1.png
+            /docs/galar/interiores-v1/18-ballonlea-estadio-quiz-v1.json
       - name: Materialize the city roads and keep the Glimwood mural gate closed
         env:
           PYTHONUTF8: '1'
@@ -57,6 +77,11 @@ jobs:
           "$py" qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g04-exteriors"
           "$py" qa/mapid_lab/galar_g04_g05_road_candidates.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/g04-road-candidates"
           "$py" qa/mapid_lab/galar_g04_hammerlocke_road_seats.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json"
+          ruby -I . -r json -r scripts/regions/GalarStowSlideCourses.rb -e 'puts JSON.generate((1..3).map{|i|BlueGalarStowSlideCourses.cells(i)})' > "$RUNNER_TEMP/galar-stow-course-source.json"
+          "$py" qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py approved_vault_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/galar-stow-course-source.json" "$RUNNER_TEMP/galar-vault-base"
+          "$py" qa/mapid_lab/galar_g04_vault_sonia_stage.py "$RUNNER_TEMP/galar-vault-base" "$RUNNER_TEMP/galar-vault-sonia"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/galar-vault-base" "$RUNNER_TEMP/galar-vault-sonia" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors"
+          ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/galar-vault-doors"
       - name: Upload only verification receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -64,5 +89,6 @@ jobs:
           path: |
             ${{ runner.temp }}/galar-g04-exteriors/receipt.json
             ${{ runner.temp }}/g04-hammerlocke-road-seats.json
+            ${{ runner.temp }}/galar-vault-doors/receipt.json
           if-no-files-found: error
           retention-days: 7
