@@ -11,5 +11,5 @@
 ## Próximos critérios
 
 1. Consolidar as provas e as dependências de mapa, portas e eventos sem substituir registros compartilhados inteiros nem trocar IDs de campanha. Validar ida e volta e preservar os guardas, inclusive os bloqueios da Bianca e de Juniper.
-2. Confirmar derrota, revanche e persistência da batalha de Bianca na Rota 2 V2 antes de ligar a rota a Striaton. A passagem norte segue fisicamente fechada neste teste; o par isolado praça/ginásio não prova conectividade com as rotas.
+2. A [batalha de Bianca na Rota 2 V2 #49316315364](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49316315364) passou no motor: derrota, revanche, vitória única e persistência, sem abrir a saída norte. A ligação entre os mapas aprovados deve passar separadamente por auditoria da geometria e teste de ida (só após vencer N e Bianca) e retorno. O par isolado praça/ginásio não prova conectividade com as rotas.
 3. O **MapID 4040 continua reservado**. Provar a nova geometria e o acesso antes de ativar o clímax. Só então validar a escolha entre Reshiram e Zekrom, o clímax com N e Ghetsis e o retorno ao mesmo local, após Elite 4 e Alder, para encontrar o outro. [Os ensaios antigos do Castelo](UN09_CASTLE_GATES_QA.md) não certificam as artes novas.
