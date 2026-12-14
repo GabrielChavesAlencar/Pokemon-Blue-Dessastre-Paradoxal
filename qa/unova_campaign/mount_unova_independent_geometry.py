@@ -284,7 +284,7 @@ def mount_image(mid,title,image,walk,spawn,detail,stock,work,approved_digest):
         .replace("4005",str(mid)).replace(f"UnovaApprovedTown{mid}",label)
         .replace("UnovaAccumulaQA",f"UnovaGeometry{mid}QA")
         .replace("(0...3).flat_map { |iy| (0...3)",f"(0...{ny}).flat_map {{ |iy| (0...{nx})")
-        .replace("1152",str(image.width)).replace("1088",str(image.height))
+        .replace("1152-x",f"{image.width}-x").replace("1088-y",f"{image.height}-y")
         .replace("Accumula QA",f"Unova {mid} QA"))
     stage_script(data/"Scripts.rxdata",out/"Data/Scripts.rxdata",code.encode())
     (work/"raster.rb").write_text(code)
