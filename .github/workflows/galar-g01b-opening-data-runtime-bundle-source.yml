@@ -53,6 +53,9 @@ on:
       - 'qa/mapid_lab/galar_kabu_competitor_rosters.json'
       - 'qa/mapid_lab/galar_g03_turffield_route5_ports.py'
       - 'qa/mapid_lab/galar_g03_hulbury_24_map_delta.py'
+      - 'qa/mapid_lab/galar_g03_hulbury_24_rekey.py'
+      - 'qa/mapid_lab/galar_g03_hulbury_24_story_pins.py'
+      - 'qa/mapid_lab/galar_g03_route5_typed_catalog.rb'
       - 'scripts/regions/GalarTurffieldRoute5Gate.rb'
       - 'tests/mapid_galar_g03_turffield_route5_gate_fixture.rb'
       - 'qa/mapid_lab/galar_cup_story_rosters.json'
@@ -446,6 +449,11 @@ jobs:
           ruby tests/mapid_galar_g03_turffield_route5_gate_fixture.rb "$RUNNER_TEMP/g03-turffield-route5-pair"
           "$py" qa/mapid_lab/galar_g03_hulbury_cast_pages.py "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-hulbury-cast"
           "$py" qa/mapid_lab/galar_g03_hulbury_24_map_delta.py "$RUNNER_TEMP/g03-22-map-rekeyed" signed_stock_subset "$RUNNER_TEMP/g03-turffield-route5-pair" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-hulbury-cast" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-24-map-hulbury-delta"
+          "$py" qa/mapid_lab/galar_g03_hulbury_24_rekey.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-24-map-hulbury-delta" "$RUNNER_TEMP/g03-24-map-rekeyed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_24_story_pins.py "$RUNNER_TEMP/g03-24-map-rekeyed" "$RUNNER_TEMP/g03-24-map-hulbury-delta" "$RUNNER_TEMP/g03-turffield-route5-pair" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-hulbury-cast" "$RUNNER_TEMP/g03-24-story-pins"
+          ruby -c "$RUNNER_TEMP/g03-24-story-pins/GalarTurffieldRoute5Gate.rb"
+          ruby qa/mapid_lab/galar_g03_hulbury_scratch_host_check.rb "$RUNNER_TEMP/g03-24-story-pins/hulbury-cast.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-doors.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-contacts.json"
+          ruby qa/mapid_lab/galar_g03_route5_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-route5-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-mine-runtime-seals"
           for src in "$RUNNER_TEMP/g03-mine-runtime-seals"/*.rb; do ruby -c "$src"; done
           full="$RUNNER_TEMP/g03-22-map-rekeyed"
@@ -515,5 +523,8 @@ jobs:
             ${{ runner.temp }}/g03-kabu-competitors/receipt.json
             ${{ runner.temp }}/g03-turffield-route5-pair/receipt.json
             ${{ runner.temp }}/g03-24-map-hulbury-delta/receipt.json
+            ${{ runner.temp }}/g03-24-map-rekeyed/receipt.json
+            ${{ runner.temp }}/g03-24-story-pins/receipt.json
+            ${{ runner.temp }}/g03-route5-typed/receipt.json
           if-no-files-found: error
           retention-days: 7
