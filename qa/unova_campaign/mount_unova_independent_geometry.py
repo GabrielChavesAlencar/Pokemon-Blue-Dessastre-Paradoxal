@@ -123,6 +123,19 @@ def build(case,stock,work,archive,*,spec=None,layout_adapter=None):
     g=json.loads(gbytes)
     if spec is not None:
         claimed={g[k] for k in ("id","map_id","mapid") if k in g}
+        history_owner_fields = {
+            "castelia-v1": ("castelia_city", "registry"),
+            "nimbasa-v1": ("nimbasa_city", "registry_blob"),
+            "driftveil-city-v1": ("reserved_city", "registry_blob"),
+            "driftveil-drawbridge-v1": ("reserved_drawbridge", "registry_blob"),
+        }
+        if not claimed and slug in history_owner_fields:
+            field, provenance = history_owner_fields[slug]
+            history = g["history"]
+            need(history[field] == mid and history[provenance] ==
+                 "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+                 "Pinned historical record did not identify the approved location")
+            claimed = {mid}
         if not claimed and isinstance(g.get("registry"),dict):
             reg=g["registry"]
             need(reg.get("key",reg.get("symbol"))==owner and reg.get("id")==mid,
