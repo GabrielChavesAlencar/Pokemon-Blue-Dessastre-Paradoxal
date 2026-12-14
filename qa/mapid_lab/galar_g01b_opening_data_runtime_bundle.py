@@ -125,6 +125,7 @@ def stage(nine,hop,catalog,weald,chapter,donor,old_port,mirror,out):
             need(source_bytes.count(pinmap)==1,"unbound or incorrectly pinned Route 1 pickup source")
         script_hash[label]=put(package+label,source_bytes,mirror_proof["files"][label],resource=False)
     need(all(label in script_hash for label in ROUTE1_ORDER),"Route 1 runtime dependencies are incomplete")
+    put(package+"route1_generated_pages_receipt.json",mirror_bytes,resource=False)
     route_part={"schema":"blue-galar-route1-window-source-cohort-v1","map_id":7011,
       "map_sha256":map7011,"encounter_data_sha256":pins["Data/encounters.dat"],
       "event_ids":MAPS[7011],"generated_binding_sha256":mirror_proof["binding_sha256"],

@@ -6,6 +6,8 @@ on:
       - '.github/workflows/galar-g01b-opening-data-runtime-bundle-source.yml'
       - 'qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py'
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
+      - 'scripts/regions/GalarRoute1CohortSeal.rb'
+      - 'tests/mapid_galar_route1_cohort_seal_source_fixture.rb'
 permissions:
   contents: read
 concurrency:
@@ -20,6 +22,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Reject incomplete Route 1 packages before building maps
+        run: ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb
       - name: Authenticate Wedgehurst exterior reference and premises
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

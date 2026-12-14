@@ -27,11 +27,24 @@ module BlueGalarRoute1CohortSeal
       return nil unless body
       [name,body.dup.freeze]
     end
+    receipt_bytes=check(read,digest,"Runtime/route1_generated_pages_receipt.json",
+      row["generated_receipt_sha256"],8192)
+    return nil unless receipt_bytes
+    mirror=JSON.parse(receipt_bytes)
+    names=ORDER.last(3)
+    return nil unless mirror.is_a?(Hash) &&
+      mirror.keys.sort==%w[binding_sha256 event_ids files installer lifecycle_gate_required map map_sha256 mirrors_only_changed_flags native] &&
+      mirror["map"]==7011 && mirror["map_sha256"]==row["map_sha256"] &&
+      mirror["binding_sha256"]==row["generated_binding_sha256"] && mirror["event_ids"]==EVENTS &&
+      mirror["files"]==names.to_h{|name|[name,row["scripts"].fetch(name)]} &&
+      mirror["mirrors_only_changed_flags"].equal?(true) && mirror["lifecycle_gate_required"].equal?(true) &&
+      mirror["native"].equal?(false) && mirror["installer"].equal?(false)
     pickup=scripts.fetch("GalarRoute01Pickups.rb")
     revision='REVISION_PINS = {"'+row["map_sha256"]+'"=>"'+row["generated_binding_sha256"]+'"}.freeze'
     return nil unless pickup.scan(revision).size==1
     {map_id:7011,map_sha256:row["map_sha256"].dup.freeze,
      stock_encounter_sha256:row["encounter_data_sha256"].dup.freeze,event_ids:EVENTS,
+     pickup_binding_sha256:mirror["binding_sha256"].dup.freeze,
      runtime_order:ORDER,verified_scripts:scripts.freeze,native:false}.freeze
   rescue StandardError
     nil

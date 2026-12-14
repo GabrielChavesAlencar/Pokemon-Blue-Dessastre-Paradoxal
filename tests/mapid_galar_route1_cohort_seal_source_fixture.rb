@@ -14,6 +14,12 @@ row={"schema"=>seal::SCHEMA,"map_id"=>7011,"map_sha256"=>map,
      "generated_binding_sha256"=>binding,"generated_receipt_sha256"=>d.call("mirror receipt"),
      "scripts"=>seal::ORDER.to_h{|p|[p,d.call(source["Runtime/"+p])]},
      "candidate_load_order"=>seal::ORDER,"executable_activation"=>false,"native"=>false}
+receipt_path="Runtime/route1_generated_pages_receipt.json"
+mirror={"map"=>7011,"map_sha256"=>map,"binding_sha256"=>binding,"event_ids"=>seal::EVENTS,
+        "files"=>row["scripts"].slice(*seal::ORDER.last(3)),"mirrors_only_changed_flags"=>true,
+        "lifecycle_gate_required"=>true,"native"=>false,"installer"=>false}
+source[receipt_path]=JSON.generate(mirror)
+row["generated_receipt_sha256"]=d.call(source[receipt_path])
 run=->(cfg,files=source,shared=opening,wrong=false) {
   bytes=JSON.generate(cfg)
   seal.prepare(manifest:bytes,pin:wrong ? "a"*64 : d.call(bytes),opening_files:shared,digest:d,
@@ -21,7 +27,7 @@ run=->(cfg,files=source,shared=opening,wrong=false) {
 }
 good=run.call(row)
 abort "signed availability preflight failed" unless good&.frozen?&&good[:native]==false&&
-  good[:verified_scripts].length==12&&good[:verified_scripts].values.all?(&:frozen?)
+  good[:pickup_binding_sha256]==binding&&good[:verified_scripts].length==12&&good[:verified_scripts].values.all?(&:frozen?)
 abort "accepted foreign seal" if run.call(row,source,opening,true)
 bad_order=row.merge("candidate_load_order"=>seal::ORDER.reverse)
 abort "accepted reordered scripts" if run.call(bad_order)
@@ -31,6 +37,10 @@ tampered=source.merge(pickup=>"REVISION_PINS = {}.freeze")
 rehashed=row.merge("scripts"=>row["scripts"].merge("GalarRoute01Pickups.rb"=>d.call(tampered[pickup])))
 abort "accepted rehashed stock pickups" if run.call(rehashed,tampered)
 abort "accepted unrelated encounter catalog" if run.call(row,source,opening.merge("Data/encounters.dat"=>"b"*64))
+abort "accepted missing page receipt" if run.call(row,source.reject{|k,_|k==receipt_path})
+unscoped=JSON.generate(mirror.merge("lifecycle_gate_required"=>false))
+receipt_downgrade=row.merge("generated_receipt_sha256"=>d.call(unscoped))
+abort "accepted unscoped receipt after rehash" if run.call(receipt_downgrade,source.merge(receipt_path=>unscoped))
 abort "accepted live flag" if run.call(row.merge("executable_activation"=>true))
 puts "MAPID_GALAR_G01B_ROUTE1_COHORT_PREFLIGHT_OK scripts=12 fail_closed=true native=false installer=false"
 
