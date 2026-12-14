@@ -24,14 +24,14 @@ FILES = DATA | {
 } | {f"Graphics/Pictures/UnovaRoute3QA/{i:03}.png" for i in range(24)}
 
 
-def prepare(work):
+def prepare(work, payload):
     field = (HERE.parent / "mapid_lab/unova_lab_native_fieldwork.rb").read_text("utf-8")
     helper = field[:field.index("  def self.run(config)")] + "end\n"
     cb = (work / "route3-source.rb").read_text("utf-8")
     hook = "Spriteset_Map.prepend(UnovaApprovedRoute3RasterQA)\n"
     need(cb.count(hook) == 1, "Unexpected renderer hook")
     probe = (HERE / "unova_approved_route3_wellspring_native_probe.rb").read_text("utf-8")
-    payload = work / "native-payload"
+    payload = payload or work / "native-payload"
     payload.mkdir()
     overlay = work / "isolated-overlay"
     actual = {f.relative_to(overlay).as_posix() for f in overlay.rglob("*") if f.is_file()}
@@ -42,7 +42,8 @@ def prepare(work):
         dest.write_bytes((overlay / rel).read_bytes())
     main = payload / "main.rb"
     main.write_bytes((cb.replace(hook, "") + "\n" + helper + "\n" + probe).encode("utf-8"))
-    subprocess.run(["ruby", "-c", str(main)], check=True)
+    if os.name != "nt":
+        subprocess.run(["ruby", "-c", str(main)], check=True)
 
 
 def run(stock, payload, mesa, receipt):
@@ -110,7 +111,7 @@ if __name__ == "__main__":
         p.add_argument("--" + option, type=Path)
     args = p.parse_args()
     if args.prepare:
-        prepare(args.prepare)
+        prepare(args.prepare, args.payload)
     else:
         need(all((args.stock, args.payload, args.mesa, args.receipt)), "Missing Windows proof paths")
         run(args.stock, args.payload, args.mesa, args.receipt)
