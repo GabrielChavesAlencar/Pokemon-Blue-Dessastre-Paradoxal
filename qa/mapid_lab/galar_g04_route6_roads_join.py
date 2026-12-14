@@ -64,8 +64,10 @@ def stage(original,habitat,cast,gate,out):
        all(door_map[k]==v for k,v in old.items() if k!="@events"),"road candidate inserted unrelated pages")
     check_cell(body,role,tuple(d["cap"]),tuple(d["stand"]),d["face"])
     previous=native.loads(body).attrs["@events"]
-    ck(d["id"] not in previous and not ({tuple(d[x]) for x in ("cap","stand")}&{tuple(x) for x in h["bands"]["1"]["cells"]}),
-      "road door on a trainer or encounter")
+    stances={tuple(d[x]) for x in ("cap","stand")}
+    occupied={(e.attrs["@x"],e.attrs["@y"]) for e in previous.values()}
+    ck(d["id"] not in previous,"road door ID shadows a Route 6 actor")
+    ck(not (stances&(occupied|final_land)),"road door overlaps a Route 6 actor or signed grass")
     final=pages.mount_only_pages(body,door_map["@events"])
     cast_events=native.loads(final).attrs["@events"]
     ck(set(cast_events)==set(previous)|{d["id"]} and all(v==cast_events[k] for k,v in previous.items()),

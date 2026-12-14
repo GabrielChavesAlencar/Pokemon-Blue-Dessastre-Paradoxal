@@ -1,6 +1,6 @@
 # Receipt-based road doors. No unauthenticated teleport, event or encounter hook.
 module BlueGalarHammerlockeRoadGate
-  R={city_west:[7005,7550,:route6_east,7016],route6_east:[7016,7551,:city_west,7005],
+  R={city_west:[7005,7550,:route6_east,7016],route6_east:[7016,7555,:city_west,7005],
     city_east:[7005,7552,:route7_west,7017],route7_west:[7017,7553,:city_east,7005]}
     .transform_values(&:freeze).freeze
   OPP={4=>6,6=>4}.freeze

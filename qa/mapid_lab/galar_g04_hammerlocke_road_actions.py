@@ -7,7 +7,7 @@ import galar_g02_sonia_native_pages as pages
 from galar_g02_six_map_bundle import check_cell
 
 ROOT=Path(__file__).resolve().parents[2]
-ROLES={"city_west":(7005,7550,"route6_east"),"route6_east":(7016,7551,"city_west"),
+ROLES={"city_west":(7005,7550,"route6_east"),"route6_east":(7016,7555,"city_west"),
        "city_east":(7005,7552,"route7_west"),"route7_west":(7017,7553,"city_east")}
 OPP={4:6,6:4}
 def sha(r):return sha256(r).hexdigest()

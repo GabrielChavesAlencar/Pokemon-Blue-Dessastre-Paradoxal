@@ -1,0 +1,60 @@
+{
+  "schema": "galar-kabu-competitive-partners-v1",
+  "reference": "https://bulbapedia.bulbagarden.net/wiki/Motostoke_Gym#Gym_mission",
+  "scope": "First Kabu mission. Both editions. Rival uses same side as player, may target either in retail, does not throw balls.",
+  "native": false,
+  "rows": {
+    "vulpix": {
+      "name": "Darren",
+      "wild": [
+        "VULPIX",
+        24
+      ],
+      "party": [
+        [
+          "ROLYCOLY",
+          24,
+          "male"
+        ],
+        [
+          "GROWLITHE",
+          24,
+          "male"
+        ]
+      ]
+    },
+    "litwick": {
+      "name": "Chaka",
+      "wild": [
+        "LITWICK",
+        25
+      ],
+      "party": [
+        [
+          "SIZZLIPEDE",
+          24,
+          "female"
+        ],
+        [
+          "SALANDIT",
+          24,
+          "female"
+        ]
+      ]
+    },
+    "sizzlipede": {
+      "name": "Elle",
+      "wild": [
+        "SIZZLIPEDE",
+        25
+      ],
+      "party": [
+        [
+          "SALANDIT",
+          24,
+          "female"
+        ]
+      ]
+    }
+  }
+}

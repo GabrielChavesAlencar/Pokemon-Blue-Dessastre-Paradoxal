@@ -49,6 +49,8 @@ on:
       - 'scripts/regions/GalarRoute3Trainers.rb'
       - 'scripts/regions/GalarRoute3WildSource.rb'
       - 'qa/mapid_lab/galar_g06_champion_cup_catalog.rb'
+      - 'qa/mapid_lab/galar_g03_kabu_competitors_catalog.rb'
+      - 'qa/mapid_lab/galar_kabu_competitor_rosters.json'
       - 'qa/mapid_lab/galar_cup_story_rosters.json'
       - 'qa/mapid_lab/galar_g03_mine_world_rekey.py'
       - 'scripts/regions/GalarRoute2WildSource.rb'
@@ -443,6 +445,7 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           ruby qa/mapid_lab/galar_g06_champion_cup_catalog.rb "$RUNNER_TEMP/g03-22-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g06-cup-catalog"
+          ruby qa/mapid_lab/galar_g03_kabu_competitors_catalog.rb "$RUNNER_TEMP/g03-22-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-kabu-competitors"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -491,5 +494,6 @@ jobs:
             ${{ runner.temp }}/g03-mine-runtime-seals/receipt.json
             ${{ runner.temp }}/g03-22-windows-boot/windows-bootstrap-plan.json
             ${{ runner.temp }}/g06-cup-catalog/receipt.json
+            ${{ runner.temp }}/g03-kabu-competitors/receipt.json
           if-no-files-found: error
           retention-days: 7
