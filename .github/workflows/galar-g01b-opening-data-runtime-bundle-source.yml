@@ -7,6 +7,7 @@ on:
       - 'qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py'
       - 'scripts/regions/GalarOpeningLifecycleV2.rb'
       - 'scripts/regions/GalarRoute1CohortSeal.rb'
+      - 'scripts/regions/GalarRoute1CandidateBoot.rb'
       - 'tests/mapid_galar_route1_cohort_seal_source_fixture.rb'
 permissions:
   contents: read

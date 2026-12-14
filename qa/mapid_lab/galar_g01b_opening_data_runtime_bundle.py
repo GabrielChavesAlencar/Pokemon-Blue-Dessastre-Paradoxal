@@ -28,7 +28,7 @@ CORE=("MapInfos.rxdata","Tilesets.rxdata","map_connections.dat","regional_dexes.
 RUNTIME_SCOPED=("GalarWealdBattleRuntime.rb","GalarWealdChapter.rb","GalarWealdNativeRecovery.rb",
  "GalarWealdOpeningPortV2.rb","Journey.rb")
 CURRENT_SCOPED=("GalarOpeningLifecycleV2.rb","GalarApprovedOpening.rb","GalarFirstHopBattle.rb",
- "GalarSoniaDexSaveGuard.rb","GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb",
+ "GalarSoniaDexSaveGuard.rb","GalarRoute1CohortSeal.rb","GalarRoute1CandidateBoot.rb","GalarRoute1EncounterSource.rb","GalarRoute1FieldSheetBinding.rb",
  "GalarRoute1SpriteHost.rb","GalarRoute1VisibleActors.rb","GalarRoute1VisiblePopulation.rb",
  "GalarRoute1VisibleBattle.rb","GalarRoute1VisibleRuntime.rb","GalarRoute1EncounterNativeBinding.rb","GalarRoute1InstallBoundary.rb")
 ROUTE1_MIRROR=("GalarRoute01NativePages.rb","GalarRoute01Pickups.rb","GalarRoute01PostWealdSourceGate.rb")
@@ -126,9 +126,9 @@ def stage(nine,hop,catalog,weald,chapter,donor,old_port,mirror,out):
         script_hash[label]=put(package+label,source_bytes,mirror_proof["files"][label],resource=False)
     need(all(label in script_hash for label in ROUTE1_ORDER),"Route 1 runtime dependencies are incomplete")
     put(package+"route1_generated_pages_receipt.json",mirror_bytes,resource=False)
-    route_part={"schema":"blue-galar-route1-window-source-cohort-v1","map_id":7011,
+    route_part={"schema":"blue-galar-route1-window-source-cohort-v2","map_id":7011,
       "map_sha256":map7011,"encounter_data_sha256":pins["Data/encounters.dat"],
-      "event_ids":MAPS[7011],"generated_binding_sha256":mirror_proof["binding_sha256"],
+      "event_ids":MAPS[7011],"grass":b["route1_grass"],"generated_binding_sha256":mirror_proof["binding_sha256"],
       "generated_receipt_sha256":sha(mirror_bytes),"scripts":{k:script_hash[k] for k in ROUTE1_ORDER},
       "candidate_load_order":list(ROUTE1_ORDER),"executable_activation":False,"native":False}
     route_bytes=(json.dumps(route_part,sort_keys=True,separators=(",",":"))+"\n").encode()
