@@ -1,0 +1,31 @@
+name: MapID POCO - preparar Flash e Rock Tunnel sem celular
+on:
+  push:
+    branches: ['qa/poco-kalos-evening-20261214']
+    paths:
+      - 'android/poco-evening-20261214/**'
+      - '.github/workflows/mapid-poco-evening-20261214.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/poco-kalos-evening-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check source delta and stage only three authorized files
+        run: |
+          set -eu
+          python3 android/poco-20261213/verify_delta.py
+          python3 android/poco-evening-20261214/prepare_base.py android/poco-20261213/mapid-poco-20261213.tar.gz "$RUNNER_TEMP/poco-evening-base"
+          ruby -c "$RUNNER_TEMP/poco-evening-base/Data/kalos-android-boot.rb"
+          ruby -c "$RUNNER_TEMP/poco-evening-base/Data/blue-mapid-kanto-flash/BlueAndroidKantoFlash.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: poco-evening-base-source-stage
+          path: ${{ runner.temp }}/poco-evening-base/
+          if-no-files-found: error
+          retention-days: 7
