@@ -48,6 +48,12 @@ on:
       - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
       - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
       - 'qa/mapid_lab/galar_g02_motostoke_world_compose.py'
+      - 'qa/mapid_lab/galar_g02_motostoke_world_rekey.py'
+      - 'qa/mapid_lab/galar_g02_motostoke_controller_seals.py'
+      - 'scripts/regions/GalarSouthernCampaignBinding.rb'
+      - 'qa/mapid_lab/galar_g02_route2_wild_stage.py'
+      - 'qa/mapid_lab/galar_g02_south_arm.py'
+      - 'scripts/regions/GalarRoute2RailBridge.rb'
 permissions:
   contents: read
 concurrency:
@@ -353,6 +359,10 @@ jobs:
           "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-south-rekeyed" pinned_essentials "$RUNNER_TEMP/g02-route2-wild"
           ruby qa/mapid_lab/galar_g02_route2_wild_fixture.rb "$RUNNER_TEMP/g02-route2-wild"
           "$py" qa/mapid_lab/galar_g02_motostoke_world_compose.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g02-motostoke-catalog" signed_stock_subset "$RUNNER_TEMP/g02-motostoke-merged"
+          "$py" qa/mapid_lab/galar_g02_motostoke_world_rekey.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-motostoke-merged" "$RUNNER_TEMP/g02-motostoke-world"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g02-south-arm-motostoke"
+          "$py" qa/mapid_lab/galar_g02_motostoke_controller_seals.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-south-arm-motostoke" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g02-motostoke-controller"
+          for code in "$RUNNER_TEMP/g02-motostoke-controller"/*.rb; do ruby -c "$code"; done
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -389,5 +399,8 @@ jobs:
             ${{ runner.temp }}/g02-motostoke-hotel-ceremony/receipt.json
             ${{ runner.temp }}/g02-route2-wild/receipt.json
             ${{ runner.temp }}/g02-motostoke-merged/receipt.json
+            ${{ runner.temp }}/g02-motostoke-world/receipt.json
+            ${{ runner.temp }}/g02-south-arm-motostoke/receipt.json
+            ${{ runner.temp }}/g02-motostoke-controller/receipt.json
           if-no-files-found: error
           retention-days: 7

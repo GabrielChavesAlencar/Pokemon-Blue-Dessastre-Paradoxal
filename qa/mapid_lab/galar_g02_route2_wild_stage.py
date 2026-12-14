@@ -106,5 +106,5 @@ def stage(world,engine,out):
       size=[xs,ys],scope="z_r0201, z_r0201_ground",conditional_species_share=True,spawn_rate=None,
       slots_last_area_supplied=False,field_methods_active=False,native=False,armed=False,installer=False,
       script_sha256=sha(armed)),sort_keys=True)+"\n",encoding="utf-8")
-    print("MAPID_GALAR_G02_ROUTE2_FIRST_GRASS_SOURCE_OK grass=95 methods=2 no_water=true native=false armed=false")
+    print("MAPID_GALAR_G02_ROUTE2_EFFECTIVE_GRASS_SCOPE_OK effective=%d raw=95 bridges=%d native=false"%(len(grass),len(bridge_grass)))
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

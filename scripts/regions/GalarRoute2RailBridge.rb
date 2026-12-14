@@ -60,12 +60,16 @@ module BlueGalarRoute2RailBridge
         opening_ready:-> {@published==true&&opening_ready.call==true},
         read_starter:session.method(:starter_receipt).to_proc,read_band:session.method(:band_receipt).to_proc)
       next false unless rail&&session.mount! == true&&rail.mount!(revision:a["rail"]) == true
+      @mounted_session=session
       @published=true
     }
     -> {arm.call==true}
   rescue StandardError
     nil
   end
+
+  def self.starter_receipt(meta);@mounted_session&.starter_receipt(meta) if @published==true;end
+  def self.band_receipt(meta);@mounted_session&.band_receipt(meta) if @published==true;end
 
   def self.hex?(p);p.is_a?(String)&&p.match?(/\A[0-9a-f]{64}\z/);end
   def self.pinned?(b,p,limit)
