@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/galar-g04-hammerlocke-glimwood-exteriors.yml'
       - 'qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py'
+      - 'qa/mapid_lab/galar_g04_hammerlocke_road_seats.py'
 permissions:
   contents: read
 jobs:
@@ -24,6 +25,14 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/06-rota-06-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/06-rota-06-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/07-rota-07-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/07-rota-07-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/08-rota-08-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/08-rota-08-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/09-rota-09-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/09-rota-09-v2.png
             /docs/mapas-aprovados/galar/exteriores-v3/16-hammerlocke-v1.json
             /docs/mapas-aprovados/galar/exteriores-v3/16-hammerlocke-v1.png
             /docs/mapas-aprovados/galar/exteriores-v3/24-glimwood-tangle-v2.json
@@ -46,10 +55,14 @@ jobs:
           download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
           PY
           "$py" qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g04-exteriors"
+          "$py" qa/mapid_lab/galar_g04_g05_road_candidates.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/g04-road-candidates"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_road_seats.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json"
       - name: Upload only verification receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: galar-g04-hammerlocke-glimwood-source-receipt
-          path: ${{ runner.temp }}/galar-g04-exteriors/receipt.json
+          path: |
+            ${{ runner.temp }}/galar-g04-exteriors/receipt.json
+            ${{ runner.temp }}/g04-hammerlocke-road-seats.json
           if-no-files-found: error
           retention-days: 7
