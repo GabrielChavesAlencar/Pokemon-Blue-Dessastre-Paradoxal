@@ -67,8 +67,9 @@ def stage(approved,archive,out):
         (out/(tag+".rxdata")).write_bytes(body)
         role_blob=lab.gon.serialize([None,role])
         (out/(tag+"-role.rxdata")).write_bytes(role_blob)
-        (out/(tag+"-atlas.png")).write_bytes(lab.visual.png(atlas))
-        proof[tag]={"reserved_map_id":mid,"candidate":sha(body),"role_sha256":sha(role_blob),
+        ap=lab.visual.png(atlas)
+        (out/(tag+"-atlas.png")).write_bytes(ap)
+        proof[tag]={"reserved_map_id":mid,"candidate":sha(body),"role_sha256":sha(role_blob),"atlas_sha256":sha(ap),
                    "landmarks":anchors,"sealed_door_approaches":caps,"interior_walk_count":n,"steps":steps}
     (out/"receipt.json").write_text(json.dumps({"roles":proof,"normal_encounters":False,
          "mission_encounters":False,"native":False,"installer":False},sort_keys=True)+"\n",encoding="utf8")
