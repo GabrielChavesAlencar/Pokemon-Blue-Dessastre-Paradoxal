@@ -35,6 +35,12 @@ module BlueGalarFirstThreeGyms
     end
 
     # Mission completion and genuine leader victory are different receipts.
+    def reward?(gym)
+      id=current
+      row=id&&state(id)
+      ORDER.include?(gym)&&row&&row[:tms].include?(gym)
+    end
+
     # A stock loss does not consume a completed mission or award a badge.
     def observe(kind,gym,proof)
       id=current

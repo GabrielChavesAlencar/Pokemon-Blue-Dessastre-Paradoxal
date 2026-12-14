@@ -62,6 +62,10 @@ on:
       - 'qa/mapid_lab/galar_g03_hulbury_dry_frontage.py'
       - 'qa/mapid_lab/galar_g03_hulbury_28_map_delta.py'
       - 'qa/mapid_lab/galar_g03_hulbury_28_travel_seals.py'
+      - 'qa/mapid_lab/galar_g03_hulbury_28_merge_catalogs.rb'
+      - 'qa/mapid_lab/galar_g03_hulbury_28_rekey.py'
+      - 'scripts/regions/GalarFirstGymRewardDesk.rb'
+      - 'tests/mapid_galar_g03_gym_reward_desk_source_fixture.rb'
       - 'scripts/regions/GalarHulburyInteriorTravel.rb'
       - 'tests/mapid_galar_g03_hulbury_28_travel_source_fixture.rb'
       - 'qa/mapid_lab/galar_g03_first_three_typed_catalog.rb'
@@ -484,6 +488,10 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_hulbury_28_map_delta.py "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-interior-action-bodies" "$RUNNER_TEMP/g03-hulbury-room-id-proposal" "$RUNNER_TEMP/g03-hulbury-dry-frontage" "$RUNNER_TEMP/g03-hulbury-28-map-delta"
           "$py" qa/mapid_lab/galar_g03_hulbury_28_travel_seals.py "$RUNNER_TEMP/g03-hulbury-28-map-delta" "$RUNNER_TEMP/g03-hulbury-28-travel"
           ruby tests/mapid_galar_g03_hulbury_28_travel_source_fixture.rb "$RUNNER_TEMP/g03-hulbury-28-travel"
+          ruby tests/mapid_galar_g03_gym_reward_desk_source_fixture.rb
+          ruby qa/mapid_lab/galar_g03_hulbury_28_merge_catalogs.rb "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-first-three-typed" "$RUNNER_TEMP/g03-hulbury-retaliate" pinned_essentials "$RUNNER_TEMP/g03-hulbury-28-catalogs"
+          "$py" qa/mapid_lab/galar_g03_hulbury_28_rekey.py "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-hulbury-28-map-delta" "$RUNNER_TEMP/g03-hulbury-28-travel" "$RUNNER_TEMP/g03-hulbury-28-catalogs" "$RUNNER_TEMP/g03-24-activation" "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g03-hulbury-28-story-packet"
+          ruby -c "$RUNNER_TEMP/g03-hulbury-28-story-packet/GalarHulburyInteriorActions.rb"
           late="$RUNNER_TEMP/g03-24-map-typed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$late" "$RUNNER_TEMP/g03-24-mine-seals"
           "$py" qa/mapid_lab/galar_g02_south_arm.py "$late" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-24-south-seals"
@@ -571,6 +579,8 @@ jobs:
             ${{ runner.temp }}/g03-hulbury-dry-frontage/receipt.json
             ${{ runner.temp }}/g03-hulbury-28-map-delta/receipt.json
             ${{ runner.temp }}/g03-hulbury-28-travel/receipt.json
+            ${{ runner.temp }}/g03-hulbury-28-catalogs/receipt.json
+            ${{ runner.temp }}/g03-hulbury-28-story-packet/receipt.json
             ${{ runner.temp }}/g03-24-common-packet/host-packet.json
           if-no-files-found: error
           retention-days: 7
