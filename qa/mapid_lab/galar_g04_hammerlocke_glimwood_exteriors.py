@@ -5,6 +5,7 @@ Glimwood entry pocket must remain separated by its later mural/Yell gate.
 """
 from hashlib import sha256
 import io,json,os,sys
+from collections import deque
 from pathlib import Path
 from PIL import Image
 import numpy as np
@@ -29,6 +30,32 @@ def painted_floor(im,w,h,samples,threshold,exclude):
     area=painted.reshape(h,32,w,32).sum(axis=(1,3))
     return {(x,y) for y in range(1,h-1) for x in range(1,w-1) if (x,y) not in exclude and
             area[y,x]>=540 and painted[y*32+16,x*32+16]}
+
+def vault_frontage(im,w,h,cells,blocked):
+    # The approved artwork's path passes behind the western Pokémon Center.
+    # The clear lawn just west of it is the only candidate approach: no
+    # facade, water, tree, roof or other exterior grass becomes passable.
+    lawn=painted_floor(im,w,h,[(12,18),(15,19),(16,17)],14,blocked)
+    pocket={p for p in lawn|cells if 12<=p[0]<=17 and 14<=p[1]<=22 and p not in blocked}
+    road=distances((1,22),cells)
+    stops={p for p in pocket&set(road) if p[1]>=20}
+    starts=[p for p in pocket if p[1] in (14,15) and 14<=p[0]<=17 and (p[0],p[1]-1) not in cells]
+    candidates=[]
+    for origin in starts:
+        seen={origin:None}; q=deque([origin])
+        while q:
+            p=q.popleft()
+            if p in stops:
+                track=[p]
+                while seen[track[-1]] is not None:track.append(seen[track[-1]])
+                candidates.append((abs(origin[0]-14)+2*(origin[1]-14),len(track),tuple(reversed(track))))
+                break
+            x,y=p
+            for n in ((x,y+1),(x-1,y),(x+1,y),(x,y-1)):
+                if n in pocket and n not in seen:seen[n]=p;q.append(n)
+    lab.need(candidates,"no pixel-verified clear-lawn approach to the approved Vault facade")
+    _,_,best=min(candidates)
+    return best
 
 def stage(art,seed,out):
     lab.need(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and out.parent.is_dir() and
@@ -55,10 +82,15 @@ def stage(art,seed,out):
             anchor=(47,39)
             target=[(1,22),(86,20)]
             cells=painted_floor(im,w,h,[anchor,*target,(40,29)],11,blocked)
+            approach=vault_frontage(im,w,h,cells,blocked)
+            added=[pos for pos in approach if pos not in cells]
+            lab.need(0<len(added)<=10 and len(approach)<=15,"Vault fallback is not an exact compact lawn path")
+            cells.update(approach)
             reach=distances(anchor,cells)
-            lab.need(anchor in cells and set(target)<=set(reach),"Hammerlocke pavement disconnected from signed entrances")
+            lab.need(anchor in cells and set(target)<=set(reach) and approach[0] in reach,"Hammerlocke pavement disconnected from signed entrances")
             lanes={"south":anchor,"route6_approach":target[0],"route7_approach":target[1]}
-            guard={"vault_door_candidate_reached":(14,14) in reach,"vault_native_mounted":False}
+            guard={"vault_door_candidate_reached":approach[0] in reach,"vault_native_mounted":False,
+                   "vault_stand_global":approach[0],"vault_lawn_path":approach,"vault_untagged_lawn_cells":added}
         else:
             cut={(x,51) for x in range(1,w-1)}
             anchor=(18,58)

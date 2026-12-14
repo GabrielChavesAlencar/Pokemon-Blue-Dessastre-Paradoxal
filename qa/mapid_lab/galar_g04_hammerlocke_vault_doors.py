@@ -57,8 +57,11 @@ def stage(city,rooms,sonia,seats,out):
                 done[q]=(d+1,b+int(crossing));queue.append(q)
         return done
     options=[]
-    for x in sorted(range(10,19),key=lambda x:(abs(x-14),x)):
-        for delta in range(3):
+    sx,sy=row["guards"]["vault_stand_global"]
+    ck(row["guards"]["vault_door_candidate_reached"] and row["guards"]["vault_lawn_path"][0]==[sx,sy],
+       "wrong exact signed visual approach")
+    for x in (sx,):
+        for delta in (sy-14,):
             cy=13+delta
             if (x,cy) not in flags or flags[x,cy]!=15 or flags.get((x,cy+1),15)==15:continue
             for i,(city_plane,lo,hi) in bands.items():
@@ -72,7 +75,8 @@ def stage(city,rooms,sonia,seats,out):
                 for cell,f in city_plane.flags.items():
                     cx,yy=cell
                     dist=abs(cx-x)+abs(yy-stand[1])
-                    if not 2<=dist<=6 or f==15 or cell in (stand,cap) or (cx,yy+lo) in streets:continue
+                    if (not 2<=dist<=13 or f==15 or cell in (stand,cap) or (cx,yy+lo) in streets or
+                        [cx,yy+lo] in row["guards"]["vault_lawn_path"]):continue
                     reached=walk((x,cy+1),((cx,yy+lo),))
                     if not streets<=reached.keys():continue
                     for face,dx,dy,_out,_back in dry.DIR:
