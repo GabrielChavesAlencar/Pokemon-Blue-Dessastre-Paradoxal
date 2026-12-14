@@ -1,0 +1,51 @@
+name: Galar G02 - audit pinned stock map IDs for the rail candidate
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - qa/mapid_lab/galar_g02_rail_stock_audit.py
+      - .github/workflows/galar-g02-rail-stock-audit-source.yml
+permissions:
+  contents: read
+concurrency:
+  group: galar-g02-rail-stock-audit-source
+  cancel-in-progress: false
+jobs:
+  audit-stock-rail:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout the complete stock map namespace without sprites or audio
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_rail_stock_maps
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Map*.rxdata
+            /Data/map_connections.dat
+            /Data/map_metadata.dat
+            /PBS/map_connections.txt
+            /PBS/map_metadata.txt
+      - name: Verify exact map bytes, the index and fixed transfers
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUTF8: '1'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/rail-audit-deps"
+          py="$RUNNER_TEMP/rail-audit-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          "$py" qa/mapid_lab/galar_g02_rail_stock_audit.py signed_rail_stock_maps "$RUNNER_TEMP/galar-rail-stock-audit.json"
+      - name: Upload the signed-inventory receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g02-rail-stock-audit-receipt
+          path: ${{ runner.temp }}/galar-rail-stock-audit.json
+          if-no-files-found: error
+          retention-days: 7
