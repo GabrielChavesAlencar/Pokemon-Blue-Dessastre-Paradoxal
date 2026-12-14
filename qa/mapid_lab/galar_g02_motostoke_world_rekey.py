@@ -29,7 +29,8 @@ def stage(world,merged,out):
     ck(set(m["changed"])=={"Data/Map7002.rxdata","Data/MapInfos.rxdata","Data/Tilesets.rxdata",
                      "Data/trainers.dat","Data/trainer_types.dat","Data/items.dat"} and
        set(m["added"])=={f"Data/Map{i}.rxdata" for i in (7101,7102,7103)}|{
-                     f"Graphics/Tilesets/QA_Galar_Motostoke_{k}.png" for k in ("lobby","budew","arena")},
+                     f"Graphics/Tilesets/QA_Galar_Motostoke_{k}.png" for k in ("lobby","budew","arena")}|{
+                     "Graphics/Trainers/BLUE_GALAR_MOTOSTOKE_R03_HOP.png"},
        "unexpected active file or asset beyond the authorized room set")
     for rel,proof in m["changed"].items():
         ck(sha(all_files[rel])==proof["before"],"stale binary replacement in "+rel)

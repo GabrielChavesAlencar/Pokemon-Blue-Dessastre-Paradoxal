@@ -7,6 +7,10 @@ import sys
 
 from galar_g02_south_delta import audit_stock,load_checked
 from galar_g02_sonia_native_pages import RULES,mount_only_pages
+import galar_g02_sonia_native_pages as pages
+import galar_g02_r03_hop_page as hop
+from galar_g02_six_map_bundle import check_cell
+from collections import deque
 import galar_postwick_pilot as native
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -24,6 +28,49 @@ def sha(b):return sha256(b).hexdigest()
 def enc(x):return (json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
 def ck(v,m):
     if not v:raise ValueError(m)
+
+def authored_hop(raw,role):
+    m=native.loads(raw).attrs
+    w,h=m["@width"],m["@height"]
+    _,planes=native.table_values(m["@data"])
+    _,passages=native.table_values(role.attrs["@passages"])
+    blocked={tuple([e.attrs["@x"],e.attrs["@y"]]) for e in m["@events"].values()}
+    flags={}
+    for y in range(h):
+        for x in range(w):
+            pos=y*w+x
+            bits={passages[planes[i*w*h+pos]]&15 for i in range(3) if planes[i*w*h+pos]}
+            ck(len(bits)==1,"city ground/overlay mismatch")
+            flags[x,y]=next(iter(bits))
+    dirs=((2,0,1,1,8),(4,-1,0,2,4),(6,1,0,4,2),(8,0,-1,8,1))
+    def wander(start,excluded):
+        seen={start:0};q=deque([start])
+        while q:
+            x,y=q.popleft()
+            for _,dx,dy,to,back in dirs:
+                n=x+dx,y+dy
+                if n in seen or n in excluded or flags[x,y]&to or flags.get(n,15)&back:continue
+                seen[n]=seen[x,y]+1;q.append(n)
+        return seen
+    anchors={(55,16),(1,13)}
+    options=[]
+    for x in range(2,9):
+        for y in range(11,17):
+            xy=x,y
+            if xy in blocked or flags.get(xy,15)==15:continue
+            reached=wander((1,13),blocked|{xy})
+            if not anchors<=reached.keys():continue
+            for face,dx,dy,_to,_back in dirs:
+                stand=x-dx,y-dy
+                if 1<=stand[0]<=8 and 11<=stand[1]<=16 and stand!=(1,13) and stand in reached:
+                    options.append((reached[stand],xy,stand,face))
+    ck(options,"No safe post-ceremony Hop contact on west Motostoke")
+    _,xy,stand,face=min(options)
+    c=dict(actor=xy,stand=stand,face=face,sprite="trainer_BLUE_GALAR_HOP_QA")
+    i,event=hop.page(pages=pages,check=ck,probe=check_cell,
+       actor_probe=lambda _m,_r,a,s,d:(a,s,d)==(xy,stand,face),city=raw,role=role,certified_city=sha(raw),contact=c)
+    return mount_only_pages(raw,{i:event}),dict(id=i,map=7002,xy=xy,stand=stand,face=face,
+        sprite=c["sprite"],name="GALAR_CEREMONY_R03_HOP")
 
 def stage(world,visit,finished,catalog,stock,out):
     home=Path(os.environ["RUNNER_TEMP"]).resolve()
@@ -55,18 +102,22 @@ def stage(world,visit,finished,catalog,stock,out):
     ck(set(added_city)==CITY_ACTIONS,"wrong city story pack")
     changed={CITY:mount_only_pages(original,added_city)}
     idx=native.loads(read(INDEX));tiles=native.loads(read(TILES))
+    slot=old.attrs["@tileset_id"]
+    ck(tiles[slot] is not None and tiles[slot].attrs["@id"]==slot,"wrong compiled Motostoke role")
+    changed[CITY],hop_contact=authored_hop(changed[CITY],tiles[slot])
+    ck(any(name.endswith('/trainer_BLUE_GALAR_HOP_QA.png') for name in pins),'missing signed Hop field sprite')
     old_meta=set(idx)
     blockers=set(RESIDENCE.values())
     registry=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     ck(not blockers&(old_meta|{r["id"] for r in registry.values()}),"provisional interior role already owned")
     st=json.loads(read("Runtime/rail-stock-audit.json"))
-    proof=audit_stock(stock,st,watch=blockers)
-    ck(proof["southern_ids_absent_in_stock"]==sorted(blockers),"new interiors not verified against stock")
+    stock_proof=audit_stock(stock,st,watch=blockers)
+    ck(stock_proof["southern_ids_absent_in_stock"]==sorted(blockers),"new interiors not verified against stock")
     graph=native.loads(read("Data/map_connections.dat"))
     ck(all(not blockers&{e[0],e[3]} for e in graph),"provisional interior has unguarded continuous link")
     roles=v["lobby"]
     ck(roles["id"] is None,"independent room allocated too early")
-    added={}
+    added={"Graphics/Trainers/BLUE_GALAR_MOTOSTOKE_R03_HOP.png":read("Graphics/Trainers/BLUE_GALAR_HOP_QA.png")}
     descriptors={}
     from galar_g02_motostoke_room_layers import PINS as ROOM_FIRST_ART
     for name,mid in RESIDENCE.items():
@@ -116,7 +167,7 @@ def stage(world,visit,finished,catalog,stock,out):
                         [x.attrs["@code"] for x in seq]==[111,201,0,412,0],"unexpected fixed transfer into a story room")
                     seen.add(key)
     ck(maps==18 and seen==set(expected),"prior main world or new story edges are missing")
-    for name,extra in (("trainer_types.dat",3),("trainers.dat",7),("items.dat",1)):
+    for name,extra in (("trainer_types.dat",4),("trainers.dat",10),("items.dat",1)):
         desc=cat["files"][name]
         ck(desc["introduced"]==extra,"unexpected Motostoke catalog")
         blob=load_checked(catalog,name,desc["sha256"])
@@ -125,7 +176,7 @@ def stage(world,visit,finished,catalog,stock,out):
     for path,payload in {**changed,**added}.items():
         dest=out/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(payload)
     (out/"receipt.json").write_bytes(enc(dict(base_world=sha(start),motostoke_doors=sha(f),typed_motostoke_catalog=sha(c),
-      qa_room_roles=descriptors,added_maps=3,map_count=18,confirmed_motostoke_transfers=len(seen),stock_proof=proof,
+      r03_hop=hop_contact,qa_room_roles=descriptors,added_maps=3,map_count=18,confirmed_motostoke_transfers=len(seen),stock_proof=stock_proof,
       changed={k:dict(before=pins[k],after=sha(v)) for k,v in changed.items()},added={k:sha(v) for k,v in added.items()},
       native=False,installer=False,mounted=False,armed=False,provisional_motostoke_room_ids=True,
       route3_closed=True,outskirts_closed=True,requires_exact_boot_rekey=True)))

@@ -1,11 +1,11 @@
-# Candidate-only activation bridge; requires the host's sealed data and real rival adapter.
+# Candidate-only activation bridge; bind the signed world and its scoped native rival.
 module BlueGalarMotostokeActivation
   SOURCES=%w[GalarNativeActionTransit.rb GalarSouthTrail.rb GalarMeetupGift.rb
     GalarMotostokeCityBridge.rb GalarMotostokeFirstVisit.rb GalarMotostokeLift.rb
     GalarMotostokeEntry.rb GalarBudewFirstNight.rb GalarMotostokeCeremony.rb
-    GalarMotostokeArenaGate.rb GalarCeremonyTransitBinding.rb GalarSouthernCampaignBinding.rb].freeze
-  def self.prepare(read:,load_source:,decode:,isolated:,world:,revision:,manifest_pin:,rival:)
-    return nil unless [read,load_source,decode,isolated,rival].all?{|fn| fn.is_a?(Proc)}&&isolated.call==true
+    GalarMotostokeArenaGate.rb GalarCeremonyTransitBinding.rb GalarMotostokeHopOpponent.rb GalarSouthernCampaignBinding.rb].freeze
+  def self.prepare(read:,load_source:,decode:,isolated:,world:,revision:,manifest_pin:)
+    return nil unless [read,load_source,decode,isolated].all?{|fn| fn.is_a?(Proc)}&&isolated.call==true
     receipt=read.call("Motostoke/receipt.json")
     return nil unless pinned?(receipt,manifest_pin,24000)
     cfg=BlueGalarRailEngineEnvelope.parse(receipt)
@@ -49,9 +49,19 @@ module BlueGalarMotostokeActivation
         !BlueGalarFirstRailJourney.active
       attempted=true
       next false unless sources.all?{|name,raw|load_source.call(name,raw)==true}
+      west=cfg["ceremony_actors"]["r03_hop"].transform_keys(&:to_sym)
+      starter=BlueGalarRoute2RailBridge.method(:starter_receipt).to_proc
+      contact=->(m,i){
+        e=i.get_self
+        attest.call(m,7002,west[:sha256])==true&&e&&e.id==west[:id]&&
+          [e.x,e.y]==west[:xy]&&e.character_name==west[:sprite]&&$game_player&&
+          [$game_player.x,$game_player.y,$game_player.direction]==[*west[:stand],west[:face]]
+      }
+      rival=BlueGalarMotostokeHopOpponent.bind(verify_contact:contact,starter:starter,isolated:isolated)
+      next false unless rival
       BlueGalarSouthernCampaignBinding.mount!(manifest:receipt,pin:manifest_pin,isolated:isolated,attest:attest,
         source_ready:-> { isolated.call==true&&BlueGalarFirstRailJourney.active!=nil },
-        starter:BlueGalarRoute2RailBridge.method(:starter_receipt).to_proc,
+        starter:starter,
         band:BlueGalarRoute2RailBridge.method(:band_receipt).to_proc,
         rail_traveled:->(owner){owner.equal?($PokemonGlobal)&&BlueGalarFirstRailJourney.active.traveled?},
         rival_battle:rival)==true

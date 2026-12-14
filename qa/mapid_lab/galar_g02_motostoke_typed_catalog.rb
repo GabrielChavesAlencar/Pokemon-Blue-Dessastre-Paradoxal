@@ -119,6 +119,19 @@ pbs(File.join(ps,"trainers_galar_motostoke.txt")).each do |header,fields|
     real_lose_text:"Vou sair da frente.",pokemon:mons,pbs_file_suffix:"galar_motostoke")
 end
 check(train.size==7&&train.keys.all?{|k|expected.key?(k)},"expected seven authored first-night parties")
+rival=:BLUE_GALAR_MOTOSTOKE_R03_HOP
+original=ref.fetch("post_ceremony_hop")
+check(original.values_at("core","starter_level","win_cash","battle_role")==[
+  [["WOOLOO",11],["ROOKIDEE",12]],14,1120,"opponent_not_partner"],"wrong post-ceremony roster")
+types[rival]=GameData::TrainerType.new(id:rival,real_name:"Treinador Pokémon",gender:0,
+  base_money:80,pbs_file_suffix:"galar_motostoke")
+%i[SOBBLE GROOKEY SCORBUNNY].each_with_index do |sp,version|
+  rows=original.fetch("core").map{|m,lv|{species:m.to_sym,level:lv}}+[{species:sp,level:14}]
+  check(rows.all?{|m|species.key?(m[:species])},"missing native rival species")
+  key=[rival,"Hop",version]
+  train[key]=GameData::Trainer.new(id:key,trainer_type:rival,real_name:"Hop",version:version,items:[],
+    real_lose_text:"Vou treinar mais!",pokemon:rows,pbs_file_suffix:"galar_motostoke")
+end
 key=:BLUE_GALAR_LEON_LEAGUE_CARD
 record=pbs(File.join(ps,"items_galar_motostoke.txt"))
 check(record.keys==[[key.to_s]],"wrong card id")
@@ -142,4 +155,5 @@ files={}
 end
 File.write(File.join(out,"receipt.json"),JSON.generate({files:files,stock_preserved:true,route2_preserved:true,
   native:false,mounted:false,installer:false,partner_active:false})+"\n")
-puts "MAPID_GALAR_G02_MOTOSTOKE_TYPED_CATALOG_OK types=3 parties=7 card=1 no_stock_changes=true native=false"
+puts "MAPID_GALAR_G02_MOTOSTOKE_TYPED_CATALOG_OK types=4 parties=10 card=1 no_stock_changes=true native=false"
+puts "MAPID_GALAR_G02_POST_CEREMONY_HOP_ROSTERS_OK variants=3 cash=1120 role=opponent native=false"

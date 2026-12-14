@@ -58,7 +58,10 @@ module BlueGalarSouthernCampaignBinding
     rest=->(meta){hotel.rested?(meta)==true}
     ceremony=BlueGalarMotostokeCeremony.configure!(revision:revisions["ceremony"],starter:genuine_starter,
       registration:registration,actual_hotel_rest:rest,rival_battle:rival_battle,
-      contact:->(key,i,h){contact?(signed_cases[:ceremony_actors][key],i,map,h)})
+      contact:->(key,i,h){
+        actor=signed_cases[:ceremony_actors][key]
+        contact?(actor,i,map,key==:r03_hop ? map_hashes[7002] : h)
+      })
     arena_names={motostoke_lobby:7101,motostoke_arena:7103}.freeze
     arena_attest=->(actual,role,hash){arena_names.key?(role)&&map.call(actual,arena_names[role],hash)==true}
     return false unless ceremony&&BlueGalarCeremonyTransitBinding.mount!(cohort:revisions["ceremony"],

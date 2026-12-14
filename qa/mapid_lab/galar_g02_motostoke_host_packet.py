@@ -7,7 +7,7 @@ from galar_g02_south_delta import load_checked
 ROOT=Path(__file__).resolve().parents[2]
 CONTROLLER={"GalarMotostokeCityBridge.rb", "GalarMotostokeFirstVisit.rb", "GalarMotostokeLift.rb",
     "GalarMotostokeEntry.rb", "GalarBudewFirstNight.rb", "GalarMotostokeCeremony.rb", "GalarMotostokeArenaGate.rb",
-    "GalarCeremonyTransitBinding.rb", "GalarSouthernCampaignBinding.rb"}
+    "GalarCeremonyTransitBinding.rb", "GalarSouthernCampaignBinding.rb", "GalarMotostokeHopOpponent.rb"}
 SOUTH={"GalarSouthTrail.rb", "GalarMeetupGift.rb", "GalarNativeActionTransit.rb"}
 MAPS={7002,7038,7039,7042,7101,7102,7103}
 def sha(x):return sha256(x).hexdigest()
@@ -44,10 +44,10 @@ def stage(world,rail,south,controller,out):
     packet={
         "schema":"galar-g02-motostoke-windows-source-packet-v1","world":digest,"map_count":18,
         "rail_activation":sha(rr),"controller_receipt":sha(cr),"motostoke_activation":sha(mount),
-        "motostoke_loader":sha(bridge),"required_runtime":"native-r03-hop-opponent-receipt",
+        "motostoke_loader":sha(bridge),"required_runtime":"sealed-windows-title-hook",
         "game_opened":False,"installed":False,"installer":False,"save_files":0}
     out.mkdir()
     for k,v in {**sources,"receipt.json":mount,"GalarMotostokeActivation.rb":bridge}.items():(out/k).write_bytes(v)
     (out/"host-packet.json").write_bytes(enc(packet))
-    print("MAPID_GALAR_G02_MOTOSTOKE_HOST_SOURCE_PACKET_OK maps=18 signed_sources=12 native=false saves=0")
+    print("MAPID_GALAR_G02_MOTOSTOKE_HOST_SOURCE_PACKET_OK maps=18 signed_sources=13 native=false saves=0")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

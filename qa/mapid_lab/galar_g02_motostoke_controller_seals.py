@@ -18,7 +18,7 @@ SRCS={
  "GalarBudewFirstNight.rb":"hotel",
  "GalarMotostokeCeremony.rb":"ceremony"
 }
-UNPINNED=("GalarMotostokeArenaGate.rb","GalarCeremonyTransitBinding.rb","GalarSouthernCampaignBinding.rb")
+UNPINNED=("GalarMotostokeArenaGate.rb","GalarCeremonyTransitBinding.rb","GalarSouthernCampaignBinding.rb","GalarMotostokeHopOpponent.rb")
 def sha(b):return sha256(b).hexdigest()
 def enc(x):return(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
 def ck(v,m):
@@ -68,6 +68,10 @@ def stage(world,south,city,motostoke,out):
         return out
     hotel=cast(HOTEL,7102,"GALAR_BUDEW_")
     ceremony=cast(CEREMONY,7103,"GALAR_CEREMONY_")
+    rival=delta["r03_hop"]
+    ck(rival["id"]==7344 and rival["map"]==7002 and
+       event(rival["id"],7002,rival["xy"],rival["name"])==rival["sprite"],"wrong signed west rival")
+    ceremony["r03_hop"]={**rival,"sha256":maps[7002]}
     cs=signed_sig(["galar:motostoke:first-visit:v1",maps[7002],*[
        line([k,r["map"],r["id"],r["sprite"],*r["action"],*r["stand"],r["face"],r["sha256"]])
        for k,r in sorted(city_rows.items())]])
@@ -91,7 +95,7 @@ def stage(world,south,city,motostoke,out):
          "maps":maps,"signed_source_pins":source_pins,"south_source_manifest_sha256":sha(south_p),
          "south_actions":a["seats"],"meetup_gift":a["gift_contact"],"city_contacts":city_rows,
          "entries":entry_rows,"budew_cast":hotel,"ceremony_actors":ceremony,
-         "r03_post_ceremony_hop_active":False,"actual_execution":False,"native":False,"installed":False,"installer":False}
+         "r03_post_ceremony_hop_contact_staged":True,"r03_post_ceremony_hop_active":False,"actual_execution":False,"native":False,"installed":False,"installer":False}
     (out/"receipt.json").write_bytes(enc(obj))
-    print("MAPID_GALAR_G02_MOTOSTOKE_CONTROLLER_SEALS_OK city_actors=3 doors=4 hotel=6 ceremony=2 native=false armed=false")
+    print("MAPID_GALAR_G02_MOTOSTOKE_CONTROLLER_SEALS_OK city_actors=3 doors=4 hotel=6 ceremony=2 post_ceremony_hop=1 native=false armed=false")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))
