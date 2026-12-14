@@ -3,7 +3,7 @@
 This retains the existing city and archived story pages byte for byte unless
 the one prior fenced west gate is merged. It never registers a live runtime.
 """
-from hashlib import sha256
+from hashlib import sha1,sha256
 import json
 import os
 from pathlib import Path
@@ -23,6 +23,12 @@ CITY="Data/Map7002.rxdata"
 INDEX="Data/MapInfos.rxdata"
 TILES="Data/Tilesets.rxdata"
 WEST=7360
+ALIASES={
+ "Graphics/Characters/BlueGalarBedeQA.png":("Graphics/Characters/trainer_PSYCHIC_M.png","874864bdb6e13dea37b97b2b788fc1f57d37822d"),
+ "Graphics/Trainers/BLUE_GALAR_MINE_BEDE.png":("Graphics/Trainers/PSYCHIC_M.png","b86d5d24dbef6a9a3876dfe046baf8227925eda4"),
+ "Graphics/Items/BLUE_GALAR_ESCAPE_ROPE.png":("Graphics/Items/ESCAPEROPE.png","f483d449e7c011c295559ba15e3d6b10980ef67b")
+}
+PORTRAITS=("LASS","SCHOOLGIRL","SCHOOLBOY","POSTMAN")
 def sha(a):return sha256(a).hexdigest()
 def enc(a):return(json.dumps(a,sort_keys=True,ensure_ascii=False,separators=(",",":"))+"\n").encode()
 def ck(v,m):
@@ -86,6 +92,26 @@ def stage(world,stock,base,faces,inside,seed,pins,bede,out):
         compiled_bytes[rel]=native.serialize(obj,extra_classes=ev.RULES)
         row_pins[key]=sha(compiled_bytes[rel])
         compiled_bytes["Graphics/Tilesets/"+name+".png"]=atlas.read_bytes()
+    field_set={"trainer_"+name+".png":slug for name,slug in route.STOCK.items()}
+    for fi,(pin,_front) in field_set.items():
+        rel="Graphics/Characters/"+fi
+        raw=(base/rel).read_bytes()
+        ck(sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==pin,"wrong approved optional trainer field sheet")
+        if rel not in wfiles:compiled_bytes[rel]=raw
+        else:ck(sha(raw)==wfiles[rel],"existing field graphic shares name with different bytes")
+    for dest,(rel,source) in ALIASES.items():
+        raw=(base/rel).read_bytes()
+        ck(dest not in wfiles and sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==source,"wrong temporary alias asset")
+        compiled_bytes[dest]=raw
+    for typ in PORTRAITS:
+        dest="Graphics/Trainers/BLUE_GALAR_R03_"+typ+".png"
+        ck(dest not in wfiles,"optional trainer front asset overlaps previous Role")
+        compiled_bytes[dest]=(scratch/dest).read_bytes()
+    grass=json.loads((scratch/"route3-grass-receipt.json").read_bytes())
+    ck(grass["map"]==7013 and not grass["stock_encounter_catalog_activated"] and
+       [len(grass[k]) for k in ("mine","motostoke")]==[42,75],"wrong Route 3 grass bands")
+    healer=(scratch/"BlueGalarRoute3HealerQA.png").read_bytes()
+    compiled_bytes["Graphics/Characters/BlueGalarRoute3HealerQA.png"]=healer
     compiled_bytes[INDEX]=native.serialize(preindex)
     compiled_bytes[TILES]=native.serialize(roles)
     for filename,v in br["catalogs"].items():
@@ -120,7 +146,8 @@ def stage(world,stock,base,faces,inside,seed,pins,bede,out):
     (out/"receipt.json").write_bytes(enc({"source":sha(wr),"candidate_maps":22,"stock_untouched":stock_proof,
       "new_ids":sorted(assigned),"approved_maps":row_pins,"guarded_actions":len(found),
       "opening_city_overlap_preserved":sorted(expected_city),
-      "r03_confirmed":compiled["candidate"],"r03_grass":compiled["exact_grass"],"new_mounted":False,
+      "r03_confirmed":compiled["candidate"],"r03_optional_trainers":compiled["native_optional_trainers"],
+      "temporary_bede_visual_alias":True,"r03_grass":compiled["exact_grass"],"r03_grass_roles":{k:grass[k] for k in ("mine","motostoke")},"new_mounted":False,
       "native":False,"installer":False,"assigned_in_production":False,
       "delta":{key:{"before":wfiles.get(key),"after":sha(body)} for key,body in compiled_bytes.items()}}))
     print("MAPID_GALAR_G03_MINE_CORRIDOR_WORLD_DELTA_OK maps=22 new_maps=4 guarded_doors=8 stock_preserved=true native=false")

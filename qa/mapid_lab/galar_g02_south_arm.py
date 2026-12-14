@@ -25,19 +25,26 @@ def init(world,acts,meetup,out):
     d=json.loads(load_checked(world,dk,w["files"][dk]))
     ck(d["source_proofs"]["actions"]==sha((acts/"receipt.json").read_bytes()) and
        d["source_proofs"]["meetup"]==sha((meetup/"receipt.json").read_bytes()),"wrong southern seat receipts")
-    ck(w["rekeyed_south"] is True and w["candidate_maps"] in (15,18) and w["south_source_armed"] is False and
+    ck(w["rekeyed_south"] is True and w["candidate_maps"] in (15,18,22) and w["south_source_armed"] is False and
        not any(w[k] for k in ("native","installer","launcher_linked")) and not a["armed"] and
        a["prepared"]==6 and s["event"]==7330,"wrong phase input")
     # The authoritative overlay replaces mount hashes only. Keep every seat,
     # destination and actor identity from the exact approved dry source.
     m={role["id"]:role["map_sha256"] for role in d["roles"].values()}
-    if w["candidate_maps"]==18:
+    if w["candidate_maps"] in (18,22):
         rel="Runtime/motostoke-world-delta.json"
         proof=json.loads(load_checked(world,rel,w["files"][rel]))
         row=proof["changed"]["Data/Map7002.rxdata"]
-        ck(w.get("rekeyed_motostoke") is True and row["before"]==m[7002] and
-           row["after"]==w["files"]["Data/Map7002.rxdata"],"wrong final city rekey")
+        ck(w.get("rekeyed_motostoke") is True and row["before"]==m[7002],"wrong first city rekey")
         m[7002]=row["after"]
+        if w["candidate_maps"]==22:
+            rel="Runtime/mine-world-delta.json"
+            mine=json.loads(load_checked(world,rel,w["mine_world_delta_sha256"]))
+            post=mine["delta"]["Data/Map7002.rxdata"]
+            ck(w.get("rekeyed_first_mine") is True and post["before"]==m[7002] and
+                mine["candidate_maps"]==22 and mine["guarded_actions"]==8,"wrong Mine city rekey")
+            m[7002]=post["after"]
+        ck(m[7002]==w["files"]["Data/Map7002.rxdata"],"wrong final city binding")
     ck(m=={i:w["files"][f"Data/Map{i}.rxdata"] for i in (7002,7038,7039,7042)} and
        {(r["map"],r["id"]) for r in a["actions"].values()}==EXPECTED,"map/Action identity changed")
     actions={k:{**r,"sha256":m[r["map"]]} for k,r in a["actions"].items()}

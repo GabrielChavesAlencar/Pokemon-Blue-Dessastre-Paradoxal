@@ -3,6 +3,7 @@ require "digest"
 require "json"
 require "fileutils"
 require "pathname"
+require_relative "../../scripts/regions/GalarRoute3Trainers"
 module GameData
   module ClassMethodsSymbols; end
   module InstanceMethods
@@ -18,7 +19,7 @@ end
 def need(v,text);raise text unless v;end
 def bytes(root,path,sha,algorithm=:sha256)
   p=Pathname.new(File.join(root,path))
-  need(p.file?&&!p.symlink?&&p.realpath.to_s.start_with?(File.realpath(root)+File::SEPARATOR)&&
+  need(p.file? && !p.symlink? && p.realpath.to_s.start_with?(File.realpath(root)+File::SEPARATOR)&&
     p.size.between?(1,18_000_000),"unexpected catalog path: #{path}")
   raw=p.binread
   actual=algorithm==:git ? Digest::SHA1.hexdigest("blob #{raw.bytesize}\0"+raw) : Digest::SHA256.hexdigest(raw)
@@ -52,7 +53,7 @@ roster=File.read(File.join(pbs,"trainers_galar_first_mine.txt"),encoding:"UTF-8"
 type=File.read(File.join(pbs,"trainer_types_galar_first_mine.txt"),encoding:"UTF-8")
 raw=roster.scan(/^Pokemon = (\w+),(\d+)$/).map{|a,b|[a.to_sym,b.to_i]}
 need(raw==[[:SOLOSIS,13],[:GOTHITA,15],[:HATENNA,16]]&&roster.lines.any?{|l|l.strip=="[BLUE_GALAR_MINE_BEDE,Bede]"}&&
-  type.lines.map(&:strip).reject{|l|l.empty?||l.start_with?("#")}==
+  type.lines.map(&:strip).reject{|l|l.empty? || l.start_with?("#")}==
   ["[BLUE_GALAR_MINE_BEDE]","Name = Treinador Pokémon","Gender = Male","BaseMoney = 120"],"wrong first Mine identity")
 skills=[%i[ENDEAVOR CONFUSION],%i[PSYBEAM TICKLE POUND],%i[CONFUSION ROUND DISARMINGVOICE]]
 need(skills.flatten.all?{|m|moves.key?(m)}&&raw.all?{|sp,_|species.key?(sp)},"species or moves missing from stock")
@@ -61,7 +62,7 @@ rope=:BLUE_GALAR_ESCAPE_ROPE
 rope_data=GameData::Item.new(id:rope,real_name:"Corda de Fuga de Galar",real_name_plural:"Cordas de Fuga de Galar",
   pocket:8,price:0,field_use:2,flags:["KeyItem"],consumable:false,
   real_description:"Corda reutilizável para voltar à entrada da Mina de Galar.",pbs_file_suffix:"galar_first_mine")
-need(rope_data.is_key_item?&&!rope_data.consumed_after_use?&&rope_data.field_use==2,"wrong regional rope")
+need(rope_data.is_key_item? && !rope_data.consumed_after_use? && rope_data.field_use==2,"wrong regional rope")
 entries={
  "items.dat"=>[rope,rope_data],
  "trainer_types.dat"=>[tag,GameData::TrainerType.new(id:tag,real_name:"Treinador Pokémon",gender:0,
@@ -69,15 +70,35 @@ entries={
  "trainers.dat"=>[key,GameData::Trainer.new(id:key,trainer_type:tag,real_name:"Bede",version:0,
     real_lose_text:"Ainda vou provar o meu valor.",items:[],pokemon:team,pbs_file_suffix:"galar_first_mine")]
 }
-files=entries.to_h do |file,(identity,extra)|
+all_extra=entries.transform_values{|id,record|{id=>record}}
+type_in=File.read(File.join(__dir__,"galar_gym_pbs","trainer_types_galar_route03.txt"),encoding:"UTF-8")
+trainer_in=File.read(File.join(__dir__,"galar_gym_pbs","trainers_galar_route03.txt"),encoding:"UTF-8")
+BlueGalarRoute3Trainers::ROWS.each_value do |role,name,row,cash|
+  src=type_in.split(/(?=^\[)/).find{|r|r.start_with?("[#{role}]")}
+  marker=trainer_in.split(/(?=^\[)/).find{|r|r.start_with?("[#{role},#{name},0]")}
+  need(src&&src.match?(/^BaseMoney\s*=\s*#{cash}$/)&&marker,"optional roster lost PBS signature")
+  parsed=marker.scan(/^Pokemon\s*=\s*([A-Z]+),(\d+)\s*\n\s+Gender\s*=\s*([MF])$/).
+    map{|s,l,g|[s.to_sym,l.to_i,g=="M" ? 0 : 1]}
+  need(parsed==row&&row.all?{|sp,_,_|species.key?(sp)},"wrong optional species/gender")
+  gender=src.match(/^Gender\s*=\s*(Male|Female)$/)
+  label=src.match(/^Name\s*=\s*(.+)$/)
+  need(gender&&label,"wrong optional approved trainer type metadata")
+  all_extra["trainer_types.dat"][role]||=GameData::TrainerType.new(id:role,real_name:label[1].strip,
+    gender:gender[1]=="Female" ? 1 : 0,base_money:cash,skill_level:30,pbs_file_suffix:"galar_route03")
+  id=[role,name,0]
+  all_extra["trainers.dat"][id]=GameData::Trainer.new(id:id,trainer_type:role,real_name:name,version:0,
+    real_lose_text:"Boa luta!",items:[],pokemon:row.map{|sp,lv,g|{species:sp,level:lv,gender:g}},pbs_file_suffix:"galar_route03")
+end
+need(all_extra["trainers.dat"].size==7&&all_extra["trainer_types.dat"].size==5,"wrong Mine + Route 3 scope")
+files=all_extra.to_h do |file,extra|
   rel="Data/"+file
   pin=r.fetch("files").fetch(rel)
   prev=Marshal.load(bytes(world,rel,pin))
-  need(prev.is_a?(Hash)&&!prev.key?(identity),"occupied first Mine trainer namespace")
-  body=Marshal.dump(prev.merge(identity=>extra))
+  need(prev.is_a?(Hash)&&(prev.keys&extra.keys).empty?,"occupied first Mine trainer namespace")
+  body=Marshal.dump(prev.merge(extra))
   roundtrip=Marshal.load(body)
-  need(roundtrip.length==prev.length+1&&prev.all?{|id,p|Marshal.dump(p)==Marshal.dump(roundtrip[id])}&&
-    Marshal.dump(roundtrip[identity])==Marshal.dump(extra),"mutation in another trainer slot")
+  need(roundtrip.length==prev.length+extra.length&&prev.all?{|id,p|Marshal.dump(p)==Marshal.dump(roundtrip[id])}&&
+    extra.all?{|id,record|Marshal.dump(roundtrip[id])==Marshal.dump(record)},"mutation in another trainer slot")
   [file,{data:body,before:pin,after:Digest::SHA256.hexdigest(body),preserved:prev.size}]
 end
 FileUtils.mkdir(out)
@@ -85,3 +106,4 @@ files.each{|file,row|File.binwrite(File.join(out,file),row.delete(:data))}
 File.write(File.join(out,"receipt.json"),JSON.generate({world:Digest::SHA256.hexdigest(world_receipt),
   catalogs:files,role:"first_mine_bede",native:false,installer:false,mounted:false})+"\n")
 puts "MAPID_GALAR_G03_BEDE_TYPED_CATALOG_OK party=3 reward=1920 prior_catalog_preserved=true native=false"
+puts "MAPID_GALAR_G03_ROUTE3_OPTIONAL_TRAINERS_TYPED_OK trainers=6 no_stock_changes=true native=false"

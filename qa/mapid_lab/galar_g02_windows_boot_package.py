@@ -21,9 +21,9 @@ def exact(dir_,p,h,limit=16*1024*1024):
     guard(digest(raw)==h,"cohort bytes changed "+p)
     return raw
 
-def plan(world,arm,out,motostoke=None,wild=None):
+def plan(world,arm,out,motostoke=None,wild=None,first_mine=None):
     runner=Path(os.environ.get("RUNNER_TEMP","/")).resolve()
-    paths=[p for p in (world,arm,out,motostoke,wild) if p is not None]
+    paths=[p for p in (world,arm,out,motostoke,wild,first_mine) if p is not None]
     guard(os.getenv("GITHUB_ACTIONS")=="true" and all(p.resolve().parent==runner and not p.is_symlink() for p in paths) and
       not out.exists(),"new hosted scratch only")
     w=(world/"receipt.json").read_bytes(); a=(arm/"receipt.json").read_bytes()
@@ -33,8 +33,10 @@ def plan(world,arm,out,motostoke=None,wild=None):
       "only untouched signed world")
     resources={p:exact(world,p,h) for p,h in world_index["files"].items()}
     guards={p:exact(arm,p,h,100000) for p,h in arm_index["source_pins"].items()}
-    count=18 if motostoke else 12
-    mode="g02_motostoke_exact_bundle" if motostoke else "g02_exact_bundle"
+    count=22 if first_mine else 18 if motostoke else 12
+    mode="g03_mine_exact_bundle" if first_mine else "g02_motostoke_exact_bundle" if motostoke else "g02_exact_bundle"
+    guard(not first_mine or (motostoke and wild and world_index.get("rekeyed_first_mine") is True),
+       "cannot publish Mine packet without the scoped completed inputs")
     guard(len([p for p in resources if p.startswith("Data/Map") and p[8:12].isdigit()])==count and
       set(guards)=={"Campaign.route2-qa.rb","GalarFirstRailJourney.rb","GalarRoute2AfterBattle.rb",
                    "GalarRoute2HopCheckpoint.rb","GalarRoute2Session.rb","GalarRoute2Story.rb"} and
@@ -51,7 +53,7 @@ def plan(world,arm,out,motostoke=None,wild=None):
         row=json.loads(packet)
         guard(row.get("schema")=="galar-g02-motostoke-windows-source-packet-v1" and
           [row[k] for k in ("world","rail_activation","map_count","game_opened","installed","installer","save_files")]
-          ==[digest(w),digest(a),18,False,False,False,0] and world_index["rekeyed_motostoke"],
+          ==[digest(w),digest(a),count,False,False,False,0] and world_index["rekeyed_motostoke"],
           "not the exact Motostoke host packet")
         mod=exact(motostoke,"receipt.json",row["motostoke_activation"],24000)
         controller=json.loads(mod)
@@ -81,9 +83,26 @@ def plan(world,arm,out,motostoke=None,wild=None):
         for fname,key in (("GalarRoute2WildSource.rb","script_sha256"),("GalarRoute2HiddenEncounters.rb","hidden_loader_sha256")):
             extra[prefix+fname]=exact(wild,fname,proof[key],100000)
         wild_pin=digest(raw)
+    mine_pin=mine_loader=None
+    if first_mine:
+        mp=(first_mine/"receipt.json").read_bytes()
+        guard(0<len(mp)<=24000,"invalid first Mine activation receipt")
+        signed=json.loads(mp)
+        wanted={"GalarFirstMineNative.rb","GalarFirstMineStory.rb","GalarFirstMineBedeOpponent.rb",
+                "GalarFirstMineCampaignBinding.rb","GalarMineReusableRope.rb","GalarRoute3Optionals.rb","GalarRoute3Trainers.rb","GalarRoute3WildSource.rb"}
+        guard(signed["schema"]=="galar-g03-first-mine-activation-source-v1" and
+          [signed[k] for k in ("world","native","installer","armed","doors")]==[digest(w),False,False,False,8] and
+          set(signed["source_pins"])==wanted,"wrong first Mine activation cohort")
+        prefix="Activation/FirstMine/"
+        extra[prefix+"receipt.json"]=mp
+        for name,h in signed["source_pins"].items():extra[prefix+name]=exact(first_mine,name,h,100000)
+        loader=(ROOT/"scripts/regions/GalarFirstMineActivation.rb").read_bytes()
+        guard(0<len(loader)<100000 and b"module BlueGalarFirstMineActivation" in loader,"wrong Mine loader source")
+        extra[prefix+"GalarFirstMineActivation.rb"]=loader
+        mine_pin,mine_loader=digest(mp),digest(loader)
     bootstrap={
        "world":digest(w),"activation":digest(a),"bridge":digest(bridge),
-       "engine":digest(engine),"loader":digest(host),"candidate_maps":count,"motostoke_packet_sha256":packet_pin,"route2_hidden_sha256":wild_pin,"windows_executable_launched":False,
+       "engine":digest(engine),"loader":digest(host),"candidate_maps":count,"motostoke_packet_sha256":packet_pin,"route2_hidden_sha256":wild_pin,"first_mine_sha256":mine_pin,"first_mine_loader_sha256":mine_loader,"windows_executable_launched":False,
        "campaign_plugin_source_sha256":digest(guards["Campaign.route2-qa.rb"]),
        "journey_plugin_source_sha256":digest(resources["Runtime/Journey.rb"]),
        "mode":mode,"installer":False,"save_files":0}
@@ -116,7 +135,7 @@ keep_isolated_save_path=false
 begin
   raise 'isolated combined Galar boot refused' unless BlueGalarWindowsOpening.boot!(game:root,
     profile:profile,nonce:ENV.fetch('BLUE_GALAR_L_NONCE'),edition:{'sword'=>:sword,'shield'=>:shield}.fetch(ENV.fetch('BLUE_GALAR_EDITION')),
-    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@',motostoke_plan_pin:@MOTOSTOKE@,route2_wild_pin:@R02WILD@)
+    world_pin:'@WORLD@',activation_pin:'@ARM@',bridge_pin:'@BRIDGE@',motostoke_plan_pin:@MOTOSTOKE@,route2_wild_pin:@R02WILD@,first_mine_pin:@MINE@,first_mine_loader_pin:@MINELOADER@)
   ready=BlueRegionStart.galar_spawn
   raise 'wrong candidate title spawn' unless ready==[7021,7,7] && Dir.empty?(saves)
   File.open(File.join(profile,'g02-booted.json'),'xb'){|f|
@@ -124,7 +143,7 @@ begin
       'nonce'=>ENV.fetch('BLUE_GALAR_L_NONCE'),'spawn'=>ready,'saves'=>0,'gameplay'=>false,'installer'=>false})+"\\n")
   }
   # Keep the dedicated save path for all 18-map observers, not just boot.
-  keep_isolated_save_path=ENV['BLUE_GALAR_L_MODE']=='g02_motostoke_exact_bundle'
+  keep_isolated_save_path=%w[g02_motostoke_exact_bundle g03_mine_exact_bundle].include?(ENV['BLUE_GALAR_L_MODE'])
 ensure
   unless keep_isolated_save_path
     SaveData.send(:remove_const,:SAVE_DIR)
@@ -136,6 +155,8 @@ end
         launcher=launcher.replace(marker,bootstrap[key])
     launcher=launcher.replace('@MODE@',mode).replace('@MOTOSTOKE@',repr(packet_pin) if packet_pin else 'nil')
     launcher=launcher.replace('@R02WILD@',repr(wild_pin) if wild_pin else 'nil')
+    launcher=launcher.replace('@MINE@',repr(mine_pin) if mine_pin else 'nil')
+    launcher=launcher.replace('@MINELOADER@',repr(mine_loader) if mine_loader else 'nil')
     launcher=launcher.encode("utf-8")
     bootstrap["launch_entry"]=digest(launcher)
     out.mkdir()

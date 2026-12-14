@@ -22,7 +22,11 @@ module GameData
     def self.try_get(type,name,version)
       row=BlueGalarRoute3Trainers::ROWS.values.find{|q|q.first(2)==[type,name]}
       return nil unless row && version==0
-      Struct.new(:pokemon).new(row[2].map{|s,l,g|{species:s,level:l,gender:g}})
+      raw=row[2].map{|s,l,g|{species:s,level:l,gender:g}}
+      profile=Struct.new(:pokemon).new(raw)
+      foe=Struct.new(:trainer_type,:party,:items).new(type,row[2].map{|s,l,g|Struct.new(:species,:level,:gender).new(s,l,g)},[])
+      profile.define_singleton_method(:to_trainer){foe}
+      profile
     end
   end
   class TrainerType
@@ -34,7 +38,8 @@ module GameData
 end
 module TrainerBattle
   def self.start(p)
-    raise "wrong trainer" unless p==[:BLUE_GALAR_R03_LASS,"Rei",0]
+    raise "not the live authored single opponent" unless p.trainer_type==:BLUE_GALAR_R03_LASS&&
+      BlueGalarRoute3Trainers.authored_opponents?([p])&&!BlueGalarRoute3Trainers.authored_opponents?([p.dup])
     EventHandlers.fire(:on_start_battle)
     EventHandlers.fire(:on_end_battle,$decision,false)
     $trials+=1

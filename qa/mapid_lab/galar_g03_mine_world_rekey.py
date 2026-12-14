@@ -4,12 +4,15 @@ from pathlib import Path
 import os,json,sys
 import galar_g02_full_r02_world as core
 from galar_g02_south_delta import load_checked
+from galar_g03_mine_world_port import ALIASES, PORTRAITS
 import galar_postwick_pilot as native
 
 IDS={7003,7013,7014,7026}
 CHANGE={"Data/Map7002.rxdata","Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/trainers.dat","Data/trainer_types.dat","Data/items.dat"}
 ADD={f"Data/Map{x}.rxdata" for x in IDS}|{
     f"Graphics/Tilesets/QA_Galar03_{key}.png" for key in ("r03","mine","r04","turffield")}
+ADD|=set(ALIASES)|{"Graphics/Characters/BlueGalarRoute3HealerQA.png"}|{f"Graphics/Trainers/BLUE_GALAR_R03_{role}.png" for role in PORTRAITS}
+POSSIBLE_STOCK={f"Graphics/Characters/trainer_{x}.png" for x in ("LASS","YOUNGSTER","GENTLEMAN")}
 def sha(b):return sha256(b).hexdigest()
 def enc(o):return (json.dumps(o,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
 def ck(v,s):
@@ -24,7 +27,7 @@ def stage(world,delta,out):
        [w[k] for k in ("native","installer","mounted","launcher_linked","motostoke_source_armed")]==[False]*5 and
        d["source"]==sha(wr) and d["candidate_maps"]==22 and set(d["new_ids"])==IDS and d["guarded_actions"]==8 and
        [d[k] for k in ("native","installer","new_mounted","assigned_in_production")]==[False]*4 and
-       set(d["delta"])==CHANGE|ADD,"unexpected Mine payload or already active world")
+       set(d["delta"])==CHANGE|ADD|(POSSIBLE_STOCK-set(w["files"])),"unexpected Mine payload or already active world")
     stock=d["stock_untouched"]
     ck(stock["southern_ids_absent_in_stock"]==sorted(IDS),"original IDs overlap")
     written={k:load_checked(world,k,h) for k,h in w["files"].items()}

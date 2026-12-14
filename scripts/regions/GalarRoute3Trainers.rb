@@ -59,9 +59,17 @@ module BlueGalarRoute3Trainers
     true
   end
 
+  def self.authored_opponents?(foes)
+    run=@live
+    teams=Array(foes)
+    !!(run&&teams.size==1&&teams.first.equal?(run[:native_foe])&&
+      run[:who]==current&&run[:map].equal?($game_map)&&signed_contact?(run[:key],run[:i]))
+  end
+  def self.authored_payout?(foe);authored_opponents?([foe]);end
+
   def self.offer(key,interpreter)
     return false if @live||!@binding||!ROWS.key?(key)||!$game_temp||
-      $game_temp.in_battle||$game_temp.waiting_trainer||!$game_temp.battle_rules.empty?||
+      $game_temp.in_battle||$game_temp.waiting_trainer||!$game_temp.battle_rules.empty? || 
       !signed_contact?(key,interpreter)
     owner=current
     memo=owner&&state(owner)
@@ -70,13 +78,16 @@ module BlueGalarRoute3Trainers
     profile=GameData::Trainer.try_get(type,name,0)
     return false unless profile&&profile.pokemon.map{|p|[p[:species],p[:level],p[:gender]]}==team&&
       GameData::TrainerType.get(type).base_money==base
-    run={key:key,who:owner,map:$game_map,i:interpreter,team:team,type:type,name:name,starts:0,ends:0,
+    foe=profile.to_trainer
+    return false unless foe&&foe.trainer_type==type&&foe.items.empty? && 
+      foe.party.map{|pkmn|[pkmn.species,pkmn.level,pkmn.gender]}==team
+    run={key:key,who:owner,map:$game_map,i:interpreter,team:team,type:type,name:name,native_foe:foe,starts:0,ends:0,
          valid:true,decision:nil}
     @live=run
     armed=true
     game_temp=$game_temp
     setBattleRule("noDynamax",:All) if defined?(Settings::NO_DYNAMAX)
-    won=TrainerBattle.start([type,name,0])
+    won=TrainerBattle.start(foe)
     return false unless won==true&&run[:starts]==1&&run[:ends]==1&&run[:valid]&&run[:decision]==1&&
       current==owner&&state(owner)==memo&&signed_contact?(key,interpreter)
     owner[0].instance_variable_set(KEY,memo.merge(won:(memo[:won]+[key]).freeze).freeze)
@@ -119,7 +130,7 @@ module BlueGalarRoute3Trainers
   end
 
   def self.signed_contact?(key,i)
-    i&&$game_system&&i.equal?($game_system.map_interpreter)&&i.running?&&
+    i&&$game_system&&i.equal?($game_system.map_interpreter)&&i.running? && 
       $PokemonGlobal&&!$PokemonGlobal.partner&&current&&@binding[:contact].call(key,i)==true
   end
 

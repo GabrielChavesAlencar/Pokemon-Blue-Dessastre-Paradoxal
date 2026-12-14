@@ -44,6 +44,12 @@ on:
       - 'scripts/regions/GalarMineReusableRope.rb'
       - 'scripts/regions/GalarFirstMineCampaignBinding.rb'
       - 'qa/mapid_lab/galar_g03_mine_runtime_seals.py'
+      - 'scripts/regions/GalarFirstMineActivation.rb'
+      - 'scripts/regions/GalarRoute3Optionals.rb'
+      - 'scripts/regions/GalarRoute3Trainers.rb'
+      - 'scripts/regions/GalarRoute3WildSource.rb'
+      - 'qa/mapid_lab/galar_g06_champion_cup_catalog.rb'
+      - 'qa/mapid_lab/galar_cup_story_rosters.json'
       - 'qa/mapid_lab/galar_g03_mine_world_rekey.py'
       - 'scripts/regions/GalarRoute2WildSource.rb'
       - 'qa/mapid_lab/galar_g02_route2_wild_fixture.rb'
@@ -156,6 +162,9 @@ jobs:
           sparse-checkout: |
             /Data/MapInfos.rxdata
             /Data/encounters.dat
+            /Graphics/Characters/trainer_PSYCHIC_M.png
+            /Graphics/Trainers/PSYCHIC_M.png
+            /Graphics/Items/ESCAPEROPE.png
             /Graphics/Trainers/LASS.png
             /Graphics/Characters/trainer_LASS.png
             /Graphics/Trainers/YOUNGSTER.png
@@ -419,6 +428,21 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_mine_world_rekey.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g03-22-map-corridor" "$RUNNER_TEMP/g03-22-map-rekeyed"
           "$py" qa/mapid_lab/galar_g03_mine_runtime_seals.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-mine-runtime-seals"
           for src in "$RUNNER_TEMP/g03-mine-runtime-seals"/*.rb; do ruby -c "$src"; done
+          full="$RUNNER_TEMP/g03-22-map-rekeyed"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$full" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g03-22-south-arm"
+          "$py" qa/mapid_lab/galar_g02_motostoke_controller_seals.py "$full" "$RUNNER_TEMP/g03-22-south-arm" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g03-22-motostoke-controllers"
+          "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$full" "$RUNNER_TEMP/g03-22-rail-arm"
+          "$py" qa/mapid_lab/galar_g02_motostoke_host_packet.py "$full" "$RUNNER_TEMP/g03-22-rail-arm" "$RUNNER_TEMP/g03-22-south-arm" "$RUNNER_TEMP/g03-22-motostoke-controllers" "$RUNNER_TEMP/g03-22-host-packet"
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$full" pinned_essentials "$RUNNER_TEMP/g03-22-route2-wild"
+          "$py" qa/mapid_lab/galar_g02_windows_boot_package.py "$full" "$RUNNER_TEMP/g03-22-rail-arm" "$RUNNER_TEMP/g03-22-windows-boot" "$RUNNER_TEMP/g03-22-host-packet" "$RUNNER_TEMP/g03-22-route2-wild" "$RUNNER_TEMP/g03-mine-runtime-seals"
+          ruby -c "$RUNNER_TEMP/g03-22-windows-boot/Activation/GalarWindowsOpening.rb"
+          ruby -c "$RUNNER_TEMP/g03-22-windows-boot/Activation/FirstMine/GalarFirstMineActivation.rb"
+          ruby -c "$RUNNER_TEMP/g03-22-windows-boot/Activation/launch-entry.rb"
+      - name: Compile story teams for the Champion Cup without mounting them
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          ruby qa/mapid_lab/galar_g06_champion_cup_catalog.rb "$RUNNER_TEMP/g03-22-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g06-cup-catalog"
       - name: Upload hashes, map IDs and script seals only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -465,5 +489,7 @@ jobs:
             ${{ runner.temp }}/g03-22-map-corridor/receipt.json
             ${{ runner.temp }}/g03-22-map-rekeyed/receipt.json
             ${{ runner.temp }}/g03-mine-runtime-seals/receipt.json
+            ${{ runner.temp }}/g03-22-windows-boot/windows-bootstrap-plan.json
+            ${{ runner.temp }}/g06-cup-catalog/receipt.json
           if-no-files-found: error
           retention-days: 7

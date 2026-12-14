@@ -29,7 +29,7 @@ def stage(world,rail,south,controller,out):
     sr,s=read_receipt(south)
     cr,c=read_receipt(controller)
     digest=sha(wr)
-    ck(w["candidate_maps"]==18 and w["rekeyed_motostoke"] is True and not any(w[k] for k in (
+    ck((w["candidate_maps"]==18 or w["candidate_maps"]==22 and w.get("rekeyed_first_mine")) and w["rekeyed_motostoke"] is True and not any(w[k] for k in (
        "native","mounted","installer","launcher_linked","motostoke_source_armed")) and
        r["world_sha256"]==s["world_sha256"]==c["revision"]==digest and s["rail_seal"]==r["rail"] and
        c["south_source_manifest_sha256"]==sha(sr) and not any(c[k] for k in ("native","actual_execution","installed","installer")) and
@@ -42,12 +42,12 @@ def stage(world,rail,south,controller,out):
     bridge=(ROOT/"scripts/regions/GalarMotostokeActivation.rb").read_bytes()
     mount=enc({**c,"activation_sources":{k:sha(v) for k,v in sources.items()}})
     packet={
-        "schema":"galar-g02-motostoke-windows-source-packet-v1","world":digest,"map_count":18,
+        "schema":"galar-g02-motostoke-windows-source-packet-v1","world":digest,"map_count":w["candidate_maps"],
         "rail_activation":sha(rr),"controller_receipt":sha(cr),"motostoke_activation":sha(mount),
         "motostoke_loader":sha(bridge),"required_runtime":"sealed-windows-title-hook",
         "game_opened":False,"installed":False,"installer":False,"save_files":0}
     out.mkdir()
     for k,v in {**sources,"receipt.json":mount,"GalarMotostokeActivation.rb":bridge}.items():(out/k).write_bytes(v)
     (out/"host-packet.json").write_bytes(enc(packet))
-    print("MAPID_GALAR_G02_MOTOSTOKE_HOST_SOURCE_PACKET_OK maps=18 signed_sources=13 native=false saves=0")
+    print(f"MAPID_GALAR_G02_MOTOSTOKE_HOST_SOURCE_PACKET_OK maps={w['candidate_maps']} signed_sources=13 native=false saves=0")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

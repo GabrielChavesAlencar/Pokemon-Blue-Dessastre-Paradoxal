@@ -21,7 +21,7 @@ module BlueGalarMineReusableRope
     true
   end
   def self.allowed_request?(req,who)
-    use_ready?&&@use&&@use[:token].equal?(req)&&@use[:owner]==who&&@use[:map].equal?($game_map)&&
+    use_ready? && @use&&@use[:token].equal?(req)&&@use[:owner]==who&&@use[:map].equal?($game_map)&&
       !@use[:inflight]&&@binding[:owner].call==who
   end
   def self.execute!(evidence,target,who,pins)
@@ -31,7 +31,7 @@ module BlueGalarMineReusableRope
     f[:inflight]=true
     pbUseItemMessage(ITEM)
     pbFadeOutIn do
-      next unless use_ready?&&@binding[:owner].call==who&&f[:map].equal?($game_map)&&
+      next unless use_ready? && @binding[:owner].call==who&&f[:map].equal?($game_map)&&
         f[:scene].equal?($scene)&&f[:factory].equal?($map_factory)
       $game_temp.player_new_map_id,$game_temp.player_new_x,$game_temp.player_new_y,$game_temp.player_new_direction=RETURN
       pbCancelVehicles
@@ -59,7 +59,7 @@ module BlueGalarMineReusableRope
     end
   end
   def self.use
-    return false unless !@use&&use_ready?&&pbConfirmMessage("Voltar para a entrada da Mina na Rota 3?")&&use_ready?
+    return false unless !@use&&use_ready? && pbConfirmMessage("Voltar para a entrada da Mina na Rota 3?")&&use_ready?
     who=@binding[:owner].call
     return false unless who&&$scene&&$map_factory
     f={token:Object.new.freeze,owner:who,map:$game_map,scene:$scene,factory:$map_factory,inflight:false,
@@ -73,8 +73,8 @@ module BlueGalarMineReusableRope
     c=@binding
     c&&c[:guard].call==true&&$game_map&&$game_map.map_id==MINE&&
       c[:map_check].call($game_map,MINE,c[:pins][:mine])==true&&$game_temp&&!$game_temp.in_battle&&
-      !$game_temp.player_transferring&&$game_player&&$game_player.can_map_transfer_with_follower?&&
-      $bag&&$bag.has?(ITEM)&&c[:scope].call&.rope_available?==true
+      !$game_temp.player_transferring&&$game_player&&$game_player.can_map_transfer_with_follower? && 
+      $bag&&$bag.has?(ITEM)&&c[:scope].call&.rope_available? == true
   end
   private_class_method :use,:use_ready?,:observe
 end

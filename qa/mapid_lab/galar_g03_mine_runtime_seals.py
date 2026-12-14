@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 ACTOR_ROWS={"route3_sonia":((35,17),(35,18),8,"trainer_BLUE_GALAR_SONIA_QA"),
             "first_mine_bede":((16,3),(16,4),8,"BlueGalarBedeQA")}
 NAMES=("GalarFirstMineNative.rb","GalarFirstMineStory.rb","GalarFirstMineBedeOpponent.rb",
-       "GalarFirstMineCampaignBinding.rb","GalarMineReusableRope.rb")
+       "GalarFirstMineCampaignBinding.rb","GalarMineReusableRope.rb","GalarRoute3Optionals.rb","GalarRoute3Trainers.rb","GalarRoute3WildSource.rb")
 def sha(x):return sha256(x).hexdigest()
 def enc(a):return(json.dumps(a,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
 def ck(v,m):
@@ -45,6 +45,19 @@ def stage(candidate,out):
            obj["@name"]==("GALAR_G03_"+key.upper()).encode() and page["@graphic"].attrs["@character_name"]==sprite.encode(),
            "invalid signed story actor "+key)
         seats[key]=[at,stand,face]
+    optionals=delta["r03_optional_trainers"]
+    ck(len(optionals)==6,"wrong optional trainer contact count")
+    for key,row in optionals.items():
+        e=maps["r03"]["@events"][row["event_id"]].attrs
+        pg=e["@pages"][0].attrs
+        ck(len(e["@pages"])==1 and e["@name"]==("GALAR_R03_TRAINER_"+key.upper()).encode() and
+           (e["@x"],e["@y"])==tuple(row["at"]) and pg["@trigger"]==0 and
+           pg["@graphic"].attrs["@character_name"]==row["sprite"].encode(),"wrong optional trainer contact")
+    trainer_manifest={"map":7013,"candidate":refs["r03"],"native_optional_trainers":optionals}
+    grass=delta["r03_grass_roles"]
+    role_cells={tuple(x) for t in grass.values() for x in t}
+    ck([len(grass[k]) for k in ("mine","motostoke")]==[42,75] and len(role_cells)==117 and
+       not(role_cells&{tuple(row["at"]) for row in optionals.values()}),"grass cells overlap optional actors")
     lines=[",".join([key,pin]) for key,pin in sorted(refs.items())]
     lines.extend(",".join(map(str,[key,*a,*b,face])) for key,(a,b,face) in sorted(seats.items()))
     digest=sha(("galar:first-mine:campaign:v1\n"+"\n".join(lines)).encode())
@@ -60,7 +73,7 @@ def stage(candidate,out):
         src[name]=sha(text)
     report={"schema":"galar-g03-first-mine-activation-source-v1","world":revision,"controller_seal":digest,
        "source_pins":src,"maps":refs,"actors":seats,"map_ids":MAPS,
-       "rope_item":"BLUE_GALAR_ESCAPE_ROPE","doors":8,"native":False,"installer":False,"armed":False}
+       "rope_item":"BLUE_GALAR_ESCAPE_ROPE","route3_trainers":trainer_manifest,"route3_grass":grass,"doors":8,"native":False,"installer":False,"armed":False}
     (out/"receipt.json").write_bytes(enc(report))
-    print("MAPID_GALAR_G03_FIRST_MINE_RUNTIME_SEALS_SOURCE_OK maps=5 doors=8 actors=2 source_files=5 native=false")
+    print("MAPID_GALAR_G03_FIRST_MINE_RUNTIME_SEALS_SOURCE_OK maps=5 doors=8 actors=2 source_files=8 native=false")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))

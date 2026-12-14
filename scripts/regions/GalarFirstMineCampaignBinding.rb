@@ -50,7 +50,7 @@ module BlueGalarFirstMineCampaignBinding
     end
     def rope_available?
       who=owner
-      who&&(rank(who)||-1)>=2&&$game_map&&verify_map($game_map,:mine,@maps[:mine])&&@story.rope_available?==true
+      who&&(rank(who)||-1)>=2&&$game_map&&verify_map($game_map,:mine,@maps[:mine])&&@story.rope_available? == true
     end
     def rope?(native_request)
       who=owner

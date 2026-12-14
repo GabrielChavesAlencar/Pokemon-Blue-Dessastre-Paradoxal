@@ -3,23 +3,30 @@
 # Essentials Land rule; it is not represented as an original retail rate.
 module BlueGalarRoute2HiddenEncounters
   MAP=7012
-  def self.install!(table:,isolated:)
-    return false if @installed||!table.respond_to?(:table)||!isolated.is_a?(Proc)||isolated.call!=true||
+  def self.install!(table:,isolated:,map_id:MAP)
+    return false if ![7012,7013].include?(map_id)||!table.respond_to?(:table)||!isolated.is_a?(Proc)||isolated.call!=true||
       !defined?(PokemonEncounters)||!defined?(Game_Player)||!Game_Player.method_defined?(:update_event_triggering)||
       !Game_Player.method_defined?(:turn_generic)||!Object.private_method_defined?(:pbOnStepTaken)||
       !Object.private_method_defined?(:pbBattleOnStepTaken)||!Object.private_method_defined?(:pbEncounter)
-    @table,@isolated=table,isolated
-    Game_Player.prepend(StepWitness)
-    Object.prepend(EncounterGate)
-    @installed=true
+    @bindings||={}
+    return false if @bindings.key?(map_id)
+    @bindings[map_id]={table:table,guard:isolated,expected_rows:map_id==7012 ? 5 : 6}.freeze
+    unless @installed
+      Game_Player.prepend(StepWitness)
+      Object.prepend(EncounterGate)
+      @installed=true
+    end
+    true
   end
-  def self.managed?;@installed&&$game_map&&$game_map.map_id==MAP;end
+  def self.managed?;@installed&&$game_map&&@bindings.key?($game_map.map_id);end
   def self.begin_update(actor)
-    return nil unless managed?&&@isolated.call==true&&!@update&&actor.equal?($game_player)&&$player&&
-      $PokemonGlobal&&$game_temp&&!$PokemonGlobal.forced_movement?&&!actor.move_route_forcing&&
+    return nil unless managed? && !@update&&actor.equal?($game_player)&&$player&&
+      $PokemonGlobal&&$game_temp&&!$PokemonGlobal.forced_movement? && !actor.move_route_forcing&&
       actor.instance_variable_get(:@moved_this_frame)==true&&actor.instance_variable_get(:@bumping)!=true&&
-      !actor.moving?&&!actor.jumping?
-    @update={map:$game_map,actor:actor,owner:$player,meta:$PokemonGlobal,pos:[actor.x,actor.y].freeze,used:false}
+      !actor.moving? && !actor.jumping?
+    cfg=@bindings[$game_map.map_id]
+    return nil unless cfg[:guard].call==true
+    @update={binding:cfg,map:$game_map,actor:actor,owner:$player,meta:$PokemonGlobal,pos:[actor.x,actor.y].freeze,used:false}
   end
   def self.end_update(token);@update=nil if token&&@update.equal?(token);end
   def self.turn
@@ -39,7 +46,7 @@ module BlueGalarRoute2HiddenEncounters
   end
   def self.end_step(token);@step=nil if token&&@step.equal?(token);end
   def self.context?(f)
-    @isolated.call==true&&f[:map].equal?($game_map)&&f[:owner].equal?($player)&&f[:meta].equal?($PokemonGlobal)&&
+    f[:binding][:guard].call==true&&f[:map].equal?($game_map)&&f[:owner].equal?($player)&&f[:meta].equal?($PokemonGlobal)&&
       f[:actor].equal?($game_player)&&[$game_player.x,$game_player.y]==f[:pos]
   end
   def self.with_native_table(repel)
@@ -47,8 +54,8 @@ module BlueGalarRoute2HiddenEncounters
     return nil unless f&&!f[:rolled]&&(@turns||0)==0&&context?(f)&&[true,false].include?(repel)&&
       $game_temp&&!$game_temp.in_battle&&!$game_temp.player_transferring&&$PokemonEncounters.is_a?(PokemonEncounters)
     f[:rolled]=true
-    rows=@table.table(:hidden_land,f[:pos])
-    return nil unless rows.is_a?(Array)&&rows.length==5&&rows.sum{|r|r[2]}==100
+    rows=f[:binding][:table].table(:hidden_land,f[:pos])
+    return nil unless rows.is_a?(Array)&&rows.length==f[:binding][:expected_rows]&&rows.sum{|r|r[2]}==100
     tiles=$game_map.terrain_tag(*f[:pos])
     return nil unless tiles&&tiles.id==:TallGrass&&tiles.id_number==10&&tiles.land_wild_encounters==true
     land=GameData::EncounterType.try_get(:Land)
@@ -61,7 +68,7 @@ module BlueGalarRoute2HiddenEncounters
     mgr=$PokemonEncounters
     prev_rates=mgr.instance_variable_get(:@step_chances)
     prev_tables=mgr.instance_variable_get(:@encounter_tables)
-    return nil unless prev_tables.is_a?(Hash)&&prev_rates.is_a?(Hash)&&prev_tables.empty?&&prev_rates.empty?
+    return nil unless prev_tables.is_a?(Hash)&&prev_rates.is_a?(Hash)&&prev_tables.empty? && prev_rates.empty?
     rates={Land:land.trigger_chance};tables={Land:list}
     prev_state=[:@step_count,:@chance_accumulator].map{|key|mgr.instance_variable_get(key)}
     hold=@state

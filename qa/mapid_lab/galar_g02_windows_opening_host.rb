@@ -7,16 +7,20 @@ module BlueGalarWindowsOpening
   WORLDFILES=%w[Runtime/GalarOpeningBootHost.rb Runtime/opening-manifest-with-rail.json
     Runtime/opening-receipt-with-rail.json].freeze
 
-  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:,motostoke_plan_pin:nil,route2_wild_pin:nil)
+  def self.boot!(game:,profile:,nonce:,edition:,world_pin:,activation_pin:,bridge_pin:,motostoke_plan_pin:nil,route2_wild_pin:nil,first_mine_pin:nil,first_mine_loader_pin:nil)
     return false if @attempted
     base=verified_dir(game)
     context=verified_dir(profile)
     runner=verified_dir(ENV["RUNNER_TEMP"])
     expanded=!motostoke_plan_pin.nil?
-    expected_mode=expanded ? "g02_motostoke_exact_bundle" : "g02_exact_bundle"
+    mine_mode=!first_mine_pin.nil?
+    return false if mine_mode&&(!expanded||route2_wild_pin.nil? || first_mine_loader_pin.nil?)
+    return false if !mine_mode&&first_mine_loader_pin
+    count=mine_mode ? 22 : expanded ? 18 : 12
+    expected_mode=mine_mode ? "g03_mine_exact_bundle" : expanded ? "g02_motostoke_exact_bundle" : "g02_exact_bundle"
     guard=-> {
       ENV["GITHUB_ACTIONS"]=="true"&&ENV["RUNNER_OS"]=="Windows"&&
-        [base,context,runner].all?&&!base.casecmp?(context)&&under?(runner,base)&&under?(runner,context)&&
+        [base,context,runner].all? && !base.casecmp?(context)&&under?(runner,base)&&under?(runner,context)&&
         File.realpath(Dir.pwd).casecmp?(base)&&File.file?(File.join(base,"Game.exe"))&&
         %w[APPDATA LOCALAPPDATA USERPROFILE HOME].zip(%w[appdata local home home]).all?{|key,leaf|
           actual=verified_dir(ENV[key]); expected=verified_dir(File.join(context,leaf))
@@ -44,7 +48,8 @@ module BlueGalarWindowsOpening
     world=sealed(raw,world_pin,65536)
     arm=sealed(activated,activation_pin,8192)
     return false unless world&&arm&&arm["world_sha256"]==world_pin&&world["files"].is_a?(Hash)&&
-      scoped_assets_ok?(base,world,expanded ? 18 : 12)&&
+      scoped_assets_ok?(base,world,count)&&(!expanded||world['candidate_maps']==count)&&
+      (mine_mode ? world['rekeyed_first_mine']==true&&world['first_mine_source_armed']==false : !world['rekeyed_first_mine'])&&
       (expanded ? (world["rekeyed_motostoke"]==true&&world["motostoke_source_armed"]==false) : !world["rekeyed_motostoke"])
     read_scope=->(plane,rel) {
       case plane
@@ -70,7 +75,7 @@ module BlueGalarWindowsOpening
       packet=sealed(read(base,"Activation/Motostoke/host-packet.json",8192),motostoke_plan_pin,8192)
       return false unless packet&&packet["schema"]=="galar-g02-motostoke-windows-source-packet-v1"&&
         packet.values_at("world","rail_activation","map_count","game_opened","installed","installer","save_files")==
-          [world_pin,activation_pin,18,false,false,false,0]
+          [world_pin,activation_pin,count,false,false,false,0]
       raw_loader=read(base,"Activation/Motostoke/GalarMotostokeActivation.rb",100000)
       return false unless pinned?(raw_loader,packet["motostoke_loader"],100000)&&
         loading.call("GalarMotostokeActivation.rb",raw_loader)==true
@@ -84,6 +89,21 @@ module BlueGalarWindowsOpening
       southern=BlueGalarMotostokeActivation.prepare(read:read_motostoke,load_source:loading,decode:decode,
         isolated:guard,world:world,revision:world_pin,manifest_pin:packet["motostoke_activation"])
       return false unless southern.is_a?(Proc)
+    end
+    first_mine=nil
+    if mine_mode
+      loader=read(base,"Activation/FirstMine/GalarFirstMineActivation.rb",100000)
+      return false unless pinned?(loader,first_mine_loader_pin,100000)&&loading.call("GalarFirstMineActivation.rb",loader)==true
+      read_mine=->(path){
+        if path.start_with?("FirstMine/")
+          read(base,"Activation/#{path}",100000)
+        elsif world["files"].key?(path)
+          read(base,path,MAX_ASSET)
+        end
+      }
+      first_mine=BlueGalarFirstMineActivation.prepare(read:read_mine,load_source:loading,decode:decode,isolated:guard,
+        world:world,revision:world_pin,manifest_pin:first_mine_pin,edition:edition)
+      return false unless first_mine.is_a?(Proc)
     end
     opened=false
     # Boot publication accepts only the sealed stock index plus exactly six
@@ -117,6 +137,7 @@ module BlueGalarWindowsOpening
       BlueGalarOpeningLifecycleV2.preview_spawn==START&&mount.call==true
     return false if expanded&&southern.call!=true
     return false if route2_wild_pin&&(!expanded||!wire_r02_wild(base,world,world_pin,route2_wild_pin,loading,guard,edition))
+    return false if mine_mode&&first_mine.call!=true
     BlueRegionStart.singleton_class.prepend(title_bridge)
     @complete=true
   rescue StandardError
@@ -149,7 +170,7 @@ module BlueGalarWindowsOpening
   end
   def self.read(base,relative,limit)
     p=base
-    return nil unless relative.split("/").all?{|x|!x.empty?&&!%w[. ..].include?(x)&&
+    return nil unless relative.split("/").all?{|x|!x.empty? && !%w[. ..].include?(x)&&
       !x.include?("\\")&&!x.include?(":")&&(p=File.join(p,x))&&!File.symlink?(p)}
     return nil unless File.file?(p)&&under?(base,File.realpath(p))&&File.size(p).between?(1,limit)
     File.binread(p,limit+1).freeze
@@ -165,7 +186,7 @@ module BlueGalarWindowsOpening
   end
   def self.scoped_assets_ok?(base,world,count)
     files=world["files"].select{|name,_|name.start_with?("Data/")||
-      (count==18&&(name.start_with?("Graphics/")||name.start_with?("Audio/")))}
+      (count>=18&&(name.start_with?("Graphics/")||name.start_with?("Audio/")))}
     maps=files.keys.grep(/\AData\/Map[0-9]{4}\.rxdata\z/)
     maps.size==count&&files.all?{|name,pin|pinned?(read(base,name,MAX_ASSET),pin,MAX_ASSET)}
   end
