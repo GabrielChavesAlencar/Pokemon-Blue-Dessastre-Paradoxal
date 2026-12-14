@@ -34,6 +34,12 @@ module BlueGalarMotostokeFirstVisit
       !!(r && [:leon,:registered].include?(r[:step]))
     end
 
+    def registered?(meta)
+      who=identity
+      r=who&&who[0].equal?(meta)&&state(who)
+      !!(r&&r[:step]==:registered)
+    end
+
     def jersey
       who=identity
       return nil unless who

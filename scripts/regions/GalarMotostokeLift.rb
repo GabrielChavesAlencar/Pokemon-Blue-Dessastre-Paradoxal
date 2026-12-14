@@ -94,6 +94,12 @@ module BlueGalarMotostokeLift
       @frame=nil if @frame && @frame[0].equal?(token)
     end
 
+    def upper_arrived?(meta)
+      owner=current
+      r=owner&&owner[0].equal?(meta)&&receipt(owner)
+      !!(r&&r[:ascended]>r[:descended])
+    end
+
     private
 
     def current
