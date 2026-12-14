@@ -107,8 +107,13 @@ r.each do |row|
       v.instance_variable_get(:@form)==form}),"missing signed stock species/form "+sp)
     obj={species:id,level:level}.merge(form ? {form:form} : {})
     if role=="wyndon_finals_raihan"&&poke_index==0
-      slot=species.fetch(:TORKOAL).instance_variable_get(:@abilities)&.index(:DROUGHT)
-      check(id==:TORKOAL&&slot.is_a?(Integer),"Drought is not a legal exact stock ability for Torkoal")
+      stock_torkoal=species.fetch(:TORKOAL)
+      slot=stock_torkoal.instance_variable_get(:@abilities)&.index(:DROUGHT)
+      if slot.nil?
+        hidden=stock_torkoal.instance_variable_get(:@hidden_abilities)&.index(:DROUGHT)
+        slot=hidden+2 if hidden.is_a?(Integer)  # Stock Essentials hidden indices start at two.
+      end
+      check(id==:TORKOAL&&slot.is_a?(Integer),"Drought is absent from the exact normal and hidden ability tables")
       obj.merge!(ability: :DROUGHT,ability_index:slot)
       raihan_opening={format:"single",species:id,ability: :DROUGHT,ability_index:slot,weather_rule:"stock ability only"}
     end

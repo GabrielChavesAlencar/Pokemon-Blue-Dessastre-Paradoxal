@@ -1,7 +1,7 @@
 # Validate stock Command201 arrivals for signed Galar chapters without owning
 # the transfer, changing any map, or giving authority to a raw coordinate.
 module BlueGalarNativeActionTransit
-  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads,:turffield_route5].freeze
+  SCOPES=[:ceremony,:first_mine,:galar_taxi,:white_hill,:hulbury_approach,:south_land,:motostoke_entry,:hammerlocke_vault,:hammerlocke_roads,:turffield_route5,:hulbury_interiors].freeze
   HULBURY_SOURCE=[82,14,6].freeze
   HULBURY_ARRIVAL=[7004,1,31,6].freeze
   HULBURY_WEST=[1,31,4].freeze
@@ -26,12 +26,34 @@ module BlueGalarNativeActionTransit
     }
   }.transform_values{|rows|rows.transform_values(&:freeze).freeze}.freeze
 
-  def self.configure!(scope:,cohort:,verify:,accepted:)
+  HULBURY_NEW_EDGES=[:city_to_lobby,:lobby_to_city,:city_to_table,:table_to_city,
+    :lobby_to_mission,:mission_to_lobby,:mission_to_arena,:arena_to_mission].freeze
+
+  def self.configure!(scope:,cohort:,verify:,accepted:,qualified_routes:nil)
     @binding||={}
     return false unless SCOPES.include?(scope) && !@binding.key?(scope) &&
       cohort.is_a?(String) && cohort.match?(/\A[a-f0-9]{64}\z/) &&
       verify.is_a?(Proc) && accepted.is_a?(Proc)
-    @binding[scope]={cohort:cohort.dup.freeze,verify:verify,accepted:accepted}.freeze
+    if scope==:hulbury_interiors
+      return false unless qualified_routes.is_a?(Hash)&&qualified_routes.keys.sort==HULBURY_NEW_EDGES.sort&&
+        qualified_routes.values.all?{|r|r.is_a?(Array)&&r.size==5&&r.all?{|n|n.is_a?(Integer)}&&
+          [r[0],r[1]].all?{|m|m==7004||m.between?(7940,7959)}&&r[0]!=r[1]&&
+          r[2]>=0&&r[3]>=0&&[2,4,6,8].include?(r[4])}
+      return false unless [[:city_to_lobby,:lobby_to_city],[:city_to_table,:table_to_city],
+        [:lobby_to_mission,:mission_to_lobby],[:mission_to_arena,:arena_to_mission]].all?{|x,y|
+        qualified_routes[x].first(2)==qualified_routes[y].first(2).reverse}
+      lobby=qualified_routes[:city_to_lobby][1]
+      table=qualified_routes[:city_to_table][1]
+      mission=qualified_routes[:lobby_to_mission][1]
+      arena=qualified_routes[:mission_to_arena][1]
+      return false unless [qualified_routes[:city_to_lobby][0],qualified_routes[:city_to_table][0],
+        qualified_routes[:lobby_to_mission][0],qualified_routes[:mission_to_arena][0]]==[7004,7004,lobby,mission]&&
+        [7004,lobby,table,mission,arena].uniq.size==5
+      qualified_routes=qualified_routes.transform_values{|r|r.dup.freeze}.freeze
+    else
+      return false if qualified_routes
+    end
+    @binding[scope]={cohort:cohort.dup.freeze,verify:verify,accepted:accepted,qualified_routes:qualified_routes}.freeze
     true
   end
 
@@ -53,10 +75,17 @@ module BlueGalarNativeActionTransit
     target=ticket[:target]
     context=ticket[:identity]||ticket[:owner]
     interpreter=ticket[:interpreter]
-    return false unless cfg && ALLOWED.fetch(scope).key?(token) &&
+    pair=if cfg&&source&&target.is_a?(Array)
+      if scope==:hulbury_interiors
+        cfg[:qualified_routes][token]==[source.map_id,*target]
+      else
+        ALLOWED.fetch(scope)[token]==[source.map_id,target[0]]
+      end
+    end
+    return false unless cfg && pair &&
       source && source.equal?($game_map) && target.is_a?(Array) && target.size==4 &&
       target.all?{|v|v.is_a?(Integer)} && target[1]>=0 && target[2]>=0 &&
-      [2,4,6,8].include?(target[3]) && [source.map_id,target[0]]==ALLOWED.fetch(scope).fetch(token) &&
+      [2,4,6,8].include?(target[3]) &&
       $scene && $map_factory && $game_player && $game_temp &&
       !$game_temp.player_transferring && !$game_temp.in_battle &&
       $game_system && interpreter && interpreter.equal?($game_system.map_interpreter) &&
