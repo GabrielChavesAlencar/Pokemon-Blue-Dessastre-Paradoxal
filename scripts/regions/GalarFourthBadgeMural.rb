@@ -76,6 +76,14 @@ module BlueGalarFourthBadgeMural
     def opal_badge?
       !!read&.fetch(:opal_badge)
     end
+    def arena_status
+      row=read
+      return nil unless row
+      {edition:@edition,leader:leader_for_edition,mission_done:row[:mission_done],
+       leader_won:row[:leader_won],badge:row[:badge],badge_item:EDITIONS.fetch(@edition).fetch(:badge),
+       reward:EDITIONS_BY_REWARD.fetch(@edition).first}.freeze
+    end
+
     def course_status
       row=read
       row&&{course:row[:course],defeated:row[:defeated].dup.freeze,mission_done:row[:mission_done]}.freeze

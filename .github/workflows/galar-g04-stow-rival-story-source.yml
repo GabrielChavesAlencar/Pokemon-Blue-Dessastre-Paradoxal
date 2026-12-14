@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/galar-g04-stow-rival-story-source.yml'
       - 'scripts/regions/GalarStowRivalStory.rb'
+      - 'scripts/regions/GalarStowArenaCast.rb'
+      - 'tests/mapid_galar_g04_stow_arena_cast_fixture.rb'
       - 'tests/mapid_galar_g04_stow_rival_story_fixture.rb'
 permissions:
   contents: read
@@ -20,3 +22,5 @@ jobs:
       - run: |
           ruby -c scripts/regions/GalarStowRivalStory.rb
           ruby tests/mapid_galar_g04_stow_rival_story_fixture.rb
+          ruby -c scripts/regions/GalarStowArenaCast.rb
+          ruby tests/mapid_galar_g04_stow_arena_cast_fixture.rb
