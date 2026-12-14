@@ -104,8 +104,15 @@ def build(case,stock,work,archive):
     layers=[[385 if (x,y) in walk else 384 for y in range(h) for x in range(w)],[0]*(w*h),[0]*(w*h)]
     m=loads(build_rxdata({"width":w,"height":h,"tileset_id":slot,"layers":layers},b""))
     from compile_sinnoh_playable_j04 import passable_point
+    def is_open(x,y):
+        try:
+            return passable_point(m,tiles,x,y)
+        except ValueError as exc:
+            if str(exc) != "SINNOH_J04_BLOCKED:EVENT_TILE_BLOCKED":
+                raise
+            return False
     need(set() == set(m.attrs["@events"]) and not transfers(m) and
-         all(passable_point(m,tiles,x,y)==((x,y) in walk) for x in range(w) for y in range(h)),
+         all(is_open(x,y)==((x,y) in walk) for x in range(w) for y in range(h)),
          "Collision readback, intended seals or event isolation failed")
     out=work/"overlay"
     (out/"Data").mkdir(parents=True)
