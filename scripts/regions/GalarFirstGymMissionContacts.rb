@@ -87,8 +87,8 @@ module BlueGalarFirstGymMissionContacts
         valid?(:native_capture_outcome,receipt) && receipt[:actor]==actor &&
         receipt[:species]==CATCH.fetch(actor).first && receipt[:native_battle]==true &&
         [:captured,:player_ko].include?(receipt[:outcome]) &&
-        row[:scored].none?{|entry|entry[0]==actor}
-      next_rows=row[:scored]+[[actor,receipt[:species],receipt[:outcome]].freeze]
+        receipt[:encounter_seq]==row[:scored].length+1&&row[:scored].sum{|e|e[2]==:captured ? 2 : 1}<5
+      next_rows=row[:scored]+[[actor,receipt[:species],receipt[:outcome],receipt[:encounter_seq]].freeze]
       @start=row.merge(scored:next_rows.freeze).freeze
       true
     end

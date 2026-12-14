@@ -33,9 +33,13 @@ full_gym(x,m,:milo,proof)
 ck(!x.observe(:mission,:nessa,proof.call(complete:true,lighthouse_contact:false,exact_circuit_solved:true)))
 ck(x.observe(:mission,:nessa,proof.call(complete:true,lighthouse_contact:true,exact_circuit_solved:true)))
 full_gym(x,m,:nessa,proof)
-scores=[[:litwick,:LITWICK,:captured],[:vulpix,:VULPIX,:captured]]
-ck(!x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:scores+[[:sizzlipede,:SIZZLIPEDE,:npc_ko]])))
+scores=[[:litwick,:LITWICK,:captured,1],[:vulpix,:VULPIX,:captured,2]]
+ck(!x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:scores+[[:sizzlipede,:SIZZLIPEDE,:npc_ko,3]])))
 ck(!x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:scores)))
-ck(x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:scores+[[:sizzlipede,:SIZZLIPEDE,:player_ko]])))
+five=[[:litwick,:LITWICK,:player_ko,1],[:vulpix,:VULPIX,:player_ko,2],[:litwick,:LITWICK,:player_ko,3],
+      [:sizzlipede,:SIZZLIPEDE,:player_ko,4],[:litwick,:LITWICK,:player_ko,5]]
+ck(!x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:five[0...-1])))
+ck(!x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:five[0...-1]+[five[2]])))
+ck(x.observe(:mission,:kabu,proof.call(complete:true,captures_and_player_knockouts:five)))
 full_gym(x,m,:kabu,proof)
 puts "MAPID_GALAR_G03_FIRST_THREE_BADGES_SOURCE_ONLY_OK native=false installer=false"

@@ -53,14 +53,14 @@ module BlueGalarKabuMissionHost
       b=BlueGalarFirstGymMissionContacts.bind(gym: :kabu,board:BOARDS,role:@id,player:who[1],owner:who[2],
         auth:auth,apply:->(_kind,_state,r){@reset.call(r,who)==true})
       return false unless b&&b.begin!(base(who).merge(token:key))
-      @current={who:who,contract:b,key:key,done:[]}
+      @current={who:who,contract:b,key:key,wilds:[],cooldown:nil,scored:0,points:0}
       true
     end
     def encounter!(role,i)
       c=@current
       who=identity
       return :closed unless c&&who&&c[:who]==who&&!@busy&&@seats.key?(role)&&
-        !c[:done].include?(role)&&contact?(role,i)
+        c[:points]<5&&c[:cooldown]!=role&&contact?(role,i)
       sp,lv,id,_=BATTLE.fetch(role)
       req={scope: :kabu_fire_challenge,map:@id,owner:who[2],starter:who[3],actor:role,
         event:id,species:sp,level:lv,callback_nonce:Object.new,interpreter:i,
@@ -68,18 +68,30 @@ module BlueGalarKabuMissionHost
       @busy=true
       begin
         r=@battle.call(req)
-        return :closed unless @current.equal?(c)&&identity==who&&contact?(role,i)
+        return :closed unless @current.equal?(c)&&same_owner==who
+        # A native blackout may already have moved outside the room. Its
+        # verified reset observer, not an unauthenticated encounter, clears the attempt.
+        return :closed unless identity==who&&contact?(role,i)
         return :retry unless r.is_a?(Hash)&&r[:request].equal?(req)&&r[:native_battle]==true&&
            r.values_at(:map,:owner,:starter,:actor,:species,:level)==req.values_at(:map,:owner,:starter,:actor,:species,:level)&&
            r[:battle_size]==[2,1]&&r[:partner_id].is_a?(Integer)&&r[:partner_id]!=who[2]&&
-           r[:wild_object_id].is_a?(Integer)&&
+           defined?(Pokemon)&&r[:wild_object].is_a?(Pokemon)&&r[:wild_object_id]==r[:wild_object].object_id&&
+           r[:wild_object].species==sp&&r[:wild_object].level==lv&&
            [:player_caught,:player_knockout,:competing_trainer_knockout,:fled,:blackout].include?(r[:outcome])&&
            @proof.call(req,r,who)==true
+        wild=r[:wild_object]
+        return :retry if c[:wilds].any?{|seen|seen.equal?(wild)}
+        # Retain the object for the duration of this attempt, preventing
+        # object_id reuse. A real different encounter releases the last patch.
+        c[:wilds]<<wild
+        c[:cooldown]=role
         outcome={player_caught: :captured,player_knockout: :player_ko}.fetch(r[:outcome],nil)
         return :retry unless outcome
-        payload=base(who).merge(token:c[:key],actor:role,species:sp,native_battle:true,outcome:outcome)
+        payload=base(who).merge(token:c[:key],actor:role,species:sp,native_battle:true,outcome:outcome,
+          encounter_seq:c[:scored]+1)
         return :retry unless c[:contract].catch_result(role,payload)
-        c[:done]<<role
+        c[:scored]+=1
+        c[:points]+= outcome==:captured ? 2 : 1
         outcome
       ensure
         @busy=false
@@ -93,9 +105,10 @@ module BlueGalarKabuMissionHost
     end
     def abandon!(receipt)
       c=@current
-      who=identity
-      return false unless c&&c[:who]==who&&!@busy&&receipt.is_a?(Hash)&&
-        [:exit,:blackout].include?(receipt[:reason])&&@reset.call(receipt,who)==true
+      who=same_owner
+      return false unless c&&c[:who]==who&&!@busy&&receipt.is_a?(Hash)&&$game_map&&$game_map.map_id!=@id&&
+        receipt.values_at(:from_map,:to_map,:native_transfer)==[@id,$game_map.map_id,true]&&
+        [:exit,:blackout].include?(receipt[:reason])&&@reset.call(receipt,who)==true&&same_owner==who
       # True restore authority is the caller's signed native exit/blackout
       # witness; abandoning never writes a save or alters the player's party.
       @current=nil
@@ -104,13 +117,16 @@ module BlueGalarKabuMissionHost
     end
 
     private
-    def identity
+    def same_owner
       who=@owner.call
       return nil unless $PokemonGlobal&&$player&&who.is_a?(Array)&&who.size==4&&
-        who[0].equal?($PokemonGlobal)&&who[1].equal?($player)&&who[2]==$player.id&&
-        who[3].is_a?(Integer)&&@gate.call(who)==true&&$game_map&&$game_map.map_id==@id&&
-        @map.call($game_map,@id,@sha)==true
+        who[0].equal?($PokemonGlobal)&&who[1].equal?($player)&&who[2]==$player.id&&who[3].is_a?(Integer)
       who.dup.freeze
+    end
+    def identity
+      who=same_owner
+      return nil unless who&&@gate.call(who)==true&&$game_map&&$game_map.map_id==@id&&@map.call($game_map,@id,@sha)==true
+      who
     end
     def base(who);{map:@id,owner:who[2]};end
     def proof_scope?(kind,row)

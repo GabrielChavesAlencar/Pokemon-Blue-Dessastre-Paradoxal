@@ -105,10 +105,11 @@ module BlueGalarFirstThreeGyms
         proof[:lighthouse_contact]==true && proof[:exact_circuit_solved]==true
       when :kabu
         steps=proof[:captures_and_player_knockouts]
-        return false unless steps.is_a?(Array) && steps.length.between?(1,3)
-        valid=steps.all?{|row|row.is_a?(Array) && row.length==3 && KABU_ACTORS.key?(row[0]) &&
+        return false unless steps.is_a?(Array) && steps.length.between?(3,5)
+        valid=steps.all?{|row|row.is_a?(Array) && row.length==4 && KABU_ACTORS.key?(row[0]) &&
             KABU_ACTORS.fetch(row[0])==row[1] && [:captured,:player_ko].include?(row[2])}
-        valid && steps.map(&:first).uniq.length==steps.length &&
+        valid && steps.map{|row|row[3]}==(1..steps.length).to_a &&
+          steps[0...-1].sum{|row|row[2]==:captured ? 2 : 1}<5 &&
           steps.sum{|row|row[2]==:captured ? 2 : 1}>=5
       else
         false
