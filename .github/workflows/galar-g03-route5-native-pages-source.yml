@@ -7,6 +7,8 @@ on:
       - 'qa/mapid_lab/galar_g03_route5_native_pages.py'
       - 'qa/mapid_lab/galar_g03_route5_hulbury_east_action.py'
       - 'qa/mapid_lab/galar_g03_hulbury_cast_pages.py'
+      - 'scripts/regions/GalarHulburyScratchHost.rb'
+      - 'qa/mapid_lab/galar_g03_hulbury_scratch_host_check.rb'
       - 'scripts/regions/GalarHulburyNativeContacts.rb'
       - 'scripts/regions/GalarRoute5NativePages.rb'
       - 'qa/mapid_lab/galar_gym_pbs/*galar_route05_story.txt'
@@ -68,6 +70,8 @@ jobs:
           "$py" qa/mapid_lab/galar_g03_route5_hulbury_east_action.py "$RUNNER_TEMP/galar-g03-route5-native-pages" "$RUNNER_TEMP/g03-signed-hulbury" "$RUNNER_TEMP/g03-east-route5-action"
           ruby -c scripts/regions/GalarHulburyNativeContacts.rb
           "$py" qa/mapid_lab/galar_g03_hulbury_cast_pages.py "$RUNNER_TEMP/galar-g03-route5-native-pages" "$RUNNER_TEMP/g03-signed-hulbury" "$RUNNER_TEMP/g03-east-route5-action" "$RUNNER_TEMP/g03-hulbury-cast"
+          ruby -c scripts/regions/GalarHulburyScratchHost.rb
+          ruby qa/mapid_lab/galar_g03_hulbury_scratch_host_check.rb "$RUNNER_TEMP/g03-hulbury-cast/receipt.json" "$RUNNER_TEMP/g03-east-route5-action/receipt.json" "$RUNNER_TEMP/g03-hulbury-cast/story-contact-bound-candidate.json"
       - name: Publish geometry hashes only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
