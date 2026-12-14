@@ -77,7 +77,7 @@ def bind(stock, work, archive):
         transfer,terminator=page.attrs["@list"]
         transfer.attrs["@indent"]=1
         transfer.attrs["@parameters"][4]=face
-        page.attrs["@list"]=[command(111,12,guard),transfer,command(412),terminator]
+        page.attrs["@list"]=[command(111,12,guard.encode("utf-8")),transfer,command(412),terminator]
         apply_event(m,eid,threshold,page,"Unova QA gated Route 2 Striaton seam")
     for i,m in maps.items():
         entries=m.attrs["@events"]
