@@ -59,7 +59,7 @@ def stage(world,delta,art,cast,hop,travel,out):
     out.mkdir()
     for k,b in files.items():
         q=out/k;q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(b)
-    (out/"receipt.json").write_bytes(enc({"candidate_maps":30,"base":sha(wr),"mine_revision":key,"mine_map_sha256":map_pin,
+    (out/"receipt.json").write_bytes(enc({"candidate_maps":30,"base":sha(wr),"corridor":sha(dr),"mine_revision":key,"mine_map_sha256":map_pin,
       "inactive_old_host_pins":[7002,7004],"active_bindings":False,"launch_permitted":False,"native":False,"installer":False,
       "files":{k:sha(b) for k,b in sorted(files.items())}}))
     print("MAPID_GALAR_G04_MINE2_QUARANTINED_WORLD_OK maps=30 doors=6 actors=6 launch=false native=false")

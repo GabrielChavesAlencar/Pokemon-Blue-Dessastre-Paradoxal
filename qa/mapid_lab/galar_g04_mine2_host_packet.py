@@ -14,7 +14,7 @@ def build(world,corridor,travel,out):
        p.resolve().parent==tmp and not p.is_symlink() for p in (world,corridor,travel,out)),"source-only in hosted scratch")
     wr,cr,tr=[(p/"receipt.json").read_bytes() for p in (world,corridor,travel)]
     w,c,t=map(json.loads,(wr,cr,tr))
-    ck(w["candidate_maps"]==30 and c["map_count"]==30 and w["corridor"]==t["revision"]==sha(cr) and
+    ck(w["candidate_maps"]==30 and c["map_count"]==30 and w["corridor"]==t["revision"]==sha(cr) and w["base"]==c["base"] and
        all(not p["native"] for p in (w,c,t)) and not w["active_bindings"] and not w["launch_permitted"]
        and not t["armed"] and w["inactive_old_host_pins"]==[7002,7004],"world no longer quarantined")
     protected={str(n):w["files"][f"Data/Map{n}.rxdata"] for n in (7002,7004,7027,7028,7102)}
