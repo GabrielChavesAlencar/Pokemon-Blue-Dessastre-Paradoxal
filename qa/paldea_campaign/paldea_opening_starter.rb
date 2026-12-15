@@ -1,0 +1,97 @@
+# Candidate event adapter for Map8000. Loading it does not register an
+# event, touch a save, add a Pokémon, or unlock a route.
+module PaldeaOpeningStarter
+  Fact=PaldeaFirstPartnerFact
+  STORE=:@blue_paldea_sv_opening_v1
+  EVENT_NAMES={
+    :intro=>"Paldea: Clavell presents partners [QA]",
+    :choice=>"Paldea: Clavell at Nemona's yard [QA]"
+  }.freeze
+  OFFERS=["Sprigatito","Fuecoco","Quaxly"].freeze
+  LEVEL=5
+
+  def self.current_state(global)
+    value=global.instance_variable_get(STORE)
+    return {}.freeze if value.nil?
+    raise ArgumentError,"Unknown Paldea opening save schema" unless value.is_a?(Hash)
+    Fact.fact_species(value)
+    value
+  end
+
+  def self.valid_owner?(map,event_id,event,kind)
+    return false unless map && map.map_id==Fact::MAP && event_id.is_a?(Integer) && event_id>0 && event
+    # Accept only the current map's live Game_Event and the exact assigned role.
+    # Map Rpg data uses Game_Event#name in the donor.
+    map.events[event_id].equal?(event) && event.respond_to?(:name) && event.name==EVENT_NAMES.fetch(kind)
+  end
+
+  def self.record_intro(global:,map:,event_id:,event:)
+    return :wrong_owner unless valid_owner?(map,event_id,event,:intro)
+    rows=current_state(global)
+    return :already_introduced if rows["intro"]==true
+    global.instance_variable_set(STORE,rows.merge("intro"=>true).freeze)
+    :introduced
+  end
+
+  # UI uses indices 0–2 and sends nil for a declined prompt. The adapter must
+  # run only from the verified yard event after Clavell's introduction.
+  def self.select(global:,player:,map:,event_id:,event:,index:,build:)
+    return :wrong_owner unless valid_owner?(map,event_id,event,:choice)
+    rows=current_state(global)
+    return :already_chosen if Fact.fact_species(rows)
+    return :intro_required unless rows["intro"]==true
+    return :cancelled unless index.is_a?(Integer) && (0...OFFERS.length).cover?(index)
+    party=player.party
+    return :unexpected_party unless party.is_a?(Array) && party.empty?
+    return :busy if @grant_in_progress
+    @grant_in_progress=true
+    begin
+      owner=Fact::Owner.new(role:Fact::OWNER,map:Fact::MAP,scene:Fact::SCENE,
+                            phase: :initial_offer_pending,native_event:event)
+      attempt=Fact.begin_attempt(rows,owner)
+      species=Fact::SPECIES.fetch(index)
+      choice=Fact.confirm_native_option(attempt,owner,species)
+      begin
+        pokemon=build.call(species.to_sym,LEVEL,player)
+      rescue StandardError
+        return :grant_failed
+      end
+      return :grant_failed unless pokemon && pokemon.respond_to?(:species) && pokemon.respond_to?(:level) &&
+                                  pokemon.species.to_s==species && pokemon.level==LEVEL
+      grant=Fact::PreparedGrant.new(attempt:attempt,event:event,species:species,
+            native_award:pokemon,destination: :starting_party)
+      accepted=Fact.stage(rows,attempt,owner,choice,grant)
+      return :grant_failed unless accepted && current_state(global)==rows && player.party.equal?(party) && party.empty? &&
+                                  valid_owner?(map,event_id,event,:choice)
+      begin
+        party << accepted.prepared_native_grant
+        global.instance_variable_set(STORE,accepted.campaign_state)
+      rescue StandardError
+        party.pop if party.last.equal?(pokemon)
+        return :grant_failed
+      end
+      :granted
+    ensure
+      @grant_in_progress=false
+    end
+  end
+
+  # Leave Pokédex registration for the actual Pokédex story event after the
+  # beach battle. No PC deposit: a Paldea new game must receive its partner
+  # in an empty party and this transaction never overwrites any Pokémon.
+  def self.offer_menu(event_id, event)
+    map=$game_map
+    return :wrong_owner unless valid_owner?(map,event_id,event,:choice)
+    state=current_state($PokemonGlobal)
+    return :already_chosen if Fact.fact_species(state)
+    return :intro_required unless state["intro"]==true
+    choices=OFFERS+["Agora não"]
+    index=pbMessage("Qual Pokémon vai viajar com você?",choices,4)
+    if index.is_a?(Integer) && (0...OFFERS.length).cover?(index)
+      confirmed=pbMessage("Quer escolher #{OFFERS.fetch(index)}?",["Sim","Não"],2)
+      index=nil unless confirmed==0
+    end
+    select(global:$PokemonGlobal,player:$player,map:$game_map,event_id:event_id,event:event,index:index,
+           build: ->(species,level,owner) { Pokemon.new(species,level,owner) })
+  end
+end

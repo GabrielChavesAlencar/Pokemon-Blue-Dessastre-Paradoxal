@@ -1,0 +1,36 @@
+name: Paldea - validar a entrega unica do inicial (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/paldea_opening_starter.rb'
+      - 'qa/paldea_campaign/test_paldea_opening_starter.rb'
+      - '.github/workflows/paldea-approved-opening-starter.yml'
+permissions:
+  contents: read
+jobs:
+  starter-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar espécies e tipo de Nemona no PBS fixado
+        run: |
+          set -eu
+          base="https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/$DONOR_REV/PBS"
+          curl -fsSL "$base/pokemon_base_Gen_9_Pack.txt" -o "$RUNNER_TEMP/paldea-species.txt"
+          curl -fsSL "$base/trainer_types_CTPBS.txt" -o "$RUNNER_TEMP/paldea-types.txt"
+          for species in SPRIGATITO FUECOCO QUAXLY; do
+            tr -d '\r' < "$RUNNER_TEMP/paldea-species.txt" | grep -Fx "[$species]"
+          done
+          tr -d '\r' < "$RUNNER_TEMP/paldea-types.txt" | grep -Fx '[PALDEAN_SV_NEMONA]'
+      - name: Testar identidade, cancelamento, atribuição única e recarga Ruby
+        run: |
+          ruby -c qa/paldea_campaign/paldea_opening_starter.rb
+          ruby qa/mapid_lab/test_paldea_a03_historical_first_partner.rb
+          ruby qa/paldea_campaign/test_paldea_opening_starter.rb
+          echo PALDEA_APPROVED_FIRST_PARTNER_RUBY_OK
