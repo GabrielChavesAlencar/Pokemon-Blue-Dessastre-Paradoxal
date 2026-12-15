@@ -72,9 +72,15 @@ def main():
             assert staged.attrs["@data"]==maps[int(sid)].attrs["@data"]
         house=load(out/"Data/Map503.rxdata")
         assert house.attrs["@events"][1].attrs["@name"]==c.FLY_NAME.encode()
+        exit_event=house.attrs["@events"][4].attrs
+        exit_page=exit_event["@pages"][0].attrs
+        assert (exit_event["@x"],exit_event["@y"])==(4,8)
+        assert exit_page["@trigger"]==1 and exit_page["@through"] and not exit_page["@graphic"].attrs["@character_name"]
+        assert [v.attrs["@parameters"] for v in exit_page["@list"] if v.attrs["@code"]==201]==[[0,501,16,21,0,1]]
         assert not (out/"Data/Tilesets.rxdata").exists() and not (out/"Data/Map372.rxdata").exists()
         proof=json.loads((out/"SOURCE_ONLY_NOT_INSTALLABLE.json").read_text())
         assert proof["graph"]["cut_blocks_fly"] and proof["graph"]["fly_stance"]==[4,3]
+        assert proof["graph"]["house_exit"]=="native_touch_on_blocked_step" and 28 in proof["graph"]["return_to_celadon_rows"]
         print("KANTO_ROUTE16_REVERSIBLE_COMPOSER_FIXTURE_OK registry=3 upper_doors=6 source_base_untouched native_gameplay=false")
 
 
