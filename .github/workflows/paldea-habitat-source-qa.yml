@@ -21,4 +21,5 @@ jobs:
         run: |
           ruby -c paldea_habitat_runtime.rb
           ruby test_paldea_habitat_runtime.rb
-          python3 -m unittest -v test_paldea_open_world_encounters
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 -m unittest -v test_paldea_open_world_encounters test_paldea_habitats_coastal_stage
