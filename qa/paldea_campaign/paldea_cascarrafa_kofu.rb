@@ -95,6 +95,13 @@ module PaldeaCascarrafaKofu
     end
   end
 
+  module RegionalWugtrio
+    def types
+      return [:WATER] if species==:WUGTRIO && instance_variable_get(:@paldea_kofu_water)==true
+      super
+    end
+  end
+
   def self.native(team)
     return nil if BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
     return nil unless GameData::TrainerType.exists?(TRAINER) && GameData::Item.exists?(:TERAORB) &&
@@ -114,6 +121,11 @@ module PaldeaCascarrafaKofu
       return nil unless foe.species==species && foe.level==level
       foe.ability=ability
       return nil unless foe.ability_id==ability
+      if species==:WUGTRIO
+        Pokemon.prepend(RegionalWugtrio) unless Pokemon.ancestors.include?(RegionalWugtrio)
+        foe.instance_variable_set(:@paldea_kofu_water,true)
+        return nil unless foe.types==[:WATER]
+      end
     end
     Battle::AI.prepend(FinalTeraOnly) unless Battle::AI.ancestors.include?(FinalTeraOnly)
     %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
