@@ -87,11 +87,8 @@ module PaldeaAreaZeroFinale
       :protocol_won
     when :farewell
       return :locked unless G.credits_allowed?(world,edition)
-      # Only the actual finale scene or a verified post-scene arrival callback
-      # can return :arrived. A battle result alone cannot release either DLC.
-      return :retry unless bridge.farewell(edition)==:arrived
-      persist(world,ENDING,true)
-      :ended
+      # The verified arrival in Mesagoza, not the battle bridge, awards the ending.
+      :outro_ready
     else
       :wrong_event
     end
