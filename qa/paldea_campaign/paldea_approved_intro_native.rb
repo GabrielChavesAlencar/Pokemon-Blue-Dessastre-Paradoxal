@@ -116,7 +116,11 @@ module PaldeaApprovedIntroNative
     if state=="beach"
       need(%w[win loss].include?(rows["nemona_beach_result"]) && rows["nemona_beach_dex"]==true &&
            $player.has_pokedex && $player.pokedex.owned?(:FUECOCO) && hero[0].hp==hero[0].totalhp &&
-           !rows["mom_farewell"],"Battle or Pokédex state didn't persist")
+           !rows["mom_farewell"],"Native beach state mismatch at #{pos.inspect}: "+
+           "rows=#{rows.inspect}; dex=#{$player.has_pokedex.inspect}/#{$player.pokedex.owned?(:FUECOCO).inspect}; "+
+           "hp=#{hero[0].hp}/#{hero[0].totalhp}; trace=#{@battle_trace.inspect}; "+
+           "sprigatito_abilities=#{GameData::Species.get(:SPRIGATITO).abilities.inspect}; "+
+           "debug=#{$DEBUG.inspect}; dialogues=#{@messages.last(3).inspect}")
     else
       need(!rows["nemona_beach_result"] && !rows["nemona_beach_dex"] && !rows["mom_farewell"],
            "Beach or farewell ran too early")
