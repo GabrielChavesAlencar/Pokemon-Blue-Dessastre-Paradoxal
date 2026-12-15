@@ -25,6 +25,7 @@ HALL="interiores/11-paldea-11-recepcao-levincia/mapa.png"
 CITY_COLORS={(200,212,194),(117,136,132),(206,220,206),(225,232,230),(120,144,127),(123,150,136)}
 HALL_COLORS=RECEPTION[1]|{(164,166,151)}
 COURT_COLORS={(102,174,205),(238,242,223),(229,201,92)}
+PLATFORM_LIP={(216,211,197),(237,228,206)}
 WALK=(28,91)
 DOOR=(49,52)
 DOOR_STAND=(49,53)
@@ -118,15 +119,15 @@ def stage(base,archive,out):
           if sum(px in HALL_COLORS for px in samples(interior,(x,y)))>=35}
     pitch={p for p in PITCH_BOX if sum(px in COURT_COLORS for px in samples(exterior,p))>=36}
     require(not floor & (pitch|{PITCH_EXIT,DOOR,HALL_EXIT}) and
-            sum(px in COURT_COLORS|{(214,209,190),(238,228,202)} for px in samples(exterior,PITCH_EXIT))>=30,
-            f"Court boundary is not verified: exit={samples(exterior,PITCH_EXIT)}, clashes={floor & pitch}")
+            sum(px in PLATFORM_LIP for px in samples(exterior,PITCH_EXIT))>=50,
+            "Court boundary is not verified")
     court_actors={BOSS,SPECS["court"][0],PITCH_EXIT}
     city_actors={p[0] for key,p in SPECS.items() if key!="court"}
     new=(floor|street|wing|{DOOR_STAND,HALL_SPAWN}|pitch)-court_actors-{DOOR,HALL_EXIT,DESK}
     require(PITCH_SPAWN in new and HALL_SPAWN in new and DESK_STAND in connected(new,HALL_SPAWN) and
             HALL_SPAWN not in connected(new,WALK) and
             connected(new,PITCH_SPAWN)==pitch-court_actors,
-            "A hall or court became reachable without its actor guard")
+            f"A hall or court became unreachable or unguarded ({PITCH_SPAWN in new}, {DESK_STAND in connected(new,HALL_SPAWN)}, {len(connected(new,PITCH_SPAWN))}/{len(pitch-court_actors)})")
     city_floor=connected(new-city_actors,WALK)
     near=lambda pos, live: any((pos[0]+a,pos[1]+b) in live for a,b in ((0,1),(1,0),(0,-1),(-1,0)))
     require(DOOR_STAND in city_floor and all(p in street and near(p,city_floor) for p in city_actors) and
