@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/verify_paldea_league_donor_ids.rb'
       - 'qa/paldea_campaign/stage_approved_paldea_league_victory.py'
       - 'qa/paldea_campaign/*paldea_league_victory.rb'
       - 'qa/paldea_campaign/paldea_league_rosters.rb'
@@ -238,6 +239,7 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_alfornada_tulip.rb
           python qa/paldea_campaign/stage_approved_alfornada_tulip.py --base "$RUNNER_TEMP/paldea-montenevera-ryme" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-alfornada-tulip"
           ruby qa/paldea_campaign/test_paldea_league_victory.rb
+          ruby qa/paldea_campaign/verify_paldea_league_donor_ids.rb "$RUNNER_TEMP/paldea-stock/Data"
           ruby qa/paldea_campaign/test_paldea_glaseado_grusha.rb
           python qa/paldea_campaign/stage_approved_glaseado_grusha.py --base "$RUNNER_TEMP/paldea-alfornada-tulip" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-glaseado-grusha"
           python qa/paldea_campaign/stage_approved_paldea_league_victory.py --base "$RUNNER_TEMP/paldea-glaseado-grusha" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-victory-road"
