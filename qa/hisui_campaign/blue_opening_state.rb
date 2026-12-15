@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+require_relative "blue_opening_party"
+
+module Hisui
+  # Scoped, in-memory save adapter. The engine already serializes PokemonGlobal.
+  # Does not select, open or copy any personal save file.
+  class BlueOpeningState
+    SLOT = BlueOpeningParty::SLOT
+    SCHEMA = "blue-hisui-opening-container-v1".freeze
+
+    def initialize(catalog:, scope:)
+      @catalog, @scope = catalog, scope
+    end
+
+    def load_session
+      return [:out_of_scope, nil, nil] unless @scope.call == true && $PokemonGlobal
+      raw = $PokemonGlobal.instance_variable_get(SLOT)
+      opening = Opening.new
+      progress = Progress.new(@catalog)
+      return [:new, opening, progress] if raw.nil?
+      return [:invalid, nil, nil] unless record?(raw)
+
+      if raw["opening"]
+        return [:invalid, nil, nil] unless opening.restore_regional_record(raw["opening"]) == :restored
+      end
+      if raw["campaign"]
+        return [:invalid, nil, nil] unless progress.restore_regional_snapshot(raw["campaign"]) == :restored
+      end
+      grant = raw["starter_grant"]
+      if grant
+        chosen = BlueOpeningParty::SPECIES.find { |_, native| native.to_s == grant["species"] }&.first
+        return [:invalid, nil, nil] unless chosen && grant["stamp"] == BlueOpeningParty::KEY &&
+                                           grant["level"] == BlueOpeningParty::LEVEL
+        phase = opening.snapshot.fetch(:phase)
+        # An interrupted native event can leave the one-time in-memory receipt
+        # ahead of the tutorial. Recover only from the exact eligible phase.
+        if phase == :starter_choice
+          opening.choose_starter(chosen)
+        elsif phase != :starter_chosen || opening.snapshot.fetch(:starter) != chosen
+          return [:invalid, nil, nil]
+        end
+        adopted = progress.recover_opening(opening.snapshot)
+        return [:invalid, nil, nil] unless %i[opening_adopted already_applied].include?(adopted)
+      elsif opening.snapshot.fetch(:phase) == :starter_chosen || progress.starter
+        return [:invalid, nil, nil]
+      end
+      [:restored, opening, progress]
+    end
+
+    def persist(opening:, progress:)
+      return :out_of_scope unless @scope.call == true && $PokemonGlobal
+      old = $PokemonGlobal.instance_variable_get(SLOT)
+      return :invalid unless old.nil? || record?(old)
+      next_record = (old || {}).dup
+      opening_data = opening.regional_record
+      campaign_data = progress.regional_snapshot
+      if opening_data["phase"].to_s == "starter_chosen"
+        wanted = BlueOpeningParty::SPECIES[opening_data["starter"]]
+        receipt = next_record["starter_grant"]
+        unless wanted && receipt && receipt["species"] == wanted.to_s &&
+               campaign_data["starter"] == wanted.to_s
+          return :handoff_pending
+        end
+      end
+      next_record["schema"] = SCHEMA
+      next_record["opening"] = opening_data
+      next_record["campaign"] = campaign_data
+      $PokemonGlobal.instance_variable_set(SLOT, next_record)
+      :persisted_in_memory
+    end
+
+    private
+
+    def record?(value)
+      return false unless value.is_a?(Hash) && (value["schema"] == SCHEMA ||
+        (value.keys == ["starter_grant"] && value["starter_grant"].is_a?(Hash)))
+      return false if value.keys.any? { |key| !%w[schema opening campaign starter_grant].include?(key) }
+      !value.key?("starter_grant") || value["starter_grant"].is_a?(Hash)
+    end
+  end
+end
