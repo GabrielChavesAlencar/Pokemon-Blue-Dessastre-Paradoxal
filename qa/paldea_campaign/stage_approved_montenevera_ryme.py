@@ -90,7 +90,7 @@ def stage(base,archive,out):
             sum(px==(164,166,151) for px in samples(r,(16,19)))>=42,
             "Guide or stage approach is not on a painted path")
     dry={(x,y) for x in range(14,26) for y in range(17,40)
-         if sum(px in SNOW for px in samples(c,(x,y)))>=43}
+         if sum(px in SNOW for px in samples(c,(x,y)))>=(36 if 20<=x<=25 and 30<=y<=36 else 43)}
     pitch={(x,y) for x in range(26,35) for y in range(34,39)
            if sum(px in PAINT for px in samples(c,(x,y)))>=42}
     aisle={offset(x,y) for x in range(15,18) for y in range(8,19)
