@@ -34,7 +34,7 @@ module PaldeaKlawfOutdoors
     when :pursuit
       pbMessage("Klawf escapou em direção à entrada rochosa.")
     when :herba_room
-      pbMessage("Arven: Vencemos! O caminho para a erva ainda está sendo verificado nesta prévia.")
+      pbMessage("Arven: Vencemos! Vamos ver o que o Klawf encontrou na caverna.")
     when :lost_retry
       pbMessage("Arven: Recupere o fôlego. Podemos tentar de novo.")
     end
