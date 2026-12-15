@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_blueberry_plaza_story.py'
+      - 'qa/paldea_campaign/paldea_blueberry_plaza_story.rb'
+      - 'qa/paldea_campaign/test_paldea_blueberry_plaza_story.rb'
       - 'qa/paldea_campaign/stage_approved_blueberry_coastal_class.py'
       - 'qa/paldea_campaign/paldea_blueberry_coastal_class.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_coastal_class.rb'
@@ -151,6 +154,8 @@ jobs:
           python qa/paldea_campaign/stage_approved_kitakami_signs.py --base "$RUNNER_TEMP/paldea-kitakami-landmarks" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-first-signs"
           ruby qa/paldea_campaign/test_paldea_blueberry_coastal_class.rb
           python qa/paldea_campaign/stage_approved_blueberry_coastal_class.py --base "$RUNNER_TEMP/paldea-kitakami-first-signs" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-coastal-class"
+          ruby qa/paldea_campaign/test_paldea_blueberry_plaza_story.rb
+          python qa/paldea_campaign/stage_approved_blueberry_plaza_story.py --base "$RUNNER_TEMP/paldea-blueberry-coastal-class" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-plaza-story"
           mini="$RUNNER_TEMP/paldea-coastal-native-input"
           src="$RUNNER_TEMP/paldea-blueberry-coastal-class"
           mkdir -p "$mini/Data" "$mini/Graphics/Tilesets"
@@ -173,6 +178,7 @@ jobs:
         with:
           name: paldea-dlc-source-receipts
           path: |
+            ${{ runner.temp }}/paldea-blueberry-plaza-story/blueberry-plaza-story-source.json
             ${{ runner.temp }}/paldea-blueberry-coastal-class/blueberry-coastal-class-source.json
             ${{ runner.temp }}/paldea-blueberry-coastal-class/blueberry-opening-source.json
             ${{ runner.temp }}/paldea-blueberry-coastal-class/kitakami-signs-source.json

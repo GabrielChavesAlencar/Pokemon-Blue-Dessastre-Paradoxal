@@ -39,8 +39,8 @@ FIGURES={
     "PaldeaQABlueberryReception":("#336f79","#4a3950","#dfb591"),
 }
 
-def draw(out):
-    for name,(coat,hair,skin) in FIGURES.items():
+def draw(out, figures=FIGURES):
+    for name,(coat,hair,skin) in figures.items():
         sheet=Image.new("RGBA",(112,144))
         for direction in range(4):
             for frame in range(4):
