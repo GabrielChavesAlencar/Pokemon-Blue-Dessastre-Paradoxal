@@ -81,6 +81,12 @@ module BlueGalarPostgameStory
       end
     end
 
+    def first_stadium_species(site)
+      who=identity
+      row=who && state(who)
+      row && row[:brother] && !row[:first].include?(site) ? FIRST[site] : nil
+    end
+
     def ballonlea_bede_role
       who=identity
       row=who && state(who)
