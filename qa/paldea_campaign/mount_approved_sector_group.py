@@ -91,7 +91,8 @@ def stage_group(base,archive,out,sites,entry_receipt,prior_count,receipt,marker)
         (out/f"Data/Map{mid}.rxdata").write_bytes(raw)
         Image.new("RGBA",(256,32)).save(out/"Graphics/Tilesets"/(color+".png"))
         boxes=pages(canvas,out/"Graphics/Pictures"/f"PaldeaApproved{mid}")
-        header+=",\n"+f"{mid}=>"+json.dumps([width,height,boxes])
+        separator = "" if header.rstrip()=="BLUE_PALDEA_RASTER_PLAN={" else ",\n"
+        header+=separator+f"{mid}=>"+json.dumps([width,height,boxes])
         infos[mid]=RubyObject("RPG::MapInfo",{"@name":(name+" [QA]").encode(),
             "@order":max(v.attrs["@order"] for v in infos.values())+1,"@parent_id":0,
             "@expanded":False,"@scroll_x":0,"@scroll_y":0})
