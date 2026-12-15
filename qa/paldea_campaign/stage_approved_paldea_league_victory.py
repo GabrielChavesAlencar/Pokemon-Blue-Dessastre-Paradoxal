@@ -166,6 +166,9 @@ def stage(base,archive,out):
             # Rika's physical interview sits in front of the drawn desk. Route
             # around the desk's sides to reach the separate upper floor door.
             floor_arena={off(ARENA,p) for p in art_floor(arts[ARENA],(6,34,4,24),ARENA_PALETTE,42)}
+            tiles_at_terrace_gate={(114,157,157),(144,213,216),(134,156,154),(77,138,146),(88,109,112)}
+            certified_gate=art_floor(arts[ARENA],(19,21,4,7),ARENA_PALETTE|tiles_at_terrace_gate,42)
+            floor_arena.update(off(ARENA,p) for p in certified_gate)
             terrace=art_floor(arts[OUT],(45,55,4,12),ROOF_PALETTE,42)
             grounds=art_floor(arts[OUT],(17,40,16,38),OUT_PALETTE,42)
             tasks=[(LEAGUE_ROAD,grounds,[OPENING_STEP]),(hall_in,hallway,[visitor,inner_stand]),
