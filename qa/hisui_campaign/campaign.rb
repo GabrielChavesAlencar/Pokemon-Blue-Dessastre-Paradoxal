@@ -218,6 +218,7 @@ module Hisui
       return :blocked unless step && step.fetch("key").to_s == step_key.to_s &&
                              step.fetch("place").to_s == place.to_s &&
                              step.fetch("kind").to_s == kind.to_s
+      return :blocked if step["kind"] == "system-award"
       return :wrong_actor if step["actor"] && step["actor"].to_s != actor.to_s
       return :invalid unless evidence.is_a?(Hash)
       ev = evidence.transform_keys(&:to_s)
@@ -232,7 +233,18 @@ module Hisui
       apply_step_grants(id, step, ev, index)
       if id == 21 && index < 3
         trio = @catalog.missions.fetch(id).fetch("steps").first(3)
-        @active[id] = trio.index { |row| !fact?("caught:#{row.fetch('battle')}") } || 3
+        remaining = trio.index { |row| !fact?("caught:#{row.fetch('battle')}") }
+        if remaining
+          @active[id] = remaining
+        else
+          award = @catalog.missions.fetch(id).fetch("steps").fetch(3)
+          if award["kind"] == "system-award" && prerequisites_met?(award["requires"], {})
+            apply_step_grants(id, award, {}, 3)
+            @active[id] = 4
+          else
+            @active[id] = 3
+          end
+        end
       else
         @active[id] += 1
       end
@@ -310,7 +322,7 @@ module Hisui
         elsif v == "hisui_dex:all_non_mythicals_caught"
           ev["hisui_dex_all_non_mythicals"] == true
         elsif v == "plates:17"
-          PLATES.all? { |plate| @facts.include?(plate) || Array(ev["plate_ids"]).include?(plate) }
+          PLATES.all? { |plate| Array(ev["plate_ids"]).include?(plate) }
         elsif %w[apricorn tumblestone wood:3].include?(v)
           bag = ev["bag"]
           item, count = v.split(":",2)
