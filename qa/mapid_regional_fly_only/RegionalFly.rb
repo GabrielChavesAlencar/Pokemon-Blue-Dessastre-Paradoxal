@@ -82,7 +82,11 @@ module BlueMapIDLocalFly
   module RegionScene
     def pbGetHealingSpot(*args)
       # Native use: only Fly icons and selections. Plain atlas labels are untouched.
-      BlueMapIDLocalFly.visible(super)
+      point=super
+      return nil unless point.is_a?(Array) && [3,4].include?(point.length)
+      # ARM appends its rendering-region hint as point[3]. It must survive
+      # rendering, but cannot establish ownership or become a flight lease.
+      BlueMapIDLocalFly.visible(point.first(3)) ? point : nil
     end
 
     def pbMapScene(*args,&block)
