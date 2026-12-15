@@ -106,3 +106,27 @@ jobs:
           name: paldea-south-one-habitat-qa-delta
           path: ${{ runner.temp }}/paldea-south-one-encounters/
           if-no-files-found: error
+
+  kitakami-west-signed-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Mount Wistful prairie and Paradise rocky cohorts on exact inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16906007457/zip" > "$RUNNER_TEMP/kitakami-west-native.zip"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_kitakami_west_habitats.py "$RUNNER_TEMP/kitakami-west-native.zip" 241 "$RUNNER_TEMP/paldea-kitakami-west-encounters"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-kitakami-west-habitats-qa-delta
+          path: ${{ runner.temp }}/paldea-kitakami-west-encounters/
+          if-no-files-found: error
