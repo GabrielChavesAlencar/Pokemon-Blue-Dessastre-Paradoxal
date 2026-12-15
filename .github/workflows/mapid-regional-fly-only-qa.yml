@@ -1,0 +1,20 @@
+name: MapID regional Fly authorization source QA
+on:
+  push:
+    branches: [qa/mapid-regional-fly-only-20261215]
+    paths:
+      - 'qa/mapid_regional_fly_only/**'
+      - '.github/workflows/mapid-regional-fly-only-qa.yml'
+permissions:
+  contents: read
+jobs:
+  source-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c qa/mapid_regional_fly_only/RegionalFly.rb
+          ruby qa/mapid_regional_fly_only/test_regional_fly.rb
