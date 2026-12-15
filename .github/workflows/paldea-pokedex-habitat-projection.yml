@@ -1,0 +1,44 @@
+name: Paldea Pokédex habitats source QA
+on:
+  push:
+    branches: [qa/paldea-pokedex-habitat-projection-20261215]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source_projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Pull exact previously certified Polar contract and map (source only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          curl --location --fail --silent --show-error --max-time 80 \
+            --header "Authorization: Bearer $GH_TOKEN" --output stage/known-source.zip \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16921484708/zip"
+          echo "4fadf8f29be6de9b2cfa267e005fed2190144fcb092f8e471a5bf4b79d9cff36  stage/known-source.zip" | sha256sum --check
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          files=("Data/blue-paldea-habitat/Polar8085.json","Data/Map8085.rxdata")
+          with ZipFile("stage/known-source.zip") as archive:
+              for p in files:
+                  matches=[s for s in archive.namelist() if (s==p or s.endswith("/"+p)) and "/preimage/" not in "/"+s]
+                  assert len(matches)==1 and archive.getinfo(matches[0]).file_size<1024*1024,(p,matches)
+                  Path("stage",p.rsplit("/",1)[-1]).write_bytes(archive.read(matches[0]))
+          PY
+      - run: |
+          set -euo pipefail
+          ruby -c scripts/battle_polish/RegionAtlas.rb
+          ruby -c scripts/battle_polish/PaldeaPokedexProjection.rb
+          ruby -c qa/paldea_campaign/paldea_habitat_runtime.rb
+          ruby qa/mapid_lab/test_active_region_atlas.rb
+          ruby qa/mapid_lab/test_paldea_pokedex_projection.rb stage
+          git diff --check HEAD^ HEAD
