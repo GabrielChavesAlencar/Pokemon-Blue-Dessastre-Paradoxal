@@ -48,6 +48,12 @@ def stage(base,archive,out):
     require(not cert["campaign_installed"] and cert["portals"]==0 and
             [v["mapid"] for v in cert["maps"]]==[MT,ROOM],"Expected original sealed mountain and lobby")
     md={r["mapid"]:r for r in cert["maps"]}
+    sealed=json.loads(child(base,"provincial-caves-and-eatery-receipt.json").read_bytes())
+    extension=[row for row in sealed["maps"] if row["mapid"]==MT]
+    require(len(extension)==1 and extension[0]["previous_grid"]==md[MT]["grid"] and
+            len(extension[0]["sectors"])==3 and
+            all(not row["portal_open"] and row["offset"][0]>=md[MT]["grid"][0]+6
+                for row in extension[0]["sectors"]),"Approved isolated Glaseado cave sectors are missing")
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
     road,a=crop(archive,idx,ROAD)
     hall,b=crop(archive,idx,HALL)
@@ -63,7 +69,8 @@ def stage(base,archive,out):
         old,_,before=read_cells(raw)
         events=m.attrs["@events"]
         floor={(i%w,i//w) for i,x in enumerate(cells[:w*h]) if x==385}
-        require((w,h)==tuple(md[world]["grid"]) and not events and not m.attrs["@encounter_list"],
+        grid=tuple(extension[0]["grid"] if world==MT else md[world]["grid"])
+        require((w,h)==grid and not events and not m.attrs["@encounter_list"],
                 "The Glaseado stage would overwrite native contents")
         plan=floor.copy()
         put=lambda xy,text,pages:actor(events,xy,f"Paldea: {text} [QA]".encode(),pages)
@@ -81,6 +88,9 @@ def stage(base,archive,out):
             for start,goal in [*zip([ANCHOR,PORCH,START_STAND,*FLAGS],[PORCH,START_STAND,*FLAGS,FINISH]),
                                 (FINISH,GRUSHA_STAND)]:
                 plan.update(path(start,goal,space))
+            check=connected(plan-seal,ANCHOR)
+            require(all(tuple(row["anchor"]) not in check for row in extension[0]["sectors"]),
+                    "A closed Glaseado cave would become accessible")
             ids["lobby"]=put(DOOR,"Glaseado gym entrance",[evt_warp(ROOM,LAND,8,
                 f"PaldeaGlaseado.gate?(@event_id,get_character(0),:door,{PORCH[0]},{PORCH[1]})")])
             ids["start"]=put(START,"Start Snow Slope Run",[event_page(
