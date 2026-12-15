@@ -34,8 +34,8 @@ module PaldeaStarfall
     owners=have.values.to_h { |m,i,_,_| [[m,i],true] }
     tiles=have.values.to_h { |m,_,xy,_| [[m,*xy],true] }
     rows.each do |role,crew,m,i,xy,label|
-      map=crew ? (role==:guard ? FRONTAGES[crew] : MAPS[crew]) : FINALE_MAP[role]
-      roles=crew ? [:guard,:bell,:boss] : FINALE_MAP.keys
+      map=crew ? ([:guard,:camp_door].include?(role) ? FRONTAGES[crew] : MAPS[crew]) : FINALE_MAP[role]
+      roles=crew ? [:guard,:bell,:boss,:camp_door,:camp_exit] : FINALE_MAP.keys
       unless map==m && roles.include?(role) && i.is_a?(Integer) && i>0 &&
              xy.is_a?(Array) && xy.length==2 && xy.all? { |n| n.is_a?(Integer) && n>=0 } &&
              label=="Paldea: Starfall #{[crew,role].compact.join(' ')} [QA]" &&
@@ -65,10 +65,12 @@ module PaldeaStarfall
   end
 
   def self.visible?(role,crew,global)
+    return true if crew && role==:camp_exit
     return false unless global && H.briefed?(global)
     rows=A.current_state(global)
     if crew
       return rows[key(crew,:guard)]!=true if role==:guard
+      return rows[key(crew,:guard)]==true if role==:camp_door
       return rows[key(crew,:guard)]==true && rows[key(crew,:barrage)]!=true if role==:bell
       return rows[key(crew,:barrage)]==true && rows[key(crew,:tm)]!=true if role==:boss
       return false
@@ -113,6 +115,18 @@ module PaldeaStarfall
       rows=A.current_state(global)
       rows[key(crew,:guard)]==true && rows[key(crew,:barrage)]==true && rows[key(crew,:boss)]==true
     end
+  end
+
+  # Used by the native conditional transfer event. Egress is always
+  # recoverable, even on a staged save with no Paldea overview flag.
+  def self.camp_transfer?(role,crew,global:,map:,event:,id:,player:)
+    return false unless [:camp_door,:camp_exit].include?(role) && crew && MAPS.key?(crew)
+    return false unless owned?(role,crew,map,event,id,player)
+    role==:camp_exit || (H.briefed?(global) && A.current_state(global)[key(crew,:guard)]==true)
+  end
+
+  def self.on_camp_transfer?(id,event,role,crew)
+    camp_transfer?(role,crew,global:$PokemonGlobal,map:$game_map,event:event,id:id,player:$game_player)
   end
 
   # The 2D battle-engine adaptation runs five consecutive, owned trainer
