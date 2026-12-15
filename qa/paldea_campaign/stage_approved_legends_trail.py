@@ -17,9 +17,9 @@ from stage_approved_opening_art import child, require
 from PIL import Image
 
 TRIALS={
-    "sky": (8018,"exteriores/18-provincia-oeste-area-1/mapa.png","cavernas/a06-herba-amarga-bombirdier/mapa.png",(47,57)),
-    "steel": (8023,"exteriores/23-provincia-leste-area-3/mapa.png","cavernas/a07-herba-salgada-orthworm/mapa.png",(48,37)),
-    "dragon": (8036,"exteriores/36-lago-casseroya/mapa.png","cavernas/a09-herba-picante-casseroya/mapa.png",(41,50)),
+    "sky": (8018,"exteriores/22-paldea-west-area-1/mapa.png","cavernas/a06-herba-amarga-bombirdier/mapa.png",(47,57)),
+    "steel": (8023,"exteriores/21-paldea-east-area-3/mapa.png","cavernas/a07-herba-salgada-orthworm/mapa.png",(48,37)),
+    "dragon": (8036,"exteriores/38-lago-casseroya/mapa.png","cavernas/a09-herba-picante-casseroya/mapa.png",(41,50)),
 }
 # Local preferences are not collision authority. The compiler signs pixels, then
 # requires actual connected floor and reserves distinct adjacent standing cells.
@@ -143,13 +143,13 @@ def compile_trial(game,archive,index,base,q,binding):
     if q=="sky":
         extent=signed(source,(15,22,51,59),
             lambda r,g,b:(132<=r<=142 and g-r==38 and r-b==47) or (r,g,b)==(198,171,114))
-        paths=connected(game.floor|extent,anchor)
+        paths=connected((game.floor|extent)-game.occupied,anchor)
         require(min(x for x,y in paths)<=27,"Bombirdier approach does not reach the lower ridge")
         playable=paths
     elif q=="steel":
         extent=signed(source,(45,20,74,40),
                       lambda r,g,b:(r,g,b)==(203,176,132) or (203<=r<=213 and r-g==30 and g-b==53))
-        paths=connected(game.floor|extent,anchor)
+        paths=connected((game.floor|extent)-game.occupied,anchor)
         require(max(x for x,y in paths)>=67,"Orthworm approach does not reach the mine")
         playable=paths
     else:
