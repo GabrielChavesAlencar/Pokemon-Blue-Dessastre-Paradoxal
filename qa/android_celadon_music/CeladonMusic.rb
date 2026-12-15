@@ -15,7 +15,8 @@ module BluePocoCeladonMusic
     return false unless defined?(BlueMusic) && BlueMusic.respond_to?(:apply_map) && BlueMusic.respond_to?(:entry)
     return false unless proof.keys.sort==[21,25,40]
     info=lookup || load_data("Data/MapInfos.rxdata")
-    @maps=MAPS.select{|id,(label,_)| info[id] && info[id].name.to_s==label}.freeze
+    # XP marshaled strings can come back ASCII-8BIT even when names are UTF-8.
+    @maps=MAPS.select{|id,(label,_)| info[id] && info[id].name.to_s.b==label.b}.freeze
     @tracks=proof.select do |number,digest|
       file=filename(number)
       File.file?(file) && !File.symlink?(file) && crypto.sha256(File.binread(file))==digest
