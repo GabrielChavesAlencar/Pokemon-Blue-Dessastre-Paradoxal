@@ -7,6 +7,14 @@ HOME=8027
 CABO=8000
 POCO=8028
 CAVE=8029
+AREA=8012
+TOWN=8001
+NORTH_ROAD="Paldea: north road after lighthouse [QA]"
+SOUTH_BACK="Paldea: south road back to Poco Path [QA]"
+TOWN_ROAD="Paldea: town road to Los Platos [QA]"
+TOWN_BACK="Paldea: Los Platos road to Area One [QA]"
+CLINIC="Paldea: Nemona introduces the Los Platos Center [QA]"
+NURSE="Paldea: Los Platos nurse [QA]"
 CLIFF="Paldea: cliff discovery [QA]"
 PARTNER="Paldea: companion in the lower cove [QA]"
 MOUTH="Paldea: lower mouth to Inlet Grotto [QA]"
@@ -34,7 +42,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -132,10 +140,21 @@ def plan(root):
     trigger("action",TOP,(24,8),(24,7),0,(POCO,24,8),"swift")
     trigger("action",ARVEN,(25,10),(25,9),0,(POCO,25,10),"arven")
     trigger("action",ARVEN,(25,10),(25,9),0,(POCO,25,10),"arven")
+    trigger("touch",NORTH_ROAD,(25,1),(25,0),1,(POCO,25,0),"arven")
     trigger("action",TOP,(24,8),(24,7),0,(POCO,24,2),"arven")
     trigger("action",LOOKOUT,(24,2),(24,1),0,(POCO,24,2),"viewed")
     trigger("action",LOOKOUT,(24,2),(24,1),0,(POCO,24,2),"viewed")
-    lines.append(("save",POCO,24,2))
     trigger("action",DOWN,(24,2),(23,2),0,(POCO,24,8),"viewed")
+    trigger("touch",NORTH_ROAD,(25,1),(25,0),1,(AREA,32,48),"viewed")
+    trigger("touch",SOUTH_BACK,(32,48),(32,49),1,(POCO,25,1),"viewed")
+    trigger("touch",NORTH_ROAD,(25,1),(25,0),1,(AREA,32,48),"viewed")
+    trigger("touch",TOWN_ROAD,(35,28),(36,28),1,(TOWN,40,36),"viewed")
+    trigger("touch",TOWN_BACK,(40,36),(40,37),1,(AREA,35,28),"viewed")
+    trigger("touch",TOWN_ROAD,(35,28),(36,28),1,(TOWN,40,36),"viewed")
+    trigger("action",CLINIC,(37,25),(37,24),0,(TOWN,37,25),"clinic")
+    trigger("action",NURSE,(38,25),(38,24),0,(TOWN,38,25),"clinic")
+    trigger("action",NURSE,(38,25),(38,24),0,(TOWN,38,25),"healed")
+    lines.append(("save",TOWN,38,25))
+    trigger("action",CLINIC,(37,25),(37,24),0,(TOWN,37,25),"healed")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

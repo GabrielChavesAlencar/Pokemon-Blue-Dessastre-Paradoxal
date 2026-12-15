@@ -1,11 +1,11 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_ARVEN_LOOKOUT_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_LOS_PLATOS_CENTER_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
          "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true],"tutorial"=>[true,true,true],"caught"=>[true,true,true],"cove"=>[true,true,true],"fed"=>[true,true,true],"g1"=>[true,true,true],"g2"=>[true,true,true],
-         "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true],"arven"=>[true,true,true],"viewed"=>[true,true,true]}.freeze
+         "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true],"arven"=>[true,true,true],"viewed"=>[true,true,true],"clinic"=>[true,true,true],"healed"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
@@ -26,6 +26,13 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return CHOICES.fetch(line)
     end
+    if line==NURSE_ASK
+      need(args==[[_INTL("Yes"),_INTL("No")],2] && @clinic_choice && !block,"Unexpected nursing choice")
+      answer=@clinic_choice-1
+      @clinic_choice=nil
+      @messages<<line
+      return answer
+    end
     if [VERSION_PROMPT,FOOD_PROMPT,DROP_PROMPT,UP_PROMPT,DOWN_PROMPT].include?(line)
       expected_args=line==VERSION_PROMPT ? [PaldeaOpeningCovePath::CHOICES,3] : [["Sim","Não"],2]
       need(args==expected_args && !block && @cove_choice && @cove_choice[0]==line,
@@ -35,7 +42,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return answer
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -79,11 +86,23 @@ module PaldeaApprovedIntroNative
   LIGHTHOUSE_DIALOGUE=[
     "Arven: Esse é Koraidon. Se quer cuidar dele, mostre o que você consegue fazer numa batalha.",
     "Arven: Se vai cuidar desse Pokémon, fique com a Poké Bola dele.",
+    "Encontre Nemona no mirante do farol antes de seguir viagem.",
     UP_PROMPT,
     "Nemona: Olhe para o norte! Lá estão Mesagoza e a Academia.",
     "Nemona: Vamos pela Província Sul e paramos em Los Platos primeiro.",
     DOWN_PROMPT
   ].freeze
+
+  NURSE_ASK="Quer que eu cuide dos seus Pokémon?".freeze
+  CLINIC_LINES=[
+    "Nemona: Aqui você pode recuperar sua equipe de graça. O balcão azul é a loja e o terminal é a Máquina de MTs.",
+    "Nemona: Para começar, tome 5.000 LP e alguns materiais para fabricar MTs.",
+    NURSE_ASK,NURSE_ASK,"Sua equipe está recuperada! Volte sempre!"
+  ].freeze
+
+  def self.party_condition
+    $player.party.map { |m| [m.species,m.hp,m.status,m.moves.map { |k| [k.id,k.pp] }] }
+  end
 
   def self.arven_scope?
     @arven_armed==true
@@ -335,8 +354,9 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
-    arven=%w[arven viewed].include?(state)
-    progress={"g1"=>1,"g2"=>2,"g3"=>3,"rescued"=>4,"swift"=>4,"arven"=>4,"viewed"=>4}.fetch(state,0)
+    clinic=%w[clinic healed].include?(state)
+    arven=clinic || %w[arven viewed].include?(state)
+    progress=arven ? 4 : {"g1"=>1,"g2"=>2,"g3"=>3,"rescued"=>4,"swift"=>4}.fetch(state,0)
     cove=%w[cove fed].include?(state) || progress>0
     fed=cove && state!="cove"
     lesson=cove || %w[tutorial caught].include?(state)
@@ -410,11 +430,23 @@ module PaldeaApprovedIntroNative
       item=GameData::Item.get(key)
       need(PaldeaOpeningArven.finished?($PokemonGlobal) && $bag.quantity(key)==1 &&
            $bag.quantity(other)==0 && item.is_key_item? && item.has_flag?("PaldeaArvenCompanionBall") &&
-           (PaldeaOpeningLighthouse.viewed?($PokemonGlobal)==true)==(state=="viewed"),
+           (PaldeaOpeningLighthouse.viewed?($PokemonGlobal)==true)==(clinic || state=="viewed"),
            "Arven's unique companion ball or lookout state missing")
     else
       need(!rows[PaldeaOpeningArven::BALL] && !rows[PaldeaOpeningLighthouse::VIEWED],
            "Arven or lookout occurred before the proven gate")
+    end
+    town=PaldeaOpeningLosPlatos
+    expected_materials={"MANKEY_FUR"=>10,"RALTS_DUST"=>10,"WOOPER_SLIME"=>10}
+    if clinic
+      need(town.visited?($PokemonGlobal) && town.wallet(rows)==[5000,expected_materials],
+           "Los Platos did not grant its local LP and materials exactly once")
+      if state=="healed"
+        need(hero.all? { |m| m.hp==m.totalhp && m.status==:NONE && m.moves.all? { |z| z.pp==z.total_pp } },
+             "Pokémon Center did not restore native HP, status and PP")
+      end
+    else
+      need(!rows[town::TUTORIAL] && town.wallet(rows)==[0,{}],"Local reward applied before Los Platos tutorial")
     end
     if lesson
       need(rows[PaldeaOpeningCapture::READY]==true,"Tutorial didn't grant the initial Poké Balls")
@@ -491,7 +523,7 @@ module PaldeaApprovedIntroNative
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
          PaldeaOpeningStarter.current_state($PokemonGlobal)==before && File.binread(auto)==@auto_snapshot,
          "Intro didn't survive a true save/reload or overwrote its auto slot")
-    flags("viewed")
+    flags("healed")
   end
 
   def self.run
@@ -517,7 +549,7 @@ module PaldeaApprovedIntroNative
     @arven_trace={starts:0,moves:0,ends:[]}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==31 && rows.count { |r| r.first=="touch" }==14 &&
+    need(rows.count { |r| r.first=="action" }==35 && rows.count { |r| r.first=="touch" }==21 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -559,6 +591,13 @@ module PaldeaApprovedIntroNative
         elsif label==PaldeaOpeningLighthouse::DOWN && state=="viewed"
           @cove_choice=[DOWN_PROMPT,0]
         end
+        nursing=(label==PaldeaOpeningLosPlatos::NURSE)
+        if nursing
+          @clinic_choice=(state=="healed" ? 1 : 2)
+          prior_condition=party_condition
+          need($player.party.any? { |m| m.hp<m.totalhp || m.status!=:NONE || m.moves.any? { |z| z.pp<z.total_pp } },
+               "The incoming party had no natural pre-heal evidence")
+        end
         @arven_armed=(label==PaldeaOpeningArven::NAME)
         @capture_armed=(label==PaldeaOpeningCapture::NPC)
         @pre_capture_balls||=$bag.quantity(:POKEBALL) if @capture_armed
@@ -571,18 +610,19 @@ module PaldeaApprovedIntroNative
         end
         @battle_armed=@capture_armed=@arven_armed=false
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
-        need(@choice_prompt.nil? && @cove_choice.nil?,"Native event did not present its expected choice")
+        need(@choice_prompt.nil? && @cove_choice.nil? && @clinic_choice.nil?,"Native event did not present its expected choice")
+        need(party_condition==prior_condition,"Declined nurse still changed the party") if nursing && state=="clinic"
         flags(state)
         triggers+=1
       when "save"
-        flags("viewed")
+        flags("healed")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("viewed")
+    flags("healed")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -598,8 +638,8 @@ module PaldeaApprovedIntroNative
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(19)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE &&
-         walked>30 && triggers==45 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
+         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(25)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES &&
+         walked>30 && triggers==56 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
