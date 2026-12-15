@@ -23,7 +23,7 @@ SUNFLORA_BLOB = "b80e49a7ec6f294ebadfbcc68fd36964a7955cd5"
 ZONES = [
   (26,30,38,41), # enrollment by the southern paved approach
   (4,8,28,30), (10,14,28,30), (16,18,27,29), (12,15,31,33), (17,19,34,37),
-  (21,23,34,35), (24,27,35,37), (25,28,38,41), (28,30,42,45), (29,32,46,49),
+  (16,20,32,34), (23,27,35,37), (24,29,37,41), (28,33,40,45), (28,33,45,50),
 ]
 PROTECT = {(1,29),(30,49)}
 METHOD = "PaldeaArtazonSunflora"
@@ -73,7 +73,8 @@ def stage(base,archive,donor,out):
             for stance in neighbors(pos):
                 if stance in nt and stance not in taken:
                     possibilities.append((pos in prior, pos, stance))
-        require(possibilities,"No safe walk-up in Artazon neighborhood "+str(item))
+        require(possibilities,"No safe walk-up in Artazon neighborhood "+str(item)+
+                " candidate cells="+repr(sorted(p for p in active & zone if x0<=p[0]<=x1 and y0<=p[1]<=y1)))
         _,pos,stance=min(possibilities)
         taken.update({pos,stance})
         active.remove(pos)
