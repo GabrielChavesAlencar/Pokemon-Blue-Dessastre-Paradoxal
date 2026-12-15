@@ -4,7 +4,7 @@
 module PaldeaAreaZeroPhysical
   G = PaldeaAreaZeroStoryGate
   A = G::A
-  GATES = { entry: 8050, descent: 8050, lab_in: 8051, gate_out: 8051, lab_out: 8056 }.freeze
+  GATES = { entry: 8050, descent: 8050, gate_exit: 8050, lab_in: 8051, gate_out: 8051, lab_out: 8056 }.freeze
   STATION_MAPS = (8052..8055).freeze
   KINDS = %i[portal station_in station_out station_terminal].freeze
 
@@ -55,7 +55,7 @@ module PaldeaAreaZeroPhysical
     when :station_out
       return true  # An incomplete cleared flag must never strand the player.
     when :portal
-      return true if [:gate_out, :lab_out].include?(key)
+      return true if [:gate_exit, :gate_out, :lab_out].include?(key)
       return G.lab_allowed?(global) if key == :lab_in
       return G.available?(global)
     end
