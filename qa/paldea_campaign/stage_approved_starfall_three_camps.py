@@ -11,8 +11,8 @@ import json
 import zipfile
 
 from PIL import Image
-from build_johto_events import EVENT_CLASSES, event_page, ruby
 from compose_approved_opening_transfers import read_cells
+from build_johto_events import EVENT_CLASSES, event_page, ruby
 from mount_approved_cabo_poco_path import ROOT, RubyObject, loads, pack, serialize, table
 from mount_approved_east_north_provinces import SITES as EAST
 from mount_approved_south_west_provinces import SITES as WEST
