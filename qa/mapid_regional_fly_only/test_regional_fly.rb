@@ -52,11 +52,13 @@ class RegionalFlyTest < Minitest::Test
     {owners:[[372,"KANTO"],[369,"KANTO"],[2001,"HOENN"],[2004,"HOENN"]],
      spots:[["KANTO",CELL_K],["HOENN",CELL_H]]}
   end
+  Crypto=Object.new
+  def Crypto.sha256(bytes); Digest::SHA256.hexdigest(bytes); end
   Dir.mktmpdir do |dir|
     f=File.join(dir,"maps.json")
     File.binwrite(f,JSON.generate(manifest))
-    abort "Accepted wrong manifest seal" if F.install!(f,"a"*64,Digest::SHA256)
-    abort "Fly fixture install failed" unless F.install!(f,Digest::SHA256.file(f).hexdigest,Digest::SHA256)
+    abort "Accepted wrong manifest seal" if F.install!(f,"a"*64,Crypto)
+    abort "Fly fixture install failed" unless F.install!(f,Digest::SHA256.file(f).hexdigest,Crypto)
   end
   def setup
     $game_temp=TEMP.new(nil)
@@ -103,6 +105,16 @@ class RegionalFlyTest < Minitest::Test
     assert_equal CELL_H,selected(CELL_H)
     assert pbFlyToNewLocation
     assert_equal [CELL_H],$transfers
+  end
+  def test_arm_adapter_requires_selection_and_old_history_is_not_reusable
+    $game_temp.fly_destination=CELL_K.dup
+    assert_equal CELL_K,F.visible(CELL_K)
+    refute pbFlyToNewLocation
+    assert_equal CELL_K,F.selection(CELL_K)
+    assert F.permitted?($game_temp.fly_destination)
+    $PokemonGlobal.region["travel_history"].concat([["KANTO","HOENN"],["HOENN","KANTO"]])
+    refute pbFlyToNewLocation
+    assert_empty $transfers
   end
   def test_unvisited_unlisted_fake_coordinate_and_atlas_spoof_fail
     assert_nil selected([372,99,99])
