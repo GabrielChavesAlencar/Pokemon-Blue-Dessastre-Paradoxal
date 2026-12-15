@@ -24,10 +24,10 @@ COURT={(182,141,156),(242,221,217),(219,194,131)}
 PLAZA={(203,158,118),(208,172,134),(215,188,151),(226,218,197),(177,139,146),
        (128,171,179),(208,178,124)}|COURT
 ROLES={
- "dendra":((44,27),(44,28),"Dendra and Medicham","PaldeaQAAlfornadaCoach"),
- "emily":((45,28),(45,29),"Gym Trainer Emily","trainer_PALDEA_QA_ALFORNADA_TRAINER"),
- "rafael":((47,29),(47,30),"Gym Trainer Rafael","trainer_PALDEA_QA_ALFORNADA_TRAINER"),
- "tulip":((48,29),(48,30),"Tulip at the Alfornada court","trainer_PALDEA_QA_TULIP"),
+ "dendra":((42,27),(43,27),"Dendra and Medicham","PaldeaQAAlfornadaCoach"),
+ "emily":((44,29),(44,28),"Gym Trainer Emily","trainer_PALDEA_QA_ALFORNADA_TRAINER"),
+ "rafael":((49,30),(48,30),"Gym Trainer Rafael","trainer_PALDEA_QA_ALFORNADA_TRAINER"),
+ "tulip":((48,31),(47,31),"Tulip at the Alfornada court","trainer_PALDEA_QA_TULIP"),
 }
 
 def emitted(out):
