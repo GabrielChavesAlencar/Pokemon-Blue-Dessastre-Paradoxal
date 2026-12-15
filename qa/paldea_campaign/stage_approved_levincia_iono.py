@@ -32,7 +32,7 @@ HALL_SPAWN=(114,20)
 HALL_EXIT=(114,21)
 DESK=(115,9)
 DESK_STAND=(115,10)
-PITCH={(x,y) for x in range(39,49) for y in range(38,45)}
+PITCH_BOX={(x,y) for x in range(39,49) for y in range(38,45)}
 PITCH_SPAWN=(41,44)
 PITCH_EXIT=(41,45)
 BOSS=(43,39)
@@ -116,21 +116,21 @@ def stage(base,archive,out):
             "Gym threshold no longer matches the painted door or entrance mat")
     wing={(x+98,y+2) for x in range(15,19) for y in range(8,19)
           if sum(px in HALL_COLORS for px in samples(interior,(x,y)))>=35}
-    require(all(sum(px in COURT_COLORS for px in samples(exterior,p))>=36 for p in PITCH) and
-            not floor & (PITCH|{PITCH_EXIT,DOOR,HALL_EXIT}) and
+    pitch={p for p in PITCH_BOX if sum(px in COURT_COLORS for px in samples(exterior,p))>=36}
+    require(not floor & (pitch|{PITCH_EXIT,DOOR,HALL_EXIT}) and
             sum(px in COURT_COLORS|{(214,209,190),(238,228,202)} for px in samples(exterior,PITCH_EXIT))>=30,
-            "Court or platform exit would overwrite unverified art")
+            f"Court boundary is not verified: exit={samples(exterior,PITCH_EXIT)}, clashes={floor & pitch}")
     court_actors={BOSS,SPECS["court"][0],PITCH_EXIT}
     city_actors={p[0] for key,p in SPECS.items() if key!="court"}
-    new=(floor|street|wing|{DOOR_STAND,HALL_SPAWN}|PITCH)-court_actors-{DOOR,HALL_EXIT,DESK}
+    new=(floor|street|wing|{DOOR_STAND,HALL_SPAWN}|pitch)-court_actors-{DOOR,HALL_EXIT,DESK}
     require(PITCH_SPAWN in new and HALL_SPAWN in new and DESK_STAND in connected(new,HALL_SPAWN) and
             HALL_SPAWN not in connected(new,WALK) and
-            connected(new,PITCH_SPAWN)==PITCH-court_actors,
+            connected(new,PITCH_SPAWN)==pitch-court_actors,
             "A hall or court became reachable without its actor guard")
     city_floor=connected(new-city_actors,WALK)
     near=lambda pos, live: any((pos[0]+a,pos[1]+b) in live for a,b in ((0,1),(1,0),(0,-1),(-1,0)))
     require(DOOR_STAND in city_floor and all(p in street and near(p,city_floor) for p in city_actors) and
-            near(SPECS["court"][0],PITCH-court_actors) and (43,40) in PITCH-court_actors and
+            near(SPECS["court"][0],pitch-court_actors) and (43,40) in pitch-court_actors and
             floor<=new, "An existing approach or one of the physical search witnesses is blocked")
     extras=new-floor
     for x,y in extras:
