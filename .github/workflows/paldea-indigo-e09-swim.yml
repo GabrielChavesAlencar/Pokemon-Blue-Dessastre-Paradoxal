@@ -1,0 +1,43 @@
+name: Paldea Indigo E09 local signed swim QA
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/*e09_swim*'
+      - '.github/workflows/paldea-indigo-e09-swim.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed-local-water:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .indigo-approved
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/cavernas/e09-espiral-lago-e-arvore-cristal/mapa.png
+      - name: Compile strictly from the original E09 atlas and immutable QA delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ruby qa/paldea_campaign/test_paldea_indigo_e09_swim.rb
+          gh api "repos/${{ github.repository }}/actions/artifacts/16923391077/zip" > "$RUNNER_TEMP/chamber.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/16877468164/zip" > "$RUNNER_TEMP/underdepths.zip"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_indigo_e09_swim.py "$RUNNER_TEMP/chamber.zip" "$RUNNER_TEMP/underdepths.zip" .indigo-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/indigo-e09"
+          ruby -c "$RUNNER_TEMP/indigo-e09/paldea-indigo-e09-swim-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: indigo-e09-local-water-qa-only
+          path: ${{ runner.temp }}/indigo-e09
+          if-no-files-found: error
