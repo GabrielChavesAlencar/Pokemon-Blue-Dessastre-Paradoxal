@@ -29,6 +29,7 @@ ARENA={(9,41),(9,42),(9,43),(9,44)}|set(STAIRS)
 PINK={(226,168,166),(211,153,151),(237,241,230)}
 QUARTZ={(197,214,209),(234,242,224),(185,202,197),(187,204,199)}
 COURT={(203,123,156),(234,242,224),(242,238,230)}
+RIM={(121,192,205),(184,214,216),(212,233,228),(228,238,235)}
 UNARMED_MOUTH={(3,3),(12,43)}  # Drawn cave mouths are not this path's entrance.
 
 
@@ -62,9 +63,21 @@ def inspect(img,index,raw,prior):
             sum(land(p)!=None for p in samples(img,(6,7)))<27 and
             sum(land(p)!=None for p in samples(img,(5,5)))<27,
             "Unexpected change in the sealed northwestern frontage")
+    # A broader topology survey may not silently invent the missing outdoor seam.
+    # The narrow staged path above is independent of this diagnostic component.
+    rim={(x,y) for x in range(10) for y in range(10)
+         if sum(p in RIM for p in samples(img,(x,y)))>=27}
+    options={(x,y) for x in range(32) for y in range(40)
+             if sum(land(p)!=None for p in samples(img,(x,y)))>=27}
+    require(PIVOT in options,"No exact Savanna pivot in boundary survey")
+    reach=connected(options,PIVOT)
+    touching=[(x,y) for x,y in sorted(rim)
+              if {(x+1,y),(x-1,y),(x,y+1),(x,y-1)}&reach]
+    require(len(rim)==15 and len(reach)==689 and not touching,
+            "A changed Plaza rim needs a new physical ingress review")
     current=old|paths|ARENA
     require(len(current-old)<=65 and connected(current,PIVOT)==current,"Unbounded or detached Savanna tile")
-    return m,(w,h),cells,current-old
+    return m,(w,h),cells,current-old,{"plaza_rim_sample_cells":len(rim),"signed_land_component":len(reach),"adjacent_tiles":touching}
 
 
 def stage(base,archive,out):
@@ -79,7 +92,7 @@ def stage(base,archive,out):
     index=json.loads(child(archive,"index.json").read_bytes())["maps"]
     art,meta=crop(archive,index,"exteriores/59-terario-savana/mapa.png")
     art=art.convert("RGB")
-    m,(w,h),cells,addon=inspect(art,meta,raw,proof)
+    m,(w,h),cells,addon,rim_proof=inspect(art,meta,raw,proof)
     previous=list(cells)
     for x,y in addon:
         i=y*w+x
@@ -107,7 +120,7 @@ def stage(base,archive,out):
         "added_certified_cells":len(addon),"native_old_cells_preserved":18,
         "northwestern_frontage":NORTH[-1],"existing_junction":PIVOT,"savanna_plaza_stairs":STAIRS,
         "plaza_floor":sorted(ARENA),"exact_habitat_candidates":classes,"excluded":sorted(exclude),
-        "external_travel":False,"caves_open":False,"crispin_trial_armed":False,
+        "outer_seam_survey":rim_proof,"external_travel":False,"caves_open":False,"crispin_trial_armed":False,
         "campaign_installed":False,"gameplay_tested":False},indent=2)+"\n",encoding="utf-8")
     print("PALDEA_BB_SAVANNA_LOCAL_WALK_STATIC_OK",MID,len(addon),len(ARENA),
           "northwest_and_plaza_connected","outer_seam_still_sealed")
