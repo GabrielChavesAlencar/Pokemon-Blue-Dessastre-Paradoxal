@@ -43,6 +43,12 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return answer
     end
+    if line==STAR_RETRY
+      need([0,2].include?(@star_phase) && args.empty? && !block &&
+           @star_trace[:ends].last&.first(3)==[@star_phase,2,2],"Unexpected Team Star retry")
+      @messages<<line
+      return 0
+    end
     allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
@@ -109,6 +115,7 @@ module PaldeaApprovedIntroNative
     "Nemona: Vamos recuperar seu time. Depois pode seguir para Mesagoza."
   ].freeze
 
+  STAR_RETRY="Volte a falar com o recruta quando estiver pronto.".freeze
   ACADEMY_LINES=[
     "A Equipe Star ainda está bloqueando as escadas.",
     "Recruta: Ei, não se meta no recrutamento da Equipe Star!",
@@ -451,7 +458,7 @@ module PaldeaApprovedIntroNative
     end
     def pbCommandMenu(index,*)
       hero=@battle.battlers.fetch(index)
-      hero.hp*2<hero.totalhp && $bag.quantity(:POTION)>0 && PaldeaApprovedIntroNative.star_trace[:potions]<2 ? 1 : 0
+      hero.hp*3<=hero.totalhp*2 && hero.totalhp-hero.hp>=9 && $bag.quantity(:POTION)>0 ? 1 : 0
     end
     def pbItemMenu(index,*)
       hero=@battle.battlers.fetch(index)
@@ -810,6 +817,19 @@ module PaldeaApprovedIntroNative
         else
           motion(d)
         end
+        if @star_phase
+          phase=@star_phase
+          retries=0
+          while @star_trace[:ends].last&.first(3)==[phase,2,2]
+            retries+=1
+            need(retries<=3 && PaldeaOpeningStarter.current_state($PokemonGlobal).fetch(PaldeaOpeningTeamStar::STEP,0)==phase &&
+                 $player.party.all? { |m| m.hp==m.totalhp } && !$game_self_switches[[owner,eid,"A"]],
+                 "Team Star rematch failed / unlocked early: #{@star_trace.inspect}")
+            $game_player.turn_generic(d)
+            need($game_player.check_event_trigger_there([0]),"Could not trigger native Team Star rematch")
+            wait_engine
+          end
+        end
         @battle_armed=@capture_armed=@arven_armed=@gate_rival_armed=false
         @star_phase=nil
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
@@ -841,8 +861,14 @@ module PaldeaApprovedIntroNative
          @gate_trace.fetch(:ends)==[[gate_code,gate_code]] && @gate_trace.fetch(:tera)==[[:PAWMI,:ELECTRIC]],
          "Native gate battle or Pawmi Tera witness mismatch: #{@gate_trace.inspect}")
     gate_lines=MESAGOZA_LINES.first(2)+[MESAGOZA_LINES.fetch(gate_result=="win" ? 2 : 3)]
-    need(@star_trace.fetch(:starts)==[0,2] && @star_trace.fetch(:moves)>0 &&
-         @star_trace.fetch(:ends)==[[0,1,1,[0]],[2,1,1,[0]]] &&
+    ends=@star_trace.fetch(:ends)
+    wins=ends.select { |entry| entry[1]==1 }
+    losses=ends.reject { |entry| entry[1]==1 }
+    retry_lines=losses.length
+    need(@star_trace.fetch(:starts)==ends.map(&:first) && ends.map(&:first)==ends.map(&:first).sort &&
+         @star_trace.fetch(:moves)>0 && wins==[[0,1,1,[0]],[2,1,1,[0]]] &&
+         losses.all? { |x| [0,2].include?(x[0]) && x[1,2]==[2,2] && x[3].first>0 } &&
+         @messages.count(STAR_RETRY)==retry_lines &&
          @star_trace.fetch(:tera)==[[:FUECOCO,:FIRE]],"Two genuine Team Star wins and Fire Tera required: #{@star_trace.inspect}")
     before_lesson=["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
                    GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT]
@@ -850,10 +876,13 @@ module PaldeaApprovedIntroNative
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES &&
+         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35+retry_lines+retry_lines).reject.with_index { |line,i|
+           line==STAR_RETRY || (i>0 && ["Recruta: Ei, não se meta no recrutamento da Equipe Star!","Recruta: Agora é a minha vez!"].include?(line) &&
+                                @messages.last(35+retry_lines+retry_lines)[i+1]==STAR_RETRY)
+         }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES &&
          walked>30 && triggers==74 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
-    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
+    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,retry_lines,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
     puts "#{MARKER} #{walked} #{triggers} #{loaded} #{verdict}"
   end

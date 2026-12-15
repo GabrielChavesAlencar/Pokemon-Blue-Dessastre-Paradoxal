@@ -189,22 +189,25 @@ def run(game,fixture,mesa,report,*,intro=False):
                 proc.wait()
                 status="timeout"
     error=data/"paldea-native-error.txt"
-    if error.exists(): raise RuntimeError(error.read_text(encoding="utf-8",errors="replace")[-12000:])
+    if error.exists():
+        stage=profile/"stage.txt"
+        raise RuntimeError((stage.read_text(encoding="utf-8",errors="replace")+"\n" if stage.is_file() else "")+
+                           error.read_text(encoding="utf-8",errors="replace")[-12000:])
     msg=(profile/"stage.txt").read_text(errors="replace") if (profile/"stage.txt").is_file() else "before probe"
     need(status==0 and native.exists(),f"Game.exe {status}: {msg}\n"+
          (profile/"game.log").read_text(encoding="utf-8",errors="replace")[-8000:])
     lines=native.read_text(encoding="ascii").splitlines()
     if intro:
         need(len(lines)==1,"Intro witness has extra rows")
-        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls,wild_cash_delta,gate_result,gate_moves=lines[0].split("\t")
+        bound,marker,walked,triggers,saves,dialogs,star_retries,verdict,moves,attempts,balls,wild_cash_delta,gate_result,gate_moves=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
         need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_STAR_ACADEMY_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(74,1,48) and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and gate_result in {"win","loss"} and 0<int(gate_moves)<=40 and 0<int(moves)<=35 and
+             (int(triggers),int(saves),int(dialogs)-2*int(star_retries))==(74,1,48) and 0<=int(star_retries)<=6 and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and gate_result in {"win","loss"} and 0<int(gate_moves)<=40 and 0<int(moves)<=35 and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata","Auto 1.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
-                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta),"mesagoza_rival_outcome":gate_result,"mesagoza_rival_moves":int(gate_moves)}
+                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"team_star_retries":int(star_retries),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta),"mesagoza_rival_outcome":gate_result,"mesagoza_rival_moves":int(gate_moves)}
     else:
         bound,marker=lines[0].split("\t")
         rows=[]
