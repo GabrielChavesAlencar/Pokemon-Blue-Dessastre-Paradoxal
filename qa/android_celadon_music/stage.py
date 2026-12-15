@@ -21,6 +21,7 @@ BOOT_HASH = "262d21ff6b687b13c9a5e1625273395898b1702ae9afe9ec20194e6b94036ad2"
 BINDINGS = "Data/blue-kanto-music.txt"
 BINDINGS_HASH = "db96f4dd431a6b0f501509e650199301b6f8baa5e2810dda2fe19280e3c503f6"
 AUDIO = "Audio/BGM/Blue_Kanto_FRLG_{}.ogg"
+EXISTING_27_HASH = "912f60e2e83b216b38772ecd1d56535cb435eeb632b3ef9d32df713ecfa4677b"
 EXISTING_21_HASH = "9292b38f9c6bde55d21a2e94c29f0cdab9eb5f04056f9dbdb099db520b9dc7fa"
 MODULE = "Data/blue-kanto-celadon-audio/CeladonMusic.rb"
 NAMES = {
@@ -79,6 +80,7 @@ def bind_boot(raw, runtime_sha, tracks):
         '      begin\n'
         '        load celadon_music\n'
         f'        BluePocoCeladonMusic.install!(port_crypto, {{{track_data}}})\n'
+        f'        BluePocoCeladonMusic.install_erika!(port_crypto, "{EXISTING_27_HASH}")\n'
         '      rescue StandardError, ScriptError\n'
         '        # Optional music must never prevent the main game from opening.\n'
         '      end\n'
@@ -120,6 +122,7 @@ def stage(out):
     if set(wanted.values()) != {21,25,40}:
         raise ValueError("Unexpected original cue family")
     checked(BASE/"overlay"/AUDIO.format(21), EXISTING_21_HASH)
+    checked(BASE/"overlay"/AUDIO.format(27), EXISTING_27_HASH)
     payload = out/"overlay"
     hashes = {21:EXISTING_21_HASH}
     for n in (25,40):
@@ -146,7 +149,11 @@ def stage(out):
       "platform": "Android MapID v6 / JoiPlay candidate only",
       "after": {p.relative_to(payload).as_posix():digest(p.read_bytes()) for p in sorted(payload.rglob("*")) if p.is_file()},
       "before": {BOOT:BOOT_HASH},
-      "protected_unchanged": {BINDINGS:BINDINGS_HASH, AUDIO.format(21):EXISTING_21_HASH},
+      "protected_unchanged": {BINDINGS:BINDINGS_HASH, AUDIO.format(21):EXISTING_21_HASH,
+                              AUDIO.format(27):EXISTING_27_HASH},
+      "erika_battle_only": {"mapid":381,"type":"BLUE_KANTO_LEADER_ERIKA","name":"Erika",
+                            "key":"KANTO_124_001","version":0,"track":27,"victory_unchanged":True,
+                            "fire_red_battle_symbol":"MUS_VS_GYM_LEADER","fire_red_victory_symbol":"MUS_VICTORY_GYM_LEADER"},
       "map_index_source_sha256": INDEX_HASH,
       "scope": {mid:{"name":names[mid], "retail":retail, "track":wanted[mid],
                "original_map_blob":official[retail]["source_blob"], "preview_label":"(prévia)" in names[mid]}
