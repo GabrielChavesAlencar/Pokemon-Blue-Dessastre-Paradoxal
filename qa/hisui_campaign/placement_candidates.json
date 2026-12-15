@@ -1,0 +1,1914 @@
+{
+  "schema": "hisui-campaign-placement-candidates-v1",
+  "activation": false,
+  "map_ids_assigned": 0,
+  "asset_archive": {
+    "exterior_ref": "382af244c53f6fe2bfa6ad842b6f0c7eb217dcb6",
+    "interior_ref": "c7eefadedcd445161c1564da1ab0c118b01aa52b"
+  },
+  "contract": "Tiles são marcadores gráficos. Nunca usar esta lista como MapIDs, posição de spawn, grade de colisão, evento nativo ou passagem.",
+  "assets": {
+    "exterior": [
+      {
+        "key": "alab",
+        "size": [
+          128,
+          112
+        ],
+        "png_sha256": "7e68cc700a0dd2d79e0ebca1f57c4c18a7ad4fe22974d55c37d7caa2de4ad0f1",
+        "matrix_sha256": "8d6ff50dc0d000defddc3cb3ddd380751304a435307ee9065f402c839de9d0e2"
+      },
+      {
+        "key": "cobalt",
+        "size": [
+          124,
+          109
+        ],
+        "png_sha256": "7116f875fc54667ad284adbd78d8f1b45be0c0ac9e84e2983bd76df9de3d3824",
+        "matrix_sha256": "569b157b4bff52b34055eacb0ca449a13ec3997f496adc3b28fd32a318d9e45e"
+      },
+      {
+        "key": "coronet",
+        "size": [
+          128,
+          112
+        ],
+        "png_sha256": "06c8fed8fe92e398f6cdfd2f5fb070c6d759be7b60b045360c873765ec33f652",
+        "matrix_sha256": "58dea6529b0221d9307c846b5cec1d509c686bd96e92211bac54b2fb6203080d"
+      },
+      {
+        "key": "jubi",
+        "size": [
+          128,
+          135
+        ],
+        "png_sha256": "aa3d30486bea45fa321aca35e790a0cf09f46c8a8f91516f9b241738d632b65f",
+        "matrix_sha256": "18ceca8f776060ed3b6afcafe64700d41503cd8b451cbb22d79e5a3524527d7c"
+      },
+      {
+        "key": "mire",
+        "size": [
+          126,
+          112
+        ],
+        "png_sha256": "257810b2473c6e683a64e32720a0e25fb20318178e68527711f4e254abbac897",
+        "matrix_sha256": "61a1ad8f64b9062c565005f13a203a6c2bb931cb611d98436a36362fa6bbf8a2"
+      },
+      {
+        "key": "obs",
+        "size": [
+          127,
+          112
+        ],
+        "png_sha256": "aaccb084b59d14a763f0f23333bbec994b49602c0ecfd284eecf7380fd3d0bd7",
+        "matrix_sha256": "3cc70407e6daedf902c93e705f878aa0b34935b3eac6d3d0891b712d72a83bb8"
+      },
+      {
+        "key": "retreat",
+        "size": [
+          180,
+          180
+        ],
+        "png_sha256": "a451b49137b49f0a513149dfab08d6617d37d68c3963dfcdd6589e156cb1cc77",
+        "matrix_sha256": "0d2c750d9d8f07cdecba8f8be4df401138db0682927422bacf36f698b47d814b"
+      }
+    ],
+    "interior": [
+      {
+        "key": "I01",
+        "size": [
+          20,
+          15
+        ],
+        "png_sha256": "1ea014fb4b316fcc2b064b9bf94aaa58717f3c6fae74e4117c8927a204153a84",
+        "matrix_sha256": "e034ee4b934c2619b9bbcf39b739dc5fc878811dd8bb9f32dbb0737e35709e22"
+      },
+      {
+        "key": "I02",
+        "size": [
+          37,
+          28
+        ],
+        "png_sha256": "d1560f086d97d9bd651bab632ce2c720274dff61b9c3be11d66756d856cdcbc1",
+        "matrix_sha256": "15e283c1262a4ee34de55e9a9ecadc162a1b9392dda35697a8ddef0b4a905d1c"
+      },
+      {
+        "key": "I03",
+        "size": [
+          37,
+          28
+        ],
+        "png_sha256": "181d271bc59a25f5a5bf6f8fbae7d21aaa16796e8c8bc4125ab83f6da8a95a54",
+        "matrix_sha256": "f9e0b42ffeca63461e8dc8a64b279d546a24de99870ece69ccf8f3b67c0177f1"
+      },
+      {
+        "key": "I04",
+        "size": [
+          37,
+          28
+        ],
+        "png_sha256": "3e37376117a690bfc49b576d333ca5d60616a567a392955020d718fe5f421a99",
+        "matrix_sha256": "e904d006a01d952f586b61b9e7e6450634b9c0762ac0d70ebf4e0ca7a56436de"
+      },
+      {
+        "key": "I05",
+        "size": [
+          37,
+          28
+        ],
+        "png_sha256": "04d94adbad145b1727098d9a59ed5c0876073849e07ed4922ed298780aa81f52",
+        "matrix_sha256": "9b8cb156903f5d8b0bf9e6263786e0b108d08f3f3005cac7eaa04d9a5b06fc9e"
+      },
+      {
+        "key": "I06",
+        "size": [
+          19,
+          15
+        ],
+        "png_sha256": "db2072b1f58db780b747f8de8e1bb0ea69b3981ddbce8a5d1c891f6f5857b97f",
+        "matrix_sha256": "a4bae10a293cbe9b10dc12530fa8069e1e7ce06c2f8a0a616e280f4dd1302431"
+      },
+      {
+        "key": "I07",
+        "size": [
+          14,
+          13
+        ],
+        "png_sha256": "4efc18e9b6b099b571def41bed63447a51ffe93726992674063df892df282b9f",
+        "matrix_sha256": "8b652968b1d790ca52e3410db3617686261e0cd57467adfa3f8c897d71fc4ea5"
+      },
+      {
+        "key": "I08",
+        "size": [
+          17,
+          15
+        ],
+        "png_sha256": "75bb43ba253aae1e43db4823c4656791ec718cb536e941317688868570f6c21f",
+        "matrix_sha256": "0c0c4ad07bb320e954694ee3b62bfc31e895ee740a186910ba46851617d77a58"
+      },
+      {
+        "key": "I09",
+        "size": [
+          17,
+          15
+        ],
+        "png_sha256": "b40bd3f379e4bc7a9e7bf466b0762b899982cb6799f99f0a1723981e192cc9ed",
+        "matrix_sha256": "6a4429adf88a1c6d5bc66056c6e94a563c4e374ec49b7bebfff371f5211d5d82"
+      },
+      {
+        "key": "I10",
+        "size": [
+          18,
+          16
+        ],
+        "png_sha256": "78fe9076ff11b79b7ccc979acf53f80912252e841ae94c8e0045467046268b2d",
+        "matrix_sha256": "df9ff2e1090caf1a02a320288efccfc2ce760fb46540c40038973847783b2b79"
+      },
+      {
+        "key": "I11",
+        "size": [
+          18,
+          17
+        ],
+        "png_sha256": "89862d4efdb4e3f27fd84ff877bbeb1c7e20f17a71df514a9fbe24c2be5baa1f",
+        "matrix_sha256": "76957cff48a2503c8ac194d10ecf163c70ba1044e6ac8006cc89c3758b116238"
+      },
+      {
+        "key": "I12",
+        "size": [
+          16,
+          14
+        ],
+        "png_sha256": "963985d76a1b98ca1948426498f726dba7950e1ea9f83015d466656247d88947",
+        "matrix_sha256": "3990cdef2f2afb4470ed9b561b166c6d983105c3fe39d32e663ceab03ecc0e4a"
+      },
+      {
+        "key": "I13",
+        "size": [
+          16,
+          14
+        ],
+        "png_sha256": "40eaa116f3e4fdc8cd178c79179ef135cb006118f1d40fc776534e2f06755dc1",
+        "matrix_sha256": "bef61f942a1cc4251fa03d6b2fce695d9905d259b5075c66717d0349c4a66743"
+      },
+      {
+        "key": "I14-1F",
+        "size": [
+          30,
+          22
+        ],
+        "png_sha256": "1912eb945c52cfc110579dd99ef270dea6355628ba0d4ab638d700d6c798bc7a",
+        "matrix_sha256": "1990cfbc94a439f42133d68613570eeaaeea4114f52426e31731257add3145ac"
+      },
+      {
+        "key": "I14-2F",
+        "size": [
+          28,
+          22
+        ],
+        "png_sha256": "d927eca7534afdcedef8a80c2343d9f1558dcc19f7ad766cc37e1f0abc324d5b",
+        "matrix_sha256": "56e1a97abe470f723928c86fd64dc631ffadf6b0abcf2048a06642b254db9098"
+      },
+      {
+        "key": "I14-3F",
+        "size": [
+          32,
+          24
+        ],
+        "png_sha256": "be9ce4527c4671c4560ebedf8bea0171343fbb77487a5ac94b1a1e1b2efbf657",
+        "matrix_sha256": "ff6351cd1281efaa24d2ee4c5c17079507c66accf6a164ce4e96095606ec6567"
+      },
+      {
+        "key": "I14-4F",
+        "size": [
+          36,
+          28
+        ],
+        "png_sha256": "771f7e8ae7723a69009e1fb3162a39fa6ca78388c13242f110840b0c1fad402c",
+        "matrix_sha256": "165e852bd14904a0613b384463d1193c4281fcd62ad951142eb289f9485cab8a"
+      },
+      {
+        "key": "I14-B1F",
+        "size": [
+          24,
+          25
+        ],
+        "png_sha256": "3bd7f9c27a0adab12065582f05c30efc17cd7e2bc116e588f08d3fd2a764844c",
+        "matrix_sha256": "c3db96dda2734c81257f6c3fe0414de7aed183ead4b84e34eaf67a04ff8c763a"
+      },
+      {
+        "key": "I15",
+        "size": [
+          39,
+          49
+        ],
+        "png_sha256": "95aeb403fdfb985bfb4335d0e5d35184dcf3dfe50673ca9e6a5483ce0f4e9e62",
+        "matrix_sha256": "3a8aaef21a3799cc6a5a5bffd8155bf4055bb736bc1cd463d2d5b759e816cb6a"
+      },
+      {
+        "key": "I16",
+        "size": [
+          33,
+          34
+        ],
+        "png_sha256": "d4b905bd256101ddd44a45e17f0f60fdc6f21134b0991cb9c6b67c82a830585f",
+        "matrix_sha256": "779e9f0bc8da6e673ce3254650cd411b131cc62d948724a7e9bd01858a2d97f1"
+      },
+      {
+        "key": "I17",
+        "size": [
+          40,
+          33
+        ],
+        "png_sha256": "3a60c73a38c80b9ace2de46e33609673fd0a4753f3704b2417fa31d511d8bf22",
+        "matrix_sha256": "72ac0eb7860c108f4c2cd33320211c6fbef00fefab06e76412f3b10ef6e12447"
+      },
+      {
+        "key": "I18",
+        "size": [
+          35,
+          34
+        ],
+        "png_sha256": "e314d2abe61af60010947cf158c169ab902f344ede1d4bea41720fac0f0de729",
+        "matrix_sha256": "b2addff4ab718957aa2a9ecaf280f15b49cdd6571cc2fa55c9125af5bd18b517"
+      },
+      {
+        "key": "I19",
+        "size": [
+          33,
+          37
+        ],
+        "png_sha256": "087136ead6d678944cd1b8e73f94809076d5c433c9159fff2c2f2b566e2e7e6a",
+        "matrix_sha256": "ba23b63c75437852d408e4e491b15647c272587ee7756e7e5797db7fd3d2ad03"
+      },
+      {
+        "key": "I20",
+        "size": [
+          34,
+          32
+        ],
+        "png_sha256": "5ecbb760fce52d1f0fed911fa12a99b4a39b60021acc9a9d28217522e803d9e2",
+        "matrix_sha256": "5d3b4e22af8e04c440fd1b25fbb921ca09e8b381319023eaf56badadea861119"
+      },
+      {
+        "key": "I21",
+        "size": [
+          36,
+          35
+        ],
+        "png_sha256": "46d5de1cf645d5f810589520d8490121e23990eb0e9c1af882311cecd1c2d688",
+        "matrix_sha256": "d492d6dbcc3ea7d04c376761594a843b5957d155eb252073121b986421e24dfa"
+      },
+      {
+        "key": "I22",
+        "size": [
+          39,
+          38
+        ],
+        "png_sha256": "abf7ad4bea77171e9457a0b174549fab3bdc3cec81125e4a8b63d80c6822b1c9",
+        "matrix_sha256": "274dd70073a1d96513beea385b912a2210d5b7f77b3fb20571803df5fbd5d30e"
+      },
+      {
+        "key": "I23",
+        "size": [
+          44,
+          34
+        ],
+        "png_sha256": "a6b1b248dfdab6d2572e66813c3eae8c07c856cb1a6f35e6462910b1aba85276",
+        "matrix_sha256": "5cfcd960df81b0217e31f4a19382a2a859083990a513d3f1a4aaab09575f9aad"
+      },
+      {
+        "key": "I24",
+        "size": [
+          42,
+          31
+        ],
+        "png_sha256": "841945da998379e6bf75884a3c0bef401dcc05d9368a01c872ca302d8235063e",
+        "matrix_sha256": "1da5ba25e97d06208f48cc6823f77d77cb65bee156d7eee4aac772fa1cb0db86"
+      },
+      {
+        "key": "I25",
+        "size": [
+          35,
+          26
+        ],
+        "png_sha256": "33b04cb525fa246eedbe0b7d8a86382fbabeb1f489abac434561d0b565f836a0",
+        "matrix_sha256": "aa43a51ecca409f4a7547ea7cf1ab110b9f9b656f275cf7298f14cf7580d425a"
+      },
+      {
+        "key": "I26",
+        "size": [
+          22,
+          24
+        ],
+        "png_sha256": "139630c21bbc90b6bb1ed743459737b7e069e48d6c6bd59c0ff0f0f5c0a571bf",
+        "matrix_sha256": "0529977c14ae3786ea89193b80ec52f9ef099f6a0590ccac8a0a919b8fa386ad"
+      },
+      {
+        "key": "I27",
+        "size": [
+          44,
+          31
+        ],
+        "png_sha256": "0cf0d26e7937c54b4e9a1b1eafda71514e8ec6ff577f74a4cdcc69ba6c773bac",
+        "matrix_sha256": "7f147ad7f738ae29d4c4b6969df548e7583ac23a4a12e0e080265b49bd447eb6"
+      },
+      {
+        "key": "I28",
+        "size": [
+          33,
+          26
+        ],
+        "png_sha256": "eea5bde76211fa9b2d5a62e19ec8dbd89d42b8d3e1f5f87848d401f86fa995b4",
+        "matrix_sha256": "59e3575631629885bf3181c6c749d905ef5f59a05f154721b86f39eb044798ee"
+      },
+      {
+        "key": "I29",
+        "size": [
+          34,
+          26
+        ],
+        "png_sha256": "a8a6c6f86beaaa64fe31d916cdf0a68ee6b0fa3abd5e4fdbec3b0fc709c1dbc0",
+        "matrix_sha256": "12daed1d0c7ac8d71c597b060f60f7819ccaf878042ab6e7b0cf0bdab9e6227d"
+      },
+      {
+        "key": "I30",
+        "size": [
+          46,
+          34
+        ],
+        "png_sha256": "bcc777349836860ce319916f6ff463d0a7c469665675fda7ca4a2d0e8e3429f0",
+        "matrix_sha256": "137da66499ec5bd603de0cf922cde6c0fc95e956c1ace85344a4af71614b0847"
+      },
+      {
+        "key": "I31",
+        "size": [
+          26,
+          23
+        ],
+        "png_sha256": "27c14ef6319c3a1b1853f58c04020de19479ce954347ec570876c8ab007b672d",
+        "matrix_sha256": "bf3b3579c6a34702c7acef537b00eb2f69cf3a0f1030479f3ed8a6ea0380df51"
+      },
+      {
+        "key": "I32",
+        "size": [
+          34,
+          29
+        ],
+        "png_sha256": "d7d8259bdb37880ea3a6abfcc2d2fbc3e8af3098724289068b910a140eb0f3d9",
+        "matrix_sha256": "c5cbd479984e053624202f25f0860275cfe5e7fb0102c0cb00394e8777b291e0"
+      }
+    ]
+  },
+  "places": {
+    "prelude-beach": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Prelude Beach",
+      "visual_tile": [
+        22,
+        111
+      ],
+      "approx": false
+    },
+    "practice-field": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Practice Field",
+      "visual_tile": [
+        89,
+        99
+      ],
+      "approx": false
+    },
+    "jubilife-seaside-gate": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Seaside Gate",
+      "visual_tile": [
+        62,
+        68
+      ],
+      "approx": false
+    },
+    "wallflower": {
+      "kind": "unplaced",
+      "reason": "Cena externa sem interior aprovado; marcar posição junto à fachada."
+    },
+    "your-quarters": {
+      "kind": "indoor",
+      "asset": "I01"
+    },
+    "galaxy-hall-1f": {
+      "kind": "indoor",
+      "asset": "I02"
+    },
+    "jubilife-front-gate": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Front Gate",
+      "visual_tile": [
+        94,
+        22
+      ],
+      "approx": false
+    },
+    "fieldlands-camp": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Fieldlands Camp",
+      "visual_tile": [
+        44,
+        13
+      ],
+      "approx": false
+    },
+    "aspiration-hill": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Aspiration Hill",
+      "visual_tile": [
+        51,
+        30
+      ],
+      "approx": false
+    },
+    "galaxy-hall-3f": {
+      "kind": "indoor",
+      "asset": "I04"
+    },
+    "craftworks": {
+      "kind": "unplaced",
+      "reason": "Serviço externo em Jubilife; não construir interior sem prova."
+    },
+    "training-grounds": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Training Grounds",
+      "visual_tile": [
+        28,
+        13
+      ],
+      "approx": false
+    },
+    "deertrack-path": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Deertrack Path",
+      "visual_tile": [
+        61,
+        45
+      ],
+      "approx": false
+    },
+    "deertrack-heights": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Deertrack Heights",
+      "visual_tile": [
+        75,
+        52
+      ],
+      "approx": false
+    },
+    "grandtree-arena": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Grandtree Arena",
+      "visual_tile": [
+        102,
+        56
+      ],
+      "approx": false
+    },
+    "heights-camp": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Heights Camp",
+      "visual_tile": [
+        79,
+        60
+      ],
+      "approx": true
+    },
+    "solaceon-ruins": {
+      "kind": "indoor",
+      "asset": "I17"
+    },
+    "crimson-bandit-camp": {
+      "kind": "unplaced",
+      "reason": "Cena em campo; obter posição e rota de chegada antes do evento."
+    },
+    "sludge-mound": {
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "marker": "Sludge Mound",
+      "visual_tile": [
+        66,
+        90
+      ],
+      "approx": false
+    },
+    "crimson-mirelands": {
+      "kind": "unplaced",
+      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+    },
+    "brava-arena": {
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "marker": "Brava Arena",
+      "visual_tile": [
+        48,
+        13
+      ],
+      "approx": false
+    },
+    "beachside-camp": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Beachside Camp",
+      "visual_tile": [
+        13,
+        70
+      ],
+      "approx": false
+    },
+    "veilstone-cape": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Veilstone Cape",
+      "visual_tile": [
+        79,
+        44
+      ],
+      "approx": false
+    },
+    "aipom-hill": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Aipom Hill",
+      "visual_tile": [
+        37,
+        87
+      ],
+      "approx": false
+    },
+    "deadwood-haunt": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Deadwood Haunt",
+      "visual_tile": [
+        72,
+        89
+      ],
+      "approx": false
+    },
+    "ginkgo-landing": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Ginkgo Landing",
+      "visual_tile": [
+        37,
+        72
+      ],
+      "approx": false
+    },
+    "firespit-island": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Firespit Island",
+      "visual_tile": [
+        96,
+        24
+      ],
+      "approx": false
+    },
+    "molten-arena": {
+      "kind": "exterior",
+      "region": "cobalt",
+      "asset": "cobalt",
+      "marker": "Molten Arena",
+      "visual_tile": [
+        97,
+        14
+      ],
+      "approx": false
+    },
+    "wayward-cave": {
+      "kind": "indoor",
+      "asset": "I23"
+    },
+    "wayward-wood": {
+      "kind": "exterior",
+      "region": "coronet",
+      "asset": "coronet",
+      "marker": "Wayward Wood",
+      "visual_tile": [
+        70,
+        103
+      ],
+      "approx": false
+    },
+    "ancient-quarry": {
+      "kind": "indoor",
+      "asset": "I24"
+    },
+    "coronet-highlands": {
+      "kind": "unplaced",
+      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+    },
+    "moonview-arena": {
+      "kind": "exterior",
+      "region": "coronet",
+      "asset": "coronet",
+      "marker": "Moonview Arena",
+      "visual_tile": [
+        20,
+        49
+      ],
+      "approx": false
+    },
+    "icepeak-arena": {
+      "kind": "exterior",
+      "region": "alabaster",
+      "asset": "alab",
+      "marker": "Icepeak Arena",
+      "visual_tile": [
+        20,
+        54
+      ],
+      "approx": false
+    },
+    "alabaster-icelands": {
+      "kind": "unplaced",
+      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+    },
+    "snowpoint-temple": {
+      "kind": "indoor",
+      "asset": "I14-1F"
+    },
+    "snowpoint-temple-upper": {
+      "kind": "indoor_multi_sector",
+      "assets": [
+        "I14-2F",
+        "I14-3F",
+        "I14-4F"
+      ]
+    },
+    "snowpoint-temple-roof": {
+      "kind": "exterior",
+      "region": "alabaster",
+      "asset": "alab",
+      "marker": "entrada e telhado de Snowpoint Temple",
+      "visual_tile": [
+        81,
+        8
+      ],
+      "approx": true
+    },
+    "avaluggs-legacy": {
+      "kind": "exterior",
+      "region": "alabaster",
+      "asset": "alab",
+      "marker": "Avalugg’s Legacy",
+      "visual_tile": [
+        69,
+        53
+      ],
+      "approx": false
+    },
+    "ancient-retreat": {
+      "kind": "exterior",
+      "region": "retreat",
+      "asset": "retreat",
+      "marker": "Ancient Retreat (trilha, ponte e entorno da casa de Cogita)",
+      "visual_tile": [
+        69,
+        75
+      ],
+      "approx": false
+    },
+    "cogita-tent": {
+      "kind": "indoor",
+      "asset": "I11"
+    },
+    "lake-verity": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Lake Verity",
+      "visual_tile": [
+        30,
+        84
+      ],
+      "approx": false
+    },
+    "verity-cavern": {
+      "kind": "indoor",
+      "asset": "I16"
+    },
+    "lake-valor": {
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "marker": "Lake Valor",
+      "visual_tile": [
+        88,
+        34
+      ],
+      "approx": false
+    },
+    "valor-cavern": {
+      "kind": "indoor",
+      "asset": "I18"
+    },
+    "lake-acuity": {
+      "kind": "exterior",
+      "region": "alabaster",
+      "asset": "alab",
+      "marker": "Lake Acuity",
+      "visual_tile": [
+        60,
+        15
+      ],
+      "approx": false
+    },
+    "acuity-cavern": {
+      "kind": "indoor",
+      "asset": "I32"
+    },
+    "shrouded-ruins": {
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "marker": "Shrouded Ruins",
+      "visual_tile": [
+        64,
+        19
+      ],
+      "approx": false
+    },
+    "stone-portal": {
+      "kind": "indoor",
+      "asset": "I26"
+    },
+    "temple-of-sinnoh": {
+      "kind": "exterior",
+      "region": "coronet",
+      "asset": "coronet",
+      "marker": "Temple of Sinnoh / Spear Pillar",
+      "visual_tile": [
+        30,
+        16
+      ],
+      "approx": false
+    },
+    "primeval-grotto": {
+      "kind": "indoor",
+      "asset": "I25"
+    },
+    "grueling-grove": {
+      "kind": "exterior",
+      "region": "obsidian",
+      "asset": "obs",
+      "marker": "Grueling Grove",
+      "visual_tile": [
+        99,
+        17
+      ],
+      "approx": false
+    },
+    "hisui-lake-trials": {
+      "kind": "unplaced",
+      "reason": "Evento agregador; selecionar ponto confirmado depois das três capturas."
+    },
+    "lava-dome-sanctum": {
+      "kind": "indoor",
+      "asset": "I22"
+    },
+    "snowpoint-temple-b1f": {
+      "kind": "indoor",
+      "asset": "I14-B1F"
+    },
+    "sacred-plaza": {
+      "kind": "exterior",
+      "region": "coronet",
+      "asset": "coronet",
+      "marker": "Sacred Plaza",
+      "visual_tile": [
+        39,
+        58
+      ],
+      "approx": false
+    },
+    "hisui": {
+      "kind": "unplaced",
+      "reason": "Condição regional sem coordenada própria."
+    },
+    "hall-of-origin": {
+      "kind": "unplaced",
+      "reason": "Destino especial; sem planta aprovada neste lote."
+    }
+  },
+  "operations": [
+    {
+      "mission": 1,
+      "step": "wake",
+      "place": "prelude-beach",
+      "kind": "scene",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "arc-phone",
+      "place": "prelude-beach",
+      "kind": "item",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "borrow",
+      "place": "practice-field",
+      "kind": "scene",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "catch-all-three",
+      "place": "practice-field",
+      "kind": "tutorial",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "coastal-gate",
+      "place": "jubilife-seaside-gate",
+      "kind": "gate",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "dinner",
+      "place": "wallflower",
+      "kind": "scene",
+      "actor": "Beni",
+      "battle": null
+    },
+    {
+      "mission": 1,
+      "step": "rest",
+      "place": "your-quarters",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "report",
+      "place": "galaxy-hall-1f",
+      "kind": "dialogue",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "starter",
+      "place": "galaxy-hall-1f",
+      "kind": "choice",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "first-volo",
+      "place": "jubilife-front-gate",
+      "kind": "battle",
+      "actor": "Volo",
+      "battle": "volo-togepi"
+    },
+    {
+      "mission": 2,
+      "step": "reach-camp",
+      "place": "fieldlands-camp",
+      "kind": "expedition",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "catch-bidoof",
+      "place": "aspiration-hill",
+      "kind": "capture",
+      "actor": null,
+      "battle": "bidoof"
+    },
+    {
+      "mission": 2,
+      "step": "catch-starly",
+      "place": "aspiration-hill",
+      "kind": "capture",
+      "actor": null,
+      "battle": "starly"
+    },
+    {
+      "mission": 2,
+      "step": "catch-shinx",
+      "place": "aspiration-hill",
+      "kind": "capture",
+      "actor": null,
+      "battle": "shinx"
+    },
+    {
+      "mission": 2,
+      "step": "report-trial",
+      "place": "galaxy-hall-1f",
+      "kind": "dialogue",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "outfit",
+      "place": "your-quarters",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 2,
+      "step": "meet-kamado",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 3,
+      "step": "craftworks",
+      "place": "craftworks",
+      "kind": "dialogue",
+      "actor": "Rei/Akari",
+      "battle": null
+    },
+    {
+      "mission": 3,
+      "step": "craft",
+      "place": "craftworks",
+      "kind": "craft",
+      "actor": "Rei/Akari",
+      "battle": null
+    },
+    {
+      "mission": 3,
+      "step": "dex",
+      "place": "craftworks",
+      "kind": "item",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 4,
+      "step": "briefing",
+      "place": "fieldlands-camp",
+      "kind": "dialogue",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 4,
+      "step": "tasks",
+      "place": "aspiration-hill",
+      "kind": "research",
+      "actor": "Rei/Akari",
+      "battle": null
+    },
+    {
+      "mission": 4,
+      "step": "submit",
+      "place": "fieldlands-camp",
+      "kind": "research",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 4,
+      "step": "rank-one",
+      "place": "galaxy-hall-1f",
+      "kind": "rank",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 5,
+      "step": "training",
+      "place": "training-grounds",
+      "kind": "battle",
+      "actor": "Rei/Akari",
+      "battle": "rei_akari_pikachu"
+    },
+    {
+      "mission": 5,
+      "step": "mai-test",
+      "place": "deertrack-path",
+      "kind": "battle",
+      "actor": "Mai",
+      "battle": "mai_munchlax"
+    },
+    {
+      "mission": 5,
+      "step": "alpha",
+      "place": "deertrack-heights",
+      "kind": "battle",
+      "actor": "Mai",
+      "battle": "alpha_kricketune"
+    },
+    {
+      "mission": 5,
+      "step": "wyrdeer-appears",
+      "place": "deertrack-heights",
+      "kind": "scene",
+      "actor": "Wyrdeer",
+      "battle": null
+    },
+    {
+      "mission": 6,
+      "step": "briefing",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "orders",
+      "place": "galaxy-hall-1f",
+      "kind": "dialogue",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "learn",
+      "place": "grandtree-arena",
+      "kind": "dialogue",
+      "actor": "Lian",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "report",
+      "place": "fieldlands-camp",
+      "kind": "dialogue",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "ride",
+      "place": "heights-camp",
+      "kind": "ride",
+      "actor": "Mai",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "test",
+      "place": "grandtree-arena",
+      "kind": "battle",
+      "actor": "Irida",
+      "battle": "irida_glaceon"
+    },
+    {
+      "mission": 7,
+      "step": "prepare-balms",
+      "place": "grandtree-arena",
+      "kind": "craft",
+      "actor": "Lian",
+      "battle": null
+    },
+    {
+      "mission": 7,
+      "step": "quell",
+      "place": "grandtree-arena",
+      "kind": "noble",
+      "actor": "Kleavor",
+      "battle": "noble_kleavor"
+    },
+    {
+      "mission": 7,
+      "step": "report",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "briefing",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "rank-two",
+      "place": "galaxy-hall-1f",
+      "kind": "rank",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "meet-calaba",
+      "place": "solaceon-ruins",
+      "kind": "dialogue",
+      "actor": "Calaba",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "recover-fragment",
+      "place": "crimson-bandit-camp",
+      "kind": "battle",
+      "actor": "Coin",
+      "battle": "coin_toxicroak"
+    },
+    {
+      "mission": 8,
+      "step": "restore-wall",
+      "place": "solaceon-ruins",
+      "kind": "item",
+      "actor": "Calaba",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "calm-ursaluna",
+      "place": "sludge-mound",
+      "kind": "battle",
+      "actor": "Ursaluna",
+      "battle": "ursaluna"
+    },
+    {
+      "mission": 8,
+      "step": "report",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "find-arezu",
+      "place": "crimson-mirelands",
+      "kind": "ride",
+      "actor": "Arezu",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "prepare-balms",
+      "place": "brava-arena",
+      "kind": "scene",
+      "actor": "Arezu",
+      "battle": null
+    },
+    {
+      "mission": 8,
+      "step": "quell",
+      "place": "brava-arena",
+      "kind": "noble",
+      "actor": "Lilligant",
+      "battle": "noble_lilligant"
+    },
+    {
+      "mission": 8,
+      "step": "report-end",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 9,
+      "step": "welcome",
+      "place": "prelude-beach",
+      "kind": "scene",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 9,
+      "step": "orders",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "rank-three",
+      "place": "galaxy-hall-1f",
+      "kind": "rank",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "irida",
+      "place": "beachside-camp",
+      "kind": "battle",
+      "actor": "Irida",
+      "battle": "irida_glaceon_eevee"
+    },
+    {
+      "mission": 10,
+      "step": "palina",
+      "place": "veilstone-cape",
+      "kind": "dialogue",
+      "actor": "Palina",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "iscan",
+      "place": "aipom-hill",
+      "kind": "dialogue",
+      "actor": "Iscan",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "dusclops",
+      "place": "deadwood-haunt",
+      "kind": "capture",
+      "actor": null,
+      "battle": "dusclops"
+    },
+    {
+      "mission": 10,
+      "step": "prepare-food",
+      "place": "aipom-hill",
+      "kind": "scene",
+      "actor": "Iscan",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "ride",
+      "place": "ginkgo-landing",
+      "kind": "ride",
+      "actor": "Iscan",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "cross",
+      "place": "firespit-island",
+      "kind": "ride",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "rescue",
+      "place": "firespit-island",
+      "kind": "battle",
+      "actor": "Miss Fortune sisters",
+      "battle": "firespit_sisters"
+    },
+    {
+      "mission": 10,
+      "step": "prepare-balms",
+      "place": "molten-arena",
+      "kind": "scene",
+      "actor": "Palina",
+      "battle": null
+    },
+    {
+      "mission": 10,
+      "step": "quell",
+      "place": "molten-arena",
+      "kind": "noble",
+      "actor": "Arcanine",
+      "battle": "noble_arcanine"
+    },
+    {
+      "mission": 10,
+      "step": "report",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "adaman-test",
+      "place": "galaxy-hall-3f",
+      "kind": "battle",
+      "actor": "Adaman",
+      "battle": "adaman_test"
+    },
+    {
+      "mission": 11,
+      "step": "rank-four",
+      "place": "galaxy-hall-1f",
+      "kind": "rank",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "meet-ingo",
+      "place": "training-grounds",
+      "kind": "dialogue",
+      "actor": "Ingo",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "escort",
+      "place": "wayward-cave",
+      "kind": "scene",
+      "actor": "Ingo",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "first-melli",
+      "place": "wayward-wood",
+      "kind": "battle",
+      "actor": "Melli",
+      "battle": "melli_first"
+    },
+    {
+      "mission": 11,
+      "step": "quarry",
+      "place": "ancient-quarry",
+      "kind": "scene",
+      "actor": "Ingo",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "ingo-test",
+      "place": "coronet-highlands",
+      "kind": "battle",
+      "actor": "Ingo",
+      "battle": "ingo_trial"
+    },
+    {
+      "mission": 11,
+      "step": "climb",
+      "place": "coronet-highlands",
+      "kind": "ride",
+      "actor": "Ingo",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "second-melli",
+      "place": "moonview-arena",
+      "kind": "battle",
+      "actor": "Melli",
+      "battle": "melli_second"
+    },
+    {
+      "mission": 11,
+      "step": "prepare-balms",
+      "place": "moonview-arena",
+      "kind": "scene",
+      "actor": "Melli",
+      "battle": null
+    },
+    {
+      "mission": 11,
+      "step": "quell",
+      "place": "moonview-arena",
+      "kind": "noble",
+      "actor": "Electrode",
+      "battle": "noble_electrode"
+    },
+    {
+      "mission": 11,
+      "step": "report",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "rank-five",
+      "place": "galaxy-hall-1f",
+      "kind": "rank",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "gaeric",
+      "place": "icepeak-arena",
+      "kind": "battle",
+      "actor": "Gaeric",
+      "battle": "gaeric_trial"
+    },
+    {
+      "mission": 12,
+      "step": "find-sabi",
+      "place": "alabaster-icelands",
+      "kind": "scene",
+      "actor": "Sabi",
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "doors",
+      "place": "snowpoint-temple",
+      "kind": "puzzle",
+      "actor": "Sabi",
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "trial",
+      "place": "snowpoint-temple-upper",
+      "kind": "battle",
+      "actor": "Sabi",
+      "battle": "sabi_trial"
+    },
+    {
+      "mission": 12,
+      "step": "roof",
+      "place": "snowpoint-temple-roof",
+      "kind": "battle",
+      "actor": "Braviary",
+      "battle": "braviary_trial"
+    },
+    {
+      "mission": 12,
+      "step": "eternal-ice",
+      "place": "avaluggs-legacy",
+      "kind": "item",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "prepare-balms",
+      "place": "icepeak-arena",
+      "kind": "scene",
+      "actor": "Gaeric",
+      "battle": null
+    },
+    {
+      "mission": 12,
+      "step": "quell",
+      "place": "icepeak-arena",
+      "kind": "noble",
+      "actor": "Avalugg",
+      "battle": "noble_avalugg"
+    },
+    {
+      "mission": 12,
+      "step": "report",
+      "place": "galaxy-hall-3f",
+      "kind": "dialogue",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "rift",
+      "place": "your-quarters",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "banishment",
+      "place": "galaxy-hall-3f",
+      "kind": "scene",
+      "actor": "Kamado",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "lian",
+      "place": "grandtree-arena",
+      "kind": "dialogue",
+      "actor": "Lian",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "mai",
+      "place": "deertrack-heights",
+      "kind": "dialogue",
+      "actor": "Mai",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "retreat",
+      "place": "ancient-retreat",
+      "kind": "scene",
+      "actor": "Volo",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "cogita",
+      "place": "cogita-tent",
+      "kind": "dialogue",
+      "actor": "Cogita",
+      "battle": null
+    },
+    {
+      "mission": 13,
+      "step": "ally",
+      "place": "ancient-retreat",
+      "kind": "choice",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 14,
+      "step": "arrive",
+      "place": "lake-verity",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 14,
+      "step": "alpha",
+      "place": "verity-cavern",
+      "kind": "battle-or-capture",
+      "actor": null,
+      "battle": "alpha_hisuian_goodra"
+    },
+    {
+      "mission": 14,
+      "step": "trial",
+      "place": "verity-cavern",
+      "kind": "trial",
+      "actor": "Mesprit",
+      "battle": null
+    },
+    {
+      "mission": 15,
+      "step": "arrive",
+      "place": "lake-valor",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 15,
+      "step": "alpha",
+      "place": "valor-cavern",
+      "kind": "battle-or-capture",
+      "actor": null,
+      "battle": "alpha_overqwil"
+    },
+    {
+      "mission": 15,
+      "step": "trial",
+      "place": "valor-cavern",
+      "kind": "trial",
+      "actor": "Azelf",
+      "battle": null
+    },
+    {
+      "mission": 16,
+      "step": "arrive",
+      "place": "lake-acuity",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 16,
+      "step": "alpha",
+      "place": "acuity-cavern",
+      "kind": "battle-or-capture",
+      "actor": null,
+      "battle": "alpha_hisuian_zoroark"
+    },
+    {
+      "mission": 16,
+      "step": "trial",
+      "place": "acuity-cavern",
+      "kind": "trial",
+      "actor": "Uxie",
+      "battle": null
+    },
+    {
+      "mission": 17,
+      "step": "forge",
+      "place": "shrouded-ruins",
+      "kind": "scene",
+      "actor": "Cogita",
+      "battle": null
+    },
+    {
+      "mission": 17,
+      "step": "rejoin",
+      "place": "galaxy-hall-1f",
+      "kind": "dialogue",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 17,
+      "step": "beni",
+      "place": "stone-portal",
+      "kind": "battle",
+      "actor": "Beni",
+      "battle": "beni_trial"
+    },
+    {
+      "mission": 17,
+      "step": "kamado",
+      "place": "temple-of-sinnoh",
+      "kind": "battle",
+      "actor": "Kamado",
+      "battle": "kamado_trial"
+    },
+    {
+      "mission": 17,
+      "step": "first",
+      "place": "temple-of-sinnoh",
+      "kind": "capture",
+      "actor": null,
+      "battle": "first_legend"
+    },
+    {
+      "mission": 18,
+      "step": "ore",
+      "place": "primeval-grotto",
+      "kind": "battle",
+      "actor": "Charm",
+      "battle": "charm_trial"
+    },
+    {
+      "mission": 18,
+      "step": "laventon",
+      "place": "galaxy-hall-1f",
+      "kind": "craft",
+      "actor": "Laventon",
+      "battle": null
+    },
+    {
+      "mission": 18,
+      "step": "counterpart",
+      "place": "temple-of-sinnoh",
+      "kind": "origin-noble",
+      "actor": null,
+      "battle": "counterpart_origin"
+    },
+    {
+      "mission": 19,
+      "step": "wake",
+      "place": "your-quarters",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 19,
+      "step": "survey",
+      "place": "galaxy-hall-1f",
+      "kind": "dialogue",
+      "actor": "Cyllene",
+      "battle": null
+    },
+    {
+      "mission": 20,
+      "step": "heights",
+      "place": "heights-camp",
+      "kind": "dialogue",
+      "actor": "Volo",
+      "battle": null
+    },
+    {
+      "mission": 20,
+      "step": "alpha",
+      "place": "grueling-grove",
+      "kind": "battle-or-capture",
+      "actor": null,
+      "battle": "alpha_vespiquen"
+    },
+    {
+      "mission": 20,
+      "step": "consult",
+      "place": "cogita-tent",
+      "kind": "dialogue",
+      "actor": "Cogita",
+      "battle": null
+    },
+    {
+      "mission": 21,
+      "step": "mesprit",
+      "place": "verity-cavern",
+      "kind": "capture",
+      "actor": "Mesprit",
+      "battle": "mesprit"
+    },
+    {
+      "mission": 21,
+      "step": "azelf",
+      "place": "valor-cavern",
+      "kind": "capture",
+      "actor": "Azelf",
+      "battle": "azelf"
+    },
+    {
+      "mission": 21,
+      "step": "uxie",
+      "place": "acuity-cavern",
+      "kind": "capture",
+      "actor": "Uxie",
+      "battle": "uxie"
+    },
+    {
+      "mission": 21,
+      "step": "plate",
+      "place": "hisui-lake-trials",
+      "kind": "item",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 22,
+      "step": "heatran",
+      "place": "lava-dome-sanctum",
+      "kind": "capture",
+      "actor": "Heatran",
+      "battle": "heatran"
+    },
+    {
+      "mission": 23,
+      "step": "cresselia",
+      "place": "moonview-arena",
+      "kind": "capture",
+      "actor": "Cresselia",
+      "battle": "cresselia"
+    },
+    {
+      "mission": 24,
+      "step": "open-door",
+      "place": "snowpoint-temple-b1f",
+      "kind": "puzzle",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 24,
+      "step": "regigigas",
+      "place": "snowpoint-temple-b1f",
+      "kind": "capture",
+      "actor": "Regigigas",
+      "battle": "regigigas"
+    },
+    {
+      "mission": 25,
+      "step": "rematch",
+      "place": "prelude-beach",
+      "kind": "battle",
+      "actor": "Kamado",
+      "battle": "kamado_rematch"
+    },
+    {
+      "mission": 25,
+      "step": "report",
+      "place": "cogita-tent",
+      "kind": "dialogue",
+      "actor": "Cogita",
+      "battle": null
+    },
+    {
+      "mission": 26,
+      "step": "wood",
+      "place": "cogita-tent",
+      "kind": "trade",
+      "actor": "Cogita",
+      "battle": null
+    },
+    {
+      "mission": 26,
+      "step": "plaza",
+      "place": "sacred-plaza",
+      "kind": "dialogue",
+      "actor": "Volo",
+      "battle": null
+    },
+    {
+      "mission": 26,
+      "step": "volo",
+      "place": "temple-of-sinnoh",
+      "kind": "battle",
+      "actor": "Volo",
+      "battle": "volo_final"
+    },
+    {
+      "mission": 26,
+      "step": "giratina",
+      "place": "temple-of-sinnoh",
+      "kind": "battle-sequence",
+      "actor": "Giratina",
+      "battle": "giratina_altered_then_origin"
+    },
+    {
+      "mission": 27,
+      "step": "seek-all",
+      "place": "hisui",
+      "kind": "dex",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 27,
+      "step": "flute",
+      "place": "temple-of-sinnoh",
+      "kind": "scene",
+      "actor": null,
+      "battle": null
+    },
+    {
+      "mission": 27,
+      "step": "arceus",
+      "place": "hall-of-origin",
+      "kind": "noble",
+      "actor": "Arceus",
+      "battle": "arceus_challenge"
+    }
+  ]
+}
