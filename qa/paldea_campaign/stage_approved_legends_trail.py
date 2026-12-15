@@ -25,8 +25,8 @@ TRIALS={
 # requires actual connected floor and reserves distinct adjacent standing cells.
 PREFER={
  "sky":(("first",(30,37)),("rematch",(22,30)),("den_in",(17,26))),
- "steel":(("trace1",(48,36)),("trace2",(54,31)),("first",(60,27)),("trace3",(63,27)),
-          ("trace4",(65,26)),("rematch",(68,25)),("den_in",(71,25))),
+ "steel":(("den_in",(66,25)),("rematch",(63,27)),("trace4",(60,25)),("trace3",(58,28)),
+          ("first",(56,30)),("trace2",(52,32)),("trace1",(48,36))),
  "dragon":(("bait",(38,32)),("first",(39,30)),("rematch",(42,30)),
            ("tatsugiri",(41,31)),("den_in",(37,30))),
 }
@@ -65,7 +65,7 @@ def place(floor,anchor,preferences,reserved=()):
         rank=lambda pos:(abs(pos[0]-target[0])+abs(pos[1]-target[1]),pos[1],pos[0])
         candidates=sorted(floor-{anchor}-taken-stands,key=rank)
         for position in candidates:
-            if rank(position)[0]>8:break
+            if rank(position)[0]>12:break
             safe=connected(floor-taken-{position},anchor)
             choices=sorted((set(neighbors(position))&safe)-stands,key=rank)
             if choices and stands<=safe:
@@ -73,7 +73,7 @@ def place(floor,anchor,preferences,reserved=()):
                 taken.add(position)
                 stands.add(choices[0])
                 break
-        require(step in rows,f"Could not bind {step} to connected approved floor near {target}")
+        require(step in rows,f"Could not bind {step} to connected approved floor near {target}: {rows}")
     return rows
 
 class NativeMap:
