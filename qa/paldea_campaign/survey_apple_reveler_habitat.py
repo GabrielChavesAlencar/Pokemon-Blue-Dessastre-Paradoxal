@@ -24,7 +24,9 @@ def digest(b): return sha256(b).hexdigest()
 def dist(p,q): return abs(p[0]-q[0])+abs(p[1]-q[1])
 
 def survey(base,archive,mid):
+    base,archive=(p.resolve(strict=True) for p in (base,archive))
     expected_art,shape,box,gates,anchor=CONFIG[mid]
+    gates=set(gates)
     names=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     owner,slug,*_=SITES[mid]
     require([k for k,v in names.items() if v["id"]==mid]==["paldea:sv:"+owner],"Unexpected map owner")
@@ -58,12 +60,16 @@ def survey(base,archive,mid):
     l,r,t,b=box
     protected={p for p in floor if any(dist(p,s)<=3 for s in events|gates) or not (l<=p[0]<=r and t<=p[1]<=b)}
     eligible=sorted(runway-protected)
-    classified={k:[] for k in ("grass","tall_grass","road","rock","mixed_dry","unverified")}
+    classified={k:[] for k in ("grass","tall_grass","road","prairie_road","rock","mixed_dry","unverified")}
     for p in eligible:
         vals=samples(art,p)
         name=next((k for k,pal in (("grass",GRASS),("tall_grass",TALL),("road",PATH),("rock",ROCK))
                    if sum(x in pal for x in vals)>=27),"mixed_dry"
                  if sum(x in GRASS|TALL|PATH|ROCK for x in vals)>=32 else "unverified")
+        if name=="road":
+            near=[(p[0]+dx,p[1]+dy) for dx,dy in ((0,-1),(1,0),(0,1),(-1,0))]
+            if sum(sum(v in (GRASS|TALL) for v in samples(art,n))>=27 for n in near)>=2:
+                name="prairie_road"
         classified[name].append(p)
     return {"id":mid,"owner":owner,"art_sha":expected_art,"shape":shape,"palette_sha":digest(palette),
       "native_sha":digest(native),"geometry_sha":digest(geometry),"slot":mp.attrs["@tileset_id"],
