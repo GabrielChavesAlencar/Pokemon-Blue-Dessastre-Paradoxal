@@ -97,9 +97,21 @@ module PaldeaCascarrafaKofu
 
   module RegionalWugtrio
     def types
-      return [:WATER] if species==:WUGTRIO && instance_variable_get(:@paldea_kofu_water)==true
+      return [:WATER] if PaldeaCascarrafaKofu.original_wugtrio?(self)
       super
     end
+  end
+
+  def self.original_wugtrio?(foe)
+    foe.species==:WUGTRIO && foe.equal?(@water_foe)
+  end
+
+  def self.with_water_foe(foe)
+    old=@water_foe
+    @water_foe=foe
+    yield
+  ensure
+    @water_foe=old
   end
 
   def self.native(team)
@@ -121,18 +133,16 @@ module PaldeaCascarrafaKofu
       return nil unless foe.species==species && foe.level==level
       foe.ability=ability
       return nil unless foe.ability_id==ability
-      if species==:WUGTRIO
-        Pokemon.prepend(RegionalWugtrio) unless Pokemon.ancestors.include?(RegionalWugtrio)
-        foe.instance_variable_set(:@paldea_kofu_water,true)
-        return nil unless foe.types==[:WATER]
-      end
+
     end
+    Pokemon.prepend(RegionalWugtrio) unless Pokemon.ancestors.include?(RegionalWugtrio)
+    water_foe=trainer.party.find { |p| p.species==:WUGTRIO }
     Battle::AI.prepend(FinalTeraOnly) unless Battle::AI.ancestors.include?(FinalTeraOnly)
     %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
     setBattleRule("outcomeVar",0)
     begin
       @native_active=true
-      TrainerBattle.start_core(trainer)
+      with_water_foe(water_foe) { TrainerBattle.start_core(trainer) }
     ensure
       @native_active=false
       $game_temp.clear_battle_rules
