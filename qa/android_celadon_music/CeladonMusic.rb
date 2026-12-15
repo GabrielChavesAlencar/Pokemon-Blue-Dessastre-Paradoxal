@@ -47,6 +47,81 @@ module BluePocoCeladonMusic
     nil
   end
 
+  ERIKA_KEY = "KANTO_124_001"
+  ERIKA_TYPE = :BLUE_KANTO_LEADER_ERIKA
+  ERIKA_TRACK = 27
+
+  def self.install_erika!(crypto, expected_sha)
+    return false unless defined?(BlueKantoPilot) && BlueKantoPilot.respond_to?(:battle)
+    return false unless defined?(BlueMusic) && BlueMusic.respond_to?(:entry)
+    return false unless Object.private_method_defined?(:pbGetTrainerBattleBGM) &&
+                        Object.private_method_defined?(:pbGetTrainerBattleBGMFromType)
+    file=filename(ERIKA_TRACK)
+    @erika_track=File.file?(file) && !File.symlink?(file) &&
+                 crypto.sha256(File.binread(file))==expected_sha
+    return false unless @erika_track
+    BlueKantoPilot.singleton_class.prepend(ErikaEvent) unless BlueKantoPilot.singleton_class.ancestors.include?(ErikaEvent)
+    Object.prepend(ErikaTrainerCue) unless Object.ancestors.include?(ErikaTrainerCue)
+    true
+  end
+
+  def self.erika_map?
+    $game_map && $game_map.map_id==381 && @maps && @maps.key?(381)
+  end
+
+  def self.trainer_type_is_erika?(value)
+    value=value.id if value.respond_to?(:id)
+    value.to_s==ERIKA_TYPE.to_s
+  end
+
+  def self.erika_cue
+    return nil unless @erika_track && erika_map? && Thread.current[:blue_poco_celadon_erika]
+    row=BlueMusic.entry("global","gym")
+    return nil if row && row[1]=="mute"
+    file=filename(ERIKA_TRACK)
+    return nil unless File.file?(file) && !File.symlink?(file)
+    RPG::AudioFile.new("Blue_Kanto_FRLG_#{ERIKA_TRACK}",85,100)
+  rescue SystemCallError
+    nil
+  end
+
+  module ErikaEvent
+    def battle(type, name, key=nil, version=0)
+      thread=Thread.current
+      prior=thread[:blue_poco_celadon_erika]
+      thread[:blue_poco_celadon_erika]=BluePocoCeladonMusic.erika_map? &&
+        type==BluePocoCeladonMusic::ERIKA_TYPE && name=="Erika" &&
+        key==BluePocoCeladonMusic::ERIKA_KEY && version==0
+      super
+    ensure
+      thread[:blue_poco_celadon_erika]=prior if thread
+    end
+  end
+
+  module ErikaTrainerCue
+    private
+    def pbGetTrainerBattleBGM(trainers, *args, **kwargs)
+      battlers=Array(trainers)
+      if battlers.length==1
+        trainer=battlers.first
+        if trainer.respond_to?(:trainer_type) && trainer.respond_to?(:name) && trainer.name=="Erika" &&
+           BluePocoCeladonMusic.trainer_type_is_erika?(trainer.trainer_type)
+          cue=BluePocoCeladonMusic.erika_cue
+          return cue if cue
+        end
+      end
+      super
+    end
+
+    def pbGetTrainerBattleBGMFromType(type, *args, **kwargs)
+      if BluePocoCeladonMusic.trainer_type_is_erika?(type)
+        cue=BluePocoCeladonMusic.erika_cue
+        return cue if cue
+      end
+      super
+    end
+  end
+
   module Overworld
     def apply_map(game_map)
       prior=super
