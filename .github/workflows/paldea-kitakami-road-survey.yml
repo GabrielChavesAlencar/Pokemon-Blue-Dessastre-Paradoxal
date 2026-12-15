@@ -6,6 +6,7 @@ on:
       - 'qa/paldea_campaign/stage_approved_blueberry_savanna_walk.py'
       - 'qa/paldea_campaign/*savanna_habitat*'
       - 'qa/paldea_campaign/*canyon_habitat*'
+      - 'qa/paldea_campaign/*polar_habitat*'
       - 'qa/paldea_campaign/stage_approved_blueberry_lacey_duel.py'
       - 'qa/paldea_campaign/paldea_blueberry_physical_lacey_duel.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_physical_lacey_duel.rb'
@@ -365,6 +366,20 @@ jobs:
         with:
           name: paldea-canyon-habitat-qa-delta
           path: ${{ runner.temp }}/paldea-blueberry-canyon-habitat
+          if-no-files-found: error
+          retention-days: 10
+      - name: Compile the certified southern Polar snowfield and compose three siblings
+        run: |
+          set -euo pipefail
+          src="$PWD/.paldea-habitat-source/qa/paldea_campaign"
+          proof="$RUNNER_TEMP/paldea-blueberry-polar-habitat"
+          PYTHONPATH="$src:$PWD" python qa/paldea_campaign/stage_approved_polar_habitat.py --base "$RUNNER_TEMP/paldea-blueberry-savanna-walk" --archive .paldea-approved/docs/mapas-aprovados/paldea --contract "$src" --savanna "$RUNNER_TEMP/paldea-blueberry-savanna-habitat" --canyon "$RUNNER_TEMP/paldea-blueberry-canyon-habitat" --out "$proof"
+          ruby qa/paldea_campaign/test_paldea_polar_habitat.rb "$proof-compose-check" "$RUNNER_TEMP/paldea-savanna-pokemon.txt" "$RUNNER_TEMP/paldea-canyon-forms.txt"
+          (cd "$proof" && find Data preimage -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt && sha256sum blueberry-polar-habitat-source.json >> SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-polar-habitat-qa-delta
+          path: ${{ runner.temp }}/paldea-blueberry-polar-habitat
           if-no-files-found: error
           retention-days: 10
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
