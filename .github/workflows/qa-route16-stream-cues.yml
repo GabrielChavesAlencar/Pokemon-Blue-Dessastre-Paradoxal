@@ -1,0 +1,70 @@
+name: Route 16 original-cue preparation only
+on:
+  push:
+    branches: [qa/android-route16-source-audio-20261215]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audio-preparation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: .:scripts/regions
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage the one new track without touching the game or route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; fi
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16921517875/zip" -o "$RUNNER_TEMP/celadon-cues.zip"
+          printf '%s  %s\n' ea0f4604c1320ac7437debdd0dfd26082610df173a9e87c86fc407df59782ab1 "$RUNNER_TEMP/celadon-cues.zip" | sha256sum -c -
+          python3 - <<'PY'
+          from hashlib import sha256, sha1
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json, os, subprocess
+          p = Path(os.environ["RUNNER_TEMP"])
+          with ZipFile(p/"celadon-cues.zip") as z:
+              wrap = json.loads(z.read("receipt.json"))
+              rel = "Audio/BGM/Blue_Kanto_FRLG_40.ogg"
+              pin40 = sha256(z.read("overlay/"+rel)).hexdigest()
+              assert wrap["after"][rel] == pin40
+          existing = Path("android/poco-kanto-20261215-v6/overlay/Audio/BGM/Blue_Kanto_FRLG_32.ogg")
+          pin32 = sha256(existing.read_bytes()).hexdigest()
+          assert pin32 == "6296ec387f4536e24b22e7480e689f0bb03981dd7b458a24c72e97c21dbde84e"
+          source = Path("assets/music/kanto/BGM/1-15. Pewter City.mp3")
+          raw = source.read_bytes()
+          assert sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest() == "e6f59ef44fc22f9b69c06da2286ef9e941dbf5e0"
+          out = p/"r16-gate-audio-only"
+          dest = out/"Audio/BGM/Blue_Kanto_FRLG_15.ogg"
+          dest.parent.mkdir(parents=True)
+          subprocess.run(["ffmpeg","-nostdin","-v","error","-i",str(source),"-map","0:a:0",
+                          "-map_metadata","-1","-fflags","+bitexact","-flags:a","+bitexact","-c:a","libvorbis","-q:a","5",str(dest)],check=True)
+          def probe(p):
+              raw = subprocess.check_output(["ffprobe","-v","error","-select_streams","a:0",
+                     "-show_entries","stream=codec_name,duration","-of","json",str(p)])
+              stream, = json.loads(raw)["streams"]
+              return stream["codec_name"], float(stream["duration"])
+          codec, duration = probe(dest)
+          assert codec == "vorbis" and abs(duration - probe(source)[1]) < 0.10
+          hashes = {"15":sha256(dest.read_bytes()).hexdigest(),"32":pin32,"40":pin40}
+          receipt = {"schema":1,"soundtrack_by_donor":{"136":32,"137":15,"138":40},"sha256":hashes,
+                     "new_assets":["Audio/BGM/Blue_Kanto_FRLG_15.ogg"],"mapids_allocated":False,
+                     "route_mounted":False,"battle_audio_changed":False,"native_playtest":False}
+          (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          print("KANTO_ROUTE16_ASSET_PREPARED", hashes)
+          PY
+      - name: Check validator and negative controls when present
+        run: |
+          if test -f qa/android_route16_audio/test_validate.py; then
+            python3 -m unittest discover -s qa/android_route16_audio -v
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: route16-gate-ogg-only-not-installable
+          path: ${{ runner.temp }}/r16-gate-audio-only
+          retention-days: 7
