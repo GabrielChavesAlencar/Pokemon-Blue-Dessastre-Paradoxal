@@ -199,6 +199,22 @@ def main():
         ("KANTO",352,{"Lavender Town","Lavender","Cidade de Lavender","Kanto - Lavender Town"}, "MAPSEC_LAVENDER_TOWN"),
         ("HOENN",2000,{"Littleroot Town","Littleroot","Cidade de Littleroot","Hoenn - Littleroot Town","Hoenn - Littleroot","BlueLab_hoenn_Littleroot Town"}, "MAPSEC_LITTLEROOT_TOWN"),
     ]
+    # Exact explicit signed native label matches, never an ID/range guess.
+    hoenn_more=(
+        (2001, "BlueLab_hoenn_Route 101", "MAPSEC_ROUTE_101", [[4,10]]),
+        (2006, "BlueLab_hoenn_Oldale Town", "MAPSEC_OLDALE_TOWN", [[4,9]]),
+        (2010, "BlueLab_hoenn_Petalburg City", "MAPSEC_PETALBURG_CITY", [[1,9]]),
+        (2035, "BlueLab_hoenn_Mauville City", "MAPSEC_MAUVILLE_CITY", [[8,6],[9,6]]),
+        (2042, "BlueLab_hoenn_Verdanturf Town", "MAPSEC_VERDANTURF_TOWN", [[4,6]]),
+        (2047, "BlueLab_hoenn_Fallarbor Town", "MAPSEC_FALLARBOR_TOWN", [[3,0]]),
+        (2052, "BlueLab_hoenn_Lavaridge Town", "MAPSEC_LAVARIDGE_TOWN", [[5,3]]),
+        (2058, "BlueLab_hoenn_Fortree City", "MAPSEC_FORTREE_CITY", [[12,0]]),
+        (2077, "BlueLab_hoenn_Sootopolis City", "MAPSEC_SOOTOPOLIS_CITY", [[21,7]]),
+        (2095, "BlueLab_hoenn_Route 102", "MAPSEC_ROUTE_102", [[2,9],[3,9]]),
+    )
+    for mid,label,sec,cells in hoenn_more:
+        assert hgeom[sec]==cells and mid in bodies
+        proposal.append(("HOENN",mid,{label},sec))
     proposed = [classify(mid,nn,sec,kgeom if region=="KANTO" else hgeom,names,bodies,region) for region,mid,nn,sec in proposal]
     # Independent same-project native attestation; source lanes are not merged.
     # The physical Map372 body was read/checked elsewhere, never extracted here.
@@ -211,14 +227,13 @@ def main():
         "corroborating_source_commit":"2739f357ee966f0204f90b056773c6a605dc988b",
         "corroborating_static_run":49630065275,"owned_section_reference":True,
         "section_ref_only_not_runtime_position":True,"armed_fly":False,"fly_location":None})
-    assert [r["map_id"] for r in proposed if r["owned_section_reference"]] == [2000,372]
+    all_supported=(2000,)+tuple(row[0] for row in hoenn_more)+(372,)
+    assert tuple(r["map_id"] for r in proposed if r["owned_section_reference"]) == all_supported
     assert all(not r["armed_fly"] and r["fly_location"] is None for r in proposed)
-    signed_hoenn_ids=(2000,2001,2006,2010,2035,2042,2047,2052,2058,2077,2095)
     out={"format":1,"scope":"nonboot original graphics references, no packaged game and no native joins",
          "native_town_map_written":False,"fly_points_armed":0,"map_positions_written":False,
          "mapinfo_archive_sha256":ARCHIVE,"section_reference_proposals":proposed,
-         "other_signed_hoenn_bodies_for_audit":[{"map_id":mid,"label":names[str(mid)],"body_sha256":bodies[mid],
-            "armed_fly":False} for mid in signed_hoenn_ids if mid != 2000],"regions":{}}
+         "regions":{}}
     for region,source,geometry in (("KANTO",kanto,kgeom),("HOENN",hoenn,hgeom)):
         bitmap,report=render(source,region)
         # Do not publish the donor's graphics or create a live Graphics folder.
