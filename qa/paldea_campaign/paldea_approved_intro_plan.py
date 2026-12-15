@@ -63,7 +63,7 @@ def plan(root):
     # The player attempts the gear early, then performs the authentic order.
     trigger("action",GEAR,(18,12),(19,12),0,(HOME,18,12),"none")
     trigger("action",STAIRS,(7,7),(6,7),0,(HOME,52,14),"none")
-    trigger("touch",MOM,(51,16),(51,15),1,(HOME,51,15),"mom")
+    trigger("touch",MOM,(51,14),(51,15),1,(HOME,51,15),"mom")
     trigger("action",STAIRS,(52,14),(52,13),0,(HOME,7,7),"mom")
     trigger("action",GEAR,(18,12),(19,12),0,(HOME,18,12),"gear")
     trigger("action",STAIRS,(7,7),(6,7),0,(HOME,52,14),"gear")
