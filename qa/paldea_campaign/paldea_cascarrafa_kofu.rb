@@ -131,17 +131,17 @@ module PaldeaCascarrafaKofu
   def self.prepare_tm
     # Regional aliases avoid the donor's differently named/numbered TMs.
     candidate=GameData::Item.try_get(ITEM)
-    return candidate.is_machine? && candidate.move==:CHILLINGWATER &&
+    return candidate.is_TM? && candidate.move==:CHILLINGWATER &&
            candidate.has_flag?(ITEM_FLAG) if candidate
     return false unless GameData::Move.exists?(:CHILLINGWATER)
     donor=GameData::Item.try_get(:TM021)
     return false unless donor && donor.is_machine?
     GameData::Item.register({id:ITEM,real_name:"MT022",real_name_plural:"MT022",
       real_description:"Ensina o golpe Chilling Water.",move: :CHILLINGWATER,
-      pocket:donor.pocket,field_use:donor.field_use,price:0,sell_price:0,
+      pocket:donor.pocket,field_use:3,price:0,sell_price:0,
       consumable:false,flags:[ITEM_FLAG]})
     obj=GameData::Item.try_get(ITEM)
-    obj && obj.is_machine? && obj.move==:CHILLINGWATER && obj.has_flag?(ITEM_FLAG)
+    obj && obj.is_TM? && obj.move==:CHILLINGWATER && obj.has_flag?(ITEM_FLAG)
   end
 
   EXTERIOR_CLERK=Q::MAPS.fetch(:desk).last
@@ -197,4 +197,14 @@ module PaldeaCascarrafaKofu
     end
     result
   end
+end
+
+# Item database is in-memory; restore the regional record after a cold Continue
+# before opening the bag, including saves that left Paldea after claiming it.
+if defined?(EventHandlers)
+  EventHandlers.add(:on_enter_map,:paldea_restore_kofu_tm,proc { |_prior|
+    gym=PaldeaCascarrafaKofu
+    world=$PokemonGlobal
+    gym.prepare_tm if world && gym::A.current_state(world)[gym::TM]==true
+  })
 end
