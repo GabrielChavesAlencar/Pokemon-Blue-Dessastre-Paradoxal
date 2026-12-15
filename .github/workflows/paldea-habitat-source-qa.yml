@@ -81,3 +81,28 @@ jobs:
           name: paldea-coastal-habitats-qa-delta
           path: ${{ runner.temp }}/paldea-coastal-encounters/
           if-no-files-found: error
+
+  south-one-signed-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage dry prairie on signed 8012 (source only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16878829103/zip" > "$RUNNER_TEMP/paldea-south-one-violet.zip"
+          echo "58c708df549cac75b13603e25b14fb090158cf0425d7c52fdffe59abe0ea373e  $RUNNER_TEMP/paldea-south-one-violet.zip" | sha256sum -c -
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_south_one_habitat.py "$RUNNER_TEMP/paldea-south-one-violet.zip" 241 "$RUNNER_TEMP/paldea-south-one-encounters"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-south-one-habitat-qa-delta
+          path: ${{ runner.temp }}/paldea-south-one-encounters/
+          if-no-files-found: error
