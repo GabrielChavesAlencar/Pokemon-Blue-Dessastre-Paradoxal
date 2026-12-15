@@ -17,6 +17,27 @@ module PaldeaGymBattleKit
     end
   end
 
+  module OwnedTypes
+    def types
+      PaldeaGymBattleKit.battle_types_for(self) || super
+    end
+  end
+
+  # The typed object is a specific temporary enemy, not species-wide or Pokemon save data.
+  def self.battle_types_for(pokemon)
+    types=@profile && @profile[pokemon]
+    types&.dup
+  end
+
+  def self.with_owned_types(owned)
+    prior=@profile
+    @profile={}.compare_by_identity
+    owned.each { |pokemon,types| @profile[pokemon]=types.dup.freeze }
+    yield
+  ensure
+    @profile=prior
+  end
+
   def self.active_ace
     @active_ace
   end
@@ -32,7 +53,7 @@ module PaldeaGymBattleKit
     true
   end
 
-  def self.battle(type,name,team)
+  def self.battle(type,name,team,types:{})
     return nil if @in_match || BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
     return nil unless GameData::TrainerType.exists?(type)
     return nil unless team.count { |row| row[5] }<=1
@@ -63,12 +84,17 @@ module PaldeaGymBattleKit
     if tera && !Battle::AI.ancestors.include?(AceTeraOnly)
       Battle::AI.prepend(AceTeraOnly)
     end
+    return nil unless types.keys.all? { |i| i.is_a?(Integer) && i>=0 && i<trainer.party.length }
+    if !types.empty? && !Pokemon.ancestors.include?(OwnedTypes)
+      Pokemon.prepend(OwnedTypes)
+    end
+    qualified=types.map { |index,profile| [trainer.party[index],profile] }
     begin
       @in_match=true
       @active_ace=tera ? [tera[0],tera[5]].freeze : nil
       %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
       setBattleRule("outcomeVar",0)
-      TrainerBattle.start_core(trainer)
+      with_owned_types(qualified) { TrainerBattle.start_core(trainer) }
     ensure
       @active_ace=nil
       @in_match=false
