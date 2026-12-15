@@ -97,7 +97,7 @@ module PaldeaApprovedIntroNative
   CLINIC_LINES=[
     "Nemona: Aqui você pode recuperar sua equipe de graça. O balcão azul é a loja e o terminal é a Máquina de MTs.",
     "Nemona: Para começar, tome 5.000 LP e alguns materiais para fabricar MTs.",
-    NURSE_ASK,NURSE_ASK,"Sua equipe está recuperada! Volte sempre!"
+    NURSE_ASK,NURSE_ASK,"Sua equipe está recuperada! Volte sempre."
   ].freeze
 
   def self.party_condition
