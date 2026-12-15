@@ -196,7 +196,7 @@ def run(game,fixture,mesa,report,*,intro=False):
     lines=native.read_text(encoding="ascii").splitlines()
     if intro:
         need(len(lines)==1,"Intro witness has extra rows")
-        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls=lines[0].split("\t")
+        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls,wild_cash_delta=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
         need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_LECHONK_CAPTURE_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
@@ -204,7 +204,7 @@ def run(game,fixture,mesa,report,*,intro=False):
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
-                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls)}
+                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta)}
     else:
         bound,marker=lines[0].split("\t")
         rows=[]

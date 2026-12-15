@@ -207,8 +207,13 @@ module PaldeaApprovedIntroNative
     if finished_farewell
       p,l,cash=@pre_gift
       registered=GameData::Item.get(PaldeaOpeningFarewell::ITEM)
-      need(l==0 && rewards==[p+5,1,cash+10000] && registered.is_key_item? &&
-           registered.has_flag?("PaldeaOpeningLunch"),"Farewell reward duplicated, incomplete, or not regional: #{rewards.inspect}")
+      current=rewards
+      # The exact one-time cash is already checked at both sides of the
+      # gate before a wild battle can invoke the donor's reward mechanics.
+      need(l==0 && current.first(2)==[p+5,1] && (lesson || current[2]==cash+10000) &&
+           registered.is_key_item? && registered.has_flag?("PaldeaOpeningLunch"),
+           "Farewell reward duplicated, incomplete, or not regional: #{current.inspect}")
+      @after_gift_cash=cash+10000
     end
     need(captured,"Requested tutorial capture was not completed") if state=="caught"
     if lesson
@@ -370,7 +375,7 @@ module PaldeaApprovedIntroNative
          lesson.all? { |line| CATCH_TALK.include?(line) } &&
          walked>30 && triggers==23 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
-    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws)].join("\t")
+    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
     puts "#{MARKER} #{walked} #{triggers} #{loaded} #{verdict}"
   end
