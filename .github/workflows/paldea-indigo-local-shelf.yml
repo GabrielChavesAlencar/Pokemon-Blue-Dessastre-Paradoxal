@@ -1,0 +1,41 @@
+name: Paldea Indigo local E07 E08 shelf proof
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/stage_approved_indigo_local_shelf.py'
+      - '.github/workflows/paldea-indigo-local-shelf.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated-original-shelf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .indigo-approved
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/cavernas/e07-galeria-alta-do-noivern/mapa.png
+            docs/mapas-aprovados/paldea/cavernas/e08-desvio-paradox-underdepths/mapa.png
+      - name: Prove exactly one original local route or preserve seals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16923391077/zip" > "$RUNNER_TEMP/chamber.zip"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_indigo_local_shelf.py "$RUNNER_TEMP/chamber.zip" .indigo-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/indigo-shelf"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: indigo-local-shelf-proof-no-runtime
+          path: ${{ runner.temp }}/indigo-shelf
+          if-no-files-found: error
