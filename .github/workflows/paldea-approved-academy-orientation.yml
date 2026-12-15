@@ -1,0 +1,19 @@
+name: Paldea - validar itinerário da Academia até a primeira noite (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/*academy_orientation*'
+      - '.github/workflows/paldea-approved-academy-orientation.yml'
+permissions:
+  contents: read
+jobs:
+  ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar ordem das cenas, versão e presente de Arven
+        run: ruby qa/paldea_campaign/test_paldea_academy_orientation.rb
