@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/stage_approved_provincial_approaches.py'
       - 'qa/paldea_campaign/mount_approved_last_base_art.py'
       - 'qa/paldea_campaign/mount_approved_area_zero_caves.py'
       - 'qa/paldea_campaign/mount_approved_blueberry_caves_rooms.py'
@@ -144,6 +145,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_area_zero_caves.py --base "$RUNNER_TEMP/paldea-blueberry-rooms-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-area-zero-caves"
           python qa/paldea_campaign/mount_approved_last_base_art.py --base "$RUNNER_TEMP/paldea-area-zero-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-caves"
           python qa/paldea_campaign/mount_approved_last_base_art.py --base "$RUNNER_TEMP/paldea-provincial-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lighthouse-lab" --lighthouse
+          python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-lighthouse-lab" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-approaches"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -168,5 +170,6 @@ jobs:
             ${{ runner.temp }}/paldea-area-zero-caves/area-zero-caves-receipt.json
             ${{ runner.temp }}/paldea-provincial-caves/provincial-caves-and-eatery-receipt.json
             ${{ runner.temp }}/paldea-lighthouse-lab/lighthouse-lab-receipt.json
+            ${{ runner.temp }}/paldea-provincial-approaches/provincial-approaches-receipt.json
           if-no-files-found: error
           retention-days: 14
