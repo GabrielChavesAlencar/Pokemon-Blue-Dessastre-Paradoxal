@@ -10,10 +10,10 @@ O [artefato exato](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastr
 
 ## Travessia Oeste
 
-- Ramo jogável em fonte QA: Cortondo ↔ Província Oeste 1 ↔ Cascarrafa ↔ Deserto Asado ↔ Porto Marinada. As quatro transferências existentes de Cascarrafa/Asado/Porto e o roteiro de Kofu são preservados.
+- Itinerário compilado em QA: Cortondo ↔ Província Oeste 1 ↔ Cascarrafa ↔ Deserto Asado ↔ Porto Marinada. As quatro transferências existentes de Cascarrafa/Asado/Porto e o roteiro de Kofu são preservados.
 - Cortondo e Província Oeste 1 ganharam uma dupla de transferências por ação, guardadas pela abertura da Caça ao Tesouro; a aproximação foi certificada em 97 quadrados adicionados nos dois mapas.
 - O desenho aprovado não continha a ponte pequena usada no caminho original. Adicionamos camada reversível e visível, com peças originais do primeiro plano da ponte da Rota 120 de Hoenn, giradas para encaixar nas duas margens. Nenhum PNG aprovado mudou. Com a ponte, há 116 passos de testemunha entre a entrada de Cortondo e o término norte de Oeste 1, 61 quadrados a mais, e apenas um quadrado sobre água liberado: o próprio tablado. Indicar o tablado (66,40) como livre de encontros no futuro integrador de habitats. A câmara de Titã empacotada no mesmo mapa continua separada.
-- A saída nordeste de Oeste 1 e a saída sudeste de Cascarrafa ganharam mais duas transferências por ação e 54 quadrados de caminho de entrada na cidade. A passagem atravessa a rampa pavimentada e preserva os andares e a arena isolada do ginásio. O acesso para Medali e a travessia da Caverna de Alfornada não pertencem a esta entrega.
+- A saída norte de Oeste 1 e a saída sudeste de Cascarrafa ganharam mais duas transferências por ação e 54 quadrados de caminho de entrada na cidade. A passagem atravessa a rampa pavimentada e preserva os andares e a arena isolada do ginásio. O acesso para Medali e a travessia da Caverna de Alfornada não pertencem a esta entrega.
 
 ## Chave de vitória da Liga
 
