@@ -17,6 +17,10 @@ ROCK2="Paldea: guide breaks second rock [QA]"
 RESCUE="Paldea: Houndoom rescue [QA]"
 LEDGE="Paldea: Nemona at upper grotto ledge [QA]"
 DROP="Paldea: one-way drop to lighthouse road [QA]"
+ARVEN="Paldea: Arven at lighthouse facade [QA]"
+TOP="Paldea: ladder up to lighthouse lookout [QA]"
+DOWN="Paldea: ladder down from lighthouse lookout [QA]"
+LOOKOUT="Paldea: Nemona lighthouse lookout [QA]"
 GATE="Paldea: gate to Poco Path [QA]"
 BACK="Paldea: return to Cabo Poco [QA]"
 FAREWELL="Paldea: Mom's farewell [QA]"
@@ -125,6 +129,13 @@ def plan(root):
     trigger("action",LEDGE,(35,19),(35,20),0,(POCO,35,19),"swift")
     trigger("action",LEDGE,(35,19),(35,20),0,(POCO,35,19),"swift")
     trigger("action",DROP,(34,19),(33,19),0,(POCO,32,19),"swift")
-    lines.append(("save",POCO,32,19))
+    trigger("action",TOP,(24,8),(24,7),0,(POCO,24,8),"swift")
+    trigger("action",ARVEN,(25,10),(25,9),0,(POCO,25,10),"arven")
+    trigger("action",ARVEN,(25,10),(25,9),0,(POCO,25,10),"arven")
+    trigger("action",TOP,(24,8),(24,7),0,(POCO,24,2),"arven")
+    trigger("action",LOOKOUT,(24,2),(24,1),0,(POCO,24,2),"viewed")
+    trigger("action",LOOKOUT,(24,2),(24,1),0,(POCO,24,2),"viewed")
+    lines.append(("save",POCO,24,2))
+    trigger("action",DOWN,(24,2),(23,2),0,(POCO,24,8),"viewed")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

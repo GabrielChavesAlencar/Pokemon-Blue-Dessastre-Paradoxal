@@ -101,18 +101,24 @@ module PaldeaOpeningArven
   def self.native_battle
     return nil if BattleCreationHelperMethods.skip_battle?
     return nil unless GameData::TrainerType.exists?(TYPE) && GameData::Species.exists?(SPECIES) &&
-                      GameData::Species.get(SPECIES).abilities.first==ABILITY &&
+                      GameData::Ability.exists?(ABILITY) &&
                       MOVES.all? { |m| GameData::Move.exists?(m) }
     party=[{species:SPECIES,level:LEVEL,ability:ABILITY,ability_index:0,moves:MOVES.dup,gender:0,no_tera:true}]
     spec=GameData::Trainer.new({id:[TYPE,"Arven",0],trainer_type:TYPE,real_name:"Arven",
                                 version:0,items:[],pokemon:party})
+    trainer=spec.to_trainer
+    # Own this trainer instance only; do not borrow the global donor ability.
+    opponent=trainer.party.first
+    return nil unless trainer.party.length==1 && opponent.species==SPECIES && opponent.level==LEVEL
+    opponent.ability=ABILITY
+    return nil unless opponent.ability_id==ABILITY
     setBattleRule("single")
     setBattleRule("canLose")
     setBattleRule("cannotRun")
     setBattleRule("noPartner")
     setBattleRule("noMoney")
     setBattleRule("outcomeVar",0)
-    TrainerBattle.start_core(spec.to_trainer)
+    TrainerBattle.start_core(trainer)
   end
 
   def self.on_interact(id,event)
