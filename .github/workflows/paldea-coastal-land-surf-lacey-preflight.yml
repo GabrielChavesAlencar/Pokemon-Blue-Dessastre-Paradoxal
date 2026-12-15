@@ -1,0 +1,43 @@
+name: Paldea Coastal land, Surf and Lacey composition QA
+on:
+  push:
+    branches: [qa/paldea-open-world-encounters-20261215]
+    paths:
+      - '.github/workflows/paldea-coastal-land-surf-lacey-preflight.yml'
+      - 'qa/paldea_campaign/compose_coastal_land_surf_lacey.py'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  composition-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      PYTHONPATH: qa/paldea_campaign:qa/mapid_lab:scripts/regions
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve three existing signed source proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          inputs="$RUNNER_TEMP/coastal-proof"
+          mkdir "$inputs"
+          for id in 16903552615 16919428462 16920032970; do
+            curl --fail --silent --show-error --location --header "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$inputs/$id.zip"
+          done
+      - name: Verify old dry roster, maps, water, metadata and story events
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/compose_coastal_land_surf_lacey.py "$RUNNER_TEMP/coastal-proof" "$RUNNER_TEMP/coastal-reference"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-coastal-native-reference-no-boot
+          path: ${{ runner.temp }}/coastal-reference
+          retention-days: 6
+          if-no-files-found: error
