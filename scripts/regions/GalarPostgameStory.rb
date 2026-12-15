@@ -53,9 +53,8 @@ module BlueGalarPostgameStory
         return false unless row[:lab] && !row[:bede] && real_win?(witness,:ballonlea_postgame_bede)
         write(who,row,bede:true)
       when :plant_brother
-        required=SECOND_SHARED.keys+SECOND_VARIANT.fetch(@edition).keys
-        return false unless row[:bede] && row[:second]==required.sort && !row[:plant] &&
-          witness[:map_id]==PLANT && real_win?(witness,@edition==:sword ? :shielbert_plant : :sordward_plant)
+        role=plant_brother_role
+        return false unless role && witness[:map_id]==PLANT && real_win?(witness,role)
         write(who,row,plant:true)
       when :calm_opposite
         return false unless row[:plant] && !row[:calm] && at_site?(witness) &&
@@ -79,6 +78,14 @@ module BlueGalarPostgameStory
       else
         false
       end
+    end
+
+    def plant_brother_role
+      who=identity
+      row=who && state(who)
+      required=(SECOND_SHARED.keys+SECOND_VARIANT.fetch(@edition).keys).sort
+      return nil unless row&&row[:bede]&&row[:second]==required&&!row[:plant]
+      @edition==:sword ? :shielbert_plant : :sordward_plant
     end
 
     def complement_available?
