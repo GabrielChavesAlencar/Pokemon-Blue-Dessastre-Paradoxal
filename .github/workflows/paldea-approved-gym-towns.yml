@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/*paldea_klawf_trial.rb'
       - 'qa/paldea_campaign/*paldea_cortondo_katy.rb'
       - 'qa/paldea_campaign/stage_approved_cortondo_approach.py'
       - 'qa/paldea_campaign/stage_approved_cortondo_trial.py'
@@ -156,6 +157,7 @@ jobs:
           python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-provincial-approaches" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-travel"
           python qa/paldea_campaign/stage_approved_cortondo_trial.py --base "$RUNNER_TEMP/paldea-provincial-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-trial"
           ruby qa/paldea_campaign/test_paldea_cortondo_katy.rb
+          ruby qa/paldea_campaign/test_paldea_klawf_trial.rb
           python qa/paldea_campaign/stage_approved_cortondo_approach.py --base "$RUNNER_TEMP/paldea-cortondo-trial" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-approach"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
