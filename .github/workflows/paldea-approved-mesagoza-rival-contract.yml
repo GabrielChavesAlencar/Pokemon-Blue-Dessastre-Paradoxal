@@ -1,0 +1,19 @@
+name: Paldea - validar batalha de Nemona no portão de Mesagoza (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/*opening_mesagoza_gate*'
+      - '.github/workflows/paldea-approved-mesagoza-rival-contract.yml'
+permissions:
+  contents: read
+jobs:
+  ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Cobrir os três times, vitória, derrota e portão
+        run: ruby qa/paldea_campaign/test_paldea_opening_mesagoza_gate.rb
