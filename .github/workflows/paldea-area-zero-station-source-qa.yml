@@ -1,0 +1,21 @@
+name: Paldea Area Zero station code checks
+on:
+  push:
+    branches: [qa/paldea-area-zero-stations-20261215]
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Area Zero code (no gameplay)
+        working-directory: qa/paldea_campaign
+        run: |
+          ruby -c paldea_area_zero_physical.rb
+          ruby test_paldea_area_zero_story_gate.rb
+          ruby test_paldea_area_zero_physical.rb
+          python3 -m py_compile stage_approved_area_zero_stations.py
