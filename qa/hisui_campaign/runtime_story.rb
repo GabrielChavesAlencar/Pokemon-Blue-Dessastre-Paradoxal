@@ -5,8 +5,8 @@ module Hisui
   # Calls the host-neutral campaign logic from audited native events. The host
   # supplies synchronous handlers, which return evidence only after real engine actions.
   class StoryRuntime
-    def initialize(port:, catalog:, bindings:, handlers:)
-      @port, @catalog, @bindings, @handlers = port, catalog, bindings, handlers
+    def initialize(port:, catalog:, bindings:, handlers:, ready:)
+      @port, @catalog, @bindings, @handlers, @ready = port, catalog, bindings, handlers, ready
       @busy = false
     end
 
@@ -48,6 +48,9 @@ module Hisui
       }.freeze
       @busy = true
       begin
+        # Read-only preflight checks native inventory, clock, battle ownership and
+        # other preconditions BEFORE awarding items, consuming resources or battling.
+        return :hisui_not_ready unless @ready.call(args, @port.progress) == true
         evidence = action.call(args)
         return :hisui_cancelled unless evidence.is_a?(Hash)
         @port.story_result(map_id: map_id, mission: id, step_key: step_key, place: place,
