@@ -150,6 +150,8 @@ def stage(base,archive,out):
     (out/"blueberry-coastal-swim-source.json").write_text(json.dumps({"mapid":MID,"slot":slot,"tile":WATER,
         "actual_surf_receipt":"PaldeaLegendsTrail.swim_receipt?","native_surf_terrain_tag":7,"swim":sorted(wet),
         "island_bank":sorted(pocket),"approaches":markers,"previous_dry_walkable_unchanged":True,
+        "encounter_reservations":{"land":[stance for _,stance in SPOTS.values()],
+                                  "water":[tile for tile,_ in SPOTS.values()]},
         "previous_encounters_unchanged":True,"court_access":False,"campaign_installed":False,"engine_tested":False,
         "input_sha256":sha256(raw).hexdigest(),"output_sha256":sha256(payload).hexdigest()},indent=2)+"\n",encoding="utf-8")
     print("PALDEA_BB_COASTAL_SWIM_STATIC_OK",len(wet),len(pocket),len(markers),"court_sealed")
