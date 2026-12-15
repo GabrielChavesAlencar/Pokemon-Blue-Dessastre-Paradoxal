@@ -1,5 +1,4 @@
 # Headless native evidence on Windows Actions, never included in a playable build.
-require "json"
 module PaldeaApprovedOpeningNative
   MARKER="PALDEA_APPROVED_OPENING_NATIVE_GEOMETRY_OK".freeze
 
@@ -77,12 +76,24 @@ module PaldeaApprovedOpeningNative
     saves=File.realpath(File.join(profile,"saves"))
     need(File.basename(profile)=="paldea-native-profile" && nonce.match?(/\A[0-9a-f]{24}\z/) &&
          File.dirname(saves).downcase==profile.downcase && Dir.empty?(saves),"Not a throwaway Windows profile")
-    SaveData.send(:remove_const,:SAVE_DIR)
-    SaveData.const_set(:SAVE_DIR,saves.freeze)
+    {FILE_PATH:File.join(saves,"QA.rxdata"),SAVE_DIR:saves}.each do |name,value|
+      SaveData.send(:remove_const,name) if SaveData.const_defined?(name,false)
+      SaveData.const_set(name,value.freeze)
+    end
+    System.define_singleton_method(:data_directory) { saves }
     load "Data/paldea-native-raster.rb"
     Spriteset_Map.prepend(PaldeaApprovedRasterQA)
     load "Data/paldea-native-paldea-opening-starter.rb"
-    rows=JSON.parse(File.binread(File.join(profile,"cases.json")))
+    rows=File.binread(File.join(profile,"cases.tsv")).lines.map do |line|
+      name,mid,w,h,x,y,itinerary=line.chomp.split("\t",7)
+      need(name && name.match?(/\A[a-z0-9-]+\z/) && itinerary,"Malformed fixture case")
+      steps=itinerary.split(";").map do |step|
+        d,a,b,c=step.split(",").map { |value| Integer(value,10) }
+        need([2,4,6,8].include?(d) && [0,1].include?(c),"Malformed fixture motion")
+        [d,a,b,c==1]
+      end
+      [name,*[mid,w,h,x,y].map { |value| Integer(value,10) },steps]
+    end
     need(rows.length==19 && rows.map(&:first).uniq.length==19,"Incomplete fixture")
     SaveData.initialize_bootup_values
     Game.start_new
@@ -90,7 +101,8 @@ module PaldeaApprovedOpeningNative
     $game_system.encounter_disabled=true
     cases=rows.map { |row| scenario(row,profile) }
     need(Dir.empty?(saves),"Native geometry fixture unexpectedly wrote a save")
-    File.binwrite("Data/paldea-native-witness.json",JSON.generate(marker:MARKER,nonce:nonce,cases:cases))
+    rows=cases.map { |c| c.values_at(:name,:mapid,:moves,:denied,:chunks).join("\t") }
+    File.binwrite("Data/paldea-native-witness.tsv",([[nonce,MARKER].join("\t")]+rows).join("\n")+"\n")
     puts MARKER
   end
 end

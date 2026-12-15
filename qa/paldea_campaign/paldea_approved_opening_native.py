@@ -154,10 +154,14 @@ def run(game,fixture,mesa,report):
     profile=temp/"paldea-native-profile"
     profile.mkdir()
     for f in ("appdata","local","home","saves"): (profile/f).mkdir()
-    native=data/"paldea-native-witness.json"
+    native=data/"paldea-native-witness.tsv"
     nonce=secrets.token_hex(12)
-    request=profile/"cases.json"
-    request.write_text(json.dumps(expected["scenarios"],ensure_ascii=True),encoding="ascii")
+    request=profile/"cases.tsv"
+    lines=[]
+    for label,mid,w,h,x,y,steps in expected["scenarios"]:
+        itinerary=";".join(",".join(map(str,[i,j,k,int(flag)])) for i,j,k,flag in steps)
+        lines.append("\t".join(map(str,[label,mid,w,h,x,y,itinerary])))
+    request.write_bytes(("\n".join(lines)+"\n").encode("ascii"))
     env={k:v for k,v in os.environ.items() if not any(s in k.upper() for s in ("TOKEN","SECRET","CREDENTIAL"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),
                USERPROFILE=str(profile/"home"),PALDEA_NATIVE_PROFILE=str(profile),
@@ -175,7 +179,13 @@ def run(game,fixture,mesa,report):
     msg=(profile/"stage.txt").read_text(errors="replace") if (profile/"stage.txt").is_file() else "before probe"
     need(status==0 and native.exists(),f"Game.exe {status}: {msg}\n"+
          (profile/"game.log").read_text(encoding="utf-8",errors="replace")[-8000:])
-    result=read(native)
+    lines=native.read_text(encoding="ascii").splitlines()
+    bound,marker=lines[0].split("\t")
+    rows=[]
+    for line in lines[1:]:
+        name,mid,moves,denied,chunks=line.split("\t")
+        rows.append({"name":name,"mapid":int(mid),"moves":int(moves),"denied":int(denied),"chunks":int(chunks)})
+    result={"nonce":bound,"marker":marker,"cases":rows}
     need(result["nonce"]==nonce and result["marker"]==MARK and len(result["cases"])==len(expected["scenarios"]),
          "Native receipt missing or mismatched")
     for planned,actual in zip(expected["scenarios"],result["cases"]):
