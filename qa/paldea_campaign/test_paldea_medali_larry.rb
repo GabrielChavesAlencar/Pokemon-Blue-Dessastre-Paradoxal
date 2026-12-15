@@ -81,3 +81,50 @@ class TestPaldeaMedali < Minitest::Test
     assert_equal [:rice,:medium,:crispy,:lemon],Q::ANSWER
   end
 end
+
+require_relative "paldea_cascarrafa_kofu"
+
+class TestPaldeaOwnedProfiles < Minitest::Test
+  class SimulatedPokemon
+    def initialize(species,types); @species=species; @native=types; end
+    attr_reader :species
+    def types; @native.dup; end
+    prepend PaldeaCascarrafaKofu::RegionalWugtrio
+    prepend PaldeaGymBattleKit::OwnedTypes
+  end
+
+  def test_larry_type_is_exact_object_scoped_and_rolled_back_on_failure
+    kit=PaldeaGymBattleKit
+    enemy=SimulatedPokemon.new(:DUDUNSPARCE,[:NORMAL,:GROUND])
+    incidental=enemy.dup
+    frozen_before=Marshal.dump(enemy)
+    assert_raises(IOError) do
+      kit.with_owned_types([[enemy,[:NORMAL]]]) do
+        assert_equal [:NORMAL],enemy.types
+        assert_equal [:NORMAL,:GROUND],incidental.types
+        assert_equal frozen_before,Marshal.dump(enemy)
+        raise IOError
+      end
+    end
+    assert_equal [:NORMAL,:GROUND],enemy.types
+    assert_equal [:NORMAL,:GROUND],incidental.types
+    assert_nil kit.active_ace
+  end
+
+  def test_kofu_water_type_never_tags_player_storage
+    gym=PaldeaCascarrafaKofu
+    enemy=SimulatedPokemon.new(:WUGTRIO,[:ROCK,:WATER])
+    own=enemy.dup
+    before=Marshal.dump(enemy)
+    assert_raises(IOError) do
+      gym.with_water_foe(enemy) do
+        assert_equal [:WATER],enemy.types
+        assert_equal [:ROCK,:WATER],own.types
+        assert_equal before,Marshal.dump(enemy)
+        raise IOError
+      end
+    end
+    assert_equal [:ROCK,:WATER],enemy.types
+    assert_equal [:ROCK,:WATER],own.types
+  end
+end
