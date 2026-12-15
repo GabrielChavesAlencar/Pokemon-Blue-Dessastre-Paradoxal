@@ -20,9 +20,13 @@ def shade(lo,hi,rg,gb):
 def stage_group(base,archive,out,sites,entry_receipt,prior_count,receipt,marker):
     base,archive=(d.resolve(strict=True) for d in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Use fresh QA output")
-    lead=json.loads(child(base,entry_receipt).read_bytes())
-    require(lead["new_approved_arts_mounted"]==prior_count and lead["portals"]==0 and not lead["campaign_installed"],
-            "Expected the previous sealed batch")
+    if entry_receipt is None:
+        require(prior_count==0 and sorted(p.name for p in (base/"Data").iterdir())==
+                ["MapInfos.rxdata","Tilesets.rxdata"],"Independent geometry requires only stock index and tilesets")
+    else:
+        lead=json.loads(child(base,entry_receipt).read_bytes())
+        require(lead["new_approved_arts_mounted"]==prior_count and lead["portals"]==0 and not lead["campaign_installed"],
+                "Expected the previous sealed batch")
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
     owners=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     ip,tp="Data/MapInfos.rxdata","Data/Tilesets.rxdata"
