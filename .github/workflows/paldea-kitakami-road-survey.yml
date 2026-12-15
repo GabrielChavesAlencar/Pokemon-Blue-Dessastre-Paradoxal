@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_blueberry_campus.py'
+      - 'qa/paldea_campaign/paldea_blueberry_campus.rb'
+      - 'qa/paldea_campaign/test_paldea_blueberry_campus.rb'
       - 'qa/paldea_campaign/mount_approved_blueberry_campus.py'
       - 'qa/mapid_lab/extended_registry.json'
       - 'qa/paldea_campaign/stage_approved_kitakami_den.py'
@@ -164,6 +167,8 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_kitakami_den.rb
           python qa/paldea_campaign/stage_approved_kitakami_den.py --base "$RUNNER_TEMP/paldea-blueberry-plaza-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --terrain "$RUNNER_TEMP/paldea-kitakami-den-terrain" --out "$RUNNER_TEMP/paldea-kitakami-den"
           PYTHONPATH=qa/mapid_lab python qa/paldea_campaign/mount_approved_blueberry_campus.py --base "$RUNNER_TEMP/paldea-kitakami-den" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-campus-terrain"
+          ruby qa/paldea_campaign/test_paldea_blueberry_campus.rb
+          python qa/paldea_campaign/stage_approved_blueberry_campus.py --base "$RUNNER_TEMP/paldea-blueberry-campus-terrain" --out "$RUNNER_TEMP/paldea-blueberry-campus-story"
           mini="$RUNNER_TEMP/paldea-coastal-native-input"
           src="$RUNNER_TEMP/paldea-blueberry-coastal-class"
           mkdir -p "$mini/Data" "$mini/Graphics/Tilesets"
@@ -186,6 +191,7 @@ jobs:
         with:
           name: paldea-dlc-source-receipts
           path: |
+            ${{ runner.temp }}/paldea-blueberry-campus-story/blueberry-campus-story-source.json
             ${{ runner.temp }}/paldea-blueberry-campus-terrain/blueberry-campus-terrain.json
             ${{ runner.temp }}/paldea-kitakami-den/kitakami-first-den-source.json
             ${{ runner.temp }}/paldea-blueberry-plaza-story/blueberry-plaza-story-source.json
