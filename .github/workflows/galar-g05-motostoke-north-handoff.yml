@@ -1,0 +1,33 @@
+name: "Galar G05 - test the sealed Motostoke story handoff"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g05-motostoke-north-handoff.yml'
+      - 'scripts/regions/GalarNorthWildHandoff.rb'
+      - 'qa/mapid_lab/galar_g05_north_handoff_fixture.rb'
+permissions:
+  contents: read
+jobs:
+  source-fixture:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preserve early travel and validate the signed handoff receipt
+        run: |
+          set -eu
+          ruby -c scripts/regions/GalarNorthWildHandoff.rb
+          ruby qa/mapid_lab/galar_g04_north_wild_story_fixture.rb
+          ruby qa/mapid_lab/galar_g05_north_handoff_fixture.rb > "$RUNNER_TEMP/galar-handoff.txt"
+          cat "$RUNNER_TEMP/galar-handoff.txt"
+      - name: Upload source-fixture receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g05-motostoke-north-handoff
+          path: ${{ runner.temp }}/galar-handoff.txt
+          if-no-files-found: error
+          retention-days: 7
