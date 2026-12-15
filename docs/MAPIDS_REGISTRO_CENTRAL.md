@@ -79,3 +79,42 @@ Registre aqui os novos mapas validados e os conflitos físicos confirmados, com 
 
 **Evidências:** [KA00](kalos/KA00_BASELINE_EXECUCAO.md) · [KA02 histórico](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/410) · [KA02 atual](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/pull/416) · [Sinnoh/Unova histórico](MAPIDS_DECADES_SINNOH_UNOVA_2026-11-17.md) · [Contrato Johto](../data/regions/johto-stage12-package-contract.json) · [Roadmap Kanto e Sevii](KANTO_ROADMAP_PUBLICACAO_WINDOWS_ANDROID.md).
 
+## 15/12/2026 — composição local do MapID Windows
+
+A entrada deste ensaio é a cópia de 1.010 mapas com o lote das Rotas 7, 8 e 12, as prévias de Alola e Galar e os 11 mapas de abertura de Paldea. Os IDs 650–652 já pertenciam à Rota 12 nessa cópia. A composição em `scripts/mapid_windows/regional_candidate.py` exige os hashes da entrada, preserva os eventos locais e recusa colisões de MapID.
+
+| MapID | Região e uso neste ensaio | Origem |
+| --- | --- | --- |
+| 653 | Kanto, Rota 16 a oeste de Celadon (372) | pacote de produção de Celadon de 15/12 |
+| 654 | Kanto, portaria da Rota 16 | mesmo pacote |
+| 655 | Kanto, casa com presente único do HM02 | mesmo pacote |
+| 8013 | Paldea, recorte de 36 células de pradaria, sem novo MapID | artefato 16924453077 e projeção f6e3bfa9 |
+| 8014 | Paldea, 9 células de chão rochoso no oeste da Área 3, sem ampliar o mapa nem abrir a toca | artefato 16925707060, confrontado com a geometria de 68 × 48 |
+| 8031 | Paldea, evento 14 da excursão na academia, sem novo MapID | artefato 16922514507 |
+| 8063 | Kitakami, Mossui | artefato 16922514507 |
+| 8064 | Kitakami, estrada de Mossui | artefato 16922514507 |
+
+O índice de saída inclui 1.015 mapas. Os cinco IDs adicionais mantêm as identidades das fontes. A contagem inclui prévias. O ensaio não aprova uma campanha, não muda a versão instalada e não valida saves pessoais.
+
+Para reproduzir em cópias isoladas, execute na raiz com Python 3.11 ou mais recente e as dependências do projeto. A pasta de Celadon contém o plano, o recibo de produção, a tabela de referência e os arquivos de produção selecionados. A projeção é `qa/paldea_campaign/paldea_habitat_runtime.rb` de f6e3bfa9. O último argumento da composição deve apontar para um diretório novo. Aplique a saída apenas sobre uma cópia descartável da entrada correspondente antes de auditar.
+
+```powershell
+python -B -m scripts.mapid_windows.regional_candidate $entrada $celadon $zip16924453077 $projecao $zip16922514507 $delta
+python -B -m scripts.mapid_windows.audit_regional_candidate $copiaComDelta
+python -B -m scripts.mapid_windows.test_regional_runtime $copiaComDelta ruby
+```
+
+A suíte Ruby usa scripts extraídos da cópia e simula serviços do motor, diálogos e resultados de batalha. Ela não abre o jogo.
+
+### Conferência com o pacote público de 15/12
+
+O ZIP de 26f58941 contém 288 arquivos de jogo. A verificação compara as artes, as ligações de Celadon, as diferenças permitidas nos 14 mapas adaptados e os hashes das 18 músicas locais. O script apenas lê o ZIP. A montagem usa os arquivos de produção, sem executar o modelo de boot Android. O recibo de instalação do aparelho não serve como comprovante do áudio no Windows.
+
+A opção `--music` recebe a pasta com `asset-manifest.json` e os 15 OGG originais em `read-only/`. A montagem exige SHA-256 integral. A inicialização compara tamanho, cabeçalho e hash de três amostras de 1 KiB por faixa. As amostras não detectam toda alteração possível entre esses trechos. A opção `--canyon` recebe o ZIP do artefato 16925707060. Ela libera o terreno ocidental apenas depois de conferir os três planos de tiles, a imagem, o caminho da entrada e as áreas protegidas. Os mapas 8013 e 8014 usam as mesmas tabelas para espécie, edição e horário no jogo e na Pokédex.
+
+```powershell
+python -B -m scripts.mapid_windows.regional_candidate $entrada $celadon $zip16924453077 $projecao $zip16922514507 $delta --music $musica --canyon $zip16925707060
+python -B -m scripts.mapid_windows.verify_poco_20261215 $copiaComDelta $pasta26f58941 $producaoCeladon
+```
+
+O teste automatizado no Game.exe levou o personagem de Kanto aos nove destinos disponíveis e de volta pelo Agente Regional. Alola e Galar são visitas temporárias sem gravação. Em Kalos, o mapa de chegada não define uma música e o Windows agora interrompe a faixa de Pallet. O Fly exige seleção na interface, histórico e sessão compatíveis, região física, visita e destino cadastrados até a transferência. Sem atlas calibrado, a interface apresenta nomes locais e não cria pontos de voo. A campanha de Paldea e os finais das expansões continuam em desenvolvimento. Não há instalador final neste lote.

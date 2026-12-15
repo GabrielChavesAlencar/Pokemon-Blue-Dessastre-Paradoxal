@@ -1,0 +1,69 @@
+"""Compose the tested local deltas, without promoting them to the installed game."""
+import json
+from scripts.mapid_windows.kitakami_windows import attach
+from pathlib import Path
+from scripts.mapid_windows.celadon_windows import HERE, compose, check, sha, verified, replace_comp, loads
+from scripts.mapid_windows.paldea_windows_habitat import south_two
+
+RECEIPT = "Data/blue-windows-unova-native-receipt.json"
+SEAL = "a07af981c4749fdc5000be9f373d703f523b243787a2685927108fb80ddb75f9"
+
+
+def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyon=None):
+    files = compose(base, celadon)
+    files.update(south_two(base, artifact, projection, canyon))
+    files["Data/MapIDRegional.rb"] += b"\n" + (HERE/"MapIDHabitatBoot.rb").read_bytes()
+    attach(base, files, kitakami)
+    if music is not None:
+        from scripts.mapid_windows.paldea_windows_music import bind
+        bind(files,music)
+        for key in files:
+            if key.startswith("Audio/BGM/Blue_Paldea_SV_") or key=="Data/MapIDPaldeaMusic.rb":
+                check(not (base/key).exists() or (base/key).read_bytes()==files[key],"Audio collision: "+key)
+    # Do not bypass the Unova boot seal. Re-issue it for the shared table only
+    # after proving every original pin, and the precise set of changed rows.
+    receipt = json.loads(verified(base/RECEIPT, SEAL))
+    for key, pin in receipt.items():
+        verified(base/key, pin)
+        check(key == "Data/Tilesets.rxdata" or key not in files, "Unexpected overlap: "+key)
+    table = "Data/Tilesets.rxdata"
+    before = loads((base/table).read_bytes())
+    after = loads(files[table])
+    slots = [223,224] if canyon else [223]
+    check([i for i,(a,b) in enumerate(zip(before,after[:len(before)],strict=True)) if a != b] == slots and len(after)==len(before)+2,
+          "Unrelated palette edit")
+    owners = [p.name for p in (base/"Data").glob("Map[0-9]*.rxdata")
+              if loads(p.read_bytes()).attrs["@tileset_id"] in slots]
+    check(sorted(owners) == [f"Map{slot+7790}.rxdata" for slot in slots], "Shared terrain role")
+    receipt[table] = sha(files[table])
+    files[RECEIPT] = json.dumps(receipt,sort_keys=True,separators=(",",":")).encode()
+
+    def reseal(code):
+        old = SEAL.encode().hex()
+        check(code.count(old)==1 and code.count('"UnovaNativeLateInit.rb"')==1, "Unexpected Unova boot")
+        return code.replace(old,sha(files[RECEIPT]).encode().hex())
+
+    files["Data/Scripts.rxdata"] = replace_comp(files["Data/Scripts.rxdata"], b"Main", reseal)
+    return files
+
+
+def stage(base, celadon, artifact, projection, kitakami, output, music=None, canyon=None):
+    files = compose_all(base, celadon, artifact, projection, kitakami, music, canyon)
+    output.mkdir(parents=True,exist_ok=False)
+    for path, raw in files.items():
+        target = output/path
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(raw)
+    pins = {key:{"before":sha((base/key).read_bytes()) if (base/key).exists() else None,
+                 "after":sha(content)} for key,content in files.items()}
+    (output/"regional-delta.json").write_text(json.dumps(pins,indent=2)+"\n",encoding="utf8")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("base","celadon","artifact","projection","kitakami","output"):
+        parser.add_argument(name,type=Path)
+    parser.add_argument("--music",type=Path,help="Verified local Paldea opening media directory")
+    parser.add_argument("--canyon",type=Path,help="Verified South Three source archive")
+    stage(**vars(parser.parse_args()))
