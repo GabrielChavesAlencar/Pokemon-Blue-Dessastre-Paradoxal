@@ -1,12 +1,12 @@
 # Paldea: montagem das artes e validação da campanha
 
-Registro de 15/12/2026, 08:55 BRT. Ramo de QA: `qa/mapid-paldea-approved-campaign`.
+Registro de 15/12/2026, 08:56 BRT. Ramo de QA: `qa/mapid-paldea-approved-campaign`.
 A origem das artes é [o índice aprovado, fixado por revisão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/index.json).
 
 | Medida | Confirmado | O que ainda falta |
 |---|---:|---|
 | Entradas de arte montadas parcialmente em cópia de QA | 164/164 | Colisão completa, conexões, programação e provas de motor onde aplicável |
-| Entradas com terreno testado no Game.exe | 17/164 | 147 entradas sem essa prova de terreno |
+| Entradas com terreno testado no Game.exe | 31/164 | 133 entradas sem essa prova de terreno |
 | História validada em uma mesma partida | Até o Desafio da Azeitona em Cortondo | Batalha da Katy, demais ginásios, Titãs, Equipe Star, Área Zero, Kitakami e Blueberry |
 | Campanha principal liberada | Não | Integração e testes ponta a ponta, sem exceções que pulem etapas |
 
@@ -24,6 +24,8 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 - [Game.exe: Desafio da Azeitona](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531805705): acesso, inscrição, movimento físico e persistência no meio e ao término da prova. Não inclui a batalha da Katy.
 - [Katy em Cortondo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49532303326): arena e progressão da insígnia/MT021 programadas na cópia isolada; sem vitória no motor comprovada.
 - [Kofu e a prova do leilão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196): carteira, condições e lances cobertos por teste unitário; sem mapa/nativo nessa rodada.
-- [Kitakami, primeiro lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458): 14 candidatos em validação; não somados à contagem enquanto a rodada estiver em aberto.
+- [Kitakami, primeiro lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458): 14 artes comprovadas, em 13 MapIDs. O teste confirmou movimento, bloqueio e raster, sem usar campanha ou save.
+
+- [Blueberry e Terário, segundo lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562): 18 artes na rodada seguinte, ainda não contadas como aprovadas.
 
 Para publicar a campanha falta provar a progressão real, as duas variantes e cada retorno de mapa com saves descartáveis. Este trabalho não altera a main, o instalador, o Android nem saves pessoais.
