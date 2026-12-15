@@ -52,7 +52,9 @@ class PaldeaAudioFixture < Minitest::Test
     end
   end
   A=BluePocoPaldeaAudio
-  Crypto=Digest::SHA256
+  module Crypto
+    def self.sha256(bytes); Digest::SHA256.hexdigest(bytes); end
+  end
   TRACKS=[3,4,7,9,10,11,15,19,21,26,27,28,32,39,40].freeze
 
   def setup
@@ -63,7 +65,7 @@ class PaldeaAudioFixture < Minitest::Test
     @tracks=TRACKS.to_h do |n|
       bytes="OggSfixture#{n}"
       File.binwrite("Audio/BGM/#{A.asset(n)}",bytes)
-      [n,Crypto.hexdigest(bytes)]
+      [n,Crypto.sha256(bytes)]
     end
     A.instance_variable_set(:@ready,false)
     BluePocoPaldeaNative.disabled=nil
