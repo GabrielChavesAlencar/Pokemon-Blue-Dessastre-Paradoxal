@@ -5,6 +5,8 @@ on:
     paths:
       - 'qa/paldea_campaign/paldea_blueberry_elite_*.rb'
       - 'qa/paldea_campaign/paldea_indigo_underdepths.rb'
+      - 'qa/paldea_campaign/paldea_indigo_crystal_battles.rb'
+      - 'qa/paldea_campaign/audit_paldea_indigo_party_pbs.rb'
       - 'qa/paldea_campaign/test_paldea_indigo_finale.rb'
       - 'qa/paldea_campaign/paldea_blueberry_walk_bbq.rb'
       - 'qa/paldea_campaign/test_paldea_indigo_trials.rb'
@@ -29,7 +31,7 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
+          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_indigo_crystal_battles.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
             ruby -c "$script"
           done
           ruby qa/paldea_campaign/test_paldea_indigo_finale.rb
