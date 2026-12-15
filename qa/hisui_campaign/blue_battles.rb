@@ -6,8 +6,9 @@ module Hisui
   # forms and roster data still require an independent binding; no fallback
   # to a base species or another region's trainer type is allowed.
   class BlueBattles
-    def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:)
+    def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:, exact_trainer: nil)
       @port, @find_species, @find_type, @permit = port, binding_for_species, binding_for_trainer_type, permit
+      @exact_trainer = exact_trainer
       @busy = false
     end
 
@@ -51,15 +52,14 @@ module Hisui
       teams = fight["teams"]
       return :blocked unless teams.is_a?(Array) && teams.size == 1 &&
                              teams[0].is_a?(Array) && teams[0].length.between?(1, 6)
-      type = @find_type.call(fight.fetch("key"))
-      return :unbound_type unless type.is_a?(Symbol) && defined?(GameData::TrainerType) &&
-                                  GameData::TrainerType.get(type).id == type
+      profile = trainer_profile(fight)
+      return :unbound_type unless profile
       party = teams[0].map do |entry|
         next nil unless entry.is_a?(Hash) && (entry.keys - %w[species level]).empty?
         native_pokemon(species_for(entry["species"]), entry["level"])
       end
       return :unbound_roster if party.any?(&:nil?)
-      opponent = NPCTrainer.new(fight.fetch("trainer"), type)
+      opponent = NPCTrainer.new(profile.fetch(:name), profile.fetch(:type))
       opponent.party.replace(party)
       @busy = true
       begin
@@ -72,6 +72,21 @@ module Hisui
     end
 
     private
+
+    def trainer_profile(fight)
+      row = @exact_trainer ? @exact_trainer.call(fight.fetch("key")) : nil
+      unless @exact_trainer
+        # The combined rival label is never shown as an opponent's name.
+        return nil if fight["trainer"] == "Rei ou Akari"
+        row = {type: @find_type.call(fight.fetch("key")), name: fight.fetch("trainer")}
+      end
+      return nil unless row.is_a?(Hash) && row[:type].is_a?(Symbol) &&
+                        row[:name].is_a?(String) && !row[:name].empty? && defined?(GameData::TrainerType)
+      return nil unless GameData::TrainerType.get(row[:type])&.id == row[:type]
+      row
+    rescue ArgumentError, KeyError
+      nil
+    end
 
     def permitted?(kind, row)
       return false if @busy || !$game_map || !$player || $player.able_pokemon_count < 1
