@@ -71,7 +71,7 @@ class TestCortondoOlive < Minitest::Test
     assert_equal :started,start
     12.times { assert_equal :pushed,push(6) }
     assert_equal :passed,push(2)
-    assert_equal :not_active,push(4)
+    assert_equal :not_active,push(6)
     assert_equal :finished,start
     assert O.passed?(Marshal.load(Marshal.dump(@world)))
     assert_equal [O::KEY],O::A.current_state(@world).keys
