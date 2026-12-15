@@ -13,7 +13,7 @@ module BluePaldeaHabitat
     raise ArgumentError, message unless condition
   end
 
-  def self.bind!(plan, terrain_number:, edition:, daypart:, map_digest:)
+  def self.bind!(plan, terrain_number:, edition:, daypart:, map_digest:, postgame: nil)
     verify!(@maps.nil?, "Paldea habitat already bound")
     verify!(terrain_number.is_a?(Integer) && terrain_number.positive?, "Invalid habitat terrain")
     verify!([edition, daypart, map_digest].all? { |fn| fn.respond_to?(:call) }, "Missing runtime providers")
@@ -43,22 +43,13 @@ module BluePaldeaHabitat
         method = METHODS[habitat.fetch("method")]
         chance = habitat.fetch("step_chance")
         verify!(method && chance.is_a?(Integer) && (1..100).cover?(chance), "Invalid encounter method or rate")
-        pools = {}
-        EDITIONS.each do |version|
-          SEASONS.each do |period|
-            rows = habitat.fetch("pools").fetch(version).fetch(period)
-            verify!(rows.is_a?(Array), "Invalid Paldea encounter pool")
-            pools[[version, period]] = rows.map do |row|
-              weight, species, lo, hi = row
-              verify!(row.is_a?(Array) && row.length == 4 && weight.is_a?(Integer) && weight.between?(1, 100) &&
-                      lo.is_a?(Integer) && hi.is_a?(Integer) && lo.between?(1, hi) && hi <= 100 &&
-                      species.is_a?(String) && /\A[A-Z][A-Z_0-9]*\z/.match?(species) &&
-                      GameData::Species.exists?(species.to_sym), "Invalid native Paldea species or level")
-              [weight, species.to_sym, lo, hi].freeze
-            end.freeze
-          end
+        pools = load_pools(habitat.fetch("pools"))
+        later = nil
+        if habitat.key?("postgame_pools")
+          verify!(postgame.respond_to?(:call), "Missing local Paldea postgame provider")
+          later = load_pools(habitat.fetch("postgame_pools"))
         end
-        entry = [method, chance, pools.freeze].freeze
+        entry = [method, chance, pools, later].freeze
         habitat.fetch("cells").each do |xy|
           index = index_for.call(xy)
           verify!(!coord.key?(index) && !safe.include?(index), "Overlapping or protected habitat tile")
@@ -74,8 +65,28 @@ module BluePaldeaHabitat
             !tag.deep_bush && !tag.can_surf && !tag.ice && !tag.ledge,
             "Outdoor habitat terrain has unsafe mechanics")
     @terrain_number, @edition, @daypart = terrain_number, edition, daypart
+    @postgame = postgame
     @maps = maps.freeze
     PokemonEncounters.prepend(NativeStep)
+  end
+
+  def self.load_pools(variant_table)
+    pools = {}
+    EDITIONS.each do |version|
+      SEASONS.each do |period|
+        rows = variant_table.fetch(version).fetch(period)
+        verify!(rows.is_a?(Array), "Invalid Paldea encounter pool")
+        pools[[version, period]] = rows.map do |row|
+          weight, species, lo, hi = row
+          verify!(row.is_a?(Array) && row.length == 4 && weight.is_a?(Integer) && weight.between?(1, 100) &&
+                  lo.is_a?(Integer) && hi.is_a?(Integer) && lo.between?(1, hi) && hi <= 100 &&
+                  species.is_a?(String) && /\A[A-Z][A-Z_0-9]*\z/.match?(species) &&
+                  GameData::Species.exists?(species.to_sym), "Invalid native Paldea species or level")
+          [weight, species.to_sym, lo, hi].freeze
+        end.freeze
+      end
+    end
+    pools.freeze
   end
 
   def self.managed?
@@ -91,7 +102,8 @@ module BluePaldeaHabitat
                       x.between?(0, w - 1) && y.between?(0, h - 1)
     entry = coord[y * w + x]
     return nil unless entry
-    method, chance, pools = entry
+    method, chance, pools, later = entry
+    pools = later if later && @postgame.call == true
     actual = $game_map.terrain_tag(x, y)
     if method == :Water
       return nil unless $PokemonGlobal.surfing && actual.can_surf_freely
