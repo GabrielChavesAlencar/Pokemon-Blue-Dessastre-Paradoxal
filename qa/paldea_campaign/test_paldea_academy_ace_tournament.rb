@@ -45,7 +45,7 @@ class AcademyAceTest < Minitest::Test
     @g.instance_variable_set(SAVE::STORE,@other)
     @valid=true
     @cutscene=true
-    $player=PLAYER.new([MON.new(true)],400)
+    $player=PLAYER.new([MON.new(true),MON.new(true)],400)
   end
   def teardown
     $player=nil
@@ -100,6 +100,9 @@ class AcademyAceTest < Minitest::Test
     assert A.gym_credit?(@g,:katy)
     assert_equal :already,run_step(:katy)
     assert_equal :locked,run_step(:report)
+    $player.party.pop
+    assert_equal :need_party,run_step(:ryme)
+    $player.party<<MON.new(true)
     A::GYMS.keys.reverse.reject { |s| s==:katy }.each { |gym| assert_equal :won,run_step(gym) }
     assert_equal :ready,run_step(:report)
     refute A.participated?(@g)

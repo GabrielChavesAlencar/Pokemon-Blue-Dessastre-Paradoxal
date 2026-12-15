@@ -99,7 +99,7 @@ module PaldeaAcademyAceTournament
       else
         return :locked unless s[:phase]==:running && FIRST[s[:round]]==kind
       end
-      return :need_party unless player && player.party.any?(&:able?)
+      return :need_party unless player && player.party.count(&:able?)>=(kind==:ryme ? 2 : 1)
       result=PaldeaAcademyAceNativeBattle.run(kind,ctx)
       return :stale unless now.call
       if [2,5].include?(result)

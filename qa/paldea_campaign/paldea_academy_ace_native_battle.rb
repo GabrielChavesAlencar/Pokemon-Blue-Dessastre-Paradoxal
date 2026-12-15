@@ -1,4 +1,4 @@
-# Single-battle relay for exact future signed PBS trainers. Inert without the manifest.
+# Battle relay for exact future signed PBS trainers. Inert without the manifest.
 module PaldeaAcademyAceNativeBattle
   A=PaldeaAcademyAceTournament
   MARK="PaldeaAcademyAceQA".freeze
@@ -39,7 +39,8 @@ module PaldeaAcademyAceNativeBattle
     old=[$PokemonGlobal.nextBattleBGM,$PokemonGlobal.nextBattleVictoryBGM]
     begin
       $PokemonGlobal.nextBattleBGM,$PokemonGlobal.nextBattleVictoryBGM=battle,victory
-      %w[single canLose cannotRun noPartner noMoney].each { |v| setBattleRule(v) }
+      setBattleRule(kind==:ryme ? "double" : "single")
+      %w[canLose cannotRun noPartner noMoney].each { |v| setBattleRule(v) }
       setBattleRule("outcomeVar",0)
       TrainerBattle.start_core(trainer)
     ensure
