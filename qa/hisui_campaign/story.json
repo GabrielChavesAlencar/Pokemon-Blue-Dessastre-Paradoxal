@@ -6,7 +6,7 @@
     "hs01_overlap": "HS01 ends after permanent starter choice; on integration translate the proven HS01 flags to completed mission 1 and starter step of mission 2 exactly once. Manifest itself does not integrate the engine.",
     "practice": "50 temporary balls, 10-ball refill only on exhaustion; three species in any order, third successful target escapes once then can be caught; loans and practice captures do not persist.",
     "nobles": "Require native arena challenge clear receipt (balms, optional stagger battle opportunities); ordinary trainer or capture win is not equivalent. Permit retry on defeat; never grant rewards on failed proof.",
-    "mission_step_lists": "Ordered by default, except all three captures within mission 21 are independent. Missions 14–16 all depend on 13; 21–25 share mission 20 prerequisite. Regigigas additionally requires the actual Iron Plate from Heatran and the Stone/Icicle Plates before the door, not full completion of all parallel branches.",
+    "mission_step_lists": "Ordered by default, except all three captures within mission 21 are independent. Missions 14–16 all depend on 13; 21–25 share mission 20 prerequisite. Regigigas additionally requires the actual Iron Plate from Heatran and the Stone/Icicle Plates before the door, not full completion of all parallel branches. The Draco Plate is awarded on the last lake capture, never at a separate invented map event.",
     "origin_branches": {
       "Adaman": [
         "Dialga",
@@ -1482,8 +1482,8 @@
         },
         {
           "key": "plate",
-          "kind": "item",
-          "place": "hisui-lake-trials",
+          "kind": "system-award",
+          "place": "last-lake-capture",
           "requires": [
             "caught:mesprit",
             "caught:azelf",
@@ -1706,7 +1706,7 @@
         {
           "key": "seek-all",
           "kind": "dex",
-          "place": "hisui",
+          "place": "temple-of-sinnoh",
           "requires": [
             "hisui_dex:all_non_mythicals_caught"
           ]
