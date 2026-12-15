@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+require_relative "runtime_story"
+
+module Hisui
+  # Read-only eligibility and narrow HS27 handlers for StoryRuntime. The
+  # location source is never the draft SVG or authoring coordinates.
+  class OriginRuntime
+    TEMPLE = "temple-of-sinnoh"
+    HALL = "hall-of-origin"
+    FLUTE = "AZUREFLUTE"
+
+    def initialize(port:, temple_id:, hall_id:, bag_has:, dex_complete:, prompt_phone:,
+                   run_ascent:, start_balm_session:, play_challenge:, end_balm_session:)
+      @port, @temple_id, @hall_id = port, temple_id, hall_id
+      @bag_has, @dex_complete, @prompt_phone = bag_has, dex_complete, prompt_phone
+      @run_ascent = run_ascent
+      @start_balm_session, @play_challenge, @end_balm_session =
+        start_balm_session, play_challenge, end_balm_session
+      @in_challenge = false
+    end
+
+    def ready?(args, _progress)
+      return false unless args[:mission] == 27 && @port.progress.completed.include?(26)
+      case args[:key]
+      when "seek-all"
+        temple?(args)
+      when "flute"
+        temple?(args) && hall_verified? && flute_and_dex?
+      when "arceus"
+        args[:map_id] == @hall_id && args[:place] == HALL && hall_verified? && flute_and_dex? &&
+          args[:battle_key] == "arceus_challenge" && args[:fight]
+      else
+        false
+      end
+    end
+
+    def dex_receipt(args)
+      return nil unless ready?(args, @port.progress) && args[:key] == "seek-all"
+      unless @dex_complete.call(REGION, :all_non_mythicals_caught) == true
+        @prompt_phone.call(:seek_remaining_hisui_species)
+        return nil
+      end
+      { "confirmed" => true, "hisui_dex_all_non_mythicals" => true }
+    end
+
+    def flute_receipt(args)
+      return nil unless args[:key] == "flute" && ready?(args, @port.progress)
+      # Host must prove both maps, scoped transfer and safe arrival/return before
+      # animating the stairway, hauling the player, or producing this receipt.
+      return nil unless @run_ascent.call(@temple_id, @hall_id) == :arrived_with_verified_return
+      { "confirmed" => true, "hisui_dex_all_non_mythicals" => true }
+    end
+
+    def noble_receipt(args)
+      return nil unless args[:key] == "arceus" && ready?(args, @port.progress) && !@in_challenge
+      @in_challenge = true
+      token = nil
+      begin
+        # The special balm counter belongs only to this arena session;
+        # it never removes the permanent Arc Phone or changes the shared bag.
+        token = @start_balm_session.call(@hall_id, :mysterious_balm_overlay)
+        return nil if token.nil? || token == false
+        result = @play_challenge.call(args.fetch(:fight), token)
+        return nil unless result == :noble_cleared
+        { "battle" => "arceus_challenge", "noble_cleared" => true }
+      ensure
+        begin
+          @end_balm_session.call(token) if token && token != false
+        ensure
+          @in_challenge = false
+        end
+      end
+    end
+
+    private
+
+    def temple?(args)
+      args[:map_id] == @temple_id && args[:place] == TEMPLE &&
+        Array(@port.bind(@temple_id)&.fetch("places", [])).include?(TEMPLE)
+    end
+
+    def hall_verified?
+      return false if @hall_id == @temple_id
+      Array(@port.bind(@hall_id)&.fetch("places", [])).include?(HALL)
+    end
+
+    def flute_and_dex?
+      @bag_has.call(FLUTE) == true &&
+        @dex_complete.call(REGION, :all_non_mythicals_caught) == true
+    end
+  end
+end
