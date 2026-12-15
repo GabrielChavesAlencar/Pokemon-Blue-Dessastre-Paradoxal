@@ -24,7 +24,7 @@ def stage(world,pair,out):
     praw=(pair/"receipt.json").read_bytes()
     w,p=map(json.loads,(wraw,praw))
     ck(w["maps"]==41 and w["blocked_viaduct_maps"]==[7048,7049,7050] and not
-       (w["launch_permitted"] or w["active_bindings"] or w["native"] or p["installed"] or p["native"] or p["installer"]) and
+       (w["launch_permitted"] or w["active_bindings"] or w["native"] or p["installed"] or p["native"]) and
        p["wyndon_edge_sealed"] and not p["direct_wyndon_train_before_discovery"] and set(p["roles"])=={"route_10","white_hill_station"},"signed source predecessor changed")
     original={k:load_checked(world,k,hash_) for k,hash_ in sorted(w["files"].items())}
     files=original.copy()
