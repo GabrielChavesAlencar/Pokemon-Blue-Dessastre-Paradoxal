@@ -1,0 +1,320 @@
+{
+  "schema": "hisui-cave-zone-profile-v1",
+  "activation": false,
+  "map_ids_assigned": 0,
+  "archive_ref": "c7eefadedcd445161c1564da1ab0c118b01aa52b",
+  "planes": [
+    {
+      "asset": "I15",
+      "region": "obsidian",
+      "pool": "Oreburrow Tunnel",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        39,
+        49
+      ],
+      "matrix_sha256": "3a8aaef21a3799cc6a5a5bffd8155bf4055bb736bc1cd463d2d5b759e816cb6a"
+    },
+    {
+      "asset": "I16",
+      "region": "obsidian",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        33,
+        34
+      ],
+      "matrix_sha256": "779e9f0bc8da6e673ce3254650cd411b131cc62d948724a7e9bd01858a2d97f1"
+    },
+    {
+      "asset": "I17",
+      "region": "crimson",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        40,
+        33
+      ],
+      "matrix_sha256": "72ac0eb7860c108f4c2cd33320211c6fbef00fefab06e76412f3b10ef6e12447"
+    },
+    {
+      "asset": "I18",
+      "region": "crimson",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        35,
+        34
+      ],
+      "matrix_sha256": "b2addff4ab718957aa2a9ecaf280f15b49cdd6571cc2fa55c9125af5bd18b517"
+    },
+    {
+      "asset": "I19",
+      "region": "cobalt",
+      "pool": "Tidal Passage",
+      "mode": "random_on_verified_step",
+      "surface": "water",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        33,
+        37
+      ],
+      "matrix_sha256": "ba23b63c75437852d408e4e491b15647c272587ee7756e7e5797db7fd3d2ad03"
+    },
+    {
+      "asset": "I20",
+      "region": "cobalt",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        34,
+        32
+      ],
+      "matrix_sha256": "5d3b4e22af8e04c440fd1b25fbb921ca09e8b381319023eaf56badadea861119"
+    },
+    {
+      "asset": "I21",
+      "region": "cobalt",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        36,
+        35
+      ],
+      "matrix_sha256": "d492d6dbcc3ea7d04c376761594a843b5957d155eb252073121b986421e24dfa"
+    },
+    {
+      "asset": "I22",
+      "region": "cobalt",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        39,
+        38
+      ],
+      "matrix_sha256": "274dd70073a1d96513beea385b912a2210d5b7f77b3fb20571803df5fbd5d30e"
+    },
+    {
+      "asset": "I23",
+      "region": "coronet",
+      "pool": "Wayward Cave",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        44,
+        34
+      ],
+      "matrix_sha256": "5cfcd960df81b0217e31f4a19382a2a859083990a513d3f1a4aaab09575f9aad"
+    },
+    {
+      "asset": "I24",
+      "region": "coronet",
+      "pool": "Ancient Quarry",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        42,
+        31
+      ],
+      "matrix_sha256": "1da5ba25e97d06208f48cc6823f77d77cb65bee156d7eee4aac772fa1cb0db86"
+    },
+    {
+      "asset": "I25",
+      "region": "coronet",
+      "pool": "Primeval Grotto",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        35,
+        26
+      ],
+      "matrix_sha256": "aa43a51ecca409f4a7547ea7cf1ab110b9f9b656f275cf7298f14cf7580d425a"
+    },
+    {
+      "asset": "I26",
+      "region": "coronet",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        22,
+        24
+      ],
+      "matrix_sha256": "0529977c14ae3786ea89193b80ec52f9ef099f6a0590ccac8a0a919b8fa386ad"
+    },
+    {
+      "asset": "I13",
+      "region": "alabaster",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        16,
+        14
+      ],
+      "matrix_sha256": "bef61f942a1cc4251fa03d6b2fce695d9905d259b5075c66717d0349c4a66743"
+    },
+    {
+      "asset": "I14-1F",
+      "region": "alabaster",
+      "pool": "Snowpoint Temple · B1F e 1F–4F",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        30,
+        22
+      ],
+      "matrix_sha256": "1990cfbc94a439f42133d68613570eeaaeea4114f52426e31731257add3145ac"
+    },
+    {
+      "asset": "I14-2F",
+      "region": "alabaster",
+      "pool": "Snowpoint Temple · B1F e 1F–4F",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        28,
+        22
+      ],
+      "matrix_sha256": "56e1a97abe470f723928c86fd64dc631ffadf6b0abcf2048a06642b254db9098"
+    },
+    {
+      "asset": "I14-3F",
+      "region": "alabaster",
+      "pool": "Snowpoint Temple · B1F e 1F–4F",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        32,
+        24
+      ],
+      "matrix_sha256": "ff6351cd1281efaa24d2ee4c5c17079507c66accf6a164ce4e96095606ec6567"
+    },
+    {
+      "asset": "I14-4F",
+      "region": "alabaster",
+      "pool": "Snowpoint Temple · B1F e 1F–4F",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        36,
+        28
+      ],
+      "matrix_sha256": "165e852bd14904a0613b384463d1193c4281fcd62ad951142eb289f9485cab8a"
+    },
+    {
+      "asset": "I14-B1F",
+      "region": "alabaster",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Câmara reservada de Regigigas; não herdar encontros dos andares superiores.",
+      "size": [
+        24,
+        25
+      ],
+      "matrix_sha256": "c3db96dda2734c81257f6c3fe0414de7aed183ead4b84e34eaf67a04ff8c763a"
+    },
+    {
+      "asset": "I27",
+      "region": "alabaster",
+      "pool": "Crevasse Passage",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        44,
+        31
+      ],
+      "matrix_sha256": "7f147ad7f738ae29d4c4b6969df548e7583ac23a4a12e0e080265b49bd447eb6"
+    },
+    {
+      "asset": "I28",
+      "region": "alabaster",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        33,
+        26
+      ],
+      "matrix_sha256": "59e3575631629885bf3181c6c749d905ef5f59a05f154721b86f39eb044798ee"
+    },
+    {
+      "asset": "I29",
+      "region": "alabaster",
+      "pool": "Ice Column Chamber",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        34,
+        26
+      ],
+      "matrix_sha256": "12daed1d0c7ac8d71c597b060f60f7819ccaf878042ab6e7b0cf0bdab9e6227d"
+    },
+    {
+      "asset": "I30",
+      "region": "alabaster",
+      "pool": "Icepeak Cavern",
+      "mode": "random_on_verified_step",
+      "surface": "land",
+      "note": "Usar só zona nativamente transitável e compatível; excluir entrada, saída, cenas e blocos protegidos.",
+      "size": [
+        46,
+        34
+      ],
+      "matrix_sha256": "137da66499ec5bd603de0cf922cde6c0fc95e956c1ace85344a4af71614b0847"
+    },
+    {
+      "asset": "I31",
+      "region": "alabaster",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        26,
+        23
+      ],
+      "matrix_sha256": "bf3b3579c6a34702c7acef537b00eb2f69cf3a0f1030479f3ed8a6ea0380df51"
+    },
+    {
+      "asset": "I32",
+      "region": "alabaster",
+      "pool": null,
+      "mode": "no_random",
+      "surface": null,
+      "note": "Interior protegido, evento próprio ou perfil sem tabela.",
+      "size": [
+        34,
+        29
+      ],
+      "matrix_sha256": "c5cbd479984e053624202f25f0860275cfe5e7fb0102c0cb00394e8777b291e0"
+    }
+  ]
+}
