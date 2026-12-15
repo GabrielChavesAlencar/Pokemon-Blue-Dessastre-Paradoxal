@@ -1,7 +1,7 @@
 name: Paldea - preparar 12 províncias inéditas para o Game.exe (QA)
 on:
   push:
-    branches: [qa/mapid-paldea-approved-campaign]
+    branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
       - 'qa/paldea_campaign/paldea_approved_provinces_catalog_native.py'
       - '.github/workflows/paldea-provinces-terrain-batch.yml'
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Montar a prova das 11 cavernas da Área Zero
+      - name: Montar e verificar 12 províncias de Paldea
         run: |
           python -m pip install Pillow==11.3.0
           python qa/paldea_campaign/mount_approved_cabo_poco_path.py --stock "$RUNNER_TEMP/paldea-stock" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-opening-geometry"
