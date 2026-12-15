@@ -106,14 +106,18 @@ def stage(base,archive,pins_file,out):
         x,y=where
         events=src["obj"].attrs["@events"]
         eid=max(events,default=0)+1
-        page=event_page(warp=(to,*land),touch=True)
+        # The exterior landing has only one dry neighboring tile. Its
+        # return must be explicit action, never a touch loop on this choke.
+        touch=mid!=8050
+        page=event_page(warp=(to,*land),touch=touch)
+        page.attrs["@through"]=True
         actions=[command(201,0,[0,to,*land,face,0]),command(0,0,[])]
         if guard:
             condition=f"PaldeaAreaZeroApproach.threshold?(@event_id,get_character(0),{x},{y})"
             actions=[command(111,0,[12,condition.encode()]),command(201,1,[0,to,*land,face,0]),
                      command(412,0,[]),command(0,0,[])]
         page.attrs["@list"]=actions
-        require(page.attrs["@trigger"]==1 and page.attrs["@through"],"Unexpected route page")
+        require(page.attrs["@trigger"]==(1 if touch else 0) and page.attrs["@through"],"Unexpected route page")
         events[eid]=ruby("RPG::Event",id=eid,name=f"Paldea: {name} [QA]".encode(),x=x,y=y,pages=[page])
         src["events"].append({"id":eid,"at":where,"dest":[to,*land],"gated":guard})
     runtime=Path(__file__).with_name("paldea_area_zero_approach.rb").read_bytes()
