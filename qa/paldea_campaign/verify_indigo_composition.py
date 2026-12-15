@@ -16,6 +16,7 @@ from stage_approved_opening_art import require
 from stage_approved_indigo_zero_entry import route
 
 PINS={
+  "surf_prior": [16921589675,"1a4410545eb7a82a58f5d1087ceb1dd5c33b7e69c384732e78801132c71d5a4"],
   "base": [
     16919010402,
     "7b94ae7c20dada4d3a0b303a480b24ba5a8c0f98c2662903770bcf1b5f00fa5e"
@@ -322,7 +323,10 @@ def coastal_check(src):
     actor=eb[la["event_id"]]
     require(actor.attrs["@name"]==la["label"].encode() and [actor.attrs["@x"],actor.attrs["@y"]]==[12,20] and
         script_rows(actor)==[b"PaldeaBlueberryPhysicalLaceyDuel.event(@event_id,get_character(0))"],"Lacey dispatcher changed")
-    base=loads(common.bytes(TABLE))
+    # The older class body is byte-identical to the Surf map preimage, not the global palette.
+    # Use the exact later Mask Hunt snapshot; the intervening Teal ending did not edit Tilesets.
+    older=loads(common.bytes(TABLE))
+    base=loads(src['surf_prior'].bytes(TABLE))
     st=loads(swim.bytes(TABLE))
     slot=end.attrs["@tileset_id"]
     require(alias_safe(st,slot,8083) and slot==sw["slot"] and delta_tables(base,st)==[slot],
@@ -333,6 +337,7 @@ def coastal_check(src):
     require(src["swim"].bytes("Graphics/Characters/PaldeaQACoastalSwimMarker.png").startswith(b"\x89PNG\r\n\x1a\n"),
          "Missing signed Surf field marker")
     return st,slot,{"map_sha256":digest(a3),"palette_sha256":digest(swim.bytes(TABLE)),
+      "older_class_slots":len(older),"exact_pre_surf_slots":len(base),
       "swim_tiles":len(sw["swim"]),"swim_island_requires_real_titan":True,"quiz_bound":True,
       "lacey_id":la["event_id"],"lacey_duel_armed":False,"actor_sha256":digest(lacey.bytes("blueberry-physical-lacey-duel-source.json"))}
 
