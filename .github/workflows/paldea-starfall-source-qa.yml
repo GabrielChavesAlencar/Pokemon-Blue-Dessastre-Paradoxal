@@ -73,3 +73,13 @@ jobs:
           name: paldea-starfall-navi-frontage-source-only
           path: ${{ runner.temp }}/starfall-navi-source/
           if-no-files-found: error
+      - name: Stage physical Navi exterior camp, bell, boss and local round trip
+        run: |
+          set -euo pipefail
+          python3 qa/paldea_campaign/stage_approved_navi_camp.py "$RUNNER_TEMP/starfall-navi-source" .starfall-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/starfall-navi-camp"
+          ruby -c "$RUNNER_TEMP/starfall-navi-camp/navi-camp-binding.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-starfall-navi-camp-source-only
+          path: ${{ runner.temp }}/starfall-navi-camp/
+          if-no-files-found: error
