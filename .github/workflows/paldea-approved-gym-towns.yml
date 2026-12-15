@@ -4,6 +4,8 @@ on:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
       - 'qa/paldea_campaign/stage_approved_artazon_road.py'
+      - 'qa/paldea_campaign/stage_approved_artazon_sunflora.py'
+      - 'qa/paldea_campaign/*paldea_artazon_sunflora.rb'
       - 'qa/paldea_campaign/stage_approved_kofu_gym.py'
       - 'qa/paldea_campaign/*paldea_cascarrafa_kofu.rb'
       - 'qa/paldea_campaign/witness_klawf_trial_native.rb'
@@ -197,6 +199,9 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_cascarrafa_kofu.rb
           python qa/paldea_campaign/stage_approved_kofu_gym.py --base "$RUNNER_TEMP/paldea-kofu-links" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-gym"
           python qa/paldea_campaign/stage_approved_artazon_road.py --base "$RUNNER_TEMP/paldea-kofu-gym" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-artazon-road"
+          ruby qa/paldea_campaign/test_paldea_artazon_sunflora.rb
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/SUNFLORA.png" -o "$RUNNER_TEMP/paldea-sunflora.png"
+          python qa/paldea_campaign/stage_approved_artazon_sunflora.py --base "$RUNNER_TEMP/paldea-artazon-road" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/paldea-sunflora.png" --out "$RUNNER_TEMP/paldea-artazon-sunflora"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -235,5 +240,6 @@ jobs:
             ${{ runner.temp }}/paldea-kofu-links/kofu-road-links-receipt.json
             ${{ runner.temp }}/paldea-kofu-gym/kofu-gym-receipt.json
             ${{ runner.temp }}/paldea-artazon-road/artazon-road-receipt.json
+            ${{ runner.temp }}/paldea-artazon-sunflora/artazon-sunflora-receipt.json
           if-no-files-found: error
           retention-days: 14
