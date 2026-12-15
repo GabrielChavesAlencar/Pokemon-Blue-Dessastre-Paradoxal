@@ -11,6 +11,8 @@ AREA=8012
 TOWN=8001
 CITY=8002
 ACADEMY=8031
+SOUTH_TWO=8013
+SOUTH_THREE=8014
 SHROODLE="Paldea: Team Star Shroodle [QA]"
 ORB="Paldea: Nemona offers the Tera Orb [QA]"
 YUNGOOS="Paldea: Team Star Yungoos [QA]"
@@ -56,7 +58,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY,SOUTH_TWO,SOUTH_THREE]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -177,6 +179,7 @@ def plan(root):
     trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
     trigger("touch",CITY_BACK,(49,87),(49,88),1,(AREA,31,1),"rival")
     trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
+    trigger("action","Paldea: east road from Mesagoza [QA]",(98,46),(99,46),0,(CITY,98,46),"rival")
     trigger("action",ACADEMY_STAIRS,(49,43),(49,42),0,(CITY,49,43),"rival")
     trigger("action",SHROODLE,(47,47),(47,46),0,(CITY,47,47),"star1")
     trigger("action",ORB,(49,47),(49,46),0,(CITY,49,47),"star2")
@@ -231,5 +234,11 @@ def plan(root):
     act_near("Paldea: Nemona at the start of the Treasure Hunt [QA]",CITY,(49,30),"invitations")
     lines.append(("save",mid,*position))
     act_near("Paldea: Arven at the start of the Treasure Hunt [QA]",CITY,(51,30),"invitations")
+    trigger("action","Paldea: stairs back to Mesagoza plaza [QA]",(49,40),(49,41),0,(CITY,49,43),"invitations")
+    trigger("action","Paldea: west road from Mesagoza [QA]",(1,50),(0,50),0,(SOUTH_TWO,64,30),"invitations")
+    trigger("action","Paldea: return from South Province Area Two [QA]",(64,30),(65,30),0,(CITY,1,50),"invitations")
+    trigger("action","Paldea: east road from Mesagoza [QA]",(98,46),(99,46),0,(SOUTH_THREE,3,25),"invitations")
+    trigger("action","Paldea: return from South Province Area Three [QA]",(3,25),(2,25),0,(CITY,98,46),"invitations")
+    lines.append(("save",CITY,98,46))
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

@@ -1,6 +1,6 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_TREASURE_BRIEFING_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_PROVINCIAL_TRAVEL_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
@@ -39,6 +39,8 @@ module PaldeaApprovedIntroNative
     "Cassiopeia liga: Na Operação Starfall, ajude a desmantelar as cinco bases da Equipe Star.",
     "Arven: E quando encontrarmos as ervas, vou fazer um sanduíche que até Koraidon vai querer provar.",
   ].freeze
+
+  BLOCKED_PROVINCE="Conclua a apresentação da Caça ao Tesouro na Academia antes de seguir.".freeze
 
   module AutoClose
     private
@@ -95,7 +97,7 @@ module PaldeaApprovedIntroNative
       @dorm_choices<<entry
       return entry
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK,BLOCKED_PROVINCE]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -809,8 +811,8 @@ module PaldeaApprovedIntroNative
     @star_trace={starts:[],moves:0,ends:[],tera:[],potions:0}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==76 && rows.count { |r| r.first=="touch" }==23 &&
-         rows.count { |r| r.first=="save" }==2,"Incomplete verified itinerary")
+    need(rows.count { |r| r.first=="action" }==82 && rows.count { |r| r.first=="touch" }==23 &&
+         rows.count { |r| r.first=="save" }==3,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=8027,13,13
@@ -946,14 +948,16 @@ module PaldeaApprovedIntroNative
     before_lesson=["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
                    GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT]
     lesson=@messages.drop(before_lesson.length).first(2)
+    need(@messages.count(BLOCKED_PROVINCE)==1,"Provincial departure was not blocked before the briefing")
+    normal=@messages.reject { |line| line==BLOCKED_PROVINCE }
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35+TREASURE_TALK.length+2*retry_lines).reject.with_index { |line,i|
+         lesson.all? { |line| CATCH_TALK.include?(line) } && normal.last(35+TREASURE_TALK.length+2*retry_lines).reject.with_index { |line,i|
            line==STAR_RETRY || (i>0 && ["Recruta: Ei, não se meta no recrutamento da Equipe Star!","Recruta: Agora é a minha vez!"].include?(line) &&
-                                @messages.last(35+TREASURE_TALK.length+2*retry_lines)[i+1]==STAR_RETRY)
+                                normal.last(35+TREASURE_TALK.length+2*retry_lines)[i+1]==STAR_RETRY)
          }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES+TREASURE_TALK &&
-         walked>30 && triggers==99 && loaded==2 && Dir.children(saves).include?("QA.rxdata"),
+         walked>30 && triggers==105 && loaded==3 && Dir.children(saves).include?("QA.rxdata"),
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,retry_lines,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
