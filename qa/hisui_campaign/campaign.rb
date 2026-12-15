@@ -458,6 +458,10 @@ module Hisui
       @current = nil
     end
 
+    def clear
+      @current = nil
+    end
+
     def cue(region:, context:, time:, battle_context: nil, legendary: nil, intro_noble: nil)
       return {action: :inherit} unless region.to_s == REGION
       src = @catalog.music
