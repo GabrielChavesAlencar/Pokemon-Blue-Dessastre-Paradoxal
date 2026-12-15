@@ -15,6 +15,11 @@ module PaldeaStarfall
   REWARD = "paldea.starfall.tm169.v1"
   FINAL_ITEM = :TM169
   FINAL_MOVE = :DRACOMETEOR
+  BASE_ITEMS = {
+    segin: [:TM062,:FOULPLAY].freeze, schedar: [:TM038,:FLAMECHARGE].freeze,
+    navi: [:TM102,:GUNKSHOT].freeze, ruchbah: [:TM079,:DAZZLINGGLEAM].freeze,
+    caph: [:TM167,:CLOSECOMBAT].freeze
+  }.freeze
   FINALE_MAP = {clavell:8002,penny:8002,office:8031,thanks:8002}.freeze
 
   def self.key(squad, phase)
@@ -65,7 +70,7 @@ module PaldeaStarfall
     if crew
       return rows[key(crew,:guard)]!=true if role==:guard
       return rows[key(crew,:guard)]==true && rows[key(crew,:barrage)]!=true if role==:bell
-      return rows[key(crew,:barrage)]==true && rows[key(crew,:boss)]!=true if role==:boss
+      return rows[key(crew,:barrage)]==true && rows[key(crew,:tm)]!=true if role==:boss
       return false
     end
     return false unless ready_for_finale?(global)
@@ -172,27 +177,62 @@ module PaldeaStarfall
     end
   end
 
-  def self.reward(global,bag,compatible)
+  # TM numbers belong to a generation; never grant a same-number machine
+  # that teaches a different move in this installation. Prefer the original
+  # number, then the installation's unique existing TM that teaches that move.
+  def self.machine(data,number,move)
+    matches=->(record) { record && record.field_use==3 && record.move==move }
+    record=data.try_get(number)
+    return record.id if matches.call(record)
+    other=[]
+    data.each { |entry| other << entry.id if matches.call(entry) }
+    other.uniq!
+    other.length==1 ? other[0] : nil
+  end
+
+  def self.reward(global,bag,compatible,crew:nil,item:nil)
     rows=A.current_state(global)
-    return :unavailable unless rows[ENDING]==true && rows[OFFICE]==true && rows[PENNY]==true &&
-                               rows[CLAVELL]==true && ready_for_finale?(global)
-    return :already_received if rows[REWARD]==true
+    if crew
+      return :unavailable unless BASE_ITEMS.key?(crew) && H.briefed?(global) &&
+        [:guard,:barrage,:boss].all? { |phase| rows[key(crew,phase)]==true }
+      marker=key(crew,:tm)
+    else
+      return :unavailable unless rows[ENDING]==true && rows[OFFICE]==true && rows[PENNY]==true &&
+                                 rows[CLAVELL]==true && ready_for_finale?(global)
+      marker=REWARD
+    end
+    return :already_received if rows[marker]==true
     return :tm_unavailable unless compatible.call
-    return :bag_full unless bag.can_add?(FINAL_ITEM,1)
+    item ||= (crew ? BASE_ITEMS.fetch(crew).first : FINAL_ITEM)
+    return :bag_full unless bag.can_add?(item,1)
     pockets=bag.pockets
     prior=Marshal.load(Marshal.dump(pockets))
-    count=bag.quantity(FINAL_ITEM)
+    count=bag.quantity(item)
     begin
-      unless bag.add_all(FINAL_ITEM,1) && bag.quantity(FINAL_ITEM)==count+1
+      unless bag.add_all(item,1) && bag.quantity(item)==count+1 && A.current_state(global)==rows
         pockets.replace(prior)
         return :bag_full
       end
-      global.instance_variable_set(A::STORE,rows.merge(REWARD=>true).freeze)
+      global.instance_variable_set(A::STORE,rows.merge(marker=>true).freeze)
     rescue StandardError
       pockets.replace(prior)
       return :reward_failed
     end
     :granted
+  end
+
+  def self.present_gift(crew=nil)
+    number,move=crew ? BASE_ITEMS.fetch(crew) : [FINAL_ITEM,FINAL_MOVE]
+    id=machine(GameData::Item,number,move)
+    gift=reward($PokemonGlobal,$bag,-> { !id.nil? },crew:crew,item:id)
+    if gift==:granted
+      pbMessage(_INTL("Você recebeu a MT de {1}!",GameData::Move.get(move).name))
+    elsif gift==:bag_full
+      pbMessage("Abra espaço na Bolsa e volte para buscar a MT.")
+    elsif gift==:tm_unavailable
+      pbMessage("A MT desta recompensa ainda não está disponível. A vitória foi registrada.")
+    end
+    gift
   end
 
   def self.on_event(id,event,role,crew=nil)
@@ -201,12 +241,7 @@ module PaldeaStarfall
     if [:office,:thanks].include?(role)
       result=close_scene(role,**bindings,present:method(:present))
       if role==:thanks && [:recorded,:already_seen].include?(result)
-        gift=reward($PokemonGlobal,$bag,lambda {
-          native=GameData::Item.try_get(FINAL_ITEM)
-          native && native.move==FINAL_MOVE
-        })
-        pbMessage("Você recebeu a MT Meteoro do Dragão!") if gift==:granted
-        pbMessage("Abra espaço na Bolsa e volte para buscar a MT.") if gift==:bag_full
+        present_gift
       end
     else
       if role==:penny && PBDayNight.isDay?(pbGetTimeNow)
@@ -222,8 +257,9 @@ module PaldeaStarfall
       elsif result==:won && role==:penny
         pbMessage("Penny: Eu só queria que meus amigos não fossem expulsos. Obrigada por me ouvir.")
         pbMessage("Clavell: Não haverá expulsão. Vamos conversar na diretoria sobre o futuro das bases.")
-      elsif result==:won && role==:boss
-        pbMessage("Você recebeu a insígnia regional do esquadrão da Equipe Star.")
+      elsif role==:boss && [:won,:already_won].include?(result)
+        pbMessage("Você recebeu a insígnia regional do esquadrão da Equipe Star.") if result==:won
+        present_gift(crew)
       end
     end
     words={lost_retry:"Você pode tentar a batalha de novo.",briefing_required:"A Caça ao Tesouro ainda não começou.",
