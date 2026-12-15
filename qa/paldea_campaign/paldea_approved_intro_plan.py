@@ -9,6 +9,12 @@ POCO=8028
 CAVE=8029
 AREA=8012
 TOWN=8001
+CITY=8002
+TOWN_NORTH="Paldea: Los Platos north path [QA]"
+ROUND_CENTER="Paldea: round the south Center toward the bridge [QA]"
+NEMONA_GATE="Paldea: Nemona challenges at the Mesagoza gate [QA]"
+CITY_GATE="Paldea: open south gate to Mesagoza [QA]"
+CITY_BACK="Paldea: return from Mesagoza to Area One [QA]"
 NORTH_ROAD="Paldea: north road after lighthouse [QA]"
 SOUTH_BACK="Paldea: south road back to Poco Path [QA]"
 TOWN_ROAD="Paldea: town road to Los Platos [QA]"
@@ -42,7 +48,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -154,7 +160,15 @@ def plan(root):
     trigger("action",CLINIC,(37,25),(37,24),0,(TOWN,37,25),"clinic")
     trigger("action",NURSE,(38,25),(38,24),0,(TOWN,38,25),"clinic")
     trigger("action",NURSE,(38,25),(38,24),0,(TOWN,38,25),"healed")
-    lines.append(("save",TOWN,38,25))
     trigger("action",CLINIC,(37,25),(37,24),0,(TOWN,37,25),"healed")
+    trigger("touch",TOWN_NORTH,(24,1),(24,0),1,(AREA,36,24),"healed")
+    trigger("action",ROUND_CENTER,(32,13),(32,12),0,(AREA,31,8),"healed")
+    trigger("action",CITY_GATE,(31,1),(31,0),0,(AREA,31,1),"healed")
+    trigger("action",NEMONA_GATE,(31,2),(32,2),0,(AREA,31,2),"rival")
+    trigger("action",NEMONA_GATE,(31,2),(32,2),0,(AREA,31,2),"rival")
+    trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
+    lines.append(("save",CITY,49,87))
+    trigger("touch",CITY_BACK,(49,87),(49,88),1,(AREA,31,1),"rival")
+    trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

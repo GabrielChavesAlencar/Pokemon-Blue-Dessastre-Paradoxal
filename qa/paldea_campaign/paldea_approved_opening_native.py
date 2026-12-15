@@ -183,7 +183,7 @@ def run(game,fixture,mesa,report,*,intro=False):
     with (profile/"game.log").open("xb") as log:
         with subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,stdout=log,
                               stderr=subprocess.STDOUT,env=env) as proc:
-            try: status=proc.wait(timeout=240)
+            try: status=proc.wait(timeout=360 if intro else 240)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
@@ -196,15 +196,15 @@ def run(game,fixture,mesa,report,*,intro=False):
     lines=native.read_text(encoding="ascii").splitlines()
     if intro:
         need(len(lines)==1,"Intro witness has extra rows")
-        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls,wild_cash_delta=lines[0].split("\t")
+        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls,wild_cash_delta,gate_result,gate_moves=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
-        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_LOS_PLATOS_CENTER_OK" and
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_MESAGOZA_GATE_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(56,1,38) and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and 0<int(moves)<=35 and
+             (int(triggers),int(saves),int(dialogs))==(64,1,41) and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and gate_result in {"win","loss"} and 0<int(gate_moves)<=40 and 0<int(moves)<=35 and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata","Auto 1.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
-                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta)}
+                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta),"mesagoza_rival_outcome":gate_result,"mesagoza_rival_moves":int(gate_moves)}
     else:
         bound,marker=lines[0].split("\t")
         rows=[]
@@ -224,11 +224,11 @@ def run(game,fixture,mesa,report,*,intro=False):
          "Engine changed shared data or created a save")
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
-                  mapids=[8000,8001,8012,8027,8028,8029] if intro else sorted(IDS),campaign_tested=False,
-                  story_playthrough_tested=False,scope="intro through Los Platos crossings, clinic rewards and real healing" if intro else "terrain only",
+                  mapids=[8000,8001,8002,8012,8027,8028,8029] if intro else sorted(IDS),campaign_tested=False,
+                  story_playthrough_tested=False,scope="intro through the native Electric Pawmi fight and Mesagoza city gate" if intro else "terrain only",
                   save_files_written=2 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"through Los Platos Center only" if intro else "native motion and raster only")
+    print(result["marker"],"through the Mesagoza gate only" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)

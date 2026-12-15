@@ -117,7 +117,7 @@ module PaldeaOpeningMesagozaGate
        Battle::AI.method_defined?(:pbRegisterEnemySpecialAction) &&
        Battle.method_defined?(:pbCanTerastallize?)
     party=choices.map do |s,lv,ability,moves,tera|
-      return nil unless GameData::Species.get(s).abilities.first==ability &&
+      return nil unless GameData::Species.exists?(s) && GameData::Ability.exists?(ability) &&
                          moves.all? { |m| GameData::Move.exists?(m) }
       {species:s,level:lv,ability:ability,ability_index:0,moves:moves.dup,gender:0,
        no_tera:tera.nil?,tera_type:tera}
@@ -125,6 +125,13 @@ module PaldeaOpeningMesagozaGate
     spec=GameData::Trainer.new({id:[TYPE,"Nemona",1],trainer_type:TYPE,real_name:"Nemona",
                               version:1,items:[:TERAORB],pokemon:party})
     trainer=spec.to_trainer
+    return nil unless trainer.party.length==choices.length
+    choices.zip(trainer.party).each do |entry,opponent|
+      species,level,ability,=entry
+      return nil unless opponent.species==species && opponent.level==level
+      opponent.ability=ability
+      return nil unless opponent.ability_id==ability
+    end
     Battle::AI.prepend(PawmiOnly) unless Battle::AI.ancestors.include?(PawmiOnly)
     Battle.prepend(BlockPlayerTera) unless Battle.ancestors.include?(BlockPlayerTera)
     setBattleRule("single")
