@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_west_one_bridge.py'
       - 'qa/paldea_campaign/stage_approved_cortondo_west_one.py'
       - 'qa/paldea_campaign/verify_paldea_league_donor_ids.rb'
       - 'qa/paldea_campaign/stage_approved_paldea_league_victory.py'
@@ -248,6 +249,13 @@ jobs:
           cp "$RUNNER_TEMP/paldea-victory-road/Data/Map8002.rxdata" "$RUNNER_TEMP/paldea-victory-road/Data/Map8033.rxdata" "$RUNNER_TEMP/paldea-victory-road/paldea-league-victory-receipt.json" "$RUNNER_TEMP/paldea-league-handoff/"
           (cd "$RUNNER_TEMP/paldea-league-handoff" && sha256sum Map8002.rxdata Map8033.rxdata paldea-league-victory-receipt.json | tee SHA256SUMS)
           python qa/paldea_campaign/stage_approved_cortondo_west_one.py --base "$RUNNER_TEMP/paldea-victory-road" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-west"
+          mkdir "$RUNNER_TEMP/west-one-bridge-donor"
+          BRIDGE_SOURCE="https://raw.githubusercontent.com/pret/pokeemerald/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516"
+          curl -fsSL "$BRIDGE_SOURCE/data/layouts/Route120/map.bin" -o "$RUNNER_TEMP/west-one-bridge-donor/route120.bin"
+          curl -fsSL "$BRIDGE_SOURCE/data/tilesets/secondary/fortree/metatiles.bin" -o "$RUNNER_TEMP/west-one-bridge-donor/fortree.bin"
+          curl -fsSL "$BRIDGE_SOURCE/data/tilesets/primary/general/tiles.png" -o "$RUNNER_TEMP/west-one-bridge-donor/general.png"
+          curl -fsSL "$BRIDGE_SOURCE/data/tilesets/primary/general/palettes/03.pal" -o "$RUNNER_TEMP/west-one-bridge-donor/palette.pal"
+          python qa/paldea_campaign/stage_approved_west_one_bridge.py --base "$RUNNER_TEMP/paldea-cortondo-west" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/west-one-bridge-donor" --out "$RUNNER_TEMP/paldea-west-one-bridge"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
@@ -310,5 +318,6 @@ jobs:
             ${{ runner.temp }}/paldea-glaseado-grusha/glaseado-grusha-receipt.json
             ${{ runner.temp }}/paldea-victory-road/paldea-league-victory-receipt.json
             ${{ runner.temp }}/paldea-cortondo-west/paldea-cortondo-west-one-receipt.json
+            ${{ runner.temp }}/paldea-west-one-bridge/paldea-west-one-visible-bridge-receipt.json
           if-no-files-found: error
           retention-days: 14
