@@ -9,11 +9,34 @@ RECEIPT = "Data/blue-windows-unova-native-receipt.json"
 SEAL = "a07af981c4749fdc5000be9f373d703f523b243787a2685927108fb80ddb75f9"
 
 
+def bind_decades_shop(base,files):
+    """Use the migrated Cherryhill Center merchant when a nurse needs a shop."""
+    source = "Plugins/ZZZZ Blue Story and Presentation/Economy.rb"
+    plugin = "Data/PluginScripts.rxdata"
+    donor = verified(base/"Data/Map9079.rxdata",
+                     "0750829ef2374ff266de9b5663f609cf6319be15079348b07f71108bf468f882")
+    check(loads(files["Data/MapInfos.rxdata"])[9079].attrs["@name"]==b"Cherryhill Center" and
+          loads(donor).attrs["@events"][3].attrs["@name"]==b"Mart Trader","Missing regional merchant")
+    raw = verified(base/source, "2b801ce10c8bfe3f8e3e2da0e55c442c67ee95feb51daf81455a1a133d1621f6")
+    original = raw.decode("utf-8-sig")
+    old = "load_data('Data/Map079.rxdata')"
+    check(original.count(old)==1, "Unexpected Decades shop loader")
+    replacement = original.replace(old,"load_data('Data/Map9079.rxdata')")
+
+    def remap(code):
+        check(code == original, "Economy script mismatch")
+        return replacement
+
+    files[plugin] = replace_comp(files[plugin],b"Economy.rb",remap)
+    files[source] = replacement.encode("utf8")
+
+
 def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyon=None):
     files = compose(base, celadon)
     files.update(south_two(base, artifact, projection, canyon))
     files["Data/MapIDRegional.rb"] += b"\n" + (HERE/"MapIDHabitatBoot.rb").read_bytes()
     attach(base, files, kitakami)
+    bind_decades_shop(base,files)
     if music is not None:
         from scripts.mapid_windows.paldea_windows_music import bind
         bind(files,music)

@@ -20,6 +20,11 @@ def run(runtime, command):
     flash, = re.findall(rb'\["([0-9a-f]+)"\]\.pack\("H\*"\), "BluePocoKantoFlashPort\.rb"', scripts[b"Main"])
     plugins = loads((runtime / "Data/PluginScripts.rxdata").read_bytes())
     story, = [row for row in plugins if row[0] == b"Blue Battle Presentation and Story"]
+    economy, = [zlib.decompress(p[-1]) for p in story[2] if p[0] == b"Economy.rb"]
+    disk = runtime / "Plugins/ZZZZ Blue Story and Presentation/Economy.rb"
+    if (economy != disk.read_bytes() or economy.count(b"Data/Map9079.rxdata") != 1 or
+            b"Data/Map079.rxdata" in economy):
+        raise ValueError("Unmigrated Decades merchant in Economy.rb")
     source, = [zlib.decompress(p[-1]).decode("utf-8-sig") for p in story[2] if p[0] == b"RegionStart.rb"]
     embedded, = re.findall(rb'\["([0-9a-f]+)"\]\.pack\("H\*"\)\.force_encoding\(Encoding::UTF_8\), "PreviewLateInit\.rb"', scripts[b"Main"])
     preview = bytes.fromhex(embedded.decode()).decode("utf8")
