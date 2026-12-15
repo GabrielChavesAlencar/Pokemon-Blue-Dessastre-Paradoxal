@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/stage_approved_klawf_den.py'
+      - 'qa/paldea_campaign/paldea_klawf_den.rb'
       - 'qa/paldea_campaign/stage_approved_klawf_outdoors.py'
       - 'qa/paldea_campaign/paldea_klawf_native.rb'
       - 'qa/paldea_campaign/paldea_klawf_outdoors.rb'
@@ -172,6 +174,7 @@ jobs:
           python qa/paldea_campaign/stage_approved_klawf_approach.py --base "$RUNNER_TEMP/paldea-cortondo-katy" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-klawf-approach"
           curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/KLAWF.png" -o "$RUNNER_TEMP/paldea-klawf.png"
           python qa/paldea_campaign/stage_approved_klawf_outdoors.py --base "$RUNNER_TEMP/paldea-klawf-approach" --out "$RUNNER_TEMP/paldea-klawf-outdoors" --asset "$RUNNER_TEMP/paldea-klawf.png"
+          python qa/paldea_campaign/stage_approved_klawf_den.py --base "$RUNNER_TEMP/paldea-klawf-outdoors" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-klawf-den"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -203,5 +206,6 @@ jobs:
             ${{ runner.temp }}/paldea-cortondo-katy/cortondo-katy-court-receipt.json
             ${{ runner.temp }}/paldea-klawf-approach/klawf-approach-receipt.json
             ${{ runner.temp }}/paldea-klawf-outdoors/klawf-outdoors-receipt.json
+            ${{ runner.temp }}/paldea-klawf-den/klawf-den-receipt.json
           if-no-files-found: error
           retention-days: 14
