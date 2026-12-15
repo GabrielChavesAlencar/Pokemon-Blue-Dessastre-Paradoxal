@@ -53,9 +53,10 @@ module PaldeaGymBattleKit
     true
   end
 
-  def self.battle(type,name,team,types:{})
+  def self.battle(type,name,team,types:{},format: :single,style:nil)
     return nil if @in_match || BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
-    return nil unless GameData::TrainerType.exists?(type)
+    return nil unless GameData::TrainerType.exists?(type) && [:single,:double].include?(format)
+    return nil if format==:double && (team.length<2 || $player.party.count(&:able?)<2)
     return nil unless team.count { |row| row[5] }<=1
     tera=team.find { |row| row[5] }
     if tera
@@ -92,9 +93,12 @@ module PaldeaGymBattleKit
     begin
       @in_match=true
       @active_ace=tera ? [tera[0],tera[5]].freeze : nil
-      %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
+      setBattleRule(format.to_s)
+      %w[canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
       setBattleRule("outcomeVar",0)
-      with_owned_types(qualified) { TrainerBattle.start_core(trainer) }
+      with_owned_types(qualified) do
+        style ? style.call(trainer) { TrainerBattle.start_core(trainer) } : TrainerBattle.start_core(trainer)
+      end
     ensure
       @active_ace=nil
       @in_match=false
