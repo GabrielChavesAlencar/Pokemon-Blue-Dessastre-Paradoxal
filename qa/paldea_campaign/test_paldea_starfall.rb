@@ -23,7 +23,7 @@ DataMap=Struct.new(:map_id,:events)
 Position=Struct.new(:x,:y)
 ENTRIES=ST::MAPS.flat_map do |crew,mid|
   [:guard,:bell,:boss].each_with_index.map do |role,i|
-    [role,crew,mid,1+i,[10+i,9],"Paldea: Starfall #{crew} #{role} [QA]"]
+    [role,crew,(role==:guard ? ST::FRONTAGES.fetch(crew) : mid),1+i,[10+i,9],"Paldea: Starfall #{crew} #{role} [QA]"]
   end
 end+ST::FINALE_MAP.each_with_index.map { |(role,mid),i| [role,nil,mid,1+i,[50+i,19],"Paldea: Starfall #{role} [QA]"] }
 ST.bind!(ENTRIES)
