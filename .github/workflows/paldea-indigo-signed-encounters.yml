@@ -1,0 +1,54 @@
+name: Paldea Indigo signed Underdepths encounter QA
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/stage_approved_indigo_glimmora.py'
+      - 'qa/paldea_campaign/paldea_indigo_chamber_event.rb'
+      - '.github/workflows/paldea-indigo-signed-encounters.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage-exact-floors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .indigo-approved
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/cavernas/e06-arquivo-e-passagem-glimmora/mapa.png
+            docs/mapas-aprovados/paldea/cavernas/e10-camara-de-terapagos/mapa.png
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .indigo-donor
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Graphics/Characters/Followers/GLIMMORA.png
+            Audio/BGM/SV 410 Battle! (Pokémon in Area Zero).ogg
+            Audio/BGM/SV 011 Victory! (Wild Pokémon).ogg
+      - name: Verify and bind the reviewed painted corridors without arming the long seams
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16920594817/zip" > "$RUNNER_TEMP/entry.zip"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_indigo_glimmora.py "$RUNNER_TEMP/entry.zip" .indigo-approved/docs/mapas-aprovados/paldea .indigo-donor "$RUNNER_TEMP/indigo-zero-encounters"
+          ruby -c "$RUNNER_TEMP/indigo-zero-encounters/paldea-indigo-glimmora-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: indigo-zero-glimmora-and-sealed-chamber-qa-only
+          path: ${{ runner.temp }}/indigo-zero-encounters
+          if-no-files-found: error
