@@ -93,6 +93,14 @@ module BlueGalarPostgameStory
       nil
     end
 
+    def second_stadium_outbreak(site)
+      who=identity
+      row=who && state(who)
+      return nil unless row && row[:lab] && !row[:second].include?(site)
+      species=SECOND_SHARED.merge(SECOND_VARIANT.fetch(@edition))[site]
+      species && [@edition,species].freeze
+    end
+
     def first_stadium_species(site)
       who=identity
       row=who && state(who)
