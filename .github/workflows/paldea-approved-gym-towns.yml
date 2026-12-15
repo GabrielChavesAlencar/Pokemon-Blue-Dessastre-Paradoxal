@@ -1,9 +1,10 @@
-name: Paldea - montar ginásios de Cascarrafa, Medali, Montenevera e Alfornada (QA)
+name: Paldea - montar cidades e recepções dos oito ginásios (QA) (QA)
 on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
       - 'qa/paldea_campaign/mount_approved_gym_towns.py'
+      - 'qa/paldea_campaign/mount_approved_glaseado.py'
       - '.github/workflows/paldea-approved-gym-towns.yml'
 permissions:
   contents: read
@@ -106,9 +107,13 @@ jobs:
           python qa/paldea_campaign/stage_approved_treasure_hunt.py --base "$RUNNER_TEMP/paldea-academy-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-treasure-hunt"
           python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-treasure-hunt" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-towns"
           python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-gym-towns" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-upper" --wave upper
+          python qa/paldea_campaign/mount_approved_glaseado.py --base "$RUNNER_TEMP/paldea-gym-upper" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-glaseado"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
-          path: ${{ runner.temp }}/paldea-gym-upper/gym-upper-terrain-receipt.json
+          path: |
+            ${{ runner.temp }}/paldea-gym-towns/gym-terrain-receipt.json
+            ${{ runner.temp }}/paldea-gym-upper/gym-upper-terrain-receipt.json
+            ${{ runner.temp }}/paldea-glaseado/glaseado-terrain-receipt.json
           if-no-files-found: error
           retention-days: 14
