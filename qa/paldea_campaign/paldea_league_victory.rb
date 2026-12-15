@@ -230,3 +230,11 @@ module PaldeaVictoryRoad
     reply
   end
 end
+
+# Stable read-only interface for post-League integrations. The Victory Road
+# state remains owned by the existing module and isn't duplicated here.
+module PaldeaLeagueVictory
+  def self.league_clear?(world)
+    PaldeaVictoryRoad.league_cleared?(world)
+  end
+end
