@@ -53,7 +53,7 @@ module PaldeaGymBattleKit
     true
   end
 
-  def self.battle(type,name,team,types:{},format: :single,style:nil)
+  def self.battle(type,name,team,types:{},forms:{},format: :single,style:nil)
     return nil if @in_match || BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
     return nil unless GameData::TrainerType.exists?(type) && [:single,:double].include?(format)
     return nil if format==:double && (team.length<2 || $player.party.count(&:able?)<2)
@@ -64,11 +64,14 @@ module PaldeaGymBattleKit
         Battle::AI.method_defined?(:pbRegisterEnemySpecialAction) &&
         Battle.method_defined?(:pbCanTerastallize?)
     end
-    party=team.map do |species,level,ability,moves,gender,tera_type|
+    return nil unless forms.all? { |i,n| i.is_a?(Integer) && i>=0 && i<team.length && n.is_a?(Integer) && n>=0 }
+    party=team.each_with_index.map do |(species,level,ability,moves,gender,tera_type),index|
       return nil unless GameData::Species.exists?(species) &&
         (!ability || GameData::Ability.exists?(ability)) &&
         (!moves || moves.all? { |id| GameData::Move.exists?(id) })
-      out={species:species,level:level,gender:gender,no_tera:!tera_type,tera_type:tera_type}
+      out={species:species,level:level,no_tera:!tera_type,tera_type:tera_type}
+      out[:gender]=gender if gender
+      out[:form]=forms.fetch(index) if forms.key?(index)
       out[:moves]=moves.dup if moves
       out
     end
@@ -76,7 +79,7 @@ module PaldeaGymBattleKit
                      items:tera ? [:TERAORB] : [],pokemon:party}).to_trainer
     return nil unless trainer.party.length==team.length
     team.zip(trainer.party).each do |(species,level,ability,moves,gender,tera_type),foe|
-      return nil unless foe.species==species && foe.level==level && foe.gender==gender
+      return nil unless foe.species==species && foe.level==level && (!gender || foe.gender==gender)
       foe.ability=ability if ability
       return nil if ability && foe.ability_id!=ability
       return nil if moves && foe.moves.map(&:id)!=moves
@@ -86,6 +89,7 @@ module PaldeaGymBattleKit
       Battle::AI.prepend(AceTeraOnly)
     end
     return nil unless types.keys.all? { |i| i.is_a?(Integer) && i>=0 && i<trainer.party.length }
+    return nil unless forms.all? { |index,form| trainer.party[index].form==form }
     if !types.empty? && !Pokemon.ancestors.include?(OwnedTypes)
       Pokemon.prepend(OwnedTypes)
     end
