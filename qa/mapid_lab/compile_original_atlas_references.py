@@ -198,6 +198,17 @@ def main():
         ("HOENN",2000,{"Littleroot Town","Littleroot","Cidade de Littleroot","Hoenn - Littleroot Town","Hoenn - Littleroot"}, "MAPSEC_LITTLEROOT_TOWN"),
     ]
     proposed = [classify(mid,nn,sec,kgeom if region=="KANTO" else hgeom,names,bodies,region) for region,mid,nn,sec in proposal]
+    # Independent same-project native attestation; source lanes are not merged.
+    # The physical Map372 body was read/checked elsewhere, never extracted here.
+    assert kgeom["MAPSEC_CELADON_CITY"] == [[12,6]]
+    proposed.append({"region":"KANTO","map_id":372,"attested_label":"Celadon City",
+        "older_archive_index_label":names.get("372"),"original_section":"MAPSEC_CELADON_CITY",
+        "original_section_cells":kgeom["MAPSEC_CELADON_CITY"],
+        "map_body_sha256":"94d4af3d059064456f45a28e3430d1e8ddce5e664a3d093c13bce0baa6125bac",
+        "body_provenance":"independent_read_only_poco_and_original_FireRed_donor_114_layout_60x49",
+        "corroborating_source_commit":"2739f357ee966f0204f90b056773c6a605dc988b",
+        "corroborating_static_run":49630065275,"owned_section_reference":True,
+        "section_ref_only_not_runtime_position":True,"armed_fly":False,"fly_location":None})
     out={"format":1,"scope":"nonboot original graphics references, no packaged game and no native joins",
          "native_town_map_written":False,"fly_points_armed":0,"map_positions_written":False,
          "mapinfo_archive_sha256":ARCHIVE,"section_reference_proposals":proposed,"regions":{}}
