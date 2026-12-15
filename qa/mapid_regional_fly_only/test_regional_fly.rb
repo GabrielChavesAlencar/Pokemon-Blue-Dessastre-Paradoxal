@@ -127,6 +127,14 @@ class RegionalFlyTest < Minitest::Test
     assert_nil F.current_region
     assert_nil selected(CELL_K)
   end
+  def test_arm_native_renderer_preserves_4th_hint_but_ignores_it_for_ownership
+    raw=[*CELL_K,19]
+    assert_same raw,PokemonRegionMap_Scene.new(raw).pbGetHealingSpot(0,0)
+    assert_nil PokemonRegionMap_Scene.new([*CELL_H,0]).pbGetHealingSpot(0,0)
+    assert_nil PokemonRegionMap_Scene.new([*CELL_K,0,0]).pbGetHealingSpot(0,0)
+    assert_nil F.selection(raw)
+    assert_equal CELL_K,F.selection(raw.first(3))
+  end
   def test_resume_same_region_same_map_rejects_stale_process_local_selection
     selected(CELL_K)
     assert_equal :vanilla_continue,Game.load({})
