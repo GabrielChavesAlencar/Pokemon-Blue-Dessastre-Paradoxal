@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/mount_approved_cortondo_court.py'
       - 'qa/paldea_campaign/mount_approved_gym_towns.py'
       - 'qa/paldea_campaign/mount_approved_glaseado.py'
       - '.github/workflows/paldea-approved-gym-towns.yml'
@@ -108,6 +109,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-treasure-hunt" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-towns"
           python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-gym-towns" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-upper" --wave upper
           python qa/paldea_campaign/mount_approved_glaseado.py --base "$RUNNER_TEMP/paldea-gym-upper" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-glaseado"
+          python qa/paldea_campaign/mount_approved_cortondo_court.py --base "$RUNNER_TEMP/paldea-glaseado" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-olive-court"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -115,5 +117,6 @@ jobs:
             ${{ runner.temp }}/paldea-gym-towns/gym-terrain-receipt.json
             ${{ runner.temp }}/paldea-gym-upper/gym-upper-terrain-receipt.json
             ${{ runner.temp }}/paldea-glaseado/glaseado-terrain-receipt.json
+            ${{ runner.temp }}/paldea-olive-court/cortondo-olive-court-receipt.json
           if-no-files-found: error
           retention-days: 14
