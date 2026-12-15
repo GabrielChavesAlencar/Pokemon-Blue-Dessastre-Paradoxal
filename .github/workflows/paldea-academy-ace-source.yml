@@ -1,0 +1,27 @@
+name: Paldea Academy Ace postgame source QA
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/*paldea_academy_ace*.rb'
+      - '.github/workflows/paldea-academy-ace-source.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          ruby -c qa/paldea_campaign/paldea_academy_ace_tournament.rb
+          ruby -c qa/paldea_campaign/paldea_academy_ace_native_battle.rb
+          ruby qa/paldea_campaign/test_paldea_academy_ace_tournament.rb
+          ruby qa/paldea_campaign/test_paldea_mochi_mayhem.rb
+          test "$(git diff --name-only HEAD^ HEAD | grep -Ec 'Map[0-9]+\.rxdata$' || true)" = 0
+          git diff --check HEAD^ HEAD
+          echo PALDEA_ACADEMY_ACE_SOURCE_ONLY no_physical_bindings no_gameplay
