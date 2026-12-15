@@ -22,6 +22,7 @@ jobs:
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; fi
           curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16921517875/zip" -o "$RUNNER_TEMP/celadon-cues.zip"
           printf '%s  %s\n' ea0f4604c1320ac7437debdd0dfd26082610df173a9e87c86fc407df59782ab1 "$RUNNER_TEMP/celadon-cues.zip" | sha256sum -c -
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/dd189222d8495457a0a7b667a89eac5fcce8792e/android/poco-kanto-20261215-v6/overlay/Audio/BGM/Blue_Kanto_FRLG_32.ogg" -o "$RUNNER_TEMP/r16-v6-32.ogg"
           python3 - <<'PY'
           from hashlib import sha256, sha1
           from pathlib import Path
@@ -33,7 +34,7 @@ jobs:
               rel = "Audio/BGM/Blue_Kanto_FRLG_40.ogg"
               pin40 = sha256(z.read("overlay/"+rel)).hexdigest()
               assert wrap["after"][rel] == pin40
-          existing = Path("android/poco-kanto-20261215-v6/overlay/Audio/BGM/Blue_Kanto_FRLG_32.ogg")
+          existing = p/"r16-v6-32.ogg"
           pin32 = sha256(existing.read_bytes()).hexdigest()
           assert pin32 == "6296ec387f4536e24b22e7480e689f0bb03981dd7b458a24c72e97c21dbde84e"
           source = Path("assets/music/kanto/BGM/1-15. Pewter City.mp3")
