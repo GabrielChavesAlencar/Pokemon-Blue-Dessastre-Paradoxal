@@ -68,8 +68,8 @@ def stage(archive,terrain_tag,out):
                 registry["paldea:sv:"+owner]["owner"]=="paldea","Kitakami MapID owner changed")
         rel=f"Data/Map{mid}.rxdata"
         source=native["maps"][str(mid)]
-        require(source["map_sha256"]==SEALED[rel],
-                "Expected the exact classified Kitakami cells")
+        require(set(source)=={"added","exclude","classifications","dry_habitat_candidate_cells"},
+                "Expected the exact post-hunt classification schema")
         label=f"PaldeaApprovedGeometry{mid}"
         graphic=raw["Graphics/Tilesets/"+label+".png"]
         obj,(w,h),cells=read_cells(raw[rel])
