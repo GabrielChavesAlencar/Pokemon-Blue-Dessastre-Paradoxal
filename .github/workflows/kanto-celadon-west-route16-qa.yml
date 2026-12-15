@@ -39,7 +39,10 @@ jobs:
       - name: Assemble the reversible donor-backed native MapID fixture
         run: |
           set -o pipefail
-          python3 scripts/regions/test_stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/composer-fixture.txt"
+          item_data="$RUNNER_TEMP/decades-compiled-items.dat"
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/items.dat" -o "$item_data"
+          test "$(git hash-object "$item_data")" = a95f40c9ae7e7b6616d2b2de181946a4f46fa42c
+          python3 scripts/regions/test_stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" --donor-items "$item_data" | tee "$RUNNER_TEMP/celadon-proof/composer-fixture.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kanto-celadon-west-route16-source-only

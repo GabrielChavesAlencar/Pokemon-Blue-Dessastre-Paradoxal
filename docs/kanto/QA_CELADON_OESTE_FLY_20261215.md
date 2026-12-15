@@ -20,3 +20,9 @@ python3 scripts/regions/stage_celadon_west_route16.py --source "/copia/Essential
 ```
 
 O plano contém `pinned` (SHA-256 por arquivo de entrada), `targets` (fontes 136, 137 e 138 encaminhadas para IDs Kanto posteriormente certificados como vagos) e `tilesets` (mesmas chaves e slots existentes com colisão e gráficos idênticos à fonte). O mapa de Celadon não é regravado, e nenhuma posição ou tamanho da tabela compartilhada de tilesets é alterada.
+
+## Identidade dos HMs nesta atualização
+
+O arquivo [compilado do projeto-base](https://github.com/HazyCrazy/Pokemon-Decades/blob/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Data/items.dat) traz HM01 → Cut, HM02 → Fly, ambos HMs não consumíveis, e HM05 → Waterfall. A versão real do POCO ainda não foi lida: o delta v6 preserva a base e não documenta o conteúdo ou o hash do próprio `Data/items.dat`. Por isso, a montagem agora exige a cópia desse arquivo com hash e valida os quatro registros diretamente.
+
+Cut exige alvo próprio, Kanto, Cascade, item HM01 cujo golpe é realmente Cut e o veredito permitido da política nativa. A entrega de Fly não exige Thunder; usar o golpe fora de combate continua dependendo de Thunder e de um Pokémon compatível. `POKEFLUTE` e `BICYCLE` são itens-chave; o patch não reutiliza o estado do Snorlax da Rota 12 (Map650, evento 1, self-switch A) nem abre o sul da Rota 16.

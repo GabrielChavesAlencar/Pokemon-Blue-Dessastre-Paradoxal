@@ -19,7 +19,8 @@ HASHES = {
 CITY=372
 SOURCE_IDS=(136,137,138)
 BASE_FILES=("Data/Map372.rxdata","Data/MapInfos.rxdata","Data/Tilesets.rxdata",
-            "Data/map_connections.dat","Data/blue-kanto-install.json","Data/map_metadata.dat")
+            "Data/map_connections.dat","Data/blue-kanto-install.json","Data/map_metadata.dat","Data/items.dat")
+V6_OWNED_IDS={650,651,652}
 # Exact original source transfer roles for the northern spur only.
 WALKS={
     (136,7):((32,21),137,(11,3),0,1),
@@ -211,6 +212,27 @@ def match_tileset(src,before,source,base):
     return provenance
 
 
+def exact_item_contract(path):
+    """Audit compiled GameData rows, not an assumed HM numbering or PBS text."""
+    return exact_item_rows(load(path))
+
+
+def exact_item_rows(raw):
+    demand(isinstance(raw,dict),"Unknown native item catalog")
+    proof={}
+    for sym,field,move in (("HM01",4,"CUT"),("HM02",4,"FLY"),("POKEFLUTE",1,None),("BICYCLE",2,None)):
+        record=raw.get(sym)
+        demand(record is not None and record.name=="GameData::Item",f"Missing native item {sym}")
+        row=record.attrs
+        actual_move=text(row.get("@move")) or None
+        demand(text(row.get("@id"))==sym and row.get("@field_use")==field and actual_move==move and
+               row.get("@consumable") is False,f"Wrong compiled move or item type for {sym}")
+        if move is None:
+            demand("KeyItem" in {text(x) for x in row.get("@flags",[])},f"Missing key-item flag for {sym}")
+        proof[sym]={"move":move,"field_use":field,"consumable":False,"pocket_preserved":row.get("@pocket")}
+    return proof
+
+
 def prep(base, source, plan, output):
     base,source=base.resolve(),source.resolve()
     output=output.resolve()
@@ -218,6 +240,7 @@ def prep(base, source, plan, output):
            "Choose an isolated, nonexistent output outside input copies")
     locked=plan.get("pinned",{})
     p={key:pin(base,key,locked) for key in BASE_FILES}
+    tools=exact_item_contract(p["Data/items.dat"])
     archived=json.loads((ROOT/"android/poco-20261214/manifest.json").read_text(encoding="utf-8-sig"))
     known=archived["protected_game_file_sha256"]
     demand(all(locked[key]==known[key] for key in BASE_FILES if key in known),"Not the archived POCO shared base")
@@ -228,7 +251,7 @@ def prep(base, source, plan, output):
            all(type(i) is int and 200<=i<=999 and i not in registry.values() for i in ids.values()),
            "Three explicit unused Kanto IDs are required")
     map_infos, on_disk=inventory(base)
-    demand(not set(ids.values())&(map_infos.keys()|on_disk.keys()),"Native MapID already occupied")
+    demand(not set(ids.values())&(map_infos.keys()|on_disk.keys()|V6_OWNED_IDS),"Native MapID already occupied")
     src_infos, maps, src_tiles=source_values(source)
     city=load(p["Data/Map372.rxdata"])
     before=city.attrs
@@ -273,7 +296,9 @@ def prep(base, source, plan, output):
                 owner=json.dumps([ids[138],eid,FLY_NAME,list(FLY_AT),list(geo["fly_stance"])])
                 ops=[command(355,f"BlueKantoRoute16Fly.on_interact(@event_id, get_character(0), {owner})".encode())]
             elif eid==3:
-                ops=if_scene(b"pbCut",[command(355,b"pbSmashThisEvent",indent=1)])
+                owner=json.dumps([ids[136],eid,text(e.attrs["@name"]),list(xy),None]).replace(", null]",", nil]")
+                condition=f"BlueKantoRoute16Fly.cut_allowed?(@event_id, get_character(0), {owner}) && pbCut"
+                ops=if_scene(condition.encode("ascii"),[command(355,b"pbSmashThisEvent",indent=1)])
             else:
                 ops=[command(355,b'pbMessage("Um Snorlax esta dormindo e bloqueia a Ciclovia.")')]
             keep[eid]=new_event(e,ops,0,graphic)
@@ -305,6 +330,8 @@ def prep(base, source, plan, output):
     (output/"SOURCE_ONLY_NOT_INSTALLABLE.json").write_text(json.dumps({
         "new_mapids":ids,"source_preimages":HASHES,"protected_preimages":locked,"graphics_preimages":pinned_art,
         "new_west_connection":[CITY,"W",0,ids[136],"E",0],"graph":geo,"pending_runtime_bundle":True,
+        "compiled_tool_witness":tools,"route16_cut_badge":"KANTO:CASCADE","fly_field_badge":"KANTO:THUNDER",
+        "snorlax_disabled_separate_from_fly_gift":True,
         "new_events":[list(k) for k in WALKS],"existing_region_maps_written":False,
         "original_city_unchanged":True,"shared_tilesets_unchanged":True,"retail_cycling_road_still_sealed":True,
         "native_gameplay_validated":False,"installed":False,
