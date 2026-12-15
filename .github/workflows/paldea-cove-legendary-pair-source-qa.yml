@@ -1,0 +1,21 @@
+name: Paldea cove legendary pair source QA
+on:
+  push:
+    branches: [qa/paldea-area-zero-stations-20261215]
+    paths:
+      - '.github/workflows/paldea-cove-legendary-pair-source-qa.yml'
+      - 'qa/paldea_campaign/*cove*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ruby-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and run both-edition cove fixtures
+        run: |
+          ruby -c qa/paldea_campaign/paldea_cove_legendary_pair.rb
+          ruby qa/paldea_campaign/test_paldea_cove_legendary_pair.rb
