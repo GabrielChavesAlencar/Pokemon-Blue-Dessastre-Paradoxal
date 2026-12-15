@@ -1,0 +1,59 @@
+name: "Galar G05 - sealed Bridge Field to Stony shoulder pair"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g05-bridge-stony-source.yml'
+      - 'qa/mapid_lab/galar_g05_bridge_stony_source.py'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read the signed approaches without altering them
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_faces
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/36-motostoke-riverbank-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/36-motostoke-riverbank-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/37-bridge-field-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/37-bridge-field-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/38-stony-wilderness-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/38-stony-wilderness-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/40-giants-mirror-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/40-giants-mirror-v2.png
+      - name: Validate held reciprocal stairs without letting players cross the elevated viaduct
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g05_bridge_stony_source.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/g05-bridge-stony"
+      - name: Upload receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g05-bridge-stony-source
+          path: ${{ runner.temp }}/g05-bridge-stony/receipt.json
+          if-no-files-found: error
+          retention-days: 7
