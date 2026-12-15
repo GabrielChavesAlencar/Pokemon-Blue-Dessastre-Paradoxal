@@ -49,6 +49,9 @@ jobs:
             docs/mapas-aprovados/paldea/index.json
             docs/mapas-aprovados/paldea/exteriores/35-bosque-tagtree/mapa.png
             docs/mapas-aprovados/paldea/exteriores/26-paldea-north-area-2/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/19-paldea-east-area-1/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/22-paldea-west-area-1/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/27-paldea-north-area-3/mapa.png
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: HazyCrazy/Pokemon-Decades
@@ -98,4 +101,27 @@ jobs:
           path: |
             ${{ runner.temp }}/starfall-caph-source/
             ${{ runner.temp }}/starfall-caph-camp/
+          if-no-files-found: error
+
+      - name: Stage the Segin, Schedar and Ruchbah local dry compounds
+        run: |
+          set -euo pipefail
+          python3 qa/paldea_campaign/stage_approved_starfall_three_camps.py .starfall-stock .starfall-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/starfall-approved-violet.zip" "$RUNNER_TEMP/starfall-three-local"
+          ruby -Iqa/paldea_campaign -e '
+            module PaldeaTreasureHunt; module A; end; module F; end; end
+            require "paldea_area_zero_story_gate"
+            require "paldea_starfall_battles"
+            require "paldea_starfall"
+            ARGV.each { |fragment| load fragment }
+            roles=PaldeaStarfall.instance_variable_get(:@events)
+            abort "Missing or duplicated physical Starfall actor" unless roles.size==25
+            PaldeaStarfall::MAPS.each_key do |crew|
+              abort "Incomplete crew owner registry" unless [:guard,:bell,:boss,:camp_door,:camp_exit].all? { |role| roles.key?([role, crew]) }
+            end
+            puts "PALDEA_STARFALL_25_DISTINCT_PHYSICAL_OWNERS_OK"
+          ' "$RUNNER_TEMP/starfall-navi-source/navifrontage-binding.rb" "$RUNNER_TEMP/starfall-navi-camp/navi-camp-binding.rb" "$RUNNER_TEMP/starfall-caph-source/caphfrontage-binding.rb" "$RUNNER_TEMP/starfall-caph-camp/caph-camp-binding.rb" "$RUNNER_TEMP/starfall-three-local/3-camps-binding.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-starfall-three-local-source-only
+          path: ${{ runner.temp }}/starfall-three-local/
           if-no-files-found: error
