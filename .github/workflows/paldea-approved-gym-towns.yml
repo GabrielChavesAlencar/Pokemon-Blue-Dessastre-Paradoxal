@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/mount_approved_kitakami_exteriors.py'
       - 'qa/paldea_campaign/mount_approved_blueberry.py'
       - 'qa/paldea_campaign/mount_approved_kitakami_opening.py'
       - 'qa/paldea_campaign/mount_approved_lake_forest_caves.py'
@@ -120,6 +121,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_lake_forest_caves.py --base "$RUNNER_TEMP/paldea-west-east" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lake-forest-caves"
           python qa/paldea_campaign/mount_approved_kitakami_opening.py --base "$RUNNER_TEMP/paldea-lake-forest-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-opening"
           python qa/paldea_campaign/mount_approved_blueberry.py --base "$RUNNER_TEMP/paldea-kitakami-opening" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry"
+          python qa/paldea_campaign/mount_approved_kitakami_exteriors.py --base "$RUNNER_TEMP/paldea-blueberry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-exteriors"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -132,5 +134,6 @@ jobs:
             ${{ runner.temp }}/paldea-lake-forest-caves/lake-forest-caves-receipt.json
             ${{ runner.temp }}/paldea-kitakami-opening/kitakami-opening-terrain-receipt.json
             ${{ runner.temp }}/paldea-blueberry/blueberry-terrain-receipt.json
+            ${{ runner.temp }}/paldea-kitakami-exteriors/kitakami-exteriors-terrain-receipt.json
           if-no-files-found: error
           retention-days: 14
