@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_blueberry_coastal_swim.py'
+      - 'qa/paldea_campaign/paldea_blueberry_coastal_swim.rb'
+      - 'qa/paldea_campaign/test_paldea_blueberry_coastal_swim.rb'
       - 'qa/paldea_campaign/survey_kitakami_finale_itinerary.py'
       - 'qa/paldea_campaign/paldea_blueberry_lacey_trial.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb'
@@ -215,6 +218,16 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_kitakami_ending.rb
           python qa/paldea_campaign/stage_approved_kitakami_ending.py --base "$RUNNER_TEMP/paldea-kitakami-masks" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-ending"
           python qa/paldea_campaign/survey_kitakami_finale_itinerary.py --base "$RUNNER_TEMP/paldea-kitakami-ending" --out "$RUNNER_TEMP/paldea-teal-finale-itinerary.json"
+          python -c 'import json,sys; p=json.load(open(sys.argv[1])); assert len(p["geographic_legs"])==5 and not p["unconnected_itinerary"], p["unconnected_itinerary"]' "$RUNNER_TEMP/paldea-teal-finale-itinerary.json"
+          ruby qa/paldea_campaign/test_paldea_blueberry_coastal_swim.rb
+          python qa/paldea_campaign/stage_approved_blueberry_coastal_swim.py --base "$RUNNER_TEMP/paldea-kitakami-ending" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-coastal-swim"
+          swim="$RUNNER_TEMP/paldea-coastal-swim-proof"
+          proof="$RUNNER_TEMP/paldea-blueberry-coastal-swim"
+          mkdir -p "$swim/Data" "$swim/Graphics/Characters"
+          cp "$proof/Data/"{Map8083.rxdata,Tilesets.rxdata} "$swim/Data/"
+          cp "$proof/Graphics/Characters/PaldeaQACoastalSwimMarker.png" "$swim/Graphics/Characters/"
+          cp "$proof/blueberry-coastal-swim-source.json" "$swim/"
+          (cd "$swim" && sha256sum Data/* Graphics/Characters/* blueberry-coastal-swim-source.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           pair="$RUNNER_TEMP/paldea-kitakami-hunt-west-input"
           proof="$RUNNER_TEMP/paldea-kitakami-masks"
           mkdir -p "$pair/Data" "$pair/Graphics/Tilesets"
@@ -254,9 +267,16 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
+          name: paldea-coastal-swim-proof
+          path: ${{ runner.temp }}/paldea-coastal-swim-proof
+          if-no-files-found: error
+          retention-days: 10
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
           name: paldea-dlc-source-receipts
           path: |
             ${{ runner.temp }}/paldea-teal-finale-itinerary.json
+            ${{ runner.temp }}/paldea-blueberry-coastal-swim/blueberry-coastal-swim-source.json
             ${{ runner.temp }}/paldea-kitakami-ending/kitakami-main-ending-source.json
             ${{ runner.temp }}/paldea-kitakami-masks/kitakami-mask-hunt-source.json
             ${{ runner.temp }}/paldea-kitakami-revival/kitakami-revival-source.json
