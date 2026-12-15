@@ -22,7 +22,7 @@ module BlueHabitatMap
   class Scene
     ZOOMS=[1,2,3,4,6].freeze
     BUTTONS=[[8,52,:out,'-'],[64,52,:in,'+'],[120,132,:center,'Center'],[256,104,:region,'Region'],[364,140,:back,'Back']].freeze
-    def initialize(map,point,show_player=true);@map=map;@point=point;@sprites={};@zoom_index=2;@show_player=show_player;end
+    def initialize(map,point,show_player=true,local_atlas=nil);@map=map;@point=point;@sprites={};@zoom_index=2;@show_player=show_player;@local_atlas=local_atlas;end
     def marker(bitmap,point,color,size)
       return unless point && point[0]==@point[0]
       cell_w=defined?(ARMSettings::SquareWidth) ? ARMSettings::SquareWidth : 16
@@ -37,6 +37,7 @@ module BlueHabitatMap
       canvas=BitmapSprite.new(Graphics.width,Graphics.height,@viewport);@sprites['canvas']=canvas
       data=GameData::TownMap.get(@point[0]);path='Graphics/UI/Town Map/Regions/'+data.filename
       path='Graphics/UI/Town Map/'+data.filename unless pbResolveBitmap(path)
+      path=@local_atlas.asset if @local_atlas
       @raw=Bitmap.new(path);@base_scale=[480.0/@raw.width,244.0/@raw.height,1.0].min
       center;refresh;Graphics.transition(0)
     end
@@ -76,7 +77,10 @@ module BlueHabitatMap
       @map_x=(Graphics.width-@map_width)/2;@map_y=76+(244-@map_height)/2
       b.stretch_blt(Rect.new(@map_x,@map_y,@map_width,@map_height),@raw,Rect.new(@source_x,@source_y,sw,sh))
       highlight(b)
-      marker(b,BlueHabitatMap.position($game_map.map_id),Color.new(102,202,255),8) if @show_player
+      if @show_player
+        player=@local_atlas ? BlueMapIDRegionalAtlas.point_for(@local_atlas,$game_map.map_id) : BlueHabitatMap.position($game_map.map_id)
+        marker(b,player,Color.new(102,202,255),8)
+      end
       light=Color.new(240,248,255);shadow=Color.new(9,24,41)
       pbDrawTextPositions(b,[[_INTL('Habitat location'),16,8,:left,light,shadow],[BlueHabitat.map_name(@map),16,34,:left,light,shadow],
         [ZOOMS[@zoom_index].to_s+'x',492,8,:right,light,shadow],[_INTL('Pink: Selected area · Blue: You'),16,322,:left,Color.new(178,212,239),shadow]])
@@ -88,6 +92,7 @@ module BlueHabitatMap
       start
       loop do
         Graphics.update;Input.update
+        break if @local_atlas && !BlueMapIDRegionalAtlas.live?(@local_atlas)
         break if Input.trigger?(Input::BACK) || Input.trigger?(Input::USE)
         if Input.triggerex?(:I);zoom(1)
         elsif Input.triggerex?(:O);zoom(-1)

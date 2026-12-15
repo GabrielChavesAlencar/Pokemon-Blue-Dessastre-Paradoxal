@@ -1,0 +1,55 @@
+name: MapID active region atlas presentation QA
+on:
+  push:
+    branches: [qa/mapid-active-region-atlas-20261215]
+    paths:
+      - 'scripts/battle_polish/RegionAtlas.rb'
+      - 'scripts/battle_polish/HabitatMap.rb'
+      - 'qa/mapid_lab/test_active_region_atlas.rb'
+      - '.github/workflows/mapid-active-region-atlas.yml'
+permissions:
+  contents: read
+jobs:
+  presentation-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .atlas-donor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Plugins/Arcky's Region Map
+            PBS/town_map.txt
+            Graphics/UI/Town Map/Regions/mapRegion0.png
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          ruby -c scripts/battle_polish/RegionAtlas.rb
+          ruby -c scripts/battle_polish/HabitatMap.rb
+          ruby qa/mapid_lab/test_active_region_atlas.rb
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1
+          root=Path(".atlas-donor")
+          checks={
+            "PBS/town_map.txt":"4bcb613a5df918654c6cddaa2f15e244b5303685",
+            "Plugins/Arcky's Region Map/001_RegionMap_Mains/001_RegionMap_Main.rb":"0161eb209d6a2477fce5a725f42abdba28724b4a",
+            "Plugins/Arcky's Region Map/003_RegionMap_Features/002_RegionMap_Fly.rb":"946b554cb726521292a648522663e44ff15f32e1",
+            "Plugins/Arcky's Region Map/004_RegionMap_Pokedex/002_RegionMap_Pokedex_v211.rb":"b74686a93c6524b08ecde778db4019f601c93323",
+          }
+          for path,fingerprint in checks.items():
+              data=(root/path).read_bytes()
+              assert sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==fingerprint,path
+          assert (root/"Graphics/UI/Town Map/Regions/mapRegion0.png").is_file()
+          txt=(root/"PBS/town_map.txt").read_text(encoding='utf-8-sig')
+          assert "Name = Beatha" in txt and "Filename = mapRegion0.png" in txt
+          print("MAPID_ATLAS_ARM_DONOR_OK exact_native_source no_runtime_boot")
+          PY
+          git diff --check HEAD^ HEAD
