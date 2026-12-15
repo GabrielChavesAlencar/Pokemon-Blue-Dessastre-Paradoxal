@@ -78,7 +78,7 @@ def stage(base,archive,out):
         require(not dst.exists(),"Existing original character would be replaced")
         shutil.copyfile(child(base,path),dst)
     draw(out,{"PaldeaQADrayton":("#565193","#d7d3cf","#ddb18e")})
-    table="BLUE_PALDEA_BB_PLAZA_STORY={\n"+",\n".join(f'  {k}:[{MAPID},{r["stance"]!r}.freeze,'
+    table="BLUE_PALDEA_BB_PLAZA_STORY={\n"+",\n".join(f'  {k}:[{MAPID},{json.dumps(r["stance"])}.freeze,'
             f'{json.dumps(r["name"])}.freeze].freeze' for k,r in rows.items())+"\n}.freeze\n"
     story=(ROOT/"qa/paldea_campaign/paldea_blueberry_plaza_story.rb").read_text(encoding="utf-8")
     (out/"paldea-opening-starter.rb").write_text(runtime+"\n"+table+story,encoding="utf-8")

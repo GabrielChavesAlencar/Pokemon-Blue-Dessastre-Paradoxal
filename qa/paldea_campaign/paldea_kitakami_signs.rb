@@ -90,7 +90,7 @@ module PaldeaKitakamiSigns
     :recorded
   end
 
-  def self.trainer_battle(_profile,roster)
+  def self.trainer_battle(_profile,roster,version:0,prompt:nil)
     return nil if BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
     kind=GameData::TrainerType.try_get(TRAINER)
     return nil if kind && !kind.flags.include?(OWNER)
@@ -104,7 +104,7 @@ module PaldeaKitakamiSigns
                         moves.all? { |move| GameData::Move.exists?(move) }
       {species:species,level:level,gender:0,moves:moves.dup,no_tera:true}
     end
-    trainer=GameData::Trainer.new(id:[TRAINER,"Kieran",0],trainer_type:TRAINER,real_name:"Kieran",version:0,
+    trainer=GameData::Trainer.new(id:[TRAINER,"Kieran",version],trainer_type:TRAINER,real_name:"Kieran",version:version,
                                   items:[],pokemon:party).to_trainer
     return nil unless trainer.party.length==roster.length
     trainer.party.zip(roster).each do |mon,(species,level,ability,_)|
@@ -112,7 +112,7 @@ module PaldeaKitakamiSigns
       mon.ability=ability
       return nil unless mon.ability_id==ability
     end
-    pbMessage("Kieran: Podemos batalhar antes de sair? Depois encontramos a primeira placa perto dos pomares.")
+    pbMessage(prompt || "Kieran: Podemos batalhar antes de sair? Depois encontramos a primeira placa perto dos pomares.")
     begin
       %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
       setBattleRule("outcomeVar",0)
