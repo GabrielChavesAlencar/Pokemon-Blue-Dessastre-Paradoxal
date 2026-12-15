@@ -37,24 +37,22 @@ def owner_from_name(name):
 def analyze(label, repo, ref):
     sha = git(repo, "rev-parse", ref).decode().strip()
     catalog = {}
-    for row in git(repo, "ls-tree", "-rlz", sha).split(b"\0"):
+    for row in git(repo, "ls-tree", "-rz", sha).split(b"\0"):
         if not row:
             continue
         details, path = row.split(b"\t", 1)
-        _, kind, blob, size = details.decode().split()
+        _, kind, blob = details.decode().split()
         if kind == "blob":
             name = path.decode()
             if re.search(r"(?:^|/)(?:PBS/(?:town_map|map_metadata)\.txt|Data/(?:Map0*\d+\.rxdata|MapInfos.rxdata|town_map.dat|map_metadata.dat)|Graphics/UI/Town Map/(?:Regions/)?[^/]+\.png)$", name, re.I):
-                catalog[name] = (blob, int(size))
+                catalog[name] = blob
     cache = {}
     def row(path):
-        blob, size = catalog[path]
+        blob = catalog[path]
         if blob not in cache:
-            if size > 25 * 1024 * 1024:
-                raise ValueError(f"unexpectedly large atlas source: {path}")
             data = git(repo, "cat-file", "blob", blob)
-            if len(data) != size:
-                raise ValueError(path)
+            if len(data) > 25 * 1024 * 1024:
+                raise ValueError(f"unexpectedly large atlas source: {path}")
             cache[blob] = data
         data = cache[blob]
         result = {"path": path, "git_blob": blob, "sha256": hashlib.sha256(data).hexdigest(),
