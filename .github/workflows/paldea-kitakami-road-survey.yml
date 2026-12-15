@@ -344,6 +344,23 @@ jobs:
           path: ${{ runner.temp }}/apple-reveler-survey.json
           if-no-files-found: error
           retention-days: 14
+      - name: Compilar pradarias locais sem alterar colisões ou etapas de história
+        run: |
+          set -euo pipefail
+          src="$PWD/.paldea-habitat-source/qa/paldea_campaign"
+          proof="$RUNNER_TEMP/paldea-kitakami-apple-reveler-habitat"
+          PYTHONPATH="$src:$PWD" python qa/paldea_campaign/stage_approved_apple_reveler_habitat.py --base "$RUNNER_TEMP/paldea-kitakami-ending" --archive .paldea-approved/docs/mapas-aprovados/paldea --contract "$src" --out "$proof"
+          python -m py_compile qa/paldea_campaign/*apple_reveler*.py
+          for controller in "$proof/Data/blue-paldea-habitat/"*.rb; do ruby -c "$controller"; done
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/PBS/pokemon.txt -o "$RUNNER_TEMP/paldea-kitakami-native-pbs.txt"
+          ruby qa/paldea_campaign/test_paldea_apple_reveler_habitat.rb "$proof" "$RUNNER_TEMP/paldea-kitakami-native-pbs.txt"
+          (cd "$proof" && find Data preimage -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt && sha256sum kitakami-apple-reveler-habitat-source.json >> SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-kitakami-apple-reveler-habitat-source
+          path: ${{ runner.temp }}/paldea-kitakami-apple-reveler-habitat
+          if-no-files-found: error
+          retention-days: 14
       - name: Compile a Savanna natural walking encounter patch (separate QA only)
         run: |
           set -euo pipefail
