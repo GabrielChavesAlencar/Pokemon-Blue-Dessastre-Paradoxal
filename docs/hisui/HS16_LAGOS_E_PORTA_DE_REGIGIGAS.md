@@ -1,0 +1,8 @@
+# HS16 — Desafios dos três lagos e porta de Regigigas
+
+- Mesprit exige concluir a conversa sobre emoções depois do alfa da caverna; não exige uma opção “certa”. Azelf exige persistir por três tentativas antes de acertar o bálsamo final. Uxie valida a sequência de olhos de Combee, Zubat, Unown, Magneton e Dusclops; resposta errada ou saída não avança. Nenhum dos três desafios dá captura antecipada. Os encontros de captura do pós-jogo continuam separados.
+- O roteiro da Red Chain exige os três desafios concluídos **e** a Pluma de Mesprit, a Presa de Azelf e a Garra de Uxie na bolsa. A cena de Shrouded Ruins não duplica a recompensa nem teleporta a equipe por conta própria.
+- A porta de Regigigas em Snowpoint B1F exige as Placas de Pedra, Gelo e Ferro na bolsa e uma confirmação de que o evento físico abriu. As placas não são consumidas. O evento de captura também checa a porta; o plano não abre os andares usados anteriormente na história de Sabi.
+- Referências usadas para a sequência: [detonado dos três lagos](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Legends:_Arceus/Part_11) e [missão de Snowpoint](https://www.serebii.net/legendsarceus/missions/theplateofsnowpointtemple.shtml). Em `StoryRuntime`, instale o guard de Regigigas por cima do handler de capturas para preservar a verificação de acesso físico.
+
+**Estado:** três desafios, a cena da Red Chain e a porta programados; nenhum evento instalado. 66/68 perfis externos com zona visual (97,1%), 128/130 etapas com mapa visual aprovado (98,5%), 0/130 etapas no motor, nenhum teste novo. Próximo: consolidar o encaixe dos módulos em uma única sessão de QA desativada e levantar os vínculos de motor ainda ausentes.

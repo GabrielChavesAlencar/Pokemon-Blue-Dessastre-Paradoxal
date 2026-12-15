@@ -32,6 +32,12 @@ module Hisui
       flush_rewards
     end
 
+    def has_all_story_items?(keys)
+      return false unless @port.bind(@current_map.call) && keys.is_a?(Array) && !keys.empty?
+      ids = keys.map { |key| item_id(key) }
+      ids.all? { |id| id && owned?(id, 1) } && ids.uniq.size == keys.size
+    end
+
     def owned_plate_keys
       return [] unless @port.bind(@current_map.call)
       available = PLATES.to_h { |key| [key, item_id(key)] }
