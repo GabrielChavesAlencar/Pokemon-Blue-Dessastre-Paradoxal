@@ -23,7 +23,7 @@ ORIGIN=(36,43)
 WET=387
 FOCUS_WATER=(35,52,30,46)
 FOCUS_BANK=(43,51,32,40)
-WATER_SEEDS=((40,38),(62,34),(63,39))
+WATER_SEEDS=((40,38),) # clear water west of the crystal island; the eastern edge is actual land
 BANK_SEEDS=((49,37),(48,36),(48,38))
 
 def adjacent(p):

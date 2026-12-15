@@ -40,7 +40,9 @@ module PaldeaIndigoE09Swim
     @armed=true
     begin
       pbStartSurfing
-      g.surfing==true
+      arrived=[hero.x,hero.y]==face && g.surfing==true
+      pbCancelVehicles unless arrived
+      arrived
     ensure
       @armed=false
     end
