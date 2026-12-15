@@ -71,6 +71,28 @@ class FarewellTest < Minitest::Test
     @bag.fail_item=nil
     assert_equal :delivered,claim
   end
+  def test_registration_uses_essentials_item_fields
+    keys=Struct.new(:pocket) { def is_key_item?; true; end }.new(8)
+    item=Class.new do
+      class << self
+        attr_accessor :fields,:keys
+        def get(id); raise unless id==:BICYCLE; keys; end
+        def exists?(_); false; end
+        def register(fields); self.fields=fields; end
+      end
+    end
+    item.keys=keys
+    game_data=Module.new
+    game_data.const_set(:Item,item)
+    Object.const_set(:GameData,game_data)
+    assert_equal F::ITEM,F.register_lunch
+    assert_equal "Sanduíche da Mãe",item.fields[:real_name]
+    assert_equal 8,item.fields[:pocket]
+    assert_includes item.fields[:flags],"KeyItem"
+    refute item.fields[:consumable]
+  ensure
+    Object.send(:remove_const,:GameData) if Object.const_defined?(:GameData,false)
+  end
   def test_gate_checks_real_event_identity_in_both_maps
     after_beach
     claim

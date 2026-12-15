@@ -17,8 +17,8 @@ module PaldeaOpeningFarewell
       return ITEM
     end
     GameData::Item.register({
-      id:ITEM,name:"Sanduíche da Mãe",name_plural:"Sanduíches da Mãe",
-      description:"Um lanche preparado para seu primeiro dia na Academia.",
+      id:ITEM,real_name:"Sanduíche da Mãe",real_name_plural:"Sanduíches da Mãe",
+      real_description:"Um lanche preparado para seu primeiro dia na Academia.",
       pocket:keys.pocket,price:0,sell_price:0,consumable:false,flags:["KeyItem","PaldeaOpeningLunch"]
     })
     ITEM
