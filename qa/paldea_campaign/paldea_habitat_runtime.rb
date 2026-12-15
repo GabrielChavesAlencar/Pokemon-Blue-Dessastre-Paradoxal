@@ -70,7 +70,7 @@ module BluePaldeaHabitat
     end
     tag = GameData::TerrainTag.get(terrain_number)
     verify!(tag.id_number == terrain_number && tag.land_wild_encounters &&
-            !tag.shows_grass_rustle && !tag.shows_tall_grass_rustle &&
+            !tag.shows_grass_rustle && (!tag.respond_to?(:shows_tall_grass_rustle) || !tag.shows_tall_grass_rustle) &&
             !tag.deep_bush && !tag.can_surf && !tag.ice && !tag.ledge,
             "Outdoor habitat terrain has unsafe mechanics")
     @terrain_number, @edition, @daypart = terrain_number, edition, daypart
@@ -84,7 +84,7 @@ module BluePaldeaHabitat
 
   def self.here
     return nil unless managed? && $game_player && $PokemonGlobal
-    return nil if $PokemonGlobal.forced_movement?
+    return nil if $PokemonGlobal.respond_to?(:forced_movement?) && $PokemonGlobal.forced_movement?
     w, h, coord = @maps.fetch($game_map.map_id)
     x, y = $game_player.x, $game_player.y
     return nil unless $game_map.width == w && $game_map.height == h &&
