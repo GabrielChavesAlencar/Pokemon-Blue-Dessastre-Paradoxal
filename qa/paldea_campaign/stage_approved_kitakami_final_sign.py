@@ -80,9 +80,21 @@ def stage(base,archive,out):
             require(cells[i]==384 and cells[i+w*h]==cells[i+2*w*h]==0,"Drawn path changes a prior plane")
             cells[i]=385
         m.attrs["@data"]=RubyData("Table",struct.pack("<5I",3,w,h,3,len(cells))+struct.pack(f"<{len(cells)}H",*cells))
+
+        excluded=spots|targets|used
         habitat=sorted(loc for loc in floor-old if min(abs(loc[0]-gx)+abs(loc[1]-gy)
-                    for gx,gy in spots|targets)>=2)
-        report[mid]={"added":len(floor-old),"free":reachable,"dry_habitat_candidate_cells":habitat}
+                    for gx,gy in excluded)>=2)
+        palettes={"tall_grass":TALL,"dry_road":PATH,"dry_grass":GRASS|{(131,166,94),(115,157,101),(139,175,102)},
+                  "dry_rock":EARTH-{(131,166,94),(115,157,101),(139,175,102)}}
+        classified={k:[] for k in list(palettes)+["mixed_dry"]}
+        for loc in habitat:
+            obs=samples(art[mid],loc)
+            name=next((key for key,group in palettes.items() if sum(c in group for c in obs)>=27),"mixed_dry")
+            classified[name].append(loc)
+        require(sum(map(len,classified.values()))==len(habitat),"Habitat classification count changed")
+        report[mid]={"added":len(floor-old),"free":reachable,"dry_habitat_candidate_cells":habitat,
+                     "classifications":classified,"exclude":sorted(excluded),
+                     "visual_art_id":{"8065":"44","8066":"48","8069":"51"}[str(mid)]}
     rows={}
     for kind,(mid,xy,stance,label,dest) in BIND.items():
         title=f"Paldea: {label} [QA]"
