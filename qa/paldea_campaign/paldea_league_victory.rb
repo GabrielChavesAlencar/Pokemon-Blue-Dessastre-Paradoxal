@@ -10,6 +10,7 @@ module PaldeaVictoryRoad
   CITY=8002
   KEY="paldea.story.victory.assessment.v1"
   FINAL="paldea.story.victory.nemona_final.v1"
+  LEAGUE_CLEAR="paldea.story.victory.geeta_clear.v1"
   ORDER=[:rika,:poppy,:larry,:hassel,:geeta,:nemona].freeze
   PEOPLE={
     rika:["Rika",12296,1],poppy:["Poppy",12508,1],larry:["Larry",12720,0],
@@ -51,6 +52,27 @@ module PaldeaVictoryRoad
 
   def self.complete?(world)
     H.briefed?(world) && stage(world)==7 && A.current_state(world)[FINAL]==true
+  end
+
+  def self.payout_key(role)
+    "paldea.story.victory.payout.#{role}.v1"
+  end
+
+  # League-clear is Geeta's genuine win, before returning to fight Nemona.
+  # Pre-receipt saves are recognised only when the existing owned sequence
+  # committed all five exact payout facts and advanced past Geeta.
+  # This projection never modifies saves or advances a story.
+  def self.league_clear_receipt(world)
+    return nil unless H.briefed?(world) && stage(world)>=6 && badges(world).length==GYMS.length
+    facts=A.current_state(world)
+    return nil unless ORDER.first(5).all? { |role| facts[payout_key(role)]==true }
+    return nil if facts.key?(LEAGUE_CLEAR) && facts[LEAGUE_CLEAR]!=true
+    {version: 1, opponent: :geeta,
+     proof: facts[LEAGUE_CLEAR]==true ? :owned_win : :verified_legacy_wins}.freeze
+  end
+
+  def self.league_cleared?(world)
+    !league_clear_receipt(world).nil?
   end
 
   def self.starter(world)
@@ -113,10 +135,11 @@ module PaldeaVictoryRoad
       end
       return :unfinished unless result==1
       money=player.money
-      payout="paldea.story.victory.payout.#{role}.v1"
+      payout=payout_key(role)
       begin
         player.money=money+cash unless rows[payout]
         new_rows=rows.merge(KEY=>n+1,payout=>true)
+        new_rows[LEAGUE_CLEAR]=true if role==:geeta
         new_rows[FINAL]=true if role==:nemona
         world.instance_variable_set(A::STORE,new_rows.freeze)
       rescue StandardError
