@@ -127,8 +127,11 @@ def run(entry,archive,donor,out):
     print("E06 BFS reach",len(proof) if proof else 0,
           "start road edges",sorted(v for v in road if v[0]<=23),
           "first floor arrivals",sorted(v for v in e06 if v[1]>=25),flush=True)
-    require(proof and 38<=len(proof)<=105,"No same-height painted dry route from the archive landing")
-    additions={(x+offset,y) for x,y in set(proof+[ACTOR])-e06}
+    glim_verified=bool(proof and 38<=len(proof)<=105)
+    if not glim_verified:
+        reachable=sorted((p for p in road if route(e06|road|{join},(10,30),p)),reverse=True)
+        print("INDIGO_E06_GLIMMORA_SEALED; furthest signed dry points:",reachable[:5],flush=True)
+    additions={(x+offset,y) for x,y in set(proof+[ACTOR])-e06} if glim_verified else set()
     require(all(tiles[x+y*w]==384 for x,y in additions),"Unexpected prior collision classifier")
     for x,y in additions: tiles[x+y*w]=385
     deep_added,deep_x,deep_path=chamber_base(archive,tiles,shape)
@@ -141,8 +144,9 @@ def run(entry,archive,donor,out):
     stand=(APPROACH[0]+offset,APPROACH[1])
     page=event_page(sprite="Followers/GLIMMORA",script="PaldeaIndigoCrystalBattles.event(@event_id,get_character(0),:glimmora)")
     page.attrs["@graphic"].attrs["@direction"]=4
-    events[eid]=ruby("RPG::Event",id=eid,name=NAME.encode(),x=px,y=py,pages=[page])
-    cid=eid+1
+    if glim_verified:
+        events[eid]=ruby("RPG::Event",id=eid,name=NAME.encode(),x=px,y=py,pages=[page])
+    cid=eid+int(glim_verified)
     cx,cy=E10_GEM[0]+deep_x,E10_GEM[1]
     chamber_stand=(E10_STAND[0]+deep_x,E10_STAND[1])
     fight=event_page(script="PaldeaIndigoChamberEvent.use(@event_id,get_character(0))")
@@ -150,14 +154,15 @@ def run(entry,archive,donor,out):
     events[cid]=ruby("RPG::Event",id=cid,name=E10_LABEL.encode(),x=cx,y=cy,pages=[fight])
     patched=serialize(mapdata,EVENT_CLASSES)
     check,new_shape,check_tiles=read_cells(patched)
-    require(new_shape==shape and check_tiles==tiles and set(check.attrs["@events"])-set(old.attrs["@events"])=={eid,cid} and
+    require(new_shape==shape and check_tiles==tiles and set(check.attrs["@events"])-set(old.attrs["@events"])==({eid,cid} if glim_verified else {cid}) and
             all(check.attrs["@events"][k]==v for k,v in old.attrs["@events"].items()) and
             {i for i,(x,y) in enumerate(zip(old_tiles,check_tiles)) if x!=y}=={x+y*w for x,y in additions|deep_added},
             "Changed unrelated terrain or event data")
     runtime=Path(__file__).with_name("paldea_indigo_crystal_battles.rb").read_text(encoding="utf8")
-    runtime+="\nPaldeaIndigoUnderdepths.install_bindings!({glimmora: "+json.dumps([8057,stand,NAME])+"})\n"
-    runtime+=("BLUE_PALDEA_BB_CRYSTAL_MEDIA={glimmora:{battle:"+json.dumps(Path(BGM).stem)+
-              ",victory:"+json.dumps(Path(ME).stem)+"}.freeze}.freeze\n")
+    if glim_verified:
+        runtime+="\nPaldeaIndigoUnderdepths.install_bindings!({glimmora: "+json.dumps([8057,stand,NAME])+"})\n"
+        runtime+=("BLUE_PALDEA_BB_CRYSTAL_MEDIA={glimmora:{battle:"+json.dumps(Path(BGM).stem)+
+                  ",victory:"+json.dumps(Path(ME).stem)+"}.freeze}.freeze\n")
     for scene in ("kieran","stellar","capture"):
         runtime+="PaldeaIndigoUnderdepths.install_bindings!({"+scene+": "+json.dumps([8057,chamber_stand,E10_LABEL])+"})\n"
     runtime+=Path(__file__).with_name("paldea_indigo_chamber_event.rb").read_text(encoding="utf8")
@@ -171,12 +176,13 @@ def run(entry,archive,donor,out):
       "qa_only":True,"native_gameplay":False,"before_map_sha256":digest(previous),
       "patched_files":{r:digest(b) for r,b in files.items()},
       "authentic_existing_engine_resources":assets,"closed_beyond_first_boss":True,
-      "approved_walk_length":len(proof),"added_collision_cells":sorted(additions),
+      "approved_walk_length":len(proof or []),"glimmora_scene_mounted":glim_verified,"added_collision_cells":sorted(additions),
       "isolated_final_chamber":{"art_sha256":E10_SHA,"path":[(x+deep_x,y) for x,y in deep_path],
         "added_collision_cells":sorted(deep_added),"event":[cid,cx,cy],"stance":chamber_stand,
         "physically_connected_to_e09":False,"exact_final_media_present":False},
-      "stand":stand,"event":[eid,px,py],"tile_map":8057},indent=2)+"\n",encoding="utf8")
-    print("INDIGO_E06_GUARDED_GLIMMORA_STAGE_OK",len(proof),len(additions),stand,(px,py))
+      "stand":stand if glim_verified else None,"event":[eid,px,py] if glim_verified else None,"tile_map":8057},indent=2)+"\n",encoding="utf8")
+    if glim_verified:
+        print("INDIGO_E06_GUARDED_GLIMMORA_STAGE_OK",len(proof),len(additions),stand,(px,py))
     print("INDIGO_E10_CHAMBER_BINDINGS_SEALED_OK",len(deep_path),len(deep_added),chamber_stand,(cx,cy))
 
 if __name__=="__main__":
