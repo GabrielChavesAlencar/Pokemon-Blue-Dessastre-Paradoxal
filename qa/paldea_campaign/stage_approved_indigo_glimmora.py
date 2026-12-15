@@ -48,8 +48,8 @@ def road_cells(image):
 E10="cavernas/e10-camara-de-terapagos/mapa.png"
 E10_SHA="0ab72fc679b8ae1f8a1eea1b0e13b668effc18f51205c2c33f5c9d7638ce0f49"
 E10_START=(34,5)
-E10_GEM=(35,30)
-E10_STAND=(35,29)
+E10_GEM=(35,29) # near edge of the visible gem; its drawn tip starts in this cell
+E10_STAND=(35,28) # last full dry terrace tile before the gem sprite
 E10_LABEL="Paldea: camara de Terapagos [QA]"
 
 def chamber_base(archive,tiles,dimensions):
