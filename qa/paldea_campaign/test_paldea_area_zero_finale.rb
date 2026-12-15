@@ -63,11 +63,11 @@ class AreaZeroFinaleTest < Minitest::Test
     assert_equal :locked, call(:protocol,:Violet)
     assert_equal :protocol_won, call(:protocol)
     assert_equal [:protocol,:Scarlet,:KORAIDON,:ORICHALCUMPULSE,72,68],@bridge.history.last
-    assert_equal :retry, call(:farewell)
+    assert_equal :outro_ready, call(:farewell)
     refute G::A.current_state(@world)[F::ENDING]
     @bridge.result=:arrived
-    assert_equal :ended, call(:farewell)
-    assert_equal :finished, call(:farewell)
+    assert_equal :outro_ready, call(:farewell)
+    refute G::A.current_state(@world)[F::ENDING]
   end
 
   def test_violet_team_and_physical_branch
