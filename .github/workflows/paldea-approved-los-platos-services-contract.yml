@@ -1,0 +1,19 @@
+name: Paldea - validar tutorial do Centro Pokémon de Los Platos (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/*opening_los_platos*'
+      - '.github/workflows/paldea-approved-los-platos-services-contract.yml'
+permissions:
+  contents: read
+jobs:
+  ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir tutorial único, saldo e cura independente
+        run: ruby qa/paldea_campaign/test_paldea_opening_los_platos.rb
