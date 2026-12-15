@@ -1,9 +1,11 @@
-name: Paldea - validar lote de mapas aprovados no Game.exe (Windows QA)
+name: Paldea - validar começo da história no Game.exe (Windows QA)
 on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
       - 'qa/paldea_campaign/paldea_approved_opening_native.*'
+      - 'qa/paldea_campaign/paldea_approved_intro_*.rb'
+      - 'qa/paldea_campaign/paldea_approved_intro_plan.py'
       - '.github/workflows/paldea-approved-opening-native.yml'
 permissions:
   contents: read
@@ -107,8 +109,8 @@ jobs:
           python qa/paldea_campaign/stage_approved_academy_travel.py --base "$RUNNER_TEMP/paldea-academy-entry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-academy-travel"
           ruby qa/paldea_campaign/test_paldea_treasure_hunt.rb
           python qa/paldea_campaign/stage_approved_treasure_hunt.py --base "$RUNNER_TEMP/paldea-academy-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-treasure-hunt"
-          ruby -c qa/paldea_campaign/paldea_approved_opening_native.rb
-          python qa/paldea_campaign/paldea_approved_opening_native.py package "$RUNNER_TEMP/paldea-treasure-hunt" "$RUNNER_TEMP/paldea-native-overlay"
+          ruby -c qa/paldea_campaign/paldea_approved_intro_native.rb
+          python qa/paldea_campaign/paldea_approved_opening_native.py package "$RUNNER_TEMP/paldea-treasure-hunt" "$RUNNER_TEMP/paldea-native-overlay" --intro
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-approved-native-overlay
@@ -166,11 +168,11 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE) { throw 'Falha ao extrair Mesa.' }
-      - name: Executar movimento e colisão reais nas 17 artes aprovadas
+      - name: Executar porta, escadas, diálogos e reabertura do prólogo
         run: |
           python -m pip install Pillow==11.3.0
           if ($LASTEXITCODE) { throw 'Pillow' }
-          python qa/paldea_campaign/paldea_approved_opening_native.py run "$env:RUNNER_TEMP/paldea-native-game" "$env:RUNNER_TEMP/paldea-native-overlay" "$env:RUNNER_TEMP/paldea-native-mesa" "$env:RUNNER_TEMP/paldea-native-report.json"
+          python qa/paldea_campaign/paldea_approved_opening_native.py run "$env:RUNNER_TEMP/paldea-native-game" "$env:RUNNER_TEMP/paldea-native-overlay" "$env:RUNNER_TEMP/paldea-native-mesa" "$env:RUNNER_TEMP/paldea-native-report.json" --intro
           if ($LASTEXITCODE) { throw 'Sem evidência do motor nativo.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -72,7 +72,7 @@ def route(overlay,label,mid,x,y):
                 return [label,mid,w,h,x,y,prefix+[[d,u,v,False]]]
     raise RuntimeError("No native positive and negative examples for "+label)
 
-def package(overlay,out):
+def package(overlay,out,*,intro=False):
     need(not out.exists(),"Expected a fresh package")
     out.mkdir()
     receipt=read(overlay/"treasure-hunt-receipt.json")
@@ -92,10 +92,16 @@ def package(overlay,out):
     cases=[route(overlay,*a) for a in [*ANCHORS,*EXTRA]]
     document={"version":1,"source":os.environ["GITHUB_SHA"],"donor":REV,"files":files,
               "scenarios":cases,"approved_art_count":len(ANCHORS)}
+    if intro:
+        from paldea_approved_intro_plan import plan
+        path=out/"intro.tsv"
+        path.write_bytes(plan(overlay))
+        document["intro_sha256"]=digest(path)
+        print("PALDEA_NATIVE_INTRO_WALK_PLAN_OK",len(path.read_bytes().splitlines()))
     (out/"manifest.json").write_text(json.dumps(document,indent=2)+"\n",encoding="ascii")
     print("PALDEA_NATIVE_PACKAGE_OK",len(files),len(cases),len(IDS))
 
-def inject(raw):
+def inject(raw,*,intro=False):
     m=Marshal(raw)
     s=m.read()
     mains=[a for a in s if a[1]==b"Main"]
@@ -112,10 +118,13 @@ def inject(raw):
     end
     exit
 """
+    if intro:
+        block=block.replace("paldea_approved_opening_native.rb","paldea_approved_intro_native.rb").replace(
+            "PaldeaApprovedOpeningNative.run","PaldeaApprovedIntroNative.run")
     mains[0][2]=RubyString(zlib.compress(old.replace(anchor,block+anchor).encode("utf-8")))
     return b"\x04\x08"+dump(s)
 
-def run(game,fixture,mesa,report):
+def run(game,fixture,mesa,report,*,intro=False):
     temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game,fixture,mesa=(p.resolve(strict=True) for p in (game,fixture,mesa))
     need(os.name=="nt" and os.environ.get("GITHUB_ACTIONS")=="true" and
@@ -149,12 +158,13 @@ def run(game,fixture,mesa,report):
         if renderer.is_file(): shutil.copy2(renderer,game/f)
     need((game/"opengl32.dll").is_file(),"Verified Mesa renderer not present")
     shp=data/"Scripts.rxdata"
-    shp.write_bytes(inject(shp.read_bytes()))
-    shutil.copy2(Path(__file__).with_name(SCRIPT),data/SCRIPT)
+    shp.write_bytes(inject(shp.read_bytes(),intro=intro))
+    ruby="paldea_approved_intro_native.rb" if intro else SCRIPT
+    shutil.copy2(Path(__file__).with_name(ruby),data/ruby)
     profile=temp/"paldea-native-profile"
     profile.mkdir()
     for f in ("appdata","local","home","saves"): (profile/f).mkdir()
-    native=data/"paldea-native-witness.tsv"
+    native=data/("paldea-native-intro-witness.tsv" if intro else "paldea-native-witness.tsv")
     nonce=secrets.token_hex(12)
     request=profile/"cases.tsv"
     lines=[]
@@ -162,6 +172,10 @@ def run(game,fixture,mesa,report):
         itinerary=";".join(",".join(map(str,[i,j,k,int(flag)])) for i,j,k,flag in steps)
         lines.append("\t".join(map(str,[label,mid,w,h,x,y,itinerary])))
     request.write_bytes(("\n".join(lines)+"\n").encode("ascii"))
+    if intro:
+        path=fixture/"intro.tsv"
+        need(path.is_file() and digest(path)==expected.get("intro_sha256"),"Intro itinerary missing or corrupted")
+        shutil.copy2(path,profile/"intro.tsv")
     env={k:v for k,v in os.environ.items() if not any(s in k.upper() for s in ("TOKEN","SECRET","CREDENTIAL"))}
     env.update(APPDATA=str(profile/"appdata"),LOCALAPPDATA=str(profile/"local"),
                USERPROFILE=str(profile/"home"),PALDEA_NATIVE_PROFILE=str(profile),
@@ -180,27 +194,41 @@ def run(game,fixture,mesa,report):
     need(status==0 and native.exists(),f"Game.exe {status}: {msg}\n"+
          (profile/"game.log").read_text(encoding="utf-8",errors="replace")[-8000:])
     lines=native.read_text(encoding="ascii").splitlines()
-    bound,marker=lines[0].split("\t")
-    rows=[]
-    for line in lines[1:]:
-        name,mid,moves,denied,chunks=line.split("\t")
-        rows.append({"name":name,"mapid":int(mid),"moves":int(moves),"denied":int(denied),"chunks":int(chunks)})
-    result={"nonce":bound,"marker":marker,"cases":rows}
-    need(result["nonce"]==nonce and result["marker"]==MARK and len(result["cases"])==len(expected["scenarios"]),
-         "Native receipt missing or mismatched")
-    for planned,actual in zip(expected["scenarios"],result["cases"]):
-        need(actual["name"]==planned[0] and actual["mapid"]==planned[1] and
-             actual["moves"]==len(planned[-1])-1 and actual["denied"]==1 and actual["chunks"]>0,
-             "Engine itinerary mismatched")
-    need(not any((profile/"saves").iterdir()) and
+    if intro:
+        need(len(lines)==1,"Intro witness has extra rows")
+        bound,marker,walked,triggers,saves,dialogs=lines[0].split("\t")
+        plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_INTRO_STORY_OK" and
+             int(walked)==sum(row.startswith("walk\t") for row in plan) and
+             (int(triggers),int(saves),int(dialogs))==(9,1,4) and
+             {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
+             "Intro receipt missing evidence of motion, map events, or save/reload")
+        result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
+                "save_reloads":int(saves),"dialogue_lines":int(dialogs)}
+    else:
+        bound,marker=lines[0].split("\t")
+        rows=[]
+        for line in lines[1:]:
+            name,mid,moves,denied,chunks=line.split("\t")
+            rows.append({"name":name,"mapid":int(mid),"moves":int(moves),"denied":int(denied),"chunks":int(chunks)})
+        result={"nonce":bound,"marker":marker,"cases":rows}
+        need(result["nonce"]==nonce and result["marker"]==MARK and len(result["cases"])==len(expected["scenarios"]),
+             "Native receipt missing or mismatched")
+        for planned,actual in zip(expected["scenarios"],result["cases"]):
+            need(actual["name"]==planned[0] and actual["mapid"]==planned[1] and
+                 actual["moves"]==len(planned[-1])-1 and actual["denied"]==1 and actual["chunks"]>0,
+                 "Engine itinerary mismatched")
+    need((intro or not any((profile/"saves").iterdir())) and
          all((data/f).is_file() and digest(data/f)==d for f,d in baseline.items()) and
          all(digest(game/rel)==d for rel,d in files.items() if rel.startswith("Data/")),
          "Engine changed shared data or created a save")
     del result["nonce"]
-    result.update(source=expected["source"],approved_arts=len(ANCHORS),mapids=sorted(IDS),
-                  campaign_tested=False,story_playthrough_tested=False,save_files_written=0)
+    result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
+                  mapids=[8000,8027] if intro else sorted(IDS),campaign_tested=False,
+                  story_playthrough_tested=False,scope="first three intro events" if intro else "terrain only",
+                  save_files_written=1 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(MARK,len(ANCHORS),len(IDS),"native motions and raster only")
+    print(result["marker"],"intro story segment only" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)
@@ -209,6 +237,8 @@ if __name__=="__main__":
     for x in ("overlay","out"): p.add_argument(x,type=Path)
     q=modes.add_parser("run")
     for x in ("game","fixture","mesa","report"): q.add_argument(x,type=Path)
+    for sub in (p,q):
+        sub.add_argument("--intro",action="store_true",help="exercise the isolated New Game story path")
     v=a.parse_args()
-    if v.mode=="package": package(v.overlay,v.out)
-    else: run(v.game,v.fixture,v.mesa,v.report)
+    if v.mode=="package": package(v.overlay,v.out,intro=v.intro)
+    else: run(v.game,v.fixture,v.mesa,v.report,intro=v.intro)
