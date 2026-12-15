@@ -151,11 +151,24 @@ jobs:
           python qa/paldea_campaign/stage_approved_kitakami_signs.py --base "$RUNNER_TEMP/paldea-kitakami-landmarks" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-first-signs"
           ruby qa/paldea_campaign/test_paldea_blueberry_coastal_class.rb
           python qa/paldea_campaign/stage_approved_blueberry_coastal_class.py --base "$RUNNER_TEMP/paldea-kitakami-first-signs" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-coastal-class"
+          mini="$RUNNER_TEMP/paldea-coastal-native-input"
+          src="$RUNNER_TEMP/paldea-blueberry-coastal-class"
+          mkdir -p "$mini/Data" "$mini/Graphics/Tilesets"
+          cp "$src/Data/Map8083.rxdata" "$src/Data/Tilesets.rxdata" "$mini/Data/"
+          cp "$src/Graphics/Tilesets/PaldeaApprovedGeometry8083.png" "$mini/Graphics/Tilesets/"
+          cp "$src/blueberry-coastal-class-source.json" "$mini/"
+          (cd "$mini" && sha256sum Data/Map8083.rxdata Data/Tilesets.rxdata Graphics/Tilesets/PaldeaApprovedGeometry8083.png blueberry-coastal-class-source.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-mossui-study" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-approach"
           python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-kitakami-province-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-travel"
           ruby -c qa/paldea_campaign/witness_kitakami_first_trip_native.rb
           python qa/paldea_campaign/plan_kitakami_mossui_native.py --base "$RUNNER_TEMP/paldea-kitakami-province-travel" --out "$RUNNER_TEMP/paldea-kitakami-itinerary.tsv"
           python qa/paldea_campaign/paldea_kitakami_campaign_native.py package "$RUNNER_TEMP/paldea-kitakami-province-travel" "$RUNNER_TEMP/paldea-native-overlay" --intro
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-coastal-native-input
+          path: ${{ runner.temp }}/paldea-coastal-native-input
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-dlc-source-receipts

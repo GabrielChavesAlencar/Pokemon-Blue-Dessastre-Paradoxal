@@ -8,11 +8,32 @@ module PaldeaKitakamiMossuiNative
   MARKER="PALDEA_APPROVED_NATIVE_KITAKAMI_MOSSUI_OK".freeze
   INVITATION="Briar: A Academia vai fazer um estudo de campo em Kitakami. Quer viajar comigo agora?".freeze
   D=P::DELTA
+  NATIVE_LINES=[
+    "Briar: Um dos alunos passou mal na viagem. Vou ficar aqui com ele.",
+    "Briar: Siga a estrada ao norte até Mossui e avise o responsável pelo Centro Comunitário.",
+    "Carmine: Então vocês são da Academia de Paldea? Quero ver como você batalha.",
+    "Kieran: O Centro Comunitário fica logo ali. Podemos avisar o responsável pela viagem.",
+    S::WELCOME,
+    "Responsável: Fique no Centro esta noite. Amanhã começa o trabalho de campo.",
+    "De manhã, sua equipe está recuperada. Fale com o responsável para começar a excursão.",
+    "Você recebeu o Roto-Stick!",
+    "Responsável: A atividade é registrar as três placas da história de Kitakami em fotos.",
+  ].freeze
+  EXPECTED_DIALOGUES={
+    "kit_mossui_briefing"=>NATIVE_LINES[0,2],
+    "kit_carmine_result"=>NATIVE_LINES[2,2],
+    "kit_caretaker"=>NATIVE_LINES[4,2],
+    "kit_study_rest"=>NATIVE_LINES[6,1],
+    "kit_study_briefed"=>NATIVE_LINES[7,2],
+  }.freeze
 
   def self.choice; @choice; end
   def self.choice=(choice); @choice=choice; end
   def self.armed?; @armed==true; end
   def self.trace; @trace; end
+  def self.expect(line)
+    P.need(@expected_dialogues.shift==line,"Unexpected genuine Kitakami dialogue #{line.inspect}")
+  end
 
   module Dialogues
     private
@@ -31,6 +52,11 @@ module PaldeaKitakamiMossuiNative
         picked=n.choice
         n.choice=nil
         return picked
+      end
+      if n::NATIVE_LINES.include?(line)
+        n::P.need(args.empty? && !block,"Unexpected Kitakami dialogue parameters")
+        n.expect(line)
+        return 0
       end
       super
     end
@@ -157,6 +183,7 @@ module PaldeaKitakamiMossuiNative
         @choice=0 if %w[kit_trip_accepted kit_study_rest kit_study_home kit_study_revisit].include?(step)
         @choice=1 if step=="kit_study_home_declined"
         $player.party.first.hp=1 if step=="kit_study_rest"
+        @expected_dialogues=EXPECTED_DIALOGUES.fetch(step,[]).dup
         start_fixture if step=="kit_carmine_result"
         begin
           $game_player.turn_generic(dir)
@@ -178,6 +205,7 @@ module PaldeaKitakamiMossuiNative
         ensure
           restore_fixture if step=="kit_carmine_result"
         end
+        P.need(@expected_dialogues.empty?,"Native Kitakami scene did not present its required lines")
         P.need(@choice.nil? && P.pos==[mid,x,y],"Native action reached wrong coordinates for #{label}")
         if step.start_with?("kit_")
           latest=step
