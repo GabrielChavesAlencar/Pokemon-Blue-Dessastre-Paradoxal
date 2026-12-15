@@ -1,0 +1,24 @@
+name: Paldea Android map routing source check
+on:
+  push:
+    branches: [qa/paldea-android-native-port-20261215]
+    paths:
+      - ".github/workflows/paldea-android-native-port-static.yml"
+      - "qa/paldea-android-native-port/**"
+permissions:
+  contents: read
+jobs:
+  scoped-engine-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Ruby syntax and run offline routing model
+        working-directory: qa/paldea-android-native-port
+        run: |
+          ruby --version
+          ruby -c payload/Data/blue-paldea-opening/NativePort.rb
+          ruby -c native_port_fixture.rb
+          ruby native_port_fixture.rb
