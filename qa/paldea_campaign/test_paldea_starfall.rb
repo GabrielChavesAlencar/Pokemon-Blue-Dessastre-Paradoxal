@@ -25,7 +25,10 @@ ENTRIES=ST::MAPS.flat_map do |crew,mid|
   [:guard,:bell,:boss].each_with_index.map do |role,i|
     [role,crew,(role==:guard ? ST::FRONTAGES.fetch(crew) : mid),1+i,[10+i,9],"Paldea: Starfall #{crew} #{role} [QA]"]
   end
-end+ST::FINALE_MAP.each_with_index.map { |(role,mid),i| [role,nil,mid,1+i,[50+i,19],"Paldea: Starfall #{role} [QA]"] }
+end+[
+  [:camp_door,:navi,8038,10,[12,12],"Paldea: Starfall navi camp_door [QA]"],
+  [:camp_exit,:navi,8060,10,[9,10],"Paldea: Starfall navi camp_exit [QA]"]
+]+ST::FINALE_MAP.each_with_index.map { |(role,mid),i| [role,nil,mid,1+i,[50+i,19],"Paldea: Starfall #{role} [QA]"] }
 ST.bind!(ENTRIES)
 State=Struct.new(:unused)
 class GiftBag
@@ -79,6 +82,19 @@ class StarfallTest < Minitest::Test
     assert_equal :already_won, encounter(:guard,:segin)
     assert_equal :barrage_required, encounter(:boss,:segin)
     refute mark.key?(ST::ENDING)
+  end
+
+  def test_round_trip_authenticates_guard_and_native_event
+    door=scene(:camp_door,:navi)
+    exit_event=scene(:camp_exit,:navi)
+    refute ST.camp_transfer?(:camp_door,:navi,**door)
+    assert ST.camp_transfer?(:camp_exit,:navi,**exit_event.merge(global:nil))
+    assert_equal :won, encounter(:guard,:navi)
+    assert ST.camp_transfer?(:camp_door,:navi,**door)
+    refute ST.camp_transfer?(:camp_door,:navi,**door.merge(player:Position.new(18,16)))
+    refute ST.camp_transfer?(:camp_door,:navi,**door.merge(event:DataEvent.new("Impostor",12,12)))
+    refute mark[ST.key(:navi,:barrage)]
+    refute mark[ST::ENDING]
   end
 
   def test_death_timeout_and_battle_abort_do_not_set_a_victory
