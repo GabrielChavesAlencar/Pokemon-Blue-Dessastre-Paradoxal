@@ -6,6 +6,8 @@ on:
       - 'qa/paldea_campaign/paldea_blueberry_elite_*.rb'
       - 'qa/paldea_campaign/paldea_indigo_underdepths.rb'
       - 'qa/paldea_campaign/paldea_indigo_crystal_battles.rb'
+      - 'qa/paldea_campaign/paldea_indigo_stellar_*.rb'
+      - 'qa/paldea_campaign/test_paldea_indigo_stellar.rb'
       - 'qa/paldea_campaign/audit_paldea_indigo_party_pbs.rb'
       - 'qa/paldea_campaign/test_paldea_indigo_finale.rb'
       - 'qa/paldea_campaign/paldea_blueberry_walk_bbq.rb'
@@ -31,12 +33,13 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_indigo_crystal_battles.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
+          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_indigo_crystal_battles.rb qa/paldea_campaign/paldea_indigo_stellar_*.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
             ruby -c "$script"
           done
           ruby qa/paldea_campaign/test_paldea_indigo_finale.rb
           ruby qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb
           ruby qa/paldea_campaign/test_paldea_indigo_trials.rb
+          ruby qa/paldea_campaign/test_paldea_indigo_stellar.rb
           ruby qa/paldea_campaign/audit_paldea_indigo_party_pbs.rb .pbs-audit-donor/PBS
           git diff --check HEAD^
           printf '%s\n' "MAPID_PALDEA_INDIGO_FINALE_SOURCE_OK no_map_mount=true native=false"
