@@ -4,6 +4,7 @@ on:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
       - 'qa/paldea_campaign/stage_approved_blueberry_savanna_walk.py'
+      - 'qa/paldea_campaign/*savanna_habitat*'
       - 'qa/paldea_campaign/stage_approved_blueberry_lacey_duel.py'
       - 'qa/paldea_campaign/paldea_blueberry_physical_lacey_duel.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_physical_lacey_duel.rb'
@@ -97,6 +98,15 @@ jobs:
           sparse-checkout: |
             /qa/paldea_campaign/paldea_blueberry_elite_roster.rb
             /qa/paldea_campaign/paldea_blueberry_elite_league.rb
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a03be924f8782a89d9a80c37f0d8378f46d40604
+          path: .paldea-habitat-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/paldea_campaign/paldea_open_world_encounters.py
+            /qa/paldea_campaign/paldea_habitat_runtime.rb
       - name: Ler Data da base descartável pinada
         env:
           DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
@@ -320,6 +330,23 @@ jobs:
         with:
           name: paldea-coastal-duel-source
           path: ${{ runner.temp }}/paldea-coastal-duel-source
+          if-no-files-found: error
+          retention-days: 10
+      - name: Compile a Savanna natural walking encounter patch (separate QA only)
+        run: |
+          set -euo pipefail
+          src="$PWD/.paldea-habitat-source/qa/paldea_campaign"
+          proof="$RUNNER_TEMP/paldea-blueberry-savanna-habitat"
+          PYTHONPATH="$src:$PWD" python qa/paldea_campaign/stage_approved_savanna_habitat.py --base "$RUNNER_TEMP/paldea-blueberry-savanna-walk" --contract "$src" --out "$proof"
+          stock="$RUNNER_TEMP/paldea-stock"
+          git -C "$stock" show HEAD:PBS/pokemon.txt > "$RUNNER_TEMP/paldea-savanna-pokemon.txt"
+          test "$(git -C "$stock" hash-object "$RUNNER_TEMP/paldea-savanna-pokemon.txt")" = 039f1ec8e19aa0cd3328793ffeaf83a68ca9baef
+          ruby qa/paldea_campaign/test_paldea_savanna_habitat.rb "$proof" "$RUNNER_TEMP/paldea-savanna-pokemon.txt"
+          (cd "$proof" && sha256sum Data/Map8082.rxdata Data/Tilesets.rxdata Data/blue-paldea-habitat/* blueberry-savanna-habitat-source.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-savanna-habitat-qa-delta
+          path: ${{ runner.temp }}/paldea-blueberry-savanna-habitat
           if-no-files-found: error
           retention-days: 10
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
