@@ -169,3 +169,18 @@ jobs:
           name: paldea-area-zero-overworld-approach-qa-only
           path: ${{ runner.temp }}/zero-approach-qa-only/
           if-no-files-found: error
+
+      - name: Compile the owned Mesagoza epilogue while preserving Starfall actors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16905379007/zip" > "$RUNNER_TEMP/mesagoza-signed.zip"
+          echo "9824e1f3872072be4fb133b0d9082bb067a00034e84f654d4663f5a58e630368  $RUNNER_TEMP/mesagoza-signed.zip" | sha256sum -c -
+          python3 qa/paldea_campaign/stage_approved_area_zero_return.py "$RUNNER_TEMP/zero-finale-qa-only" "$RUNNER_TEMP/mesagoza-signed.zip" "$RUNNER_TEMP/zero-return-qa-only"
+          ruby -c "$RUNNER_TEMP/zero-return-qa-only/area-zero-return-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-area-zero-epilogue-qa-only
+          path: ${{ runner.temp }}/zero-return-qa-only/
+          if-no-files-found: error
