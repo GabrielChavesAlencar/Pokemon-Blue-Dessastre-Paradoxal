@@ -1,0 +1,100 @@
+[
+  {
+    "zone": "alab",
+    "size": [
+      128,
+      112
+    ],
+    "points": 15,
+    "name": "alab-native.png",
+    "bytes": 312976,
+    "sha256": "7e68cc700a0dd2d79e0ebca1f57c4c18a7ad4fe22974d55c37d7caa2de4ad0f1",
+    "matrix": "alab-matrix.rle.json",
+    "matrix_bytes": 95041,
+    "matrix_sha": "8d6ff50dc0d000defddc3cb3ddd380751304a435307ee9065f402c839de9d0e2"
+  },
+  {
+    "zone": "cobalt",
+    "size": [
+      124,
+      109
+    ],
+    "points": 21,
+    "name": "cobalt-native.png",
+    "bytes": 245849,
+    "sha256": "7116f875fc54667ad284adbd78d8f1b45be0c0ac9e84e2983bd76df9de3d3824",
+    "matrix": "cobalt-matrix.rle.json",
+    "matrix_bytes": 44458,
+    "matrix_sha": "569b157b4bff52b34055eacb0ca449a13ec3997f496adc3b28fd32a318d9e45e"
+  },
+  {
+    "zone": "coronet",
+    "size": [
+      128,
+      112
+    ],
+    "points": 19,
+    "name": "coronet-native.png",
+    "bytes": 313784,
+    "sha256": "06c8fed8fe92e398f6cdfd2f5fb070c6d759be7b60b045360c873765ec33f652",
+    "matrix": "coronet-matrix.rle.json",
+    "matrix_bytes": 60489,
+    "matrix_sha": "58dea6529b0221d9307c846b5cec1d509c686bd96e92211bac54b2fb6203080d"
+  },
+  {
+    "zone": "jubi",
+    "size": [
+      128,
+      135
+    ],
+    "points": 12,
+    "name": "jubi-native.png",
+    "bytes": 396824,
+    "sha256": "aa3d30486bea45fa321aca35e790a0cf09f46c8a8f91516f9b241738d632b65f",
+    "matrix": "jubi-matrix.rle.json",
+    "matrix_bytes": 85316,
+    "matrix_sha": "18ceca8f776060ed3b6afcafe64700d41503cd8b451cbb22d79e5a3524527d7c"
+  },
+  {
+    "zone": "mire",
+    "size": [
+      126,
+      112
+    ],
+    "points": 18,
+    "name": "mire-native.png",
+    "bytes": 345139,
+    "sha256": "257810b2473c6e683a64e32720a0e25fb20318178e68527711f4e254abbac897",
+    "matrix": "mire-matrix.rle.json",
+    "matrix_bytes": 72888,
+    "matrix_sha": "61a1ad8f64b9062c565005f13a203a6c2bb931cb611d98436a36362fa6bbf8a2"
+  },
+  {
+    "zone": "obs",
+    "size": [
+      127,
+      112
+    ],
+    "points": 19,
+    "name": "obs-native.png",
+    "bytes": 387327,
+    "sha256": "aaccb084b59d14a763f0f23333bbec994b49602c0ecfd284eecf7380fd3d0bd7",
+    "matrix": "obs-matrix.rle.json",
+    "matrix_bytes": 96326,
+    "matrix_sha": "3cc70407e6daedf902c93e705f878aa0b34935b3eac6d3d0891b712d72a83bb8"
+  },
+  {
+    "zone": "retreat",
+    "size": [
+      180,
+      180
+    ],
+    "points": 1,
+    "name": "retreat-native.png",
+    "bytes": 635792,
+    "sha256": "a451b49137b49f0a513149dfab08d6617d37d68c3963dfcdd6589e156cb1cc77",
+    "matrix": "retreat-matrix.rle.json",
+    "matrix_bytes": 140208,
+    "matrix_sha": "0d2c750d9d8f07cdecba8f8be4df401138db0682927422bacf36f698b47d814b"
+  }
+]
