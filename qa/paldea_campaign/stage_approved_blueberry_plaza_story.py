@@ -30,7 +30,7 @@ def stage(base,archive,out):
     base,archive=(d.resolve(strict=True) for d in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Fresh QA destination required")
     receipt=json.loads(child(base,"blueberry-coastal-class-source.json").read_bytes())
-    require(receipt["events"]["teacher"]["mapid"]==8083 and not receipt["campaign_installed"],"Coastal data required")
+    require(receipt["actors"]["teacher"]["mapid"]==8083 and receipt["requires_new_local_alolan_capture"] and not receipt["campaign_installed"],"Coastal data required")
     owners=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     require([k for k,v in owners.items() if v["id"]==MAPID]==["paldea:sv:central_plaza"],"Wrong owner")
     index=json.loads(child(archive,"index.json").read_bytes())["maps"]
