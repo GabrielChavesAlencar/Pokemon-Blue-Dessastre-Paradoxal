@@ -69,8 +69,13 @@ def restricted(mid,base,events):
         require(den["mapid"]==SOUTH and not den["campaign_installed"] and
                 art["to"]==8004 and tuple(art["stance"])==(60,18),"South3 access or Titan stage changed")
         strong={(3,25),(12,26),SEALED_MOUTH,tuple(art["stance"]),tuple(art["exit"])}|set(OUTSIDE)
-        for _key,actor,stance,_ in ACTORS:
-            require(actor in p,"Klawf challenge actor missing")
+        outdoors=data(base,"klawf-outdoors-receipt.json")["actors"]
+        for phase,stance,actor,label in ACTORS:
+            proof=outdoors[phase]
+            bound=events[proof["actor"]]
+            require(tuple(proof["tile"])==actor and tuple(proof["approach"])==stance and actor in p and
+                    bound.attrs["@name"]==("Paldea: "+label+" [QA]").encode() and
+                    (bound.attrs["@x"],bound.attrs["@y"])==actor,"Klawf challenge actor missing")
             strong|={actor,stance}
         # Clinic, watchtower, cave façade, both named transitions, trail endpoint.
         for area in ((18,19,24,24),(35,9,43,13),(57,15,63,21),(0,23,6,27)):
