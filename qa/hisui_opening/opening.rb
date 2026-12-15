@@ -37,6 +37,51 @@ module Hisui
         expedition_enabled: false }.freeze
     end
 
+    # Schema-aware Hisui record only; never opens or rewrites a game save.
+    def regional_record
+      snapshot.transform_keys(&:to_s).merge("schema" => "hisui-opening-v1").freeze
+    end
+
+    def restore_regional_record(raw)
+      return :invalid unless raw.is_a?(Hash)
+      record = raw.transform_keys(&:to_s)
+      return :invalid unless record["schema"] == "hisui-opening-v1" && record["expedition_enabled"] == false
+      phases = %i[unstarted arrival laventon arc_phone practice practice_complete jubilife wallflower
+                  quarters morning entry_trial starter_choice starter_chosen]
+      fase = phases.find { |value| value.to_s == record["phase"].to_s }
+      return :invalid unless fase
+      where = case fase
+              when :unstarted, :arrival, :laventon, :arc_phone then :prelude_beach
+              when :practice, :practice_complete then :practice_field
+              when :jubilife then :jubilife_seaside_gate
+              when :wallflower then :wallflower
+              when :quarters, :morning then :your_quarters
+              else :galaxy_hall
+              end
+      return :invalid unless record["location"].to_s == where.to_s
+      phone = record["arc_phone"]
+      return :invalid unless phone == (phases.index(fase) >= phases.index(:arc_phone))
+      balls, raw_targets = record.values_at("practice_balls", "practice_captures")
+      return :invalid unless balls.is_a?(Integer) && balls.between?(0, 50) && raw_targets.is_a?(Array)
+      targets = raw_targets.map { |v| STARTERS.find { |s| s.to_s == v.to_s } }
+      return :invalid if targets.any?(&:nil?) || targets.uniq.size != targets.size || targets.size > 2
+      escaped = STARTERS.find { |v| v.to_s == record["practice_escaped_once"].to_s }
+      starter = STARTERS.find { |v| v.to_s == record["starter"].to_s }
+      return :invalid if record["starter"] && !starter
+      return :invalid if record["practice_escaped_once"] && !escaped
+      if fase == :practice
+        return :invalid if escaped && (targets.size != 2 || targets.include?(escaped))
+      else
+        return :invalid unless balls.zero? && targets.empty?
+        after_practice = phases.index(fase) >= phases.index(:practice_complete)
+        return :invalid unless after_practice == !escaped.nil?
+      end
+      return :invalid unless (fase == :starter_chosen) == !starter.nil?
+      @phase, @region_location, @phone = fase, where, phone
+      @balls, @caught, @broke_free, @starter = balls, targets, escaped, starter
+      :restored
+    end
+
     def advance(event)
       unless SEQUENCE[@phase] == event && PLAYBOOK.key?(event)
         raise ArgumentError, "event #{event.inspect} not allowed during #{@phase}"
