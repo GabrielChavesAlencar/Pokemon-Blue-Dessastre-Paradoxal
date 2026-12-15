@@ -53,7 +53,7 @@ module PaldeaLegendsTrail
     trace4:"Arven: O rastro chega à entrada da câmara. Vamos juntos.",
   }.freeze
   FIGHT_STEPS = %i[first rematch tatsugiri].freeze
-  EXTRA = {enter: :lighthouse, leave: :finale, lab: :finale, duel: :lighthouse, coast_launch: :dragon}.freeze
+  EXTRA = {enter: :lighthouse, leave: :finale, lab: :finale, duel: :lighthouse, coast_launch: :dragon, island_launch: :dragon}.freeze
 
   def self.bind!(rows)
     raise ArgumentError, "Legends actor binding already loaded" if @bindings
@@ -61,9 +61,9 @@ module PaldeaLegendsTrail
     footprints = {}
     rows.each do |quest, step, map_id, id, name, x, y, sx, sy|
       accepted = if PHASES.key?(quest)
-        PHASES[quest].include?(step) || %i[den_in den_out].include?(step) || (quest==:dragon && step==:coast_launch)
+        PHASES[quest].include?(step) || %i[den_in den_out].include?(step) || (quest==:dragon && %i[coast_launch island_launch].include?(step))
       else
-        quest==:story && EXTRA.key?(step) && step!=:coast_launch
+        quest==:story && %i[enter leave lab duel].include?(step)
       end
       wanted = OWNER[quest] || OWNER[EXTRA[step]]
       raise ArgumentError, "Unowned Legends actor" unless accepted && map_id==wanted &&
@@ -77,7 +77,7 @@ module PaldeaLegendsTrail
       owned[key]=[map_id,id,name.dup.freeze,x,y,sx,sy].freeze
     end
     expected=PHASES.flat_map { |q,p| (p+%i[den_in den_out]).map { |k| [q,k] } }+
-             [[:dragon,:coast_launch]]+%i[enter leave lab duel].map { |k| [:story,k] }
+             [[:dragon,:coast_launch],[:dragon,:island_launch]]+%i[enter leave lab duel].map { |k| [:story,k] }
     raise ArgumentError, "Incomplete Legends binding" unless owned.keys.sort==expected.sort
     @bindings=owned.freeze
   end
@@ -304,8 +304,8 @@ module PaldeaLegendsTrail
     open
   end
 
-  def self.swim(id,event,expected_x,expected_y)
-    return false unless owner?(:dragon,:coast_launch,$game_map,event,id,$game_player)
+  def self.swim(id,event,key,expected_x,expected_y)
+    return false unless %i[coast_launch island_launch].include?(key) && owner?(:dragon,key,$game_map,event,id,$game_player)
     unless swim_receipt?($PokemonGlobal)
       pbMessage("Seu parceiro ainda não consegue atravessar este lago.")
       return false
@@ -313,7 +313,7 @@ module PaldeaLegendsTrail
     return false if $PokemonGlobal.surfing || !$game_player.can_ride_vehicle_with_follower? ||
       $game_map.metadata&.always_bicycle || !$game_player.pbFacingTerrainTag.can_surf_freely
     return false unless $map_factory.getFacingCoords($game_player.x,$game_player.y,$game_player.direction)==
-      [OWNER[:dragon],expected_x,expected_y]
+      [expected_x,expected_y]
     pbStartSurfing
     true
   end
