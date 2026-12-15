@@ -62,7 +62,7 @@ def figure(out):
 def stage(base,archive,out):
     base,archive=(v.resolve(strict=True) for v in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Need fresh Montenevera output")
-    proof=json.loads(child(base,"upper-gym-terrain-receipt.json").read_bytes())
+    proof=json.loads(child(base,"gym-upper-terrain-receipt.json").read_bytes())
     require(any(r["mapid"]==MID and not r["linked"] for r in proof["maps"]) and
             not proof["campaign_installed"],"Expected the sealed Montenevera reception")
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
