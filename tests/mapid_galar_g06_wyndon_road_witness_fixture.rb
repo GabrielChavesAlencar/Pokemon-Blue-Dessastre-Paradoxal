@@ -1,4 +1,4 @@
-require_relative "../../scripts/regions/GalarWyndonRoadWitness"
+require_relative "../scripts/regions/GalarWyndonRoadWitness"
 M=BlueGalarWyndonRoadWitness
 Actor=Struct.new(:map_id,:id,:name,:x,:y,:trigger,:list)
 Scene=Struct.new(:map_interpreter)
