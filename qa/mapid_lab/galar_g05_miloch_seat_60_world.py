@@ -122,7 +122,7 @@ def build(art,seed,mid):
     return m,role,lab.visual.png(atlas),title,name,rep
 def signed_overlap(art):
     surfaces={}
-    for role,_,slug,_,_,_,_,_ in SPEC.values():
+    for role,_,slug,_,_,_,_ in SPEC.values():
         m=json.loads((art/(slug+".json")).read_bytes())
         im=Image.open(io.BytesIO((art/(slug+".png")).read_bytes())).convert("RGBA")
         surfaces[role.replace("_","-")]=(m["geometria"]["visual_bounds"],im)
@@ -140,6 +140,8 @@ def signed_overlap(art):
         aa=list(pa.get_flattened_data());bb=list(pbpatch.get_flattened_data())
         same=sum(x==y for x,y in zip(aa,bb))
         exact_ground=sum(x==y and tan(x) for x,y in zip(aa,bb))
+        ck(same==1024 and exact_ground==(1016 if kind=="land" else 0),
+           "signed reciprocal pixel evidence changed")
         # Projection witnesses alone are not a native edge/warp and cannot
         # certify elevation or require Fly/Surf/Rotom.
         decisions[a+"|"+b]={"source_global_anchor":xy,"local_pixels":local,"equal_pixels":same,
@@ -202,7 +204,8 @@ def stage(world,art,seed,out):
         f=out/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b)
     (out/"receipt.json").write_bytes(enc({**w,"maps":60,"old_maps_unchanged":57,"map_bodies_preserved":57,
        "source_prev":sha(wraw),"miloch_seat_source_roles":proof,"miloch_seat_held_reciprocals":3,"miloch_seat_exact_overlap":overlap,
+       "miloch_seat_shared_pavement_projections":1,
        "physically_certified_intermap_links":0,"open_viaducts":0,"actual_transfers":0,
        "files":{n:sha(v) for n,v in sorted(files.items())}}))
-    print("MAPID_GALAR_G05_MILOCH_SEAT_IN_60_MAP_SOURCE_OK maps=60 previous_unchanged=57 south=7045 seat=7046 north=7047 dry_cells=144,74,79 bridge_decks_held=25 held_reciprocals=3 physical_warps=0 native=false")
+    print("MAPID_GALAR_G05_MILOCH_SEAT_IN_60_MAP_SOURCE_OK maps=60 previous_unchanged=57 south=7045 seat=7046 north=7047 dry_cells=144,74,79 bridge_decks_held=25 held_reciprocals=3 shared_pavement=1 physical_warps=0 native=false")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))
