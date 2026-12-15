@@ -31,7 +31,7 @@ State=Struct.new(:unused)
 class GiftBag
   attr_reader :pockets
   def initialize
-    @pockets=[{TM169:0}]
+    @pockets=[Hash.new(0)]
     @space=true
   end
   attr_writer :space
@@ -116,6 +116,35 @@ class StarfallTest < Minitest::Test
     assert_equal :granted,ST.reward(@global,bag,-> { true })
     assert_equal :already_received,ST.reward(@global,bag,-> { true })
     assert_equal 1,bag.quantity(:TM169)
+  end
+
+  def test_scoped_base_reward_and_edition_safe_tm
+    row=Struct.new(:id,:field_use,:move)
+    exact=row.new(:TM062,3,:FOULPLAY)
+    wrong=row.new(:TM062,3,:BULLDOZE)
+    alias_tm=row.new(:TM099,3,:FOULPLAY)
+    tr=row.new(:TR900,4,:FOULPLAY)
+    menu=Struct.new(:rows) do
+      def each(&block); rows.each(&block); end
+      def try_get(key); rows.find { |record| record.id==key }; end
+    end
+    assert_equal :TM062, ST.machine(menu.new([exact,alias_tm]),:TM062,:FOULPLAY)
+    assert_equal :TM099, ST.machine(menu.new([wrong,alias_tm,tr]),:TM062,:FOULPLAY)
+    assert_nil ST.machine(menu.new([wrong,tr]),:TM062,:FOULPLAY)
+    assert_nil ST.machine(menu.new([wrong,alias_tm,row.new(:TM199,3,:FOULPLAY)]),:TM062,:FOULPLAY)
+    bag=GiftBag.new
+    assert_equal :unavailable, ST.reward(@global,bag,-> { true },crew: :segin,item: :TM099)
+    [:guard,:bell,:boss].each { |r| assert_equal :won, encounter(r,:segin) }
+    bag.space=false
+    assert_equal :bag_full, ST.reward(@global,bag,-> { true },crew: :segin,item: :TM099)
+    assert ST.visible?(:boss,:segin,@global)
+    bag.space=true
+    assert_equal :granted, ST.reward(@global,bag,-> { true },crew: :segin,item: :TM099)
+    refute ST.visible?(:boss,:segin,@global)
+    assert_equal :already_received, ST.reward(@global,bag,-> { true },crew: :segin,item: :TM099)
+    assert_equal 1, bag.quantity(:TM099)
+    assert_equal 0, bag.quantity(:TM062)
+    refute mark[ST::ENDING]
   end
 
   def test_rosters_match_starter_advantages_and_temporary_type_identity
