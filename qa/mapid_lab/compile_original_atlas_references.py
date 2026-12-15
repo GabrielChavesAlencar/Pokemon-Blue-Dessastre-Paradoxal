@@ -42,7 +42,9 @@ def digest(blob):
 def read_exact(root, pins):
     source = {}
     for p, blob in pins.items():
-        data = (root / p).read_bytes()
+        # Some donor .pal files have worktree line-ending conversion. Check
+        # the exact source object at its pinned path, not normalized bytes.
+        data = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:"+p])
         assert hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() == blob, p
         source[p] = data
     return source
