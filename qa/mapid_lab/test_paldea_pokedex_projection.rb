@@ -3,7 +3,16 @@ require "digest"
 require_relative "../paldea_campaign/paldea_habitat_runtime"
 require_relative "../../scripts/battle_polish/RegionAtlas"
 require_relative "../../scripts/battle_polish/PaldeaPokedexProjection"
-Meta=Struct.new(:town_map_position,:hidden) { def has_flag?(_);hidden;end }
+Meta=Struct.new(:town_map_position,:hidden,:town_map_size,:id) do
+  def has_flag?(_);hidden;end
+  def name;"Map#{id}";end
+end
+module ARMSettings
+  LinkPoiToMap={}.freeze
+  SquareWidth=16
+end
+AtlasLandmarks=Struct.new(:point)
+$game_switches=Hash.new(false)
 Native=Struct.new(:map,:version,:types)
 Map=Struct.new(:map_id,:width,:height) { def terrain_tag(*);Safe;end }
 Player=Struct.new(:x,:y)
@@ -52,10 +61,14 @@ module BlueMapIDRegionalAtlas
   end
 end
 GameData::Encounter.singleton_class.prepend(BlueMapIDRegionalAtlas::ScopedEncounters)
+GameData::MapMetadata.singleton_class.prepend(BlueMapIDRegionalAtlas::ScopedDexMetadata)
 class SimulatedNativeDex
   prepend BlueMapIDRegionalAtlas::Dex
   def initialize(state)
     @blue_dex_atlas=state;@blue_dex_managed=true;@species=:VULPIX;@form=1
+    @region=state.index;@mapWidth=320
+    @mapdata=AtlasLandmarks.new([[5,7],[6,7],[8,7],[8,8],[5,8]].map { |x,y| [x,y,nil,nil,nil,nil,nil,(x==5 && y==7) ? 31 : nil] })
+    $game_switches[31]=true
   end
   def choose(species,form);@species=species;@form=form;end
   def pbFindEncounter(types,species)
@@ -89,6 +102,23 @@ class SimulatedNativeDex
   end
 end
 
+# Exact pinned native code for the three encounter readers only. No game boot.
+native_arm=ENV["BLUE_NATIVE_ARM_QA"]
+if native_arm
+  source=File.binread(native_arm)
+  git_blob=Digest::SHA1.hexdigest("blob #{source.bytesize}\0"+source)
+  raise "wrong ARM source" unless git_blob=="b74686a93c6524b08ecde778db4019f601c93323"
+  readers=source[/    def getEncounterMapAreas\n.*?(?=    # Called once when switching to Area Page)/m]
+  raise "native reader boundaries changed" unless readers && readers.scan(/\bdef\s+\w+/).length==3
+  SimulatedNativeDex.class_eval(readers,native_arm)
+end
+def read_points(scene)
+  visible=scene.pbGetEncounterPoints
+  return visible unless ENV["BLUE_NATIVE_ARM_QA"]
+  ids={145=>8085,146=>8082,148=>8084,168=>799,165=>:unsigned_neighbor}
+  visible.each_index.filter_map { |i| ids.fetch(i,i) if visible[i] }
+end
+
 def pool(id)
   BluePaldeaHabitat::EDITIONS.to_h do |ver|
     [ver,BluePaldeaHabitat::SEASONS.to_h { |pd| [pd,[[30,id,11,12]]] }]
@@ -109,8 +139,8 @@ plan["maps"] += [extra,extra.merge("map_id"=>8084)]
 edition,phase,postgame=:scarlet,:day,false
 BluePaldeaHabitat.bind!(plan,terrain_number:241,edition:-> { edition },daypart:-> { phase },
   postgame:-> { postgame },map_digest:-> (mid) { mid==8085 ? digest : "a"*64 })
-GameData::MapMetadata::MAPS.merge!(8085=>Meta.new([92,5,7]),8082=>Meta.new([92,6,7]),
-  8084=>Meta.new([92,8,7]),799=>Meta.new([5,8,7]))
+GameData::MapMetadata::MAPS.merge!(8085=>Meta.new([92,5,7],false,[1,"11"],8085),8082=>Meta.new([92,6,7],false,nil,8082),
+  8084=>Meta.new([92,8,7],false,nil,8084),799=>Meta.new([5,8,7],false,nil,799))
 native=GameData::Encounter::BY_VERSION
 native[0]=[Native.new(8085,0,{Land:[[100,:VULPIX,3,3]],LandMorning:[[100,:VULPIX,3,3]],
   Water:[[100,:VULPIX_1,3,3]],CaveNight:[[100,:SANDSHREW_1,3,3]],OldRod:[[100,:MAGIKARP,3,3]]}),
@@ -126,7 +156,7 @@ quiet=enc.seal
 scene=SimulatedNativeDex.new(BlueMapIDRegionalAtlas::State.new("PALDEA",8085,[92,5,7],92,nil,nil,[$game_map]))
 checks=0
 expect=-> (wanted,got) { checks+=1;raise "assertion #{checks}: #{wanted.inspect} != #{got.inspect}" unless wanted==got }
-expect.call([],scene.pbGetEncounterPoints)
+expect.call([],read_points(scene))
 receipt=JSON.generate({"format"=>1,"points"=>[[8085,[92,5,7]],[8082,[92,6,7]],[8084,[92,8,7]]]})
 begin
   BluePaldeaPokedexProjection.bind_points!(receipt,expected_sha256:"0"*64)
@@ -139,28 +169,36 @@ BluePaldeaPokedexProjection.bind_points!(receipt,expected_sha256:Digest::SHA256.
   phase=pd
   {scarlet:[:VULPIX,:SANDSHREW],violet:[:SANDSHREW,:VULPIX]}.each do |ver,(yes,no)|
     edition=ver;scene.choose(yes,1)
-    expect.call([8085],scene.pbGetEncounterPoints)
+    expect.call([8085],read_points(scene))
     expect.call([[8085],{Land:[8085]}],scene.getEncounterMapAreas)
     expect.call(:"#{yes}_1",enc.choose_wild_pokemon(:Land))
     scene.choose(yes,0)
-    expect.call([],scene.pbGetEncounterPoints)
+    expect.call([],read_points(scene))
     scene.choose(no,1)
-    expect.call([],scene.pbGetEncounterPoints)
+    expect.call([],read_points(scene))
   end
+end
+if ENV["BLUE_NATIVE_ARM_QA"]
+  scene.choose(:SANDSHREW,1)
+  $game_switches[31]=false
+  expect.call([],read_points(scene))
+  $game_switches[31]=true
+  expect.call([8085],read_points(scene))
+  expect.call([1,"11"],GameData::MapMetadata.try_get(8085).town_map_size)
 end
 scene.choose(:MAGIKARP,0)
 expect.call([[8085,8082],{OldRod:[8085],Water:[8082]}],scene.getEncounterMapAreas)
-expect.call([8085,8082],scene.pbGetEncounterPoints)
+expect.call([8085,8082],read_points(scene))
 scene.choose(:PSYDUCK,0)
 expect.call([[8082],{Cave:[8082]}],scene.getEncounterMapAreas)
 phase=:day
-expect.call([],scene.pbGetEncounterPoints)
+expect.call([],read_points(scene))
 scene.choose(:ODDISH,0)
-expect.call([8082],scene.pbGetEncounterPoints)
+expect.call([8082],read_points(scene))
 postgame=true
-expect.call([],scene.pbGetEncounterPoints)
+expect.call([],read_points(scene))
 scene.choose(:GEODUDE,0)
-expect.call([8082],scene.pbGetEncounterPoints)
+expect.call([8082],read_points(scene))
 GameData::MapMetadata::MAPS[8082].town_map_position=[92,7,7]
 expect.call([],scene.getEncounterMapAreas.first)
 GameData::MapMetadata::MAPS[8082].town_map_position=[92,6,7]

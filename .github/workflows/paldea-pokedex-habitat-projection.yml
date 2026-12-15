@@ -14,6 +14,14 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .native-arm-donor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: Plugins/Arcky's Region Map/004_RegionMap_Pokedex/002_RegionMap_Pokedex_v211.rb
+          persist-credentials: false
       - name: Pull exact previously certified Polar contract and map (source only)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,4 +49,5 @@ jobs:
           ruby -c qa/paldea_campaign/paldea_habitat_runtime.rb
           ruby qa/mapid_lab/test_active_region_atlas.rb
           ruby qa/mapid_lab/test_paldea_pokedex_projection.rb stage
+          BLUE_NATIVE_ARM_QA="$PWD/.native-arm-donor/Plugins/Arcky's Region Map/004_RegionMap_Pokedex/002_RegionMap_Pokedex_v211.rb" ruby qa/mapid_lab/test_paldea_pokedex_projection.rb stage
           git diff --check HEAD^ HEAD

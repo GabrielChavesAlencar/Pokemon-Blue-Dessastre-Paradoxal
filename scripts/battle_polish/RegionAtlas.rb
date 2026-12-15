@@ -161,6 +161,16 @@ module BlueMapIDRegionalAtlas
     end
   end
 
+  module ScopedDexMetadata
+    def try_get(mid)
+      raw=super
+      c=BlueMapIDRegionalAtlas.context
+      return raw unless c && c[1]==:encounters && defined?(BluePaldeaPokedexProjection) &&
+        BluePaldeaPokedexProjection.active?(c[2])
+      BluePaldeaPokedexProjection.marker_metadata(mid,raw,c[2])
+    end
+  end
+
   module ScopedEncounters
     def each_of_version(version,*args,&block)
       c=BlueMapIDRegionalAtlas.context
@@ -470,6 +480,7 @@ module BlueMapIDRegionalAtlas
   def self.install
     GameData::TownMap.singleton_class.prepend(ScopedTownRecord)
     GameData::Encounter.singleton_class.prepend(ScopedEncounters)
+    GameData::MapMetadata.singleton_class.prepend(ScopedDexMetadata)
     IconSprite.prepend(ScopedBitmap)
     Game_Map.prepend(ScopedMetadata)
     PokemonRegionMap_Scene.prepend(Town)

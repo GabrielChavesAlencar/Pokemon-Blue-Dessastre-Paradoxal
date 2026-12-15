@@ -2,10 +2,14 @@
 # Scene-only adapter. No install, runtime mutation, Fly lease or save writes.
 require "json"
 require "digest"
+require "delegate"
 
 module BluePaldeaPokedexProjection
   View = Struct.new(:map, :version, :types, :step_chances)
   class SelectedMethods < Hash; end
+  class AnchorMetadata < SimpleDelegator
+    def town_map_size;nil;end  # Certified anchor only; no unsigned neighbor cells.
+  end
   STEP = %i[Land LandMorning LandDay LandEvening LandNight Cave CaveMorning CaveDay
             CaveEvening CaveNight Water WaterMorning WaterDay WaterEvening WaterNight].freeze
 
@@ -37,6 +41,12 @@ module BluePaldeaPokedexProjection
   def self.active?(atlas)
     atlas && atlas.owner=="PALDEA" && defined?(BluePaldeaHabitat) &&
       BluePaldeaHabitat.respond_to?(:dex_maps) && !BluePaldeaHabitat.dex_maps.empty?
+  end
+
+  def self.marker_metadata(mid,native,atlas)
+    return native unless native && @points && @points[mid]==native.town_map_position &&
+      atlas.index==@points[mid][0] && BluePaldeaHabitat.dex_maps.include?(mid)
+    AnchorMetadata.new(native).freeze
   end
 
   def self.point?(atlas,mid)
