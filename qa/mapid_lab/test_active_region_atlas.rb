@@ -1,4 +1,5 @@
 require "minitest/autorun"
+unless ENV["BLUE_REAL_FLY_QA"]
 module BlueMapIDLocalFly
   class << self;attr_accessor :owners,:region,:visited,:leased;end
   def self.owner(id);owners[id];end
@@ -8,6 +9,16 @@ module BlueMapIDLocalFly
   def self.visible(point); owner(point[0])==current_region && visited.include?(point); end
   def self.selection(point);self.leased=point if visible(point);end
   def self.invalidate;self.leased=nil;end
+end
+else
+  require ENV.fetch("BLUE_REAL_FLY_QA")
+  module BlueRegionData
+    REGISTRY={"regions"=>%w[KANTO JOHTO KALOS PALDEA].to_h { |r| [r,{}] }}
+  end
+  module BlueRegions
+    def self.snapshot; $story_atlas_state;end
+  end
+  FakeTravelGlobal=Struct.new(:visitedMaps)
 end
 module ARMSettings
   UseRegionConnecting=true
@@ -80,7 +91,7 @@ class PokemonRegionMap_Scene
   def pbMapScene
     travel_during.call if travel_during
     pbUpdate
-    :selected_old
+    getFlyLocationAndConfirm ? @healspot : nil
   end
   def pbUpdate;end
   def pbEndScene;@native_ends+=1;end
@@ -115,13 +126,25 @@ module BlueHabitatMap
   end
 end
 require_relative "../../scripts/battle_polish/RegionAtlas"
+PokemonRegionMap_Scene.prepend(BlueMapIDLocalFly::RegionScene) if ENV["BLUE_REAL_FLY_QA"]
 BlueMapIDRegionalAtlas.install
 A=BlueMapIDRegionalAtlas
 class RegionalAtlasTest < Minitest::Test
   def setup
-    BlueMapIDLocalFly.owners={340=>"KANTO",341=>"KANTO",509=>"KANTO",700=>"JOHTO",5004=>"KALOS",8002=>"PALDEA"}
-    BlueMapIDLocalFly.visited=[[340,10,10],[5004,11,10],[700,3,3]]
-    BlueMapIDLocalFly.leased=nil
+    owners={340=>"KANTO",341=>"KANTO",509=>"KANTO",700=>"JOHTO",5004=>"KALOS",8002=>"PALDEA"}
+    spots=[[340,10,10],[5004,11,10],[700,3,3]]
+    if ENV["BLUE_REAL_FLY_QA"]
+      data={"owners"=>owners.to_a,"spots"=>spots.map { |spot| [owners.fetch(spot[0]),spot] }}
+      auth=BlueMapIDLocalFly::Authority.new(data,BlueRegionData::REGISTRY.fetch("regions"))
+      BlueMapIDLocalFly.instance_variable_set(:@authority,auth)
+      $PokemonGlobal=FakeTravelGlobal.new({340=>true,5004=>true,700=>true})
+      $game_temp=Object.new
+      BlueMapIDLocalFly.invalidate
+    else
+      BlueMapIDLocalFly.owners=owners
+      BlueMapIDLocalFly.visited=spots
+      BlueMapIDLocalFly.leased=nil
+    end
     $notices=[];$bitmaps=[]
     $images=["Graphics/UI/Town Map/Regions/kanto.png","Graphics/UI/Town Map/Regions/johto.png",
        "Graphics/UI/Town Map/Regions/kalos.png","Graphics/UI/Town Map/Regions/mapRegion0.png"]
@@ -135,6 +158,26 @@ class RegionalAtlasTest < Minitest::Test
     travel(340,"KANTO")
   end
   def travel(mid,owner);$game_map=Game_Map.new(mid);BlueMapIDLocalFly.region=owner;end
+  def selected(point)
+    ENV["BLUE_REAL_FLY_QA"] ? BlueMapIDLocalFly.permitted?(point) : BlueMapIDLocalFly.leased==point
+  end
+  def test_fly_returns_canonical_lease_and_invalidates_old_session
+    t=PokemonRegionMap_Scene.new(51)
+    assert t.pbStartScene(false,true)
+    t.expected_spot=[340,10,10,99]
+    assert_equal [340,10,10,99],t.pbGetHealingSpot(4,5)
+    assert_equal [340,10,10],t.pbMapScene
+    assert selected([340,10,10])
+    refute selected([340,10,10,99])
+    if ENV["BLUE_REAL_FLY_QA"]
+      $game_temp=Object.new
+    else
+      $game_map=Game_Map.new(340)
+    end
+    assert_nil t.pbMapScene
+    refute selected([340,10,10])
+    t.pbEndScene
+  end
   def test_town_and_fly_own_single_atlas_and_close_on_travel
     t=PokemonRegionMap_Scene.new(51)
     assert t.pbStartScene(false,true)
@@ -147,13 +190,13 @@ class RegionalAtlasTest < Minitest::Test
     t.expected_spot=[5004,11,10,38]
     refute t.getFlyLocationAndConfirm
     assert_nil t.confirmations
-    assert_nil BlueMapIDLocalFly.leased
+    refute selected([340,10,10])
     t.expected_spot=[340,10,10,38]
     assert t.getFlyLocationAndConfirm
-    assert_equal [340,10,10],BlueMapIDLocalFly.leased
+    assert selected([340,10,10])
     t.travel_during=-> {travel(5004,"KALOS")}
     assert_nil t.pbMapScene
-    assert_nil BlueMapIDLocalFly.leased
+    refute selected([340,10,10])
     t.pbEndScene
     assert_equal 1,t.native_ends
     assert t.pbStartScene(false,true)

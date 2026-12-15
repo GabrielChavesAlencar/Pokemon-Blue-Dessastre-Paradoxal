@@ -29,11 +29,19 @@ jobs:
             PBS/town_map.txt
             Graphics/UI/Town Map/Regions/mapRegion0.png
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 054fc80cf15e104ce6e4abd5a58f98dd47775510
+          path: .atlas-shared-fly
+          sparse-checkout-cone-mode: false
+          sparse-checkout: qa/mapid_regional_fly_only/RegionalFly.rb
+          persist-credentials: false
       - run: |
           set -euo pipefail
           ruby -c scripts/battle_polish/RegionAtlas.rb
           ruby -c scripts/battle_polish/HabitatMap.rb
           ruby qa/mapid_lab/test_active_region_atlas.rb
+          BLUE_REAL_FLY_QA="$PWD/.atlas-shared-fly/qa/mapid_regional_fly_only/RegionalFly.rb" ruby qa/mapid_lab/test_active_region_atlas.rb
           python3 - <<'PY'
           from pathlib import Path
           from hashlib import sha1

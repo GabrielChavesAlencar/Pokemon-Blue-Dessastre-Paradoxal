@@ -9,7 +9,7 @@ module BlueMapIDRegionalAtlas
   FOLDER="Graphics/UI/Town Map/".freeze
   EMPTY_INDEX=2_147_483_647
   EMPTY_FILE="__blue_mapid_no_atlas__".freeze
-  State=Struct.new(:owner,:map_id,:position,:index,:town,:asset)
+  State=Struct.new(:owner,:map_id,:position,:index,:town,:asset,:session)
   Metadata=Struct.new(:town_map_position,:town_map_size)
   NoAtlas=Struct.new(:filename,:name,:point)
   EMPTY_RECORD=NoAtlas.new(EMPTY_FILE,"",[].freeze).freeze
@@ -70,6 +70,11 @@ module BlueMapIDRegionalAtlas
     paths.find { |path| resolver.call(path) }
   end
 
+  def self.session
+    return BlueMapIDLocalFly.context&.last(2) if BlueMapIDLocalFly.respond_to?(:context)
+    [$game_map]
+  end
+
   def self.build(resolver)
     owner=current
     return nil unless owner && $game_map && local?($game_map.map_id,owner)
@@ -79,11 +84,15 @@ module BlueMapIDRegionalAtlas
     town=GameData::TownMap.try_get(point[0])
     actual=town && asset(town,owner,resolver)
     return nil unless actual
-    State.new(owner,mid,point,point[0],town,actual).freeze
+    stamp=session
+    return nil unless stamp
+    State.new(owner,mid,point,point[0],town,actual,stamp.freeze).freeze
   end
 
   def self.live?(s)
-    s && $game_map && current==s.owner && $game_map.map_id==s.map_id && local?(s.map_id,s.owner)
+    return false unless s && $game_map && current==s.owner && $game_map.map_id==s.map_id && local?(s.map_id,s.owner)
+    stamp=session
+    stamp && stamp[0].equal?(s.session[0]) && stamp[1]==s.session[1]
   end
 
   def self.point_for(s,mid)
@@ -250,7 +259,8 @@ module BlueMapIDRegionalAtlas
 
     def blue_fly_visible?(point)
       BlueMapIDRegionalAtlas.live?(@blue_region_view) &&
-        point.is_a?(Array) && point.length>=3 && !!BlueMapIDLocalFly.visible(point.first(3))
+        point.is_a?(Array) && [3,4].include?(point.length) && !!BlueMapIDLocalFly.visible(point.first(3)) &&
+        !!BlueMapIDRegionalAtlas.point_for(@blue_region_view,point[0])
     end
 
     # ARM builds icon data from mapInfo before drawing. Filter local, visited
