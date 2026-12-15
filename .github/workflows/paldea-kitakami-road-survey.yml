@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/paldea_blueberry_lacey_trial.rb'
+      - 'qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb'
       - 'qa/paldea_campaign/stage_approved_kitakami_ending.py'
       - 'qa/paldea_campaign/paldea_kitakami_ending.rb'
       - 'qa/paldea_campaign/test_paldea_kitakami_ending.rb'
@@ -186,6 +188,7 @@ jobs:
           python qa/paldea_campaign/stage_approved_kitakami_den.py --base "$RUNNER_TEMP/paldea-blueberry-plaza-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --terrain "$RUNNER_TEMP/paldea-kitakami-den-terrain" --out "$RUNNER_TEMP/paldea-kitakami-den"
           PYTHONPATH=qa/mapid_lab python qa/paldea_campaign/mount_approved_blueberry_campus.py --base "$RUNNER_TEMP/paldea-kitakami-den" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-campus-terrain"
           ruby qa/paldea_campaign/test_paldea_blueberry_campus.rb
+          ruby qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb
           python qa/paldea_campaign/stage_approved_blueberry_campus.py --base "$RUNNER_TEMP/paldea-blueberry-campus-terrain" --out "$RUNNER_TEMP/paldea-blueberry-campus-story"
           ruby qa/paldea_campaign/test_paldea_kitakami_festival.rb
           python qa/paldea_campaign/stage_approved_kitakami_festival.py --base "$RUNNER_TEMP/paldea-blueberry-campus-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-festival"
