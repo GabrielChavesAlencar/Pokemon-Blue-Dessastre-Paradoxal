@@ -1,0 +1,89 @@
+{
+  "schema": "hisui-hall-origin-visual-draft-v1",
+  "status": "draft_not_approved",
+  "activation": false,
+  "map_id": null,
+  "location": "hall-of-origin",
+  "source": "https://archives.bulbagarden.net/wiki/File:Hall_of_Origin_PLA.png",
+  "dimensions": [
+    30,
+    24
+  ],
+  "tile_px": 32,
+  "copy_original_pixels": false,
+  "design": "Plataforma celestial iluminada, geometria dourada e azul suave sobre fundo celeste escuro. A escada aparece ao norte do templo na cena de transição; o pequeno limiar abaixo do piso é referência de chegada, não a escadaria do cenário de Sinnoh moderno.",
+  "legend": {
+    ".": "void_visual",
+    "s": "arrival_threshold_visual",
+    "e": "border_visual",
+    "g": "inlay_visual",
+    "p": "secondary_inlay_visual",
+    "f": "floor_visual"
+  },
+  "layout": [
+    "..............................",
+    "..............................",
+    "..............................",
+    ".....eeeeeeeeeeeeeeeeeeee.....",
+    "....egffpfffpfffpfffpfffge....",
+    "...egggggggggggggggggggggge...",
+    "...efgpfffpfffggffpfffpfgfe...",
+    "...efgfffpfffpggfpfffpffgpe...",
+    "...epgffpfffpfggpfffpfffgfe...",
+    "...efgfpfffpffggfffpfffpgfe...",
+    "...efgpfffpfffggffpfffpfgfe...",
+    "...efgfffpfffpggfpfffpffgpe...",
+    "...epgffpfffpfggpfffpfffgfe...",
+    "...efgfpfffpffggfffpfffpgfe...",
+    "...efgpfffpfffggffpfffpfgfe...",
+    "...efgfffpfffpggfpfffpffgpe...",
+    "...epgffpfffpfggpfffpfffgfe...",
+    "...egggggggggggggggggggggge...",
+    "....egpfffpfffggffpfffpfge....",
+    ".....eeeeeeeeeeeeeeeeeeee.....",
+    ".............ssss.............",
+    ".............ssss.............",
+    ".............ssss.............",
+    ".............................."
+  ],
+  "art": {
+    "format": "author SVG preview",
+    "native_tileset": null,
+    "notes": "Camada gráfica especial complementar à grade de Kanto; não instalada sobre a paleta do BLUE nem usa captura do jogo como asset."
+  },
+  "anchors": {
+    "arrival_visual": [
+      14,
+      17
+    ],
+    "face_to_arceus_visual": [
+      14,
+      16
+    ],
+    "arceus_reveal_visual": [
+      14,
+      18
+    ],
+    "exit_visual": [
+      14,
+      21
+    ]
+  },
+  "rules": {
+    "random_encounters": false,
+    "challenge_key": "arceus_challenge",
+    "main_mission": 27,
+    "opening_scene": "Tocar Azure Flute no Temple of Sinnoh após missão 26 e Pokédex nativa. Subida de escada em cena; destino independente.",
+    "proof_required": [
+      "asset_approval",
+      "mapid_ownership",
+      "passability",
+      "temple_facing",
+      "native_dex",
+      "event_runtime",
+      "retry",
+      "return_to_temple"
+    ],
+    "notes": "Arceus surge atrás do jogador. Coordenadas de roteiro somente, não autorizam spawn nem portal."
+  }
+}
