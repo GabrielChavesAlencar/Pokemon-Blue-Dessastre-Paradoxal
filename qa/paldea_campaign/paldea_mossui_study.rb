@@ -67,6 +67,9 @@ module PaldeaMossuiStudy
   end
 
   def self.caretaker(id,event)
+    if defined?(PaldeaKitakamiEnding) && PaldeaKitakamiEnding.state($PokemonGlobal)[:step]==:farewell
+      return PaldeaKitakamiEnding.on_actor(id,event,:farewell)
+    end
     if defined?(PaldeaKitakamiFinalSign) && PaldeaKitakamiFinalSign.phase($PokemonGlobal)==:photo
       return PaldeaKitakamiFinalSign.story(id,event,:rest)
     end

@@ -99,18 +99,20 @@ module PaldeaKitakamiSigns
       GameData::TrainerType.register(id:TRAINER,real_name:"Treinador Pokémon",gender:0,
                                      base_money:44,skill_level:50,flags:[OWNER])
     end
-    party=roster.map do |species,level,ability,moves|
+    party=roster.map do |species,level,ability,moves,item|
       return nil unless GameData::Species.exists?(species) && GameData::Ability.exists?(ability) &&
-                        moves.all? { |move| GameData::Move.exists?(move) }
-      {species:species,level:level,gender:0,moves:moves.dup,no_tera:true}
+                        moves.all? { |move| GameData::Move.exists?(move) } && (!item || GameData::Item.exists?(item))
+      spec={species:species,level:level,gender:0,moves:moves.dup,no_tera:true}
+      spec[:item]=item if item
+      spec
     end
     trainer=GameData::Trainer.new(id:[TRAINER,"Kieran",version],trainer_type:TRAINER,real_name:"Kieran",version:version,
                                   items:[],pokemon:party).to_trainer
     return nil unless trainer.party.length==roster.length
-    trainer.party.zip(roster).each do |mon,(species,level,ability,_)|
+    trainer.party.zip(roster).each do |mon,(species,level,ability,_moves,item)|
       return nil unless mon.species==species && mon.level==level
       mon.ability=ability
-      return nil unless mon.ability_id==ability
+      return nil unless mon.ability_id==ability && (!item || mon.item_id==item)
     end
     pbMessage(prompt || "Kieran: Podemos batalhar antes de sair? Depois encontramos a primeira placa perto dos pomares.")
     begin

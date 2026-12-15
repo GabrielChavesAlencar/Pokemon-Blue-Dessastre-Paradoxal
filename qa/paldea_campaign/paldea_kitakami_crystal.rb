@@ -142,7 +142,7 @@ module PaldeaKitakamiCrystal
       partner_battle:true,intro:"Carmine: Um Milotic! Agora é nós dois contra ele.")
   end
 
-  def self.wild_partnership(profile,species,level,ability,moves,gender:,iv:,partner_battle:,intro:,form:nil,item:nil)
+  def self.wild_partnership(profile,species,level,ability,moves,gender:,iv:,partner_battle:,intro:,form:nil,item:nil,force_wild_tera:false)
     return nil if BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty? ||
                   $PokemonGlobal.partner || !Battle.method_defined?(:pbRegisterItem)
     adapter=PaldeaMossuiRuntime
@@ -174,6 +174,7 @@ module PaldeaKitakamiCrystal
       $PokemonGlobal.partner=ally if ally
       @locked_milotic=mon
       [partner_battle ? "2v1" : "single","canLose","cannotRun"].each { |rule| setBattleRule(rule) }
+      setBattleRule("wildTerastallize") if force_wild_tera
       setBattleRule("outcomeVar",0)
       WildBattle.start_core(mon)
     ensure

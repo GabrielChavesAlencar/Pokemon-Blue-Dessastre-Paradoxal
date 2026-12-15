@@ -145,6 +145,9 @@ module PaldeaKitakamiMasks
 
   def self.on_act(id,event,kind)
     ctx=C.live(id,event)
+    if kind==:ogerpon && defined?(PaldeaKitakamiEnding) && state(ctx[:global])[:step]==:all
+      return PaldeaKitakamiEnding.on_ogerpon(id,event)
+    end
     if ([:raid]+HUNTS).include?(kind) && !state(ctx[:global])[:wins].include?(kind)
       result=challenge(kind,**ctx,player:$player,battle:method(:battle))
       return result unless result==:won

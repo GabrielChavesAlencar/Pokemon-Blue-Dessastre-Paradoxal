@@ -42,7 +42,7 @@ ACTORS={
  "clue_west":(TOWN,(11,17),(12,17),"Mossui witness near the Community Center","PaldeaQAMaskMaker"),
  "clue_peak":(TOWN,(21,18),(20,18),"Mossui witness by the east bridge","PaldeaQAKieran"),
  "okidogi":(BARRENS,(18,17),(18,18),"Okidogi in Paradise Barrens","PaldeaQALoyalOKIDOGI"),
- "munkidori":(FIELDS,(34,102),(35,102),"Munkidori by Wisteria Pond","PaldeaQALoyalMUNKIDORI"),
+ "munkidori":(FIELDS,(19,101),(18,101),"Munkidori by Wisteria Pond","PaldeaQALoyalMUNKIDORI"),
  "flee":(ONI,(106,66),(107,66),"Fezandipiti takes wing in Oni Mountain","PaldeaQALoyalFEZANDIPITI"),
  "fezandipiti":(ONI,(112,61),(113,61),"Fezandipiti on the eastern Oni Mountain trail","PaldeaQALoyalFEZANDIPITI"),
 }

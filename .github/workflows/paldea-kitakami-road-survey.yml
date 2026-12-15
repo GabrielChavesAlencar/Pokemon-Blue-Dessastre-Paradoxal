@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_kitakami_ending.py'
+      - 'qa/paldea_campaign/paldea_kitakami_ending.rb'
+      - 'qa/paldea_campaign/test_paldea_kitakami_ending.rb'
       - 'qa/paldea_campaign/stage_approved_kitakami_masks.py'
       - 'qa/paldea_campaign/paldea_kitakami_masks.rb'
       - 'qa/paldea_campaign/test_paldea_kitakami_masks.rb'
@@ -205,6 +208,8 @@ jobs:
             curl -fsSL --retry 2 "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/$name.png" -o "$RUNNER_TEMP/paldea-loyal-sprites/$name.png"
           done
           python qa/paldea_campaign/stage_approved_kitakami_masks.py --base "$RUNNER_TEMP/paldea-kitakami-revival" --archive .paldea-approved/docs/mapas-aprovados/paldea --artifacts "$RUNNER_TEMP/paldea-loyal-sprites" --out "$RUNNER_TEMP/paldea-kitakami-masks"
+          ruby qa/paldea_campaign/test_paldea_kitakami_ending.rb
+          python qa/paldea_campaign/stage_approved_kitakami_ending.py --base "$RUNNER_TEMP/paldea-kitakami-masks" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-ending"
           pair="$RUNNER_TEMP/paldea-kitakami-hunt-west-input"
           proof="$RUNNER_TEMP/paldea-kitakami-masks"
           mkdir -p "$pair/Data" "$pair/Graphics/Tilesets"
@@ -246,6 +251,7 @@ jobs:
         with:
           name: paldea-dlc-source-receipts
           path: |
+            ${{ runner.temp }}/paldea-kitakami-ending/kitakami-main-ending-source.json
             ${{ runner.temp }}/paldea-kitakami-masks/kitakami-mask-hunt-source.json
             ${{ runner.temp }}/paldea-kitakami-revival/kitakami-revival-source.json
             ${{ runner.temp }}/paldea-kitakami-crystal/kitakami-crystal-source.json
