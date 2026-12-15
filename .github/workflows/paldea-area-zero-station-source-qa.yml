@@ -54,6 +54,10 @@ jobs:
           sparse-checkout: |
             Data/MapInfos.rxdata
             Data/Tilesets.rxdata
+            Graphics/Trainers/PALDEAN_SV_PROFESSOR_SADA.png
+            Graphics/Trainers/PALDEAN_SV_PROFESSOR_TURO.png
+            Graphics/Characters/NPC_SV_Sada.png
+            Graphics/Characters/NPC_SV_Turo.png
       - name: Compile guarded stations on the seven native approved maps
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,4 +101,18 @@ jobs:
         with:
           name: paldea-area-zero-stations-qa-only
           path: ${{ runner.temp }}/zero-station-qa-only/
+          if-no-files-found: error
+
+      - name: Compile the physical time-machine chamber after the stations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/${{ github.repository }}/contents/qa/paldea_campaign/paldea_gym_battle_kit.rb?ref=48c2c9e3009e2cca5a16dcb7a3eadf12c3aa5172" > "$RUNNER_TEMP/zero-validated-battle-kit.rb"
+          python3 qa/paldea_campaign/stage_approved_area_zero_finale.py "$RUNNER_TEMP/zero-station-qa-only" "$RUNNER_TEMP/zero-approved-native" .station-stock "$RUNNER_TEMP/zero-validated-battle-kit.rb" "$RUNNER_TEMP/zero-finale-qa-only"
+          ruby -c "$RUNNER_TEMP/zero-finale-qa-only/area-zero-finale-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-area-zero-finale-qa-only
+          path: ${{ runner.temp }}/zero-finale-qa-only/
           if-no-files-found: error
