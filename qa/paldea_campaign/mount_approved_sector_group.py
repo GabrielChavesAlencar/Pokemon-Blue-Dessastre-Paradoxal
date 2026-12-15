@@ -34,6 +34,7 @@ def stage_group(base,archive,out,sites,entry_receipt,prior_count,receipt,marker)
     shutil.copytree(base,out)
     rows=[]
     used=set()
+    approved_entries=set()
     expected_ids={mid for mid,_,_,_ in sites}
     require(len(expected_ids)==len(sites),"Repeated MapID")
     for mid,owner,name,parts in sites:
@@ -49,6 +50,9 @@ def stage_group(base,archive,out,sites,entry_receipt,prior_count,receipt,marker)
         for path,spec in parts:
             require(path not in used,"Repeated approved source")
             used.add(path)
+            matches=[i for i,entry in enumerate(idx) if any(a['file']==path for a in entry['files'])]
+            require(len(matches)==1,'Expected one approved archive entry per sector')
+            approved_entries.add(matches[0])
             art,meta=crop(archive,idx,path)
             w,h=meta["tiles"]
             world={(x+offset,y) for x,y in reviewed(art,spec)}
@@ -97,6 +101,6 @@ def stage_group(base,archive,out,sites,entry_receipt,prior_count,receipt,marker)
     subprocess.run(["ruby","-c",str(out/"raster.rb")],check=True)
     require(all(p.read_bytes()==(out/"Data"/p.name).read_bytes()
                 for p in (base/"Data").iterdir() if "Data/"+p.name not in (ip,tp)),"Prior native map changed")
-    (out/receipt).write_text(json.dumps({"maps":rows,"new_approved_arts_mounted":len(used),
+    (out/receipt).write_text(json.dumps({"maps":rows,"new_approved_arts_mounted":len(approved_entries),"mounted_sectors":len(used),
         "portals":0,"campaign_installed":False},indent=2)+"\n",encoding="utf-8")
-    print(marker,len(used),len(rows),sum(s["dry_cells"] for row in rows for s in row["sectors"]))
+    print(marker,len(approved_entries),len(rows),sum(s["dry_cells"] for row in rows for s in row["sectors"]))
