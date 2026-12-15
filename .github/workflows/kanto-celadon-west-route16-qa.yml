@@ -29,13 +29,16 @@ jobs:
           python3 scripts/regions/ensure_source.py
       - name: Extract exact geometry witnesses and source hashes without activating maps
         run: |
+          set -o pipefail
           python3 scripts/regions/audit_celadon_west_route16.py ".blue-work/frlg-source/Essentials FRLG" "$RUNNER_TEMP/celadon-proof/route16.json"
       - name: Trace the dry walking graph before and after Cut
         run: |
+          set -o pipefail
           python3 -m py_compile scripts/regions/stage_celadon_west_route16.py
           python3 scripts/regions/stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/donor-walk.txt"
       - name: Assemble the reversible donor-backed native MapID fixture
         run: |
+          set -o pipefail
           python3 scripts/regions/test_stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/composer-fixture.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
