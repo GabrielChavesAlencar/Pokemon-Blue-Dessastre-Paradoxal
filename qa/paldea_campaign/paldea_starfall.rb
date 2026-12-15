@@ -154,8 +154,10 @@ module PaldeaStarfall
         pbMessage("Abra espaço na Bolsa e volte para buscar a MT.") if gift==:bag_full
       end
     else
-      return :daytime if role==:penny && PBDayNight.isDay?(pbGetTimeNow) &&
-        (pbMessage("Penny pediu para conversar no pátio depois de escurecer. Volte à noite.") || true)
+      if role==:penny && PBDayNight.isDay?(pbGetTimeNow)
+        pbMessage("Penny pediu para conversar no pátio depois de escurecer. Volte à noite.")
+        return :daytime
+      end
       starters=A::Fact.fact_species(A.current_state($PokemonGlobal))
       result=challenge(role,crew,**bindings,subject:$player,starter:starters && starters.to_sym,
         battle:PaldeaStarfallBattles.method(:native),clock:-> { Process.clock_gettime(Process::CLOCK_MONOTONIC) },
