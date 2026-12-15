@@ -153,12 +153,16 @@ def compile_trial(game,archive,index,base,q,binding):
         require(max(x for x,y in paths)>=67,"Orthworm approach does not reach the mine")
         playable=paths
     else:
-        shore=((44,47),(44,48))
+        shore=((51,46),(51,47))
         island=((40,33),(40,32))
         surface=signed(source,(31,29,60,49),lambda *px:px in WATER)
         lake=connected(surface,shore[0])
-        require(island[0] in lake and shore[1] in game.floor and len(lake)>=100,
+        require(island[0] in lake and len(lake)>=100,
                 f"Lake crossing is not continuous: {len(lake)}")
+        bank=signed(source,(50,47,53,49),lambda *px:px in LAKE_LAND or px==(178,160,128))
+        safe_bank=connected((bank|game.floor)-game.occupied,anchor)
+        require(shore[1] in safe_bank and safe_bank.isdisjoint(lake),"Missing safe walking approach to the lake")
+        game.paint(safe_bank-game.floor,385)
         land=signed(source,(32,29,44,32),lambda *px:px in LAKE_LAND)
         playable=connected(land,island[1])
         require(len(playable)>=15 and not playable & game.floor and not playable & lake,
