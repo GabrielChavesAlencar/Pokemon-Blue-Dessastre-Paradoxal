@@ -1,0 +1,100 @@
+name: Paldea - montar estrada do Farol até Los Platos (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/*approved_lighthouse_los_platos*'
+      - 'qa/paldea_campaign/*opening_south_road*'
+      - '.github/workflows/paldea-approved-lighthouse-los-platos.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .paldea-approved
+          sparse-checkout: docs/mapas-aprovados/paldea
+          persist-credentials: false
+      - name: Ler Data da base descartável pinada
+        env:
+          DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+        run: |
+          set -eu
+          stock="$RUNNER_TEMP/paldea-stock"
+          git init --quiet "$stock"
+          git -C "$stock" sparse-checkout init --cone
+          git -C "$stock" sparse-checkout set Data
+          git -C "$stock" remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          git -C "$stock" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$DONOR_REV"
+          git -C "$stock" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$stock" rev-parse HEAD)" = "$DONOR_REV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir pixel a pixel os rasters e as geometrias
+        run: |
+          python -m pip install Pillow==11.3.0
+          python qa/paldea_campaign/mount_approved_cabo_poco_path.py --stock "$RUNNER_TEMP/paldea-stock" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-opening-geometry"
+          python qa/paldea_campaign/mount_approved_player_home.py --qa "$RUNNER_TEMP/paldea-opening-geometry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-opening-with-home"
+          python qa/paldea_campaign/mount_approved_south_capital.py --qa "$RUNNER_TEMP/paldea-opening-with-home" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-south-capital"
+          ruby --version
+          python qa/paldea_campaign/stage_approved_opening_art.py --archive .paldea-approved/docs/mapas-aprovados/paldea --registry qa/mapid_lab/extended_registry.json --out "$RUNNER_TEMP/paldea-art"
+          python qa/paldea_campaign/bind_approved_south_capital_raster.py --geometry "$RUNNER_TEMP/paldea-south-capital" --art "$RUNNER_TEMP/paldea-art" --home-geometry "$RUNNER_TEMP/paldea-opening-with-home" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-south-raster"
+          python qa/paldea_campaign/mount_approved_inlet_grotto.py --base "$RUNNER_TEMP/paldea-south-raster" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-grotto"
+          python qa/paldea_campaign/connect_approved_home_door.py --base "$RUNNER_TEMP/paldea-grotto" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-home-door"
+          python qa/paldea_campaign/connect_approved_poco_seam.py --geometry "$RUNNER_TEMP/paldea-south-capital" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-poco-seam" --scope isolated-fixture
+          python qa/paldea_campaign/compose_approved_opening_transfers.py --base "$RUNNER_TEMP/paldea-grotto" --home "$RUNNER_TEMP/paldea-home-door" --poco "$RUNNER_TEMP/paldea-poco-seam" --out "$RUNNER_TEMP/paldea-opening-transfers"
+          python qa/paldea_campaign/connect_approved_home_stairs.py --base "$RUNNER_TEMP/paldea-opening-transfers" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-home-stairs"
+          python qa/paldea_campaign/mount_approved_cabo_road.py --base "$RUNNER_TEMP/paldea-home-stairs" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cabo-road"
+          python qa/paldea_campaign/mount_approved_nemona_yard.py --base "$RUNNER_TEMP/paldea-cabo-road" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-nemona-yard"
+          ruby qa/paldea_campaign/test_paldea_physical_starters.rb
+          mkdir -p "$RUNNER_TEMP/paldea-starter-sprites"
+          for starter in SPRIGATITO FUECOCO QUAXLY; do
+            curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/$starter.png" -o "$RUNNER_TEMP/paldea-starter-sprites/$starter.png"
+          done
+          python qa/paldea_campaign/stage_approved_physical_starters.py --base "$RUNNER_TEMP/paldea-nemona-yard" --donor "$RUNNER_TEMP/paldea-starter-sprites" --out "$RUNNER_TEMP/paldea-physical-starters"
+          ruby qa/paldea_campaign/test_paldea_opening_intro.rb
+          python qa/paldea_campaign/stage_approved_intro_events.py --base "$RUNNER_TEMP/paldea-physical-starters" --out "$RUNNER_TEMP/paldea-intro-scenes"
+          mkdir -p "$RUNNER_TEMP/paldea-nemona-sprites"
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/NPC_SV_Nemona.png" -o "$RUNNER_TEMP/paldea-nemona-sprites/NPC_SV_Nemona.png"
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Trainers/PALDEAN_SV_NEMONA.png" -o "$RUNNER_TEMP/paldea-nemona-sprites/PALDEAN_SV_NEMONA.png"
+          python qa/paldea_campaign/stage_approved_nemona_beach.py --base "$RUNNER_TEMP/paldea-intro-scenes" --archive .paldea-approved/docs/mapas-aprovados/paldea --sprites "$RUNNER_TEMP/paldea-nemona-sprites" --out "$RUNNER_TEMP/paldea-nemona-beach"
+          ruby qa/paldea_campaign/test_paldea_opening_farewell.rb
+          python qa/paldea_campaign/stage_approved_farewell_gate.py --base "$RUNNER_TEMP/paldea-nemona-beach" --out "$RUNNER_TEMP/paldea-farewell-gate"
+          ruby qa/paldea_campaign/test_paldea_opening_capture.rb
+          python qa/paldea_campaign/stage_approved_poco_capture.py --base "$RUNNER_TEMP/paldea-farewell-gate" --out "$RUNNER_TEMP/paldea-poco-capture"
+          ruby qa/paldea_campaign/test_paldea_opening_cove_path.rb
+          mkdir -p "$RUNNER_TEMP/paldea-cove-actors"
+          for species in KORAIDON MIRAIDON; do
+            curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/$species.png" -o "$RUNNER_TEMP/paldea-cove-actors/$species.png"
+          done
+          python qa/paldea_campaign/stage_approved_cove_descent.py --base "$RUNNER_TEMP/paldea-poco-capture" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/paldea-cove-actors" --out "$RUNNER_TEMP/paldea-cove-descent"
+          ruby qa/paldea_campaign/test_paldea_opening_grotto.rb
+          mkdir -p "$RUNNER_TEMP/paldea-grotto-actors"
+          for species in HOUNDOUR HOUNDOOM; do
+            curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/$species.png" -o "$RUNNER_TEMP/paldea-grotto-actors/$species.png"
+          done
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Object_RockSmash.png" -o "$RUNNER_TEMP/paldea-grotto-actors/ROCK.png"
+          python qa/paldea_campaign/stage_approved_grotto_story.py --base "$RUNNER_TEMP/paldea-cove-descent" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/paldea-grotto-actors" --out "$RUNNER_TEMP/paldea-grotto-story"
+          ruby qa/paldea_campaign/test_paldea_opening_ledge.rb
+          python qa/paldea_campaign/stage_approved_upper_ledge.py --base "$RUNNER_TEMP/paldea-grotto-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-upper-ledge"
+          python qa/paldea_campaign/mount_approved_treasure_south.py --base "$RUNNER_TEMP/paldea-upper-ledge" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-treasure-south"
+          ruby qa/paldea_campaign/test_paldea_opening_lighthouse.rb
+          python qa/paldea_campaign/stage_approved_lighthouse_story.py --base "$RUNNER_TEMP/paldea-treasure-south" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lighthouse-story"
+          ruby qa/paldea_campaign/test_paldea_opening_south_road.rb
+          python qa/paldea_campaign/stage_approved_lighthouse_los_platos.py --base "$RUNNER_TEMP/paldea-lighthouse-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lighthouse-los-platos"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-lighthouse-los-platos-road-receipt
+          path: ${{ runner.temp }}/paldea-lighthouse-story/lighthouse-story-receipt.json
+          if-no-files-found: error
+          retention-days: 14
