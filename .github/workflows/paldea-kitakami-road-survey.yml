@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/paldea_kitakami_campaign_native.py'
       - 'qa/paldea_campaign/witness_kitakami_first_trip_native.rb'
       - 'qa/paldea_campaign/plan_kitakami_mossui_native.py'
       - 'qa/paldea_campaign/stage_approved_mossui_opening.py'
@@ -132,6 +133,7 @@ jobs:
           python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-kitakami-province-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-travel"
           ruby -c qa/paldea_campaign/witness_kitakami_first_trip_native.rb
           python qa/paldea_campaign/plan_kitakami_mossui_native.py --base "$RUNNER_TEMP/paldea-kitakami-province-travel" --out "$RUNNER_TEMP/paldea-kitakami-itinerary.tsv"
+          python qa/paldea_campaign/paldea_kitakami_campaign_native.py package "$RUNNER_TEMP/paldea-kitakami-province-travel" "$RUNNER_TEMP/paldea-native-overlay" --intro
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-kitakami-road-source-proof
@@ -141,5 +143,6 @@ jobs:
             ${{ runner.temp }}/paldea-mossui-center/mossui-center-survey.json
             ${{ runner.temp }}/paldea-mossui-story/mossui-opening-source.json
             ${{ runner.temp }}/paldea-kitakami-itinerary.tsv
+            ${{ runner.temp }}/paldea-native-overlay/manifest.json
           if-no-files-found: error
           retention-days: 7
