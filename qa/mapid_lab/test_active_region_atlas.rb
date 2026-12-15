@@ -157,7 +157,15 @@ class RegionalAtlasTest < Minitest::Test
       5004=>Meta.new([51,4,5]),8002=>Meta.new([72,12,10])}
     travel(340,"KANTO")
   end
-  def travel(mid,owner);$game_map=Game_Map.new(mid);BlueMapIDLocalFly.region=owner;end
+  def travel(mid,owner)
+    $game_map=Game_Map.new(mid)
+    if ENV["BLUE_REAL_FLY_QA"]
+      prior=$story_atlas_state && $story_atlas_state["travel_history"] || []
+      $story_atlas_state={"current"=>owner,"travel_history"=>prior+[[mid,owner]]}
+    else
+      BlueMapIDLocalFly.region=owner
+    end
+  end
   def selected(point)
     ENV["BLUE_REAL_FLY_QA"] ? BlueMapIDLocalFly.permitted?(point) : BlueMapIDLocalFly.leased==point
   end
