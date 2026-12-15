@@ -1,26 +1,34 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_INTRO_STORY_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_FIRST_PARTNER_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
-         "gear"=>[true,true,false],"intro"=>[true,true,true]}.freeze
+         "gear"=>[true,true,false],"intro"=>[true,true,true],
+         "declined"=>[true,true,true],"partner"=>[true,true,true]}.freeze
+  CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
     private
     def pbMessage(line,*args,&block)
-      if PaldeaApprovedIntroNative.accept_dialogue?(line,args,block)
-        return 0
-      end
+      answer=PaldeaApprovedIntroNative.dialogue_answer(line,args,block)
+      return answer unless answer.nil?
       super
     end
   end
 
-  def self.accept_dialogue?(line,args,block)
-    return false unless @messages
+  def self.dialogue_answer(line,args,block)
+    return nil unless @messages
+    if CHOICES.key?(line)
+      need(args==[["Sim","Não"],2] && !block && @choice_prompt==line,
+           "Unexpected native starter choice: #{line.inspect}")
+      @choice_prompt=nil
+      @messages<<line
+      return CHOICES.fetch(line)
+    end
     allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro."]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
-    true
+    0
   end
 
   def self.need(check,msg)
@@ -35,6 +43,19 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
+    chosen=(state=="partner")
+    fact=PaldeaOpeningStarter::Fact.fact_species(rows)
+    expected=chosen ? [[:FUECOCO,5]] : []
+    need(fact==(chosen ? "FUECOCO" : nil) && $player.party.map { |p| [p.species,p.level] }==expected,
+         "Unexpected native starter award at #{pos.inspect}: #{fact.inspect}")
+    if $game_map.map_id==8000
+      actors=$game_map.events.values.select { |e| PaldeaOpeningStarter::ACTORS.include?(e.name) }
+      need(actors.map(&:name).sort==PaldeaOpeningStarter::ACTORS.sort &&
+           actors.all? { |e| !!$game_self_switches[[8000,e.id,"A"]]==chosen },
+           "Starter actors did not retain the expected visibility state")
+      need(actors.all? { |e| e.character_name.to_s.empty? },
+           "Claimed starter still exposes its action sprite") if chosen
+    end
   end
 
   def self.frame
@@ -79,8 +100,9 @@ module PaldeaApprovedIntroNative
     Graphics.transition(0)
     wait_engine
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
-         PaldeaOpeningStarter.current_state($PokemonGlobal)==before &&
-         $player.party.empty?,"Intro didn't survive a true save/reload")
+         PaldeaOpeningStarter.current_state($PokemonGlobal)==before,
+         "Intro didn't survive a true save/reload")
+    flags("partner")
   end
 
   def self.run
@@ -100,7 +122,7 @@ module PaldeaApprovedIntroNative
     Object.prepend(AutoClose)
     @messages=[]
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==5 && rows.count { |r| r.first=="touch" }==4 &&
+    need(rows.count { |r| r.first=="action" }==7 && rows.count { |r| r.first=="touch" }==4 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -129,6 +151,7 @@ module PaldeaApprovedIntroNative
         need($game_map.map_id==owner && [$game_player.x+dx,$game_player.y+dy]==[ex,ey] &&
              e && [e.x,e.y]==[ex,ey] && e.name==label && e.trigger==(op=="action" ? 0 : 1),
              "Fixture did not target the deployed event #{label}")
+        @choice_prompt={"declined"=>"Quer escolher Quaxly?","partner"=>"Quer escolher Fuecoco?"}[state] if owner==8000
         if op=="action"
           $game_player.turn_generic(d)
           need($game_player.check_event_trigger_there([0]),"Native interact didn't queue #{label}")
@@ -137,19 +160,20 @@ module PaldeaApprovedIntroNative
           motion(d)
         end
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
+        need(@choice_prompt.nil?,"Native partner offer did not present its choice")
         flags(state)
         triggers+=1
       when "save"
-        flags("intro")
+        flags("partner")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("intro")
-    need(@messages==["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) }] &&
-         $player.party.empty? && walked>30 && triggers==9 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+    flags("partner")
+    need(@messages==["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
+                     *CHOICES.keys] && walked>30 && triggers==11 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")

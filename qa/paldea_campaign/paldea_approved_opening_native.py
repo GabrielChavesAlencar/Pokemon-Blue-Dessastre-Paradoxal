@@ -198,9 +198,9 @@ def run(game,fixture,mesa,report,*,intro=False):
         need(len(lines)==1,"Intro witness has extra rows")
         bound,marker,walked,triggers,saves,dialogs=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
-        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_INTRO_STORY_OK" and
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_FIRST_PARTNER_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(9,1,4) and
+             (int(triggers),int(saves),int(dialogs))==(11,1,6) and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
@@ -225,10 +225,10 @@ def run(game,fixture,mesa,report,*,intro=False):
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
                   mapids=[8000,8027] if intro else sorted(IDS),campaign_tested=False,
-                  story_playthrough_tested=False,scope="first three intro events" if intro else "terrain only",
+                  story_playthrough_tested=False,scope="intro through starter refusal, selection, and save reload" if intro else "terrain only",
                   save_files_written=1 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"intro story segment only" if intro else "native motion and raster only")
+    print(result["marker"],"through first partner only" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)

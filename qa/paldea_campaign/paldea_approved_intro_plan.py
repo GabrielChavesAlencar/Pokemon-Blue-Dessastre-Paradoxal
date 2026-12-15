@@ -69,9 +69,11 @@ def plan(root):
     trigger("action",STAIRS,(7,7),(6,7),0,(HOME,52,14),"gear")
     trigger("touch",DOOR,(51,16),(51,17),1,(CABO,14,16),"gear")
     trigger("touch",CLAVELL,(18,14),(19,14),1,(CABO,19,14),"intro")
-    lines.append(("save",CABO,19,14))
+    trigger("action","Paldea: physical QUAXLY [QA]",(51,17),(51,18),0,(CABO,51,17),"declined")
+    trigger("action","Paldea: physical FUECOCO [QA]",(50,17),(50,18),0,(CABO,50,17),"partner")
+    lines.append(("save",CABO,50,17))
     # Return through the same door after the native save reload.
-    trigger("touch",DOOR,(14,16),(14,15),1,(HOME,51,16),"intro")
+    trigger("touch",DOOR,(14,16),(14,15),1,(HOME,51,16),"partner")
     movement((50,15))
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
