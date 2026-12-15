@@ -74,7 +74,7 @@ def stage(base,archive,out,wave="first"):
         prior=json.loads(child(base,"gym-terrain-receipt.json").read_bytes())
         require(prior["new_approved_arts_mounted"]==5 and prior["newly_used_reserved_ids"]==[8004,8005]
                 and not prior["campaign_installed"],"First gym cohort must stay intact")
-    group=GYMS if wave=="first" else UPPER_GYMS
+    group=GYMS[:1] if wave=="cortondo" else (GYMS if wave=="first" else UPPER_GYMS)
     added_ids={row[0] for row in group if row[4] is not None}
     count=len(group)+len(added_ids)
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
@@ -172,17 +172,18 @@ def stage(base,archive,out,wave="first"):
     subprocess.run(["ruby","-c",str(out/"raster.rb")],check=True)
     require(all(f.read_bytes()==(out/"Data"/f.name).read_bytes()
                 for f in (base/"Data").iterdir() if "Data/"+f.name not in allowed),"Base data drift")
-    receipt="gym-terrain-receipt.json" if wave=="first" else "gym-upper-terrain-receipt.json"
+    receipt="gym-terrain-receipt.json" if wave in ("first","cortondo") else "gym-upper-terrain-receipt.json"
     (out/receipt).write_text(json.dumps({
         "maps":records,"new_approved_arts_mounted":count,"newly_used_reserved_ids":sorted(added_ids),
         "portals":0,"gym_events":0,"engine_tested":False,"campaign_installed":False
     },indent=2)+"\n",encoding="utf-8")
-    print("PALDEA_APPROVED_FIRST_GYMS_STATIC_OK" if wave=="first" else "PALDEA_APPROVED_UPPER_GYMS_STATIC_OK",
+    print({"first":"PALDEA_APPROVED_FIRST_GYMS_STATIC_OK","upper":"PALDEA_APPROVED_UPPER_GYMS_STATIC_OK",
+           "cortondo":"PALDEA_APPROVED_CORTONDO_RECEPTION_STATIC_OK"}[wave],
           count,"new_art_sections","exits_sealed")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for n in ("base","archive","out"): p.add_argument("--"+n,type=Path,required=True)
-    p.add_argument("--wave",choices=("first","upper"),default="first")
+    p.add_argument("--wave",choices=("first","upper","cortondo"),default="first")
     a=p.parse_args()
     stage(a.base,a.archive,a.out,a.wave)

@@ -11,6 +11,7 @@ AREA=8012
 TOWN=8001
 CITY=8002
 ACADEMY=8031
+CORTONDO=8003
 SOUTH_TWO=8013
 SOUTH_THREE=8014
 SHROODLE="Paldea: Team Star Shroodle [QA]"
@@ -58,7 +59,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY,SOUTH_TWO,SOUTH_THREE]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY,SOUTH_TWO,SOUTH_THREE,CORTONDO]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -240,5 +241,50 @@ def plan(root):
     trigger("action","Paldea: east road from Mesagoza [QA]",(98,46),(99,46),0,(SOUTH_THREE,3,25),"invitations")
     trigger("action","Paldea: return from South Province Area Three [QA]",(3,25),(2,25),0,(CITY,98,46),"invitations")
     lines.append(("save",CITY,98,46))
+    trigger("action","Paldea: west road from Mesagoza [QA]",(1,50),(0,50),0,(SOUTH_TWO,64,30),"invitations")
+    trigger("action","Paldea: road to Cortondo [QA]",(5,13),(4,13),0,(CORTONDO,67,26),"invitations")
+    attendant="Paldea: Cortondo course attendant [QA]"
+    trigger("action",attendant,(47,16),(47,15),0,(CORTONDO,47,16),"invitations")
+    trigger("action","Paldea: Cortondo reception entrance [QA]",(40,25),(40,24),0,(CORTONDO,90,19),"invitations")
+    trigger("action","Paldea: Cortondo registration [QA]",(92,10),(92,9),0,(CORTONDO,92,10),"invitations")
+    trigger("action","Paldea: Cortondo reception exit [QA]",(90,19),(90,20),0,(CORTONDO,40,25),"invitations")
+    trigger("action",attendant,(47,16),(47,15),0,(CORTONDO,47,14),"invitations")
+    from mount_approved_cortondo_court import STAND,START,GOAL,push_witness
+    floor,actors=scanned[CORTONDO]
+    walkable={(x,y) for x,y in floor if 39<=x<=53 and 9<=y<=14}
+    movement(STAND)
+    o=START
+    count=0
+    for avatar,witnessed in push_witness(walkable):
+        if witnessed!=o:
+            expect=(o[0]+o[0]-position[0],o[1]+o[1]-position[1])
+            if avatar!=o or witnessed!=expect:
+                raise ValueError("Native push direction differs from the approved witness")
+            trigger("action","Paldea: Cortondo movable olive [QA]",position,o,0,(CORTONDO,*position),"invitations")
+            lines.append(("olive",*witnessed,int(witnessed==GOAL)))
+            piece=actors.pop(o)
+            # Keep a through-only basket out of the physical planner once the olive reaches it.
+            if witnessed==GOAL:
+                if actors[witnessed].attrs["@name"]!=b"Paldea: Cortondo goal basket [QA]":
+                    raise ValueError("Expected the authored finish marker")
+            elif witnessed in actors:
+                raise ValueError("An event obstructs the approved olive path")
+            piece.attrs["@x"],piece.attrs["@y"]=witnessed
+            actors[witnessed]=piece
+            count+=1
+            o=witnessed
+            if count==4:
+                lines.append(("save",mid,*position))
+                lines.append(("olive",*witnessed,0))
+        movement(avatar)
+    if count!=13 or o!=GOAL:
+        raise ValueError("Unexpected olive witness")
+    trigger("action",attendant,(47,14),(47,15),0,(CORTONDO,47,16),"invitations")
+    trigger("action","Paldea: road back from Cortondo [QA]",(67,26),(68,26),0,(SOUTH_TWO,5,13),"invitations")
+    trigger("action","Paldea: road to Cortondo [QA]",(5,13),(4,13),0,(CORTONDO,67,26),"invitations")
+    trigger("action",attendant,(47,16),(47,15),0,(CORTONDO,47,14),"invitations")
+    lines.append(("olive",*GOAL,1))
+    lines.append(("save",mid,*position))
+    lines.append(("olive",*GOAL,1))
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

@@ -1,6 +1,6 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_PROVINCIAL_TRAVEL_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_CORTONDO_OLIVE_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
@@ -41,6 +41,13 @@ module PaldeaApprovedIntroNative
   ].freeze
 
   BLOCKED_PROVINCE="Conclua a apresentação da Caça ao Tesouro na Academia antes de seguir.".freeze
+
+  OLIVE_LINES=[
+    "Procure a recepção do ginásio para se inscrever primeiro.",
+    "Recepção: Inscrição feita! Vá ao campo e empurre a azeitona até a cesta.",
+    "Empurre a azeitona até a cesta. Você pode contorná-la se precisar mudar a direção.",
+    "Você concluiu o Desafio da Azeitona!"
+  ].freeze
 
   module AutoClose
     private
@@ -97,7 +104,7 @@ module PaldeaApprovedIntroNative
       @dorm_choices<<entry
       return entry
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK,BLOCKED_PROVINCE]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK,BLOCKED_PROVINCE,*OLIVE_LINES]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -811,8 +818,8 @@ module PaldeaApprovedIntroNative
     @star_trace={starts:[],moves:0,ends:[],tera:[],potions:0}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==82 && rows.count { |r| r.first=="touch" }==23 &&
-         rows.count { |r| r.first=="save" }==3,"Incomplete verified itinerary")
+    need(rows.count { |r| r.first=="action" }==106 && rows.count { |r| r.first=="touch" }==23 &&
+         rows.count { |r| r.first=="save" }==5 && rows.count { |r| r.first=="olive" }==16,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=8027,13,13
@@ -910,6 +917,18 @@ module PaldeaApprovedIntroNative
         @hunt_stage=state.to_sym if %w[announcement invitations].include?(state)
         flags(state)
         triggers+=1
+      when "olive"
+        x,y,expected=cols.map { |c| Integer(c,10) }
+        o=PaldeaCortondoOlive
+        needle=$game_map.events.values.find { |event| event.name==o::TABLE.fetch("olive") }
+        need(needle && $game_map.map_id==o::MAP,"Physical olive is missing from Cortondo")
+        deadline=System.uptime+6
+        while needle.moving?
+          frame
+          need(System.uptime<deadline,"Olive never stopped moving")
+        end
+        need(o.pos(needle)==[x,y] && o.state($PokemonGlobal)["xy"]==[x,y] &&
+             o.passed?($PokemonGlobal)==(expected==1),"Olive movement or save position diverged")
       when "save"
         flags("welcome")
         reopen(saves,cols.map { |s| Integer(s,10) })
@@ -949,7 +968,11 @@ module PaldeaApprovedIntroNative
                    GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT]
     lesson=@messages.drop(before_lesson.length).first(2)
     need(@messages.count(BLOCKED_PROVINCE)==1,"Provincial departure was not blocked before the briefing")
-    normal=@messages.reject { |line| line==BLOCKED_PROVINCE }
+    need(@messages.select { |line| OLIVE_LINES.include?(line) }==OLIVE_LINES &&
+         PaldeaCortondoOlive.passed?($PokemonGlobal) &&
+         !PaldeaOpeningStarter.current_state($PokemonGlobal).key?("paldea.cortondo.katy.won.v1"),
+         "Cortondo trial prerequisites, final animation or no-badge scope violated")
+    normal=@messages.reject { |line| line==BLOCKED_PROVINCE || OLIVE_LINES.include?(line) }
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
@@ -957,7 +980,7 @@ module PaldeaApprovedIntroNative
            line==STAR_RETRY || (i>0 && ["Recruta: Ei, não se meta no recrutamento da Equipe Star!","Recruta: Agora é a minha vez!"].include?(line) &&
                                 normal.last(35+TREASURE_TALK.length+2*retry_lines)[i+1]==STAR_RETRY)
          }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES+TREASURE_TALK &&
-         walked>30 && triggers==105 && loaded==3 && Dir.children(saves).include?("QA.rxdata"),
+         walked>30 && triggers==129 && loaded==5 && Dir.children(saves).include?("QA.rxdata"),
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,retry_lines,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")

@@ -48,7 +48,7 @@ def stage(base,archive,out):
     base,archive=(x.resolve(strict=True) for x in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Use fresh QA output")
     prior=json.loads(child(base,"gym-terrain-receipt.json").read_bytes())
-    require(prior["new_approved_arts_mounted"]==5 and not prior["campaign_installed"],"Missing sealed gym baseline")
+    require(prior["new_approved_arts_mounted"] in (1,5) and MID in {m["mapid"] for m in prior["maps"]} and not prior["campaign_installed"],"Missing sealed gym baseline")
     rows=json.loads(child(archive,"index.json").read_bytes())["maps"]
     im,meta=crop(archive,rows,"exteriores/04-cortondo/mapa.png")
     require(im.size==(2208,1600),"Cortondo approved grid changed")

@@ -113,7 +113,11 @@ jobs:
           ruby -c qa/paldea_campaign/paldea_approved_intro_native.rb
           python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-treasure-hunt" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-approaches"
           python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-provincial-approaches" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-travel"
-          python qa/paldea_campaign/paldea_approved_opening_native.py package "$RUNNER_TEMP/paldea-provincial-travel" "$RUNNER_TEMP/paldea-native-overlay" --intro
+          python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-provincial-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-reception" --wave cortondo
+          python qa/paldea_campaign/mount_approved_cortondo_court.py --base "$RUNNER_TEMP/paldea-cortondo-reception" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-court"
+          python qa/paldea_campaign/stage_approved_cortondo_trial.py --base "$RUNNER_TEMP/paldea-cortondo-court" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-trial"
+          python qa/paldea_campaign/stage_approved_cortondo_approach.py --base "$RUNNER_TEMP/paldea-cortondo-trial" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-approach"
+          python qa/paldea_campaign/paldea_approved_opening_native.py package "$RUNNER_TEMP/paldea-cortondo-approach" "$RUNNER_TEMP/paldea-native-overlay" --intro
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-approved-native-overlay
@@ -123,7 +127,7 @@ jobs:
   windows-native:
     needs: preflight
     runs-on: windows-2022
-    timeout-minutes: 28
+    timeout-minutes: 34
     env:
       PYTHONPATH: .
       PYTHONUTF8: '1'
@@ -171,7 +175,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE) { throw 'Falha ao extrair Mesa.' }
-      - name: Validar saídas provinciais e retornos na mesma partida
+      - name: Validar o circuito físico e a persistência de Cortondo
         run: |
           python -m pip install Pillow==11.3.0
           if ($LASTEXITCODE) { throw 'Pillow' }
