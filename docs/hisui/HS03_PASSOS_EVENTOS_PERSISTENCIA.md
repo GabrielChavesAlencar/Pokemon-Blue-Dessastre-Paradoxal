@@ -8,6 +8,7 @@ Estado: código fonte em construção, sem execução de testes, sem MapIDs aloc
 - `runtime_story.rb`: prepara disparo local de etapas (com prova nativa a fornecer) e passagem condicionada a propriedade, âncora, destino e retorno. Não instala ganchos: não há destinos habilitados.
 - `compile_encounter_grid.rb`: converte máscara de terreno em zonas de encontro contíguas; não mistura água e terra, não atravessa células bloqueadas e lista tabelas sem âncora. Depende da máscara física da base QA.
 - `runtime_audio.rb`: agrega música de hora/ambiente e combate, volta à faixa do mapa ao terminar batalha e delega à base quando faltar arquivo autorizado.
+- `runtime_rewards.rb`: separa recompensas físicas das flags, entrega com comprovante único e mantém entrega pendente se a mochila estiver cheia. A tabela de conversão, o inventário real e o comprovante atômico ficam a cargo da integração.
 - Sem edição de `main`, instalador, saves ou outras regiões. Nenhuma música foi importada. A programação da [trilha e dos encontros](./HS02_PROGRAMACAO_ANTES_DOS_TESTES.md) permanece no passo anterior.
 
 ## Próximas frentes de programação
