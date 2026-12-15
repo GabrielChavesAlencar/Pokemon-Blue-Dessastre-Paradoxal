@@ -333,7 +333,12 @@ module PaldeaLegendsTrail
           pbMessage("Arven: Você venceu. Vamos chamar a Nemona e a Penny. Encontro vocês no Portão Zero.")
           true
         })
-        pbMessage("Arven: Recupere sua equipe e volte quando quiser tentar de novo.") if result==:lost_retry
+        case result
+        when :titans_missing then pbMessage("Arven: Ainda faltam Ervas Místicas. Vamos terminar a busca antes do nosso duelo.")
+        when :lab_required then pbMessage("Arven: Antes do duelo, vamos escutar a mensagem no laboratório do farol.")
+        when :lost_retry then pbMessage("Arven: Recupere sua equipe e volte quando quiser tentar de novo.")
+        when :already_won then pbMessage("Arven: Encontro você no Portão Zero.")
+        end
       end
       return result
     end
@@ -353,6 +358,12 @@ module PaldeaLegendsTrail
       pbMessage("Seu parceiro já pode entrar na água no ponto demarcado do Lago Casseroya.")
     elsif result==:lost_retry
       pbMessage("Arven: Vamos nos recuperar e tentar mais uma vez.")
+    elsif result==:phase_locked && owner?(quest,step,$game_map,event,id,$game_player)
+      if titan_receipt?($PokemonGlobal,quest)
+        pbMessage("A Erva Mística deste local já foi encontrada.")
+      else
+        pbMessage("Ainda não chegamos a esta parte da busca. Siga os rastros anteriores.")
+      end
     end
     result
   end
