@@ -83,8 +83,12 @@ def plan(root):
     trigger("touch",FAREWELL,(55,16),(54,16),1,(CABO,54,16),"gift")
     trigger("touch",FAREWELL,(55,16),(54,16),1,(CABO,54,16),"gift")
     trigger("touch",GATE,(32,1),(32,0),1,(POCO,23,65),"gift")
-    lines.append(("save",POCO,23,65))
     trigger("touch",BACK,(23,65),(23,66),1,(CABO,32,1),"gift")
     trigger("touch",GATE,(32,1),(32,0),1,(POCO,23,65),"gift")
+    npc="Paldea: Nemona catching tutorial [QA]"
+    for state in ("tutorial","tutorial","caught"):
+        trigger("action",npc,(24,62),(25,62),0,(POCO,24,62),state)
+    lines.append(("save",POCO,24,62))
+    trigger("action",npc,(24,62),(25,62),0,(POCO,24,62),"caught")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

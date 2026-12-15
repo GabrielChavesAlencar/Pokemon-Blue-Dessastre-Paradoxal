@@ -1,10 +1,10 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_FAREWELL_ROUNDTRIP_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_LECHONK_CAPTURE_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
-         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true]}.freeze
+         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true],"tutorial"=>[true,true,true],"caught"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
@@ -25,7 +25,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return CHOICES.fetch(line)
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -37,6 +37,21 @@ module PaldeaApprovedIntroNative
 
   GATE_BLOCKED="Ainda falta falar com a sua mae depois da praia.".freeze
   MOM_GIFT="Mãe: Leve um sanduíche, cinco Poções e dinheiro para o primeiro dia. Cuide bem do seu parceiro!".freeze
+
+  CATCH_TALK=[
+    "Nemona: Aqui estão cinco Poké Bolas! Enfraqueça o Lechonk e escolha uma Poké Bola na Bolsa.",
+    "Nemona: Boa captura! Leve mais dez Poké Bolas. A gente se encontra no farol!",
+    "Nemona: Você ficou sem Poké Bolas. Use esta para tentar de novo.",
+    "Nemona: Vamos tentar de novo? Fale comigo quando estiver pronto."
+  ].freeze
+
+  def self.capture_scope?
+    @capture_armed==true
+  end
+
+  def self.capture_trace
+    @capture_trace
+  end
 
   def self.rewards
     [$bag.quantity(:POTION),$bag.quantity(PaldeaOpeningFarewell::ITEM),$player.money]
@@ -91,12 +106,64 @@ module PaldeaApprovedIntroNative
     end
   end
 
+  module RealCatchMenus
+    def pbStartBattle(battle)
+      super
+      test=PaldeaApprovedIntroNative
+      foes=battle.pbParty(1).compact
+      test.need(!battle.trainerBattle? && battle.decision==0 && battle.canLose &&
+        foes.map { |m| [m.species,m.level] }==[[:LECHONK,3]],"Native tutorial did not start a real level-three Lechonk battle")
+      trace=test.capture_trace
+      trace[:starts]+=1
+      trace[:thrown_in_battle]=0
+    end
+
+    def pbCommandMenu(*)
+      # Do not request damage here: a critical hit could end this early
+      # tutorial. Use the real Bag command and ordinary catch odds.
+      $bag.quantity(:POKEBALL)>0 ? 1 : 0
+    end
+
+    def pbFightMenu(index,*)
+      t=PaldeaApprovedIntroNative.capture_trace
+      t[:damage]+=1
+      battler=@battle.battlers.fetch(index)
+      best=battler.moves.index { |m| m && m.pp>0 && m.damagingMove? }
+      PaldeaApprovedIntroNative.need(t[:damage]<35 && best && (yield best),
+        "Native tutorial failed to accept a legal move after the last ball")
+    end
+
+    def pbItemMenu(index,*)
+      t=PaldeaApprovedIntroNative.capture_trace
+      targets=@battle.battlers.compact.select { |b| b.index.odd? && !b.fainted? }
+      item=GameData::Item.get(:POKEBALL)
+      PaldeaApprovedIntroNative.need(index==0 && targets.size==1 && item.battle_use==4 &&
+        $bag.quantity(item.id)>0 && t[:throws]<12 && (yield item.id,4,targets.first.index,-1,self),
+        "Native Bag rejected the selected Poké Ball")
+      t[:throws]+=1
+      t[:thrown_in_battle]+=1
+    end
+
+    def pbDisplayConfirmMessage(*); false; end
+    def pbDisplayPausedMessage(line,&animation)
+      pbDisplayMessage(line,true,&animation)
+    end
+
+    def pbEndBattle(result)
+      PaldeaApprovedIntroNative.capture_trace[:outcomes]<<[result,@battle.decision]
+      super
+    end
+  end
+
   module NativeBeachScene
     def create_battle_scene
       scene=super
       if PaldeaApprovedIntroNative.battle_scope?
         PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native battle scene missing")
         scene.extend(RealBattleMenus)
+      elsif PaldeaApprovedIntroNative.capture_scope?
+        PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native tutorial battle scene missing")
+        scene.extend(RealCatchMenus)
       end
       scene
     end
@@ -114,17 +181,20 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
-    has_dex=%w[beach gift].include?(state)
+    lesson=%w[tutorial caught].include?(state)
+    captured=rows[PaldeaOpeningCapture::DONE]==true && rows[PaldeaOpeningCapture::CAUGHT]==true
+    finished_farewell=lesson || state=="gift"
+    has_dex=finished_farewell || state=="beach"
     chosen=has_dex || state=="partner"
     fact=PaldeaOpeningStarter::Fact.fact_species(rows)
     hero=$player.party
-    party_ok=chosen ? (hero.size==1 && hero[0].species==:FUECOCO && (has_dex ? hero[0].level>=5 : hero[0].level==5)) : hero.empty?
+    party_ok=chosen ? (hero.size==(lesson && captured ? 2 : 1) && hero[0].species==:FUECOCO && (has_dex ? hero[0].level>=5 : hero[0].level==5)) : hero.empty?
     need(fact==(chosen ? "FUECOCO" : nil) && party_ok,
          "Unexpected native starter award at #{pos.inspect}: #{fact.inspect}")
     if has_dex
       need(%w[win loss].include?(rows["nemona_beach_result"]) && rows["nemona_beach_dex"]==true &&
-           $player.has_pokedex && $player.pokedex.owned?(:FUECOCO) && hero[0].hp==hero[0].totalhp &&
-           (rows["mom_farewell"]==true)==(state=="gift"),"Native beach state mismatch at #{pos.inspect}: "+
+           $player.has_pokedex && $player.pokedex.owned?(:FUECOCO) && (lesson || hero[0].hp==hero[0].totalhp) &&
+           (rows["mom_farewell"]==true)==finished_farewell,"Native beach state mismatch at #{pos.inspect}: "+
            "rows=#{rows.inspect}; dex=#{$player.has_pokedex.inspect}/#{$player.pokedex.owned?(:FUECOCO).inspect}; "+
            "hp=#{hero[0].hp}/#{hero[0].totalhp}; trace=#{@battle_trace.inspect}; "+
            "sprigatito_abilities=#{GameData::Species.get(:SPRIGATITO).abilities.inspect}; "+
@@ -134,11 +204,24 @@ module PaldeaApprovedIntroNative
            "Beach or farewell ran too early")
     end
     @pre_gift=rewards if state=="beach"
-    if state=="gift"
+    if finished_farewell
       p,l,cash=@pre_gift
       registered=GameData::Item.get(PaldeaOpeningFarewell::ITEM)
       need(l==0 && rewards==[p+5,1,cash+10000] && registered.is_key_item? &&
            registered.has_flag?("PaldeaOpeningLunch"),"Farewell reward duplicated, incomplete, or not regional: #{rewards.inspect}")
+    end
+    need(captured,"Requested tutorial capture was not completed") if state=="caught"
+    if lesson
+      need(rows[PaldeaOpeningCapture::READY]==true,"Tutorial didn't grant the initial Poké Balls")
+      if captured
+        retry_balls=@messages.count(CATCH_TALK[2])
+        outcomes=@capture_trace.fetch(:outcomes)
+        need(hero[1].species==:LECHONK && hero[1].level==3 && $player.pokedex.owned?(:LECHONK) &&
+             @capture_trace.fetch(:starts)==outcomes.size && outcomes.count([4,4])==1 &&
+             @capture_trace.fetch(:throws)>0 &&
+             $bag.quantity(:POKEBALL)==@pre_capture_balls+15+retry_balls-@capture_trace.fetch(:throws),
+             "Capture, ownership, or exact bag expenditure/payout is inconsistent: #{@capture_trace.inspect}")
+      end
     end
     if $game_map.map_id==8000
       actors=$game_map.events.values.select { |e| PaldeaOpeningStarter::ACTORS.include?(e.name) }
@@ -157,7 +240,7 @@ module PaldeaApprovedIntroNative
   end
 
   def self.wait_engine
-    limit=System.uptime+(@battle_armed ? 150 : 7)
+    limit=System.uptime+((@battle_armed || @capture_armed) ? 150 : 7)
     idle=0
     loop do
       frame
@@ -194,7 +277,7 @@ module PaldeaApprovedIntroNative
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
          PaldeaOpeningStarter.current_state($PokemonGlobal)==before,
          "Intro didn't survive a true save/reload")
-    flags("gift")
+    flags("caught")
   end
 
   def self.run
@@ -215,8 +298,9 @@ module PaldeaApprovedIntroNative
     BattleCreationHelperMethods.singleton_class.prepend(NativeBeachScene)
     @messages=[]
     @battle_trace={starts:0,moves:0,finished:[]}
+    @capture_trace={starts:0,throws:0,damage:0,outcomes:[]}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==9 && rows.count { |r| r.first=="touch" }==10 &&
+    need(rows.count { |r| r.first=="action" }==13 && rows.count { |r| r.first=="touch" }==10 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -247,6 +331,8 @@ module PaldeaApprovedIntroNative
              "Fixture did not target the deployed event #{label}")
         @choice_prompt={"declined"=>"Quer escolher Quaxly?","partner"=>"Quer escolher Fuecoco?"}[state] if owner==8000 && PaldeaOpeningStarter::ACTORS.include?(label)
         @battle_armed=(label==PaldeaOpeningBeachBattle::NAME)
+        @capture_armed=(label==PaldeaOpeningCapture::NPC)
+        @pre_capture_balls||=$bag.quantity(:POKEBALL) if @capture_armed
         if op=="action"
           $game_player.turn_generic(d)
           need($game_player.check_event_trigger_there([0]),"Native interact didn't queue #{label}")
@@ -254,20 +340,20 @@ module PaldeaApprovedIntroNative
         else
           motion(d)
         end
-        @battle_armed=false
+        @battle_armed=@capture_armed=false
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
         need(@choice_prompt.nil?,"Native partner offer did not present its choice")
         flags(state)
         triggers+=1
       when "save"
-        flags("gift")
+        flags("caught")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("gift")
+    flags("caught")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -275,10 +361,16 @@ module PaldeaApprovedIntroNative
       finished[0].first(2)==[native_code,native_code] &&
       (verdict=="win" ? finished[0][3]==[0] : finished[0][2]==[0]),
       "The live battle did not resolve naturally exactly once: #{finished.inspect}")
-    need(@messages==["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
-                     GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT] && walked>30 && triggers==19 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+    before_lesson=["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
+                   GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT]
+    lesson=@messages.drop(before_lesson.length)
+    need(@messages.first(before_lesson.length)==before_lesson &&
+         lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
+         lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
+         lesson.all? { |line| CATCH_TALK.include?(line) } &&
+         walked>30 && triggers==23 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
-    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves)].join("\t")
+    line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
     puts "#{MARKER} #{walked} #{triggers} #{loaded} #{verdict}"
   end

@@ -196,15 +196,15 @@ def run(game,fixture,mesa,report,*,intro=False):
     lines=native.read_text(encoding="ascii").splitlines()
     if intro:
         need(len(lines)==1,"Intro witness has extra rows")
-        bound,marker,walked,triggers,saves,dialogs,verdict,moves=lines[0].split("\t")
+        bound,marker,walked,triggers,saves,dialogs,verdict,moves,attempts,balls=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
-        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_FAREWELL_ROUNDTRIP_OK" and
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_LECHONK_CAPTURE_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(19,1,11) and verdict in {"win","loss"} and 0<int(moves)<=35 and
+             (int(triggers),int(saves))==(23,1) and 13<=int(dialogs)<=19 and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and 0<int(moves)<=35 and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
-                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves)}
+                "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls)}
     else:
         bound,marker=lines[0].split("\t")
         rows=[]
@@ -225,10 +225,10 @@ def run(game,fixture,mesa,report,*,intro=False):
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
                   mapids=[8000,8027,8028] if intro else sorted(IDS),campaign_tested=False,
-                  story_playthrough_tested=False,scope="intro through one-time farewell and native Poco Path round trip" if intro else "terrain only",
+                  story_playthrough_tested=False,scope="intro through the first wild capture and native save/reload" if intro else "terrain only",
                   save_files_written=1 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"through the Poco Path round trip only" if intro else "native motion and raster only")
+    print(result["marker"],"through the Lechonk tutorial only" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)
