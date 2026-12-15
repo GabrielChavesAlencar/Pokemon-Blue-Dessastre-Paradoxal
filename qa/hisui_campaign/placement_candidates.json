@@ -435,8 +435,13 @@
       "approx": false
     },
     "wallflower": {
-      "kind": "unplaced",
-      "reason": "Cena externa sem interior aprovado; marcar posição junto à fachada."
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "near": "Floaro Main Street",
+      "placement": "cena da refeição junto ao estabelecimento; validar fachada, sem interior novo",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "your-quarters": {
       "kind": "indoor",
@@ -484,8 +489,12 @@
       "asset": "I04"
     },
     "craftworks": {
-      "kind": "unplaced",
-      "reason": "Serviço externo em Jubilife; não construir interior sem prova."
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "placement": "bancada e NPCs no serviço exterior; validar fachada e ponto de interação",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "training-grounds": {
       "kind": "exterior",
@@ -547,8 +556,13 @@
       "asset": "I17"
     },
     "crimson-bandit-camp": {
-      "kind": "unplaced",
-      "reason": "Cena em campo; obter posição e rota de chegada antes do evento."
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "near": "Golden Lowlands",
+      "placement": "clareira ao norte; não confundir com acampamento dos guardas",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "sludge-mound": {
       "kind": "exterior",
@@ -562,8 +576,13 @@
       "approx": false
     },
     "crimson-mirelands": {
-      "kind": "unplaced",
-      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+      "kind": "exterior",
+      "region": "crimson",
+      "asset": "mire",
+      "near": "Scarlet Bog",
+      "placement": "rastreio por Ursaluna após Bogbound Camp; manter aproximação sudeste sem fixar coordenadas",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "brava-arena": {
       "kind": "exterior",
@@ -673,8 +692,13 @@
       "asset": "I24"
     },
     "coronet-highlands": {
-      "kind": "unplaced",
-      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+      "kind": "exterior",
+      "region": "coronet",
+      "asset": "coronet",
+      "near": "Clamberclaw Cliffs",
+      "placement": "batalha de Ingo e liberação de Sneasler junto à falésia depois de Ancient Quarry",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "moonview-arena": {
       "kind": "exterior",
@@ -699,8 +723,14 @@
       "approx": false
     },
     "alabaster-icelands": {
-      "kind": "unplaced",
-      "reason": "Gatilho regional a resolver na rota, não num marcador fictício."
+      "kind": "exterior",
+      "region": "alabaster",
+      "asset": "alab",
+      "near": "Whiteout Valley",
+      "also": "entrada e telhado de Snowpoint Temple",
+      "placement": "cena de busca de Sabi em mais de um ponto; longe da saída da vila",
+      "visual_tile": null,
+      "anchor_status": "search_area_only"
     },
     "snowpoint-temple": {
       "kind": "indoor",
@@ -837,10 +867,6 @@
       ],
       "approx": false
     },
-    "hisui-lake-trials": {
-      "kind": "unplaced",
-      "reason": "Evento agregador; selecionar ponto confirmado depois das três capturas."
-    },
     "lava-dome-sanctum": {
       "kind": "indoor",
       "asset": "I22"
@@ -860,13 +886,14 @@
       ],
       "approx": false
     },
-    "hisui": {
-      "kind": "unplaced",
-      "reason": "Condição regional sem coordenada própria."
-    },
     "hall-of-origin": {
       "kind": "unplaced",
-      "reason": "Destino especial; sem planta aprovada neste lote."
+      "reason": "Arena especial do confronto final, sem arte aprovada; não reutilizar Temple of Sinnoh nem fazer transferência."
+    },
+    "last-lake-capture": {
+      "kind": "system_award",
+      "native_event_required": false,
+      "trigger": "third verified lake capture"
     }
   },
   "operations": [
@@ -1801,8 +1828,8 @@
     {
       "mission": 21,
       "step": "plate",
-      "place": "hisui-lake-trials",
-      "kind": "item",
+      "place": "last-lake-capture",
+      "kind": "system-award",
       "actor": null,
       "battle": null
     },
@@ -1889,7 +1916,7 @@
     {
       "mission": 27,
       "step": "seek-all",
-      "place": "hisui",
+      "place": "temple-of-sinnoh",
       "kind": "dex",
       "actor": null,
       "battle": null
