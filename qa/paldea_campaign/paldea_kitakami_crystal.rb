@@ -31,10 +31,14 @@ module PaldeaKitakamiCrystal
     map.map_id==mid && [hero.x,hero.y]==xy && D::F.owner?(map,event,id,label)
   end
 
-  def self.commit(global,before,value)
+  def self.commit_for(key,global,before,value)
     return false unless A.current_state(global)==before
-    global.instance_variable_set(A::STORE,before.merge(KEY=>value).freeze)
+    global.instance_variable_set(A::STORE,before.merge(key=>value).freeze)
     true
+  end
+
+  def self.commit(global,before,value)
+    commit_for(KEY,global,before,value)
   end
 
   def self.register
