@@ -86,8 +86,8 @@ def assemble_map(raw, *, map_id, expected_sha256, mask, reserved, dry_floor, wil
     """Return a checked Map*.rxdata and its wilderness cells, for the QA build."""
     from io import BytesIO
     from PIL import Image
-    from build_johto_events import EVENT_CLASSES
     from connect_approved_poco_seam import read_cells
+    from build_johto_events import EVENT_CLASSES
     from paldea_cabo_poco import RubyData, serialize
 
     if sha256(raw).hexdigest() != expected_sha256:
