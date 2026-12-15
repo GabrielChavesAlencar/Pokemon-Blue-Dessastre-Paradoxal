@@ -89,7 +89,8 @@ def stage(base,archive,donor,out):
         pixels=samples(im,(x,y))
         road=sum(c in ROAD for c in pixels)
         plain=sum((g-r,g-b) in GRASS for r,g,b in pixels)
-        return (road>=25 or road+plain==64) and wholly_dry(im,(x,y))
+        r,g,b=im.getpixel((32*x+16,32*y+16))
+        return ((r,g,b) in ROAD or (g-r,g-b) in GRASS) and (road>=25 or road+plain==64) and wholly_dry(im,(x,y))
     avail={(x,y) for x in range(45,67) for y in range(6,40) if dry_trail(x,y)}
     north=shortest(avail-occupied,BANK_N,NORTH_TRAIL)
     require(len(north)==60,"Certified dry path to the north trail shifted")
