@@ -23,7 +23,8 @@ module PaldeaCuePolicy
     nemona:[7,[8000,8012,8028]], champion_nemona:[319,[8002]],
     guided_grotto:[16,[8029]], arven:[19,[8028,8030]],
     gym_leader:[204,[8003,8004,8005,8006,8009,8010,8011,8041]],
-    titan:[215,(8000..8056)], star_guard:[31,(8058..8062)],
+    titan:[215,[8014,8018,8023,8034,8036]], standard_trainer:[39,(8000..8062)],
+    star_guard:[31,[8018,8021,8025,8026,8038,8058,8059,8060,8061,8062]],
     star_boss:[237,(8058..8062)], elite_four:[315,[8033]], top_champion:[316,[8033]],
     clavell:[401,[8002,8031]], penny:[403,[8002]], zero_professor:[414,[8056]],
     zero_protocol:[419,[8056]], carmine:[503,(8063..8081)], kieran:[505,(8063..8080)],
@@ -33,7 +34,7 @@ module PaldeaCuePolicy
     terapagos_rampage:[623,[8057]],
   }.freeze
   WILD={
-    8000=>10,8028=>10,8029=>10,8034=>208,8036=>302,8051=>410,8057=>410
+    8000=>10,8028=>10,8029=>10,8051=>410
   }.merge((8012..8017).to_h { |i| [i,21] })
    .merge((8018..8020).to_h { |i| [i,208] })
    .merge((8021..8023).to_h { |i| [i,224] })
@@ -57,7 +58,7 @@ module PaldeaCuePolicy
           end
         when :wild
           role.nil? ? WILD[map_id] : nil
-        when :trainer
+        when :trainer, :owned_battle
           if role
             s=ROLE[role]
             s && s[1].include?(map_id) ? s[0] : nil
