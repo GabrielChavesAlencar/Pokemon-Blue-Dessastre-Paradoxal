@@ -94,6 +94,7 @@ module BlueMapIDRegionalAtlas
 
   def self.notice
     pbMessage(_INTL("O mapa desta região ainda não está disponível. Use o Agente Regional para viajar entre regiões."))
+    nil
   end
 
   def self.same_atlas?(s,point)
