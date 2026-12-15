@@ -1,0 +1,619 @@
+name: Galar G06 - bind Wyndon Cup Arena in a 46-map detached source world
+on:
+  push:
+    branches: [qa/galar-g02-wedgehurst-lab-approved-20261212]
+    paths:
+      - '.github/workflows/galar-g06-46-map-stadium-source.yml'
+      - 'qa/mapid_lab/galar_g06_46_map_stadium_world.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: galar-g06-46-map-stadium-source
+  cancel-in-progress: false
+jobs:
+  compose-source-world:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reject incomplete Route 1 packages before building maps
+        run: ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb
+      - name: Test candidate boot sequencing without engine or saves
+        run: |
+          ruby -c scripts/regions/GalarOpeningBootHost.rb
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb ok
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb wedge_failed
+      - name: Authenticate Wedgehurst exterior reference and premises
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_g02_town
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/11-postwick-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/01-rota-01-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/02-rota-02-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/02-rota-02-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/12-wedgehurst-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/22-slumbering-weald-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/03-rota-03-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/04-rota-04-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/14-turffield-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/05-rota-05-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/05-rota-05-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/15-hulbury-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/15-hulbury-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/23-motostoke-outskirts-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/23-motostoke-outskirts-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
+      - name: Authenticate approved home, lab and Center layouts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_g02_interiors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/12-hulbury-lobby-v1.json
+            /docs/galar/interiores-v1/12-hulbury-lobby-v1.png
+            /docs/galar/interiores-v1/12-hulbury-mission-v1.json
+            /docs/galar/interiores-v1/12-hulbury-mission-v1.png
+            /docs/galar/interiores-v1/12-hulbury-arena-v1.json
+            /docs/galar/interiores-v1/12-hulbury-arena-v1.png
+            /docs/galar/interiores-v1/13-captains-table-v1.json
+            /docs/galar/interiores-v1/13-captains-table-v1.png
+            /docs/galar/interiores-v1/14-galar-mine2-v1.json
+            /docs/galar/interiores-v1/14-galar-mine2-v1.png
+            /docs/galar/interiores-v1/08-motostoke-mission-v1.json
+            /docs/galar/interiores-v1/08-motostoke-mission-v1.png
+            /docs/galar/interiores-v1/01-postwick-casa-protagonista-v1.json
+            /docs/galar/interiores-v1/01-postwick-casa-protagonista-v1.png
+            /docs/galar/interiores-v1/03-laboratorio-v1.json
+            /docs/galar/interiores-v1/03-laboratorio-v1.png
+            /docs/galar/interiores-v1/04-centro-pokemon-v1.json
+            /docs/galar/interiores-v1/04-centro-pokemon-v1.png
+            /docs/galar/interiores-v1/05-magnolia-v1.json
+            /docs/galar/interiores-v1/05-magnolia-v1.png
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.json
+            /docs/galar/interiores-v1/06-wedgehurst-estacao-v1.png
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.json
+            /docs/galar/interiores-v1/07-wild-area-estacao-v1.png
+            /docs/galar/interiores-v1/08-motostoke-lobby-v1.png
+            /docs/galar/interiores-v1/08-motostoke-lobby-v1.json
+            /docs/galar/interiores-v1/08-motostoke-arena-v1.png
+            /docs/galar/interiores-v1/08-motostoke-arena-v1.json
+            /docs/galar/interiores-v1/09-budew-drop-v1.png
+            /docs/galar/interiores-v1/09-budew-drop-v1.json
+            /docs/galar/interiores-v1/10-galar-mine-v1.json
+            /docs/galar/interiores-v1/10-galar-mine-v1.png
+      - name: Authenticate just the small Decades baseline files
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: signed_stock_subset
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/MapInfos.rxdata
+            /Data/encounters.dat
+            /Graphics/Characters/NPC_SWSH_Bede.png
+            /Graphics/Characters/NPC_SWSH_Worker_Man.png
+            /Graphics/Characters/NPC_SWSH_Worker_Woman.png
+            /Graphics/Characters/NPC_SWSH_Yell_Grunt_Woman.png
+            /Graphics/Characters/NPC_SWSH_Kabu.png
+            /Graphics/Characters/NPC_SWSH_Rain_Staff.png
+            /Graphics/Characters/NPC_SWSH_Yell_Grunt_Man.png
+            /Graphics/Characters/NPC_SWSH_Marnie.png
+            /Graphics/Trainers/GALARIAN_SWSH_BEDE.png
+            /Graphics/Trainers/GALARIAN_SWSH_WORKER_MAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_WORKER_WOMAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_YELL_GRUNT_WOMAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_YELL_GRUNT_MAN.png
+            /Graphics/Trainers/GALARIAN_SWSH_RAILSTAFF.png
+            /Graphics/Trainers/GALARIAN_SWSH_MARNIE.png
+            /Graphics/Characters/trainer_PSYCHIC_M.png
+            /Graphics/Trainers/PSYCHIC_M.png
+            /Graphics/Items/ESCAPEROPE.png
+            /Graphics/Trainers/LASS.png
+            /Graphics/Characters/trainer_LASS.png
+            /Graphics/Trainers/YOUNGSTER.png
+            /Graphics/Characters/trainer_YOUNGSTER.png
+            /Graphics/Trainers/GENTLEMAN.png
+            /Graphics/Characters/trainer_GENTLEMAN.png
+            /Data/trainers.dat
+            /Data/trainer_types.dat
+            /Data/species.dat
+            /Data/moves.dat
+            /Data/abilities.dat
+            /Data/items.dat
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Graphics/Characters/Followers/LITWICK.png
+            /Graphics/Characters/Followers/VULPIX.png
+            /Graphics/Characters/Followers/SIZZLIPEDE.png
+            /Graphics/Characters/Followers/NICKIT.png
+            /Data/Tilesets.rxdata
+            /Data/map_connections.dat
+            /Data/regional_dexes.dat
+            /PBS/map_connections.txt
+            /PBS/regional_dexes.txt
+            /PBS/pokemon.txt
+            /PBS/items.txt
+            /Data/Map*.rxdata
+            /Data/map_metadata.dat
+            /PBS/map_metadata.txt
+      - name: Use the accepted regional Dex compiler source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ed054d793915f62380e0fb99b0e7e889837515f6
+          path: accepted_dex_source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb
+            /qa/mapid_lab/galar_base_dex_species.json
+      - name: Exact green Weald plane source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4e56a332e4a776ded829af6552e60165cae95459
+          path: pinned_weald_plane
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_stage.py
+            /scripts/regions/GalarWealdDoor.rb
+      - name: Exact reviewed Weald event stages
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e6b9c5b0af90d4f049ba0a557cfffdb48eba2fc5
+          path: pinned_weald_pages
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_weald_v2_event_blueprint.rb
+            /scripts/regions/GalarWealdChapter.rb
+            /scripts/regions/GalarWealdBattleRuntime.rb
+      - name: Pinned cast reference used only by the isolated builder
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: pinned_weald_cast
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Graphics/Characters/NPC_SWSH_Leon.png
+            /Graphics/Characters/NPC_SWSH_Mom.png
+            /Graphics/Characters/Followers/WOOLOO.png
+            /Audio/SE/Cries/WOOLOO.ogg
+            /Graphics/Characters/Followers/SKWOVET.png
+            /Graphics/Characters/Followers/ROOKIDEE.png
+            /Graphics/Characters/Followers/NICKIT.png
+            /Graphics/Characters/Object ball.png
+            /Graphics/Pokemon/Front/ZACIAN.png
+            /Graphics/Pokemon/Front/ZAMAZENTA.png
+      - name: Exact historic Route 1 pages and pickup recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1c9516b23d127d02fb2647360f3e10ca7ed9a93d
+          path: pinned_route_mirror
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/mapid_lab/galar_g02a_route01_native_events.rb
+            /scripts/regions/GalarRoute01Pickups.rb
+      - name: Exact same-owner post-Weald pickup gate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ef143c4154f6d99b51ef3fadb8ec10ed93cb4586
+          path: pinned_mom_pickup_gate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarRoute01PostWealdSourceGate.rb
+      - name: Exact Weald recovery and scoped Journey sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9e071dc8fc266431637d352417e3f2c4c9e4331e
+          path: pinned_weald_native
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/regions/GalarWealdNativeRecovery.rb
+            /scripts/battle_polish/Journey.rb
+      - name: Official 21.1 class constructors only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Maruno17/pokemon-essentials
+          ref: ea7b5d56d2436591160983c4e641a2ceee2d875a
+          path: pinned_essentials
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Data/Scripts/010_Data/002_PBS data/006_Item.rb
+            /Data/Scripts/010_Data/002_PBS data/013_Encounter.rb
+            /Data/Scripts/010_Data/001_Hardcoded data/013_EncounterType.rb
+            /Data/Scripts/010_Data/001_Hardcoded data/011_TerrainTag.rb
+            /Data/Scripts/004_Game classes/004_Game_Map.rb
+            /Data/Scripts/010_Data/002_PBS data/014_TrainerType.rb
+            /Data/Scripts/010_Data/002_PBS data/015_Trainer.rb
+      - name: Checkout just the already tested Route 2 reference
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c3fff687851cfe4e32f3d2a670d2d7d66a110472
+          path: approved_r02_catalog_reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qa/mapid_lab/galar_g02_native_route02_catalog.rb
+      - name: Checkout the two exact approved exterior boards
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_faces
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/06-rota-06-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/06-rota-06-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/07-rota-07-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/07-rota-07-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/08-rota-08-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/08-rota-08-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/09-rota-09-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/09-rota-09-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/16-hammerlocke-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/16-hammerlocke-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/42-hammerlocke-hills-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/40-giants-mirror-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/40-giants-mirror-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/38-stony-wilderness-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/38-stony-wilderness-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/24-glimwood-tangle-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/24-glimwood-tangle-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/27-rolling-fields-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/31-east-lake-axewell-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.json
+            /docs/mapas-aprovados/galar/exteriores-v3/13-motostoke-v1.png
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/26-meetup-spot-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/36-motostoke-riverbank-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/36-motostoke-riverbank-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/37-bridge-field-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/37-bridge-field-v3.png
+            /docs/mapas-aprovados/galar/exteriores-v3/39-dusty-bowl-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/39-dusty-bowl-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/41-giants-cap-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/41-giants-cap-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/10-rota-10-v2.json
+            /docs/mapas-aprovados/galar/exteriores-v3/10-rota-10-v2.png
+            /docs/mapas-aprovados/galar/exteriores-v3/21-wyndon-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/21-wyndon-v3.png
+      - name: Authenticate approved Vault and companion interior rooms
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_vault_rooms
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.png
+            /docs/galar/interiores-v1/16-hammerlocke-vault-tapecarias-v1.json
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.png
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.json
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.png
+            /docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.json
+            /docs/galar/interiores-v1/18-ballonlea-estadio-quiz-v1.png
+            /docs/galar/interiores-v1/18-ballonlea-estadio-quiz-v1.json
+      - name: Authenticate the exact White Hill Station interior
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_g06_whitehill
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/23-white-hill-station-v1.json
+            /docs/galar/interiores-v1/23-white-hill-station-v1.png
+      - name: Read the signed Plant, Rose and stadium board dependencies
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_g07_plant
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/28-hammerlocke-usina-chegada-v1.json
+            /docs/galar/interiores-v1/28-hammerlocke-usina-chegada-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.png
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.json
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.png
+            /docs/galar/interiores-v1/26-wyndon-estacao-saguao-v1.json
+            /docs/galar/interiores-v1/26-wyndon-estacao-saguao-v1.png
+            /docs/galar/interiores-v1/26-wyndon-estacao-monotrilho-v1.json
+            /docs/galar/interiores-v1/26-wyndon-estacao-monotrilho-v1.png
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.json
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.png
+      - name: Materialize nine maps and three verified page overlays without running the game
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/g02-deps"
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          "$py" -m pip install 'Pillow==13.0.0' 'numpy==2.3.5'
+          archive="$RUNNER_TEMP/g02-original.rar"
+          "$py" - "$archive" <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL, Path(sys.argv[1]), "48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          ruby accepted_dex_source/qa/mapid_lab/galar_g02_wedgehurst_dex_stage.rb signed_stock_subset "$RUNNER_TEMP/galar-wedgehurst-dex"
+          "$py" qa/mapid_lab/galar_g01b_weald_nine_roles.py signed_stock_subset \
+            approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 \
+            approved_g02_interiors/docs/galar/interiores-v1 \
+            "$archive" "$RUNNER_TEMP/galar-wedgehurst-dex/receipt.json" \
+            "$RUNNER_TEMP/galar-wedgehurst-dex/regional_dexes.candidate.dat" \
+            pinned_weald_plane pinned_weald_pages pinned_weald_cast "$RUNNER_TEMP/galar-g01b-nine-weald"
+      - name: Build scoped data and script seals in the same runner, not the game
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          nine="$RUNNER_TEMP/galar-g01b-nine-weald"
+          r1="$nine/cohort/route1_candidate/receipt.json"
+          ruby qa/mapid_lab/galar_g01b_compile_first_hop.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/galar-hop-compiled"
+          ruby qa/mapid_lab/galar_g01b_route01_catalog_delta.rb signed_stock_subset pinned_essentials "$r1" "$RUNNER_TEMP/galar-r1-compiled"
+          python3 qa/mapid_lab/galar_g01b_weald_runtime_port.py pinned_weald_pages pinned_weald_native "$RUNNER_TEMP/galar-weald-port"
+          python3 qa/mapid_lab/galar_g01b_wedgehurst_boot_link.py "$nine/cohort/receipt.json" "$r1" "$RUNNER_TEMP/galar-r1-compiled/receipt.json" "$RUNNER_TEMP/galar-wedgehurst-bound"
+          ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb failed
+          ruby tests/mapid_galar_g01b_opening_lifecycle_source_fixture.rb success
+          revision="$(jq -er '.maps.r01.sha256' "$nine/cohort/receipt.json")"
+          python3 qa/mapid_lab/galar_g01b_route1_candidate_mirror.py pinned_route_mirror pinned_mom_pickup_gate "$revision" "$RUNNER_TEMP/galar-route1-mirror"
+          ruby tests/mapid_galar_route1_single_step_composition_fixture.rb
+          python3 qa/mapid_lab/galar_g01b_opening_data_runtime_bundle.py "$nine" "$RUNNER_TEMP/galar-hop-compiled" "$RUNNER_TEMP/galar-r1-compiled" "$RUNNER_TEMP/galar-weald-port" "$RUNNER_TEMP/galar-wedgehurst-bound" pinned_weald_cast pinned_weald_plane "$RUNNER_TEMP/galar-route1-mirror" "$RUNNER_TEMP/galar-opening-data-bundle"
+          ruby tests/mapid_galar_route1_cohort_seal_source_fixture.rb "$RUNNER_TEMP/galar-opening-data-bundle"
+          ruby tests/mapid_galar_g01b_opening_boot_host_source_fixture.rb built "$RUNNER_TEMP/galar-opening-data-bundle"
+      - name: Check proven railway pages on the signed city without mounting an installation
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          archive="$RUNNER_TEMP/g02-original.rar"
+          halls="$RUNNER_TEMP/g02-current-rail-halls"
+          meetup="$RUNNER_TEMP/g02-current-rail-meetup"
+          test "$(git hash-object 'qa/mapid_lab/galar_g02_rail_native_pack.py')" = '14d4e70e508ccae47bf108e841963b4b47ea04d4'
+          test "$(git hash-object 'scripts/regions/GalarFirstRailJourney.rb')" = '41f65a86bd4e3e52d4fcd956c3b7052d6f3e6937'
+          "$py" qa/mapid_lab/galar_g02_station_pair_layers.py approved_g02_interiors/docs/galar/interiores-v1 "$archive" "$halls"
+          "$py" qa/mapid_lab/galar_g02_meetup_layers.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$meetup"
+          "$py" qa/mapid_lab/galar_g02_first_rail_public_pair.py "$halls" "$meetup" "$halls/public-pair.json"
+          "$py" qa/mapid_lab/galar_g02_signed_rail_city.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city"
+          "$py" qa/mapid_lab/galar_g02_rail_cohort.py "$RUNNER_TEMP/galar-opening-data-bundle" signed_stock_subset "$halls" "$meetup" "$RUNNER_TEMP/g02-signed-rail-city" "$RUNNER_TEMP/g02-rail-combined"
+          "$py" qa/mapid_lab/galar_g02_final_scratch_world_audit.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json"
+          "$py" qa/mapid_lab/galar_g02_windows_rail_tree.py "$RUNNER_TEMP/galar-opening-data-bundle" "$RUNNER_TEMP/g02-rail-combined" "$RUNNER_TEMP/g02-final-scratch-world-audit.json" "$RUNNER_TEMP/g02-windows-rail-tree"
+          ruby qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb "$RUNNER_TEMP/g02-windows-rail-tree"
+          "$py" qa/mapid_lab/galar_g02_rail_stock_audit.py signed_stock_subset "$RUNNER_TEMP/g02-stock-rail-closure.json"
+          "$py" qa/mapid_lab/galar_g02_full_runtime_closure.py "$RUNNER_TEMP/g02-windows-rail-tree" "$RUNNER_TEMP/g02-stock-rail-closure.json" qa/mapid_lab/galar_rail_engine_envelope.rb "$RUNNER_TEMP/g02-embedded-world"
+          for src in "$RUNNER_TEMP/g02-embedded-world/Runtime"/*.rb; do ruby -c "$src"; done
+          "$py" qa/mapid_lab/galar_g02_route02_story_pages.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 approved_g02_interiors/docs/galar/interiores-v1 "$archive" "$RUNNER_TEMP/g02-approved-five-actions"
+          "$py" qa/mapid_lab/galar_g02_route2_on_windows_cohort.py "$RUNNER_TEMP/g02-embedded-world" "$RUNNER_TEMP/g02-approved-five-actions" "$RUNNER_TEMP/g02-route2-assembled"
+          ruby -c "$RUNNER_TEMP/g02-route2-assembled/GalarRoute2Story.inert.rb"
+          ruby qa/mapid_lab/galar_g02_route2_compiled_catalog_batch.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/galar-hop-compiled" approved_r02_catalog_reference "$RUNNER_TEMP/g02-expanded-catalog"
+          "$py" qa/mapid_lab/galar_g02_full_r02_world.py "$RUNNER_TEMP/g02-embedded-world" "$RUNNER_TEMP/g02-route2-assembled" "$RUNNER_TEMP/g02-expanded-catalog" "$RUNNER_TEMP/g02-r02-combined-world"
+          ruby qa/mapid_lab/galar_g02_windows_rail_ruby_assets.rb "$RUNNER_TEMP/g02-r02-combined-world"
+          for src in "$RUNNER_TEMP/g02-r02-combined-world/Runtime"/*.rb; do ruby -c "$src"; done
+          "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
+          for src in "$RUNNER_TEMP/g02-arm-ready"/*.rb; do ruby -c "$src"; done
+          ruby qa/mapid_lab/galar_g02_route2_rail_bridge.rb "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready"
+          "$py" qa/mapid_lab/galar_g02_windows_boot_package.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-arm-ready" "$RUNNER_TEMP/g02-windows-boot-ready"
+          ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/GalarWindowsOpening.rb"
+          ruby -c "$RUNNER_TEMP/g02-windows-boot-ready/Activation/launch-entry.rb"
+          "$py" qa/mapid_lab/galar_g02_south_land_seam_audit.py approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 "$archive" "$RUNNER_TEMP/g02-south-land"
+          "$py" qa/mapid_lab/galar_g02_south_land_actions.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions"
+          "$py" qa/mapid_lab/galar_g02_meetup_box_link.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" signed_stock_subset/PBS/items.txt "$RUNNER_TEMP/g02-meetup-sonia"
+          "$py" qa/mapid_lab/galar_g02_motostoke_lift_pages.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-motostoke-lift"
+          "$py" qa/mapid_lab/galar_g02_motostoke_first_visit_pages.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-motostoke-lift" approved_g02_interiors/docs/galar/interiores-v1 "$archive" "$RUNNER_TEMP/g02-motostoke-first-visit"
+          "$py" qa/mapid_lab/galar_g02_motostoke_story_source.py "$RUNNER_TEMP/g02-motostoke-story-inputs.json"
+          ruby qa/mapid_lab/galar_g02_motostoke_typed_catalog.rb signed_stock_subset pinned_essentials "$RUNNER_TEMP/g02-expanded-catalog" "$RUNNER_TEMP/g02-motostoke-catalog"
+          ruby -r ./scripts/regions/GalarMotostokeLift.rb -r ./scripts/regions/GalarMotostokeFirstVisit.rb -r ./scripts/regions/GalarMotostokeCityBridge.rb -e 'abort unless BlueGalarMotostokeLift::PINS.empty? && BlueGalarMotostokeFirstVisit::PINS.empty? && BlueGalarMotostokeCityBridge::PINS.empty? && !BlueGalarMotostokeLift.active && !BlueGalarMotostokeFirstVisit.active'
+          "$py" qa/mapid_lab/galar_g02_south_delta.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" signed_stock_subset "$RUNNER_TEMP/g02-south-delta"
+          "$py" qa/mapid_lab/galar_g02_south_rekey.py "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-delta" "$RUNNER_TEMP/g02-south-rekeyed"
+          ruby qa/mapid_lab/galar_g02_south_rekeyed_witness.rb "$RUNNER_TEMP/g02-r02-combined-world" "$RUNNER_TEMP/g02-south-rekeyed"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g02-south-arm"
+          for source in "$RUNNER_TEMP/g02-south-arm"/*.rb; do ruby -c "$source"; done
+          "$py" qa/mapid_lab/galar_g02_motostoke_hotel_ceremony.py "$RUNNER_TEMP/g02-south-land" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony"
+          ruby -c scripts/regions/GalarMotostokeEntry.rb
+          ruby -c scripts/regions/GalarMotostokeHopOpponent.rb
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-south-rekeyed" pinned_essentials "$RUNNER_TEMP/g02-route2-wild"
+          ruby qa/mapid_lab/galar_g02_route2_wild_fixture.rb "$RUNNER_TEMP/g02-route2-wild"
+          "$py" qa/mapid_lab/galar_g02_motostoke_world_compose.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g02-motostoke-catalog" signed_stock_subset "$RUNNER_TEMP/g02-motostoke-merged"
+          "$py" qa/mapid_lab/galar_g02_motostoke_world_rekey.py "$RUNNER_TEMP/g02-south-rekeyed" "$RUNNER_TEMP/g02-motostoke-merged" "$RUNNER_TEMP/g02-motostoke-world"
+          "$py" qa/mapid_lab/galar_g02_south_arm.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-south-actions" "$RUNNER_TEMP/g02-meetup-sonia" "$RUNNER_TEMP/g02-south-arm-motostoke"
+          "$py" qa/mapid_lab/galar_g02_motostoke_controller_seals.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-south-arm-motostoke" "$RUNNER_TEMP/g02-motostoke-first-visit" "$RUNNER_TEMP/g02-motostoke-hotel-ceremony" "$RUNNER_TEMP/g02-motostoke-controller"
+          for code in "$RUNNER_TEMP/g02-motostoke-controller"/*.rb; do ruby -c "$code"; done
+          "$py" qa/mapid_lab/galar_g02_arm_manifest_stage.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-motostoke-rail-arm"
+          "$py" qa/mapid_lab/galar_g02_motostoke_host_packet.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-motostoke-rail-arm" "$RUNNER_TEMP/g02-south-arm-motostoke" "$RUNNER_TEMP/g02-motostoke-controller" "$RUNNER_TEMP/g02-motostoke-host-packet"
+          ruby -c "$RUNNER_TEMP/g02-motostoke-host-packet/GalarMotostokeActivation.rb"
+          "$py" qa/mapid_lab/galar_g02_route2_wild_stage.py "$RUNNER_TEMP/g02-motostoke-world" pinned_essentials "$RUNNER_TEMP/g02-r02-wild-final"
+          ruby -c "$RUNNER_TEMP/g02-r02-wild-final/GalarRoute2HiddenEncounters.rb"
+          "$py" qa/mapid_lab/galar_g02_windows_boot_package.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g02-motostoke-rail-arm" "$RUNNER_TEMP/g02-motostoke-windows-boot" "$RUNNER_TEMP/g02-motostoke-host-packet" "$RUNNER_TEMP/g02-r02-wild-final"
+          ruby -c "$RUNNER_TEMP/g02-motostoke-windows-boot/Activation/GalarWindowsOpening.rb"
+          ruby -c "$RUNNER_TEMP/g02-motostoke-windows-boot/Activation/launch-entry.rb"
+      - name: Compose the four Mine corridor maps in a separate candidate delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          pinned="$RUNNER_TEMP/g03-pins"
+          mkdir "$pinned"
+          verify_receipt() {
+            run="$1"; sha="$2"; flow="$3"; artifact="$4"; bytes="$5"; digest="$6"; name="$7"; folder="$8"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg h "$sha" --arg f "$flow" --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha==$h and .path==$f and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --arg d "$digest" --arg n "$name" --argjson b "$bytes" --argjson r "$run" '.expired==false and .digest==$d and .name==$n and .size_in_bytes==$b and .workflow_run.id==$r' >/dev/null
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$pinned/$folder"
+          }
+          verify_receipt 49094571986 0471af51de9b6d127d259bf417d5fa8aa4f6d713 .github/workflows/galar-g02-motostoke-city-layers.yml 16668315687 537 sha256:0f22a128de09a7bd47211b8eeaf97d2544777ec1a8958a376dbce421ffba87e0 galar-g02-motostoke-city-layers-receipt city
+          verify_receipt 49104370904 007c968a1a9ba0d0435f62c80475b4645d8e4986 .github/workflows/galar-post-ceremony-sealed-layouts.yml 16672560130 909 sha256:4cb18f2d65c126befbd33dc5dd334868877f49e5b9ccce0d03cee273822cc940 galar-post-ceremony-sealed-source-receipt sealed
+          ruby qa/mapid_lab/galar_g03_bede_typed.rb "$RUNNER_TEMP/g02-motostoke-world" pinned_essentials signed_stock_subset "$RUNNER_TEMP/g03-bede-typed"
+          "$py" qa/mapid_lab/galar_g03_mine_world_port.py "$RUNNER_TEMP/g02-motostoke-world" signed_stock_subset signed_stock_subset approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3 approved_g02_interiors/docs/galar/interiores-v1 "$RUNNER_TEMP/g02-original.rar" "$pinned" "$RUNNER_TEMP/g03-bede-typed" "$RUNNER_TEMP/g03-22-map-corridor"
+          "$py" qa/mapid_lab/galar_g03_mine_world_rekey.py "$RUNNER_TEMP/g02-motostoke-world" "$RUNNER_TEMP/g03-22-map-corridor" "$RUNNER_TEMP/g03-22-map-rekeyed"
+          faces=approved_g02_town/docs/mapas-aprovados/galar/exteriores-v3
+          donor="$RUNNER_TEMP/g02-original.rar"
+          "$py" qa/mapid_lab/galar_g03_route5_native_pages.py signed_stock_subset "$faces" "$donor" "$RUNNER_TEMP/g03-route5-native-pages"
+          "$py" qa/mapid_lab/galar_g03_hulbury_port_stage.py "$faces" "$donor" "$RUNNER_TEMP/g03-hulbury-port"
+          "$py" qa/mapid_lab/galar_g03_route5_hulbury_east_action.py "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-route5-east"
+          "$py" qa/mapid_lab/galar_g03_turffield_route5_ports.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-turffield-route5-pair"
+          ruby -c "$RUNNER_TEMP/g03-turffield-route5-pair/GalarTurffieldRoute5Gate.rb"
+          ruby tests/mapid_galar_g03_turffield_route5_gate_fixture.rb "$RUNNER_TEMP/g03-turffield-route5-pair"
+          "$py" qa/mapid_lab/galar_g03_hulbury_cast_pages.py "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-hulbury-cast"
+          "$py" qa/mapid_lab/galar_g03_hulbury_24_map_delta.py "$RUNNER_TEMP/g03-22-map-rekeyed" signed_stock_subset "$RUNNER_TEMP/g03-turffield-route5-pair" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-hulbury-cast" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-24-map-hulbury-delta"
+          "$py" qa/mapid_lab/galar_g03_hulbury_24_rekey.py "$RUNNER_TEMP/g03-22-map-rekeyed" "$RUNNER_TEMP/g03-24-map-hulbury-delta" "$RUNNER_TEMP/g03-24-map-rekeyed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_24_story_pins.py "$RUNNER_TEMP/g03-24-map-rekeyed" "$RUNNER_TEMP/g03-24-map-hulbury-delta" "$RUNNER_TEMP/g03-turffield-route5-pair" "$RUNNER_TEMP/g03-route5-native-pages" "$RUNNER_TEMP/g03-route5-east" "$RUNNER_TEMP/g03-hulbury-cast" "$RUNNER_TEMP/g03-24-story-pins"
+          ruby -c "$RUNNER_TEMP/g03-24-story-pins/GalarTurffieldRoute5Gate.rb"
+          ruby qa/mapid_lab/galar_g03_hulbury_scratch_host_check.rb "$RUNNER_TEMP/g03-24-story-pins/hulbury-cast.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-doors.json" "$RUNNER_TEMP/g03-24-story-pins/hulbury-contacts.json"
+          ruby qa/mapid_lab/galar_g03_route5_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-rekeyed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-route5-typed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_activation_inputs.py "$RUNNER_TEMP/g03-24-map-rekeyed" "$RUNNER_TEMP/g03-route5-typed" "$RUNNER_TEMP/g03-24-story-pins" "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-24-activation"
+          ruby -c "$RUNNER_TEMP/g03-24-activation/GalarHulburyActivation.rb"
+          ruby qa/mapid_lab/galar_g03_hulbury_retaliate_catalog.rb "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-hulbury-retaliate"
+          "$py" qa/mapid_lab/galar_g03_hulbury_interior_id_proposal.py "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset "$RUNNER_TEMP/g03-hulbury-room-id-proposal"
+          "$py" qa/mapid_lab/galar_g03_hulbury_story_interiors.py approved_g02_interiors/docs/galar/interiores-v1 "$donor" "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds"
+          "$py" qa/mapid_lab/galar_g03_hulbury_dry_frontage.py "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-hulbury-port" "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-dry-frontage"
+          ruby qa/mapid_lab/galar_g03_first_three_typed_catalog.rb "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset pinned_essentials "$RUNNER_TEMP/g03-first-three-typed"
+          "$py" qa/mapid_lab/galar_g03_hulbury_interior_actions.py "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-interior-action-bodies"
+          "$py" qa/mapid_lab/galar_g03_hulbury_28_map_delta.py "$RUNNER_TEMP/g03-24-map-typed" signed_stock_subset "$RUNNER_TEMP/g03-hulbury-interiors-for-thresholds" "$RUNNER_TEMP/g03-hulbury-interior-action-bodies" "$RUNNER_TEMP/g03-hulbury-room-id-proposal" "$RUNNER_TEMP/g03-hulbury-dry-frontage" "$RUNNER_TEMP/g03-hulbury-28-map-delta"
+          "$py" qa/mapid_lab/galar_g03_hulbury_28_travel_seals.py "$RUNNER_TEMP/g03-hulbury-28-map-delta" "$RUNNER_TEMP/g03-hulbury-28-travel"
+          ruby tests/mapid_galar_g03_hulbury_28_travel_source_fixture.rb "$RUNNER_TEMP/g03-hulbury-28-travel"
+          ruby tests/mapid_galar_g03_gym_reward_desk_source_fixture.rb
+          ruby qa/mapid_lab/galar_g03_hulbury_28_merge_catalogs.rb "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-first-three-typed" "$RUNNER_TEMP/g03-hulbury-retaliate" pinned_essentials "$RUNNER_TEMP/g03-hulbury-28-catalogs"
+          "$py" qa/mapid_lab/galar_g03_hulbury_28_rekey.py "$RUNNER_TEMP/g03-24-map-typed" "$RUNNER_TEMP/g03-hulbury-28-map-delta" "$RUNNER_TEMP/g03-hulbury-28-travel" "$RUNNER_TEMP/g03-hulbury-28-catalogs" "$RUNNER_TEMP/g03-24-activation" "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g03-hulbury-28-story-packet"
+          ruby -c "$RUNNER_TEMP/g03-hulbury-28-story-packet/GalarHulburyInteriorActions.rb"
+          "$py" qa/mapid_lab/galar_g04_mine2_kabu_sealed_stage.py approved_g02_interiors/docs/galar/interiores-v1 "$donor" "$RUNNER_TEMP/g04-mine2-kabu"
+          "$py" qa/mapid_lab/galar_g03_mine2_kabu_actions.py "$RUNNER_TEMP/g04-mine2-kabu" "$RUNNER_TEMP/g04-mine2-kabu-actions"
+          "$py" qa/mapid_lab/galar_g04_motostoke_outskirts_dry.py "$faces" "$donor" "$RUNNER_TEMP/g04-outskirts"
+          "$py" qa/mapid_lab/galar_g04_mine2_outskirts_30_delta.py "$RUNNER_TEMP/g03-hulbury-28-typed" signed_stock_subset "$RUNNER_TEMP/g04-mine2-kabu" "$RUNNER_TEMP/g04-mine2-kabu-actions" "$RUNNER_TEMP/g04-outskirts" "$RUNNER_TEMP/g04-mine2-outskirts-30"
+          "$py" qa/mapid_lab/galar_g04_mine2_travel_seals.py "$RUNNER_TEMP/g04-mine2-outskirts-30" "$RUNNER_TEMP/g04-mine2-travel"
+          ruby -c scripts/regions/GalarMine2Travel.rb
+          ruby tests/mapid_galar_g04_mine2_travel_fixture.rb "$RUNNER_TEMP/g04-mine2-travel"
+          "$py" qa/mapid_lab/galar_g04_route5_wild_seals.py "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g03-route5-native-pages" pinned_essentials "$RUNNER_TEMP/g04-route5-wild"
+          ruby tests/mapid_galar_g04_route5_wild_catalog_fixture.rb "$RUNNER_TEMP/g04-route5-wild" signed_stock_subset
+          ruby qa/mapid_lab/galar_g04_route5_native_step_fixture.rb "$RUNNER_TEMP/g04-route5-wild"
+          ruby qa/mapid_lab/galar_g04_mine2_trainer_catalog.rb "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g04-mine2-outskirts-30" pinned_essentials signed_stock_subset "$RUNNER_TEMP/g04-mine2-trainers"
+          ruby -c scripts/regions/GalarMine2BedeOpponent.rb
+          ruby qa/mapid_lab/galar_g04_mine2_bede_driver_fixture.rb
+          ruby -c scripts/regions/GalarMine2YellOpponent.rb
+          ruby qa/mapid_lab/galar_g04_mine2_yell_driver_fixture.rb
+          ruby qa/mapid_lab/galar_g04_mine2_hop_catalog.rb "$RUNNER_TEMP/g04-mine2-trainers" pinned_essentials signed_stock_subset "$RUNNER_TEMP/g04-mine2-hop"
+          ruby qa/mapid_lab/galar_g04_mine2_hop_ally_fixture.rb
+          "$py" qa/mapid_lab/galar_g04_mine2_stock_art.py "$RUNNER_TEMP/g04-mine2-outskirts-30" "$RUNNER_TEMP/g04-mine2-trainers" signed_stock_subset "$RUNNER_TEMP/g04-mine2-stock-art"
+          "$py" qa/mapid_lab/galar_g04_mine2_world_30.py "$RUNNER_TEMP/g03-hulbury-28-typed" "$RUNNER_TEMP/g04-mine2-outskirts-30" "$RUNNER_TEMP/g04-mine2-stock-art" "$RUNNER_TEMP/g04-mine2-trainers" "$RUNNER_TEMP/g04-mine2-hop" "$RUNNER_TEMP/g04-mine2-travel" "$RUNNER_TEMP/g04-mine2-world-30"
+      - name: Bind five G04 map roles and compose authenticated 35-map scratch world
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          py="$RUNNER_TEMP/g02-deps/bin/python"
+          seed="$RUNNER_TEMP/g02-original.rar"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_glimwood_exteriors.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/galar-g04-exteriors"
+          "$py" qa/mapid_lab/galar_g04_g05_road_candidates.py approved_faces/docs/mapas-aprovados/galar/exteriores-v3 "$seed" "$RUNNER_TEMP/g04-road-candidates"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_road_seats.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json"
+          ruby -I . -r json -r scripts/regions/GalarStowSlideCourses.rb -e 'puts JSON.generate((1..3).map{|i|BlueGalarStowSlideCourses.cells(i)})' > "$RUNNER_TEMP/galar-stow-course-source.json"
+          "$py" qa/mapid_lab/galar_g04_sealed_vault_stow_opal.py approved_vault_rooms/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/galar-stow-course-source.json" "$RUNNER_TEMP/galar-vault-base"
+          "$py" qa/mapid_lab/galar_g04_vault_sonia_stage.py "$RUNNER_TEMP/galar-vault-base" "$RUNNER_TEMP/galar-vault-sonia"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_vault_doors.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/galar-vault-base" "$RUNNER_TEMP/galar-vault-sonia" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors"
+          ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/galar-vault-doors"
+          "$py" qa/mapid_lab/galar_g04_g05_band_action_stances.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_road_actions.py "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-road-candidates" "$RUNNER_TEMP/g04-hammerlocke-road-seats.json" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-band-action-stances.json" "$RUNNER_TEMP/g04-hammerlocke-road-actions"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-road-actions"
+          faces=approved_faces/docs/mapas-aprovados/galar/exteriores-v3
+          roads="$RUNNER_TEMP/g04-road-candidates"
+          seats="$RUNNER_TEMP/g04-route6-story-seats.json"
+          "$py" qa/mapid_lab/galar_g04_route6_story_seats.py "$faces" "$roads" "$seats"
+          "$py" qa/mapid_lab/galar_g04_route6_story_cast.py "$roads" "$seats" "$RUNNER_TEMP/g04-route6-cast"
+          "$py" qa/mapid_lab/galar_g04_route6_land_habitat.py "$faces" "$seed" "$roads" "$seats" "$RUNNER_TEMP/g04-route6-habitat"
+          "$py" qa/mapid_lab/galar_g04_route6_grass_cast_combine.py "$RUNNER_TEMP/g04-route6-habitat" "$RUNNER_TEMP/g04-route6-cast" "$seats" "$RUNNER_TEMP/g04-route6-combined"
+          "$py" qa/mapid_lab/galar_g04_route6_roads_join.py "$roads" "$RUNNER_TEMP/g04-route6-habitat" "$RUNNER_TEMP/g04-route6-combined" "$RUNNER_TEMP/g04-hammerlocke-road-actions" "$RUNNER_TEMP/g04-route6-joined"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-route6-joined"
+          ruby qa/mapid_lab/galar_g04_route6_land_gate_check.rb "$RUNNER_TEMP/g04-route6-habitat/receipt.json" "$RUNNER_TEMP/g04-route6-joined/land-receipt.json"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_hills_gate_stage.py "$faces" "$seed" "$RUNNER_TEMP/g04-hammerlocke-hills"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_north_pages.py "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/galar-g04-exteriors" "$RUNNER_TEMP/g04-hammerlocke-road-actions" "$RUNNER_TEMP/g04-hammerlocke-north"
+          ruby tests/mapid_galar_g04_hammerlocke_north_scope_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-north"
+          "$py" qa/mapid_lab/galar_g04_hammerlocke_final_join.py "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g04-route6-joined" "$RUNNER_TEMP/galar-vault-doors" "$RUNNER_TEMP/g04-hammerlocke-final"
+          ruby tests/mapid_galar_g04_hammerlocke_roads_source_fixture.rb "$RUNNER_TEMP/g04-hammerlocke-final"
+          mkdir "$RUNNER_TEMP/g04-final-vault-fixture"
+          cp "$RUNNER_TEMP/g04-hammerlocke-final/vault-receipt.json" "$RUNNER_TEMP/g04-final-vault-fixture/receipt.json"
+          ruby tests/mapid_galar_g04_vault_gate_fixture.rb "$RUNNER_TEMP/g04-final-vault-fixture"
+          "$py" qa/mapid_lab/galar_g02_rail_stock_audit.py signed_stock_subset "$RUNNER_TEMP/g04-stock-reproof.json"
+          "$py" qa/mapid_lab/galar_g04_five_map_catalog_bind.py "$RUNNER_TEMP/g04-hammerlocke-final" "$RUNNER_TEMP/galar-g04-exteriors" "$roads" "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/galar-vault-base" signed_stock_subset "$RUNNER_TEMP/g04-stock-reproof.json" "$RUNNER_TEMP/g04-bound-five-catalogs"
+          "$py" qa/mapid_lab/galar_g04_35_map_source_world.py "$RUNNER_TEMP/g04-mine2-world-30" "$RUNNER_TEMP/g04-bound-five-catalogs" "$RUNNER_TEMP/g04-hammerlocke-final" "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g04-assembled-world-35"
+          "$py" qa/mapid_lab/galar_g05_giants_mirror_dry_stage.py "$faces" "$seed" "$RUNNER_TEMP/g05-giants-mirror-dry"
+          "$py" qa/mapid_lab/galar_g05_stony_east_dry_stage.py "$faces" "$seed" "$RUNNER_TEMP/g05-stony-east-dry"
+          "$py" qa/mapid_lab/galar_g05_stony_mirror_pair.py "$RUNNER_TEMP/g05-stony-east-dry" "$RUNNER_TEMP/g05-giants-mirror-dry" "$RUNNER_TEMP/g05-stony-mirror-pair"
+          "$py" qa/mapid_lab/galar_g05_mirror_hills_contact_survey.py "$faces" "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/g05-giants-mirror-dry" "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g05-stony-mirror-pair" "$RUNNER_TEMP/g05-mirror-hills-survey"
+          "$py" qa/mapid_lab/galar_g05_mirror_hills_pair.py "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/g05-giants-mirror-dry" "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g05-stony-mirror-pair" "$RUNNER_TEMP/g05-mirror-hills-survey" "$RUNNER_TEMP/g05-mirror-hills-pair"
+          "$py" qa/mapid_lab/galar_g05_axewell_riverbank_pair.py "$faces" "$seed" "$RUNNER_TEMP/g05-wild-axewell-pair"
+          "$py" qa/mapid_lab/galar_g05_six_map_wild_corridor_source.py "$faces" "$seed" "$RUNNER_TEMP/g05-wild-axewell-pair" "$RUNNER_TEMP/g04-hammerlocke-north" "$RUNNER_TEMP/g04-hammerlocke-hills" "$RUNNER_TEMP/g05-giants-mirror-dry" "$RUNNER_TEMP/g05-stony-mirror-pair" "$RUNNER_TEMP/g05-mirror-hills-pair" "$RUNNER_TEMP/g05-six-map-wild-corridor"
+          "$py" qa/mapid_lab/galar_g05_39_map_source_world.py "$RUNNER_TEMP/g04-assembled-world-35" "$RUNNER_TEMP/g05-six-map-wild-corridor" "$RUNNER_TEMP/g05-assembled-world-39"
+          "$py" qa/mapid_lab/galar_g05_dusty_cap_central.py "$faces" "$seed" "$RUNNER_TEMP/g05-central-ramp-inputs"
+          "$py" qa/mapid_lab/galar_g05_41_map_ramp_world.py "$RUNNER_TEMP/g05-assembled-world-39" "$RUNNER_TEMP/g05-central-ramp-inputs" "$RUNNER_TEMP/g05-assembled-world-41"
+          "$py" qa/mapid_lab/galar_g06_whitehill_route10_stage.py "$faces" approved_g06_whitehill/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g06-whitehill-r10"
+          "$py" qa/mapid_lab/galar_g06_43_map_whitehill_world.py "$RUNNER_TEMP/g05-assembled-world-41" "$RUNNER_TEMP/g06-whitehill-r10" "$RUNNER_TEMP/g06-assembled-world-43"
+          "$py" qa/mapid_lab/galar_g06_wyndon_band_stage.py "$faces" "$seed" "$RUNNER_TEMP/g06-wyndon-true-bands"
+          "$py" qa/mapid_lab/galar_g06_44_map_wyndon_world.py "$RUNNER_TEMP/g06-assembled-world-43" "$RUNNER_TEMP/g06-wyndon-true-bands" "$RUNNER_TEMP/g06-assembled-world-44"
+          "$py" qa/mapid_lab/galar_g07_plant_postgame_challenger_source.py approved_g07_plant/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g07-next-plant-postgame"
+          ruby qa/mapid_lab/galar_g07_plant_postgame_challenger_fixture.rb "$RUNNER_TEMP/g07-next-plant-postgame/receipt.json"
+          "$py" qa/mapid_lab/galar_g07_45_map_energy_plant_world.py "$RUNNER_TEMP/g06-assembled-world-44" "$RUNNER_TEMP/g07-next-plant-postgame" "$RUNNER_TEMP/g07-assembled-world-45"
+          "$py" qa/mapid_lab/galar_g06_cup_facilities_held.py "$faces" approved_g07_plant/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g06-wyndon-true-bands/receipt.json" "$RUNNER_TEMP/g06-cup-arena-46"
+          "$py" qa/mapid_lab/galar_g06_46_map_stadium_world.py "$RUNNER_TEMP/g07-assembled-world-45" "$RUNNER_TEMP/g06-cup-arena-46" "$RUNNER_TEMP/g06-assembled-world-46"
+      - name: Upload only the exact 46-map assembly receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g06-46-map-stadium-source
+          path: ${{ runner.temp }}/g06-assembled-world-46/receipt.json
+          if-no-files-found: error
+          retention-days: 7
