@@ -1,0 +1,770 @@
+{
+  "schema": "hisui-music-context-v1",
+  "sources": [
+    "https://over-lap.co.jp/cd/ssarsv/",
+    "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+    "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_LEGENDS_Arceus_Super_Music_Collection",
+    "https://www.serebii.net/legendsarceus/daynightcycle.shtml",
+    "https://bulbapedia.bulbagarden.net/wiki/Jubilife_Village"
+  ],
+  "tracks": {
+    "beginning": {
+      "title": "はじまり",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 1,
+      "status": "source_required"
+    },
+    "transfer": {
+      "title": "転移",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 2,
+      "status": "source_required"
+    },
+    "laventon": {
+      "title": "ラベン博士",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 3,
+      "status": "source_required"
+    },
+    "hisui_meeting": {
+      "title": "ヒスイでの出会い",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 4,
+      "status": "source_required"
+    },
+    "jubilife_1": {
+      "title": "コトブキムラ",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 6,
+      "status": "source_required"
+    },
+    "galaxy_hall": {
+      "title": "ギンガ団本部",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 8,
+      "status": "source_required"
+    },
+    "trainer": {
+      "title": "戦い：ヒスイの人",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 11,
+      "status": "source_required"
+    },
+    "obsidian_1_1": {
+      "title": "黒曜の原野：1-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 13,
+      "status": "source_required"
+    },
+    "wild_alert": {
+      "title": "戦いの予兆",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 16,
+      "status": "source_required"
+    },
+    "wild": {
+      "title": "戦い：野生ポケモン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 19,
+      "status": "source_required"
+    },
+    "survey_day": {
+      "title": "調査報告：昼",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 21,
+      "status": "source_required"
+    },
+    "obsidian_2_1": {
+      "title": "黒曜の原野：2-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 23,
+      "status": "source_required"
+    },
+    "alpha_alert": {
+      "title": "戦いの予兆：オヤブン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 24,
+      "status": "source_required"
+    },
+    "alpha": {
+      "title": "戦い：オヤブン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 25,
+      "status": "source_required"
+    },
+    "heartwood": {
+      "title": "奥の森",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 29,
+      "status": "source_required"
+    },
+    "noble_arena": {
+      "title": "キング場",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 33,
+      "status": "source_required"
+    },
+    "kleavor_scene": {
+      "title": "森キング バサギリ",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 34,
+      "status": "source_required"
+    },
+    "noble_battle": {
+      "title": "戦い：キング/クイーン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 1,
+      "index": 35,
+      "status": "source_required"
+    },
+    "mirelands_1_1": {
+      "title": "紅蓮の湿地：1-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 1,
+      "status": "source_required"
+    },
+    "distortion": {
+      "title": "時空の歪み",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 2,
+      "status": "source_required"
+    },
+    "settlement": {
+      "title": "集落",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 3,
+      "status": "source_required"
+    },
+    "mirelands_2_1": {
+      "title": "紅蓮の湿地：2-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 4,
+      "status": "source_required"
+    },
+    "lilligant_scene": {
+      "title": "峠クイーン　ドレディア",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 5,
+      "status": "source_required"
+    },
+    "jubilife_2": {
+      "title": "コトブキムラ：2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 6,
+      "status": "source_required"
+    },
+    "coastlands_1_1": {
+      "title": "群青の海岸：1-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 7,
+      "status": "source_required"
+    },
+    "night": {
+      "title": "夜",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 10,
+      "status": "source_required"
+    },
+    "survey_night": {
+      "title": "調査報告：夜",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 11,
+      "status": "source_required"
+    },
+    "coastlands_2_1": {
+      "title": "群青の海岸：2-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 12,
+      "status": "source_required"
+    },
+    "firespit": {
+      "title": "火吹き島",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 13,
+      "status": "source_required"
+    },
+    "arcanine_scene": {
+      "title": "島キング　ウインディ",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 16,
+      "status": "source_required"
+    },
+    "coronet": {
+      "title": "天冠の山麓",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 17,
+      "status": "source_required"
+    },
+    "wayward_cave": {
+      "title": "迷いの洞窟",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 18,
+      "status": "source_required"
+    },
+    "trainer_2": {
+      "title": "戦い：ヒスイの人2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 19,
+      "status": "source_required"
+    },
+    "electrode_scene": {
+      "title": "洞窟キング　マルマイン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 2,
+      "index": 20,
+      "status": "source_required"
+    },
+    "icelands_1_1": {
+      "title": "純白の凍土：1-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 1,
+      "status": "source_required"
+    },
+    "deep_night": {
+      "title": "深夜",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 2,
+      "status": "source_required"
+    },
+    "dawn": {
+      "title": "夜明け",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 3,
+      "status": "source_required"
+    },
+    "icelands_2_1": {
+      "title": "純白の凍土：2-1",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 4,
+      "status": "source_required"
+    },
+    "snowpoint": {
+      "title": "キッサキ神殿",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 5,
+      "status": "source_required"
+    },
+    "avalugg_scene": {
+      "title": "雪原キング　クレベース",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 6,
+      "status": "source_required"
+    },
+    "disaster_wild": {
+      "title": "異変の戦い：ポケモン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 12,
+      "status": "source_required"
+    },
+    "ancient_retreat": {
+      "title": "古の隠れ里",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 13,
+      "status": "source_required"
+    },
+    "lake_cavern": {
+      "title": "湖の空洞",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 14,
+      "status": "source_required"
+    },
+    "stone_portal": {
+      "title": "岩の門",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 15,
+      "status": "source_required"
+    },
+    "sinnoh_temple": {
+      "title": "シンオウ神殿",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 16,
+      "status": "source_required"
+    },
+    "dialga_palkia": {
+      "title": "戦い：ディアルガ・パルキア",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 18,
+      "status": "source_required"
+    },
+    "dialga_palkia_origin": {
+      "title": "戦い：ディアルガ・パルキア(オリジンフォルム)",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 3,
+      "index": 22,
+      "status": "source_required"
+    },
+    "jubilife_3": {
+      "title": "コトブキムラ：3",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 1,
+      "status": "source_required"
+    },
+    "obsidian_1_2": {
+      "title": "黒曜の原野：1-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 3,
+      "status": "source_required"
+    },
+    "obsidian_2_2": {
+      "title": "黒曜の原野：2-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 4,
+      "status": "source_required"
+    },
+    "mirelands_1_2": {
+      "title": "紅蓮の湿地：1-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 5,
+      "status": "source_required"
+    },
+    "mirelands_2_2": {
+      "title": "紅蓮の湿地：2-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 6,
+      "status": "source_required"
+    },
+    "coastlands_1_2": {
+      "title": "群青の海岸：1-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 7,
+      "status": "source_required"
+    },
+    "coastlands_2_2": {
+      "title": "群青の海岸：2-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 8,
+      "status": "source_required"
+    },
+    "icelands_1_2": {
+      "title": "純白の凍土：1-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 9,
+      "status": "source_required"
+    },
+    "icelands_2_2": {
+      "title": "純白の凍土：2-2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 10,
+      "status": "source_required"
+    },
+    "lake": {
+      "title": "湖",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 12,
+      "status": "source_required"
+    },
+    "lake_guardians": {
+      "title": "戦い：ユクシー・アグノム・エムリット",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 13,
+      "status": "source_required"
+    },
+    "special_pokemon": {
+      "title": "戦い：すごいポケモン",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 14,
+      "status": "source_required"
+    },
+    "volo": {
+      "title": "戦い：ウォロ",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 16,
+      "status": "source_required"
+    },
+    "giratina": {
+      "title": "戦い：ギラティナ",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 18,
+      "status": "source_required"
+    },
+    "hall_of_origin": {
+      "title": "はじまりの間",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 20,
+      "status": "source_required"
+    },
+    "arceus": {
+      "title": "戦い：アルセウス",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 21,
+      "status": "source_required"
+    },
+    "arceus_2": {
+      "title": "戦い：アルセウス2",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 22,
+      "status": "source_required"
+    },
+    "arceus_3": {
+      "title": "戦い：アルセウス3",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 23,
+      "status": "source_required"
+    },
+    "arceus_4": {
+      "title": "戦い：アルセウス4",
+      "source": "https://www.suruga-ya.jp/product/detail/340019878?tenpo_cd=200823",
+      "release": "OVCP-0012",
+      "disc": 4,
+      "index": 24,
+      "status": "source_required"
+    }
+  },
+  "contexts": {
+    "obsidian_fieldlands": {
+      "day": "obsidian_1_1",
+      "night": "night",
+      "deep_night": "deep_night",
+      "dawn": "dawn",
+      "alternates": [
+        "obsidian_2_1",
+        "obsidian_1_2",
+        "obsidian_2_2"
+      ],
+      "alternates_policy": "not_bound_pending_in_game_trigger_verification"
+    },
+    "crimson_mirelands": {
+      "day": "mirelands_1_1",
+      "night": "night",
+      "deep_night": "deep_night",
+      "dawn": "dawn",
+      "alternates": [
+        "mirelands_2_1",
+        "mirelands_1_2",
+        "mirelands_2_2"
+      ],
+      "alternates_policy": "not_bound_pending_in_game_trigger_verification"
+    },
+    "cobalt_coastlands": {
+      "day": "coastlands_1_1",
+      "night": "night",
+      "deep_night": "deep_night",
+      "dawn": "dawn",
+      "alternates": [
+        "coastlands_2_1",
+        "coastlands_1_2",
+        "coastlands_2_2"
+      ],
+      "alternates_policy": "not_bound_pending_in_game_trigger_verification"
+    },
+    "alabaster_icelands": {
+      "day": "icelands_1_1",
+      "night": "night",
+      "deep_night": "deep_night",
+      "dawn": "dawn",
+      "alternates": [
+        "icelands_2_1",
+        "icelands_1_2",
+        "icelands_2_2"
+      ],
+      "alternates_policy": "not_bound_pending_in_game_trigger_verification"
+    },
+    "coronet_highlands": {
+      "day": "coronet",
+      "night": "night",
+      "deep_night": "deep_night",
+      "dawn": "dawn"
+    },
+    "jubilife_village": {
+      "default": "jubilife_1",
+      "progression_variants": [
+        "jubilife_2",
+        "jubilife_3"
+      ],
+      "precise_unlock": "unverified_no_automatic_switch",
+      "night_policy": "same_as_current_story_variant"
+    },
+    "prelude_beach_free_roam": {
+      "default": null,
+      "mode": "ambient_only",
+      "note": "Adaptation fallback; no exclusive Prelude Beach title confirmed."
+    },
+    "prologue_story": {
+      "cues": [
+        "beginning",
+        "transfer",
+        "laventon",
+        "hisui_meeting"
+      ],
+      "trigger_policy": "explicit_scene_binding_only"
+    },
+    "practice_field": {
+      "default": null,
+      "mode": "ambient_only",
+      "note": "No separate catalog cue verified; music may be selected by explicit prologue scene."
+    },
+    "galaxy_hall": {
+      "default": "galaxy_hall"
+    },
+    "player_quarters": {
+      "inherit": "jubilife_village",
+      "variant_policy": "interior arrangement not assumed from album numbering"
+    },
+    "jubilife_other_interiors": {
+      "inherit": "jubilife_village",
+      "variant_policy": "no distinct album asset unless separately verified"
+    },
+    "ancient_retreat": {
+      "default": "ancient_retreat"
+    },
+    "diamond_settlement": {
+      "default": "settlement"
+    },
+    "pearl_settlement": {
+      "default": "settlement"
+    },
+    "heartwood": {
+      "default": "heartwood"
+    },
+    "firespit_island": {
+      "default": "firespit"
+    },
+    "wayward_cave": {
+      "default": "wayward_cave"
+    },
+    "stone_portal": {
+      "default": "stone_portal"
+    },
+    "snowpoint_temple": {
+      "default": "snowpoint"
+    },
+    "temple_of_sinnoh": {
+      "default": "sinnoh_temple"
+    },
+    "verity_valor_acuity_caverns": {
+      "default": "lake_cavern"
+    },
+    "other_caves": {
+      "default": null,
+      "mode": "ambient_only",
+      "locations": [
+        "Oreburrow Tunnel",
+        "Solaceon Ruins",
+        "Tidal Passage",
+        "Seaside Hollow",
+        "Turnback Cave",
+        "Lava Dome Sanctum",
+        "Ancient Quarry",
+        "Primeval Grotto",
+        "Crevasse Passage",
+        "Hibernal Cave",
+        "Ice Column Chamber",
+        "Icepeak Cavern",
+        "Secret Hollow"
+      ],
+      "note": "No separate regional cue assigned without verified gameplay evidence."
+    },
+    "noble_arena": {
+      "default": "noble_arena"
+    },
+    "distortion": {
+      "default": "distortion"
+    },
+    "survey_report": {
+      "day": "survey_day",
+      "night": "survey_night"
+    },
+    "encounter_wild": {
+      "alert": "wild_alert",
+      "battle": "wild"
+    },
+    "encounter_alpha": {
+      "alert": "alpha_alert",
+      "battle": "alpha"
+    },
+    "encounter_trainer": {
+      "battle": "trainer",
+      "alternate": "trainer_2",
+      "alternate_policy": "explicit_verified_encounter_only"
+    },
+    "encounter_noble": {
+      "battle": "noble_battle",
+      "intro_by_species": {
+        "KLEAVOR": "kleavor_scene",
+        "LILLIGANT": "lilligant_scene",
+        "ARCANINE": "arcanine_scene",
+        "ELECTRODE": "electrode_scene",
+        "AVALUGG": "avalugg_scene"
+      },
+      "note": "Use explicit Hisuian noble role; not same species as wild or alpha."
+    },
+    "encounter_disaster": {
+      "battle": "disaster_wild",
+      "trigger_policy": "explicit_story_event_only"
+    },
+    "encounter_legendary": {
+      "battle_by_event": {
+        "LAKE_GUARDIANS": "lake_guardians",
+        "DIALGA_PALKIA": "dialga_palkia",
+        "DIALGA_PALKIA_ORIGIN": "dialga_palkia_origin",
+        "GIRATINA": "giratina",
+        "ARCEUS": "arceus",
+        "VOLO": "volo"
+      },
+      "candidate_unverified_generic": "special_pokemon",
+      "unmapped_policy": "fall_back_to_existing_configured_battle_audio_no_claim"
+    },
+    "hall_of_origin": {
+      "default": "hall_of_origin",
+      "battle": "arceus",
+      "phase_candidates": [
+        "arceus_2",
+        "arceus_3",
+        "arceus_4"
+      ],
+      "phase_policy": "requires_verified_phase_map_no_guessed_order"
+    },
+    "verity_valor_acuity_surface": {
+      "default": "lake"
+    }
+  },
+  "policy": {
+    "metadata_vs_binding": "Track titles use Japanese album metadata. Contexts are proposed bindings; this does not attest triggers, playback, licenses or soundtrack files.",
+    "eligibility": "Only play a cue after project authorization and a local asset checksum match. source_required means no asset is authorized or staged by this manifest. Never acquire audio via this data.",
+    "precedence_high_to_low": [
+      "explicit cutscene override",
+      "scripted legendary/noble/trainer battle",
+      "alpha/wild battle",
+      "verified alpha/wild alert",
+      "verified limited zone override (distortion)",
+      "local interior/sublocation",
+      "active regional story variant and game-clock time",
+      "ambient-only or configured game fallback"
+    ],
+    "battle_return": "On result, flee, cancellation or defeat, release battle cue once and re-resolve live return context; do not restart the source map cue if the destination changed; update clock preference after exiting battle.",
+    "transitions": "Crossfade only on actual resolved cue changes; as a proposed default 450 ms on map change, no restart for same cue. An ambient-only slot means stop prior Hisui cue without muting SFX/ambient. Do not loop jingles, one-shot cues, or region variants indiscriminately. Exact original cue timing and loop points unverified.",
+    "outside_time": "Use in-game clock signal, never device wall clock. Day/night/deep-night/dawn are logical states. Shared temporal cues are candidates, not per-region alternate titles verified as night.",
+    "explicit_rejections": [
+      "Do not equate album 1-2 or 2-2 with night versions.",
+      "Do not assign new MapIDs or turn atmosphere data into travel access.",
+      "Do not claim matching files exist just because the album title exists."
+    ]
+  }
+}

@@ -1,0 +1,1226 @@
+{
+  "sources": [
+    "https://legends.arceus.pokemon.com/en-us/story/",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Legends:_Arceus",
+    "https://bulbapedia.bulbagarden.net/wiki/Training_grounds",
+    "https://www.serebii.net/legendsarceus/warden.shtml",
+    "https://www.serebii.net/legendsarceus/noblepokemon.shtml",
+    "https://gamewith.net/pokemon-legends-arceus/article/show/31061",
+    "https://bulbapedia.bulbagarden.net/wiki/Temple_of_Sinnoh",
+    "https://bulbapedia.bulbagarden.net/wiki/Volo",
+    "https://bulbapedia.bulbagarden.net/wiki/Jubilife_Village",
+    "https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Legends%3A_Arceus"
+  ],
+  "scope_note": "Falas em PT-BR autorais; cargos e composição/níveis dos elencos baseados nas fontes. Não inclui movimentos, esforços, IA, captura, balms, gatilho específico ou mapas em produção. retry_on_loss é política proposta de adaptação, não afirmação universal sobre o original. Espécies/formas canônicas requerem resolução ao catálogo Blue.",
+  "npcs": [
+    {
+      "key": "laventon_beach",
+      "name": "Professor Laventon",
+      "region": "Jubilife Village",
+      "place": "Prelude Beach",
+      "role": "tutorial",
+      "dialogue": "Você está bem? Preciso da sua ajuda para recuperar meus três Pokémon.",
+      "availability": {
+        "mission_min": 1
+      }
+    },
+    {
+      "key": "laventon",
+      "name": "Professor Laventon",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · Térreo",
+      "role": "research",
+      "dialogue": "Venha ao meu laboratório para registrar o que descobriu. Sua pesquisa vai ajudar a completar a Pokédex.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "cyllene",
+      "name": "Cyllene",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · Térreo",
+      "role": "survey_rank",
+      "dialogue": "Para integrar o Corpo de Pesquisa, você terá de passar pelo teste de admissão.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "kamado",
+      "name": "Kamado",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · 3º piso",
+      "role": "story",
+      "dialogue": "Sua pesquisa pode ajudar Jubilife a compreender os Pokémon. Quero saber o que aconteceu na sua expedição.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "rei_akari",
+      "name": "Rei ou Akari",
+      "region": "Jubilife Village",
+      "place": "Training Grounds",
+      "role": "rival_dynamic",
+      "dialogue": "Vamos treinar. Quero ver como você e seu parceiro se saem em batalha.",
+      "availability": {
+        "mission_min": 5
+      }
+    },
+    {
+      "key": "beni",
+      "name": "Beni",
+      "region": "Jubilife Village",
+      "place": "The Wallflower",
+      "role": "story",
+      "dialogue": "O prato da casa é mochi de batata. Por enquanto, vamos conversar aqui fora.",
+      "availability": {
+        "mission_min": 1
+      }
+    },
+    {
+      "key": "ress",
+      "name": "Ress",
+      "region": "Jubilife Village",
+      "place": "Front Gate",
+      "role": "expeditions",
+      "dialogue": "Em qual área você vai pesquisar? Informe seu destino antes de sair.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "volo",
+      "name": "Volo",
+      "region": "Jubilife Village",
+      "place": "Front Gate",
+      "role": "trainer_merchant",
+      "dialogue": "Seu Pokémon parece confiar em você. Que tal uma batalha antes de partir?",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "zisu",
+      "name": "Zisu",
+      "region": "Jubilife Village",
+      "place": "Training Grounds",
+      "role": "moves",
+      "dialogue": "Posso ensinar golpes aos seus parceiros. Escolha um Pokémon para começarmos.",
+      "availability": {
+        "mission_min": 5
+      }
+    },
+    {
+      "key": "marie",
+      "name": "Marie",
+      "region": "Jubilife Village",
+      "place": "Pastures",
+      "role": "storage",
+      "dialogue": "Posso cuidar dos Pokémon que não estiverem na sua equipe.",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "choy",
+      "name": "Choy",
+      "region": "Jubilife Village",
+      "place": "General Store",
+      "role": "merchant",
+      "dialogue": "Veja os suprimentos disponíveis antes de partir.",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "anvin",
+      "name": "Anvin",
+      "region": "Jubilife Village",
+      "place": "Craftworks",
+      "role": "craft",
+      "dialogue": "Separe os materiais e use a bancada para fabricar seus itens.",
+      "availability": {
+        "mission_min": 3
+      }
+    },
+    {
+      "key": "anthe",
+      "name": "Anthe",
+      "region": "Jubilife Village",
+      "place": "Clothier",
+      "role": "service",
+      "dialogue": "Posso ajudar você a escolher roupas para as expedições.",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "dagero",
+      "name": "Dagero",
+      "region": "Jubilife Village",
+      "place": "Estúdio de fotografia",
+      "role": "optional_service",
+      "dialogue": "Quer preparar uma foto com um dos seus parceiros?",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "edith",
+      "name": "Edith",
+      "region": "Jubilife Village",
+      "place": "Cabeleireiro",
+      "role": "optional_service",
+      "dialogue": "Quer mudar seu penteado?",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "arezu_salon",
+      "name": "Arezu",
+      "region": "Jubilife Village",
+      "place": "Cabeleireiro",
+      "role": "optional_service",
+      "dialogue": "Posso ajudar você a escolher um penteado para a próxima expedição.",
+      "availability": {
+        "mission_complete": 8
+      }
+    },
+    {
+      "key": "tao_hua",
+      "name": "Tao Hua",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · Subsolo",
+      "role": "optional_requests",
+      "dialogue": "Antes de preparar novas mercadorias, precisamos dos materiais certos.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "pesselle",
+      "name": "Pesselle",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · Térreo",
+      "role": "optional_requests",
+      "dialogue": "O Medical Corps cuida de quem se machuca nas expedições.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "sanqua",
+      "name": "Sanqua",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · 2º piso",
+      "role": "optional_requests",
+      "dialogue": "O Corpo de Construção está sempre trabalhando para melhorar a vila.",
+      "availability": {
+        "mission_min": 2
+      }
+    },
+    {
+      "key": "bagin",
+      "name": "Bagin",
+      "region": "Jubilife Village",
+      "place": "Galaxy Hall · Térreo",
+      "role": "satchel",
+      "dialogue": "Posso mostrar como organizar melhor sua bolsa.",
+      "availability": {
+        "mission_complete": 7
+      }
+    },
+    {
+      "key": "ginter",
+      "name": "Ginter",
+      "region": "Jubilife Village",
+      "place": "Ginkgo Guild Cart",
+      "role": "optional_merchant",
+      "dialogue": "Veja o que a Guilda Ginkgo trouxe de outras regiões.",
+      "availability": {
+        "mission_complete": 2
+      }
+    },
+    {
+      "key": "mai",
+      "name": "Mai",
+      "region": "Obsidian Fieldlands",
+      "place": "Deertrack Path",
+      "role": "warden",
+      "dialogue": "Munchlax vai me ajudar a descobrir se você está pronto para seguir.",
+      "availability": {
+        "mission_min": 5
+      }
+    },
+    {
+      "key": "lian",
+      "name": "Lian",
+      "region": "Obsidian Fieldlands",
+      "place": "Grandtree Arena",
+      "role": "warden",
+      "dialogue": "Eu cuido de Kleavor. Antes de falar dele, quero testar sua força.",
+      "availability": {
+        "mission_min": 7
+      }
+    },
+    {
+      "key": "irida_woods",
+      "name": "Irida",
+      "region": "Obsidian Fieldlands",
+      "place": "Grandtree Arena",
+      "role": "clan_leader",
+      "dialogue": "Precisamos tomar cuidado com Kleavor. Não confunda a fúria com a vontade dele.",
+      "availability": {
+        "mission_min": 7
+      }
+    },
+    {
+      "key": "calaba",
+      "name": "Calaba",
+      "region": "Crimson Mirelands",
+      "place": "Solaceon Ruins",
+      "role": "warden",
+      "dialogue": "Devolva a parte roubada da parede antes de falarmos de Ursaluna.",
+      "availability": {
+        "mission_min": 8
+      }
+    },
+    {
+      "key": "arezu",
+      "name": "Arezu",
+      "region": "Crimson Mirelands",
+      "place": "Scarlet Bog",
+      "role": "warden",
+      "dialogue": "Estou tentando descobrir como ajudar Lilligant.",
+      "availability": {
+        "mission_min": 8
+      }
+    },
+    {
+      "key": "adaman",
+      "name": "Adaman",
+      "region": "Crimson Mirelands",
+      "place": "Diamond Settlement",
+      "role": "clan_leader",
+      "dialogue": "Se vamos escolher um caminho, não temos tempo a perder.",
+      "availability": {
+        "mission_min": 8
+      }
+    },
+    {
+      "key": "palina",
+      "name": "Palina",
+      "region": "Cobalt Coastlands",
+      "place": "Veilstone Cape",
+      "role": "warden",
+      "dialogue": "O pequeno Growlithe ainda não está pronto para assumir o lugar de seu pai.",
+      "availability": {
+        "mission_min": 10
+      }
+    },
+    {
+      "key": "iscan",
+      "name": "Iscan",
+      "region": "Cobalt Coastlands",
+      "place": "Aipom Hill",
+      "role": "warden",
+      "dialogue": "Para preparar o alimento de Basculegion, precisamos da ajuda de um Dusclops.",
+      "availability": {
+        "mission_min": 10
+      }
+    },
+    {
+      "key": "clover",
+      "name": "Clover",
+      "region": "Cobalt Coastlands",
+      "place": "Firespit Island",
+      "role": "bandit",
+      "dialogue": "Não pense que você vai passar sem nos enfrentar.",
+      "availability": {
+        "mission_min": 10
+      }
+    },
+    {
+      "key": "coin",
+      "name": "Coin",
+      "region": "Cobalt Coastlands",
+      "place": "Firespit Island",
+      "role": "bandit",
+      "dialogue": "Se quer seguir, terá de passar por mim.",
+      "availability": {
+        "mission_min": 10
+      }
+    },
+    {
+      "key": "charm",
+      "name": "Charm",
+      "region": "Cobalt Coastlands",
+      "place": "Firespit Island",
+      "role": "bandit",
+      "dialogue": "Vamos ver se você consegue recuperar Growlithe.",
+      "availability": {
+        "mission_min": 10
+      }
+    },
+    {
+      "key": "ingo",
+      "name": "Ingo",
+      "region": "Coronet Highlands",
+      "place": "Wayward Wood",
+      "role": "warden",
+      "dialogue": "Conheço o caminho. Quando estiver pronto, venha comigo por Wayward Cave.",
+      "availability": {
+        "mission_min": 11
+      }
+    },
+    {
+      "key": "melli",
+      "name": "Melli",
+      "region": "Coronet Highlands",
+      "place": "Moonview Arena",
+      "role": "warden",
+      "dialogue": "Você quer se aproximar do nosso nobre? Então prove que pode lidar com ele.",
+      "availability": {
+        "mission_min": 11
+      }
+    },
+    {
+      "key": "gaeric",
+      "name": "Gaeric",
+      "region": "Alabaster Icelands",
+      "place": "Icepeak Arena",
+      "role": "warden",
+      "dialogue": "Se quer encontrar Sabi, primeiro me mostre o que consegue fazer.",
+      "availability": {
+        "mission_min": 12
+      }
+    },
+    {
+      "key": "sabi",
+      "name": "Sabi",
+      "region": "Alabaster Icelands",
+      "place": "Snowpoint Temple",
+      "role": "warden",
+      "dialogue": "Vamos ver se você consegue me alcançar e provar sua força.",
+      "availability": {
+        "mission_min": 12
+      }
+    },
+    {
+      "key": "irida",
+      "name": "Irida",
+      "region": "Alabaster Icelands",
+      "place": "Pearl Settlement",
+      "role": "clan_leader",
+      "dialogue": "O Clã Pérola vai ouvir o que você descobriu.",
+      "availability": {
+        "mission_min": 12
+      }
+    },
+    {
+      "key": "cogita",
+      "name": "Cogita",
+      "region": "Ancient Retreat",
+      "place": "Casa/tenda de Cogita",
+      "role": "story",
+      "dialogue": "As lendas falam de três lagos. Precisamos reunir o que guardam para formar a Red Chain.",
+      "availability": {
+        "mission_min": 13
+      }
+    },
+    {
+      "key": "volo_climax",
+      "name": "Volo",
+      "region": "Coronet Highlands",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "role": "postgame",
+      "dialogue": "Trouxe as Plates? Chegou a hora de esclarecer o que aconteceu nesta montanha.",
+      "availability": {
+        "mission_min": 26
+      }
+    }
+  ],
+  "trainer_battles": [
+    {
+      "key": "volo_entry",
+      "trainer": "Volo",
+      "place": "Front Gate",
+      "mission": 2,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "TOGEPI",
+            "level": 5
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "rival_training",
+      "trainer": "Rei ou Akari",
+      "place": "Training Grounds",
+      "mission": 5,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "PIKACHU",
+            "level": 9
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "mai_request",
+      "trainer": "Mai",
+      "place": "Deertrack Path",
+      "mission": 5,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "MUNCHLAX",
+            "level": 10
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "deertrack_alpha",
+      "trainer": "Alpha Kricketune",
+      "place": "Deertrack Heights",
+      "mission": 5,
+      "kind": "alpha",
+      "teams": [
+        [
+          {
+            "species": "KRICKETUNE",
+            "level": 12
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "lian_guard",
+      "trainer": "Lian",
+      "place": "Grandtree Arena",
+      "mission": 7,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "GOOMY",
+            "level": 15
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "kleavor_noble",
+      "trainer": "Kleavor",
+      "place": "Grandtree Arena",
+      "mission": 7,
+      "kind": "noble",
+      "teams": [
+        [
+          {
+            "species": "KLEAVOR",
+            "level": 18
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "rival_after_kleavor",
+      "trainer": "Rei ou Akari",
+      "place": "Jubilife Village",
+      "mission": 8,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "PIKACHU",
+            "level": 20
+          },
+          {
+            "species": "MIMEJR",
+            "level": 19
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "volo_mirelands",
+      "trainer": "Volo",
+      "place": "Solaceon Ruins",
+      "mission": 8,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "TOGEPI",
+            "level": 22
+          },
+          {
+            "species": "GIBLE",
+            "level": 22
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "coin_ruins",
+      "trainer": "Coin",
+      "place": "Crimson Mirelands",
+      "mission": 8,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "TOXICROAK",
+            "level": 23
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "ursaluna_warden",
+      "trainer": "Ursaluna",
+      "place": "Sludge Mound",
+      "mission": 8,
+      "kind": "wild_story",
+      "teams": [
+        [
+          {
+            "species": "URSALUNA",
+            "level": 26
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "lilligant_noble",
+      "trainer": "Hisuian Lilligant",
+      "place": "Brava Arena",
+      "mission": 8,
+      "kind": "noble",
+      "teams": [
+        [
+          {
+            "species": "LILLIGANT_HISUI",
+            "level": 30
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "irida_coast",
+      "trainer": "Irida",
+      "place": "Cobalt Coastlands",
+      "mission": 10,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "GLACEON",
+            "level": 30
+          },
+          {
+            "species": "EEVEE",
+            "level": 15
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "clover_firespit",
+      "trainer": "Clover",
+      "place": "Firespit Island",
+      "mission": 10,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "ABOMASNOW",
+            "level": 35
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "coin_firespit",
+      "trainer": "Coin",
+      "place": "Firespit Island",
+      "mission": 10,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "TOXICROAK",
+            "level": 34
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "charm_firespit",
+      "trainer": "Charm",
+      "place": "Firespit Island",
+      "mission": 10,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "RHYDON",
+            "level": 34
+          },
+          {
+            "species": "GENGAR",
+            "level": 35
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "arcanine_noble",
+      "trainer": "Hisuian Arcanine",
+      "place": "Molten Arena",
+      "mission": 10,
+      "kind": "noble",
+      "teams": [
+        [
+          {
+            "species": "ARCANINE_HISUI",
+            "level": 36
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "adaman_highlands",
+      "trainer": "Adaman",
+      "place": "Jubilife Village",
+      "mission": 11,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "LEAFEON",
+            "level": 36
+          },
+          {
+            "species": "EEVEE",
+            "level": 18
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "melli_first",
+      "trainer": "Melli",
+      "place": "Coronet Highlands",
+      "mission": 11,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "SKUNTANK",
+            "level": 40
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "ingo_highlands",
+      "trainer": "Ingo",
+      "place": "Coronet Highlands",
+      "mission": 11,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "MACHOKE",
+            "level": 41
+          },
+          {
+            "species": "TANGELA",
+            "level": 41
+          },
+          {
+            "species": "GLISCOR",
+            "level": 42
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "melli_arena",
+      "trainer": "Melli",
+      "place": "Moonview Arena",
+      "mission": 11,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "SKUNTANK",
+            "level": 44
+          },
+          {
+            "species": "ZUBAT",
+            "level": 22
+          },
+          {
+            "species": "SKORUPI",
+            "level": 22
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "format_note": "No original, combate simultâneo de 3 contra 1; a integração deve escolher adaptação explícita."
+    },
+    {
+      "key": "electrode_noble",
+      "trainer": "Hisuian Electrode",
+      "place": "Moonview Arena",
+      "mission": 11,
+      "kind": "noble",
+      "teams": [
+        [
+          {
+            "species": "ELECTRODE_HISUI",
+            "level": 46
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "rival_icelands",
+      "trainer": "Rei ou Akari",
+      "place": "Jubilife Village",
+      "mission": 12,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "MRMIME",
+            "level": 46
+          },
+          {
+            "species": "PIKACHU",
+            "level": 47
+          },
+          {
+            "species": "STARAVIA",
+            "level": 46
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "gaeric_ice",
+      "trainer": "Gaeric",
+      "place": "Icepeak Arena",
+      "mission": 12,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "GLALIE",
+            "level": 48
+          },
+          {
+            "species": "FROSLASS",
+            "level": 24
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "sabi_temple",
+      "trainer": "Sabi",
+      "place": "Snowpoint Temple",
+      "mission": 12,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "RHYPERIOR",
+            "level": 50
+          },
+          {
+            "species": "MAGMORTAR",
+            "level": 30
+          },
+          {
+            "species": "ELECTIVIRE",
+            "level": 30
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "format_note": "Três oponentes simultâneos no jogo de origem; dados de equipe não implementam esse formato."
+    },
+    {
+      "key": "braviary_ride",
+      "trainer": "Hisuian Braviary",
+      "place": "Snowpoint Temple · telhado",
+      "mission": 12,
+      "kind": "wild_story",
+      "teams": [
+        [
+          {
+            "species": "BRAVIARY_HISUI",
+            "level": 54
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "avalugg_noble",
+      "trainer": "Hisuian Avalugg",
+      "place": "Icepeak Arena",
+      "mission": 12,
+      "kind": "noble",
+      "teams": [
+        [
+          {
+            "species": "AVALUGG_HISUI",
+            "level": 56
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "verity_alpha",
+      "trainer": "Alpha Hisuian Goodra",
+      "place": "Verity Cavern",
+      "mission": 14,
+      "kind": "alpha",
+      "teams": [
+        [
+          {
+            "species": "GOODRA_HISUI",
+            "level": 58
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "valor_alpha",
+      "trainer": "Alpha Overqwil",
+      "place": "Valor Cavern",
+      "mission": 15,
+      "kind": "alpha",
+      "teams": [
+        [
+          {
+            "species": "OVERQWIL",
+            "level": 58
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "acuity_alpha",
+      "trainer": "Alpha Hisuian Zoroark",
+      "place": "Acuity Cavern",
+      "mission": 16,
+      "kind": "alpha",
+      "teams": [
+        [
+          {
+            "species": "ZOROARK_HISUI",
+            "level": 58
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "beni_final",
+      "trainer": "Beni",
+      "place": "Stone Portal",
+      "mission": 17,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "MISMAGIUS",
+            "level": 59
+          },
+          {
+            "species": "SNEASLER",
+            "level": 59
+          },
+          {
+            "species": "GARDEVOIR",
+            "level": 60
+          },
+          {
+            "species": "GALLADE",
+            "level": 60
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "kamado_temple",
+      "trainer": "Kamado",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 17,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "BRAVIARY_HISUI",
+            "level": 61
+          },
+          {
+            "species": "GOLEM",
+            "level": 61
+          },
+          {
+            "species": "CLEFABLE",
+            "level": 61
+          },
+          {
+            "species": "SNORLAX",
+            "level": 62
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
+      "key": "dialga_adaman",
+      "trainer": "Dialga",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 17,
+      "kind": "legendary",
+      "teams": [
+        [
+          {
+            "species": "DIALGA",
+            "level": 65
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "branch": "ADAMAN"
+    },
+    {
+      "key": "palkia_irida",
+      "trainer": "Palkia",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 17,
+      "kind": "legendary",
+      "teams": [
+        [
+          {
+            "species": "PALKIA",
+            "level": 65
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "branch": "IRIDA"
+    },
+    {
+      "key": "palkia_origin_adaman",
+      "trainer": "Origin Forme Palkia",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 18,
+      "kind": "legendary_boss",
+      "teams": [
+        [
+          {
+            "species": "PALKIA_ORIGIN",
+            "level": 65
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "branch": "ADAMAN"
+    },
+    {
+      "key": "dialga_origin_irida",
+      "trainer": "Origin Forme Dialga",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 18,
+      "kind": "legendary_boss",
+      "teams": [
+        [
+          {
+            "species": "DIALGA_ORIGIN",
+            "level": 65
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "branch": "IRIDA"
+    },
+    {
+      "key": "kamado_prelude",
+      "trainer": "Kamado",
+      "place": "Prelude Beach",
+      "mission": 25,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "GOLEM",
+            "level": 65
+          },
+          {
+            "species": "BRAVIARY_HISUI",
+            "level": 65
+          },
+          {
+            "species": "CLEFABLE",
+            "level": 65
+          },
+          {
+            "species": "SNORLAX",
+            "level": 66
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": true
+    },
+    {
+      "key": "volo_giratina",
+      "trainer": "Volo e Giratina",
+      "place": "Temple of Sinnoh / Spear Pillar",
+      "mission": 26,
+      "kind": "trainer_then_legendaries",
+      "teams": [
+        [
+          {
+            "species": "SPIRITOMB",
+            "level": 68
+          },
+          {
+            "species": "ROSERADE",
+            "level": 68
+          },
+          {
+            "species": "TOGEKISS",
+            "level": 68
+          },
+          {
+            "species": "ARCANINE_HISUI",
+            "level": 68
+          },
+          {
+            "species": "LUCARIO",
+            "level": 68
+          },
+          {
+            "species": "GARCHOMP",
+            "level": 68
+          }
+        ],
+        [
+          {
+            "species": "GIRATINA",
+            "level": 70
+          }
+        ],
+        [
+          {
+            "species": "GIRATINA_ORIGIN",
+            "level": 70
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false,
+      "restart_on_loss": "full_sequence",
+      "heal_between_teams": false
+    },
+    {
+      "key": "arceus_final",
+      "trainer": "Arceus",
+      "place": "Hall of Origin",
+      "mission": 27,
+      "kind": "legendary_boss",
+      "teams": [
+        [
+          {
+            "species": "ARCEUS",
+            "level": 75
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    }
+  ]
+}

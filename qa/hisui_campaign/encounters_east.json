@@ -1,0 +1,1197 @@
+{
+  "coronet": {
+    "sources": [
+      "https://www.serebii.net/pokearth/hisui/coronethighlands.shtml",
+      "https://www.serebii.net/pokearth/hisui/ancientquarry.shtml",
+      "https://www.serebii.net/pokearth/hisui/bolderollravine.shtml",
+      "https://www.serebii.net/pokearth/hisui/celesticaruins.shtml",
+      "https://www.serebii.net/pokearth/hisui/celesticatrail.shtml",
+      "https://www.serebii.net/pokearth/hisui/clamberclawcliffs.shtml",
+      "https://www.serebii.net/pokearth/hisui/cloudcappass.shtml",
+      "https://www.serebii.net/pokearth/hisui/fabledspring.shtml",
+      "https://www.serebii.net/pokearth/hisui/heavenwardlookout.shtml",
+      "https://www.serebii.net/pokearth/hisui/lonelyspring.shtml",
+      "https://www.serebii.net/pokearth/hisui/primevalgrotto.shtml",
+      "https://www.serebii.net/pokearth/hisui/sacredplaza.shtml",
+      "https://www.serebii.net/pokearth/hisui/sonorouspath.shtml",
+      "https://www.serebii.net/pokearth/hisui/stonetoothrows.shtml",
+      "https://www.serebii.net/pokearth/hisui/waywardcave.shtml",
+      "https://www.serebii.net/pokearth/hisui/waywardwood.shtml"
+    ],
+    "location_tables": {
+      "Highlands Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Mountain Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Summit Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Heavenward Lookout": {
+        "habitat": "land",
+        "slots": [
+          [
+            "PARASECT",
+            35,
+            38,
+            27,
+            "night"
+          ],
+          [
+            "GOLBAT",
+            35,
+            38,
+            26,
+            "night"
+          ],
+          [
+            "PARASECT",
+            35,
+            38,
+            23,
+            "day"
+          ],
+          [
+            "PARAS",
+            20,
+            23,
+            8,
+            "night"
+          ],
+          [
+            "ZUBAT",
+            18,
+            21,
+            8,
+            "night"
+          ],
+          [
+            "LUXIO",
+            26,
+            29,
+            8,
+            "any"
+          ]
+        ]
+      },
+      "Wayward Wood": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GOLBAT",
+            35,
+            38,
+            69,
+            "night"
+          ],
+          [
+            "PARASECT",
+            35,
+            38,
+            30,
+            "night"
+          ],
+          [
+            "STANTLER",
+            35,
+            38,
+            30,
+            "day"
+          ],
+          [
+            "HERACROSS",
+            35,
+            38,
+            30,
+            "day"
+          ],
+          [
+            "GOLDUCK",
+            35,
+            38,
+            27,
+            "night"
+          ],
+          [
+            "GOLDUCK",
+            35,
+            38,
+            23,
+            "day"
+          ]
+        ]
+      },
+      "Sonorous Path": {
+        "habitat": "land",
+        "slots": [
+          [
+            "URSARING",
+            37,
+            40,
+            8,
+            "any"
+          ],
+          [
+            "LUXIO",
+            26,
+            29,
+            5,
+            "any"
+          ],
+          [
+            "LUXRAY",
+            37,
+            40,
+            3,
+            "any"
+          ],
+          [
+            "TEDDIURSA",
+            26,
+            29,
+            2,
+            "any"
+          ],
+          [
+            "SHINX",
+            11,
+            14,
+            2,
+            "any"
+          ]
+        ]
+      },
+      "Lonely Spring": {
+        "habitat": "land",
+        "slots": [
+          [
+            "CARNIVINE",
+            37,
+            40,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Fabled Spring": {
+        "habitat": "land",
+        "slots": [
+          [
+            "CLEFAIRY",
+            43,
+            46,
+            9,
+            "night"
+          ],
+          [
+            "ROSELIA",
+            43,
+            46,
+            8,
+            "any"
+          ],
+          [
+            "BUDEW",
+            43,
+            46,
+            2,
+            "any"
+          ],
+          [
+            "CLEFFA",
+            43,
+            46,
+            1,
+            "night"
+          ]
+        ]
+      },
+      "Celestica Trail": {
+        "habitat": "land",
+        "slots": [
+          [
+            "ONIX",
+            43,
+            46,
+            10,
+            "any"
+          ],
+          [
+            "CHIMECHO",
+            43,
+            46,
+            10,
+            "any"
+          ],
+          [
+            "HIPPOWDON",
+            43,
+            46,
+            8,
+            "any"
+          ],
+          [
+            "RHYHORN",
+            38,
+            41,
+            7,
+            "any"
+          ],
+          [
+            "RHYDON",
+            43,
+            46,
+            3,
+            "any"
+          ],
+          [
+            "HIPPOPOTAS",
+            30,
+            33,
+            2,
+            "any"
+          ]
+        ]
+      },
+      "Bolderoll Ravine": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GRAVELER",
+            43,
+            56,
+            75,
+            "day"
+          ],
+          [
+            "MACHOKE",
+            43,
+            46,
+            23,
+            "day"
+          ],
+          [
+            "HAUNTER",
+            43,
+            56,
+            16,
+            "night"
+          ],
+          [
+            "GEODUDE",
+            21,
+            24,
+            14,
+            "day"
+          ],
+          [
+            "GRAVELER",
+            43,
+            56,
+            12,
+            "night"
+          ],
+          [
+            "MACHOP",
+            24,
+            27,
+            7,
+            "day"
+          ]
+        ]
+      },
+      "Stonetooth Rows": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BRONZOR",
+            29,
+            32,
+            18,
+            "day"
+          ],
+          [
+            "BRONZONG",
+            43,
+            46,
+            9,
+            "day"
+          ],
+          [
+            "MISDREAVUS",
+            43,
+            46,
+            9,
+            "night"
+          ],
+          [
+            "ROTOM",
+            43,
+            46,
+            2,
+            "day"
+          ],
+          [
+            "ROTOM",
+            43,
+            46,
+            1,
+            "night"
+          ]
+        ]
+      },
+      "Clamberclaw Cliffs": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GRAVELER",
+            39,
+            42,
+            52,
+            "day"
+          ],
+          [
+            "HAUNTER",
+            39,
+            42,
+            17,
+            "night"
+          ],
+          [
+            "GLIGAR",
+            39,
+            42,
+            10,
+            "any"
+          ],
+          [
+            "GIBLE",
+            20,
+            23,
+            10,
+            "any"
+          ],
+          [
+            "GEODUDE",
+            21,
+            24,
+            7,
+            "day"
+          ],
+          [
+            "GASTLY",
+            21,
+            24,
+            2,
+            "night"
+          ]
+        ]
+      },
+      "Celestica Ruins": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GRAVELER",
+            39,
+            42,
+            23,
+            "day"
+          ],
+          [
+            "NOSEPASS",
+            39,
+            42,
+            10,
+            "any"
+          ],
+          [
+            "SUDOWOODO",
+            39,
+            42,
+            10,
+            "any"
+          ],
+          [
+            "GLIGAR",
+            39,
+            42,
+            10,
+            "any"
+          ],
+          [
+            "GEODUDE",
+            21,
+            24,
+            7,
+            "day"
+          ],
+          [
+            "GRAVELER",
+            39,
+            42,
+            3,
+            "night"
+          ]
+        ]
+      },
+      "Sacred Plaza": {
+        "habitat": "land",
+        "slots": [
+          [
+            "LUXIO",
+            26,
+            29,
+            187,
+            "day"
+          ],
+          [
+            "HAUNTER",
+            39,
+            56,
+            52,
+            "night"
+          ],
+          [
+            "LUXIO",
+            26,
+            29,
+            34,
+            "night"
+          ],
+          [
+            "VOLTORB_HISUI",
+            55,
+            58,
+            31,
+            "night"
+          ],
+          [
+            "VOLTORB_HISUI",
+            55,
+            58,
+            30,
+            "day"
+          ],
+          [
+            "RHYDON",
+            53,
+            56,
+            24,
+            "day"
+          ]
+        ]
+      },
+      "Moonview Arena": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Cloudcap Pass": {
+        "habitat": "land",
+        "slots": [
+          [
+            "ELECTABUZZ",
+            53,
+            56,
+            63,
+            "any"
+          ],
+          [
+            "LUXRAY",
+            53,
+            56,
+            9,
+            "any"
+          ],
+          [
+            "ELEKID",
+            53,
+            56,
+            6,
+            "any"
+          ],
+          [
+            "LUXIO",
+            26,
+            29,
+            1,
+            "any"
+          ]
+        ]
+      },
+      "Temple of Sinnoh / Spear Pillar": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "bocas de Ancient Quarry e Stone Portal": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "entorno de Primeval Grotto": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "cave_tables": {
+      "Wayward Cave": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GIBLE",
+            20,
+            23,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Ancient Quarry": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BRONZONG",
+            37,
+            40,
+            10,
+            "any"
+          ],
+          [
+            "BRONZOR",
+            29,
+            32,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Primeval Grotto": {
+        "habitat": "land",
+        "slots": [
+          [
+            "NOSEPASS",
+            53,
+            56,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Stone Portal": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "scope": "Selected local sources adapted to walking in a tile engine. Hisuian form symbols require exact native resolver IDs; no fallback to another form."
+  },
+  "alabaster": {
+    "sources": [
+      "https://www.serebii.net/pokearth/hisui/alabastericelands.shtml",
+      "https://www.serebii.net/pokearth/hisui/arena%27sapproach.shtml",
+      "https://www.serebii.net/pokearth/hisui/avalancheslopes.shtml",
+      "https://www.serebii.net/pokearth/hisui/avalugg%27slegacy.shtml",
+      "https://www.serebii.net/pokearth/hisui/bonechillwastes.shtml",
+      "https://www.serebii.net/pokearth/hisui/crevassepassage.shtml",
+      "https://www.serebii.net/pokearth/hisui/glacierterrace.shtml",
+      "https://www.serebii.net/pokearth/hisui/heart%27scrag.shtml",
+      "https://www.serebii.net/pokearth/hisui/hibernalcave.shtml",
+      "https://www.serebii.net/pokearth/hisui/iceboundfalls.shtml",
+      "https://www.serebii.net/pokearth/hisui/icepeakcavern.shtml",
+      "https://www.serebii.net/pokearth/hisui/lakeacuity.shtml",
+      "https://www.serebii.net/pokearth/hisui/snowpointtemple.shtml",
+      "https://www.serebii.net/pokearth/hisui/whiteoutvalley.shtml",
+      "https://www.serebii.net/pokearth/hisui/snowfallhotspring.shtml",
+      "https://www.serebii.net/pokearth/hisui/icecolumnchamber.shtml",
+      "https://bulbapedia.bulbagarden.net/wiki/Secret_Hollow"
+    ],
+    "location_tables": {
+      "Snowfields Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Icepeak Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Whiteout Valley": {
+        "habitat": "land",
+        "slots": [
+          [
+            "AIPOM",
+            43,
+            46,
+            20,
+            "any"
+          ],
+          [
+            "SNORUNT",
+            38,
+            41,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Bonechill Wastes": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SNORUNT",
+            38,
+            41,
+            59,
+            "day"
+          ],
+          [
+            "GLALIE",
+            53,
+            56,
+            30,
+            "day"
+          ],
+          [
+            "BUNEARY",
+            43,
+            46,
+            28,
+            "day"
+          ],
+          [
+            "HAUNTER",
+            43,
+            56,
+            25,
+            "night"
+          ],
+          [
+            "ABOMASNOW",
+            49,
+            52,
+            20,
+            "day"
+          ],
+          [
+            "SNORUNT",
+            38,
+            41,
+            15,
+            "night"
+          ]
+        ]
+      },
+      "Avalugg’s Legacy": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GLALIE",
+            45,
+            48,
+            30,
+            "day"
+          ],
+          [
+            "SWINUB",
+            29,
+            32,
+            29,
+            "day"
+          ],
+          [
+            "PILOSWINE",
+            45,
+            48,
+            29,
+            "day"
+          ],
+          [
+            "BERGMITE",
+            33,
+            36,
+            17,
+            "any"
+          ],
+          [
+            "DRIFBLIM",
+            45,
+            48,
+            16,
+            "night"
+          ],
+          [
+            "BIBAREL",
+            45,
+            48,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Glacier Terrace": {
+        "habitat": "land",
+        "slots": [
+          [
+            "DRIFBLIM",
+            49,
+            52,
+            50,
+            "night"
+          ],
+          [
+            "GLIGAR",
+            49,
+            52,
+            30,
+            "day"
+          ],
+          [
+            "AIPOM",
+            49,
+            52,
+            30,
+            "day"
+          ],
+          [
+            "SNOVER",
+            36,
+            39,
+            30,
+            "day"
+          ],
+          [
+            "SNEASEL_HISUI",
+            49,
+            52,
+            30,
+            "day"
+          ],
+          [
+            "ABOMASNOW",
+            49,
+            52,
+            30,
+            "day"
+          ]
+        ]
+      },
+      "Lake Acuity": {
+        "habitat": "land",
+        "slots": [
+          [
+            "KADABRA",
+            49,
+            52,
+            8,
+            "any"
+          ],
+          [
+            "BRONZONG",
+            49,
+            52,
+            8,
+            "any"
+          ],
+          [
+            "CHINGLING",
+            49,
+            52,
+            8,
+            "any"
+          ],
+          [
+            "CHIMECHO",
+            49,
+            52,
+            2,
+            "any"
+          ],
+          [
+            "ABRA",
+            12,
+            15,
+            2,
+            "any"
+          ],
+          [
+            "BRONZOR",
+            29,
+            32,
+            2,
+            "any"
+          ]
+        ]
+      },
+      "Icebound Falls": {
+        "habitat": "land",
+        "slots": [
+          [
+            "RIOLU",
+            47,
+            50,
+            22,
+            "any"
+          ],
+          [
+            "LUCARIO",
+            47,
+            50,
+            10,
+            "any"
+          ],
+          [
+            "ELEKID",
+            26,
+            29,
+            10,
+            "any"
+          ],
+          [
+            "ELECTABUZZ",
+            47,
+            50,
+            10,
+            "any"
+          ],
+          [
+            "MACHOKE",
+            47,
+            50,
+            6,
+            "any"
+          ],
+          [
+            "MACHOP",
+            33,
+            36,
+            1,
+            "any"
+          ]
+        ]
+      },
+      "Avalanche Slopes": {
+        "habitat": "land",
+        "slots": [
+          [
+            "PILOSWINE",
+            59,
+            62,
+            57,
+            "day"
+          ],
+          [
+            "AIPOM",
+            50,
+            62,
+            44,
+            "day"
+          ],
+          [
+            "SNORUNT",
+            38,
+            41,
+            30,
+            "day"
+          ],
+          [
+            "GLALIE",
+            59,
+            62,
+            30,
+            "day"
+          ],
+          [
+            "DUSCLOPS",
+            50,
+            62,
+            29,
+            "night"
+          ],
+          [
+            "SNORUNT",
+            38,
+            41,
+            15,
+            "night"
+          ]
+        ]
+      },
+      "Arena’s Approach": {
+        "habitat": "land",
+        "slots": [
+          [
+            "MACHOP",
+            24,
+            27,
+            29,
+            "day"
+          ],
+          [
+            "ELECTABUZZ",
+            47,
+            50,
+            23,
+            "any"
+          ],
+          [
+            "MACHOKE",
+            47,
+            50,
+            12,
+            "any"
+          ],
+          [
+            "BERGMITE",
+            33,
+            36,
+            10,
+            "any"
+          ],
+          [
+            "GLIGAR",
+            47,
+            50,
+            10,
+            "any"
+          ],
+          [
+            "DUSCLOPS",
+            47,
+            50,
+            8,
+            "night"
+          ]
+        ]
+      },
+      "Pearl Settlement": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Heart’s Crag": {
+        "habitat": "land",
+        "slots": [
+          [
+            "RALTS",
+            16,
+            19,
+            20,
+            "day"
+          ],
+          [
+            "AMBIPOM",
+            53,
+            56,
+            18,
+            "day"
+          ],
+          [
+            "DRIFBLIM",
+            49,
+            56,
+            12,
+            "night"
+          ],
+          [
+            "AIPOM",
+            53,
+            56,
+            11,
+            "day"
+          ],
+          [
+            "AIPOM",
+            43,
+            46,
+            10,
+            "any"
+          ],
+          [
+            "KIRLIA",
+            26,
+            29,
+            10,
+            "day"
+          ]
+        ]
+      },
+      "Icepeak Arena": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Snowfall Hot Spring": {
+        "habitat": "land",
+        "slots": [
+          [
+            "MACHOKE",
+            47,
+            50,
+            43,
+            "any"
+          ],
+          [
+            "LICKITUNG",
+            47,
+            50,
+            43,
+            "any"
+          ],
+          [
+            "MACHOP",
+            24,
+            27,
+            31,
+            "any"
+          ],
+          [
+            "AIPOM",
+            47,
+            50,
+            31,
+            "any"
+          ],
+          [
+            "BUNEARY",
+            47,
+            50,
+            31,
+            "any"
+          ],
+          [
+            "MUNCHLAX",
+            47,
+            50,
+            3,
+            "any"
+          ]
+        ]
+      },
+      "entrada e telhado de Snowpoint Temple": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "cave_tables": {
+      "Tendas do Pearl Settlement": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Snowpoint Temple · B1F e 1F–4F": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GLALIE",
+            53,
+            56,
+            30,
+            "day"
+          ],
+          [
+            "GRAVELER",
+            59,
+            62,
+            10,
+            "any"
+          ],
+          [
+            "GLALIE",
+            53,
+            56,
+            9,
+            "night"
+          ],
+          [
+            "BRONZONG",
+            51,
+            54,
+            8,
+            "any"
+          ],
+          [
+            "RALTS",
+            16,
+            19,
+            7,
+            "any"
+          ],
+          [
+            "KIRLIA",
+            26,
+            29,
+            3,
+            "any"
+          ]
+        ]
+      },
+      "Crevasse Passage": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BERGMITE",
+            33,
+            36,
+            10,
+            "any"
+          ]
+        ]
+      },
+      "Hibernal Cave": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Ice Column Chamber": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BERGMITE",
+            33,
+            36,
+            100,
+            "day"
+          ]
+        ]
+      },
+      "Icepeak Cavern": {
+        "habitat": "land",
+        "slots": [
+          [
+            "ZORUA_HISUI",
+            26,
+            29,
+            19,
+            "any"
+          ],
+          [
+            "BERGMITE",
+            33,
+            36,
+            10,
+            "any"
+          ],
+          [
+            "MISDREAVUS",
+            49,
+            52,
+            10,
+            "any"
+          ],
+          [
+            "ZOROARK_HISUI",
+            49,
+            52,
+            1,
+            "any"
+          ]
+        ]
+      },
+      "Secret Hollow": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Acuity Cavern": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "scope": "Selected local sources adapted to walking in a tile engine. Hisuian form symbols require exact native resolver IDs; no fallback to another form."
+  }
+}

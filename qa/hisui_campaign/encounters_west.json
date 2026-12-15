@@ -1,0 +1,1488 @@
+{
+  "obsidian": {
+    "sources": [
+      "https://bulbapedia.bulbagarden.net/wiki/Obsidian_Fieldlands",
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_nocturnal_Pokemon"
+    ],
+    "location_tables": {
+      "Fieldlands Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Heights Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Grandtree Arena": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Aspiration Hill": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BIDOOF",
+            2,
+            4,
+            40,
+            "any"
+          ],
+          [
+            "STARLY",
+            2,
+            4,
+            35,
+            "day"
+          ],
+          [
+            "SHINX",
+            3,
+            5,
+            30,
+            "any"
+          ],
+          [
+            "EEVEE",
+            3,
+            5,
+            5,
+            "any"
+          ],
+          [
+            "DRIFLOON",
+            3,
+            6,
+            30,
+            "night"
+          ]
+        ]
+      },
+      "Horseshoe Plains": {
+        "habitat": "land",
+        "slots": [
+          [
+            "PONYTA",
+            3,
+            6,
+            32,
+            "any"
+          ],
+          [
+            "BIDOOF",
+            2,
+            5,
+            27,
+            "any"
+          ],
+          [
+            "BUIZEL",
+            2,
+            5,
+            25,
+            "any"
+          ],
+          [
+            "EEVEE",
+            3,
+            6,
+            7,
+            "any"
+          ],
+          [
+            "DRIFLOON",
+            3,
+            6,
+            25,
+            "night"
+          ]
+        ]
+      },
+      "Grueling Grove": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SHINX",
+            3,
+            7,
+            30,
+            "any"
+          ],
+          [
+            "KRICKETOT",
+            3,
+            7,
+            28,
+            "any"
+          ],
+          [
+            "GEODUDE",
+            5,
+            9,
+            22,
+            "any"
+          ],
+          [
+            "WURMPLE",
+            3,
+            7,
+            20,
+            "any"
+          ]
+        ]
+      },
+      "Worn Bridge": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GEODUDE",
+            8,
+            14,
+            30,
+            "any"
+          ],
+          [
+            "STUNKY",
+            8,
+            15,
+            30,
+            "any"
+          ],
+          [
+            "STARAVIA",
+            8,
+            14,
+            25,
+            "day"
+          ]
+        ]
+      },
+      "Deertrack Path": {
+        "habitat": "land",
+        "slots": [
+          [
+            "KRICKETOT",
+            5,
+            10,
+            40,
+            "any"
+          ],
+          [
+            "GEODUDE",
+            6,
+            12,
+            36,
+            "any"
+          ],
+          [
+            "KRICKETUNE",
+            9,
+            13,
+            15,
+            "any"
+          ],
+          [
+            "ZUBAT",
+            6,
+            10,
+            24,
+            "night"
+          ]
+        ]
+      },
+      "Deertrack Heights": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GEODUDE",
+            8,
+            13,
+            39,
+            "any"
+          ],
+          [
+            "STANTLER",
+            10,
+            16,
+            29,
+            "any"
+          ],
+          [
+            "KRICKETUNE",
+            9,
+            14,
+            25,
+            "any"
+          ]
+        ]
+      },
+      "Windswept Run": {
+        "habitat": "land",
+        "slots": [
+          [
+            "MUNCHLAX",
+            9,
+            15,
+            8,
+            "any"
+          ],
+          [
+            "ABRA",
+            8,
+            15,
+            24,
+            "any"
+          ],
+          [
+            "DRIFLOON",
+            8,
+            14,
+            32,
+            "night"
+          ],
+          [
+            "BUIZEL",
+            7,
+            13,
+            40,
+            "any"
+          ]
+        ]
+      },
+      "Nature’s Pantry": {
+        "habitat": "land",
+        "slots": [
+          [
+            "COMBEE",
+            9,
+            15,
+            30,
+            "any"
+          ],
+          [
+            "PARAS",
+            9,
+            15,
+            30,
+            "any"
+          ],
+          [
+            "GEODUDE",
+            10,
+            16,
+            25,
+            "any"
+          ],
+          [
+            "KRICKETUNE",
+            10,
+            16,
+            15,
+            "any"
+          ]
+        ]
+      },
+      "The Heartwood": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BUNEARY",
+            11,
+            18,
+            30,
+            "any"
+          ],
+          [
+            "SCYTHER",
+            13,
+            19,
+            25,
+            "any"
+          ],
+          [
+            "COMBEE",
+            11,
+            17,
+            22,
+            "any"
+          ],
+          [
+            "BEAUTIFLY",
+            12,
+            18,
+            18,
+            "day"
+          ],
+          [
+            "DUSTOX",
+            12,
+            18,
+            23,
+            "night"
+          ]
+        ]
+      },
+      "Obsidian Falls": {
+        "habitat": "water",
+        "slots": [
+          [
+            "MAGIKARP",
+            14,
+            22,
+            50,
+            "any"
+          ],
+          [
+            "BASCULIN_WHITE_STRIPED",
+            17,
+            24,
+            25,
+            "any"
+          ],
+          [
+            "GYARADOS",
+            25,
+            32,
+            6,
+            "any"
+          ]
+        ]
+      },
+      "Lake Verity": {
+        "habitat": "water",
+        "slots": [
+          [
+            "MAGIKARP",
+            14,
+            22,
+            45,
+            "any"
+          ],
+          [
+            "BASCULIN_WHITE_STRIPED",
+            16,
+            24,
+            36,
+            "any"
+          ]
+        ]
+      },
+      "Sandgem Flats": {
+        "habitat": "land",
+        "slots": [
+          [
+            "ABRA",
+            12,
+            19,
+            35,
+            "any"
+          ],
+          [
+            "STARAVIA",
+            12,
+            19,
+            35,
+            "day"
+          ],
+          [
+            "LUXIO",
+            13,
+            20,
+            25,
+            "any"
+          ],
+          [
+            "DRIFBLIM",
+            14,
+            21,
+            20,
+            "night"
+          ]
+        ]
+      },
+      "Tidewater Dam": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BIDOOF",
+            10,
+            17,
+            40,
+            "any"
+          ],
+          [
+            "BIBAREL",
+            15,
+            22,
+            30,
+            "any"
+          ],
+          [
+            "BUIZEL",
+            12,
+            18,
+            25,
+            "any"
+          ]
+        ]
+      },
+      "Floaro Gardens": {
+        "habitat": "land",
+        "slots": [
+          [
+            "WURMPLE",
+            4,
+            10,
+            35,
+            "any"
+          ],
+          [
+            "BUNEARY",
+            5,
+            10,
+            30,
+            "any"
+          ],
+          [
+            "BEAUTIFLY",
+            9,
+            14,
+            15,
+            "day"
+          ],
+          [
+            "DUSTOX",
+            9,
+            14,
+            20,
+            "night"
+          ]
+        ]
+      },
+      "Ramanas Island": {
+        "habitat": "land",
+        "slots": [
+          [
+            "AIPOM",
+            16,
+            23,
+            38,
+            "any"
+          ],
+          [
+            "AMBIPOM",
+            23,
+            30,
+            12,
+            "any"
+          ],
+          [
+            "COMBEE",
+            15,
+            22,
+            33,
+            "any"
+          ]
+        ]
+      },
+      "Moss Rock": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BUNEARY",
+            11,
+            18,
+            45,
+            "any"
+          ],
+          [
+            "COMBEE",
+            11,
+            17,
+            30,
+            "any"
+          ],
+          [
+            "SCYTHER",
+            13,
+            19,
+            25,
+            "any"
+          ]
+        ]
+      }
+    },
+    "cave_tables": {
+      "Oreburrow Tunnel": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GEODUDE",
+            15,
+            23,
+            40,
+            "any"
+          ],
+          [
+            "GRAVELER",
+            20,
+            27,
+            28,
+            "any"
+          ],
+          [
+            "ZUBAT",
+            15,
+            22,
+            26,
+            "any"
+          ],
+          [
+            "MACHOP",
+            15,
+            22,
+            20,
+            "any"
+          ]
+        ]
+      },
+      "Verity Cavern": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "scope": "Representative local species and level bands. Weights are adapted for RPG Maker RNG, not original spawn odds; alphas, nobles, scripted encounters, weather, outbreaks and distortions are handled separately."
+  },
+  "crimson": {
+    "sources": [
+      "https://bulbapedia.bulbagarden.net/wiki/Crimson_Mirelands",
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_nocturnal_Pokemon"
+    ],
+    "location_tables": {
+      "Mirelands Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Bogbound Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Diamond Settlement": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Brava Arena": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "entorno de Solaceon Ruins": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Golden Lowlands": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BUDEW",
+            16,
+            23,
+            35,
+            "any"
+          ],
+          [
+            "CARNIVINE",
+            18,
+            24,
+            25,
+            "any"
+          ],
+          [
+            "SHINX",
+            16,
+            21,
+            20,
+            "any"
+          ],
+          [
+            "GASTLY",
+            16,
+            23,
+            30,
+            "night"
+          ]
+        ]
+      },
+      "Gapejaw Bog": {
+        "habitat": "land",
+        "slots": [
+          [
+            "CROAGUNK",
+            17,
+            24,
+            35,
+            "any"
+          ],
+          [
+            "BARBOACH",
+            17,
+            23,
+            30,
+            "any"
+          ],
+          [
+            "GASTLY",
+            17,
+            23,
+            28,
+            "night"
+          ]
+        ]
+      },
+      "Sludge Mound": {
+        "habitat": "land",
+        "slots": [
+          [
+            "STUNKY",
+            17,
+            24,
+            36,
+            "any"
+          ],
+          [
+            "CROAGUNK",
+            19,
+            25,
+            30,
+            "any"
+          ],
+          [
+            "HIPPOPOTAS",
+            18,
+            24,
+            30,
+            "any"
+          ],
+          [
+            "GASTLY",
+            18,
+            24,
+            26,
+            "night"
+          ]
+        ]
+      },
+      "Scarlet Bog": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SKORUPI",
+            18,
+            24,
+            35,
+            "any"
+          ],
+          [
+            "CARNIVINE",
+            18,
+            25,
+            27,
+            "any"
+          ],
+          [
+            "CROAGUNK",
+            18,
+            24,
+            25,
+            "any"
+          ],
+          [
+            "GASTLY",
+            18,
+            24,
+            28,
+            "night"
+          ]
+        ]
+      },
+      "Bolderoll Slope": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GEODUDE",
+            19,
+            25,
+            36,
+            "any"
+          ],
+          [
+            "RHYHORN",
+            19,
+            26,
+            33,
+            "any"
+          ],
+          [
+            "GRAVELER",
+            23,
+            29,
+            21,
+            "any"
+          ]
+        ]
+      },
+      "Diamond Heath": {
+        "habitat": "land",
+        "slots": [
+          [
+            "PSYDUCK",
+            19,
+            26,
+            33,
+            "any"
+          ],
+          [
+            "KRICKETUNE",
+            19,
+            25,
+            25,
+            "any"
+          ],
+          [
+            "CARNIVINE",
+            20,
+            26,
+            24,
+            "any"
+          ]
+        ]
+      },
+      "Lake Valor": {
+        "habitat": "water",
+        "slots": [
+          [
+            "MAGIKARP",
+            18,
+            26,
+            45,
+            "any"
+          ],
+          [
+            "BARBOACH",
+            19,
+            27,
+            35,
+            "any"
+          ],
+          [
+            "WHISCASH",
+            24,
+            31,
+            12,
+            "any"
+          ]
+        ]
+      },
+      "Cloudpool Ridge": {
+        "habitat": "land",
+        "slots": [
+          [
+            "TEDDIURSA",
+            20,
+            27,
+            30,
+            "any"
+          ],
+          [
+            "RHYHORN",
+            20,
+            27,
+            26,
+            "any"
+          ],
+          [
+            "STUNKY",
+            19,
+            25,
+            24,
+            "any"
+          ]
+        ]
+      },
+      "Shrouded Ruins": {
+        "habitat": "land",
+        "slots": [
+          [
+            "RALTS",
+            19,
+            26,
+            32,
+            "any"
+          ],
+          [
+            "ROSELIA",
+            21,
+            28,
+            30,
+            "any"
+          ],
+          [
+            "GASTLY",
+            19,
+            26,
+            32,
+            "night"
+          ],
+          [
+            "HAUNTER",
+            23,
+            29,
+            12,
+            "night"
+          ]
+        ]
+      },
+      "Holm of Trials": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GOOMY",
+            21,
+            28,
+            32,
+            "any"
+          ],
+          [
+            "CROAGUNK",
+            20,
+            27,
+            32,
+            "any"
+          ],
+          [
+            "CARNIVINE",
+            20,
+            27,
+            25,
+            "any"
+          ],
+          [
+            "GASTLY",
+            20,
+            27,
+            25,
+            "night"
+          ]
+        ]
+      },
+      "Droning Meadow": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BUDEW",
+            20,
+            27,
+            30,
+            "any"
+          ],
+          [
+            "ROSELIA",
+            22,
+            29,
+            25,
+            "any"
+          ],
+          [
+            "PARAS",
+            20,
+            26,
+            26,
+            "any"
+          ],
+          [
+            "GASTLY",
+            20,
+            26,
+            25,
+            "night"
+          ]
+        ]
+      },
+      "Cottonsedge Prairie": {
+        "habitat": "land",
+        "slots": [
+          [
+            "PETILIL",
+            19,
+            25,
+            38,
+            "any"
+          ],
+          [
+            "PACHIRISU",
+            19,
+            26,
+            24,
+            "any"
+          ],
+          [
+            "ROSELIA",
+            21,
+            28,
+            25,
+            "any"
+          ],
+          [
+            "GASTLY",
+            19,
+            26,
+            22,
+            "night"
+          ]
+        ]
+      },
+      "Ursa’s Ring": {
+        "habitat": "land",
+        "slots": [
+          [
+            "TEDDIURSA",
+            20,
+            27,
+            42,
+            "any"
+          ],
+          [
+            "URSARING",
+            27,
+            33,
+            16,
+            "any"
+          ],
+          [
+            "GASTLY",
+            21,
+            28,
+            30,
+            "night"
+          ]
+        ]
+      }
+    },
+    "cave_tables": {
+      "Solaceon Ruins": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Valor Cavern": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "scope": "Representative local species and level bands. Weights are adapted for RPG Maker RNG, not original spawn odds; alphas, nobles, scripted encounters, weather, outbreaks and distortions are handled separately."
+  },
+  "cobalt": {
+    "sources": [
+      "https://bulbapedia.bulbagarden.net/wiki/Cobalt_Coastlands",
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_nocturnal_Pokemon"
+    ],
+    "location_tables": {
+      "Beachside Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Coastlands Camp": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Molten Arena": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "entorno da casa de Iscan": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Crossing Slope": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GLAMEOW",
+            24,
+            30,
+            35,
+            "any"
+          ],
+          [
+            "SPHEAL",
+            24,
+            30,
+            31,
+            "any"
+          ],
+          [
+            "DRIFBLIM",
+            26,
+            33,
+            25,
+            "night"
+          ]
+        ]
+      },
+      "Ginkgo Landing": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SPHEAL",
+            24,
+            32,
+            40,
+            "any"
+          ],
+          [
+            "GLAMEOW",
+            25,
+            31,
+            29,
+            "any"
+          ],
+          [
+            "DRIFBLIM",
+            26,
+            33,
+            25,
+            "night"
+          ]
+        ]
+      },
+      "Aipom Hill": {
+        "habitat": "land",
+        "slots": [
+          [
+            "AIPOM",
+            25,
+            31,
+            44,
+            "any"
+          ],
+          [
+            "AMBIPOM",
+            30,
+            37,
+            14,
+            "any"
+          ],
+          [
+            "STARAVIA",
+            25,
+            31,
+            25,
+            "day"
+          ]
+        ]
+      },
+      "Bathers’ Lagoon": {
+        "habitat": "land",
+        "slots": [
+          [
+            "BUIZEL",
+            25,
+            31,
+            36,
+            "any"
+          ],
+          [
+            "SPHEAL",
+            25,
+            32,
+            34,
+            "any"
+          ],
+          [
+            "MACHOP",
+            26,
+            32,
+            20,
+            "any"
+          ]
+        ]
+      },
+      "Hideaway Bay": {
+        "habitat": "land",
+        "slots": [
+          [
+            "OCTILLERY",
+            28,
+            36,
+            26,
+            "any"
+          ],
+          [
+            "REMORAID",
+            25,
+            32,
+            32,
+            "any"
+          ],
+          [
+            "DUSKULL",
+            26,
+            33,
+            28,
+            "night"
+          ]
+        ]
+      },
+      "Deadwood Haunt": {
+        "habitat": "land",
+        "slots": [
+          [
+            "CHATOT",
+            26,
+            33,
+            38,
+            "day"
+          ],
+          [
+            "DUSKULL",
+            25,
+            32,
+            32,
+            "night"
+          ],
+          [
+            "DUSCLOPS",
+            31,
+            38,
+            15,
+            "night"
+          ],
+          [
+            "DRIFBLIM",
+            27,
+            35,
+            22,
+            "night"
+          ]
+        ]
+      },
+      "Tombolo Walk": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SPHEAL",
+            25,
+            32,
+            32,
+            "any"
+          ],
+          [
+            "SKORUPI",
+            25,
+            32,
+            30,
+            "any"
+          ],
+          [
+            "STUNKY",
+            25,
+            32,
+            27,
+            "any"
+          ]
+        ]
+      },
+      "Veilstone Cape": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GROWLITHE_HISUI",
+            27,
+            34,
+            34,
+            "any"
+          ],
+          [
+            "GLAMEOW",
+            25,
+            32,
+            35,
+            "any"
+          ],
+          [
+            "PURUGLY",
+            30,
+            37,
+            18,
+            "any"
+          ]
+        ]
+      },
+      "Tranquility Cove": {
+        "habitat": "water",
+        "slots": [
+          [
+            "TENTACOOL",
+            25,
+            33,
+            39,
+            "any"
+          ],
+          [
+            "FINNEON",
+            25,
+            33,
+            35,
+            "any"
+          ],
+          [
+            "REMORAID",
+            24,
+            31,
+            27,
+            "any"
+          ]
+        ]
+      },
+      "Castaway Shore": {
+        "habitat": "land",
+        "slots": [
+          [
+            "MACHOP",
+            26,
+            33,
+            33,
+            "any"
+          ],
+          [
+            "SPHEAL",
+            25,
+            32,
+            30,
+            "any"
+          ],
+          [
+            "GASTRODON",
+            30,
+            37,
+            17,
+            "any"
+          ]
+        ]
+      },
+      "Windbreak Stand": {
+        "habitat": "land",
+        "slots": [
+          [
+            "GROWLITHE_HISUI",
+            27,
+            34,
+            26,
+            "any"
+          ],
+          [
+            "GLAMEOW",
+            25,
+            32,
+            31,
+            "any"
+          ],
+          [
+            "STARAVIA",
+            26,
+            33,
+            26,
+            "day"
+          ]
+        ]
+      },
+      "Spring Path": {
+        "habitat": "water",
+        "slots": [
+          [
+            "BASCULIN_WHITE_STRIPED",
+            27,
+            34,
+            38,
+            "any"
+          ],
+          [
+            "MAGIKARP",
+            25,
+            32,
+            44,
+            "any"
+          ]
+        ]
+      },
+      "Islespy Shore": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SEALEO",
+            28,
+            35,
+            29,
+            "any"
+          ],
+          [
+            "SPHEAL",
+            25,
+            32,
+            40,
+            "any"
+          ],
+          [
+            "GASTRODON",
+            29,
+            37,
+            20,
+            "any"
+          ]
+        ]
+      },
+      "Seagrass Haven": {
+        "habitat": "water",
+        "slots": [
+          [
+            "TENTACOOL",
+            26,
+            34,
+            33,
+            "any"
+          ],
+          [
+            "MANTYKE",
+            26,
+            34,
+            25,
+            "any"
+          ],
+          [
+            "QWILFISH_HISUI",
+            28,
+            35,
+            28,
+            "any"
+          ]
+        ]
+      },
+      "Lunker’s Lair": {
+        "habitat": "water",
+        "slots": [
+          [
+            "BASCULIN_WHITE_STRIPED",
+            25,
+            33,
+            35,
+            "any"
+          ],
+          [
+            "LUMINEON",
+            30,
+            37,
+            23,
+            "any"
+          ],
+          [
+            "TENTACRUEL",
+            29,
+            38,
+            23,
+            "any"
+          ]
+        ]
+      },
+      "Sand’s Reach": {
+        "habitat": "land",
+        "slots": [
+          [
+            "SKORUPI",
+            25,
+            32,
+            35,
+            "any"
+          ],
+          [
+            "STUNKY",
+            25,
+            32,
+            32,
+            "any"
+          ],
+          [
+            "DRAPION",
+            30,
+            37,
+            14,
+            "any"
+          ]
+        ]
+      },
+      "Firespit Island": {
+        "habitat": "land",
+        "slots": [
+          [
+            "MAGMAR",
+            27,
+            35,
+            32,
+            "any"
+          ],
+          [
+            "MAGBY",
+            25,
+            32,
+            18,
+            "any"
+          ],
+          [
+            "GRAVELER",
+            29,
+            36,
+            28,
+            "any"
+          ]
+        ]
+      }
+    },
+    "cave_tables": {
+      "Tidal Passage": {
+        "habitat": "water",
+        "slots": [
+          [
+            "TENTACOOL",
+            25,
+            33,
+            34,
+            "any"
+          ],
+          [
+            "REMORAID",
+            25,
+            32,
+            33,
+            "any"
+          ],
+          [
+            "QWILFISH_HISUI",
+            28,
+            35,
+            25,
+            "any"
+          ]
+        ]
+      },
+      "Seaside Hollow": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Turnback Cave": {
+        "habitat": "safe",
+        "slots": []
+      },
+      "Lava Dome Sanctum": {
+        "habitat": "safe",
+        "slots": []
+      }
+    },
+    "scope": "Representative local species and level bands. Weights are adapted for RPG Maker RNG, not original spawn odds; alphas, nobles, scripted encounters, weather, outbreaks and distortions are handled separately."
+  }
+}

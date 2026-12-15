@@ -1,0 +1,1747 @@
+{
+  "schema": "blue-hisui-story-manifest-v1",
+  "status": "source_contract_unbound",
+  "no_mapids_or_active_portals": true,
+  "contracts": {
+    "hs01_overlap": "HS01 ends after permanent starter choice; on integration translate the proven HS01 flags to completed mission 1 and starter step of mission 2 exactly once. Manifest itself does not integrate the engine.",
+    "practice": "50 temporary balls, 10-ball refill only on exhaustion; three species in any order, third successful target escapes once then can be caught; loans and practice captures do not persist.",
+    "nobles": "Require native arena challenge clear receipt (balms, optional stagger battle opportunities); ordinary trainer or capture win is not equivalent. Permit retry on defeat; never grant rewards on failed proof.",
+    "mission_step_lists": "Ordered by default, except all three captures within mission 21 are independent. Missions 14–16 all depend on 13; 21–25 share mission 20 prerequisite. Regigigas additionally requires the actual Iron Plate from Heatran and the Stone/Icicle Plates before the door, not full completion of all parallel branches.",
+    "origin_branches": {
+      "Adaman": [
+        "Dialga",
+        "Origin Forme Palkia"
+      ],
+      "Irida": [
+        "Palkia",
+        "Origin Forme Dialga"
+      ]
+    },
+    "topology": "Place keys are reference names, not transfers. Require independently validated map ownership, access and return before any hookup.",
+    "arceus_completion": "Native Hisui Pokédex caught flags for every non-Mythical; original solo progression includes Spiritomb, Giratina, and Incarnate Forces quest lines, not mythical save-bonus quests."
+  },
+  "missions": [
+    {
+      "id": 1,
+      "key": "unfamiliar-land",
+      "title": "In an Unfamiliar Land",
+      "region": "jubilife",
+      "requires": [],
+      "actors": [
+        "Arceus",
+        "Laventon",
+        "Rei/Akari",
+        "Beni"
+      ],
+      "steps": [
+        {
+          "key": "wake",
+          "kind": "scene",
+          "place": "prelude-beach",
+          "actor": "Laventon"
+        },
+        {
+          "key": "arc-phone",
+          "kind": "item",
+          "place": "prelude-beach",
+          "grant": [
+            "arc_phone"
+          ]
+        },
+        {
+          "key": "borrow",
+          "kind": "scene",
+          "place": "practice-field",
+          "actor": "Laventon",
+          "grant": [
+            "practice_ball_loan:50"
+          ]
+        },
+        {
+          "key": "catch-all-three",
+          "kind": "tutorial",
+          "place": "practice-field",
+          "actor": "Laventon",
+          "requires": [
+            "arc_phone"
+          ],
+          "grant": [
+            "practice_complete"
+          ]
+        },
+        {
+          "key": "coastal-gate",
+          "kind": "gate",
+          "place": "jubilife-seaside-gate",
+          "requires": [
+            "practice_complete"
+          ]
+        },
+        {
+          "key": "dinner",
+          "kind": "scene",
+          "place": "wallflower",
+          "actor": "Beni"
+        },
+        {
+          "key": "rest",
+          "kind": "scene",
+          "place": "your-quarters",
+          "requires": [
+            "practice_complete"
+          ],
+          "grant": [
+            "first_night"
+          ]
+        }
+      ],
+      "unlock": [
+        "galaxy-hall-introduction"
+      ]
+    },
+    {
+      "id": 2,
+      "key": "entry-trial",
+      "title": "The Galaxy Team’s Entry Trial",
+      "region": "obsidian",
+      "requires": [
+        1
+      ],
+      "actors": [
+        "Cyllene",
+        "Laventon",
+        "Rei/Akari",
+        "Volo"
+      ],
+      "steps": [
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene"
+        },
+        {
+          "key": "starter",
+          "kind": "choice",
+          "place": "galaxy-hall-1f",
+          "actor": "Laventon",
+          "requires": [
+            "first_night"
+          ],
+          "grant": [
+            "starter:rowlet_or_cyndaquil_or_oshawott",
+            "poke_ball:20"
+          ]
+        },
+        {
+          "key": "first-volo",
+          "kind": "battle",
+          "place": "jubilife-front-gate",
+          "actor": "Volo",
+          "battle": "volo-togepi",
+          "requires": [
+            "starter"
+          ]
+        },
+        {
+          "key": "reach-camp",
+          "kind": "expedition",
+          "place": "fieldlands-camp",
+          "requires": [
+            "volo-togepi"
+          ]
+        },
+        {
+          "key": "catch-bidoof",
+          "kind": "capture",
+          "place": "aspiration-hill",
+          "battle": "bidoof",
+          "requires": [
+            "mode:direct"
+          ]
+        },
+        {
+          "key": "catch-starly",
+          "kind": "capture",
+          "place": "aspiration-hill",
+          "battle": "starly",
+          "requires": [
+            "mode:stealth"
+          ]
+        },
+        {
+          "key": "catch-shinx",
+          "kind": "capture",
+          "place": "aspiration-hill",
+          "battle": "shinx",
+          "requires": [
+            "mode:battle"
+          ]
+        },
+        {
+          "key": "report-trial",
+          "kind": "dialogue",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "caught:bidoof",
+            "caught:starly",
+            "caught:shinx"
+          ],
+          "grant": [
+            "survey_uniform",
+            "survey_sandals"
+          ]
+        },
+        {
+          "key": "outfit",
+          "kind": "scene",
+          "place": "your-quarters",
+          "requires": [
+            "survey_uniform"
+          ]
+        },
+        {
+          "key": "meet-kamado",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "survey_uniform"
+          ],
+          "grant": [
+            "survey_corps_member"
+          ]
+        }
+      ],
+      "unlock": [
+        "survey-corps"
+      ]
+    },
+    {
+      "id": 3,
+      "key": "crafting",
+      "title": "The Basics of Crafting",
+      "region": "jubilife",
+      "requires": [
+        2
+      ],
+      "actors": [
+        "Anthe",
+        "Rei/Akari",
+        "Cyllene",
+        "Laventon"
+      ],
+      "steps": [
+        {
+          "key": "craftworks",
+          "kind": "dialogue",
+          "place": "craftworks",
+          "actor": "Rei/Akari",
+          "grant": [
+            "poke_ball_recipe"
+          ]
+        },
+        {
+          "key": "craft",
+          "kind": "craft",
+          "place": "craftworks",
+          "actor": "Rei/Akari",
+          "requires": [
+            "apricorn",
+            "tumblestone"
+          ],
+          "grant": [
+            "craft_poke_ball_validated"
+          ]
+        },
+        {
+          "key": "dex",
+          "kind": "item",
+          "place": "craftworks",
+          "actor": "Laventon",
+          "requires": [
+            "craft_poke_ball_validated"
+          ],
+          "grant": [
+            "hisui_pokedex"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 4,
+      "key": "research-tasks",
+      "title": "Getting to Work on Research Tasks",
+      "region": "obsidian",
+      "requires": [
+        3
+      ],
+      "actors": [
+        "Laventon",
+        "Rei/Akari",
+        "Cyllene"
+      ],
+      "steps": [
+        {
+          "key": "briefing",
+          "kind": "dialogue",
+          "place": "fieldlands-camp",
+          "actor": "Laventon"
+        },
+        {
+          "key": "tasks",
+          "kind": "research",
+          "place": "aspiration-hill",
+          "actor": "Rei/Akari",
+          "requires": [
+            "hisui_pokedex"
+          ]
+        },
+        {
+          "key": "submit",
+          "kind": "research",
+          "place": "fieldlands-camp",
+          "actor": "Laventon"
+        },
+        {
+          "key": "rank-one",
+          "kind": "rank",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "research_points:500"
+          ],
+          "grant": [
+            "survey_rank:1"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 5,
+      "key": "mai",
+      "title": "A Request from Mai",
+      "region": "obsidian",
+      "requires": [
+        4
+      ],
+      "actors": [
+        "Rei/Akari",
+        "Mai",
+        "Laventon",
+        "Wyrdeer"
+      ],
+      "steps": [
+        {
+          "key": "training",
+          "kind": "battle",
+          "place": "training-grounds",
+          "actor": "Rei/Akari",
+          "battle": "rei_akari_pikachu"
+        },
+        {
+          "key": "mai-test",
+          "kind": "battle",
+          "place": "deertrack-path",
+          "actor": "Mai",
+          "battle": "mai_munchlax"
+        },
+        {
+          "key": "alpha",
+          "kind": "battle",
+          "place": "deertrack-heights",
+          "actor": "Mai",
+          "battle": "alpha_kricketune"
+        },
+        {
+          "key": "wyrdeer-appears",
+          "kind": "scene",
+          "place": "deertrack-heights",
+          "actor": "Wyrdeer",
+          "requires": [
+            "alpha_kricketune"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 6,
+      "key": "summoned",
+      "title": "Summoned by Commander Kamado",
+      "region": "jubilife",
+      "requires": [
+        5
+      ],
+      "actors": [
+        "Kamado"
+      ],
+      "steps": [
+        {
+          "key": "briefing",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado"
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 7,
+      "key": "kleavor",
+      "title": "The Frenzy of the Lord of the Woods",
+      "region": "obsidian",
+      "requires": [
+        6
+      ],
+      "actors": [
+        "Kamado",
+        "Cyllene",
+        "Lian",
+        "Irida",
+        "Laventon",
+        "Mai",
+        "Wyrdeer",
+        "Kleavor"
+      ],
+      "steps": [
+        {
+          "key": "orders",
+          "kind": "dialogue",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene"
+        },
+        {
+          "key": "learn",
+          "kind": "dialogue",
+          "place": "grandtree-arena",
+          "actor": "Lian"
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "fieldlands-camp",
+          "actor": "Laventon"
+        },
+        {
+          "key": "ride",
+          "kind": "ride",
+          "place": "heights-camp",
+          "actor": "Mai",
+          "requires": [
+            "alpha_kricketune"
+          ],
+          "grant": [
+            "celestica_flute",
+            "ride:wyrdeer",
+            "mind_plate"
+          ]
+        },
+        {
+          "key": "test",
+          "kind": "battle",
+          "place": "grandtree-arena",
+          "actor": "Irida",
+          "battle": "irida_glaceon"
+        },
+        {
+          "key": "prepare-balms",
+          "kind": "craft",
+          "place": "grandtree-arena",
+          "actor": "Lian",
+          "requires": [
+            "irida_glaceon"
+          ],
+          "grant": [
+            "balm:kleavor"
+          ]
+        },
+        {
+          "key": "quell",
+          "kind": "noble",
+          "place": "grandtree-arena",
+          "actor": "Kleavor",
+          "battle": "noble_kleavor",
+          "requires": [
+            "balm:kleavor"
+          ],
+          "grant": [
+            "insect_plate"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "noble_kleavor"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 8,
+      "key": "arezu",
+      "title": "Arezu’s Predicament",
+      "region": "crimson",
+      "requires": [
+        7
+      ],
+      "actors": [
+        "Arezu",
+        "Kamado",
+        "Calaba",
+        "Volo",
+        "Coin",
+        "Ursaluna",
+        "Lilligant"
+      ],
+      "steps": [
+        {
+          "key": "briefing",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado"
+        },
+        {
+          "key": "rank-two",
+          "kind": "rank",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "research_points:1800"
+          ],
+          "grant": [
+            "survey_rank:2"
+          ]
+        },
+        {
+          "key": "meet-calaba",
+          "kind": "dialogue",
+          "place": "solaceon-ruins",
+          "actor": "Calaba",
+          "requires": [
+            "survey_rank:2"
+          ]
+        },
+        {
+          "key": "recover-fragment",
+          "kind": "battle",
+          "place": "crimson-bandit-camp",
+          "actor": "Coin",
+          "battle": "coin_toxicroak",
+          "grant": [
+            "wall_fragment"
+          ]
+        },
+        {
+          "key": "restore-wall",
+          "kind": "item",
+          "place": "solaceon-ruins",
+          "actor": "Calaba",
+          "requires": [
+            "wall_fragment"
+          ]
+        },
+        {
+          "key": "calm-ursaluna",
+          "kind": "battle",
+          "place": "sludge-mound",
+          "actor": "Ursaluna",
+          "battle": "ursaluna",
+          "grant": [
+            "earth_plate",
+            "ride:ursaluna"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado"
+        },
+        {
+          "key": "find-arezu",
+          "kind": "ride",
+          "place": "crimson-mirelands",
+          "actor": "Arezu",
+          "requires": [
+            "ride:ursaluna"
+          ],
+          "grant": [
+            "arezu_found"
+          ]
+        },
+        {
+          "key": "prepare-balms",
+          "kind": "scene",
+          "place": "brava-arena",
+          "actor": "Arezu",
+          "requires": [
+            "arezu_found"
+          ],
+          "grant": [
+            "balm:lilligant"
+          ]
+        },
+        {
+          "key": "quell",
+          "kind": "noble",
+          "place": "brava-arena",
+          "actor": "Lilligant",
+          "battle": "noble_lilligant",
+          "requires": [
+            "arezu_found",
+            "balm:lilligant"
+          ],
+          "grant": [
+            "meadow_plate"
+          ]
+        },
+        {
+          "key": "report-end",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "noble_lilligant"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 9,
+      "key": "new-mission",
+      "title": "A New Mission",
+      "region": "jubilife",
+      "requires": [
+        8
+      ],
+      "actors": [
+        "Kamado"
+      ],
+      "steps": [
+        {
+          "key": "welcome",
+          "kind": "scene",
+          "place": "prelude-beach",
+          "actor": "Kamado"
+        },
+        {
+          "key": "orders",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado"
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 10,
+      "key": "lordless-island",
+      "title": "The Lordless Island",
+      "region": "cobalt",
+      "requires": [
+        9
+      ],
+      "actors": [
+        "Kamado",
+        "Irida",
+        "Palina",
+        "Iscan",
+        "Miss Fortune sisters",
+        "Arcanine"
+      ],
+      "steps": [
+        {
+          "key": "rank-three",
+          "kind": "rank",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "research_points:3500"
+          ],
+          "grant": [
+            "survey_rank:3"
+          ]
+        },
+        {
+          "key": "irida",
+          "kind": "battle",
+          "place": "beachside-camp",
+          "actor": "Irida",
+          "battle": "irida_glaceon_eevee",
+          "requires": [
+            "survey_rank:3"
+          ]
+        },
+        {
+          "key": "palina",
+          "kind": "dialogue",
+          "place": "veilstone-cape",
+          "actor": "Palina"
+        },
+        {
+          "key": "iscan",
+          "kind": "dialogue",
+          "place": "aipom-hill",
+          "actor": "Iscan"
+        },
+        {
+          "key": "dusclops",
+          "kind": "capture",
+          "place": "deadwood-haunt",
+          "battle": "dusclops",
+          "requires": [
+            "time:night"
+          ]
+        },
+        {
+          "key": "prepare-food",
+          "kind": "scene",
+          "place": "aipom-hill",
+          "actor": "Iscan",
+          "requires": [
+            "caught:dusclops"
+          ],
+          "grant": [
+            "basculegion_food"
+          ]
+        },
+        {
+          "key": "ride",
+          "kind": "ride",
+          "place": "ginkgo-landing",
+          "actor": "Iscan",
+          "requires": [
+            "basculegion_food"
+          ],
+          "grant": [
+            "splash_plate",
+            "ride:basculegion"
+          ]
+        },
+        {
+          "key": "cross",
+          "kind": "ride",
+          "place": "firespit-island",
+          "requires": [
+            "ride:basculegion"
+          ]
+        },
+        {
+          "key": "rescue",
+          "kind": "battle",
+          "place": "firespit-island",
+          "actor": "Miss Fortune sisters",
+          "battle": "firespit_sisters"
+        },
+        {
+          "key": "prepare-balms",
+          "kind": "scene",
+          "place": "molten-arena",
+          "actor": "Palina",
+          "requires": [
+            "firespit_sisters"
+          ],
+          "grant": [
+            "balm:arcanine"
+          ]
+        },
+        {
+          "key": "quell",
+          "kind": "noble",
+          "place": "molten-arena",
+          "actor": "Arcanine",
+          "battle": "noble_arcanine",
+          "requires": [
+            "firespit_sisters",
+            "balm:arcanine"
+          ],
+          "grant": [
+            "flame_plate"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "noble_arcanine"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 11,
+      "key": "scaling",
+      "title": "Scaling Perilous Heights",
+      "region": "coronet",
+      "requires": [
+        10
+      ],
+      "actors": [
+        "Adaman",
+        "Ingo",
+        "Melli",
+        "Electrode",
+        "Kamado"
+      ],
+      "steps": [
+        {
+          "key": "adaman-test",
+          "kind": "battle",
+          "place": "galaxy-hall-3f",
+          "actor": "Adaman",
+          "battle": "adaman_test"
+        },
+        {
+          "key": "rank-four",
+          "kind": "rank",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "research_points:6000"
+          ],
+          "grant": [
+            "survey_rank:4"
+          ]
+        },
+        {
+          "key": "meet-ingo",
+          "kind": "dialogue",
+          "place": "training-grounds",
+          "actor": "Ingo"
+        },
+        {
+          "key": "escort",
+          "kind": "scene",
+          "place": "wayward-cave",
+          "actor": "Ingo",
+          "requires": [
+            "survey_rank:4"
+          ]
+        },
+        {
+          "key": "first-melli",
+          "kind": "battle",
+          "place": "wayward-wood",
+          "actor": "Melli",
+          "battle": "melli_first"
+        },
+        {
+          "key": "quarry",
+          "kind": "scene",
+          "place": "ancient-quarry",
+          "actor": "Ingo",
+          "requires": [
+            "melli_first"
+          ]
+        },
+        {
+          "key": "ingo-test",
+          "kind": "battle",
+          "place": "coronet-highlands",
+          "actor": "Ingo",
+          "battle": "ingo_trial"
+        },
+        {
+          "key": "climb",
+          "kind": "ride",
+          "place": "coronet-highlands",
+          "actor": "Ingo",
+          "requires": [
+            "ingo_trial"
+          ],
+          "grant": [
+            "ride:sneasler",
+            "toxic_plate"
+          ]
+        },
+        {
+          "key": "second-melli",
+          "kind": "battle",
+          "place": "moonview-arena",
+          "actor": "Melli",
+          "battle": "melli_second",
+          "requires": [
+            "ride:sneasler"
+          ]
+        },
+        {
+          "key": "prepare-balms",
+          "kind": "scene",
+          "place": "moonview-arena",
+          "actor": "Melli",
+          "requires": [
+            "melli_second"
+          ],
+          "grant": [
+            "balm:electrode"
+          ]
+        },
+        {
+          "key": "quell",
+          "kind": "noble",
+          "place": "moonview-arena",
+          "actor": "Electrode",
+          "battle": "noble_electrode",
+          "requires": [
+            "melli_second",
+            "balm:electrode"
+          ],
+          "grant": [
+            "zap_plate"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "noble_electrode"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 12,
+      "key": "slumbering",
+      "title": "The Slumbering Lord of the Tundra",
+      "region": "alabaster",
+      "requires": [
+        11
+      ],
+      "actors": [
+        "Gaeric",
+        "Sabi",
+        "Braviary",
+        "Avalugg",
+        "Kamado"
+      ],
+      "steps": [
+        {
+          "key": "rank-five",
+          "kind": "rank",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "research_points:8500"
+          ],
+          "grant": [
+            "survey_rank:5"
+          ]
+        },
+        {
+          "key": "gaeric",
+          "kind": "battle",
+          "place": "icepeak-arena",
+          "actor": "Gaeric",
+          "battle": "gaeric_trial",
+          "requires": [
+            "survey_rank:5"
+          ]
+        },
+        {
+          "key": "find-sabi",
+          "kind": "scene",
+          "place": "alabaster-icelands",
+          "actor": "Sabi"
+        },
+        {
+          "key": "doors",
+          "kind": "puzzle",
+          "place": "snowpoint-temple",
+          "actor": "Sabi"
+        },
+        {
+          "key": "trial",
+          "kind": "battle",
+          "place": "snowpoint-temple-upper",
+          "actor": "Sabi",
+          "battle": "sabi_trial"
+        },
+        {
+          "key": "roof",
+          "kind": "battle",
+          "place": "snowpoint-temple-roof",
+          "actor": "Braviary",
+          "battle": "braviary_trial",
+          "requires": [
+            "sabi_trial"
+          ],
+          "grant": [
+            "ride:braviary",
+            "sky_plate"
+          ]
+        },
+        {
+          "key": "eternal-ice",
+          "kind": "item",
+          "place": "avaluggs-legacy",
+          "requires": [
+            "ride:braviary"
+          ],
+          "grant": [
+            "eternal_ice"
+          ]
+        },
+        {
+          "key": "prepare-balms",
+          "kind": "scene",
+          "place": "icepeak-arena",
+          "actor": "Gaeric",
+          "requires": [
+            "eternal_ice"
+          ],
+          "grant": [
+            "balm:avalugg"
+          ]
+        },
+        {
+          "key": "quell",
+          "kind": "noble",
+          "place": "icepeak-arena",
+          "actor": "Avalugg",
+          "battle": "noble_avalugg",
+          "requires": [
+            "eternal_ice",
+            "balm:avalugg"
+          ],
+          "grant": [
+            "icicle_plate"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "requires": [
+            "noble_avalugg"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 13,
+      "key": "disaster",
+      "title": "Disaster Looming",
+      "region": "hisui",
+      "requires": [
+        12
+      ],
+      "actors": [
+        "Kamado",
+        "Cyllene",
+        "Lian",
+        "Mai",
+        "Volo",
+        "Cogita",
+        "Adaman",
+        "Irida"
+      ],
+      "steps": [
+        {
+          "key": "rift",
+          "kind": "scene",
+          "place": "your-quarters"
+        },
+        {
+          "key": "banishment",
+          "kind": "scene",
+          "place": "galaxy-hall-3f",
+          "actor": "Kamado",
+          "grant": [
+            "jubilife_banished"
+          ]
+        },
+        {
+          "key": "lian",
+          "kind": "dialogue",
+          "place": "grandtree-arena",
+          "actor": "Lian"
+        },
+        {
+          "key": "mai",
+          "kind": "dialogue",
+          "place": "deertrack-heights",
+          "actor": "Mai"
+        },
+        {
+          "key": "retreat",
+          "kind": "scene",
+          "place": "ancient-retreat",
+          "actor": "Volo"
+        },
+        {
+          "key": "cogita",
+          "kind": "dialogue",
+          "place": "cogita-tent",
+          "actor": "Cogita"
+        },
+        {
+          "key": "ally",
+          "kind": "choice",
+          "place": "ancient-retreat",
+          "requires": [
+            "jubilife_banished"
+          ],
+          "grant": [
+            "clan_ally:adaman_or_irida"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 14,
+      "key": "trial-verity",
+      "title": "The Trial of Lake Verity",
+      "region": "obsidian",
+      "requires": [
+        13
+      ],
+      "actors": [
+        "Cogita",
+        "Mesprit",
+        "Adaman/Irida"
+      ],
+      "steps": [
+        {
+          "key": "arrive",
+          "kind": "scene",
+          "place": "lake-verity",
+          "requires": [
+            "clan_ally"
+          ]
+        },
+        {
+          "key": "alpha",
+          "kind": "battle-or-capture",
+          "place": "verity-cavern",
+          "battle": "alpha_hisuian_goodra"
+        },
+        {
+          "key": "trial",
+          "kind": "trial",
+          "place": "verity-cavern",
+          "actor": "Mesprit",
+          "requires": [
+            "resolved:alpha_hisuian_goodra",
+            "answer_emotions"
+          ],
+          "grant": [
+            "mesprits_plume"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 15,
+      "key": "trial-valor",
+      "title": "The Trial of Lake Valor",
+      "region": "crimson",
+      "requires": [
+        13
+      ],
+      "actors": [
+        "Cogita",
+        "Azelf",
+        "Adaman/Irida"
+      ],
+      "steps": [
+        {
+          "key": "arrive",
+          "kind": "scene",
+          "place": "lake-valor",
+          "requires": [
+            "clan_ally"
+          ]
+        },
+        {
+          "key": "alpha",
+          "kind": "battle-or-capture",
+          "place": "valor-cavern",
+          "battle": "alpha_overqwil"
+        },
+        {
+          "key": "trial",
+          "kind": "trial",
+          "place": "valor-cavern",
+          "actor": "Azelf",
+          "requires": [
+            "resolved:alpha_overqwil",
+            "persist_with_balms"
+          ],
+          "grant": [
+            "azelfs_fang"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 16,
+      "key": "trial-acuity",
+      "title": "The Trial of Lake Acuity",
+      "region": "alabaster",
+      "requires": [
+        13
+      ],
+      "actors": [
+        "Cogita",
+        "Uxie",
+        "Adaman/Irida"
+      ],
+      "steps": [
+        {
+          "key": "arrive",
+          "kind": "scene",
+          "place": "lake-acuity",
+          "requires": [
+            "clan_ally"
+          ]
+        },
+        {
+          "key": "alpha",
+          "kind": "battle-or-capture",
+          "place": "acuity-cavern",
+          "battle": "alpha_hisuian_zoroark"
+        },
+        {
+          "key": "trial",
+          "kind": "trial",
+          "place": "acuity-cavern",
+          "actor": "Uxie",
+          "requires": [
+            "resolved:alpha_hisuian_zoroark",
+            "answer_eyes_60131"
+          ],
+          "grant": [
+            "uxies_claw"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 17,
+      "key": "atop-coronet",
+      "title": "Atop Mount Coronet",
+      "region": "coronet",
+      "requires": [
+        14,
+        15,
+        16
+      ],
+      "actors": [
+        "Cyllene",
+        "Cogita",
+        "Beni",
+        "Kamado",
+        "Dialga/Palkia"
+      ],
+      "steps": [
+        {
+          "key": "forge",
+          "kind": "scene",
+          "place": "shrouded-ruins",
+          "actor": "Cogita",
+          "requires": [
+            "mesprits_plume",
+            "azelfs_fang",
+            "uxies_claw"
+          ],
+          "grant": [
+            "red_chain"
+          ]
+        },
+        {
+          "key": "rejoin",
+          "kind": "dialogue",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene",
+          "requires": [
+            "red_chain"
+          ]
+        },
+        {
+          "key": "beni",
+          "kind": "battle",
+          "place": "stone-portal",
+          "actor": "Beni",
+          "battle": "beni_trial"
+        },
+        {
+          "key": "kamado",
+          "kind": "battle",
+          "place": "temple-of-sinnoh",
+          "actor": "Kamado",
+          "battle": "kamado_trial",
+          "requires": [
+            "beni_trial"
+          ]
+        },
+        {
+          "key": "first",
+          "kind": "capture",
+          "place": "temple-of-sinnoh",
+          "battle": "first_legend",
+          "requires": [
+            "red_chain",
+            "kamado_trial"
+          ],
+          "grant": [
+            "first_legend:adaman_dialga_or_irida_palkia",
+            "red_chain_broken"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 18,
+      "key": "counterpart",
+      "title": "The Counterpart",
+      "region": "coronet",
+      "requires": [
+        17
+      ],
+      "actors": [
+        "Laventon",
+        "Miss Fortune sisters",
+        "Adaman/Irida",
+        "Dialga/Palkia"
+      ],
+      "steps": [
+        {
+          "key": "ore",
+          "kind": "battle",
+          "place": "primeval-grotto",
+          "actor": "Charm",
+          "battle": "charm_trial",
+          "requires": [
+            "red_chain_broken"
+          ],
+          "grant": [
+            "origin_ore"
+          ]
+        },
+        {
+          "key": "laventon",
+          "kind": "craft",
+          "place": "galaxy-hall-1f",
+          "actor": "Laventon",
+          "requires": [
+            "origin_ore"
+          ],
+          "grant": [
+            "origin_ball"
+          ]
+        },
+        {
+          "key": "counterpart",
+          "kind": "origin-noble",
+          "place": "temple-of-sinnoh",
+          "battle": "counterpart_origin",
+          "requires": [
+            "origin_ball",
+            "first_legend"
+          ],
+          "grant": [
+            "counterpart:adaman_origin_palkia_or_irida_origin_dialga",
+            "credits_rolled"
+          ]
+        }
+      ],
+      "unlock": [
+        "postgame"
+      ]
+    },
+    {
+      "id": 19,
+      "key": "new-dawn",
+      "title": "A New Day Dawns",
+      "region": "jubilife",
+      "requires": [
+        18
+      ],
+      "actors": [
+        "Cyllene"
+      ],
+      "steps": [
+        {
+          "key": "wake",
+          "kind": "scene",
+          "place": "your-quarters",
+          "requires": [
+            "credits_rolled"
+          ]
+        },
+        {
+          "key": "survey",
+          "kind": "dialogue",
+          "place": "galaxy-hall-1f",
+          "actor": "Cyllene"
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 20,
+      "key": "myths",
+      "title": "The Researcher of Myths",
+      "region": "hisui",
+      "requires": [
+        19
+      ],
+      "actors": [
+        "Cyllene",
+        "Volo",
+        "Cogita"
+      ],
+      "steps": [
+        {
+          "key": "heights",
+          "kind": "dialogue",
+          "place": "heights-camp",
+          "actor": "Volo"
+        },
+        {
+          "key": "alpha",
+          "kind": "battle-or-capture",
+          "place": "grueling-grove",
+          "battle": "alpha_vespiquen",
+          "grant": [
+            "stone_plate"
+          ]
+        },
+        {
+          "key": "consult",
+          "kind": "dialogue",
+          "place": "cogita-tent",
+          "actor": "Cogita",
+          "requires": [
+            "stone_plate"
+          ],
+          "grant": [
+            "plate_investigations_open"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 21,
+      "key": "lakes-plate",
+      "title": "The Plate of the Lakes",
+      "region": "hisui",
+      "requires": [
+        20
+      ],
+      "actors": [
+        "Cogita",
+        "Mesprit",
+        "Azelf",
+        "Uxie"
+      ],
+      "steps": [
+        {
+          "key": "mesprit",
+          "kind": "capture",
+          "place": "verity-cavern",
+          "actor": "Mesprit",
+          "battle": "mesprit"
+        },
+        {
+          "key": "azelf",
+          "kind": "capture",
+          "place": "valor-cavern",
+          "actor": "Azelf",
+          "battle": "azelf"
+        },
+        {
+          "key": "uxie",
+          "kind": "capture",
+          "place": "acuity-cavern",
+          "actor": "Uxie",
+          "battle": "uxie"
+        },
+        {
+          "key": "plate",
+          "kind": "item",
+          "place": "hisui-lake-trials",
+          "requires": [
+            "caught:mesprit",
+            "caught:azelf",
+            "caught:uxie"
+          ],
+          "grant": [
+            "draco_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 22,
+      "key": "firespit-plate",
+      "title": "The Plate of Firespit Island",
+      "region": "cobalt",
+      "requires": [
+        20
+      ],
+      "actors": [
+        "Cogita",
+        "Iscan",
+        "Palina",
+        "Heatran"
+      ],
+      "steps": [
+        {
+          "key": "heatran",
+          "kind": "capture",
+          "place": "lava-dome-sanctum",
+          "actor": "Heatran",
+          "battle": "heatran",
+          "requires": [
+            "ride:basculegion"
+          ],
+          "grant": [
+            "iron_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 23,
+      "key": "moonview-plate",
+      "title": "The Plate of Moonview Arena",
+      "region": "coronet",
+      "requires": [
+        20
+      ],
+      "actors": [
+        "Cogita",
+        "Melli",
+        "Cresselia"
+      ],
+      "steps": [
+        {
+          "key": "cresselia",
+          "kind": "capture",
+          "place": "moonview-arena",
+          "actor": "Cresselia",
+          "battle": "cresselia",
+          "grant": [
+            "dread_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 24,
+      "key": "snowpoint-plate",
+      "title": "The Plate of Snowpoint Temple",
+      "region": "alabaster",
+      "requires": [
+        20
+      ],
+      "actors": [
+        "Cogita",
+        "Regigigas"
+      ],
+      "steps": [
+        {
+          "key": "open-door",
+          "kind": "puzzle",
+          "place": "snowpoint-temple-b1f",
+          "requires": [
+            "stone_plate",
+            "icicle_plate",
+            "iron_plate"
+          ]
+        },
+        {
+          "key": "regigigas",
+          "kind": "capture",
+          "place": "snowpoint-temple-b1f",
+          "actor": "Regigigas",
+          "battle": "regigigas",
+          "grant": [
+            "blank_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 25,
+      "key": "prelude-plate",
+      "title": "The Plate of Prelude Beach",
+      "region": "jubilife",
+      "requires": [
+        20
+      ],
+      "actors": [
+        "Cogita",
+        "Kamado"
+      ],
+      "steps": [
+        {
+          "key": "rematch",
+          "kind": "battle",
+          "place": "prelude-beach",
+          "actor": "Kamado",
+          "battle": "kamado_rematch",
+          "grant": [
+            "fist_plate"
+          ]
+        },
+        {
+          "key": "report",
+          "kind": "dialogue",
+          "place": "cogita-tent",
+          "actor": "Cogita",
+          "requires": [
+            "fist_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 26,
+      "key": "remaining-plates",
+      "title": "Seeking the Remaining Plates",
+      "region": "coronet",
+      "requires": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "actors": [
+        "Cogita",
+        "Volo",
+        "Giratina"
+      ],
+      "steps": [
+        {
+          "key": "wood",
+          "kind": "trade",
+          "place": "cogita-tent",
+          "actor": "Cogita",
+          "requires": [
+            "wood:3"
+          ],
+          "grant": [
+            "pixie_plate"
+          ]
+        },
+        {
+          "key": "plaza",
+          "kind": "dialogue",
+          "place": "sacred-plaza",
+          "actor": "Volo",
+          "requires": [
+            "plates:17"
+          ]
+        },
+        {
+          "key": "volo",
+          "kind": "battle",
+          "place": "temple-of-sinnoh",
+          "actor": "Volo",
+          "battle": "volo_final",
+          "requires": [
+            "plates:17"
+          ]
+        },
+        {
+          "key": "giratina",
+          "kind": "battle-sequence",
+          "place": "temple-of-sinnoh",
+          "actor": "Giratina",
+          "battle": "giratina_altered_then_origin",
+          "requires": [
+            "volo_final"
+          ],
+          "grant": [
+            "spooky_plate",
+            "azure_flute"
+          ]
+        }
+      ],
+      "unlock": []
+    },
+    {
+      "id": 27,
+      "key": "deified",
+      "title": "The Deified Pokémon",
+      "region": "coronet",
+      "requires": [
+        26
+      ],
+      "actors": [
+        "Arceus"
+      ],
+      "steps": [
+        {
+          "key": "seek-all",
+          "kind": "dex",
+          "place": "hisui",
+          "requires": [
+            "hisui_dex:all_non_mythicals_caught"
+          ]
+        },
+        {
+          "key": "flute",
+          "kind": "scene",
+          "place": "temple-of-sinnoh",
+          "requires": [
+            "azure_flute",
+            "hisui_dex:all_non_mythicals_caught"
+          ]
+        },
+        {
+          "key": "arceus",
+          "kind": "noble",
+          "place": "hall-of-origin",
+          "actor": "Arceus",
+          "battle": "arceus_challenge",
+          "requires": [
+            "azure_flute"
+          ],
+          "grant": [
+            "arceus",
+            "legend_plate"
+          ]
+        }
+      ],
+      "unlock": []
+    }
+  ],
+  "source": [
+    "https://bulbapedia.bulbagarden.net/wiki/Task_(Legends:_Arceus)",
+    "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Legends:_Arceus",
+    "https://www.serebii.net/legendsarceus/missions.shtml",
+    "https://legends.arceus.pokemon.com/en-gb/gameplay/"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "hisui-hs02-scripted-fights-v1",
+  "sources": [
+    "https://bulbapedia.bulbagarden.net/wiki/Task_(Legends:_Arceus)",
+    "https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_(Legends:_Arceus)",
+    "https://bulbapedia.bulbagarden.net/wiki/Primeval_Grotto"
+  ],
+  "aliases": {
+    "volo-togepi": "volo_entry",
+    "rei_akari_pikachu": "rival_training",
+    "mai_munchlax": "mai_request",
+    "alpha_kricketune": "deertrack_alpha",
+    "irida_glaceon": {
+      "scripted": "irida_woods"
+    },
+    "noble_kleavor": "kleavor_noble",
+    "coin_toxicroak": "coin_ruins",
+    "ursaluna": "ursaluna_warden",
+    "noble_lilligant": "lilligant_noble",
+    "irida_glaceon_eevee": "irida_coast",
+    "firespit_sisters": [
+      "clover_firespit",
+      "coin_firespit",
+      "charm_firespit"
+    ],
+    "noble_arcanine": "arcanine_noble",
+    "adaman_test": "adaman_highlands",
+    "melli_first": "melli_first",
+    "ingo_trial": "ingo_highlands",
+    "melli_second": "melli_arena",
+    "noble_electrode": "electrode_noble",
+    "gaeric_trial": "gaeric_ice",
+    "sabi_trial": "sabi_temple",
+    "braviary_trial": "braviary_ride",
+    "noble_avalugg": "avalugg_noble",
+    "alpha_hisuian_goodra": "verity_alpha",
+    "alpha_overqwil": "valor_alpha",
+    "alpha_hisuian_zoroark": "acuity_alpha",
+    "beni_trial": "beni_final",
+    "kamado_trial": "kamado_temple",
+    "first_legend": {
+      "diamond": "dialga_adaman",
+      "pearl": "palkia_irida"
+    },
+    "counterpart_origin": {
+      "diamond": "palkia_origin_adaman",
+      "pearl": "dialga_origin_irida"
+    },
+    "kamado_rematch": "kamado_prelude",
+    "volo_final": {
+      "trainer": "volo_giratina",
+      "rounds": [
+        0
+      ]
+    },
+    "giratina_altered_then_origin": {
+      "trainer": "volo_giratina",
+      "rounds": [
+        1,
+        2
+      ]
+    },
+    "arceus_challenge": "arceus_final"
+  },
+  "scripted": {
+    "irida_woods": {
+      "species": "GLACEON",
+      "level": 17,
+      "gate": "win"
+    },
+    "alpha_vespiquen": {
+      "species": "VESPIQUEN",
+      "level": 60,
+      "alpha": true,
+      "gate": "win_or_capture"
+    },
+    "mesprit": {
+      "species": "MESPRIT",
+      "level": 70,
+      "gate": "capture"
+    },
+    "azelf": {
+      "species": "AZELF",
+      "level": 70,
+      "gate": "capture"
+    },
+    "uxie": {
+      "species": "UXIE",
+      "level": 70,
+      "gate": "capture"
+    },
+    "heatran": {
+      "species": "HEATRAN",
+      "level": 70,
+      "gate": "capture"
+    },
+    "cresselia": {
+      "species": "CRESSELIA",
+      "level": 70,
+      "gate": "capture"
+    },
+    "regigigas": {
+      "species": "REGIGIGAS",
+      "level": 70,
+      "gate": "capture"
+    },
+    "charm_trial": {
+      "trainer": "Charm",
+      "teams": [
+        [
+          {
+            "species": "RHYDON",
+            "level": 61
+          },
+          {
+            "species": "GENGAR",
+            "level": 62
+          }
+        ]
+      ],
+      "gate": "win"
+    }
+  },
+  "excluded_from_random": [
+    "MESPRIT",
+    "AZELF",
+    "UXIE",
+    "HEATRAN",
+    "CRESSELIA",
+    "REGIGIGAS",
+    "DIALGA",
+    "PALKIA",
+    "GIRATINA",
+    "ARCEUS"
+  ],
+  "restart_policy": {
+    "firespit_sisters": "continue_last_defeated_segment",
+    "volo_giratina": "restart_from_volo_on_loss",
+    "volo_giratina_heal_between_rounds": false
+  }
+}

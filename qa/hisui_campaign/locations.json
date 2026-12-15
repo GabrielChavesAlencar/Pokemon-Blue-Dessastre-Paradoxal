@@ -1,0 +1,1336 @@
+{
+  "schema": "hisui-hs02-locations-v1",
+  "engine_binding": false,
+  "regions": {
+    "jubilife": {
+      "asset_slug": "jubi",
+      "size": [
+        128,
+        135
+      ],
+      "markers": [
+        {
+          "name": "Prelude Beach",
+          "xy": [
+            137,
+            630
+          ],
+          "approx": false,
+          "tile": [
+            22,
+            111
+          ]
+        },
+        {
+          "name": "Practice Field",
+          "xy": [
+            423,
+            576
+          ],
+          "approx": false,
+          "tile": [
+            89,
+            99
+          ]
+        },
+        {
+          "name": "Seaside Gate",
+          "xy": [
+            307,
+            447
+          ],
+          "approx": false,
+          "tile": [
+            62,
+            68
+          ]
+        },
+        {
+          "name": "Canala Avenue",
+          "xy": [
+            307,
+            370
+          ],
+          "approx": false,
+          "tile": [
+            62,
+            50
+          ]
+        },
+        {
+          "name": "Canala Bridge",
+          "xy": [
+            304,
+            300
+          ],
+          "approx": false,
+          "tile": [
+            61,
+            34
+          ]
+        },
+        {
+          "name": "Floaro Main Street",
+          "xy": [
+            337,
+            276
+          ],
+          "approx": false,
+          "tile": [
+            69,
+            28
+          ]
+        },
+        {
+          "name": "Front Gate",
+          "xy": [
+            444,
+            251
+          ],
+          "approx": false,
+          "tile": [
+            94,
+            22
+          ]
+        },
+        {
+          "name": "Pastures",
+          "xy": [
+            414,
+            355
+          ],
+          "approx": false,
+          "tile": [
+            87,
+            47
+          ]
+        },
+        {
+          "name": "Farm",
+          "xy": [
+            191,
+            380
+          ],
+          "approx": false,
+          "tile": [
+            34,
+            52
+          ]
+        },
+        {
+          "name": "Training Grounds",
+          "xy": [
+            165,
+            214
+          ],
+          "approx": false,
+          "tile": [
+            28,
+            13
+          ]
+        },
+        {
+          "name": "Folk Shrine",
+          "xy": [
+            173,
+            146
+          ],
+          "approx": true,
+          "tile": [
+            30,
+            0
+          ]
+        },
+        {
+          "name": "Ginkgo Guild Cart",
+          "xy": [
+            344,
+            252
+          ],
+          "approx": true,
+          "tile": [
+            70,
+            22
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "obsidian": {
+      "asset_slug": "obs",
+      "size": [
+        127,
+        112
+      ],
+      "markers": [
+        {
+          "name": "Fieldlands Camp",
+          "xy": [
+            231,
+            217
+          ],
+          "approx": false,
+          "tile": [
+            44,
+            13
+          ]
+        },
+        {
+          "name": "Heights Camp",
+          "xy": [
+            380,
+            417
+          ],
+          "approx": true,
+          "tile": [
+            79,
+            60
+          ]
+        },
+        {
+          "name": "Aspiration Hill",
+          "xy": [
+            262,
+            288
+          ],
+          "approx": false,
+          "tile": [
+            51,
+            30
+          ]
+        },
+        {
+          "name": "Horseshoe Plains",
+          "xy": [
+            362,
+            260
+          ],
+          "approx": false,
+          "tile": [
+            74,
+            23
+          ]
+        },
+        {
+          "name": "Grueling Grove",
+          "xy": [
+            465,
+            235
+          ],
+          "approx": false,
+          "tile": [
+            99,
+            17
+          ]
+        },
+        {
+          "name": "Worn Bridge",
+          "xy": [
+            440,
+            323
+          ],
+          "approx": true,
+          "tile": [
+            93,
+            38
+          ]
+        },
+        {
+          "name": "Deertrack Path",
+          "xy": [
+            305,
+            352
+          ],
+          "approx": false,
+          "tile": [
+            61,
+            45
+          ]
+        },
+        {
+          "name": "Deertrack Heights",
+          "xy": [
+            363,
+            385
+          ],
+          "approx": false,
+          "tile": [
+            75,
+            52
+          ]
+        },
+        {
+          "name": "Windswept Run",
+          "xy": [
+            286,
+            447
+          ],
+          "approx": false,
+          "tile": [
+            56,
+            67
+          ]
+        },
+        {
+          "name": "Nature’s Pantry",
+          "xy": [
+            388,
+            475
+          ],
+          "approx": false,
+          "tile": [
+            80,
+            74
+          ]
+        },
+        {
+          "name": "The Heartwood",
+          "xy": [
+            455,
+            592
+          ],
+          "approx": false,
+          "tile": [
+            96,
+            101
+          ]
+        },
+        {
+          "name": "Grandtree Arena",
+          "xy": [
+            480,
+            401
+          ],
+          "approx": false,
+          "tile": [
+            102,
+            56
+          ]
+        },
+        {
+          "name": "Obsidian Falls",
+          "xy": [
+            147,
+            378
+          ],
+          "approx": false,
+          "tile": [
+            24,
+            51
+          ]
+        },
+        {
+          "name": "Lake Verity",
+          "xy": [
+            174,
+            517
+          ],
+          "approx": false,
+          "tile": [
+            30,
+            84
+          ]
+        },
+        {
+          "name": "Sandgem Flats",
+          "xy": [
+            150,
+            257
+          ],
+          "approx": false,
+          "tile": [
+            24,
+            22
+          ]
+        },
+        {
+          "name": "Tidewater Dam",
+          "xy": [
+            235,
+            568
+          ],
+          "approx": true,
+          "tile": [
+            44,
+            96
+          ]
+        },
+        {
+          "name": "Floaro Gardens",
+          "xy": [
+            383,
+            530
+          ],
+          "approx": false,
+          "tile": [
+            79,
+            87
+          ]
+        },
+        {
+          "name": "Ramanas Island",
+          "xy": [
+            433,
+            558
+          ],
+          "approx": false,
+          "tile": [
+            91,
+            93
+          ]
+        },
+        {
+          "name": "Moss Rock",
+          "xy": [
+            476,
+            544
+          ],
+          "approx": true,
+          "tile": [
+            101,
+            90
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "crimson": {
+      "asset_slug": "mire",
+      "size": [
+        126,
+        112
+      ],
+      "markers": [
+        {
+          "name": "Mirelands Camp",
+          "xy": [
+            174,
+            361
+          ],
+          "approx": false,
+          "tile": [
+            30,
+            48
+          ]
+        },
+        {
+          "name": "Bogbound Camp",
+          "xy": [
+            327,
+            508
+          ],
+          "approx": true,
+          "tile": [
+            66,
+            82
+          ]
+        },
+        {
+          "name": "Golden Lowlands",
+          "xy": [
+            177,
+            408
+          ],
+          "approx": false,
+          "tile": [
+            30,
+            59
+          ]
+        },
+        {
+          "name": "Gapejaw Bog",
+          "xy": [
+            224,
+            486
+          ],
+          "approx": false,
+          "tile": [
+            41,
+            77
+          ]
+        },
+        {
+          "name": "Sludge Mound",
+          "xy": [
+            328,
+            540
+          ],
+          "approx": false,
+          "tile": [
+            66,
+            90
+          ]
+        },
+        {
+          "name": "Scarlet Bog",
+          "xy": [
+            315,
+            432
+          ],
+          "approx": false,
+          "tile": [
+            63,
+            64
+          ]
+        },
+        {
+          "name": "Bolderoll Slope",
+          "xy": [
+            358,
+            408
+          ],
+          "approx": false,
+          "tile": [
+            73,
+            59
+          ]
+        },
+        {
+          "name": "Diamond Settlement",
+          "xy": [
+            305,
+            322
+          ],
+          "approx": false,
+          "tile": [
+            60,
+            38
+          ]
+        },
+        {
+          "name": "Diamond Heath",
+          "xy": [
+            323,
+            289
+          ],
+          "approx": true,
+          "tile": [
+            65,
+            31
+          ]
+        },
+        {
+          "name": "Lake Valor",
+          "xy": [
+            423,
+            304
+          ],
+          "approx": false,
+          "tile": [
+            88,
+            34
+          ]
+        },
+        {
+          "name": "Cloudpool Ridge",
+          "xy": [
+            239,
+            273
+          ],
+          "approx": false,
+          "tile": [
+            45,
+            27
+          ]
+        },
+        {
+          "name": "Shrouded Ruins",
+          "xy": [
+            321,
+            240
+          ],
+          "approx": false,
+          "tile": [
+            64,
+            19
+          ]
+        },
+        {
+          "name": "Holm of Trials",
+          "xy": [
+            271,
+            598
+          ],
+          "approx": false,
+          "tile": [
+            52,
+            103
+          ]
+        },
+        {
+          "name": "Droning Meadow",
+          "xy": [
+            457,
+            495
+          ],
+          "approx": false,
+          "tile": [
+            96,
+            79
+          ]
+        },
+        {
+          "name": "Cottonsedge Prairie",
+          "xy": [
+            451,
+            454
+          ],
+          "approx": false,
+          "tile": [
+            95,
+            69
+          ]
+        },
+        {
+          "name": "Brava Arena",
+          "xy": [
+            253,
+            215
+          ],
+          "approx": false,
+          "tile": [
+            48,
+            13
+          ]
+        },
+        {
+          "name": "Ursa’s Ring",
+          "xy": [
+            389,
+            567
+          ],
+          "approx": false,
+          "tile": [
+            80,
+            96
+          ]
+        },
+        {
+          "name": "entorno de Solaceon Ruins",
+          "xy": [
+            282,
+            357
+          ],
+          "approx": true,
+          "tile": [
+            55,
+            47
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "cobalt": {
+      "asset_slug": "cobalt",
+      "size": [
+        124,
+        109
+      ],
+      "markers": [
+        {
+          "name": "Beachside Camp",
+          "xy": [
+            114,
+            453
+          ],
+          "approx": false,
+          "tile": [
+            13,
+            70
+          ]
+        },
+        {
+          "name": "Coastlands Camp",
+          "xy": [
+            474,
+            514
+          ],
+          "approx": false,
+          "tile": [
+            98,
+            85
+          ]
+        },
+        {
+          "name": "Crossing Slope",
+          "xy": [
+            145,
+            485
+          ],
+          "approx": false,
+          "tile": [
+            20,
+            78
+          ]
+        },
+        {
+          "name": "Ginkgo Landing",
+          "xy": [
+            214,
+            462
+          ],
+          "approx": false,
+          "tile": [
+            37,
+            72
+          ]
+        },
+        {
+          "name": "Aipom Hill",
+          "xy": [
+            214,
+            525
+          ],
+          "approx": false,
+          "tile": [
+            37,
+            87
+          ]
+        },
+        {
+          "name": "Bathers’ Lagoon",
+          "xy": [
+            310,
+            555
+          ],
+          "approx": false,
+          "tile": [
+            59,
+            94
+          ]
+        },
+        {
+          "name": "Hideaway Bay",
+          "xy": [
+            297,
+            588
+          ],
+          "approx": false,
+          "tile": [
+            56,
+            102
+          ]
+        },
+        {
+          "name": "Deadwood Haunt",
+          "xy": [
+            366,
+            533
+          ],
+          "approx": false,
+          "tile": [
+            72,
+            89
+          ]
+        },
+        {
+          "name": "Tombolo Walk",
+          "xy": [
+            485,
+            568
+          ],
+          "approx": false,
+          "tile": [
+            100,
+            97
+          ]
+        },
+        {
+          "name": "Veilstone Cape",
+          "xy": [
+            394,
+            343
+          ],
+          "approx": false,
+          "tile": [
+            79,
+            44
+          ]
+        },
+        {
+          "name": "Tranquility Cove",
+          "xy": [
+            383,
+            446
+          ],
+          "approx": false,
+          "tile": [
+            76,
+            69
+          ]
+        },
+        {
+          "name": "Castaway Shore",
+          "xy": [
+            312,
+            366
+          ],
+          "approx": false,
+          "tile": [
+            60,
+            50
+          ]
+        },
+        {
+          "name": "Windbreak Stand",
+          "xy": [
+            173,
+            342
+          ],
+          "approx": false,
+          "tile": [
+            27,
+            44
+          ]
+        },
+        {
+          "name": "Spring Path",
+          "xy": [
+            164,
+            286
+          ],
+          "approx": false,
+          "tile": [
+            25,
+            31
+          ]
+        },
+        {
+          "name": "Islespy Shore",
+          "xy": [
+            243,
+            247
+          ],
+          "approx": false,
+          "tile": [
+            44,
+            22
+          ]
+        },
+        {
+          "name": "Seagrass Haven",
+          "xy": [
+            404,
+            292
+          ],
+          "approx": false,
+          "tile": [
+            81,
+            32
+          ]
+        },
+        {
+          "name": "Lunker’s Lair",
+          "xy": [
+            488,
+            355
+          ],
+          "approx": false,
+          "tile": [
+            101,
+            47
+          ]
+        },
+        {
+          "name": "Sand’s Reach",
+          "xy": [
+            458,
+            491
+          ],
+          "approx": false,
+          "tile": [
+            94,
+            79
+          ]
+        },
+        {
+          "name": "Firespit Island",
+          "xy": [
+            464,
+            255
+          ],
+          "approx": false,
+          "tile": [
+            96,
+            24
+          ]
+        },
+        {
+          "name": "Molten Arena",
+          "xy": [
+            472,
+            213
+          ],
+          "approx": false,
+          "tile": [
+            97,
+            14
+          ]
+        },
+        {
+          "name": "entorno da casa de Iscan",
+          "xy": [
+            203,
+            515
+          ],
+          "approx": true,
+          "tile": [
+            34,
+            85
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "coronet": {
+      "asset_slug": "coronet",
+      "size": [
+        128,
+        112
+      ],
+      "markers": [
+        {
+          "name": "Highlands Camp",
+          "xy": [
+            500,
+            601
+          ],
+          "approx": false,
+          "tile": [
+            107,
+            104
+          ]
+        },
+        {
+          "name": "Mountain Camp",
+          "xy": [
+            466,
+            489
+          ],
+          "approx": false,
+          "tile": [
+            99,
+            78
+          ]
+        },
+        {
+          "name": "Summit Camp",
+          "xy": [
+            168,
+            383
+          ],
+          "approx": false,
+          "tile": [
+            29,
+            53
+          ]
+        },
+        {
+          "name": "Heavenward Lookout",
+          "xy": [
+            475,
+            579
+          ],
+          "approx": false,
+          "tile": [
+            101,
+            99
+          ]
+        },
+        {
+          "name": "Wayward Wood",
+          "xy": [
+            341,
+            597
+          ],
+          "approx": false,
+          "tile": [
+            70,
+            103
+          ]
+        },
+        {
+          "name": "Sonorous Path",
+          "xy": [
+            384,
+            516
+          ],
+          "approx": false,
+          "tile": [
+            80,
+            84
+          ]
+        },
+        {
+          "name": "Lonely Spring",
+          "xy": [
+            472,
+            455
+          ],
+          "approx": false,
+          "tile": [
+            101,
+            70
+          ]
+        },
+        {
+          "name": "Fabled Spring",
+          "xy": [
+            166,
+            578
+          ],
+          "approx": false,
+          "tile": [
+            29,
+            99
+          ]
+        },
+        {
+          "name": "Celestica Trail",
+          "xy": [
+            294,
+            469
+          ],
+          "approx": false,
+          "tile": [
+            59,
+            73
+          ]
+        },
+        {
+          "name": "Bolderoll Ravine",
+          "xy": [
+            140,
+            490
+          ],
+          "approx": false,
+          "tile": [
+            23,
+            78
+          ]
+        },
+        {
+          "name": "Stonetooth Rows",
+          "xy": [
+            125,
+            436
+          ],
+          "approx": false,
+          "tile": [
+            19,
+            65
+          ]
+        },
+        {
+          "name": "Clamberclaw Cliffs",
+          "xy": [
+            411,
+            408
+          ],
+          "approx": false,
+          "tile": [
+            86,
+            59
+          ]
+        },
+        {
+          "name": "Celestica Ruins",
+          "xy": [
+            358,
+            369
+          ],
+          "approx": false,
+          "tile": [
+            74,
+            49
+          ]
+        },
+        {
+          "name": "Sacred Plaza",
+          "xy": [
+            210,
+            406
+          ],
+          "approx": false,
+          "tile": [
+            39,
+            58
+          ]
+        },
+        {
+          "name": "Moonview Arena",
+          "xy": [
+            129,
+            367
+          ],
+          "approx": false,
+          "tile": [
+            20,
+            49
+          ]
+        },
+        {
+          "name": "Cloudcap Pass",
+          "xy": [
+            191,
+            286
+          ],
+          "approx": false,
+          "tile": [
+            35,
+            30
+          ]
+        },
+        {
+          "name": "Temple of Sinnoh / Spear Pillar",
+          "xy": [
+            170,
+            228
+          ],
+          "approx": false,
+          "tile": [
+            30,
+            16
+          ]
+        },
+        {
+          "name": "bocas de Ancient Quarry e Stone Portal",
+          "xy": [
+            260,
+            340
+          ],
+          "approx": true,
+          "tile": [
+            51,
+            43
+          ]
+        },
+        {
+          "name": "entorno de Primeval Grotto",
+          "xy": [
+            281,
+            435
+          ],
+          "approx": true,
+          "tile": [
+            56,
+            65
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "alabaster": {
+      "asset_slug": "alab",
+      "size": [
+        128,
+        112
+      ],
+      "markers": [
+        {
+          "name": "Snowfields Camp",
+          "xy": [
+            341,
+            596
+          ],
+          "approx": false,
+          "tile": [
+            69,
+            103
+          ]
+        },
+        {
+          "name": "Icepeak Camp",
+          "xy": [
+            277,
+            342
+          ],
+          "approx": false,
+          "tile": [
+            54,
+            43
+          ]
+        },
+        {
+          "name": "Whiteout Valley",
+          "xy": [
+            332,
+            547
+          ],
+          "approx": false,
+          "tile": [
+            67,
+            91
+          ]
+        },
+        {
+          "name": "Bonechill Wastes",
+          "xy": [
+            347,
+            482
+          ],
+          "approx": false,
+          "tile": [
+            71,
+            76
+          ]
+        },
+        {
+          "name": "Avalugg’s Legacy",
+          "xy": [
+            341,
+            383
+          ],
+          "approx": false,
+          "tile": [
+            69,
+            53
+          ]
+        },
+        {
+          "name": "Glacier Terrace",
+          "xy": [
+            204,
+            282
+          ],
+          "approx": false,
+          "tile": [
+            37,
+            29
+          ]
+        },
+        {
+          "name": "Lake Acuity",
+          "xy": [
+            303,
+            223
+          ],
+          "approx": false,
+          "tile": [
+            60,
+            15
+          ]
+        },
+        {
+          "name": "Icebound Falls",
+          "xy": [
+            226,
+            591
+          ],
+          "approx": false,
+          "tile": [
+            42,
+            102
+          ]
+        },
+        {
+          "name": "Avalanche Slopes",
+          "xy": [
+            149,
+            520
+          ],
+          "approx": false,
+          "tile": [
+            24,
+            85
+          ]
+        },
+        {
+          "name": "Arena’s Approach",
+          "xy": [
+            202,
+            459
+          ],
+          "approx": false,
+          "tile": [
+            37,
+            71
+          ]
+        },
+        {
+          "name": "Pearl Settlement",
+          "xy": [
+            414,
+            308
+          ],
+          "approx": false,
+          "tile": [
+            87,
+            35
+          ]
+        },
+        {
+          "name": "Heart’s Crag",
+          "xy": [
+            464,
+            349
+          ],
+          "approx": false,
+          "tile": [
+            98,
+            45
+          ]
+        },
+        {
+          "name": "Icepeak Arena",
+          "xy": [
+            131,
+            388
+          ],
+          "approx": false,
+          "tile": [
+            20,
+            54
+          ]
+        },
+        {
+          "name": "Snowfall Hot Spring",
+          "xy": [
+            171,
+            329
+          ],
+          "approx": false,
+          "tile": [
+            29,
+            40
+          ]
+        },
+        {
+          "name": "entrada e telhado de Snowpoint Temple",
+          "xy": [
+            390,
+            195
+          ],
+          "approx": true,
+          "tile": [
+            81,
+            8
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    },
+    "retreat": {
+      "asset_slug": "retreat",
+      "size": [
+        180,
+        180
+      ],
+      "markers": [
+        {
+          "name": "Ancient Retreat (trilha, ponte e entorno da casa de Cogita)",
+          "xy": [
+            314,
+            340
+          ],
+          "approx": false,
+          "tile": [
+            69,
+            75
+          ]
+        }
+      ],
+      "coordinates": "approved visual matrix, not collision or transfers"
+    }
+  }
+}
