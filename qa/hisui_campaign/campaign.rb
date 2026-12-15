@@ -201,8 +201,40 @@ module Hisui
     end
 
     # Evidence is provided by a verified, region-only game adapter. A defeat never advances.
+    def hisui_plates_ready?(ids)
+      ids.is_a?(Array) && PLATES.all? { |plate| ids.include?(plate) }
+    end
+
+    def finish_volo_chain(evidence)
+      return :blocked if @applying_volo_chain || @completed.include?(26)
+      return :blocked unless current_step(26)&.fetch("key") == "volo" &&
+                             evidence.is_a?(Hash) && evidence["hisui_volo_chain"] == true &&
+                             evidence["rounds"] == %w[VOLO GIRATINA GIRATINA_ORIGIN] &&
+                             evidence["outcome"] == "win" && evidence["heal_between_rounds"] == false &&
+                             hisui_plates_ready?(evidence["plate_ids"])
+      snapshot = regional_snapshot
+      @applying_volo_chain = true
+      committed = false
+      begin
+        first = acknowledge(26, step_key: "volo", place: "temple-of-sinnoh", kind: "battle", actor: "Volo",
+                            evidence: {"outcome" => "win", "battle" => "volo_final",
+                                       "plate_ids" => evidence["plate_ids"]})
+        return :blocked unless first == :advanced
+        second = acknowledge(26, step_key: "giratina", place: "temple-of-sinnoh", kind: "battle-sequence",
+                             actor: "Giratina", evidence: {"outcome" => "win",
+                             "battle" => "giratina_altered_then_origin", "rounds" => %w[GIRATINA GIRATINA_ORIGIN],
+                             "heal_between_rounds" => false})
+        committed = second == :completed
+        committed ? :completed : :blocked
+      ensure
+        restore_regional_snapshot(snapshot) unless committed
+        @applying_volo_chain = false
+      end
+    end
+
     def acknowledge(id, step_key:, place:, kind:, evidence: {}, actor: nil)
       id = Integer(id)
+      return :blocked if id == 26 && %w[volo giratina].include?(step_key.to_s) && !@applying_volo_chain
       index = @active[id]
       step = current_step(id)
       # The lake trio can be sought in any order. The Plate is still gated by all three.

@@ -53,6 +53,9 @@ module Hisui
         return :hisui_not_ready unless @ready.call(args, @port.progress) == true
         evidence = action.call(args)
         return :hisui_cancelled unless evidence.is_a?(Hash)
+        if id == 26 && step_key == "volo"
+          return @port.progress.finish_volo_chain(evidence)
+        end
         @port.story_result(map_id: map_id, mission: id, step_key: step_key, place: place,
                            kind: kind, evidence: evidence, actor: step["actor"])
       ensure
