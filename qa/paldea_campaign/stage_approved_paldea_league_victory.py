@@ -169,6 +169,17 @@ def stage(base,archive,out):
             tiles_at_terrace_gate={(114,157,157),(144,213,216),(134,156,154),(77,138,146),(88,109,112)}
             certified_gate=art_floor(arts[ARENA],(19,21,4,7),ARENA_PALETTE|tiles_at_terrace_gate,42)
             floor_arena.update(off(ARENA,p) for p in certified_gate)
+            # The court outline is paint on the slab, not a wall. Its dark
+            # pixels occupy enough of the southern centerline to fail the
+            # general floor palette. Admit only the signed center crossing
+            # aligned with both drawn doors, not the rest of that outline.
+            court_crossing=(20,21)
+            stripe=samples(arts[ARENA],court_crossing)
+            require(all(stripe.count(colour)==count for colour,count in [
+                       ((143,158,148),24),((88,109,112),16),
+                       ((135,157,155),16),((117,137,134),8)]),
+                    "The Elite Four court entry stripe does not match signed paint")
+            floor_arena.add(off(ARENA,court_crossing))
             terrace=art_floor(arts[OUT],(45,55,4,12),ROOF_PALETTE,42)
             grounds=art_floor(arts[OUT],(17,40,16,38),OUT_PALETTE,42)
             tasks=[(LEAGUE_ROAD,grounds,[OPENING_STEP]),(hall_in,hallway,[visitor,inner_stand]),
