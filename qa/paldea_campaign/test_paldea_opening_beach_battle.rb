@@ -16,7 +16,6 @@ class BeachTest < Minitest::Test
     @calls=[]
   end
   def choose(s)
-    f=A::Fact
     @world.instance_variable_set(A::STORE,{"intro"=>true,A::Fact::KEY=>{
      "schema"=>A::Fact::SCHEMA,"species"=>s,"origin"=>A::Fact::OWNER,"map"=>A::Fact::MAP}})
   end
@@ -59,11 +58,13 @@ class BeachTest < Minitest::Test
   end
   def test_no_replayed_battle_or_money_when_dex_handoff_retries
     choose("FUECOCO")
-    assert_equal :won,play(1,false)
+    assert_equal :pending_dex,play(1,false)
+    assert_equal "win",A.current_state(@world)["nemona_beach_result"]
     assert_equal 1300,@player.money
     refute A.current_state(@world)["nemona_beach_dex"]
     @world=Marshal.load(Marshal.dump(@world))
-    assert_equal :pending_dex,play(2,true)
+    assert_equal :dex_recovered,play(2,true)
+    assert_equal true,A.current_state(@world)["nemona_beach_dex"]
     assert_equal 1300,@player.money
     assert_equal 1,@calls.count {|x| x.is_a?(Array) }
   end

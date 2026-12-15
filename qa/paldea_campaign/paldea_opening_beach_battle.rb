@@ -52,7 +52,7 @@ module PaldeaOpeningBeachBattle
     return :already_finished if rows["nemona_beach_dex"]==true
     @running=true
     begin
-      result=:pending_dex
+      result=:dex_recovered
       unless %w[win loss].include?(rows["nemona_beach_result"])
         decision=battle.call(*ROSTERS.fetch(species))
         return :owner_changed unless owner?(map,event,id) && A.current_state(global)==rows
