@@ -3,6 +3,34 @@ module PaldeaBlueberryCoastalSwim
   P=PaldeaBlueberryCampus
   F=P::F
   MID=8083
+  TILE=387
+
+  def self.controlled_surface?(map,hero,factory)
+    return false unless defined?(BLUE_PALDEA_COASTAL_SWIM) && map && hero &&
+                        factory && map.map_id==MID
+    x,y=factory.getFacingCoords(hero.x,hero.y,hero.direction)
+    x.is_a?(Integer) && y.is_a?(Integer) && map.valid?(x,y) && map.data[x,y,0]==TILE
+  end
+
+  def self.native_launch_allowed?
+    !controlled_surface?($game_map,$game_player,$map_factory) || @launch_armed==true
+  end
+
+  # Vanilla Surf (including invocation via a different region's badge or move)
+  # must not open this exact owned water tile ahead of its actual Titan receipt.
+  module ScopedEngineLaunch
+    private
+
+    def pbSurf(*args,&block)
+      return false if PaldeaBlueberryCoastalSwim.controlled_surface?($game_map,$game_player,$map_factory)
+      super
+    end
+
+    def pbStartSurfing(*args,&block)
+      return false unless PaldeaBlueberryCoastalSwim.native_launch_allowed?
+      super
+    end
+  end
   def self.permitted?(kind,map,event,id,hero,global:,bag:,swim_earned:,facing:,free:)
     spots=defined?(BLUE_PALDEA_COASTAL_SWIM) ? BLUE_PALDEA_COASTAL_SWIM : {}
     row=spots[kind]
@@ -23,7 +51,15 @@ module PaldeaBlueberryCoastalSwim
       !map.metadata&.always_bicycle && hero.pbFacingTerrainTag.can_surf_freely
     return false unless permitted?(kind,map,event,id,hero,global:$PokemonGlobal,bag:$bag,
                                   swim_earned:earned,facing:face,free:free)
-    pbStartSurfing
+    return false if @launch_armed || !controlled_surface?(map,hero,$map_factory)
+    @launch_armed=true
+    begin
+      pbStartSurfing
+    ensure
+      @launch_armed=false
+    end
     true
   end
 end
+Object.prepend(PaldeaBlueberryCoastalSwim::ScopedEngineLaunch) unless
+  Object.ancestors.include?(PaldeaBlueberryCoastalSwim::ScopedEngineLaunch)
