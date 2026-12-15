@@ -26,6 +26,20 @@ GYMS=[
      ((25,38,68,92),{(200,212,194),(117,136,132),(206,220,206),(225,232,230)},26,(28,91),(34,72),119),
      "11-paldea-11-recepcao-levincia"),
 ]
+UPPER_GYMS=[
+    (8006,"cascarrafa","Cascarrafa","07-cascarrafa",
+     ((2,15,38,40),{(199,214,209),(225,232,230)},27,(4,39),(15,39),42),
+     "12-paldea-12-recepcao-cascarrafa"),
+    (8009,"medali","Medali","09-medali",
+     ((24,32,44,56),{(201,173,129),(226,214,178)},26,(27,55),(29,46),33),
+     "13-paldea-13-recepcao-medali"),
+    (8011,"montenevera","Montenevera","12-montenevera",
+     ((7,20,3,18),{(184,202,217),(225,232,230)},26,(10,6),(15,16),40),
+     "14-paldea-14-recepcao-montenevera"),
+    (8010,"alfornada","Alfornada","05-alfornada",
+     ((2,20,25,27),{(203,158,118)},27,(4,26),(18,26),38),
+     "15-paldea-15-recepcao-alfornada"),
+]
 RECEPTION=((11,24,15,17),{(171,177,169),(159,164,157),(172,173,162),(166,173,167),(168,170,158),
                          (142,153,144),(170,179,166),(128,138,134),(207,213,198),(104,116,118)},30,(15,17),(20,15),42)
 
@@ -51,11 +65,18 @@ def reviewed(im,bounds):
             "A corridor has shifted or exits an unproven boundary")
     return chosen
 
-def stage(base,archive,out):
+def stage(base,archive,out,wave="first"):
     base,archive=(p.resolve(strict=True) for p in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Use fresh QA output")
     h= json.loads(child(base,"treasure-hunt-receipt.json").read_bytes())
     require(h["opening_invitations_mounted"] and not h["provincial_gates_open"],"Expected sealed post-academy candidate")
+    if wave=="upper":
+        prior=json.loads(child(base,"gym-terrain-receipt.json").read_bytes())
+        require(prior["new_approved_arts_mounted"]==5 and prior["newly_used_reserved_ids"]==[8004,8005]
+                and not prior["campaign_installed"],"First gym cohort must stay intact")
+    group=GYMS if wave=="first" else UPPER_GYMS
+    added_ids={row[0] for row in group if row[4] is not None}
+    count=len(group)+len(added_ids)
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
     owners=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     ip,tp="Data/MapInfos.rxdata","Data/Tilesets.rxdata"
@@ -67,7 +88,7 @@ def stage(base,archive,out):
     shutil.copytree(base,out)
     records=[]
     allowed={ip,tp}
-    for mid,ident,name,city,spec,room in GYMS:
+    for mid,ident,name,city,spec,room in group:
         k=f"paldea:sv:{ident}"
         require([n for n,v in owners.items() if v["id"]==mid]==[k] and owners[k]["owner"]=="paldea",
                 "MapID ownership changed: "+name)
@@ -142,7 +163,7 @@ def stage(base,archive,out):
                         "reception_front":arrive,"city_sha256":cmeta["sha256"],"interior_sha256":rmeta["sha256"],
                         "exterior_new":spec is not None,"linked":False})
     bs_i,bs_t=serialize(infos),serialize(tiles)
-    require(loads(bs_i)==infos and loads(bs_t)==tiles and set(infos)-set(i0)=={8004,8005}
+    require(loads(bs_i)==infos and loads(bs_t)==tiles and set(infos)-set(i0)==added_ids
             and all(infos[k]==v for k,v in i0.items()) and tiles[:len(t0)]==t0,
             "Unrelated MapInfo or Tileset changed")
     (out/ip).write_bytes(bs_i)
@@ -151,14 +172,17 @@ def stage(base,archive,out):
     subprocess.run(["ruby","-c",str(out/"raster.rb")],check=True)
     require(all(f.read_bytes()==(out/"Data"/f.name).read_bytes()
                 for f in (base/"Data").iterdir() if "Data/"+f.name not in allowed),"Base data drift")
-    (out/"gym-terrain-receipt.json").write_text(json.dumps({
-        "maps":records,"new_approved_arts_mounted":5,"newly_used_reserved_ids":[8004,8005],
+    receipt="gym-terrain-receipt.json" if wave=="first" else "gym-upper-terrain-receipt.json"
+    (out/receipt).write_text(json.dumps({
+        "maps":records,"new_approved_arts_mounted":count,"newly_used_reserved_ids":sorted(added_ids),
         "portals":0,"gym_events":0,"engine_tested":False,"campaign_installed":False
     },indent=2)+"\n",encoding="utf-8")
-    print("PALDEA_APPROVED_FIRST_GYMS_STATIC_OK",5,"two_towns_three_receptions","exits_sealed")
+    print("PALDEA_APPROVED_FIRST_GYMS_STATIC_OK" if wave=="first" else "PALDEA_APPROVED_UPPER_GYMS_STATIC_OK",
+          count,"new_art_sections","exits_sealed")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for n in ("base","archive","out"): p.add_argument("--"+n,type=Path,required=True)
+    p.add_argument("--wave",choices=("first","upper"),default="first")
     a=p.parse_args()
-    stage(a.base,a.archive,a.out)
+    stage(a.base,a.archive,a.out,a.wave)

@@ -1,4 +1,4 @@
-name: Paldea - montar duas cidades e três recepções de ginásio (QA)
+name: Paldea - montar ginásios de Cascarrafa, Medali, Montenevera e Alfornada (QA)
 on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
@@ -105,9 +105,10 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_treasure_hunt.rb
           python qa/paldea_campaign/stage_approved_treasure_hunt.py --base "$RUNNER_TEMP/paldea-academy-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-treasure-hunt"
           python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-treasure-hunt" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-towns"
+          python qa/paldea_campaign/mount_approved_gym_towns.py --base "$RUNNER_TEMP/paldea-gym-towns" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-gym-upper" --wave upper
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: paldea-gym-terrain-receipt
-          path: ${{ runner.temp }}/paldea-gym-towns/gym-terrain-receipt.json
+          name: paldea-gym-upper-terrain-receipt
+          path: ${{ runner.temp }}/paldea-gym-upper/gym-upper-terrain-receipt.json
           if-no-files-found: error
           retention-days: 14
