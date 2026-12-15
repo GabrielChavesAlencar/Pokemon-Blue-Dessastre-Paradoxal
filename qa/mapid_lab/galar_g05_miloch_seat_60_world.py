@@ -25,6 +25,13 @@ SPEC={
 PAIR={("south-lake-miloch","north-lake-miloch"):([409,603],"shore"),
       ("south-lake-miloch","giants-seat"):([439,650],"lateral bridge"),
       ("north-lake-miloch","giants-seat"):([470,588],"land")}
+# Independently surveyed from these exact approved PNGs. Native-format
+# movement must reproduce the closed signed topology without extra ground.
+SIGNED_PAVEMENT={
+ 7045:[(205,170,107),144,17,[29,21,19,18,18,17,8,6,6,2]],
+ 7046:[(205,170,107),74,8,[31,22,17,4]],
+ 7047:[(213,178,115),79,0,[26,26,12,11,2,2]],
+}
 def ck(x,m):
     if not x:raise ValueError(m)
 def sha(x):return sha256(x).hexdigest()
@@ -51,22 +58,25 @@ def build(art,seed,mid):
     im=Image.open(io.BytesIO(png)).convert("RGBA")
     ck(im.size==(w*32,h*32) and im.getchannel("A").getextrema()==(255,255),"crop artwork was not intact")
     pix=im.load()
+    palette,approved_count,painted_decks,approved_components=SIGNED_PAVEMENT[mid]
     # Unproved water/raised travel doesn't acquire walkable cells even
     # where the illustration touches a painted tan path.
     restricted={p for a in raw if a["kind"]!="land"
       for p in ((x,y) for x in range(1,w-1) for y in range(1,h-1))
       if max(abs(p[0]-a["anchor_local_grid"][0]),abs(p[1]-a["anchor_local_grid"][1]))<=2}
+    deck={(x,y) for x in range(1,w-1) for y in range(1,h-1) if pix[x*32+16,y*32+16][:3]==(209,181,130)}
     floor=set()
     for x in range(1,w-1):
         for y in range(1,h-1):
             if (x,y) in restricted:continue
             xx,yy=x*32,y*32
-            if pix[xx+16,yy+16][:3]!=(213,178,115):continue
+            if pix[xx+16,yy+16][:3]!=palette:continue
             if sum(tan(pix[xx+i,yy+j]) for j in range(32) for i in range(32))>=640:
                 floor.add((x,y))
     isolated={q for q in floor if all((q[0]+dx,q[1]+dy) not in floor for _,dx,dy,_ in lab.DIRS)}
     floor-=isolated
-    ck(4<=len(floor)<w*h//2 and not floor&restricted,"unsafe or missing signed internal ground")
+    ck(len(floor)==approved_count and groups(floor)==approved_components and len(deck)==painted_decks and
+       not floor&(restricted|deck),f"wrong signed ground or open bridge role {mid}: {len(floor)} dry / {len(deck)} decks")
     flags=[[15]*w for _ in range(h)]
     for x,y in floor:
         flags[y][x]=sum(bit for bit,dx,dy,_ in lab.DIRS if (x+dx,y+dy) not in floor)
@@ -107,6 +117,7 @@ def build(art,seed,mid):
          "held_geographic_proposals":proposals,"bridge_and_shore_travel_open":False,"terrain10_cells":0,
          "native_events":0,"actual_transfers":0,"preindex_map_sha256":sha(body),
          "closed_shore_and_bridge_cells":sorted(restricted),"isolated_ground_made_nonwalkable":sorted(isolated),
+         "painted_bridge_deck_cells_held":sorted(deck),"approved_center_palette":palette,
          "perimeter_closed":True}
     return m,role,lab.visual.png(atlas),title,name,rep
 def signed_overlap(art):
@@ -193,5 +204,5 @@ def stage(world,art,seed,out):
        "source_prev":sha(wraw),"miloch_seat_source_roles":proof,"miloch_seat_held_reciprocals":3,"miloch_seat_exact_overlap":overlap,
        "physically_certified_intermap_links":0,"open_viaducts":0,"actual_transfers":0,
        "files":{n:sha(v) for n,v in sorted(files.items())}}))
-    print("MAPID_GALAR_G05_MILOCH_SEAT_IN_60_MAP_SOURCE_OK maps=60 previous_unchanged=57 south=7045 seat=7046 north=7047 held_reciprocals=3 physical_warps=0 native=false")
+    print("MAPID_GALAR_G05_MILOCH_SEAT_IN_60_MAP_SOURCE_OK maps=60 previous_unchanged=57 south=7045 seat=7046 north=7047 dry_cells=144,74,79 bridge_decks_held=25 held_reciprocals=3 physical_warps=0 native=false")
 if __name__=="__main__":stage(*map(Path,sys.argv[1:]))
