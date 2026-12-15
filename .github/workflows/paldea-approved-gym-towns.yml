@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/stage_approved_kofu_links.py'
+      - 'qa/paldea_campaign/paldea_kofu_transit.rb'
       - 'qa/paldea_campaign/stage_approved_kofu_transit.py'
       - 'qa/paldea_campaign/stage_approved_kofu_market.py'
       - 'qa/paldea_campaign/paldea_kofu_market.rb'
@@ -186,6 +188,7 @@ jobs:
           python qa/paldea_campaign/stage_approved_kofu_approaches.py --base "$RUNNER_TEMP/paldea-klawf-den" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-approaches"
           python qa/paldea_campaign/stage_approved_kofu_market.py --base "$RUNNER_TEMP/paldea-kofu-approaches" --out "$RUNNER_TEMP/paldea-kofu-market"
           python qa/paldea_campaign/stage_approved_kofu_transit.py --base "$RUNNER_TEMP/paldea-kofu-market" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-transit"
+          python qa/paldea_campaign/stage_approved_kofu_links.py --base "$RUNNER_TEMP/paldea-kofu-transit" --out "$RUNNER_TEMP/paldea-kofu-links"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -221,5 +224,6 @@ jobs:
             ${{ runner.temp }}/paldea-kofu-approaches/kofu-approaches-receipt.json
             ${{ runner.temp }}/paldea-kofu-market/kofu-market-receipt.json
             ${{ runner.temp }}/paldea-kofu-transit/kofu-transit-receipt.json
+            ${{ runner.temp }}/paldea-kofu-links/kofu-road-links-receipt.json
           if-no-files-found: error
           retention-days: 14
