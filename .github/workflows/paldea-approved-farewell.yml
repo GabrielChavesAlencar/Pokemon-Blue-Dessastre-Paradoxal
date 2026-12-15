@@ -1,0 +1,22 @@
+name: Paldea - validar presentes e despedida de Cabo Poco (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/paldea_opening_farewell.rb'
+      - 'qa/paldea_campaign/test_paldea_opening_farewell.rb'
+      - '.github/workflows/paldea-approved-farewell.yml'
+permissions:
+  contents: read
+jobs:
+  farewell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c qa/paldea_campaign/paldea_opening_farewell.rb
+          ruby qa/paldea_campaign/test_paldea_opening_farewell.rb
+          echo PALDEA_APPROVED_FAREWELL_RUBY_OK
