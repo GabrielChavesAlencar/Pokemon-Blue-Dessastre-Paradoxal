@@ -32,7 +32,8 @@ module PaldeaAreaZeroReturn
     return false unless @arrival && map && player && event
     mid,native_id,label,x,y=@arrival
     map.map_id==mid && id==native_id && event.equal?(map.events[id]) &&
-      [event.name,event.x,event.y]==[label,x,y] && [player.x,player.y]==[x,y]
+      [event.name,event.x,event.y]==[label,x,y] &&
+      (player.x-x).abs+(player.y-y).abs<=1
   end
 
   def self.finish(world:, id:, event:, map:, player:, edition:, roll_credits:)
