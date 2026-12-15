@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+require_relative "opening_native_port"
+
+module Hisui
+  # Concrete Blue/Essentials bridge, only for a future reviewed Hisui event.
+  # No hooks and no save-file writes. Essentials serializes party and
+  # PokemonGlobal together when the player later saves by normal means.
+  class BlueOpeningParty
+    SLOT = :@blue_hisui_opening_v1
+    KEY = "hs01-permanent-starter".freeze
+    LEVEL = 5
+    SPECIES = { rowlet: :ROWLET, cyndaquil: :CYNDAQUIL, oshawott: :OSHAWOTT }.freeze
+
+    # permit is a trusted predicate that verifies the current Hisui MapID,
+    # event identity, native position and scope against the published QA list.
+    def initialize(permit:)
+      @permit = permit
+      @busy = false
+    end
+
+    def grant(region, key, choice)
+      native = SPECIES[choice]
+      return :blocked unless region == REGION && key == KEY && native && @permit.call == true
+      return :blocked if @busy || !$PokemonGlobal || !$player ||
+                         !$player.respond_to?(:party_full?) || !$player.respond_to?(:party)
+      previous = $PokemonGlobal.instance_variable_get(SLOT)
+      return :state_invalid unless previous.nil? || previous.is_a?(Hash)
+      prior = previous && previous["starter_grant"]
+      if prior
+        return :state_invalid unless prior.is_a?(Hash) && prior["stamp"] == KEY &&
+                                      prior["level"] == LEVEL && SPECIES.value?(prior["species"].to_s.to_sym)
+        return prior["species"] == native.to_s ? :already_applied_same_species : :conflicting_starter
+      end
+      return :party_full if $player.party_full?
+      return :unbound_species unless defined?(GameData::Species) && defined?(Pokemon)
+      begin
+        form = GameData::Species.get(native)
+        return :unbound_species unless form && form.respond_to?(:id) && form.id == native
+      rescue ArgumentError, KeyError
+        return :unbound_species
+      end
+
+      @busy = true
+      mon = nil
+      committed = false
+      begin
+        mon = Pokemon.new(native, LEVEL)
+        return :not_granted unless pbAddPokemonSilent(mon, LEVEL, false) &&
+                                   $player.party.any? { |existing| existing.equal?(mon) }
+        next_record = (previous || {}).dup
+        next_record["starter_grant"] = {"stamp" => KEY, "species" => native.to_s, "level" => LEVEL}.freeze
+        $PokemonGlobal.instance_variable_set(SLOT, next_record)
+        committed = true
+        :applied
+      ensure
+        begin
+          # Remove ONLY this newly created object if the host returned a partial
+          # addition; do not touch an existing Pokémon of the same species.
+          if mon && !committed
+            $player.party.delete_if { |existing| existing.equal?(mon) }
+          end
+        ensure
+          @busy = false
+        end
+      end
+    end
+  end
+end
