@@ -1,0 +1,82 @@
+"""Reversible donor-backed composer fixture, never an Android acceptance test."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from shutil import copy2
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import stage_celadon_west_route16 as c
+from audit import load
+from pilot import write_map
+from server.ruby_marshal import text
+
+
+def transplant(source, destination):
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    copy2(source,destination)
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--source",type=Path,required=True)
+    args=p.parse_args()
+    source=args.source.resolve()
+    infos,maps,tiles=c.source_values(source)
+    targets={str(s):q for s,q in zip(c.SOURCE_IDS,(501,502,503),strict=True)}
+    slots={str(s):maps[s].attrs["@tileset_id"] for s in c.SOURCE_IDS}
+    with TemporaryDirectory(prefix="kanto-route16-qa-") as d:
+        root=Path(d)
+        base=root/"inputs"
+        data=base/"Data"
+        data.mkdir(parents=True)
+        transplant(source/"Data/Map114.rxdata",data/"Map372.rxdata")
+        transplant(source/"Data/Map111.rxdata",data/"Map369.rxdata")
+        transplant(source/"Data/Tilesets.rxdata",data/"Tilesets.rxdata")
+        write_map(data/"MapInfos.rxdata",{372:infos[114],369:infos[111]})
+        write_map(data/"map_connections.dat",[[372,b"E",0,369,b"W",0]])
+        write_map(data/"map_metadata.dat",{})
+        (data/"blue-kanto-install.json").write_text(json.dumps({"maps":{"114":372,"111":369}}))
+        for slot in set(slots.values())|{maps[114].attrs["@tileset_id"]}:
+            attrs=tiles[slot].attrs
+            for folder,names in (("Tilesets",[attrs["@tileset_name"]]),("Autotiles",attrs["@autotile_names"])):
+                for name in map(text,names):
+                    if name:
+                        k=f"Graphics/{folder}/{name}.png"
+                        transplant(source/k,base/k)
+        pins={name:c.digest(base/name) for name in c.BASE_FILES}
+        dummy_archive=root/"android/poco-20261214"
+        dummy_archive.mkdir(parents=True)
+        (dummy_archive/"manifest.json").write_text(json.dumps({"protected_game_file_sha256":pins}))
+        before={x.relative_to(base):c.digest(x) for x in base.rglob("*") if x.is_file()}
+        out=root/"result"
+        with patch.object(c,"ROOT",root):
+            # Proof of closed-on-wrong-base first, before producing any candidate.
+            wrong={**pins,"Data/Map372.rxdata":"f"*64}
+            try:
+                c.prep(base,source,{"pinned":wrong,"targets":targets,"tilesets":slots},out)
+            except ValueError as e:
+                assert "preimage" in str(e)
+                assert not out.exists()
+            else:
+                raise AssertionError("Unmatched native city was accepted")
+            c.prep(base,source,{"pinned":pins,"targets":targets,"tilesets":slots},out)
+        assert {x.relative_to(base):c.digest(x) for x in base.rglob("*") if x.is_file()}==before
+        expected=list(targets.values())
+        assert set(load(out/"Data/MapInfos.rxdata"))=={372,369,*expected}
+        assert load(out/"Data/map_connections.dat")==[[372,b"E",0,369,b"W",0],[372,b"W",0,501,b"E",0]]
+        for sid,outid in targets.items():
+            staged=load(out/f"Data/Map{outid:03}.rxdata")
+            assert staged.attrs["@data"]==maps[int(sid)].attrs["@data"]
+        house=load(out/"Data/Map503.rxdata")
+        assert house.attrs["@events"][1].attrs["@name"]==c.FLY_NAME.encode()
+        assert not (out/"Data/Tilesets.rxdata").exists() and not (out/"Data/Map372.rxdata").exists()
+        proof=json.loads((out/"SOURCE_ONLY_NOT_INSTALLABLE.json").read_text())
+        assert proof["graph"]["cut_blocks_fly"] and proof["graph"]["fly_stance"]==[4,3]
+        print("KANTO_ROUTE16_REVERSIBLE_COMPOSER_FIXTURE_OK registry=3 upper_doors=6 source_base_untouched native_gameplay=false")
+
+
+if __name__=="__main__":
+    main()
