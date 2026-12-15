@@ -19,7 +19,7 @@ PORTRAITS = {
  "Graphics/Characters/NPC_SV_Turo.png":("Graphics/Characters/trainer_PALDEA_QA_ZERO_TURO.png","9200cf27674d11cecc075a9467d1c7110926c442"),
 }
 
-def stage(stations,geometry,donor,out):
+def stage(stations,geometry,donor,kit,out):
     stations,geometry,donor=(p.resolve(strict=True) for p in (stations,geometry,donor))
     require(not out.exists() and not out.resolve().is_relative_to(stations),"Expected fresh QA output")
     lock=json.loads(child(stations,"area-zero-station-stage.json").read_bytes())
@@ -82,7 +82,11 @@ def stage(stations,geometry,donor,out):
             for k,v in old.attrs["@events"].items()) and
             {k:v for k,v in old.attrs.items() if k!="@events"}==
             {k:v for k,v in final.attrs.items() if k!="@events"},"Unrelated lab data changed")
-    runtime="\n".join(Path(__file__).with_name(n).read_text(encoding="utf8") for n in (
+    stock_kit=kit.read_bytes()
+    require(sha1(f"blob {len(stock_kit)}\0".encode()+stock_kit).hexdigest()==
+            "cb868c40e5a3509cb5aef09536cd677b0638c9fa","Unexpected authored battle helper")
+    runtime="unless defined?(PaldeaGymBattleKit)\n"+stock_kit.decode("utf8")+"\nend\n"
+    runtime+="\n".join(Path(__file__).with_name(n).read_text(encoding="utf8") for n in (
         "paldea_area_zero_finale.rb","paldea_area_zero_native_battle.rb","paldea_area_zero_finale_scene.rb"))
     runtime+="\nPaldeaAreaZeroFinale.bind!([\n"+",\n".join(bindings)+"\n])\n"
     gate_rows={p["role"]:p for p in records if p["arrival"]}
@@ -107,7 +111,7 @@ def stage(stations,geometry,donor,out):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    for k in ("stations","geometry","donor","out"):
+    for k in ("stations","geometry","donor","kit","out"):
         p.add_argument(k,type=Path)
     a=p.parse_args()
-    stage(a.stations,a.geometry,a.donor,a.out)
+    stage(a.stations,a.geometry,a.donor,a.kit,a.out)
