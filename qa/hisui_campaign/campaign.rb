@@ -130,6 +130,47 @@ module Hisui
       }.freeze
     end
 
+    # Load only the Hisui namespace. A malformed snapshot never partially mutates progress.
+    def restore_regional_snapshot(data)
+      return :invalid unless data.is_a?(Hash) && data["schema"] == "hisui-state-v1"
+      starter, clan = data.values_at("starter", "clan")
+      return :invalid unless (starter.nil? || STARTERS.include?(starter)) &&
+                             (clan.nil? || CLANS.include?(clan))
+      active, completed = data.values_at("active", "completed")
+      return :invalid unless active.is_a?(Hash) && completed.is_a?(Array) &&
+                             completed.uniq.size == completed.size &&
+                             completed.all? { |id| id.is_a?(Integer) && @catalog.missions.key?(id) }
+      next_active = {}
+      active.each do |key, index|
+        return :invalid unless key.to_s.match?(/\A[1-9][0-9]*\z/)
+        id = key.to_i
+        mission = @catalog.missions[id]
+        return :invalid unless mission && !completed.include?(id) && !next_active.key?(id) &&
+                               index.is_a?(Integer) && index.between?(0, mission.fetch("steps").size - 1)
+        next_active[id] = index
+      end
+      completed_set = Set.new(completed)
+      return :invalid unless (completed + next_active.keys).all? do |id|
+        @catalog.requires(id).all? { |dependency| completed_set.include?(dependency) }
+      end
+      names = %w[abilities grants trainers_won facts]
+      return :invalid unless names.all? do |name|
+        list = data[name]
+        list.is_a?(Array) && list.all? { |v| v.is_a?(String) && !v.empty? } &&
+          list.uniq.size == list.size
+      end
+      return :invalid unless data["abilities"].all? { |v| v.start_with?("ride:") && data["facts"].include?(v) } &&
+                             data["trainers_won"].all? { |key| @catalog.trainer(key) }
+      @active, @completed = next_active, completed_set
+      @abilities, @grants, @won_trainers, @facts = names.map { |name| Set.new(data.fetch(name)) }
+      @starter, @clan = starter, clan
+      :restored
+    end
+
+    def fact?(key)
+      @facts.include?(key.to_s)
+    end
+
     def begin_mission(id)
       id = Integer(id)
       return :unknown unless @catalog.missions.key?(id)
@@ -162,7 +203,18 @@ module Hisui
     # Evidence is provided by a verified, region-only game adapter. A defeat never advances.
     def acknowledge(id, step_key:, place:, kind:, evidence: {}, actor: nil)
       id = Integer(id)
+      index = @active[id]
       step = current_step(id)
+      # The lake trio can be sought in any order. The Plate is still gated by all three.
+      if id == 21 && index && index < 3
+        trio = @catalog.missions.fetch(id).fetch("steps").first(3)
+        picked_index = trio.index { |row| row.fetch("key").to_s == step_key.to_s }
+        if picked_index
+          index = picked_index
+          step = trio[index]
+          return :already_applied if fact?("caught:#{step.fetch('battle')}")
+        end
+      end
       return :blocked unless step && step.fetch("key").to_s == step_key.to_s &&
                              step.fetch("place").to_s == place.to_s &&
                              step.fetch("kind").to_s == kind.to_s
@@ -177,8 +229,13 @@ module Hisui
         return :retry_from_volo
       end
       return :retry unless result_ok?(step, ev)
-      apply_step_grants(id, step, ev, @active.fetch(id))
-      @active[id] += 1
+      apply_step_grants(id, step, ev, index)
+      if id == 21 && index < 3
+        trio = @catalog.missions.fetch(id).fetch("steps").first(3)
+        @active[id] = trio.index { |row| !fact?("caught:#{row.fetch('battle')}") } || 3
+      else
+        @active[id] += 1
+      end
       return :advanced if current_step(id)
       @active.delete(id)
       @completed.add(id)
