@@ -1,0 +1,2055 @@
+{
+  "schema": "hisui-species-native-demands-v1",
+  "activation": false,
+  "scope": "Inventário de símbolos que aparecem nas tabelas de selvagens, elencos e lutas da história. A Pokédex completa de Hisui é uma lista independente. Identificador nacional é referência, não ID nativo nem prova de disponibilidade.",
+  "stats": {
+    "all": 162,
+    "wild": 110,
+    "forms": 16,
+    "missing": []
+  },
+  "records": [
+    {
+      "key": "ABOMASNOW",
+      "base_species": "ABOMASNOW",
+      "national_reference": 460,
+      "variant": null,
+      "uses": [
+        "roster:clover_firespit",
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ABRA",
+      "base_species": "ABRA",
+      "national_reference": 63,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "AIPOM",
+      "base_species": "AIPOM",
+      "national_reference": 190,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "AMBIPOM",
+      "base_species": "AMBIPOM",
+      "national_reference": 424,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ARCANINE_HISUI",
+      "base_species": "ARCANINE",
+      "national_reference": 59,
+      "variant": "HISUI",
+      "uses": [
+        "roster:arcanine_noble",
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ARCEUS",
+      "base_species": "ARCEUS",
+      "national_reference": 493,
+      "variant": null,
+      "uses": [
+        "roster:arceus_final"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "AVALUGG_HISUI",
+      "base_species": "AVALUGG",
+      "national_reference": 713,
+      "variant": "HISUI",
+      "uses": [
+        "roster:avalugg_noble"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "AZELF",
+      "base_species": "AZELF",
+      "national_reference": 482,
+      "variant": null,
+      "uses": [
+        "scripted:azelf"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BARBOACH",
+      "base_species": "BARBOACH",
+      "national_reference": 339,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BASCULIN_WHITE_STRIPED",
+      "base_species": "BASCULIN",
+      "national_reference": 550,
+      "variant": "WHITE_STRIPED",
+      "uses": [
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BEAUTIFLY",
+      "base_species": "BEAUTIFLY",
+      "national_reference": 267,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BERGMITE",
+      "base_species": "BERGMITE",
+      "national_reference": 712,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BIBAREL",
+      "base_species": "BIBAREL",
+      "national_reference": 400,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BIDOOF",
+      "base_species": "BIDOOF",
+      "national_reference": 399,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BRAVIARY_HISUI",
+      "base_species": "BRAVIARY",
+      "national_reference": 628,
+      "variant": "HISUI",
+      "uses": [
+        "roster:braviary_ride",
+        "roster:kamado_prelude",
+        "roster:kamado_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BRONZONG",
+      "base_species": "BRONZONG",
+      "national_reference": 437,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:cave:coronet",
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BRONZOR",
+      "base_species": "BRONZOR",
+      "national_reference": 436,
+      "variant": null,
+      "uses": [
+        "wild:cave:coronet",
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BUDEW",
+      "base_species": "BUDEW",
+      "national_reference": 406,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BUIZEL",
+      "base_species": "BUIZEL",
+      "national_reference": 418,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "BUNEARY",
+      "base_species": "BUNEARY",
+      "national_reference": 427,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CARNIVINE",
+      "base_species": "CARNIVINE",
+      "national_reference": 455,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CHATOT",
+      "base_species": "CHATOT",
+      "national_reference": 441,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CHIMECHO",
+      "base_species": "CHIMECHO",
+      "national_reference": 358,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CHINGLING",
+      "base_species": "CHINGLING",
+      "national_reference": 433,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CLEFABLE",
+      "base_species": "CLEFABLE",
+      "national_reference": 36,
+      "variant": null,
+      "uses": [
+        "roster:kamado_prelude",
+        "roster:kamado_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CLEFAIRY",
+      "base_species": "CLEFAIRY",
+      "national_reference": 35,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CLEFFA",
+      "base_species": "CLEFFA",
+      "national_reference": 173,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "COMBEE",
+      "base_species": "COMBEE",
+      "national_reference": 415,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CRESSELIA",
+      "base_species": "CRESSELIA",
+      "national_reference": 488,
+      "variant": null,
+      "uses": [
+        "scripted:cresselia"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CROAGUNK",
+      "base_species": "CROAGUNK",
+      "national_reference": 453,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "CYNDAQUIL",
+      "base_species": "CYNDAQUIL",
+      "national_reference": 155,
+      "variant": null,
+      "uses": [
+        "opening:starter"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DIALGA",
+      "base_species": "DIALGA",
+      "national_reference": 483,
+      "variant": null,
+      "uses": [
+        "roster:dialga_adaman"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DIALGA_ORIGIN",
+      "base_species": "DIALGA",
+      "national_reference": 483,
+      "variant": "ORIGIN",
+      "uses": [
+        "roster:dialga_origin_irida"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DRAPION",
+      "base_species": "DRAPION",
+      "national_reference": 452,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DRIFBLIM",
+      "base_species": "DRIFBLIM",
+      "national_reference": 426,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DRIFLOON",
+      "base_species": "DRIFLOON",
+      "national_reference": 425,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DUSCLOPS",
+      "base_species": "DUSCLOPS",
+      "national_reference": 356,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DUSKULL",
+      "base_species": "DUSKULL",
+      "national_reference": 355,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "DUSTOX",
+      "base_species": "DUSTOX",
+      "national_reference": 269,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "EEVEE",
+      "base_species": "EEVEE",
+      "national_reference": 133,
+      "variant": null,
+      "uses": [
+        "roster:adaman_highlands",
+        "roster:irida_coast",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ELECTABUZZ",
+      "base_species": "ELECTABUZZ",
+      "national_reference": 125,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ELECTIVIRE",
+      "base_species": "ELECTIVIRE",
+      "national_reference": 466,
+      "variant": null,
+      "uses": [
+        "roster:sabi_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ELECTRODE_HISUI",
+      "base_species": "ELECTRODE",
+      "national_reference": 101,
+      "variant": "HISUI",
+      "uses": [
+        "roster:electrode_noble"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ELEKID",
+      "base_species": "ELEKID",
+      "national_reference": 239,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "FINNEON",
+      "base_species": "FINNEON",
+      "national_reference": 456,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "FROSLASS",
+      "base_species": "FROSLASS",
+      "national_reference": 478,
+      "variant": null,
+      "uses": [
+        "roster:gaeric_ice"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GALLADE",
+      "base_species": "GALLADE",
+      "national_reference": 475,
+      "variant": null,
+      "uses": [
+        "roster:beni_final"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GARCHOMP",
+      "base_species": "GARCHOMP",
+      "national_reference": 445,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GARDEVOIR",
+      "base_species": "GARDEVOIR",
+      "national_reference": 282,
+      "variant": null,
+      "uses": [
+        "roster:beni_final"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GASTLY",
+      "base_species": "GASTLY",
+      "national_reference": 92,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GASTRODON",
+      "base_species": "GASTRODON",
+      "national_reference": 423,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GENGAR",
+      "base_species": "GENGAR",
+      "national_reference": 94,
+      "variant": null,
+      "uses": [
+        "roster:charm_firespit",
+        "scripted:charm_trial"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GEODUDE",
+      "base_species": "GEODUDE",
+      "national_reference": 74,
+      "variant": null,
+      "uses": [
+        "wild:cave:obsidian",
+        "wild:outside:coronet",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GIBLE",
+      "base_species": "GIBLE",
+      "national_reference": 443,
+      "variant": null,
+      "uses": [
+        "roster:volo_mirelands",
+        "wild:cave:coronet",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GIRATINA",
+      "base_species": "GIRATINA",
+      "national_reference": 487,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GIRATINA_ORIGIN",
+      "base_species": "GIRATINA",
+      "national_reference": 487,
+      "variant": "ORIGIN",
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GLACEON",
+      "base_species": "GLACEON",
+      "national_reference": 471,
+      "variant": null,
+      "uses": [
+        "roster:irida_coast",
+        "scripted:irida_woods"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GLALIE",
+      "base_species": "GLALIE",
+      "national_reference": 362,
+      "variant": null,
+      "uses": [
+        "roster:gaeric_ice",
+        "wild:cave:alabaster",
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GLAMEOW",
+      "base_species": "GLAMEOW",
+      "national_reference": 431,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GLIGAR",
+      "base_species": "GLIGAR",
+      "national_reference": 207,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GLISCOR",
+      "base_species": "GLISCOR",
+      "national_reference": 472,
+      "variant": null,
+      "uses": [
+        "roster:ingo_highlands"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GOLBAT",
+      "base_species": "GOLBAT",
+      "national_reference": 42,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GOLDUCK",
+      "base_species": "GOLDUCK",
+      "national_reference": 55,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GOLEM",
+      "base_species": "GOLEM",
+      "national_reference": 76,
+      "variant": null,
+      "uses": [
+        "roster:kamado_prelude",
+        "roster:kamado_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GOODRA_HISUI",
+      "base_species": "GOODRA",
+      "national_reference": 706,
+      "variant": "HISUI",
+      "uses": [
+        "roster:verity_alpha"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GOOMY",
+      "base_species": "GOOMY",
+      "national_reference": 704,
+      "variant": null,
+      "uses": [
+        "roster:lian_guard",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GRAVELER",
+      "base_species": "GRAVELER",
+      "national_reference": 75,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:cave:obsidian",
+        "wild:outside:cobalt",
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GROWLITHE_HISUI",
+      "base_species": "GROWLITHE",
+      "national_reference": 58,
+      "variant": "HISUI",
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "GYARADOS",
+      "base_species": "GYARADOS",
+      "national_reference": 130,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "HAUNTER",
+      "base_species": "HAUNTER",
+      "national_reference": 93,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster",
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "HEATRAN",
+      "base_species": "HEATRAN",
+      "national_reference": 485,
+      "variant": null,
+      "uses": [
+        "scripted:heatran"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "HERACROSS",
+      "base_species": "HERACROSS",
+      "national_reference": 214,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "HIPPOPOTAS",
+      "base_species": "HIPPOPOTAS",
+      "national_reference": 449,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "HIPPOWDON",
+      "base_species": "HIPPOWDON",
+      "national_reference": 450,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "KADABRA",
+      "base_species": "KADABRA",
+      "national_reference": 64,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "KIRLIA",
+      "base_species": "KIRLIA",
+      "national_reference": 281,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "KLEAVOR",
+      "base_species": "KLEAVOR",
+      "national_reference": 900,
+      "variant": null,
+      "uses": [
+        "roster:kleavor_noble"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "KRICKETOT",
+      "base_species": "KRICKETOT",
+      "national_reference": 401,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "KRICKETUNE",
+      "base_species": "KRICKETUNE",
+      "national_reference": 402,
+      "variant": null,
+      "uses": [
+        "roster:deertrack_alpha",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LEAFEON",
+      "base_species": "LEAFEON",
+      "national_reference": 470,
+      "variant": null,
+      "uses": [
+        "roster:adaman_highlands"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LICKITUNG",
+      "base_species": "LICKITUNG",
+      "national_reference": 108,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LILLIGANT_HISUI",
+      "base_species": "LILLIGANT",
+      "national_reference": 549,
+      "variant": "HISUI",
+      "uses": [
+        "roster:lilligant_noble"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LUCARIO",
+      "base_species": "LUCARIO",
+      "national_reference": 448,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina",
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LUMINEON",
+      "base_species": "LUMINEON",
+      "national_reference": 457,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LUXIO",
+      "base_species": "LUXIO",
+      "national_reference": 404,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "LUXRAY",
+      "base_species": "LUXRAY",
+      "national_reference": 405,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MACHOKE",
+      "base_species": "MACHOKE",
+      "national_reference": 67,
+      "variant": null,
+      "uses": [
+        "roster:ingo_highlands",
+        "wild:outside:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MACHOP",
+      "base_species": "MACHOP",
+      "national_reference": 66,
+      "variant": null,
+      "uses": [
+        "wild:cave:obsidian",
+        "wild:outside:alabaster",
+        "wild:outside:cobalt",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MAGBY",
+      "base_species": "MAGBY",
+      "national_reference": 240,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MAGIKARP",
+      "base_species": "MAGIKARP",
+      "national_reference": 129,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MAGMAR",
+      "base_species": "MAGMAR",
+      "national_reference": 126,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MAGMORTAR",
+      "base_species": "MAGMORTAR",
+      "national_reference": 467,
+      "variant": null,
+      "uses": [
+        "roster:sabi_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MANTYKE",
+      "base_species": "MANTYKE",
+      "national_reference": 458,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MESPRIT",
+      "base_species": "MESPRIT",
+      "national_reference": 481,
+      "variant": null,
+      "uses": [
+        "scripted:mesprit"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MIMEJR",
+      "base_species": "MIMEJR",
+      "national_reference": 439,
+      "variant": null,
+      "uses": [
+        "roster:rival_after_kleavor"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MISDREAVUS",
+      "base_species": "MISDREAVUS",
+      "national_reference": 200,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MISMAGIUS",
+      "base_species": "MISMAGIUS",
+      "national_reference": 429,
+      "variant": null,
+      "uses": [
+        "roster:beni_final"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MRMIME",
+      "base_species": "MRMIME",
+      "national_reference": 122,
+      "variant": null,
+      "uses": [
+        "roster:rival_icelands"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "MUNCHLAX",
+      "base_species": "MUNCHLAX",
+      "national_reference": 446,
+      "variant": null,
+      "uses": [
+        "roster:mai_request",
+        "wild:outside:alabaster",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "NOSEPASS",
+      "base_species": "NOSEPASS",
+      "national_reference": 299,
+      "variant": null,
+      "uses": [
+        "wild:cave:coronet",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "OCTILLERY",
+      "base_species": "OCTILLERY",
+      "national_reference": 224,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ONIX",
+      "base_species": "ONIX",
+      "national_reference": 95,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "OSHAWOTT",
+      "base_species": "OSHAWOTT",
+      "national_reference": 501,
+      "variant": null,
+      "uses": [
+        "opening:starter"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "OVERQWIL",
+      "base_species": "OVERQWIL",
+      "national_reference": 904,
+      "variant": null,
+      "uses": [
+        "roster:valor_alpha"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PACHIRISU",
+      "base_species": "PACHIRISU",
+      "national_reference": 417,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PALKIA",
+      "base_species": "PALKIA",
+      "national_reference": 484,
+      "variant": null,
+      "uses": [
+        "roster:palkia_irida"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PALKIA_ORIGIN",
+      "base_species": "PALKIA",
+      "national_reference": 484,
+      "variant": "ORIGIN",
+      "uses": [
+        "roster:palkia_origin_adaman"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PARAS",
+      "base_species": "PARAS",
+      "national_reference": 46,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PARASECT",
+      "base_species": "PARASECT",
+      "national_reference": 47,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PETILIL",
+      "base_species": "PETILIL",
+      "national_reference": 548,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PIKACHU",
+      "base_species": "PIKACHU",
+      "national_reference": 25,
+      "variant": null,
+      "uses": [
+        "roster:rival_after_kleavor",
+        "roster:rival_icelands",
+        "roster:rival_training"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PILOSWINE",
+      "base_species": "PILOSWINE",
+      "national_reference": 221,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PONYTA",
+      "base_species": "PONYTA",
+      "national_reference": 77,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PSYDUCK",
+      "base_species": "PSYDUCK",
+      "national_reference": 54,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "PURUGLY",
+      "base_species": "PURUGLY",
+      "national_reference": 432,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "QWILFISH_HISUI",
+      "base_species": "QWILFISH",
+      "national_reference": 211,
+      "variant": "HISUI",
+      "uses": [
+        "wild:cave:cobalt",
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "RALTS",
+      "base_species": "RALTS",
+      "national_reference": 280,
+      "variant": null,
+      "uses": [
+        "wild:cave:alabaster",
+        "wild:outside:alabaster",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "REGIGIGAS",
+      "base_species": "REGIGIGAS",
+      "national_reference": 486,
+      "variant": null,
+      "uses": [
+        "scripted:regigigas"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "REMORAID",
+      "base_species": "REMORAID",
+      "national_reference": 223,
+      "variant": null,
+      "uses": [
+        "wild:cave:cobalt",
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "RHYDON",
+      "base_species": "RHYDON",
+      "national_reference": 112,
+      "variant": null,
+      "uses": [
+        "roster:charm_firespit",
+        "scripted:charm_trial",
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "RHYHORN",
+      "base_species": "RHYHORN",
+      "national_reference": 111,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "RHYPERIOR",
+      "base_species": "RHYPERIOR",
+      "national_reference": 464,
+      "variant": null,
+      "uses": [
+        "roster:sabi_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "RIOLU",
+      "base_species": "RIOLU",
+      "national_reference": 447,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ROSELIA",
+      "base_species": "ROSELIA",
+      "national_reference": 315,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ROSERADE",
+      "base_species": "ROSERADE",
+      "national_reference": 407,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ROTOM",
+      "base_species": "ROTOM",
+      "national_reference": 479,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ROWLET",
+      "base_species": "ROWLET",
+      "national_reference": 722,
+      "variant": null,
+      "uses": [
+        "opening:starter"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SCYTHER",
+      "base_species": "SCYTHER",
+      "national_reference": 123,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SEALEO",
+      "base_species": "SEALEO",
+      "national_reference": 364,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SHINX",
+      "base_species": "SHINX",
+      "national_reference": 403,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SKORUPI",
+      "base_species": "SKORUPI",
+      "national_reference": 451,
+      "variant": null,
+      "uses": [
+        "roster:melli_arena",
+        "wild:outside:cobalt",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SKUNTANK",
+      "base_species": "SKUNTANK",
+      "national_reference": 435,
+      "variant": null,
+      "uses": [
+        "roster:melli_arena",
+        "roster:melli_first"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SNEASEL_HISUI",
+      "base_species": "SNEASEL",
+      "national_reference": 215,
+      "variant": "HISUI",
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SNEASLER",
+      "base_species": "SNEASLER",
+      "national_reference": 903,
+      "variant": null,
+      "uses": [
+        "roster:beni_final"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SNORLAX",
+      "base_species": "SNORLAX",
+      "national_reference": 143,
+      "variant": null,
+      "uses": [
+        "roster:kamado_prelude",
+        "roster:kamado_temple"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SNORUNT",
+      "base_species": "SNORUNT",
+      "national_reference": 361,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SNOVER",
+      "base_species": "SNOVER",
+      "national_reference": 459,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SPHEAL",
+      "base_species": "SPHEAL",
+      "national_reference": 363,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SPIRITOMB",
+      "base_species": "SPIRITOMB",
+      "national_reference": 442,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "STANTLER",
+      "base_species": "STANTLER",
+      "national_reference": 234,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "STARAVIA",
+      "base_species": "STARAVIA",
+      "national_reference": 397,
+      "variant": null,
+      "uses": [
+        "roster:rival_icelands",
+        "wild:outside:cobalt",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "STARLY",
+      "base_species": "STARLY",
+      "national_reference": 396,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "STUNKY",
+      "base_species": "STUNKY",
+      "national_reference": 434,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt",
+        "wild:outside:crimson",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SUDOWOODO",
+      "base_species": "SUDOWOODO",
+      "national_reference": 185,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "SWINUB",
+      "base_species": "SWINUB",
+      "national_reference": 220,
+      "variant": null,
+      "uses": [
+        "wild:outside:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TANGELA",
+      "base_species": "TANGELA",
+      "national_reference": 114,
+      "variant": null,
+      "uses": [
+        "roster:ingo_highlands"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TEDDIURSA",
+      "base_species": "TEDDIURSA",
+      "national_reference": 216,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TENTACOOL",
+      "base_species": "TENTACOOL",
+      "national_reference": 72,
+      "variant": null,
+      "uses": [
+        "wild:cave:cobalt",
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TENTACRUEL",
+      "base_species": "TENTACRUEL",
+      "national_reference": 73,
+      "variant": null,
+      "uses": [
+        "wild:outside:cobalt"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TOGEKISS",
+      "base_species": "TOGEKISS",
+      "national_reference": 468,
+      "variant": null,
+      "uses": [
+        "roster:volo_giratina"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TOGEPI",
+      "base_species": "TOGEPI",
+      "national_reference": 175,
+      "variant": null,
+      "uses": [
+        "roster:volo_entry",
+        "roster:volo_mirelands"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "TOXICROAK",
+      "base_species": "TOXICROAK",
+      "national_reference": 454,
+      "variant": null,
+      "uses": [
+        "roster:coin_firespit",
+        "roster:coin_ruins"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "URSALUNA",
+      "base_species": "URSALUNA",
+      "national_reference": 901,
+      "variant": null,
+      "uses": [
+        "roster:ursaluna_warden"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "URSARING",
+      "base_species": "URSARING",
+      "national_reference": 217,
+      "variant": null,
+      "uses": [
+        "wild:outside:coronet",
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "UXIE",
+      "base_species": "UXIE",
+      "national_reference": 480,
+      "variant": null,
+      "uses": [
+        "scripted:uxie"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "VESPIQUEN",
+      "base_species": "VESPIQUEN",
+      "national_reference": 416,
+      "variant": null,
+      "uses": [
+        "scripted:alpha_vespiquen"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "VOLTORB_HISUI",
+      "base_species": "VOLTORB",
+      "national_reference": 100,
+      "variant": "HISUI",
+      "uses": [
+        "wild:outside:coronet"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "WHISCASH",
+      "base_species": "WHISCASH",
+      "national_reference": 340,
+      "variant": null,
+      "uses": [
+        "wild:outside:crimson"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "WURMPLE",
+      "base_species": "WURMPLE",
+      "national_reference": 265,
+      "variant": null,
+      "uses": [
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ZOROARK_HISUI",
+      "base_species": "ZOROARK",
+      "national_reference": 571,
+      "variant": "HISUI",
+      "uses": [
+        "roster:acuity_alpha",
+        "wild:cave:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ZORUA_HISUI",
+      "base_species": "ZORUA",
+      "national_reference": 570,
+      "variant": "HISUI",
+      "uses": [
+        "wild:cave:alabaster"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    },
+    {
+      "key": "ZUBAT",
+      "base_species": "ZUBAT",
+      "national_reference": 41,
+      "variant": null,
+      "uses": [
+        "roster:melli_arena",
+        "wild:cave:obsidian",
+        "wild:outside:coronet",
+        "wild:outside:obsidian"
+      ],
+      "native_id": null,
+      "native_form": null,
+      "status": "unverified_target_catalog"
+    }
+  ]
+}
