@@ -1,0 +1,126 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  # No cabinet, ledger, menu or recipe writes for an unverified native Hisui map.
+  # The host rechecks current event placement and commits bag changes atomically.
+  class BlueServices
+    STOCK_ACTIONS = {
+      "marie" => "pasture", "choy" => "supplies", "anvin" => "workbench",
+      "ress" => "expeditions", "cyllene" => "rank", "laventon" => "report"
+    }.freeze
+    RANK_COSTS = [0, 500, 1800, 3500, 6000, 8500].freeze
+    RECIPE = {"apricorn" => 1, "tumblestone" => 1}.freeze
+
+    def initialize(port:, catalog:, ledger:, verified_event:, item_binding:, exchange:, actions:)
+      @port, @catalog, @ledger = port, catalog, ledger
+      @verified_event, @item_binding, @exchange, @actions = verified_event, item_binding, exchange, actions
+      @actors = catalog.actors.to_h { |a| [a.fetch("key"), a] }
+      @active = false
+    end
+
+    def interact(map_id:, event_id:, actor:, action:)
+      return :blocked unless STOCK_ACTIONS[actor] == action && authorized?(map_id, event_id, actor, action)
+      return :busy if @active
+      method = @actions[action]
+      return :unbound unless method.respond_to?(:call)
+      @active = true
+      begin
+        method.call(map_id, event_id)
+      ensure
+        @active = false
+      end
+    end
+
+    # Installs only the matching story actions; other craft/research events
+    # (balms, Origin Ore and field practice) keep their own native handlers.
+    def story_handlers(fallback)
+      routes = fallback.dup
+      routes["craft"] = lambda do |args|
+        if args[:mission] == 3 && args[:key] == "craft"
+          first_poke_ball(map_id: args[:map_id], event_id: args[:event_id])
+        else
+          fallback["craft"]&.call(args)
+        end
+      end
+      routes["research"] = lambda do |args|
+        if args[:mission] == 4 && args[:key] == "submit"
+          submit_research(map_id: args[:map_id], event_id: args[:event_id])
+        else
+          fallback["research"]&.call(args)
+        end
+      end
+      routes["rank"] = lambda do |args|
+        rank = {4 => ["rank-one", 1], 8 => ["rank-two", 2], 10 => ["rank-three", 3],
+                11 => ["rank-four", 4], 12 => ["rank-five", 5]}[args[:mission]]
+        if rank && rank.first == args[:key]
+          rank_evidence(map_id: args[:map_id], event_id: args[:event_id], target: rank.last)
+        else
+          fallback["rank"]&.call(args)
+        end
+      end
+      routes.freeze
+    end
+
+    # Used by StoryRuntime for Mission 3, not by the ordinary repeatable menu.
+    # The ledger receipt is necessary if the bag operation succeeded but the
+    # story event was interrupted before its progress was acknowledged.
+    def first_poke_ball(map_id:, event_id:)
+      return nil unless @port.progress.fact?("poke_ball_recipe") &&
+                        authorized?(map_id, event_id, "rei_akari", "first-poke-ball", story: true)
+      craft(map_id, event_id, 1, "mission:3:craft", true)
+    end
+
+    def craft_poke_balls(map_id:, event_id:, amount:)
+      return :blocked unless @port.progress.fact?("poke_ball_recipe") &&
+                             authorized?(map_id, event_id, "anvin", "workbench")
+      return :invalid_count unless amount.is_a?(Integer) && amount.between?(1, 99)
+      craft(map_id, event_id, amount, nil, false)
+    end
+
+    # The story event, not this method, persists the rank flag. This does not
+    # change global badge level caps or unlock a destination lacking a native gate.
+    def rank_evidence(map_id:, event_id:, target:)
+      return nil unless target.is_a?(Integer) && target.between?(1, RANK_COSTS.length - 1)
+      return nil unless authorized?(map_id, event_id, "cyllene", "rank", story: true)
+      previous = target == 1 || @port.progress.fact?("survey_rank:#{target - 1}")
+      points = @ledger.submitted_points
+      return nil unless previous && points >= RANK_COSTS.fetch(target)
+      {"rank" => target, "research_points" => points}.freeze
+    end
+
+    def submit_research(map_id:, event_id:)
+      return nil unless @port.progress.fact?("hisui_pokedex") &&
+                        authorized?(map_id, event_id, "laventon", "report", story: true)
+      result = @ledger.submit
+      {"confirmed" => true, "research_points" => result.fetch(:total),
+       "gained" => result.fetch(:gained)}.freeze
+    end
+
+    private
+
+    def authorized?(map_id, event_id, actor, action, story: false)
+      return false unless @port.bind(map_id) && event_id.is_a?(Integer) && event_id.positive?
+      row = @actors[actor]
+      return false unless row
+      eligible = story || @port.progress.visible_npcs(row.fetch("place")).any? { |a| a.fetch("key") == actor }
+      eligible && @verified_event.call(map_id, event_id, actor, action) == true
+    end
+
+    def craft(map_id, event_id, amount, receipt, evidence)
+      ids = (RECIPE.keys + ["poke_ball"]).to_h { |item| [item, @item_binding.call(item)] }
+      return evidence ? nil : :unbound_item unless ids.values.all? { |id| id.is_a?(Symbol) } &&
+                                                       ids.values.uniq.size == ids.size
+      take = RECIPE.to_h { |item, count| [ids.fetch(item), count * amount] }
+      give = {ids.fetch("poke_ball") => amount}
+      result = @exchange.call(map_id: map_id, event_id: event_id, take: take.freeze,
+                              give: give.freeze, receipt: receipt)
+      return result if !evidence && [:applied, :bag_full, :materials_missing].include?(result)
+      return :blocked unless evidence
+      return nil unless [:applied, :already_applied].include?(result)
+      # The story prerequisites consume the successful transaction's original
+      # inputs, not an inventory count read after the items have been spent.
+      {"crafted" => true, "bag" => RECIPE}.freeze
+    end
+  end
+end

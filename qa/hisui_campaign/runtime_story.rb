@@ -42,7 +42,7 @@ module Hisui
       end
 
       args = {
-        mission: id, key: step_key, map_id: map_id, place: place, actor: step["actor"],
+        mission: id, key: step_key, map_id: map_id, event_id: event_id, place: place, actor: step["actor"],
         requirements: Array(step["requires"]).dup.freeze, grants: Array(step["grant"]).dup.freeze,
         battle_key: step["battle"], fight: @catalog.fight(step["battle"], clan: @port.progress.clan)
       }.freeze
