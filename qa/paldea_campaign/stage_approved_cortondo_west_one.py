@@ -61,7 +61,8 @@ def wholly_dry(im,point):
 def path_options(im, bounds, palette, minimum):
     x0,x1,y0,y1=bounds
     return {(x,y) for x in range(x0,x1+1) for y in range(y0,y1+1)
-            if sum(c in palette for c in samples(im,(x,y)))>=minimum and wholly_dry(im,(x,y))}
+            if im.getpixel((32*x+16,32*y+16)) in palette
+            and sum(c in palette for c in samples(im,(x,y)))>=minimum and wholly_dry(im,(x,y))}
 
 
 def stage(base,archive,out):
