@@ -57,4 +57,37 @@ module PaldeaKitakamiVisit
     [:to_town,:to_road].include?(where) && place?(where,map,event,id,player) &&
       G.kitakami_story?(global) && phase(global)==:sent_to_mossui
   end
+  def self.live(id,event)
+    {global:$PokemonGlobal,map:$game_map,event:event,id:id,player:$game_player}
+  end
+
+  def self.choose_trip?(id,event)
+    result=step(:invitation,**live(id,event),present:->(_) {
+      pbMessage("Briar: A Academia vai fazer um estudo de campo em Kitakami. Quer viajar comigo agora?",
+                ["Viajar","Agora não"],1)==0
+    })
+    case result
+    when :locked
+      pbMessage("Briar: Volte depois que o diretor anunciar a Caça ao Tesouro.")
+      false
+    when :recorded, :trip_already_accepted
+      phase($PokemonGlobal)==:trip_accepted
+    else
+      false
+    end
+  end
+
+  def self.on_briefing(id,event)
+    result=step(:briefing,**live(id,event),present:->(_) {
+      pbMessage("Briar: Um dos alunos passou mal na viagem. Vou ficar aqui com ele.")
+      pbMessage("Briar: Siga a estrada ao norte até Mossui e avise o responsável pelo Centro Comunitário.")
+      true
+    })
+    pbMessage("Briar: O Centro Comunitário fica em Mossui, ao norte.") if result==:already_briefed
+    result
+  end
+
+  def self.on_road?(id,event,where)
+    road?(where,**live(id,event))
+  end
 end
