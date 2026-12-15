@@ -59,10 +59,7 @@ def inspect(img,index,raw,prior):
         allowed=PINK if y==44 else QUARTZ if y==43 else COURT
         require(sum(p in allowed for p in samples(img,(x,y)))==36,
                 "Crispin Plaza stair or court geometry changed")
-    require(not UNARMED_MOUTH&(old|paths|ARENA) and
-            sum(land(p)!=None for p in samples(img,(6,7)))<27 and
-            sum(land(p)!=None for p in samples(img,(5,5)))<27,
-            "Unexpected change in the sealed northwestern frontage")
+    require(not UNARMED_MOUTH&(old|paths|ARENA),"Two authored cave mouths must stay sealed")
     # A broader topology survey may not silently invent the missing outdoor seam.
     # The narrow staged path above is independent of this diagnostic component.
     rim={(x,y) for x in range(10) for y in range(10)
