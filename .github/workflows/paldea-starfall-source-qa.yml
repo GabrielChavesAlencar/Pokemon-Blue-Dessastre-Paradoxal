@@ -1,0 +1,33 @@
+name: Paldea - Starfall Academy signed source
+on:
+  push:
+    branches: [qa/paldea-starfall-20261215]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check authenticated Starfall story and exact dry actor placement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ruby -c qa/paldea_campaign/paldea_starfall_battles.rb
+          ruby -c qa/paldea_campaign/paldea_starfall.rb
+          ruby qa/paldea_campaign/test_paldea_starfall.rb
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          gh api "repos/${{ github.repository }}/actions/artifacts/16878829103/zip" > "$RUNNER_TEMP/starfall-approved-violet.zip"
+          echo "58c708df549cac75b13603e25b14fb090158cf0425d7c52fdffe59abe0ea373e  $RUNNER_TEMP/starfall-approved-violet.zip" | sha256sum -c -
+          python3 qa/paldea_campaign/stage_approved_starfall_academy.py "$RUNNER_TEMP/starfall-approved-violet.zip" "$RUNNER_TEMP/starfall-signed-qa"
+          ruby -c "$RUNNER_TEMP/starfall-signed-qa/starfall-academy-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-starfall-academy-source-only
+          path: ${{ runner.temp }}/starfall-signed-qa/
+          if-no-files-found: error
