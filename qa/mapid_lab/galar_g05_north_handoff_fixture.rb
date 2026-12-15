@@ -11,14 +11,14 @@ s_scene=Scene.new(7002);w_scene=Scene.new(7042);$game_map=s_scene
 who=[$PokemonGlobal,$player,54,188].freeze
 receipt_token=nil
 story=BlueGalarNorthWildStory.bind(roles:BlueGalarNorthWildStory::FIXED.merge(wild_start:7042),
-  owner:->{who},badge:->(badge,x){x.equal?(who)},verify:->(event,r,o,ids){
+  owner:->{who},badge:->(badge,x){x==who && x[0].equal?(who[0]) && x[1].equal?(who[1])},verify:->(event,r,o,ids){
     event==:sendoff ? r[:signed_scene]==true : r[:native_cue].equal?(receipt_token)
   })
 cfg={map:7002,id:7336,stand:[55,60],action:[55,61],face:2,reverse: :east_to_motostoke,
      destination:[7042,49,10,2].freeze,revision:"a"*64,sha256:"b"*64}
 qualified=true
-args={story:story,owner:->{who},transaction:->(cue,ticket,w,row){cue.equal?(receipt_token)&&row[:id]==7336},
-      chapter:->(w){qualified&&w.equal?(who)}}
+args={story:story,owner:->{who.dup.freeze},transaction:->(cue,ticket,w,row){cue.equal?(receipt_token)&&row[:id]==7336},
+      chapter:->(w){qualified&&w==who}}
 ck(!BlueGalarNorthWildHandoff.build(**args,signed_row:cfg.merge(id:7350)),"replacement door unexpectedly accepted")
 ck(!BlueGalarNorthWildHandoff.build(**args,signed_row:cfg.merge(destination:[7047,49,10,2])),"unreviewed alternate destination")
 bridge=BlueGalarNorthWildHandoff.build(**args,signed_row:cfg)
