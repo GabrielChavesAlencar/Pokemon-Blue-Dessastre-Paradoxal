@@ -40,7 +40,8 @@ module PaldeaMochiMayhemNative
     native=GameData::Move.try_get(:MALIGNANTCHAIN)
     return nil unless native && native.effect_chance==50 &&
       defined?(PaldeaMochiOwnedBattleMedia) &&
-      PaldeaMochiOwnedBattleMedia.pecharunt_rules_verified?==true
+      PaldeaMochiOwnedBattleMedia.respond_to?(:pecharunt_rules_verified?) &&
+      PaldeaMochiOwnedBattleMedia.pecharunt_rules_verified? == true
     song,win=cue(:battle),cue(:victory)
     mon=build(2)
     return nil unless song && win && mon
