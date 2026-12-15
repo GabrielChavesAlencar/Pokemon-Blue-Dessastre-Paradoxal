@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_blueberry_lacey_duel.py'
+      - 'qa/paldea_campaign/paldea_blueberry_physical_lacey_duel.rb'
+      - 'qa/paldea_campaign/test_paldea_blueberry_physical_lacey_duel.rb'
       - 'qa/paldea_campaign/stage_approved_blueberry_coastal_court.py'
       - 'qa/paldea_campaign/paldea_blueberry_coastal_court.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_coastal_court.rb'
@@ -84,6 +87,15 @@ jobs:
           path: .paldea-approved
           sparse-checkout: docs/mapas-aprovados/paldea
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: feb7dc2a9185978ed855ecaf4ddcc0ace7552f2a
+          path: .paldea-indigo-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/paldea_campaign/paldea_blueberry_elite_roster.rb
+            /qa/paldea_campaign/paldea_blueberry_elite_league.rb
       - name: Ler Data da base descartável pinada
         env:
           DONOR_REV: ff6091b23603b3298ad72a7584b02a51e1d01c0e
@@ -239,6 +251,14 @@ jobs:
           cp "$proof/Data/Map8083.rxdata" "$court/Data/"
           cp "$proof/blueberry-coastal-court-source.json" "$court/"
           (cd "$court" && sha256sum Data/* blueberry-coastal-court-source.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          ruby qa/paldea_campaign/test_paldea_blueberry_physical_lacey_duel.rb .paldea-indigo-source/qa/paldea_campaign
+          python qa/paldea_campaign/stage_approved_blueberry_lacey_duel.py --base "$RUNNER_TEMP/paldea-blueberry-coastal-court" --adapter .paldea-indigo-source/qa/paldea_campaign --out "$RUNNER_TEMP/paldea-blueberry-lacey-duel"
+          duel="$RUNNER_TEMP/paldea-coastal-duel-source"
+          proof="$RUNNER_TEMP/paldea-blueberry-lacey-duel"
+          mkdir -p "$duel/Data"
+          cp "$proof/Data/Map8083.rxdata" "$duel/Data/"
+          cp "$proof/blueberry-physical-lacey-duel-source.json" "$duel/"
+          (cd "$duel" && sha256sum Data/* blueberry-physical-lacey-duel-source.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           pair="$RUNNER_TEMP/paldea-kitakami-hunt-west-input"
           proof="$RUNNER_TEMP/paldea-kitakami-masks"
           mkdir -p "$pair/Data" "$pair/Graphics/Tilesets"
@@ -290,11 +310,18 @@ jobs:
           retention-days: 10
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
+          name: paldea-coastal-duel-source
+          path: ${{ runner.temp }}/paldea-coastal-duel-source
+          if-no-files-found: error
+          retention-days: 10
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607a02
+        with:
           name: paldea-dlc-source-receipts
           path: |
             ${{ runner.temp }}/paldea-teal-finale-itinerary.json
             ${{ runner.temp }}/paldea-blueberry-coastal-swim/blueberry-coastal-swim-source.json
             ${{ runner.temp }}/paldea-blueberry-coastal-court/blueberry-coastal-court-source.json
+            ${{ runner.temp }}/paldea-blueberry-lacey-duel/blueberry-physical-lacey-duel-source.json
             ${{ runner.temp }}/paldea-kitakami-ending/kitakami-main-ending-source.json
             ${{ runner.temp }}/paldea-kitakami-masks/kitakami-mask-hunt-source.json
             ${{ runner.temp }}/paldea-kitakami-revival/kitakami-revival-source.json
