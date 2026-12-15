@@ -26,6 +26,34 @@ module BluePocoPaldeaNative
     @data.fetch(id)[:name]
   end
 
+  # The title may not have game switches, self-switches or a player yet.
+  # Verify the signed source geometry without creating stock Game_Events.
+  def self.boot_point?(point)
+    id,x,y,dir=point
+    return false unless active?(id) && [2,4,6,8].include?(dir)
+    data=@data.fetch(id)
+    raw=load_data(data[:file])
+    delta={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.fetch(dir)
+    nx,ny=x+delta[0],y+delta[1]
+    return false unless x.between?(0,raw.width-1) && y.between?(0,raw.height-1) &&
+      nx.between?(0,raw.width-1) && ny.between?(0,raw.height-1) &&
+      raw.events.values.none?{|event| event.x==x && event.y==y}
+    role=data[:set]
+    mask=1 << ((dir/2)-1)
+    [2,1,0].each do |z|
+      tile=raw.data[x,y,z]
+      next if tile==0
+      terrain=GameData::TerrainTag.try_get(role.terrain_tags[tile])
+      next if terrain&.ignore_passability
+      flags=role.passages[tile]
+      return false unless flags.is_a?(Integer) && flags&15!=15 && flags&mask==0
+      return true if role.priorities[tile]==0
+    end
+    false
+  rescue StandardError
+    false
+  end
+
   def self.exact!(file, pin, max_bytes)
     path = file.split("/")
     raise "Paldea path outside resource namespaces" unless %w[Data Graphics].include?(path[0]) &&

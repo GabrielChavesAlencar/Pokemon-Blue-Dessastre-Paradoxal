@@ -131,3 +131,28 @@ PaldeaOpeningStarter.test_result=:granted
 assert(PaldeaOpeningStarter.offer_physical(4)==:granted,"physical grant changed")
 assert(BlueMapIDLabRegionalStart.mutations==[[:starter,"PALDEA",:sprigatito],[:finish,"PALDEA"]],"wrong native receipt")
 puts "PASS: native regional gate, other destinations delegated, terrain fail closed, physical NPC no overwrite/duplication, and actual starter receipt only after grant."
+class NativeTestGround
+  attr_reader :width,:height,:events,:data
+  def initialize
+    @width,@height,@events=75,65,{}
+    @data=self
+  end
+  def [](x,y,z)
+    z==0 ? 385 : 0
+  end
+end
+module GameData
+  module TerrainTag
+    def self.try_get(_tile); nil; end
+  end
+end
+terrain_role=Struct.new(:terrain_tags,:passages,:priorities).new({385=>0},{385=>0},{385=>0})
+NATIVE.singleton_class.send(:define_method,:load_data) { |_path| NativeTestGround.new }
+fixture=NATIVE.instance_variable_get(:@data)
+NATIVE.instance_variable_set(:@data,fixture.transform_values{|entry| entry.merge(set:terrain_role)}.freeze)
+assert(NATIVE.boot_point?(NATIVE::INITIAL),"title walking point rejected with no player/event globals")
+assert(NATIVE.boot_point?(NATIVE::ARRIVAL) && NATIVE.boot_point?(NATIVE::AGENT),"agent pair rejected")
+terrain_role.passages[385]=15
+assert(!NATIVE.boot_point?(NATIVE::INITIAL),"blocked title terrain accepted")
+assert(!NATIVE.boot_point?([8333,1,1,2]),"unsigned map accepted at title")
+puts "PASS: exact map-owner guard and pre-title geometry proof without initializing game events."

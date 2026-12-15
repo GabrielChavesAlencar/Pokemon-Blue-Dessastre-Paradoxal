@@ -78,7 +78,7 @@ module BluePocoPaldeaEntries
         !%w[Kanto Johto Hoenn Sinnoh].any? { |item| File.exist?("#{item} pilot.json") }
       candidate=BlueMapIDRegionalPrologue.verified_spawn(region)
       point=BluePocoPaldeaEntries::N::INITIAL
-      return nil unless candidate == point && BluePocoPaldeaEntries.point_probe?(point)
+      return nil unless candidate == point && BluePocoPaldeaEntries::N.boot_point?(point)
       point.dup.freeze
     rescue StandardError
       nil
@@ -143,7 +143,7 @@ module BluePocoPaldeaEntries
       crypto.sha256(File.binread("Data/kalos-android-travel.rb")) == TRAVEL_PIN
     return false unless BlueRegions.known?(REGION) && BlueRegions.circuit.include?(REGION) &&
       BlueMapIDRegionalPrologue.exact_world?(load_data("Data/MapInfos.rxdata")) &&
-      requires_game_data? && point_probe?(N::INITIAL) && point_probe?(N::ARRIVAL,N::AGENT)
+      requires_game_data? && N.boot_point?(N::INITIAL) && N.boot_point?(N::ARRIVAL) && N.boot_point?(N::AGENT)
     start=BlueMapIDLabRegionalStart
     ranges=start.const_get(:REGION_MAPS,false)
     partners=start.const_get(:PARTNERS,false)
