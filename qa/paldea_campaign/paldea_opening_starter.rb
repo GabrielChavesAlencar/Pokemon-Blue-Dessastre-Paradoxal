@@ -8,6 +8,8 @@ module PaldeaOpeningStarter
     :choice=>"Paldea: Clavell at Nemona's yard [QA]"
   }.freeze
   OFFERS=["Sprigatito","Fuecoco","Quaxly"].freeze
+  ACTORS=Fact::SPECIES.map { |s| "Paldea: physical #{s} [QA]".freeze }.freeze
+  LOCKED_OUTCOME="O diretor ainda não apresentou os iniciais."
   LEVEL=5
 
   def self.current_state(global)
@@ -18,11 +20,12 @@ module PaldeaOpeningStarter
     value
   end
 
-  def self.valid_owner?(map,event_id,event,kind)
+  def self.valid_owner?(map,event_id,event,kind,index=nil)
     return false unless map && map.map_id==Fact::MAP && event_id.is_a?(Integer) && event_id>0 && event
     # Accept only the current map's live Game_Event and the exact assigned role.
     # Map Rpg data uses Game_Event#name in the donor.
-    map.events[event_id].equal?(event) && event.respond_to?(:name) && event.name==EVENT_NAMES.fetch(kind)
+    expected=kind==:physical ? (index.is_a?(Integer) && (0...ACTORS.length).cover?(index) && ACTORS[index]) : EVENT_NAMES.fetch(kind)
+    !!expected && map.events[event_id].equal?(event) && event.respond_to?(:name) && event.name==expected
   end
 
   def self.record_intro(global:,map:,event_id:,event:)
@@ -35,8 +38,8 @@ module PaldeaOpeningStarter
 
   # UI uses indices 0–2 and sends nil for a declined prompt. The adapter must
   # run only from the verified yard event after Clavell's introduction.
-  def self.select(global:,player:,map:,event_id:,event:,index:,build:)
-    return :wrong_owner unless valid_owner?(map,event_id,event,:choice)
+  def self.select(global:,player:,map:,event_id:,event:,index:,build:,kind: :choice)
+    return :wrong_owner unless valid_owner?(map,event_id,event,kind,index)
     rows=current_state(global)
     return :already_chosen if Fact.fact_species(rows)
     return :intro_required unless rows["intro"]==true
@@ -62,7 +65,7 @@ module PaldeaOpeningStarter
             native_award:pokemon,destination: :starting_party)
       accepted=Fact.stage(rows,attempt,owner,choice,grant)
       return :grant_failed unless accepted && current_state(global)==rows && player.party.equal?(party) && party.empty? &&
-                                  valid_owner?(map,event_id,event,:choice)
+                                  valid_owner?(map,event_id,event,kind,index)
       begin
         party << accepted.prepared_native_grant
         global.instance_variable_set(STORE,accepted.campaign_state)
@@ -94,4 +97,29 @@ module PaldeaOpeningStarter
     select(global:$PokemonGlobal,player:$player,map:$game_map,event_id:event_id,event:event,index:index,
            build: ->(species,level,owner) { Pokemon.new(species,level,owner) })
   end
+
+  def self.offer_physical(event_id,event)
+    i=event.respond_to?(:name) ? ACTORS.index(event.name) : nil
+    return :wrong_owner unless valid_owner?($game_map,event_id,event,:physical,i)
+    rows=current_state($PokemonGlobal)
+    return :already_chosen if Fact.fact_species(rows)
+    if rows["intro"]!=true
+      pbMessage(LOCKED_OUTCOME)
+      return :intro_required
+    end
+    return :cancelled unless pbMessage("Quer escolher #{OFFERS.fetch(i)}?",["Sim","Não"],2)==0
+    run=select(global:$PokemonGlobal,player:$player,map:$game_map,event_id:event_id,event:event,index:i,
+          kind: :physical,build: ->(species,level,owner) { Pokemon.new(species,level,owner) })
+    if run==:granted
+      # The party + save transaction remains authoritative. The event flags
+      # only hide all three stage actors after a successful choice.
+      $game_map.events.each do |id,actor|
+        next unless actor.respond_to?(:name) && ACTORS.include?(actor.name)
+        $game_self_switches[[$game_map.map_id,id,"A"]]=true
+      end
+      $game_map.need_refresh=true
+    end
+    run
+  end
+
 end
