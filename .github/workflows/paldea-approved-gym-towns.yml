@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_west_one_cascarrafa.py'
       - 'qa/paldea_campaign/stage_approved_west_one_bridge.py'
       - 'qa/paldea_campaign/stage_approved_cortondo_west_one.py'
       - 'qa/paldea_campaign/verify_paldea_league_donor_ids.rb'
@@ -256,6 +257,7 @@ jobs:
           curl -fsSL "$BRIDGE_SOURCE/data/tilesets/primary/general/tiles.png" -o "$RUNNER_TEMP/west-one-bridge-donor/general.png"
           curl -fsSL "$BRIDGE_SOURCE/data/tilesets/primary/general/palettes/03.pal" -o "$RUNNER_TEMP/west-one-bridge-donor/palette.pal"
           python qa/paldea_campaign/stage_approved_west_one_bridge.py --base "$RUNNER_TEMP/paldea-cortondo-west" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/west-one-bridge-donor" --out "$RUNNER_TEMP/paldea-west-one-bridge"
+          python qa/paldea_campaign/stage_approved_west_one_cascarrafa.py --base "$RUNNER_TEMP/paldea-west-one-bridge" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-west-one-cascarrafa"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
@@ -319,5 +321,6 @@ jobs:
             ${{ runner.temp }}/paldea-victory-road/paldea-league-victory-receipt.json
             ${{ runner.temp }}/paldea-cortondo-west/paldea-cortondo-west-one-receipt.json
             ${{ runner.temp }}/paldea-west-one-bridge/paldea-west-one-visible-bridge-receipt.json
+            ${{ runner.temp }}/paldea-west-one-cascarrafa/paldea-west-one-cascarrafa-receipt.json
           if-no-files-found: error
           retention-days: 14
