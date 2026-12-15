@@ -36,4 +36,19 @@ check(!P.permitted?(:other,m,event,1,hero,**flags),"no fake third launch")
 island=OpenStruct.new(name:"Island")
 m.events[2]=island
 check(P.permitted?(:island,m,island,2,OpenStruct.new(x:10,y:16),**flags.merge(facing:[10,15])),"return launch")
+$game_map=m
+$game_player=OpenStruct.new(x:21,y:39,direction:8)
+$map_factory=Object.new
+def $map_factory.getFacingCoords(x,y,d); [x,y-1]; end
+def m.valid?(x,y); (0...63).cover?(x) && (0...63).cover?(y); end
+surface=Object.new
+def surface.[](x,y,z); x==21 && y==38 && z==0 ? 387 : 386; end
+m.data=surface
+check(P.controlled_surface?($game_map,$game_player,$map_factory),"only owned water terrain")
+check(!P.native_launch_allowed?,"stock Surf entry bypassed the earned launch")
+m.map_id=8084
+check(P.native_launch_allowed?,"another map's Surf was affected")
+m.map_id=8083
+$game_player.x=20
+check(P.native_launch_allowed?,"Coastal land slot 386 was affected")
 puts "BLUEBERRY_COASTAL_SWIM_FIXTURE_OK (#{$n} assertions, no native engine call)"
