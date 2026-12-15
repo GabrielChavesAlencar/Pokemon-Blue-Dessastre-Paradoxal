@@ -47,7 +47,12 @@ PREVIOUS={
 
 def place(old,dry,obs,start,pairs,before,limit):
     require(start in old-obs,"Missing signed finale root")
-    formerly=connected(old-obs,start)
+    walkable=old-obs
+    require(before<=walkable,
+            f"Earlier certified interaction is no longer floor: {sorted(before-walkable)}")
+    formerly=connected(walkable,start)
+    # Retain the input's graph, including components reached by a different map
+    # entry. This stage is not authorized to lay a road between distinct entries.
     issues=[]
     for rank,(site,stance) in enumerate(pairs):
         if site in obs|before|{start} or stance in obs or not {site,stance}<=dry:
@@ -56,7 +61,7 @@ def place(old,dry,obs,start,pairs,before,limit):
         room=(old|dry)-obs-{site}
         paths=set()
         try:
-            for pt in sorted(before|{stance}):
+            for pt in sorted((before&formerly)|{stance}):
                 if pt not in connected((old|paths)-obs-{site},start):
                     paths|=route(room,start,pt,old|paths)
         except RuntimeError as exc:
@@ -64,7 +69,14 @@ def place(old,dry,obs,start,pairs,before,limit):
             continue
         floor=paths-old
         reachable=connected((old|floor)-obs-{site},start)
-        missing=(before|{stance}|(formerly-{site}))-reachable
+        missing=({stance}|(formerly-{site}))-reachable
+        x,y=site
+        neighbors=walkable&{(x+1,y),(x-1,y),(x,y+1),(x,y-1)} if site in walkable else set()
+        updated=walkable|floor
+        # Removing one vertex cannot otherwise affect prior connections. Check
+        # every edge endpoint of that vertex, even outside the starting component.
+        if neighbors:
+            missing|=neighbors-connected(updated-{site},min(neighbors))
         if not missing and len(floor)<=limit:
             yield (len(floor),site in old,rank,site,stance,floor)
         else:
