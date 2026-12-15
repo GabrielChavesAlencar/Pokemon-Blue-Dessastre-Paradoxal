@@ -1,0 +1,175 @@
+{
+  "edition": "Pokémon FireRed/LeafGreen",
+  "source_repo": "pret/pokefirered",
+  "source_commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+  "stock_asset": {
+    "MUS_POKE_CENTER": 21,
+    "MUS_GYM": 25,
+    "MUS_CELADON": 40,
+    "MUS_GAME_CORNER": 41,
+    "MUS_ROCKET_HIDEOUT": 45
+  },
+  "maps": {
+    "RocketHideout_B1F": {
+      "music": "MUS_ROCKET_HIDEOUT",
+      "source_blob": "86b9070542336505362e9d8aa82b0f4181b35377"
+    },
+    "RocketHideout_B2F": {
+      "music": "MUS_ROCKET_HIDEOUT",
+      "source_blob": "6b465505d50e4f67cd056f6c8285fd5c874b83c9"
+    },
+    "RocketHideout_B3F": {
+      "music": "MUS_ROCKET_HIDEOUT",
+      "source_blob": "a606996ed3d26030cf42d85456a600c8f06750f8"
+    },
+    "RocketHideout_B4F": {
+      "music": "MUS_ROCKET_HIDEOUT",
+      "source_blob": "5c2631279e61f3049906dab71a92c51581d0a9f4"
+    },
+    "RocketHideout_Elevator": {
+      "music": "MUS_ROCKET_HIDEOUT",
+      "source_blob": "223fa0497cba04a2cff458b02a70469a1c4052c7"
+    },
+    "CeladonCity": {
+      "music": "MUS_CELADON",
+      "source_blob": "99d4c3303ff38c057e7d9f2c609031cdbecd63bc"
+    },
+    "CeladonCity_DepartmentStore_1F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "85e4641bfb32d4a69d727a78403856bb38563f18"
+    },
+    "CeladonCity_DepartmentStore_2F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "f97e35bfd9f193e375588afdd4bdc61b5052615a"
+    },
+    "CeladonCity_DepartmentStore_3F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "4fa3b75b3c981f7db0c7fe0a7b73596956e47dd0"
+    },
+    "CeladonCity_DepartmentStore_4F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "deedb24858476022a4e223f44bbc7f49cbf01810"
+    },
+    "CeladonCity_DepartmentStore_5F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "27de2a5964d469bbcac6fb4f05580e6189a336a5"
+    },
+    "CeladonCity_DepartmentStore_Roof": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "7d8881bce6258d6e689c1449819c7e0bd9b4cfeb"
+    },
+    "CeladonCity_DepartmentStore_Elevator": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "7805bb3f1719a1280854905190cb52707efd90ba"
+    },
+    "CeladonCity_Condominiums_1F": {
+      "music": "MUS_CELADON",
+      "source_blob": "f85c9813586a9fb6f88f3af20d86057838d3ec74"
+    },
+    "CeladonCity_Condominiums_2F": {
+      "music": "MUS_CELADON",
+      "source_blob": "30dbdcacd062ad54e95e167587d11d328c2e30ea"
+    },
+    "CeladonCity_Condominiums_3F": {
+      "music": "MUS_CELADON",
+      "source_blob": "cf128ed840a1edccf5225809f30a9f8c6d549ddd"
+    },
+    "CeladonCity_Condominiums_Roof": {
+      "music": "MUS_CELADON",
+      "source_blob": "ab42bbd0ea455c15c5084931d0b23963a0ed273d"
+    },
+    "CeladonCity_Condominiums_RoofRoom": {
+      "music": "MUS_CELADON",
+      "source_blob": "f080da01d243549f8955cd7c8817638829543b81"
+    },
+    "CeladonCity_PokemonCenter_1F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "1beb9871f9589e3bbf1fa3beb3479b14ba5f976c"
+    },
+    "CeladonCity_PokemonCenter_2F": {
+      "music": "MUS_POKE_CENTER",
+      "source_blob": "91313423e5ec1abaa10e6304b8f704ca8a8a221a"
+    },
+    "CeladonCity_GameCorner": {
+      "music": "MUS_GAME_CORNER",
+      "source_blob": "3d2a43c7f5fbf65f2a6124269e52dd48453fde36"
+    },
+    "CeladonCity_GameCorner_PrizeRoom": {
+      "music": "MUS_CELADON",
+      "source_blob": "7efe5a838964a037add40b72507b0cc12cde065e"
+    },
+    "CeladonCity_Gym": {
+      "music": "MUS_GYM",
+      "source_blob": "5db7ad03519f01e62ab0b3cc1d74490cc24ed973"
+    },
+    "CeladonCity_Restaurant": {
+      "music": "MUS_CELADON",
+      "source_blob": "3488bf4fb44055e6290ea84ad2c5d3413e8eed45"
+    },
+    "CeladonCity_House1": {
+      "music": "MUS_CELADON",
+      "source_blob": "db88aa3ed9b29f8a23d49aae6eeb9ec5874b5360"
+    },
+    "CeladonCity_Hotel": {
+      "music": "MUS_CELADON",
+      "source_blob": "70c59e155d17d2ed44717dcd5e255e2e9259b97b"
+    }
+  },
+  "tracks": [
+    {
+      "number": 21,
+      "title": "Pokémon Center",
+      "filename": "1-21. Pokémon Center.mp3",
+      "kind": "BGM",
+      "usage": "Ambiente interno de Pokémon Center",
+      "bytes": 2373479,
+      "git_blob_sha": "84d66c090bb6166302af201c747ffc7d84984005",
+      "repo_path": "assets/music/kanto/BGM/1-21. Pokémon Center.mp3",
+      "game_path": "Audio/BGM/Kanto/1-21. Pokémon Center.mp3"
+    },
+    {
+      "number": 25,
+      "title": "Pokémon Gym",
+      "filename": "1-25. Pokémon Gym.mp3",
+      "kind": "BGM",
+      "usage": "Ambiente interno de ginásios Pokémon",
+      "bytes": 2512492,
+      "git_blob_sha": "abab992de32b3d5a15da0c705f559addc0b79451",
+      "repo_path": "assets/music/kanto/BGM/1-25. Pokémon Gym.mp3",
+      "game_path": "Audio/BGM/Kanto/1-25. Pokémon Gym.mp3"
+    },
+    {
+      "number": 40,
+      "title": "Celadon City",
+      "filename": "1-40. Celadon City.mp3",
+      "kind": "BGM",
+      "usage": "Tema ambiente de Celadon City",
+      "bytes": 3012065,
+      "git_blob_sha": "c7e8a9652b7b4051db40a67049e633aebe77f884",
+      "repo_path": "assets/music/kanto/BGM/1-40. Celadon City.mp3",
+      "game_path": "Audio/BGM/Kanto/1-40. Celadon City.mp3"
+    },
+    {
+      "number": 41,
+      "title": "Rocket Game Corner",
+      "filename": "1-41. Rocket Game Corner.mp3",
+      "kind": "BGM",
+      "usage": "Tema ambiente do Rocket Game Corner",
+      "bytes": 3128363,
+      "git_blob_sha": "5b06939cb4ab9b984fc390b9e4f7f602b7470c2c",
+      "repo_path": "assets/music/kanto/BGM/1-41. Rocket Game Corner.mp3",
+      "game_path": "Audio/BGM/Kanto/1-41. Rocket Game Corner.mp3"
+    },
+    {
+      "number": 45,
+      "title": "Rocket Hideout",
+      "filename": "1-45. Rocket Hideout.mp3",
+      "kind": "BGM",
+      "usage": "Tema de exploração do Rocket Hideout",
+      "bytes": 3997559,
+      "git_blob_sha": "01b034930b18211016a0ad00024d6bb57c8f77e0",
+      "repo_path": "assets/music/kanto/BGM/1-45. Rocket Hideout.mp3",
+      "game_path": "Audio/BGM/Kanto/1-45. Rocket Hideout.mp3"
+    }
+  ]
+}
