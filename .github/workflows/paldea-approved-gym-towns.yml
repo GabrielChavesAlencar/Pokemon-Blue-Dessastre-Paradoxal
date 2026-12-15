@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_montenevera_ryme.py'
+      - 'qa/paldea_campaign/*paldea_montenevera_ryme.rb'
       - 'qa/paldea_campaign/stage_approved_medali_larry.py'
       - 'qa/paldea_campaign/*paldea_medali_larry.rb'
       - 'qa/paldea_campaign/paldea_gym_battle_kit.rb'
@@ -220,6 +222,8 @@ jobs:
           python qa/paldea_campaign/stage_approved_asado_titan.py --base "$RUNNER_TEMP/paldea-levincia-iono" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-asado-story"
           ruby qa/paldea_campaign/test_paldea_medali_larry.rb
           python qa/paldea_campaign/stage_approved_medali_larry.py --base "$RUNNER_TEMP/paldea-asado-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-medali-larry"
+          ruby qa/paldea_campaign/test_paldea_montenevera_ryme.rb
+          python qa/paldea_campaign/stage_approved_montenevera_ryme.py --base "$RUNNER_TEMP/paldea-medali-larry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-montenevera-ryme"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -263,5 +267,6 @@ jobs:
             ${{ runner.temp }}/paldea-levincia-iono/levincia-iono-receipt.json
             ${{ runner.temp }}/paldea-asado-story/asado-titan-story-receipt.json
             ${{ runner.temp }}/paldea-medali-larry/medali-larry-receipt.json
+            ${{ runner.temp }}/paldea-montenevera-ryme/montenevera-ryme-receipt.json
           if-no-files-found: error
           retention-days: 14
