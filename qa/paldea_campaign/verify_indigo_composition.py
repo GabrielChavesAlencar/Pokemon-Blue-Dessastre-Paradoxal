@@ -267,7 +267,8 @@ def verify_habitats(src,baseline,occupied):
             old.attrs["@tileset_id"]==slot and all(new.attrs[k]==v for k,v in old.attrs.items() if k!="@data"),
             "Habitat changed event/tileset owner")
         for row in row["habitats"]:
-            require(row["method"]=="land" and set(row["pools"])=={"Scarlet","Violet"},
+            require(row["method"]=="land" and set(row["pools"])=={"scarlet","violet"} and
+                all(set(periods)=={"morning","day","evening","night"} for periods in row["pools"].values()),
                "Habitat method or edition overflow")
             positions=to_points(row["cells"])
             require(len(positions)==len(row["cells"]),"Habitat repeats own cells")
