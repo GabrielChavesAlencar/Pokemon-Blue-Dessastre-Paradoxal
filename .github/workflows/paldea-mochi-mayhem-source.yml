@@ -1,0 +1,60 @@
+name: Paldea optional Mochi Mayhem state and donor preflight
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/*paldea_mochi_mayhem*.rb'
+      - '.github/workflows/paldea-mochi-mayhem-source.yml'
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .mochi-donor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            PBS/items_Gen_9_Pack.txt
+            PBS/moves_Gen_9_Pack.txt
+            PBS/abilities_Gen_9_Pack.txt
+            PBS/pokemon_base_Gen_9_Pack.txt
+            Graphics/Characters/Followers/PECHARUNT.png
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          ruby -c qa/paldea_campaign/paldea_mochi_mayhem.rb
+          ruby -c qa/paldea_campaign/paldea_mochi_mayhem_native.rb
+          ruby qa/paldea_campaign/test_paldea_mochi_mayhem.rb
+          git diff --check HEAD^ HEAD
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1
+          import re
+          donor=Path('.mochi-donor')
+          def prove(path,sha):
+              raw=(donor/path).read_bytes()
+              assert sha1(("blob %s\0"%len(raw)).encode()+raw).hexdigest()==sha
+              return raw
+          def row(path,sha,name):
+              b=prove(path,sha).decode("utf-8-sig")
+              return re.split(r'^\[',b.split('['+name+']\n')[1],maxsplit=1,flags=re.M)[0]
+          berry=row('PBS/items_Gen_9_Pack.txt','6a2f2c89b6ba2af01501f9f674d64c511f4c8f24','MYTHICALPECHABERRY')
+          assert 'Flags = KeyItem' in berry and 'Pocket = 8' in berry
+          move=row('PBS/moves_Gen_9_Pack.txt','16e398cc0af706a965f639befa69848b4f9e153a','MALIGNANTCHAIN')
+          assert 'EffectChance = 15' in move and 'FunctionCode = BadPoisonTarget' in move
+          row('PBS/abilities_Gen_9_Pack.txt','600db4c7c16030a86d2ebfd615c414b9a3bf8e2d','POISONPUPPETEER')
+          species=row('PBS/pokemon_base_Gen_9_Pack.txt','ba7d84cf32b051d7c89d27c04621e43d94fd03a8','PECHARUNT')
+          assert 'Abilities = LEVITATE' in species and 'HiddenAbilities = POISONPUPPETEER,' in species
+          sprite=prove('Graphics/Characters/Followers/PECHARUNT.png','f73b68398aadbf68b9907f008987039cd4a52def')
+          assert sprite.startswith(bytes([137,80,78,71,13,10,26,10]))
+          print("PALDEA_MOCHI_PBS_DONOR_OK item=yes sprite=yes native_move_15_percent_not_retail_50, no runtime staged")
+          PY
