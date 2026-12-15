@@ -10,7 +10,7 @@ module PaldeaMontenevera
   GIFT="paldea.montenevera.shadow_ball.v1"
   MACHINE=:PALDEA_TM114_SHADOW_BALL
   LABELS={door:"Montenevera gym door",exit:"Return to Montenevera stage",
-    reception:"Montenevera gym reception",start:"MC Sledge stage welcome",
+    reception:"Montenevera gym reception",start:"MC Sledge stage welcome",stage_return:"Leave Montenevera court",
     tas:"Tas warm-up",lani:"Lani warm-up",sledge:"MC Sledge warm-up",ryme:"Ryme at the stage"}.freeze
   STEPS={tas:2,lani:3,sledge:4,ryme:5}.freeze
   FOE={
@@ -158,7 +158,17 @@ module PaldeaMontenevera
   end
 
   def self.door?(id,event,key,x,y)
-    [:door,:exit].include?(key) && at?(id,event,key,x,y) && H.briefed?($PokemonGlobal)
+    return false unless at?(id,event,key,x,y) && H.briefed?($PokemonGlobal)
+    return stage($PokemonGlobal)>=2 if key==:stage_return
+    [:door,:exit].include?(key)
+  end
+
+  def self.start?(id,event,x,y)
+    return false unless at?(id,event,:start,x,y) && H.briefed?($PokemonGlobal)
+    action(id,event,:start,x,y) if stage($PokemonGlobal)==1
+    return true if stage($PokemonGlobal)>=2
+    pbMessage("Registre-se primeiro na recepção do ginásio.")
+    false
   end
 
   def self.prepare_tm
