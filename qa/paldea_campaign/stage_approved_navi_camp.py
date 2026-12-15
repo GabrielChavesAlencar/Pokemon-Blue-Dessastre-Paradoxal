@@ -57,6 +57,7 @@ def member(raw, key):
     return obj.attrs["@events"][key].attrs
 
 def stage(frontage, approved, out):
+    frontage,approved=(x.resolve(strict=True) for x in (frontage,approved))
     require(not out.exists(),"Expected fresh Navi camp source output")
     prior=json.loads(child(frontage,"navifrontage-source.json").read_bytes())
     require(prior["mapid"]==REGION and prior["reserved_base_mapid"]==MID and
