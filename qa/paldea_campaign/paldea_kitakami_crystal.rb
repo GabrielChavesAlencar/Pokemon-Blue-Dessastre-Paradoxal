@@ -115,10 +115,19 @@ module PaldeaKitakamiCrystal
 
   def self.locked_milotic; @locked_milotic; end
 
-  def self.make_mon(species,level,ability,moves,item=nil,gender=nil)
+  def self.make_mon(species,level,ability,moves,item=nil,gender=nil,form:nil)
     return nil unless GameData::Species.exists?(species) && GameData::Ability.exists?(ability) &&
                       moves.all? { |m| GameData::Move.exists?(m) } && (!item || GameData::Item.exists?(item))
     pkmn=Pokemon.new(species,level)
+    unless form.nil?
+      data=GameData::Species.get_species_form(species,form)
+      return nil unless data && data.form==form
+      pkmn.form=form
+      if pkmn.respond_to?(:tera_type=) && species==:OGERPON
+        pkmn.tera_type=[:GRASS,:WATER,:FIRE,:ROCK].fetch(form)
+      end
+      return nil unless pkmn.form==form
+    end
     pkmn.ability=ability
     pkmn.item=item if item
     pkmn.gender=gender unless gender.nil?
@@ -129,38 +138,47 @@ module PaldeaKitakamiCrystal
   end
 
   def self.battle(profile,foe)
+    wild_partnership(profile,:MILOTIC,foe[0],:MARVELSCALE,foe[1],gender:1,iv:20,
+      partner_battle:true,intro:"Carmine: Um Milotic! Agora é nós dois contra ele.")
+  end
+
+  def self.wild_partnership(profile,species,level,ability,moves,gender:,iv:,partner_battle:,intro:,form:nil,item:nil)
     return nil if BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty? ||
                   $PokemonGlobal.partner || !Battle.method_defined?(:pbRegisterItem)
     adapter=PaldeaMossuiRuntime
-    type=GameData::TrainerType.try_get(adapter::TYPE)
-    return nil if type && !type.flags.include?(adapter::IDENTITY)
-    unless type
-      return nil unless pbResolveBitmap("Graphics/Trainers/#{adapter::TYPE}") &&
-                        pbResolveBitmap("Graphics/Characters/trainer_#{adapter::TYPE}")
-      GameData::TrainerType.register(id:adapter::TYPE,real_name:"Treinadora Pokémon",gender:1,
-                                     base_money:56,skill_level:50,flags:[adapter::IDENTITY])
+    ally=nil
+    if partner_battle
+      type=GameData::TrainerType.try_get(adapter::TYPE)
+      return nil if type && !type.flags.include?(adapter::IDENTITY)
+      unless type
+        return nil unless pbResolveBitmap("Graphics/Trainers/#{adapter::TYPE}") &&
+                          pbResolveBitmap("Graphics/Characters/trainer_#{adapter::TYPE}")
+        GameData::TrainerType.register(id:adapter::TYPE,real_name:"Treinadora Pokémon",gender:1,
+                                       base_money:56,skill_level:50,flags:[adapter::IDENTITY])
+      end
+      mate=NPCTrainer.new("Carmine",adapter::TYPE)
+      party=F::TEAM.fetch(profile).each_with_index.map do |(name,lv,abil,mv,held),i|
+        size=profile==:before ? 20 : (i==0 ? 63 : lv)
+        make_mon(name,size,abil,mv,held,i==3 ? nil : 1)
+      end
+      return nil if party.any?(&:nil?)
+      ally=[adapter::TYPE,"Carmine",mate.id,party]
     end
-    mate=NPCTrainer.new("Carmine",adapter::TYPE)
-    partner=F::TEAM.fetch(profile).each_with_index.map do |(species,level,ability,moves,item),i|
-      lv=profile==:before ? 20 : (i==0 ? 63 : level)
-      make_mon(species,lv,ability,moves,item,i==3 ? nil : 1)
-    end
-    return nil if partner.any?(&:nil?)
-    mon=make_mon(:MILOTIC,foe[0],:MARVELSCALE,foe[1],nil,1)
+    mon=make_mon(species,level,ability,moves,item,gender,form:form)
     return nil unless mon
-    mon.iv.each_key { |stat| mon.iv[stat]=20 }
+    mon.iv.each_key { |stat| mon.iv[stat]=iv } unless iv.nil?
     mon.calc_stats
     Battle.prepend(ProtectCrystalMilotic) unless Battle.ancestors.include?(ProtectCrystalMilotic)
-    pbMessage("Carmine: Um Milotic! Agora é nós dois contra ele.")
+    pbMessage(intro)
     begin
-      $PokemonGlobal.partner=[adapter::TYPE,"Carmine",mate.id,partner]
+      $PokemonGlobal.partner=ally if ally
       @locked_milotic=mon
-      %w[2v1 canLose cannotRun].each { |rule| setBattleRule(rule) }
+      [partner_battle ? "2v1" : "single","canLose","cannotRun"].each { |rule| setBattleRule(rule) }
       setBattleRule("outcomeVar",0)
       WildBattle.start_core(mon)
     ensure
       @locked_milotic=nil
-      $PokemonGlobal.partner=nil
+      $PokemonGlobal.partner=nil if ally && $PokemonGlobal.partner.equal?(ally)
       $game_temp.clear_battle_rules
     end
   end
