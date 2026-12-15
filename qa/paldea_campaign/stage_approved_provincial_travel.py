@@ -20,14 +20,14 @@ from stage_approved_provincial_approaches import shortest
 PROVINCES=[
  (8013,"exteriores/14-paldea-south-area-2/mapa.png",(43,64,28,37),(47,36),(64,30),(65,30),
   {(198,171,114),(145,125,88),(181,155,104),(197,166,119)},True),
- (8014,"exteriores/15-paldea-south-area-3/mapa.png",(3,19,22,27),(6,26),(4,25),(3,25),
+ (8014,"exteriores/15-paldea-south-area-3/mapa.png",(3,19,22,27),(6,26),(3,25),(2,25),
   {(203,176,132),(145,125,88),(181,155,104)},False),
 ]
 GATES=[
  ("west",8002,(1,50),(0,50),8013,(64,30),4,"west road from Mesagoza"),
- ("east",8002,(98,46),(99,46),8014,(4,25),6,"east road from Mesagoza"),
+ ("east",8002,(98,46),(99,46),8014,(3,25),6,"east road from Mesagoza"),
  ("west_return",8013,(64,30),(65,30),8002,(1,50),6,"return from South Province Area Two"),
- ("east_return",8014,(4,25),(3,25),8002,(98,46),4,"return from South Province Area Three"),
+ ("east_return",8014,(3,25),(2,25),8002,(98,46),4,"return from South Province Area Three"),
 ]
 
 def stage(base,archive,out):
@@ -51,7 +51,9 @@ def stage(base,archive,out):
         m,w,h,cells,_=content[mid]
         approved,spec=crop(archive,idx,art)
         im=approved.convert("RGB")
-        require(tuple(spec["tiles"])==(w,h),"Earlier provincial ground dimensions changed")
+        sw,sh=spec["tiles"]
+        require(sw<=w and sh<=h and 0<=left<=right<sw and 0<=top<=bottom<sh,
+                "Original provincial ground no longer fits its canvas")
         def dry(rgb):
             r,g,b=rgb
             return rgb in palette or (packed_earth and 167<=r<=210 and 34<=r-g<=43 and 32<=g-b<=47)

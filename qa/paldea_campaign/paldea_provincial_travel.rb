@@ -5,7 +5,7 @@ module PaldeaProvincialTravel
     west: [8002,[1,50],"Paldea: west road from Mesagoza [QA]"],
     east: [8002,[98,46],"Paldea: east road from Mesagoza [QA]"],
     west_return: [8013,[64,30],"Paldea: return from South Province Area Two [QA]"],
-    east_return: [8014,[4,25],"Paldea: return from South Province Area Three [QA]"],
+    east_return: [8014,[3,25],"Paldea: return from South Province Area Three [QA]"],
   }.freeze
 
   def self.eligible?(global,map,event,id,player,key)
