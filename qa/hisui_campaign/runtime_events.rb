@@ -74,9 +74,9 @@ module Hisui
 
       @dispatching = true
       begin
-        @launch_wild.call(intent.fetch(:native_species), intent.fetch(:encounter).fetch(:level),
-                          intent.fetch(:encounter))
-        :hisui_battle_dispatched
+        accepted = @launch_wild.call(intent.fetch(:native_species), intent.fetch(:encounter).fetch(:level),
+                                     intent.fetch(:encounter))
+        accepted == true ? :hisui_battle_dispatched : :hisui_suppressed
       ensure
         @dispatching = false
       end
