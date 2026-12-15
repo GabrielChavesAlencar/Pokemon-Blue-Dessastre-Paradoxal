@@ -73,6 +73,7 @@ def stage(base,archive,out):
     prior=json.loads(child(base,"south-west-provinces-terrain-receipt.json").read_bytes())
     require(not prior["campaign_installed"] and any(m["mapid"]==WEST1 for m in prior["maps"]),
             "West Province One terrain not mounted")
+    packed=json.loads(child(base,"provincial-caves-and-eatery-receipt.json").read_bytes())
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
     specs=[
         (CORTONDO,CORTONDO_ART,(69,50),(1,31,22,34),TOWN_PAVING,42,(31,34),CORTONDO_GATE,WEST1,WEST_GATE[0]),
@@ -90,7 +91,11 @@ def stage(base,archive,out):
         require(tuple(meta["tiles"])==grid and w>=grid[0] and h>=grid[1],"Approved road crop mismatch")
         if mid==WEST1:
             west=next(x for x in prior["maps"] if x["mapid"]==WEST1)
-            require(west["sha256"]==meta["sha256"] and [w,h]==list(grid),"West road source no longer matches mounted raster")
+            atlas=next(x for x in packed["maps"] if x["mapid"]==WEST1)
+            require(west["sha256"]==meta["sha256"] and tuple(west["grid"])==grid and
+                    tuple(atlas["grid"])==(w,h) and
+                    all(sector["offset"][0]>=grid[0]+6 for sector in atlas["sectors"]),
+                    "West road source no longer matches the packed raster or sealed sectors")
         events=m.attrs["@events"]
         occupied={(e.attrs["@x"],e.attrs["@y"]) for e in events.values()}
         existing={(i%w,i//w) for i,v in enumerate(cells[:w*h]) if v==385}
@@ -106,7 +111,8 @@ def stage(base,archive,out):
                     "The new street is not connected to the existing Cortondo entry")
         else:
             require(STOCK_WEST_ANCHOR in existing and not wholly_dry(im,WET_GAP) and
-                    WET_GAP not in existing|additions and STOCK_WEST_ANCHOR not in connected((existing|additions)-occupied,stand),
+                    WET_GAP not in existing|additions and STOCK_WEST_ANCHOR not in connected((existing|additions)-occupied,stand)
+                    and all(x<grid[0] and y<grid[1] for x,y in connected((existing|additions)-occupied,stand)),
                     "An unproven water crossing or separate West1 road was opened")
         for x,y in additions:
             i=x+y*w
