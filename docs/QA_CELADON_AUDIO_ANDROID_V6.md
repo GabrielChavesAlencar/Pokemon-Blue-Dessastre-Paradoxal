@@ -15,3 +15,9 @@ O inventário não contém um Game Corner, sala de prêmios ou esconderijo da Eq
 A integração adiciona somente um módulo de overworld, o bloco opcional de carregamento no boot e as faixas OGG originais 25 e 40, transcodificadas a partir do catálogo existente no projeto. Reusa a faixa 21 já presente no v6. Não altera mapas, o manifesto original, música de batalha, outros mapas, saves, ou preferências explícitas de música/silêncio. Para reunir com a correção da Rota 16, preserve ambos os blocos do boot; não sobreponha cegamente os dois arquivos.
 
 A build e os testes são de fonte, formato de áudio e resolução de eventos na cópia descartável. Nenhum teste físico, instalação ou lançamento faz parte desta tarefa.
+
+## Erika: batalha, separada do tema ambiente
+
+A [definição de Erika](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/trainers.h#L4165-L4173) usa a classe de líder. O [seletor de batalha](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/pokemon.c#L5864-L5867) usa `MUS_VS_GYM_LEADER`, faixa 27 no catálogo; a rotina de vitória original tem `MUS_VICTORY_GYM_LEADER`, faixa 28. A música de ambiente do ginásio continua sendo a faixa 25.
+
+O segundo bloco de integração corrige só o evento real de Erika (Map381, tipo `BLUE_KANTO_LEADER_ERIKA`, nome Erika, evento estável `KANTO_124_001`, versão 0). Verifica também o treinador ou tipo no callback do motor e reusa, sem copiar, a faixa 27 autenticada pela própria versão v6. Outros treinadores, encontros, preferências de silêncio e o callback de vitória são intocados. O escopo se desfaz mesmo se a luta falhar e não modifica insígnias, prêmios, estado ou saves.
