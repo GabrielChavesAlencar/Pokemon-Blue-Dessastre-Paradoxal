@@ -377,7 +377,8 @@ module Hisui
           ev["rounds"] == %w[GIRATINA GIRATINA_ORIGIN] && ev["heal_between_rounds"] == false
       when "noble", "origin-noble"
         return false unless ev["battle"].to_s == battle && ev["noble_cleared"] == true
-        return ev["capture_confirmed"] == true && origin_pair && ev["species"] == origin_pair[1] if kind == "origin-noble"
+        return ev["capture_confirmed"] == true && ev["credits_confirmed"] == true &&
+          origin_pair && ev["species"] == origin_pair[1] if kind == "origin-noble"
         true
       when "battle-or-capture"
         ev["battle"].to_s == battle &&

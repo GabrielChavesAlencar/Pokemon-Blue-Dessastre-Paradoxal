@@ -1,0 +1,9 @@
+# HS13 — Capturas da história e clímax de Origem
+
+- Rotas próprias para 11 capturas da história e quatro alfas. A captura só avança quando o Pokémon do encontro aparece de fato na equipe ou nos boxes, conferido pelo identificador individual, espécie e forma. Um Pokémon que o jogador já tinha não conta. Derrotar um alvo de captura não cumpre a etapa; nas quatro etapas de alfa, vitória ou captura são aceitas.
+- O tutorial mantém captura direta, furtiva e em batalha como ações separadas; o evento de Dusclops só aceita noite. O posicionamento e os níveis que dependem do evento local ainda precisam de comprovação.
+- Adaman: Dialga primeiro e Palkia Forma Origem no clímax. Irida: Palkia primeiro e Dialga Forma Origem no clímax. A fabricação da Origin Ball depende de transação com recibo; os créditos só entram no progresso quando confirmados pelo host após a captura certa. Um retorno após falha da cena pode aproveitar o recibo daquela captura, sem duplicá-la.
+- A API de referência para o Blue é [a rotina de captura de Unova](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/qa/mapid-unova-campaign-unified/qa/unova_campaign/un09_first_dragon_capture_native.rb), sem copiar cenários, itens ou espécies de Unova. As formas são distintas na documentação oficial de [Dialga](https://legends.arceus.pokemon.com/pt-pt/pokemon/dialga/) e [Palkia](https://legends.arceus.pokemon.com/pt-pt/pokemon/palkia/).
+- Nenhuma arena foi aberta. O inventário nativo de itens, as formas, os eventos, a animação de captura e o motor de créditos dependem da base de QA verificada. Sem testes, workflows ou Game.exe neste lote.
+
+128/130 etapas com mapa visual aprovado (98,5%); 65/68 perfis externos com zona visual (95,6%); 0/130 etapas no motor. Próximo: fechar os perfis de encontro restantes no atlas e melhorar a cobertura do material de recursos.
