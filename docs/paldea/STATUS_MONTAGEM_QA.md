@@ -1,13 +1,13 @@
 # Paldea: montagem das artes e validação da campanha
 
-Registro de 15/12/2026, 08:25 BRT. Ramo de QA: `qa/mapid-paldea-approved-campaign`.
+Registro de 15/12/2026, 08:55 BRT. Ramo de QA: `qa/mapid-paldea-approved-campaign`.
 A origem das artes é [o índice aprovado, fixado por revisão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/index.json).
 
 | Medida | Confirmado | O que ainda falta |
 |---|---:|---|
 | Entradas de arte montadas parcialmente em cópia de QA | 164/164 | Colisão completa, conexões, programação e provas de motor onde aplicável |
 | Entradas com terreno testado no Game.exe | 17/164 | 147 entradas sem essa prova de terreno |
-| História validada em uma mesma partida | Até as duas lutas da Equipe Star e o saguão da Academia | Orientação, Caça ao Tesouro, três arcos, Área Zero, Kitakami e Blueberry |
+| História validada em uma mesma partida | Até o Desafio da Azeitona em Cortondo | Batalha da Katy, demais ginásios, Titãs, Equipe Star, Área Zero, Kitakami e Blueberry |
 | Campanha principal liberada | Não | Integração e testes ponta a ponta, sem exceções que pulem etapas |
 
 As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cavernas. Não são 164 MapIDs. Entradas de múltiplos setores ou estados mantêm a arte aprovada; quando a comprovação só cobre um piso ou uma faixa seca, o restante permanece fechado. Mapas de QA com geometria montada não são destinos instalados na campanha principal.
@@ -18,6 +18,12 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 - [Game.exe: Equipe Star, Terastalização e saguão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49526580094): duas batalhas concluídas, Tera Orb, Terastalização e reabertura.
 - [Montagem final do inventário](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49528457732): 22 entradas provinciais e de Medali, mais o laboratório do farol. As duas artes do restaurante/arena de Medali contam como uma entrada aprovada.
 - [Aproximações oeste e leste de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49528841954): 124 células novas de piso, sem abrir portões.
-- [Orientação e Caça ao Tesouro no Windows](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49528074777): rodada seguinte; não contada como aprovada neste registro.
+- [Orientação e Caça ao Tesouro no Windows](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49528074777): as cinco salas, a abertura da Caça ao Tesouro e a persistência passaram.
+
+- [Game.exe: saídas de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49529733947): bloqueio antes da Caça ao Tesouro e ida/volta para Sul 2 e Sul 3 após os convites.
+- [Game.exe: Desafio da Azeitona](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531805705): acesso, inscrição, movimento físico e persistência no meio e ao término da prova. Não inclui a batalha da Katy.
+- [Katy em Cortondo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49532303326): arena e progressão da insígnia/MT021 programadas na cópia isolada; sem vitória no motor comprovada.
+- [Kofu e a prova do leilão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196): carteira, condições e lances cobertos por teste unitário; sem mapa/nativo nessa rodada.
+- [Kitakami, primeiro lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458): 14 candidatos em validação; não somados à contagem enquanto a rodada estiver em aberto.
 
 Para publicar a campanha falta provar a progressão real, as duas variantes e cada retorno de mapa com saves descartáveis. Este trabalho não altera a main, o instalador, o Android nem saves pessoais.
