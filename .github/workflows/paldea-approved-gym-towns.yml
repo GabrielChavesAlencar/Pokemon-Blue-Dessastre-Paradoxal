@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/mount_approved_area_zero_caves.py'
       - 'qa/paldea_campaign/mount_approved_blueberry_caves_rooms.py'
       - 'qa/paldea_campaign/mount_approved_kitakami_caves_hall.py'
       - 'qa/paldea_campaign/append_approved_sectors.py'
@@ -139,6 +140,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_coasts_desert.py --base "$RUNNER_TEMP/paldea-coasts" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-coasts-desert" --desert
           python qa/paldea_campaign/mount_approved_kitakami_caves_hall.py --base "$RUNNER_TEMP/paldea-coasts-desert" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-caves-hall"
           python qa/paldea_campaign/mount_approved_blueberry_caves_rooms.py --base "$RUNNER_TEMP/paldea-kitakami-caves-hall" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-rooms-caves"
+          python qa/paldea_campaign/mount_approved_area_zero_caves.py --base "$RUNNER_TEMP/paldea-blueberry-rooms-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-area-zero-caves"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -160,5 +162,6 @@ jobs:
             ${{ runner.temp }}/paldea-coasts-desert/asado-titan-chamber-receipt.json
             ${{ runner.temp }}/paldea-kitakami-caves-hall/kitakami-caves-and-hall-receipt.json
             ${{ runner.temp }}/paldea-blueberry-rooms-caves/blueberry-caves-and-rooms-receipt.json
+            ${{ runner.temp }}/paldea-area-zero-caves/area-zero-caves-receipt.json
           if-no-files-found: error
           retention-days: 14
