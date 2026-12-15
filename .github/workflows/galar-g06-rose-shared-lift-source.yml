@@ -1,0 +1,67 @@
+name: "Galar G06 - held single Rose Tower lift and roof contacts"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g06-rose-shared-lift-source.yml'
+      - 'qa/mapid_lab/galar_g06_rose_shared_lift_source.py'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read the signed Rose and stadium source dependencies
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_faces
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.json
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.png
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.json
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.png
+      - name: Verify one shared platform and retained story actors without a live elevator
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g06_rose_shared_lift_source.py approved_faces/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/g06-rose-shared-lift"
+      - name: Upload receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g06-rose-shared-lift-source
+          path: ${{ runner.temp }}/g06-rose-shared-lift/receipt.json
+          if-no-files-found: error
+          retention-days: 7
