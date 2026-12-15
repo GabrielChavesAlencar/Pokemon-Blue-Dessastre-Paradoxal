@@ -127,6 +127,10 @@ module PaldeaKitakamiSigns
   end
 
   def self.on_kieran(id,event)
+    if defined?(PaldeaKitakamiFinalSign) && PaldeaKitakamiFinalSign.ready?($PokemonGlobal,$bag) &&
+       PaldeaKitakamiFinalSign.phase($PokemonGlobal).nil?
+      return PaldeaKitakamiFinalSign.story(id,event,:hint)
+    end
     if !S.study_ready?($PokemonGlobal,$bag)
       return PaldeaMossuiRuntime.on_kieran(id,event)
     end

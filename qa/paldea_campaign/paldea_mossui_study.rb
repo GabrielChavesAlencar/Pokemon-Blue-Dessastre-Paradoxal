@@ -67,6 +67,9 @@ module PaldeaMossuiStudy
   end
 
   def self.caretaker(id,event)
+    if defined?(PaldeaKitakamiFinalSign) && PaldeaKitakamiFinalSign.phase($PokemonGlobal)==:photo
+      return PaldeaKitakamiFinalSign.story(id,event,:rest)
+    end
     map,character=$game_map,$game_player
     result=progress(global:$PokemonGlobal,map:map,event:event,id:id,character:character,healer:$player,
       bag:$bag,still_here:-> { $game_map.equal?(map) && $game_player.equal?(character) &&
