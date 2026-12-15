@@ -40,6 +40,8 @@ MOVE=((-1,0,4,6),(1,0,6,4),(0,-1,8,2),(0,1,2,8))
 GFIELDS=("@passages","@priorities","@terrain_tags")
 FLY_NAME="Kanto: Route 16 Fly gift [QA]"
 FLY_AT=(4,2)
+HOUSE_EXIT=(138,4,8)
+HOUSE_THRESHOLD=(4,7)
 
 
 def digest(p):
@@ -91,13 +93,33 @@ def passes(m,xy,code):
         if not tid:
             continue
         tag=terrain[tid]
-        if tag in (15,17):  # ordinary non-surf, non-bridge walking
+        if tag in (13,15):  # ordinary non-surf, non-bridge walking
             continue
         if tag in (1,5,6,7,8,9,11) or passages[tid]&0xf==0xf or passages[tid]&(1<<(code//2-1)):
             return False
         if priorities[tid]==0:
             return True
     return False  # empty outside art is not authenticated ground
+
+
+def native_fully_blocked(m,xy):
+    """Exact Essentials ordinary can-pass check for a ground-level indoor tile.
+
+    A blank, solid event tile is not over_trigger?; Game_Player dispatches
+    a Player Touch event when a step into it is blocked.
+    """
+    w,h,layers,passages,priorities,terrain=m
+    x,y=xy
+    demand(0<=x<w and 0<=y<h,"Indoor threshold outside source")
+    for z in (2,1,0):
+        tid=layers[z*w*h+y*w+x]
+        if not tid or terrain[tid] in (13,15):
+            continue
+        if passages[tid]&0xf==0xf:
+            return True
+        if priorities[tid]==0:
+            break
+    return False
 
 
 def traversal(source_maps,tiles,city_params=None):
@@ -109,6 +131,7 @@ def traversal(source_maps,tiles,city_params=None):
              if passes(c,(0,y),4) and passes(route,(route[0]-1,y),6)]
     demand(entries,"No certified adjacent walking border cells")
     warp={(sid,*pos):(destination,*spawn) for ((sid,_),(pos,destination,spawn,_,_)) in WALKS.items()}
+    demand(native_fully_blocked(data[138],HOUSE_EXIT[1:]),"Original exit is no longer a certified bump threshold")
     always_blocked={(136,37,28),(138,*FLY_AT)}|{(sid,*v[0]) for ((sid,_),v) in SEALED.items()}
     def reach(with_cut, starts=entries):
         blocked=always_blocked|({(136,47,26)} if not with_cut else set())
@@ -120,7 +143,8 @@ def traversal(source_maps,tiles,city_params=None):
             for dx,dy,code,reverse in MOVE:
                 raw=(sid,x+dx,y+dy)
                 p=data[sid]
-                if raw in blocked or not passes(p,(x,y),code) or not passes(p,raw[1:],reverse):
+                door_bump=raw==HOUSE_EXIT and (x,y)==HOUSE_THRESHOLD and code==2
+                if raw in blocked or not passes(p,(x,y),code) or not (door_bump or passes(p,raw[1:],reverse)):
                     continue
                 b=warp.get(raw,raw)
                 if b in seen or b in blocked:
@@ -144,7 +168,7 @@ def traversal(source_maps,tiles,city_params=None):
             print("RETURN_CELL",mid,x,y,"reachable",(mid,x,y) in back,"directions",[d for d in (2,4,6,8) if passes(p,(x,y),d)],"tiles",[p[2][z*p[0]*p[1]+y*p[0]+x] for z in (0,1,2)])
     demand(return_rows,"No signed path back from the Fly NPC to Celadon")
     return {"registered_border_rows":[x[2] for x in entries],"fly_stance":stances[0],
-            "return_to_celadon_rows":return_rows,"cut_blocks_fly":True,
+            "return_to_celadon_rows":return_rows,"house_exit":"native_touch_on_blocked_step","cut_blocks_fly":True,
             "walking_cells_before_cut":len(pre),"walking_cells_after_cut":len(post)}
 
 
