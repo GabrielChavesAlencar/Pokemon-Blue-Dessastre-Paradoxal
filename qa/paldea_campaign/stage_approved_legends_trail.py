@@ -32,14 +32,6 @@ PREFER={
 }
 WATER={(77,143,164),(82,141,164),(66,123,141),(117,182,185)}
 LAKE_LAND={(131,167,111),(119,159,111),(113,156,108)}
-LABELS={
- "first":"Titã", "rematch":"Reencontro com Arven", "meal":"Sanduíche de Erva Mística",
- "den_in":"Entrada da câmara", "den_out":"Saída da câmara", "tatsugiri":"Titã verdadeiro",
- "bait":"Isca de Tatsugiri", "trace1":"Rastro 1", "trace2":"Rastro 2", "trace3":"Rastro 3","trace4":"Rastro 4",
- "coast_launch":"Embarque da margem", "island_launch":"Embarque da ilha",
- "enter":"Entrada do laboratório", "leave":"Saída do laboratório", "lab":"Mensagem do professor",
- "duel":"Duelo final de Arven",
-}
 
 def neighbors(p):
     x,y=p
@@ -104,7 +96,7 @@ class NativeMap:
         p,s=pair
         require(p not in self.occupied and s not in self.occupied and p!=s,"Actor collision")
         require(abs(p[0]-s[0])+abs(p[1]-s[1])==1,"Non-adjacent actor")
-        name=f"Paldea: Legends {q} {LABELS[step]} [QA]"
+        name=f"Paldea: Legends {q} {step} [QA]"
         args=f":{q},:{step},@event_id,get_character(0)"
         if goto:
             mid,(x,y),direction=goto
