@@ -887,8 +887,13 @@
       "approx": false
     },
     "hall-of-origin": {
-      "kind": "unplaced",
-      "reason": "Arena especial do confronto final, sem arte aprovada; não reutilizar Temple of Sinnoh nem fazer transferência."
+      "kind": "special_draft",
+      "asset": "docs/hisui/hall-of-origin-v01/layout.json",
+      "archive_ref": "46a9a1dd7f98c0aa66b8152f834404ff24f15396",
+      "visual_status": "unapproved",
+      "visual_tile": null,
+      "runtime_status": "unbound",
+      "reason": "Sala especial de Legends: Arceus. Não reutiliza o mapa do Temple of Sinnoh. A arte provisória não é uma ligação nativa."
     },
     "last-lake-capture": {
       "kind": "system_award",
