@@ -30,7 +30,7 @@ PREFER={
  "dragon":(("bait",(38,32)),("first",(39,30)),("rematch",(42,30)),
            ("tatsugiri",(41,31)),("den_in",(37,30))),
 }
-WATER={(77,143,164),(82,141,164),(66,123,141)}
+WATER={(77,143,164),(82,141,164),(66,123,141),(117,182,185)}
 LAKE_LAND={(131,167,111),(119,159,111),(113,156,108)}
 LABELS={
  "first":"Titã", "rematch":"Reencontro com Arven", "meal":"Sanduíche de Erva Mística",
@@ -45,9 +45,9 @@ def neighbors(p):
     x,y=p
     return ((x,y-1),(x-1,y),(x+1,y),(x,y+1))
 
-def signed(image,box,predicate):
+def signed(image,box,predicate,min_pixels=48):
     return {(x,y) for x in range(box[0],box[2]+1) for y in range(box[1],box[3]+1)
-            if sum(predicate(*p) for p in samples(image,(x,y)))>=48}
+            if sum(predicate(*p) for p in samples(image,(x,y)))>=min_pixels}
 
 def proven(art,base,archive,mid,filename):
     rows=json.loads(child(base,"provincial-caves-and-eatery-receipt.json").read_bytes())["maps"]
@@ -141,14 +141,15 @@ def compile_trial(game,archive,index,base,q,binding):
     require(anchor in game.floor,"Expected signed entrance to province")
     opened=None
     if q=="sky":
-        extent=signed(source,(15,22,51,59),
-            lambda r,g,b:(132<=r<=142 and g-r==38 and r-b==47) or (r,g,b)==(198,171,114))
+        extent=signed(source,(15,22,53,60),lambda r,g,b:(123<=r<=152 and g-r==38 and r-b==47)
+                      or (r,g,b) in {(198,171,114),(145,125,88),(181,155,104),(197,166,119)},40)
         paths=connected((game.floor|extent)-game.occupied,anchor)
         require(min(x for x,y in paths)<=27,"Bombirdier approach does not reach the lower ridge")
         playable=paths
     elif q=="steel":
         extent=signed(source,(45,20,74,40),
-                      lambda r,g,b:(r,g,b)==(203,176,132) or (203<=r<=213 and r-g==30 and g-b==53))
+                      lambda r,g,b:(r,g,b) in {(203,176,132),(145,125,88),(181,155,104)}
+                      or (203<=r<=213 and r-g==30 and g-b==53),40)
         paths=connected((game.floor|extent)-game.occupied,anchor)
         require(max(x for x,y in paths)>=67,"Orthworm approach does not reach the mine")
         playable=paths
@@ -159,11 +160,11 @@ def compile_trial(game,archive,index,base,q,binding):
         lake=connected(surface,shore[0])
         require(island[0] in lake and len(lake)>=100,
                 f"Lake crossing is not continuous: {len(lake)}")
-        bank=signed(source,(50,47,53,49),lambda *px:px in LAKE_LAND or px==(178,160,128))
+        bank=signed(source,(50,47,53,49),lambda *px:px in LAKE_LAND or px==(178,160,128),40)
         safe_bank=connected((bank|game.floor)-game.occupied,anchor)
         require(shore[1] in safe_bank and safe_bank.isdisjoint(lake),"Missing safe walking approach to the lake")
         game.paint(safe_bank-game.floor,385)
-        land=signed(source,(32,29,44,32),lambda *px:px in LAKE_LAND)
+        land=signed(source,(32,29,44,32),lambda *px:px in LAKE_LAND,40)
         playable=connected(land,island[1])
         require(len(playable)>=15 and not playable & game.floor and not playable & lake,
                 f"Casseroya island has no distinct safe bank: {len(playable)}")
