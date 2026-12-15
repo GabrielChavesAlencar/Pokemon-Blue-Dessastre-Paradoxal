@@ -1,0 +1,128 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  # Choices offered at the verified Jubilife gate. The whitelist is a
+  # progression rule, not a list of MapIDs or a promise that the camps exist.
+  class BlueExpeditions
+    CAMPS = {
+      "obsidian" => ["fieldlands-camp", "volo-togepi", 0],
+      "crimson" => ["mirelands-camp", "survey_rank:2", 7],
+      "cobalt" => ["beachside-camp", "survey_rank:3", 9],
+      "coronet" => ["highlands-camp", "survey_rank:4", 10],
+      "alabaster" => ["snowfields-camp", "survey_rank:5", 11]
+    }.freeze
+    DIRECTIONS = [2, 4, 6, 8].freeze
+
+    def initialize(port:, entries:, player_at:, can_arrive:, schedule_transfer:)
+      @port, @entries = port, entries
+      @player_at, @can_arrive, @schedule_transfer = player_at, can_arrive, schedule_transfer
+      @pending = nil
+    end
+
+    def choices
+      return [] if @pending
+      CAMPS.keys.filter_map do |key|
+        next unless eligible?(key)
+        pair = verified_pair(key)
+        key if pair && present?(pair.fetch("village"))
+      end
+    end
+
+    def leave_for(key)
+      return :blocked unless CAMPS.key?(key) && eligible?(key)
+      move(key, "village", "camp")
+    end
+
+    # Return is not gated by rank even if the player is in the middle of a
+    # story change. The audited physical return point still has to exist.
+    def return_from(key)
+      return :blocked unless CAMPS.key?(key)
+      move(key, "camp", "village")
+    end
+
+    # Only the engine may confirm arrival. A queued map transfer alone must
+    # not mark the fieldlands introduction complete.
+    def arrived(actual)
+      return nil unless @pending
+      key, side, pose = @pending
+      return nil unless actual == pose && @player_at.call == pose && @port.bind(pose[0])
+      @pending = nil
+      @last_arrival = [key, side, pose].freeze
+      {"confirmed" => true, "expedition" => key, "side" => side}.freeze
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      routes["expedition"] = lambda do |args|
+        if args[:mission] == 2 && args[:key] == "reach-camp"
+          ticket = @last_arrival
+          if ticket && ticket[0, 2] == ["obsidian", "camp"] &&
+             args[:map_id] == ticket[2][0] && @player_at.call == ticket[2]
+            {"confirmed" => true, "expedition" => "obsidian"}.freeze
+          end
+        else
+          fallback["expedition"]&.call(args)
+        end
+      end
+      routes.freeze
+    end
+
+    def transfer_cancelled
+      @pending = nil
+    end
+
+    private
+
+    def eligible?(key)
+      _, fact, mission = CAMPS.fetch(key)
+      @port.progress.fact?(fact) && (mission == 0 || @port.progress.completed.include?(mission))
+    end
+
+    def verified_pair(key)
+      row = @entries[key]
+      camp, = CAMPS.fetch(key)
+      return nil unless row.is_a?(Hash) && row["camp_place"] == camp && row["owner"] == REGION &&
+                        row["reciprocal"] == true && row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/)
+      v, c = row.values_at("village", "camp")
+      return nil unless endpoint?(v) && endpoint?(c) && v["map_id"] != c["map_id"]
+      vm, cm = @port.bind(v["map_id"]), @port.bind(c["map_id"])
+      return nil unless vm && cm && vm["map_region"] == "jubilife" && cm["map_region"] == key &&
+                        Array(vm["places"]).include?("jubilife-front-gate") &&
+                        Array(cm["places"]).include?(camp)
+      row
+    end
+
+    def endpoint?(row)
+      return false unless row.is_a?(Hash) && row["map_id"].is_a?(Integer)
+      touch = row["interact"]
+      pose = row["arrival"]
+      touch.is_a?(Array) && touch.length == 3 && touch.all? { |n| n.is_a?(Integer) } &&
+        pose.is_a?(Array) && pose.length == 3 && pose.all? { |n| n.is_a?(Integer) } &&
+        [touch, pose].all? { |r| r[0] >= 0 && r[1] >= 0 && DIRECTIONS.include?(r[2]) }
+    end
+
+    def present?(endpoint)
+      @player_at.call == [endpoint.fetch("map_id"), *endpoint.fetch("interact")]
+    end
+
+    def move(key, from, to)
+      return :busy if @pending
+      row = verified_pair(key)
+      return :blocked unless row && present?(row.fetch(from))
+      endpoint = row.fetch(to)
+      pose = [endpoint.fetch("map_id"), *endpoint.fetch("arrival")].freeze
+      return :blocked unless @can_arrive.call(*pose, :dry_safe) == true
+      @last_arrival = nil
+      @pending = [key, to, pose].freeze
+      unless @schedule_transfer.call(*pose) == true
+        @pending = nil
+        return :blocked
+      end
+      :scheduled
+    rescue StandardError
+      @pending = nil
+      raise
+    end
+  end
+end
