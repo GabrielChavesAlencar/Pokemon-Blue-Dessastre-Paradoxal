@@ -94,7 +94,8 @@ module BlueMapIDLocalFly
 
   module Field
     def pbFlyToNewLocation(pkmn=nil,move=:FLY,&block)
-      return super if move!=:FLY
+      return super unless move.to_s.upcase=="FLY"
+      move=:FLY
       return false unless $game_temp && BlueMapIDLocalFly.permitted?($game_temp.fly_destination)
       rule=BlueRegionalPolicy.field_result(:FLY,pkmn)
       return false unless [:allowed,:native].include?(rule)
@@ -111,7 +112,7 @@ module BlueMapIDLocalFly
     def triggerUseMove(move,*args,&block)
       # The stock :FLY proc returns true regardless of helper outcome. Reject
       # unselected/forged/stale queued targets before that stock proc runs.
-      if move==:FLY && (!$game_temp || !BlueMapIDLocalFly.permitted?($game_temp.fly_destination))
+      if move.to_s.upcase=="FLY" && (!$game_temp || !BlueMapIDLocalFly.permitted?($game_temp.fly_destination))
         return false
       end
       super
