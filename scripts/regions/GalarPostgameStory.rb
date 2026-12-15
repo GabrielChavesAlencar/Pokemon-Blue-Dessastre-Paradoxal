@@ -81,6 +81,18 @@ module BlueGalarPostgameStory
       end
     end
 
+    # One late altar is reused for the opening rematch, that edition's
+    # brother, and the last Hop fight after the title-legendary capture.
+    def weald_postgame_contact
+      who=identity
+      row=who && state(who)
+      return nil unless row
+      return [:weald_hop,:weald_hop].freeze unless row[:weald_hop]
+      return [:weald_brother,(@edition==:sword ? :sordward_weald : :shielbert_weald)].freeze unless row[:brother]
+      return [:weald_hop_final,:weald_hop_final].freeze if row[:primary]&&!row[:conclude]
+      nil
+    end
+
     def first_stadium_species(site)
       who=identity
       row=who && state(who)
