@@ -16,7 +16,7 @@ from stage_approved_opening_art import require
 from stage_approved_indigo_zero_entry import route
 
 PINS={
-  "surf_prior": [16921589675,"1a4410545eb7a82a58f5d1087ceb1dd5c33b7e69c384732e78801132c71d5a4"],
+  "surf_prior": [16921589675,"1a4410545eb7a82a58f5d1087ceb1dd5c33b7e69c3847432e78801132c71d5a4"],
   "base": [
     16919010402,
     "7b94ae7c20dada4d3a0b303a480b24ba5a8c0f98c2662903770bcf1b5f00fa5e"
@@ -390,8 +390,11 @@ def verify(paths):
        "Data/Tilesets.rxdata":"Foreign lineages are never replaced wholesale; require exact host palette preimages per selected MapID.",
        "Data/Map8002.rxdata":"Base epilogue input is pinned; no matching Academy/postgame host map accepted. Do not overwrite.",
        "Data/MapInfos.rxdata":"Present/approved cross-lane index not witnessed on the final host.",
-       "Data/MapConnections.rxdata":"No approved nonlocal seam; preserve final host state.",
+       "Data/map_connections.dat":"No approved nonlocal seam; preserve final host state.",
+       "Data/map_metadata.dat":"New map role and terrain hooks not reconciled against final host metadata.",
+       "Data/encounters.dat":"Do not replace any shared engine encounter table for local step-only plans.",
        "Data/Scripts.rxdata":"No signed final runtime/load order combining both source lanes or platform boot proof.",
+       "Data/PluginScripts.rxdata":"Native compatibility and plugin ordering on final host not witnessed.",
        "paldea-opening-starter.rb":"Do not concatenate independently staged callbacks; actor/media/receipt dependencies are unresolved.",
        "Data/Map8083.rxdata":"Map ownership and Surf/quiz chain pass; Lacey fight remains media-sealed.",
        "Data/Map8057.rxdata":"Entry and chamber local ownership only; E06↔E10 and battle sequences sealed.",
