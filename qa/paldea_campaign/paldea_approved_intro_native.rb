@@ -467,7 +467,16 @@ module PaldeaApprovedIntroNative
 
   def self.reopen(saves,expected)
     before=PaldeaOpeningStarter.current_state($PokemonGlobal).dup
-    need(SaveData::FILE_PATH==File.join(saves,"QA.rxdata") && Dir.empty?(saves),"Unexpected save destination")
+    # The full uninterrupted walk crosses the donor's 300-step autosave.
+    # Its only permitted slot is created inside this fresh Windows profile.
+    auto=File.join(saves,"Auto 1.rxdata")
+    need(SaveData::FILE_PATH==File.join(saves,"QA.rxdata") &&
+         SaveData::AUTO_SLOTS.first=="Auto 1" &&
+         SaveData.get_full_path("Auto 1").tr("\\","/")==auto.tr("\\","/") &&
+         Dir.children(saves)==["Auto 1.rxdata"] &&
+         File.file?(auto) && !File.symlink?(auto) && File.size(auto)>64,
+         "Unexpected save destination or autosave slot: #{Dir.children(saves).inspect}")
+    @auto_snapshot=File.binread(auto)
     SaveData.save_to_file(SaveData::FILE_PATH)
     need(File.file?(SaveData::FILE_PATH) && File.size(SaveData::FILE_PATH)>64,"No native file written")
     old_global=$PokemonGlobal
@@ -480,8 +489,8 @@ module PaldeaApprovedIntroNative
     Graphics.transition(0)
     wait_engine
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
-         PaldeaOpeningStarter.current_state($PokemonGlobal)==before,
-         "Intro didn't survive a true save/reload")
+         PaldeaOpeningStarter.current_state($PokemonGlobal)==before && File.binread(auto)==@auto_snapshot,
+         "Intro didn't survive a true save/reload or overwrote its auto slot")
     flags("viewed")
   end
 
@@ -590,7 +599,7 @@ module PaldeaApprovedIntroNative
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
          lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(19)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE &&
-         walked>30 && triggers==45 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+         walked>30 && triggers==45 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")

@@ -201,7 +201,7 @@ def run(game,fixture,mesa,report,*,intro=False):
         need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_ARVEN_LOOKOUT_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
              (int(triggers),int(saves),int(dialogs))==(45,1,32) and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and 0<int(moves)<=35 and
-             {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
+             {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata","Auto 1.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
                 "save_reloads":int(saves),"dialogue_lines":int(dialogs),"battle_outcome":verdict,"battle_moves":int(moves),"catch_attempts":int(attempts),"balls_thrown":int(balls),"wallet_change_after_farewell":int(wild_cash_delta)}
@@ -226,7 +226,7 @@ def run(game,fixture,mesa,report,*,intro=False):
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
                   mapids=[8000,8027,8028,8029] if intro else sorted(IDS),campaign_tested=False,
                   story_playthrough_tested=False,scope="intro through Arven's real battle and the lighthouse lookout" if intro else "terrain only",
-                  save_files_written=1 if intro else 0)
+                  save_files_written=2 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
     print(result["marker"],"through the lighthouse lookout only" if intro else "native motion and raster only")
 
