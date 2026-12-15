@@ -139,11 +139,14 @@ def stage(base,archive,impl,asado,south,out):
         record=json.loads(child(root,receipt).read_bytes())
         exact=record.get("preimage",record.get("base"))
         native=loads(child(root,TILES).read_bytes())
-        sibling=record["slot"]
+        body=child(root,f"Data/Map{mid}.rxdata").read_bytes()
+        map_body,_,_=read_cells(body)
+        sibling=map_body.attrs["@tileset_id"]
+        require(record.get("slot",sibling)==sibling,"Sibling receipt reports a conflicting slot")
         doc=json.loads(child(root,f"Data/blue-paldea-habitat/{plan}.json").read_bytes())
         other,=doc["maps"]
         require(exact[TILES]==sha(t0) and doc["format"]==1 and other["map_id"]==mid and
-                other["map_sha256"]==sha(child(root,f"Data/Map{mid}.rxdata").read_bytes()) and
+                other["map_sha256"]==sha(body) and
                 sibling!=slot and sibling not in sibling_slots and len(native)==len(t_before) and
                 [i for i,(a,b) in enumerate(zip(native,t_before)) if a!=b]==[sibling] and
                 terrain(native[sibling].attrs["@terrain_tags"])[386]==TAG,
