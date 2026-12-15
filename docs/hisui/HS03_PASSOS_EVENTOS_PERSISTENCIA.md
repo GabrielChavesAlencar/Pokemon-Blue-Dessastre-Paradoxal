@@ -6,6 +6,8 @@ Estado: código fonte em construção, sem execução de testes, sem MapIDs aloc
 - `placement_candidates.json`: indexa 7 plantas exteriores e 36 interiores por revisão e hash. 118 de 130 etapas têm candidato visual; 12 precisam de âncora, cenário especial ou interpretação de etapa regional. São 49 de 58 locais simbólicos encaminhados para arte, não portas nem eventos validados.
 - `campaign.rb`: recebe apenas o estado próprio de Hisui, valida dependências antes de efetivar restauração e permite as capturas de Mesprit, Azelf e Uxie em qualquer ordem no pós-jogo. A ação da Placa continua condicionada às três.
 - `runtime_story.rb`: prepara disparo local de etapas (com prova nativa a fornecer) e passagem condicionada a propriedade, âncora, destino e retorno. Não instala ganchos: não há destinos habilitados.
+- `compile_encounter_grid.rb`: converte máscara de terreno em zonas de encontro contíguas; não mistura água e terra, não atravessa células bloqueadas e lista tabelas sem âncora. Depende da máscara física da base QA.
+- `runtime_audio.rb`: agrega música de hora/ambiente e combate, volta à faixa do mapa ao terminar batalha e delega à base quando faltar arquivo autorizado.
 - Sem edição de `main`, instalador, saves ou outras regiões. Nenhuma música foi importada. A programação da [trilha e dos encontros](./HS02_PROGRAMACAO_ANTES_DOS_TESTES.md) permanece no passo anterior.
 
 ## Próximas frentes de programação
