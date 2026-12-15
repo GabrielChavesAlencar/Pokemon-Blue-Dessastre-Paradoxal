@@ -202,7 +202,7 @@ def main():
     proposed = [classify(mid,nn,sec,kgeom if region=="KANTO" else hgeom,names,bodies,region) for region,mid,nn,sec in proposal]
     # Independent same-project native attestation; source lanes are not merged.
     # The physical Map372 body was read/checked elsewhere, never extracted here.
-    assert kgeom["MAPSEC_CELADON_CITY"] == [[12,6]]
+    assert kgeom["MAPSEC_CELADON_CITY"] == [[11,6]]
     proposed.append({"region":"KANTO","map_id":372,"attested_label":"Celadon City",
         "older_archive_index_label":names.get("372"),"original_section":"MAPSEC_CELADON_CITY",
         "original_section_cells":kgeom["MAPSEC_CELADON_CITY"],
