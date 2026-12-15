@@ -1,0 +1,72 @@
+name: Paldea Atlas original reference inventory QA
+on:
+  push:
+    branches: [qa/paldea-pokedex-habitat-projection-20261215]
+    paths:
+      - 'qa/paldea_campaign/audit_original_atlas_refs.py'
+      - '.github/workflows/paldea-original-atlas-inventory.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: LegoFigure11/RaidCrawler
+          ref: 6beb6601e95fcd220807eb2bb9b0698dc20d2226
+          path: .original-atlas
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.png
+            den_locations_*.json
+            RaidCrawler.Core/Structures/MapMagic.cs
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 805e780c8aae55d5f7aeacb28a024696a46837dd
+          path: .physical-map-registry
+          sparse-checkout-cone-mode: false
+          sparse-checkout: qa/mapid_lab/extended_registry.json
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: kwsch/PKHeX
+          ref: 95a9d43196354e62679eab04b0ae37ea67dfb9be
+          path: .sv-original-labels
+          sparse-checkout-cone-mode: false
+          sparse-checkout: PKHeX.Core/Resources/text/locations/gen9/text_sv_00000_en.txt
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: KotMatrosk1n/KM-Editor
+          ref: 79d71b0a58c97042f2d81f0ff5c20b4cd1aba2f1
+          path: .original-habitat-profiles
+          sparse-checkout-cone-mode: false
+          sparse-checkout: src/KM.SV/HabitatCoordinates/SvHabitatCoordinatesProfiles.cs
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir _source_proofs
+          for id in 16921599647 16927108702 16921449696 16921484708; do
+            curl --fail --silent --show-error --location --max-time 50 \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --output "_source_proofs/$id.zip" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip"
+          done
+          python3 qa/paldea_campaign/audit_original_atlas_refs.py --raw .original-atlas \
+            --registry .physical-map-registry --game .sv-original-labels --profiles .original-habitat-profiles \
+            --zroot _source_proofs --output paldea-atlas-refs-evidence.json
+          git diff --check HEAD^ HEAD
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-original-atlas-reference-inventory-no-boot
+          path: paldea-atlas-refs-evidence.json
+          retention-days: 14
