@@ -39,6 +39,9 @@ def bind(anchors):
     native.MARK=MARKER
 
 def package(base,stock,archive,out):
+    base=base.resolve(strict=True)
+    stock=stock.resolve(strict=True)
+    archive=archive.resolve(strict=True)
     index=json.loads(child(archive,"index.json").read_bytes())["maps"]
     png={v["file"]:(row,v) for row in index for v in row["files"]}
     docs=[native.read(child(base,n)) for n in RECEIPTS]
