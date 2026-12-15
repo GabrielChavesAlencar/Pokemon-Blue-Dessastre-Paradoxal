@@ -1,0 +1,56 @@
+{
+  "schema": "hisui-visual-review-hs14-v1",
+  "activated": false,
+  "base_art": "382af244c53f6fe2bfa6ad842b6f0c7eb217dcb6",
+  "closed": [
+    {
+      "place": "Spring Path",
+      "atlas": "cobalt",
+      "terrain": "land",
+      "anchor": [
+        25,
+        31
+      ],
+      "candidate_cells": 110
+    }
+  ],
+  "unplaced": [
+    {
+      "place": "Deertrack Heights",
+      "atlas": "obs",
+      "anchor": [
+        75,
+        52
+      ],
+      "painted_ground": 1017,
+      "nearest_shared_candidate": [
+        66,
+        54
+      ],
+      "reason": "o marcador cai num tile fora da máscara original e o candidato mais próximo já pertence a Deertrack Path",
+      "required": "confirmar função do tile 1017 e uma trilha conectada sem usar área segura de Heights Camp"
+    },
+    {
+      "place": "Lake Verity",
+      "atlas": "obs",
+      "anchor": [
+        30,
+        84
+      ],
+      "painted_ground": 483,
+      "nearest_water_candidates": [
+        [
+          43,
+          84
+        ],
+        [
+          42,
+          85
+        ]
+      ],
+      "distance": 13,
+      "reason": "marcador está em terra e a água mais próxima pode ser da faixa de Tidewater Dam",
+      "required": "identificar o perímetro do lago na adaptação e demonstrar embarque, água navegável, desembarque e ausência de conflito com o evento de Mesprit"
+    }
+  ]
+}

@@ -981,7 +981,8 @@
   "cobalt": {
     "sources": [
       "https://bulbapedia.bulbagarden.net/wiki/Cobalt_Coastlands",
-      "https://bulbapedia.bulbagarden.net/wiki/List_of_nocturnal_Pokemon"
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_nocturnal_Pokemon",
+      "https://www.serebii.net/pokearth/hisui/springpath.shtml"
     ],
     "location_tables": {
       "Beachside Camp": {
@@ -1294,20 +1295,20 @@
         ]
       },
       "Spring Path": {
-        "habitat": "water",
+        "habitat": "land",
         "slots": [
           [
-            "BASCULIN_WHITE_STRIPED",
-            27,
-            34,
-            38,
+            "BIBAREL",
+            41,
+            44,
+            50,
             "any"
           ],
           [
-            "MAGIKARP",
-            25,
-            32,
+            "TOXICROAK",
+            41,
             44,
+            50,
             "any"
           ]
         ]
