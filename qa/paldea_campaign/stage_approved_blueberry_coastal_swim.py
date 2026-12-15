@@ -110,7 +110,7 @@ def stage(base,archive,out):
         passages.append(15)
         priorities.append(0)
         tags.append(0)
-    for name,values,new in (("@passages",passages,0),("@priorities",priorities,0),("@terrain_tags",tags,7)):
+    for name,values,new in (("@passages",passages,15),("@priorities",priorities,0),("@terrain_tags",tags,7)):
         tile.attrs[name]=table(values+[new])
     compiled=serialize(tiles)
     require(loads(compiled)==tiles and len(tiles)==len(original) and
@@ -148,7 +148,7 @@ def stage(base,archive,out):
     require(all(p.read_bytes()==(out/"Data"/p.name).read_bytes() for p in (base/"Data").iterdir()
                 if p.name not in {"Map8083.rxdata","Tilesets.rxdata"}),"A non-Coastal map or data table changed")
     (out/"blueberry-coastal-swim-source.json").write_text(json.dumps({"mapid":MID,"slot":slot,"tile":WATER,
-        "actual_surf_receipt":"PaldeaLegendsTrail.swim_receipt?","native_surf_terrain_tag":7,"swim":sorted(wet),
+        "actual_surf_receipt":"PaldeaLegendsTrail.swim_receipt?","native_surf_terrain_tag":7,"ordinary_walking_passage":15,"swim":sorted(wet),
         "island_bank":sorted(pocket),"approaches":markers,"previous_dry_walkable_unchanged":True,
         "encounter_reservations":{"land":[stance for _,stance in SPOTS.values()],
                                   "water":[tile for tile,_ in SPOTS.values()]},
