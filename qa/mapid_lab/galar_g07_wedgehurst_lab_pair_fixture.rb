@@ -6,7 +6,7 @@ mod=BlueGalarWedgehurstPostgame
 r=JSON.parse(File.binread(ARGV.fetch(0)))
 def ck(b);raise "G07 Wedgehurst lab-pair proof mismatch" unless b;end
 ck(!r["native"]&&!r["installer"]&&r["installed_map_id"].nil?&&r["reserved_map_id"]==m::LAB&&r["new_transfers"]==0&&
-   r["events_preserved"]==[7242,7281]&&r.values_at("event","at","stand","face")==
+   r["preserved_events"]==[7242,7281]&&r.values_at("event","at","stand","face")==
      [mod::ID,mod::AT,mod::STAND.first(2),mod::STAND.last]&&r["event_name"]==mod::NAME)
 P=Struct.new(:id)
 M=Struct.new(:map_id,:events)
