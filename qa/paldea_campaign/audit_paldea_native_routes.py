@@ -8,11 +8,17 @@ from collections import defaultdict, deque
 from hashlib import sha256
 import json
 from pathlib import Path
+from struct import unpack_from
 
 from connect_approved_poco_seam import read_cells
 from mount_approved_cabo_poco_path import loads
-from stage_approved_coastal_habitats import unpack_table
 from stage_approved_opening_art import child, require
+
+def unpack_table(blob):
+    raw=blob.data
+    dim,w,h,planes,count=unpack_from("<5I",raw)
+    require((dim,h,planes,w)==(1,1,1,count) and len(raw)==20+2*count,"Unexpected tileset table")
+    return unpack_from(f"<{count}H",raw,20)
 
 def nearby(p):
     x,y=p
