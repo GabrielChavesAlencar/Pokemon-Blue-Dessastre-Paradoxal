@@ -44,8 +44,8 @@ module BlueGalarPostgameStory
       when :first_stadium
         next_outbreak(who,row,witness,:first,FIRST,row[:brother])
       when :lab_pair
-        return false unless row[:first]==FIRST.keys.sort && !row[:lab] && witness[:map_id]==LAB &&
-          real_win?(witness,:wedgehurst_two_brothers) && witness[:hop_is_native_ally]==true
+        role=lab_pair_role
+        return false unless role && witness[:map_id]==LAB && real_win?(witness,role) && witness[:hop_is_native_ally]==true
         write(who,row,lab:true)
       when :second_stadium
         next_outbreak(who,row,witness,:second,SECOND_SHARED.merge(SECOND_VARIANT.fetch(@edition)),row[:lab])
@@ -78,6 +78,12 @@ module BlueGalarPostgameStory
       else
         false
       end
+    end
+
+    def lab_pair_role
+      who=identity
+      row=who && state(who)
+      row && row[:first]==FIRST.keys.sort && !row[:lab] ? :wedgehurst_two_brothers : nil
     end
 
     def plant_brother_role
