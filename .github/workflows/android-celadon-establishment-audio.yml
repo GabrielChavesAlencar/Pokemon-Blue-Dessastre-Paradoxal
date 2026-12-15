@@ -1,0 +1,110 @@
+name: Android v6 Celadon original soundtrack candidate
+on:
+  push:
+    branches: [qa/android-celadon-establishment-bgm-20261215]
+    paths:
+      - '.github/workflows/android-celadon-establishment-audio.yml'
+      - 'qa/android_celadon_music/**'
+permissions:
+  contents: read
+jobs:
+  stage-without-touching-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage from exact v6 and authenticate encoded stock BGM
+        run: python3 qa/android_celadon_music/stage.py --output "$RUNNER_TEMP/celadon-original-bgm"
+      - name: Check sealed binding, official map routing and playback adapter
+        run: |
+          ruby -c "$RUNNER_TEMP/celadon-original-bgm/overlay/Data/kalos-android-boot.rb"
+          ruby -c "$RUNNER_TEMP/celadon-original-bgm/overlay/Data/blue-kanto-celadon-audio/CeladonMusic.rb"
+          ruby - "$RUNNER_TEMP/celadon-original-bgm" <<'RUBY'
+          require "digest"
+          require "fileutils"
+          require "json"
+          require "tmpdir"
+          module RPG
+            AudioFile = Struct.new(:name,:volume,:pitch)
+          end
+          module BlueMusic
+            class << self
+              attr_accessor :prefs
+            end
+            def self.entry(scope, id); scope=="map" ? (prefs || {})[id] : nil; end
+            def self.apply_map(game_map)
+              map=game_map && game_map.instance_variable_get(:@map)
+              return :nil_map unless map
+              row=entry("map",game_map.map_id)
+              map.bgm=RPG::AudioFile.new(row ? row[1] : "native fallback",77,90)
+              map.autoplay_bgm=!!row
+              :original_return
+            end
+          end
+          Room=Struct.new(:name)
+          Sheet=Struct.new(:bgm,:autoplay_bgm)
+          class GameMap
+            attr_reader :map_id
+            def initialize(id)
+              @map_id=id
+              @map=Sheet.new
+            end
+            def music; [@map.bgm.name,@map.autoplay_bgm]; end
+          end
+          def need(v); raise "Celadon assertion failed at #{caller[0]}" unless v; end
+          out=ARGV.fetch(0)
+          original=File.expand_path("android/poco-kanto-20261215-v6/overlay/Audio/BGM/Blue_Kanto_FRLG_21.ogg")
+          load File.join(out,"overlay/Data/blue-kanto-celadon-audio/CeladonMusic.rb")
+          proof=JSON.parse(File.read(File.join(out,"receipt.json")))
+          ids=proof.fetch("scope").transform_keys(&:to_i)
+          pins={21=>proof.fetch("protected_unchanged").fetch("Audio/BGM/Blue_Kanto_FRLG_21.ogg")}
+          [25,40].each { |n| pins[n]=proof.fetch("after").fetch("Audio/BGM/Blue_Kanto_FRLG_#{n}.ogg") }
+          Dir.mktmpdir("celadon-source-qa") do |room|
+            Dir.chdir(room) do
+              FileUtils.mkdir_p "Audio/BGM"
+              FileUtils.cp original, "Audio/BGM/"
+              [25,40].each { |n| FileUtils.cp File.join(out,"overlay/Audio/BGM/Blue_Kanto_FRLG_#{n}.ogg"),"Audio/BGM/" }
+              maps=ids.transform_values{|row| Room.new(row.fetch("name"))}
+              need BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              ids.each do |id,row|
+                entry=GameMap.new(id)
+                need BlueMusic.apply_map(entry)==:original_return
+                need entry.music==["Blue_Kanto_FRLG_#{row.fetch("track")}",true]
+              end
+              [276,277,278,279,350,365,369,382,5000,7000,2040,2074,9128].each do |id|
+                entry=GameMap.new(id)
+                need BlueMusic.apply_map(entry)==:original_return
+                need entry.music==["native fallback",false]
+              end
+              BlueMusic.prefs={372=>["mute",""],381=>["custom","mine"]}
+              mute=GameMap.new(372); BlueMusic.apply_map(mute)
+              custom=GameMap.new(381); BlueMusic.apply_map(custom)
+              need mute.music==["",true]
+              need custom.music==["mine",true]
+              BlueMusic.prefs={}
+              File.binwrite("Audio/BGM/Blue_Kanto_FRLG_40.ogg","tampered")
+              need !BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              bad=GameMap.new(372); BlueMusic.apply_map(bad)
+              keep=GameMap.new(381); BlueMusic.apply_map(keep)
+              need bad.music==["native fallback",false]
+              need keep.music==["Blue_Kanto_FRLG_25",true]
+              maps[381]=Room.new("Unrelated")
+              need !BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              denied=GameMap.new(381); BlueMusic.apply_map(denied)
+              need denied.music==["native fallback",false]
+              need BlueMusic.singleton_class.ancestors.count(BluePocoCeladonMusic::Overworld)==1
+              need Object.ancestors.none?{|x|x.to_s.include?("CeladonMusic")}
+            end
+          end
+          puts "CE_PLAYBACK_ADAPTER_CHECKED 14 approved MapIDs; 13 non-Celadon controls; preserves explicit mute/custom and existing battle hooks; native_audio=false"
+          RUBY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-v6-celadon-original-bgm-qa
+          path: ${{ runner.temp }}/celadon-original-bgm
+          if-no-files-found: error
+          retention-days: 7
