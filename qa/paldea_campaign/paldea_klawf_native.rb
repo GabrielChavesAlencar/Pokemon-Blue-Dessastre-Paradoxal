@@ -49,7 +49,7 @@ module PaldeaKlawfNative
   end
 
   def self.partner_data
-    return nil unless GameData::TrainerType.exists?(ARVEN)
+    return nil unless GameData::TrainerType.exists?(ARVEN) && GameData::TrainerType.back_sprite_filename(ARVEN)
     p=make(:SHELLDER,:SKILLLINK,SHELLDER_MOVES)
     return nil unless p
     npc=NPCTrainer.new("Arven",ARVEN)

@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from compose_approved_opening_transfers import read_cells
 from build_johto_events import EVENT_CLASSES,event_page
 from mount_approved_cabo_poco_path import ROOT
@@ -21,6 +21,33 @@ ACTORS=[
  ("chase",(41,17),(42,17),"Klawf and Arven at the den"),
 ]
 DONOR_BLOB="dcd134f2622de87ecbd44ce4bb838afcc2db5b4f"
+
+def arven_partner_back(out):
+    # The doubles scene looks up a separate back sheet for the partner type.
+    # Retain existing front/overworld art; use an original stand-in only for QA.
+    target=out/"Graphics/Trainers/PALDEA_QA_ARVEN_back.png"
+    require(not target.exists(),"Arven back-sprite alias collides with existing art")
+    sheet=Image.new("RGBA",(480,96))
+    for frame in range(5):
+        cell=Image.new("RGBA",(96,96))
+        d=ImageDraw.Draw(cell)
+        d.rounded_rectangle((23,37,66,88),8,fill="#627e45",outline="#3a4937",width=3)
+        d.rectangle((28,70,39,93),fill="#494453")
+        d.rectangle((48,70,59,93),fill="#494453")
+        d.ellipse((30,12,61,47),fill="#c1a47d",outline="#494157",width=2)
+        d.polygon([(30,21),(33,13),(49,8),(62,17),(58,34),(39,37),(33,31)],
+                  fill="#ad9a86",outline="#4f4a54",width=2)
+        d.rounded_rectangle((24,43,55,68),4,fill="#776750",outline="#494353",width=2)
+        ax,ay=[(68,56),(67,44),(65,36),(77,40),(75,49)][frame]
+        d.line(((61,48),(ax,ay)),fill="#738b53",width=8)
+        d.ellipse((ax-3,ay-3,ax+3,ay+3),fill="#c8997a")
+        sheet.paste(cell,(frame*96,0))
+    sheet.save(target)
+    with Image.open(target) as test:
+        require(test.size==(480,96) and all(test.crop((n*96,0,(n+1)*96,96)).getbbox()
+                                           for n in range(5)),"Invalid partner throw atlas")
+    print("PALDEA_APPROVED_ARVEN_PARTNER_BACK_STATIC_OK",5)
+
 
 def stage(base,out,asset):
     base=base.resolve(strict=True)
@@ -59,6 +86,7 @@ def stage(base,out,asset):
     shutil.copytree(base,out)
     (out/rel).write_bytes(raw)
     im.resize((im.width*2,im.height*2),Image.Resampling.NEAREST).save(out/"Graphics"/"Characters"/"PaldeaQAKlawfTitan.png")
+    arven_partner_back(out)
     rb=child(out,"paldea-opening-starter.rb")
     src=ROOT/"qa/paldea_campaign"
     rb.write_text(rb.read_text(encoding="utf-8")+"\n"+"\n".join((src/p).read_text(encoding="utf-8")

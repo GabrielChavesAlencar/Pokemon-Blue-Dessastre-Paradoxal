@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/stage_approved_klawf_outdoors.py'
+      - 'qa/paldea_campaign/paldea_klawf_native.rb'
       - 'qa/paldea_campaign/paldea_klawf_campaign_native.py'
       - 'qa/paldea_campaign/witness_klawf_trial_native.rb'
       - 'qa/paldea_campaign/plan_klawf_trial_native.py'
