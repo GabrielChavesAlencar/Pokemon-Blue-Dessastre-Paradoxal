@@ -1,0 +1,24 @@
+name: Paldea habitat isolated source checks
+on:
+  push:
+    branches: [qa/paldea-open-world-encounters-20261215]
+    paths:
+      - "qa/paldea_campaign/*habitat*"
+      - "qa/paldea_campaign/*open_world_encounters*"
+      - ".github/workflows/paldea-habitat-source-qa.yml"
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify habitat adapter and terrain compiler (no gameplay)
+        working-directory: qa/paldea_campaign
+        run: |
+          ruby -c paldea_habitat_runtime.rb
+          ruby test_paldea_habitat_runtime.rb
+          python3 -m unittest -v test_paldea_open_world_encounters
