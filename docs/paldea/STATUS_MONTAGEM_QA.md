@@ -30,3 +30,6 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 - [Área Zero: cavernas no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377): 11 artes tiveram movimento, raster e colisão testados. Não comprova a história da Área Zero.
 
 Para publicar a campanha falta provar a progressão real, as duas variantes e cada retorno de mapa com saves descartáveis. Este trabalho não altera a main, o instalador, o Android nem saves pessoais.
+- [Kitakami Road e Mossui](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49539177322): as artes se alinham em 383 de 390 amostras. Corredores de 55 e 29 tiles montados nas folhas 8064 e 8063. Viagem, passagens e porta do Centro Comunitário continuam fechadas.
+- [Kofu: estradas entre Cascarrafa, Asado e Porto Marinada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49538728625): quatro ligações condicionais passaram na checagem estática. A porta do ginásio continua fechada.
+- [Violet: prólogo até as duas saídas de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49538728693): preparação da prova corrigida e aprovada no Linux. A versão Miraidon ainda precisa da rodada no Game.exe.

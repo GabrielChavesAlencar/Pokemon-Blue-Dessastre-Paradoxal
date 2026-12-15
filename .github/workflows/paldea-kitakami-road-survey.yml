@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/paldea_kitakami_visit.rb'
+      - 'qa/paldea_campaign/test_paldea_kitakami_visit.rb'
       - 'qa/paldea_campaign/stage_approved_kitakami_road.py'
       - '.github/workflows/paldea-kitakami-road-survey.yml'
 permissions:
@@ -112,6 +114,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_west_east.py --base "$RUNNER_TEMP/paldea-olive-court" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-west-east"
           python qa/paldea_campaign/mount_approved_lake_forest_caves.py --base "$RUNNER_TEMP/paldea-west-east" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lake-forest-caves"
           python qa/paldea_campaign/mount_approved_kitakami_opening.py --base "$RUNNER_TEMP/paldea-lake-forest-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-opening"
+          ruby qa/paldea_campaign/test_paldea_kitakami_visit.rb
           python qa/paldea_campaign/stage_approved_kitakami_road.py --base "$RUNNER_TEMP/paldea-kitakami-opening" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-road"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
