@@ -76,7 +76,8 @@ module PaldeaApprovedIntroNative
         rival[0].trainer_type==PaldeaOpeningBeachBattle::TYPE &&
         foes.map { |m| [m.species,m.level,m.ability_id,m.moves.map(&:id)] }==
           [[:SPRIGATITO,5,:OVERGROW,[:SCRATCH,:TAILWHIP,:LEAFAGE]]] &&
-        hero.map { |m| [m.species,m.level] }==[[:FUECOCO,5]] &&
+        hero.map { |m| [m.species,m.level,m.ability_id,m.moves.map(&:id)] }==
+          [[:FUECOCO,5,:BLAZE,[:TACKLE,:LEER,:EMBER]]] &&
         battle.canLose && battle.decision==0,
         "Native beach battle did not receive the correct rival, starter or rules")
       test.trace[:starts]+=1

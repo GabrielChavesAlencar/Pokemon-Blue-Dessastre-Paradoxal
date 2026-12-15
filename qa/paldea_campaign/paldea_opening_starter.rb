@@ -11,6 +11,25 @@ module PaldeaOpeningStarter
   ACTORS=Fact::SPECIES.map { |s| "Paldea: physical #{s} [QA]".freeze }.freeze
   LOCKED_OUTCOME="O diretor ainda não apresentou os iniciais."
   LEVEL=5
+  STARTER_LOADOUT={
+    SPRIGATITO:[:OVERGROW,[:SCRATCH,:TAILWHIP,:LEAFAGE].freeze].freeze,
+    FUECOCO:[:BLAZE,[:TACKLE,:LEER,:EMBER].freeze].freeze,
+    QUAXLY:[:TORRENT,[:POUND,:GROWL,:WATERGUN].freeze].freeze
+  }.freeze
+
+  def self.build_first_partner(species,level,player)
+    ability,ids=STARTER_LOADOUT.fetch(species)
+    return nil unless level==LEVEL && GameData::Ability.exists?(ability) &&
+                      ids.all? { |id| GameData::Move.exists?(id) }
+    pokemon=Pokemon.new(species,level,player)
+    # Author only the regional gift. The donor's species and moves tables
+    # stay unchanged for wild encounters, past saves and other regions.
+    pokemon.ability=ability
+    pokemon.moves.replace(ids.map { |id| Pokemon::Move.new(id) })
+    return nil unless pokemon.ability_id==ability && pokemon.moves.map(&:id)==ids
+    pokemon.record_first_moves if pokemon.respond_to?(:record_first_moves)
+    pokemon
+  end
 
   def self.current_state(global)
     value=global.instance_variable_get(STORE)
@@ -95,7 +114,7 @@ module PaldeaOpeningStarter
       index=nil unless confirmed==0
     end
     select(global:$PokemonGlobal,player:$player,map:$game_map,event_id:event_id,event:event,index:index,
-           build: ->(species,level,owner) { Pokemon.new(species,level,owner) })
+           build: method(:build_first_partner))
   end
 
   def self.offer_physical(event_id,event)
@@ -109,7 +128,7 @@ module PaldeaOpeningStarter
     end
     return :cancelled unless pbMessage("Quer escolher #{OFFERS.fetch(i)}?",["Sim","Não"],2)==0
     run=select(global:$PokemonGlobal,player:$player,map:$game_map,event_id:event_id,event:event,index:i,
-          kind: :physical,build: ->(species,level,owner) { Pokemon.new(species,level,owner) })
+          kind: :physical,build: method(:build_first_partner))
     if run==:granted
       # The party + save transaction remains authoritative. The event flags
       # only hide all three stage actors after a successful choice.
