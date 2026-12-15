@@ -1,0 +1,85 @@
+{
+  "role": "ballonlea_postgame_bede",
+  "name": "Bede",
+  "editions": [
+    "sword",
+    "shield"
+  ],
+  "battle": "postgame Ballonlea, during the royal-brothers incident; not Wyndon rematches",
+  "source_refs": [
+    {
+      "url": "https://www.youtube.com/watch?v=p7NdhMWAQvs",
+      "scope": "recording of the original game in Ballonlea; four participant species"
+    },
+    {
+      "url": "https://www.serebii.net/swordshield/bede.shtml#10",
+      "scope": "Encounter 10 Ballonlea table details, levels/forms/moves checked against separate Wyndon encounter"
+    },
+    {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Bede_(Gym_Leader)",
+      "scope": "cross-check Ballonlea battle levels; no Wyndon fifth team member"
+    }
+  ],
+  "native_party_format": [
+    "species",
+    "level",
+    "form"
+  ],
+  "party": [
+    [
+      "MAWILE",
+      61,
+      0
+    ],
+    [
+      "GARDEVOIR",
+      61,
+      0
+    ],
+    [
+      "RAPIDASH",
+      62,
+      1
+    ],
+    [
+      "HATTERENE",
+      63,
+      0
+    ]
+  ],
+  "moves": [
+    [
+      "PLAYROUGH",
+      "FAKETEARS",
+      "IRONHEAD",
+      "CRUNCH"
+    ],
+    [
+      "DAZZLINGGLEAM",
+      "PSYCHIC",
+      "FUTURESIGHT",
+      "MAGICALLEAF"
+    ],
+    [
+      "SMARTSTRIKE",
+      "PSYCHOCUT",
+      "DAZZLINGGLEAM",
+      "STOMP"
+    ],
+    [
+      "PSYCHIC",
+      "CALMMIND",
+      "DAZZLINGGLEAM",
+      "MYSTICALFIRE"
+    ]
+  ],
+  "held_items": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "active": false,
+  "gigantamax_armed": false,
+  "not_native_tested": true
+}

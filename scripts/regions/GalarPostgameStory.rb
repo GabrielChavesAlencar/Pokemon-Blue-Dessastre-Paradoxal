@@ -50,7 +50,8 @@ module BlueGalarPostgameStory
       when :second_stadium
         next_outbreak(who,row,witness,:second,SECOND_SHARED.merge(SECOND_VARIANT.fetch(@edition)),row[:lab])
       when :ballonlea_bede
-        return false unless row[:lab] && !row[:bede] && real_win?(witness,:ballonlea_postgame_bede)
+        role=ballonlea_bede_role
+        return false unless role && real_win?(witness,role)
         write(who,row,bede:true)
       when :plant_brother
         role=plant_brother_role
@@ -78,6 +79,12 @@ module BlueGalarPostgameStory
       else
         false
       end
+    end
+
+    def ballonlea_bede_role
+      who=identity
+      row=who && state(who)
+      row && row[:lab] && !row[:bede] ? :ballonlea_postgame_bede : nil
     end
 
     def lab_pair_role
