@@ -1,0 +1,84 @@
+name: Galar G06 - stage public hotel and stadium lobby approaches
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g06-wyndon-public-venues.yml'
+      - 'qa/mapid_lab/galar_g06_wyndon_public_venues.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  materialize:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: afba0a498a201e47988aae85801aac0c7731a019
+          path: approved_routes
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/mapas-aprovados/galar/exteriores-v3/21-wyndon-v3.json
+            /docs/mapas-aprovados/galar/exteriores-v3/21-wyndon-v3.png
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 217bed1d079259139c46f735fc409262acee48a6
+          path: approved_station
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/galar/interiores-v1/26-wyndon-estacao-saguao-v1.json
+            /docs/galar/interiores-v1/26-wyndon-estacao-saguao-v1.png
+            /docs/galar/interiores-v1/26-wyndon-estacao-monotrilho-v1.json
+            /docs/galar/interiores-v1/26-wyndon-estacao-monotrilho-v1.png
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.json
+            /docs/galar/interiores-v1/25-wyndon-hotel-saguao-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-recepcao-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.png
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.json
+            /docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-elevador-v1.png
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.json
+            /docs/galar/interiores-v1/27-rose-tower-oleana-v1.png
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.json
+            /docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.png
+      - name: Verify exact approved Wyndon preimage, then stage hotel and stadium lobby doors in scratch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49128634796" | jq -e --arg r "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .head_sha=="fb5b880d760f35da440fc285a9994880792401d0" and .path==".github/workflows/galar-g06-wyndon-band-source.yml" and .repository.full_name==$r and .head_branch=="qa/galar-g02-wedgehurst-lab-approved-20261212"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16681963534" | jq -e '.expired==false and .digest=="sha256:f42bde4d1aa732b09034e72f0780634760c80658baf9fb4c0b855cab72a3f4a6" and .name=="galar-g06-wyndon-band-source-receipt" and .size_in_bytes==710 and .workflow_run.id==49128634796' >/dev/null
+          gh run download 49128634796 --repo "$GITHUB_REPOSITORY" --name galar-g06-wyndon-band-source-receipt --dir "$RUNNER_TEMP/wyndon-stage-pin"
+          python3 -m venv "$RUNNER_TEMP/exact-mapo"
+          py="$RUNNER_TEMP/exact-mapo/bin/python"
+          "$py" -m pip install Pillow==13.0.0 numpy==2.3.5
+          seed="$RUNNER_TEMP/original-role.rar"
+          "$py" - "$seed" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/regions")
+          from ensure_source import SOURCE_URL, download_pinned
+          download_pinned(SOURCE_URL,Path(sys.argv[1]),"48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683")
+          PY
+          "$py" qa/mapid_lab/galar_g06_wyndon_public_venues.py approved_routes/docs/mapas-aprovados/galar/exteriores-v3 approved_station/docs/galar/interiores-v1 "$seed" "$RUNNER_TEMP/wyndon-stage-pin/receipt.json" "$RUNNER_TEMP/galar-wyndon-public-venues"
+      - name: Publish geometry hashes only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galar-g06-wyndon-public-venues-receipt
+          path: ${{ runner.temp }}/galar-wyndon-public-venues/receipt.json
+          if-no-files-found: error
+          retention-days: 7
