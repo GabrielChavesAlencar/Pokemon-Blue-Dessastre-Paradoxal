@@ -10,13 +10,19 @@ permissions:
 jobs:
   stage-without-touching-game:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     env:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Ensure local Ogg conversion tools are present
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
       - name: Stage from exact v6 and authenticate encoded stock BGM
         run: python3 qa/android_celadon_music/stage.py --output "$RUNNER_TEMP/celadon-original-bgm"
       - name: Check sealed binding, official map routing and playback adapter
