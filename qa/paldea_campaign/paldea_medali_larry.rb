@@ -150,6 +150,10 @@ module PaldeaMedali
     end
   end
 
+  def self.role_types(type)
+    type==:PALDEA_QA_LARRY ? {1=>[:NORMAL].freeze}.freeze : {}.freeze
+  end
+
   def self.prepare_tm
     B.machine(TM,FLAG,"MT025",:FACADE)
   end
@@ -179,7 +183,9 @@ module PaldeaMedali
       return unless B.register(type,type.to_s,label,0)
       already=badge?($PokemonGlobal)
       result=battle(world:$PokemonGlobal,map:$game_map,event:event,id:id,role:key,player:$player,
-        fight:B.method(:battle),heal:-> { $player.heal_party },bag:$bag,machine:method(:prepare_tm))
+        fight:->(type,name,team) {
+          B.battle(type,name,team,types:role_types(type))
+        },heal:-> { $player.heal_party },bag:$bag,machine:method(:prepare_tm))
       pbMessage("Larry: Você ganhou a Insígnia Normal.") if !already && badge?($PokemonGlobal)
       case result
       when :registration_required then pbMessage("Você ainda precisa se inscrever no desafio de Medali.")
