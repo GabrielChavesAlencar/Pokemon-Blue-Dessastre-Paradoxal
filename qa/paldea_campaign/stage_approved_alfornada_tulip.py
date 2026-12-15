@@ -83,6 +83,9 @@ def stage(base,archive,out):
             not occupied&props and not m.attrs["@encounter_list"],"Alfornada owner collision")
     paved={(x,y) for x in range(18,50) for y in range(24,34)
            if sum(px in PLAZA for px in samples(city,(x,y)))>=42}
+    # The signed pale overhang borders are walkable, not the red roofs beside them.
+    border={(x,24) for x in range(20,24)}|{(42,26),(43,26)}
+    paved.update(p for p in border if sum(px in PLAZA|{(118,138,112)} for px in samples(city,p))>=40)
     aisle={off(x,y) for x in range(15,18) for y in range(8,19)
            if sum(px in HALL_PALETTE for px in samples(hall,(x,y)))>=32}
     plan=floor.copy()
