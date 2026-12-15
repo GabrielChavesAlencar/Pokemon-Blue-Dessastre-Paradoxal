@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/stage_approved_klawf_approach.py'
       - 'qa/paldea_campaign/stage_approved_cortondo_katy.py'
       - 'qa/paldea_campaign/paldea_cortondo_katy_court.rb'
       - 'qa/paldea_campaign/*paldea_klawf_trial.rb'
@@ -162,6 +163,7 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_klawf_trial.rb
           python qa/paldea_campaign/stage_approved_cortondo_approach.py --base "$RUNNER_TEMP/paldea-cortondo-trial" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-approach"
           python qa/paldea_campaign/stage_approved_cortondo_katy.py --base "$RUNNER_TEMP/paldea-cortondo-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-katy"
+          python qa/paldea_campaign/stage_approved_klawf_approach.py --base "$RUNNER_TEMP/paldea-cortondo-katy" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-klawf-approach"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -191,5 +193,6 @@ jobs:
             ${{ runner.temp }}/paldea-cortondo-trial/cortondo-trial-receipt.json
             ${{ runner.temp }}/paldea-cortondo-approach/cortondo-approach-receipt.json
             ${{ runner.temp }}/paldea-cortondo-katy/cortondo-katy-court-receipt.json
+            ${{ runner.temp }}/paldea-klawf-approach/klawf-approach-receipt.json
           if-no-files-found: error
           retention-days: 14
