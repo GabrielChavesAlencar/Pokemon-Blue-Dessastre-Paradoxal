@@ -8,7 +8,7 @@ module PaldeaOpeningAcademy
   LOBBY="Paldea: Nemona welcomes you to the Academy [QA]".freeze
   WELCOME="paldea_academy_welcome".freeze
   COVE=PaldeaOpeningCove
-  EDITIONS={KORAIDON=>"Naranja",MIRAIDON=>"Uva"}.freeze
+  EDITIONS={KORAIDON:"Naranja",MIRAIDON:"Uva"}.freeze
 
   def self.door_ready?(global,map,event,id)
     map && F.owner?(map,event,id,DOORS[map.map_id]) && S.finished?(global)
