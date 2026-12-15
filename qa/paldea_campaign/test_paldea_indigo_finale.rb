@@ -43,7 +43,7 @@ class TestIndigoFinale < Minitest::Test
     @item=-> (*_) {true}
   end
   def ctx(kind,mod=L)
-    labels=mod==L ? mod::MAPS : mod::MAPS
+    labels=mod::MAPS
     label=[:kieran,:stellar].include?(kind) && mod==D ? "Finale" : kind.to_s
     e=OpenStruct.new(id:2,name:label)
     {global:@g,bag:@bag,map:OpenStruct.new(map_id:labels.fetch(kind),events:{2=>e}),event:e,id:2,
@@ -110,7 +110,7 @@ class TestIndigoFinale < Minitest::Test
       assert_equal :won,bout(:crispin)
       assert_equal 12660,@p.money
       assert_equal :already_won,bout(:crispin)
-      assert_equal :missing_asset,L.reward(:crispin,ctx(:crispin),item_ok:@no)
+      assert_equal :missing_asset,L.reward(:crispin,ctx(:crispin),item_ok:-> (*_) {false})
       @bag.full=true
       assert_equal :pocket_full,L.reward(:crispin,ctx(:crispin),item_ok:@item)
       @bag.full=false

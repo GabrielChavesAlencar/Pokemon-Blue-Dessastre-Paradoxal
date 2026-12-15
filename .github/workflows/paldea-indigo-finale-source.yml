@@ -6,6 +6,8 @@ on:
       - 'qa/paldea_campaign/paldea_blueberry_elite_*.rb'
       - 'qa/paldea_campaign/paldea_indigo_underdepths.rb'
       - 'qa/paldea_campaign/test_paldea_indigo_finale.rb'
+      - 'qa/paldea_campaign/paldea_blueberry_walk_bbq.rb'
+      - 'qa/paldea_campaign/test_paldea_indigo_trials.rb'
       - '.github/workflows/paldea-indigo-finale-source.yml'
 permissions:
   contents: read
@@ -19,10 +21,11 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb; do
+          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
             ruby -c "$script"
           done
           ruby qa/paldea_campaign/test_paldea_indigo_finale.rb
           ruby qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb
+          ruby qa/paldea_campaign/test_paldea_indigo_trials.rb
           git diff --check HEAD^
           printf '%s\n' "MAPID_PALDEA_INDIGO_FINALE_SOURCE_OK no_map_mount=true native=false"
