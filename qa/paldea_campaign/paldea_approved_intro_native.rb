@@ -138,7 +138,7 @@ module PaldeaApprovedIntroNative
   end
 
   def self.wait_engine
-    limit=System.uptime+7
+    limit=System.uptime+(@battle_armed ? 150 : 7)
     idle=0
     loop do
       frame
@@ -226,7 +226,7 @@ module PaldeaApprovedIntroNative
         need($game_map.map_id==owner && [$game_player.x+dx,$game_player.y+dy]==[ex,ey] &&
              e && [e.x,e.y]==[ex,ey] && e.name==label && e.trigger==(op=="action" ? 0 : 1),
              "Fixture did not target the deployed event #{label}")
-        @choice_prompt={"declined"=>"Quer escolher Quaxly?","partner"=>"Quer escolher Fuecoco?"}[state] if owner==8000
+        @choice_prompt={"declined"=>"Quer escolher Quaxly?","partner"=>"Quer escolher Fuecoco?"}[state] if owner==8000 && PaldeaOpeningStarter::ACTORS.include?(label)
         @battle_armed=(label==PaldeaOpeningBeachBattle::NAME)
         if op=="action"
           $game_player.turn_generic(d)
