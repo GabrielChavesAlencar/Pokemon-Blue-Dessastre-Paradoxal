@@ -6,6 +6,7 @@ on:
       - 'qa/paldea_campaign/*paldea_legends_trail*'
       - 'qa/paldea_campaign/stage_approved_legends_trail.py'
       - 'qa/paldea_campaign/stage_approved_legends_ingress.py'
+      - 'qa/paldea_campaign/stage_approved_medali_larry.py'
       - '.github/workflows/paldea-approved-legends-trail.yml'
 permissions:
   contents: read
