@@ -2,6 +2,8 @@
 require_relative "blue_actor_bindings"
 require_relative "blue_npc_pages"
 require_relative "blue_battles"
+require_relative "runtime_story"
+require_relative "blue_opening_links"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -76,6 +78,13 @@ module Hisui
       ACTOR_SOURCES.each do |owner|
         handlers = instance_variable_get("@#{owner}").story_handlers(handlers)
       end
+      @first_volo = BlueFirstVolo.new(port: @port, battle: @battle,
+        witness: ->(map_id, event_id, _) { live_event?(map_id, event_id) })
+      handlers = @first_volo.story_handlers(handlers)
+      if options.key?(:opening_links)
+        @opening_links = BlueOpeningLinks.new(port: @port,
+          base_digest: record("baseline_sha256", String), **options_for(options, :opening_links))
+      end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
@@ -101,6 +110,7 @@ module Hisui
         BluePlayerStepHook.install(@steps, permit: ->(hook) { admitted? && callback(:hook_permitted).call(hook) == true })
         HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) { yield self }
       ensure
+        @opening_links&.clear_pending
         BluePlayerStepHook.detach(@steps)
         @active = false
       end
@@ -112,10 +122,23 @@ module Hisui
     end
 
     def story_event(map_id:, event_id:)
-      return :blocked unless @active && admitted? && installed?(map_id) &&
-                             callback(:current_map).call == map_id &&
-                             callback(:current_event).call == event_id
+      return :blocked unless live_event?(map_id, event_id)
       @script.interact(map_id: map_id, event_id: event_id)
+    end
+
+    def opening_door(key:, map_id:, event_id:)
+      return :blocked unless @opening_links && live_event?(map_id, event_id)
+      @opening_links.cross(key: key, map_id: map_id, event_id: event_id)
+    end
+
+    def opening_door_arrival(ticket:)
+      return :blocked unless @opening_links && @active && admitted? && installed?(callback(:current_map).call)
+      @opening_links.arrived(ticket: ticket)
+    end
+
+    def opening_door_cancelled(ticket:)
+      return :blocked unless @opening_links && @active && admitted?
+      @opening_links.cancelled(ticket: ticket)
     end
 
     def save_in_memory
@@ -127,6 +150,11 @@ module Hisui
     end
 
     private
+
+    def live_event?(map_id, event_id)
+      @active && admitted? && installed?(map_id) && event_id.is_a?(Integer) && event_id.positive? &&
+        callback(:current_map).call == map_id && callback(:current_event).call == event_id
+    end
 
     def restore_state(state)
       state.is_a?(Hash) && state["schema"] == STATE_SCHEMA &&
