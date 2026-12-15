@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+from PIL import Image,ImageDraw
 
 from build_johto_events import EVENT_CLASSES,event_page
 from compose_approved_opening_transfers import read_cells
@@ -18,6 +19,7 @@ from stage_approved_cove_descent import actor,samples
 from stage_approved_opening_art import child,require
 
 MID=8083
+SPRITE="PaldeaQACoastalSwimMarker"
 WATER=387  # 386 belongs to the separate Coastal land encounter overlay.
 LAND_TAGS={0,1,2,3,8,10,12,13,14,15}
 ENTRY=(22,40)
@@ -51,6 +53,9 @@ def stage(base,archive,out):
     m,(w,h),cells=read_cells(raw)
     old_cells=list(cells)
     size=w*h
+    registry=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
+    require([key for key,row in registry.items() if row["id"]==MID]==["paldea:sv:coastal_biome"],
+            "Changed central Map8083 owner")
     occupants=deepcopy(m.attrs["@events"])
     occupied={(e.attrs["@x"],e.attrs["@y"]) for e in occupants.values()}
     index=json.loads(child(archive,"index.json").read_bytes())["maps"]
@@ -83,7 +88,7 @@ def stage(base,archive,out):
     markers={}
     for key,(at,stance) in SPOTS.items():
         title=f"Paldea: Coastal Surf {key} [QA]"
-        page=event_page(script=f"PaldeaBlueberryCoastalSwim.launch(@event_id,get_character(0),:{key})")
+        page=event_page(sprite=SPRITE,script=f"PaldeaBlueberryCoastalSwim.launch(@event_id,get_character(0),:{key})")
         require(page.attrs["@trigger"]==0,"A launch must be intentionally activated")
         page.attrs["@through"]=True
         eid=actor(m.attrs["@events"],at,title.encode("ascii"),[page])
@@ -120,6 +125,18 @@ def stage(base,archive,out):
     require("module PaldeaBlueberryCampus\n" in script and "module PaldeaBlueberryCoastalSwim\n" not in script,
             "Unexpected source runtime")
     shutil.copytree(base,out)
+    # A visible, through buoy rather than an empty event: ordinary XP action
+    # events directly ahead can be triggered without blocking Surf's first tile.
+    path=out/"Graphics/Characters"/(SPRITE+".png")
+    require(not path.exists(),"A previous Coastal marker already exists")
+    art_mark=Image.new("RGBA",(128,128))
+    brush=ImageDraw.Draw(art_mark)
+    for j in range(4):
+        for i in range(4):
+            x,y=32*i,32*j
+            brush.ellipse((x+10,y+22,x+22,y+29),fill="#e6b960",outline="#654830",width=2)
+            brush.rectangle((x+14,y+17,x+17,y+24),fill="#b74b3e")
+    art_mark.save(path)
     (out/"Data/Map8083.rxdata").write_bytes(payload)
     (out/"Data/Tilesets.rxdata").write_bytes(compiled)
     bindings="BLUE_PALDEA_COASTAL_SWIM={\n"+",\n".join(f'  {site}:[{json.dumps(row["at"])}.freeze,'
