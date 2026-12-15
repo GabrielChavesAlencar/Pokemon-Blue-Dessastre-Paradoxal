@@ -11,7 +11,7 @@ module PaldeaMossuiRuntime
     caretaker:[[44,10],"Paldea: Mossui Community Center caretaker [QA]"],
   }.freeze
 
-  def self.battle(_profile,roster)
+  def self.battle(_profile,roster,version:0,prompt:nil)
     return nil if BattleCreationHelperMethods.skip_battle? || !$game_temp.battle_rules.empty?
     type=GameData::TrainerType.try_get(TYPE)
     if type
@@ -22,21 +22,22 @@ module PaldeaMossuiRuntime
       GameData::TrainerType.register({id:TYPE,real_name:"Treinadora Pokémon",gender:1,
                                      base_money:56,skill_level:50,flags:[IDENTITY]})
     end
-    party=roster.map do |species,level,ability,moves|
+    party=roster.map do |species,level,ability,moves,item|
       return nil unless GameData::Species.exists?(species) && GameData::Ability.exists?(ability) &&
-                        moves.all? { |move| GameData::Move.exists?(move) }
+                        moves.all? { |move| GameData::Move.exists?(move) } && (!item || GameData::Item.exists?(item))
       mon={species:species,level:level,moves:moves.dup,no_tera:true}
-      mon[:gender]=1 unless species==:POLTCHAGEIST
+      mon[:gender]=1 unless [:POLTCHAGEIST,:SINISTCHA].include?(species)
+      mon[:item]=item if item
       mon
     end
-    handler=GameData::Trainer.new({id:[TYPE,"Carmine",0],trainer_type:TYPE,real_name:"Carmine",
-                                  version:0,items:[],pokemon:party}).to_trainer
+    handler=GameData::Trainer.new({id:[TYPE,"Carmine",version],trainer_type:TYPE,real_name:"Carmine",
+                                  version:version,items:[],pokemon:party}).to_trainer
     return nil unless handler.party.length==roster.length
-    handler.party.zip(roster).each do |mon,(_,_,ability,_)|
+    handler.party.zip(roster).each do |mon,(_,_,ability,_,item)|
       mon.ability=ability
-      return nil unless mon.ability_id==ability
+      return nil unless mon.ability_id==ability && (!item || mon.item_id==item)
     end
-    pbMessage("Carmine: Então vocês são da Academia de Paldea? Quero ver como você batalha.")
+    pbMessage(prompt || "Carmine: Então vocês são da Academia de Paldea? Quero ver como você batalha.")
     begin
       %w[single canLose cannotRun noPartner noMoney].each { |rule| setBattleRule(rule) }
       setBattleRule("outcomeVar",0)
