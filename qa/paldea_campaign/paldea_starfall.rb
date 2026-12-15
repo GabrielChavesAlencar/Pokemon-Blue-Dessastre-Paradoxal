@@ -7,6 +7,7 @@ module PaldeaStarfall
   F = H::F
   G = PaldeaAreaZeroStoryGate
   MAPS = {segin:8058,schedar:8059,navi:8060,ruchbah:8061,caph:8062}.freeze
+  FRONTAGES = {segin:8018,schedar:8021,navi:8038,ruchbah:8026,caph:8025}.freeze
   CLAVELL = "paldea.starfall.clavell.won.v1"
   PENNY = "paldea.starfall.penny.battle_won.v1"
   OFFICE = "paldea.starfall.academy_office.v1"
@@ -22,13 +23,13 @@ module PaldeaStarfall
 
   # Immutable event bindings supplied by exact approved map mounting.
   # Construction alone never enables any marker or save mutation.
-  def self.bind!(rows)
-    raise ArgumentError,"Starfall event bindings already loaded" if @events
-    have={}
-    owners={}
-    tiles={}
+  def self.bind!(rows, append:false)
+    raise ArgumentError,"Starfall event bindings already loaded" if @events && !append
+    have=@events ? @events.dup : {}
+    owners=have.values.to_h { |m,i,_,_| [[m,i],true] }
+    tiles=have.values.to_h { |m,_,xy,_| [[m,*xy],true] }
     rows.each do |role,crew,m,i,xy,label|
-      map=crew ? MAPS[crew] : FINALE_MAP[role]
+      map=crew ? (role==:guard ? FRONTAGES[crew] : MAPS[crew]) : FINALE_MAP[role]
       roles=crew ? [:guard,:bell,:boss] : FINALE_MAP.keys
       unless map==m && roles.include?(role) && i.is_a?(Integer) && i>0 &&
              xy.is_a?(Array) && xy.length==2 && xy.all? { |n| n.is_a?(Integer) && n>=0 } &&
