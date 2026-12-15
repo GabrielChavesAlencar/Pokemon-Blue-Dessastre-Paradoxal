@@ -82,6 +82,11 @@ module PaldeaOpeningCapture
     setBattleRule("cannotRun")
     setBattleRule("noPartner")
     setBattleRule("outcomeVar",0)
+    # Design exception for this one story tutorial: the pinned donor's
+    # normal catch loop performs one shake where a catch requires four.
+    # Use DBK's per-battle rule, not the demo rule that skips storage.
+    # A real Poké Ball and a real native outcome are still required.
+    setBattleRule("alwaysCapture")
     WildBattle.start_core(pokemon)
   end
 

@@ -78,7 +78,7 @@ module PaldeaApprovedIntroNative
           [[:SPRIGATITO,5,:OVERGROW,[:SCRATCH,:TAILWHIP,:LEAFAGE]]] &&
         hero.map { |m| [m.species,m.level,m.ability_id,m.moves.map(&:id)] }==
           [[:FUECOCO,5,:BLAZE,[:TACKLE,:LEER,:EMBER]]] &&
-        battle.canLose && battle.decision==0,
+        battle.canLose && battle.decision==0 && battle.captureSuccess.nil?,
         "Native beach battle did not receive the correct rival, starter or rules")
       test.trace[:starts]+=1
     end
@@ -133,6 +133,7 @@ module PaldeaApprovedIntroNative
       test=PaldeaApprovedIntroNative
       foes=battle.pbParty(1).compact
       test.need(!battle.trainerBattle? && battle.decision==0 && battle.canLose &&
+        battle.captureSuccess==true && !battle.tutorialCapture &&
         foes.map { |m| [m.species,m.level,m.moves.map(&:id)] }==[[:LECHONK,3,[:TACKLE,:TAILWHIP]]],"Native tutorial did not start a real level-three Lechonk battle")
       trace=test.capture_trace
       trace[:starts]+=1
@@ -143,17 +144,9 @@ module PaldeaApprovedIntroNative
       battle.extend(CaptureObservations)
     end
 
-    def pbCommandMenu(index,*)
-      t=PaldeaApprovedIntroNative.capture_trace
-      hero=@battle.battlers.fetch(index)
-      foe=@battle.battlers.compact.find { |z| z.index.odd? }
-      # Stop after two light attacks or sooner once reduced. Do not alter
-      # the engine's catch calculation or substitute a ball outcome.
-      if t[:throws]==0 && t[:weakening_turns]<2 && foe && foe.hp>=10 && hero.hp>=10 &&
-         hero.moves.any? { |m| m && m.id==:TACKLE && m.pp>0 }
-        t[:weakening_turns]+=1
-        return 0
-      end
+    def pbCommandMenu(*)
+      # One ordinary Poké Ball through the real item-registration callback.
+      # The story encounter owns its reliable native tutorial setting.
       $bag.quantity(:POKEBALL)>0 ? 1 : 0
     end
 
@@ -259,7 +252,7 @@ module PaldeaApprovedIntroNative
         outcomes=@capture_trace.fetch(:outcomes)
         need(hero[1].species==:LECHONK && hero[1].level==3 && $player.pokedex.owned?(:LECHONK) &&
              @capture_trace.fetch(:starts)==outcomes.size && outcomes.count([4,4])==1 &&
-             @capture_trace.fetch(:throws)>0 &&
+             @capture_trace.fetch(:throws)==1 && @capture_trace.fetch(:starts)==1 &&
              $bag.quantity(:POKEBALL)==@pre_capture_balls+15+retry_balls-@capture_trace.fetch(:throws),
              "Capture, ownership, or exact bag expenditure/payout is inconsistent: #{@capture_trace.inspect}")
       end
