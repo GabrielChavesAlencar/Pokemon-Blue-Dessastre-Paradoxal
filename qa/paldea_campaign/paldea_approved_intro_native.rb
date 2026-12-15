@@ -1,6 +1,6 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_CORTONDO_OLIVE_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_KATY_COURT_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
@@ -48,6 +48,11 @@ module PaldeaApprovedIntroNative
     "Empurre a azeitona até a cesta. Você pode contorná-la se precisar mudar a direção.",
     "Você concluiu o Desafio da Azeitona!"
   ].freeze
+
+  KATY_LINES=["Katy: A Insígnia do Inseto é sua!","Katy: Leve a MT021, Pounce. Até a próxima!"].freeze
+  def self.katy_scope?
+    @katy_fixture==true
+  end
 
   module AutoClose
     private
@@ -104,7 +109,7 @@ module PaldeaApprovedIntroNative
       @dorm_choices<<entry
       return entry
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK,BLOCKED_PROVINCE,*OLIVE_LINES]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK,BLOCKED_PROVINCE,*OLIVE_LINES,*KATY_LINES]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -550,10 +555,74 @@ module PaldeaApprovedIntroNative
     end
   end
 
+# Optional scoped menus for the future Windows Katy fixture.
+# Selecting menus never invents a battle decision or awards a badge.
+module PaldeaApprovedKatyWitness
+  module OpponentTera
+    def pbTerastallize(index)
+      b=@battlers.fetch(index)
+      prior=b.tera?
+      value=super
+      if !prior && b.tera?
+        PaldeaApprovedIntroNative.need(index.odd? && b.species==:TEDDIURSA && b.tera_type==:BUG,
+                                        "Unexpected Katy Terastalization")
+        PaldeaApprovedKatyWitness.trace.fetch(:tera)<<[b.species,b.tera_type]
+      end
+      value
+    end
+  end
+
+  def self.trace
+    @trace||={starts:0,ends:[],moves:0,tera:[]}
+  end
+
+  module Menus
+    def pbStartBattle(battle)
+      super
+      expected=PaldeaCortondoKaty::TEAM.map { |species,level,ability,moves,_gender,_tera| [species,level,ability,moves] }
+      foes=battle.pbParty(1).compact
+      PaldeaApprovedIntroNative.need(foes.map { |p| [p.species,p.level,p.ability_id,p.moves.map(&:id)] }==expected &&
+        !foes[0].terastal_able? && !foes[1].terastal_able? && foes[2].terastal_able? &&
+        foes[2].tera_type==:BUG && battle.canLose && !battle.canRun, "Unexpected native Katy party or battle rules")
+      battle.extend(OpponentTera)
+      PaldeaApprovedKatyWitness.trace[:starts]+=1
+    end
+
+    def pbCommandMenu(*); 0; end
+    def pbDisplayConfirmMessage(*); false; end
+    def pbDisplayPausedMessage(line,&animation); pbDisplayMessage(line,true,&animation); end
+    def pbPartyScreen(index,*)
+      actor=@battle.battlers.fetch(index)
+      candidates=@battle.pbParty(index).each_index.select { |i|
+        pkmn=@battle.pbParty(index)[i]
+        pkmn && pkmn.able? && i!=actor.pokemonIndex
+      }
+      PaldeaApprovedIntroNative.need(candidates.any? { |i| yield i,self },"Katy test has no legal replacement")
+    end
+
+    def pbFightMenu(index,*)
+      actor=@battle.battlers.fetch(index)
+      order=[:FLAMETHROWER,:WINGATTACK,:EMBER,:PECK,:TACKLE]
+      i=order.filter_map { |m| actor.moves.index { |p| p && p.id==m && p.pp>0 } }.first
+      trace=PaldeaApprovedKatyWitness.trace
+      PaldeaApprovedIntroNative.need(i && trace[:moves]<75 && yield(i),"Native Katy fight rejected an attack")
+      trace[:moves]+=1
+    end
+
+    def pbEndBattle(result)
+      PaldeaApprovedKatyWitness.trace[:ends]<<[result,@battle.decision,@battle.pbParty(1).compact.map(&:hp)]
+      super
+    end
+  end
+end
+
   module NativeBeachScene
     def create_battle_scene
       scene=super
-      if PaldeaApprovedIntroNative.battle_scope?
+      if PaldeaApprovedIntroNative.katy_scope?
+        PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native Katy scene missing")
+        scene.extend(PaldeaApprovedKatyWitness::Menus)
+      elsif PaldeaApprovedIntroNative.battle_scope?
         PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native battle scene missing")
         scene.extend(RealBattleMenus)
       elsif PaldeaApprovedIntroNative.arven_scope?
@@ -818,8 +887,8 @@ module PaldeaApprovedIntroNative
     @star_trace={starts:[],moves:0,ends:[],tera:[],potions:0}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==106 && rows.count { |r| r.first=="touch" }==23 &&
-         rows.count { |r| r.first=="save" }==5 && rows.count { |r| r.first=="olive" }==16,"Incomplete verified itinerary")
+    need(rows.count { |r| r.first=="action" }==112 && rows.count { |r| r.first=="touch" }==23 &&
+         rows.count { |r| r.first=="save" }==6 && rows.count { |r| r.first=="olive" }==16,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=8027,13,13
@@ -884,12 +953,34 @@ module PaldeaApprovedIntroNative
         @arven_armed=(label==PaldeaOpeningArven::NAME)
         @capture_armed=(label==PaldeaOpeningCapture::NPC)
         @pre_capture_balls||=$bag.quantity(:POKEBALL) if @capture_armed
+        katy=(label==PaldeaCortondoKaty::NAME)
+        restore_party=nil
+        if katy
+          @katy_start_money||=$player.money
+          @katy_start_tm||=$bag.quantity(:TM021)
+          if !PaldeaCortondoKaty.badge?($PokemonGlobal)
+            restore_party=$player.party.dup
+            fixture=Pokemon.new(:TALONFLAME,36)
+            fixture.moves.clear
+            fixture.learn_move(:FLAMETHROWER)
+            need(fixture.moves.first.id==:FLAMETHROWER,"Controlled QA roster failed")
+            $player.party.replace([fixture])
+            @katy_fixture=true
+          end
+        end
         if op=="action"
           $game_player.turn_generic(d)
           need($game_player.check_event_trigger_there([0]),"Native interact didn't queue #{label}")
           wait_engine
         else
           motion(d)
+        end
+        if katy
+          $player.party.replace(restore_party) if restore_party
+          @katy_fixture=false
+          need(PaldeaCortondoKaty.badge?($PokemonGlobal) &&
+               $player.money==@katy_start_money+2700 && $bag.quantity(:TM021)==@katy_start_tm+1,
+               "Katy victory or its once-only rewards did not survive the native interaction")
         end
         if @star_phase
           phase=@star_phase
@@ -970,9 +1061,13 @@ module PaldeaApprovedIntroNative
     need(@messages.count(BLOCKED_PROVINCE)==1,"Provincial departure was not blocked before the briefing")
     need(@messages.select { |line| OLIVE_LINES.include?(line) }==OLIVE_LINES &&
          PaldeaCortondoOlive.passed?($PokemonGlobal) &&
-         !PaldeaOpeningStarter.current_state($PokemonGlobal).key?("paldea.cortondo.katy.won.v1"),
+         PaldeaCortondoKaty.badge?($PokemonGlobal),
          "Cortondo trial prerequisites, final animation or no-badge scope violated")
-    normal=@messages.reject { |line| line==BLOCKED_PROVINCE || OLIVE_LINES.include?(line) }
+    trace=PaldeaApprovedKatyWitness.trace
+    need(trace[:starts]==1 && trace[:ends]==[[1,1,[0,0,0]]] && trace[:moves]>0 &&
+         trace[:tera]==[[:TEDDIURSA,:BUG]] && @messages.select { |line| KATY_LINES.include?(line) }==KATY_LINES,
+         "Native Katy battle, Terastalization or rewards missing: #{trace.inspect}")
+    normal=@messages.reject { |line| line==BLOCKED_PROVINCE || OLIVE_LINES.include?(line) || KATY_LINES.include?(line) }
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
@@ -980,7 +1075,7 @@ module PaldeaApprovedIntroNative
            line==STAR_RETRY || (i>0 && ["Recruta: Ei, não se meta no recrutamento da Equipe Star!","Recruta: Agora é a minha vez!"].include?(line) &&
                                 normal.last(35+TREASURE_TALK.length+2*retry_lines)[i+1]==STAR_RETRY)
          }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES+TREASURE_TALK &&
-         walked>30 && triggers==129 && loaded==5 && Dir.children(saves).include?("QA.rxdata"),
+         walked>30 && triggers==135 && loaded==6 && Dir.children(saves).include?("QA.rxdata"),
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,retry_lines,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")

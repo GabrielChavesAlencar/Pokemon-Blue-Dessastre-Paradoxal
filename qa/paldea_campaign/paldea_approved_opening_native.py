@@ -183,7 +183,7 @@ def run(game,fixture,mesa,report,*,intro=False):
     with (profile/"game.log").open("xb") as log:
         with subprocess.Popen([str(game/"Game.exe")],cwd=game,stdin=subprocess.DEVNULL,stdout=log,
                               stderr=subprocess.STDOUT,env=env) as proc:
-            try: status=proc.wait(timeout=1150 if intro else 240)
+            try: status=proc.wait(timeout=1250 if intro else 240)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
@@ -201,9 +201,9 @@ def run(game,fixture,mesa,report,*,intro=False):
         need(len(lines)==1,"Intro witness has extra rows")
         bound,marker,walked,triggers,saves,dialogs,star_retries,verdict,moves,attempts,balls,wild_cash_delta,gate_result,gate_moves=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
-        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_CORTONDO_OLIVE_OK" and
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_KATY_COURT_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs)-2*int(star_retries))==(129,5,67) and 0<=int(star_retries)<=6 and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and gate_result in {"win","loss"} and 0<int(gate_moves)<=40 and 0<int(moves)<=35 and
+             (int(triggers),int(saves),int(dialogs)-2*int(star_retries))==(135,6,69) and 0<=int(star_retries)<=6 and 1<=int(attempts)<=3 and 1<=int(balls)<=12 and verdict in {"win","loss"} and gate_result in {"win","loss"} and 0<int(gate_moves)<=40 and 0<int(moves)<=35 and
              {"Auto 1.rxdata","QA.rxdata"}<={p.name for p in (profile/"saves").iterdir()} and
              all(p.is_file() and not p.is_symlink() and (p.name=="QA.rxdata" or
                  re.fullmatch(r"Auto [1-9]\.rxdata",p.name)) for p in (profile/"saves").iterdir()),
@@ -230,10 +230,10 @@ def run(game,fixture,mesa,report,*,intro=False):
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
                   mapids=[8000,8001,8002,8003,8012,8013,8014,8027,8028,8029,8031] if intro else sorted(IDS),campaign_tested=False,
-                  story_playthrough_tested=False,scope="intro through the Cortondo Olive Roll trial, no Katy battle" if intro else "terrain only",
+                  story_playthrough_tested=False,scope="intro through the Olive Roll with original party, then Katy with a controlled disposable battle roster" if intro else "terrain only",
                   save_files_written=len(list((profile/"saves").iterdir())) if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"Cortondo Olive Roll, re-entry and persistence" if intro else "native motion and raster only")
+    print(result["marker"],"Katy court, controlled battle roster and reward persistence" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)

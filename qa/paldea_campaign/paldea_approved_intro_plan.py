@@ -286,5 +286,16 @@ def plan(root):
     lines.append(("olive",*GOAL,1))
     lines.append(("save",mid,*position))
     lines.append(("olive",*GOAL,1))
+    # Use a disposable, isolated training roster only for the gym-battle witness.
+    # The original story party is reinstated before the next native save.
+    trigger("action",attendant,(47,14),(47,15),0,(CORTONDO,47,16),"invitations")
+    trigger("action","Paldea: Cortondo reception entrance [QA]",(40,25),(40,24),0,(CORTONDO,90,19),"invitations")
+    escort="Paldea: Cortondo battle escort [QA]"
+    katy="Paldea: Katy at the Cortondo battle court [QA]"
+    trigger("action",escort,(94,10),(94,9),0,(CORTONDO,34,18),"invitations")
+    trigger("action",katy,(36,18),(36,17),0,(CORTONDO,94,10),"invitations")
+    lines.append(("save",mid,*position))
+    trigger("action",escort,(94,10),(94,9),0,(CORTONDO,34,18),"invitations")
+    trigger("action",katy,(36,18),(36,17),0,(CORTONDO,94,10),"invitations")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
