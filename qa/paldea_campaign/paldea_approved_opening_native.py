@@ -22,7 +22,7 @@ MARK="PALDEA_APPROVED_OPENING_NATIVE_GEOMETRY_OK"
 ANCHORS=[
  ("cabo-poco",8000,32,1),("los-platos",8001,24,1),("mesagoza",8002,49,87),
  ("cortondo",8003,31,34),("south-one",8012,32,47),("south-two",8013,32,31),("south-three",8014,6,26),
- ("home-upper",8027,13,13),("home-ground",8027,51,16),("poco-path",8028,23,65),
+ ("home-upper",8027,13,13),("home-ground",8027,50,15),("poco-path",8028,23,65),
  ("inlet-grotto",8029,31,52),("academy-foyer",8031,20,19),("academy-class",8031,56,16),
  ("academy-staff",8031,77,40),("academy-cafe",8031,88,17),("academy-director",8031,16,42),
  ("academy-dorm",8031,47,38),
