@@ -1,0 +1,21 @@
+name: Paldea Android audio startup proof QA
+on:
+  push:
+    branches: [qa/paldea-opening-audio-fast-proof-20261215]
+    paths:
+      - 'qa/paldea_opening_audio/**'
+      - '.github/workflows/qa-paldea-opening-audio-fast-proof.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c qa/paldea_opening_audio/PaldeaAudio.rb
+          ruby -c qa/paldea_opening_audio/make_audio_receipt.rb
+          ruby qa/paldea_opening_audio/test_audio.rb
+          echo PALDEA_POCO_OPENING_AUDIO_FAST_PROOF_SOURCE_OK

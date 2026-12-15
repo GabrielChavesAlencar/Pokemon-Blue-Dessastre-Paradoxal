@@ -42,6 +42,7 @@ def fixture_base(label,args,kw)
 end
 
 require_relative 'PaldeaAudio'
+require_relative 'make_audio_receipt'
 class PaldeaAudioFixture < Minitest::Test
   RawMap=Struct.new(:bgm,:autoplay_bgm)
   class FixtureMap
@@ -182,5 +183,115 @@ class PaldeaAudioFixture < Minitest::Test
     use_map(8028)
     assert_equal "foreign_wild",pbGetWildBattleBGM.name
     assert_equal "donor",field(8028).bgm.name
+  end
+end
+
+class PaldeaAudioFastFixture < Minitest::Test
+  A=BluePocoPaldeaAudio
+  B=PaldeaAudioReceiptBuilder
+  class CountCrypto
+    attr_reader :sizes
+    def initialize; @sizes=[]; end
+    def sha256(bytes); @sizes<<bytes.bytesize; Digest::SHA256.hexdigest(bytes); end
+  end
+  def setup
+    @pwd=Dir.pwd
+    @tmp=Dir.mktmpdir
+    Dir.chdir(@tmp)
+    FileUtils.mkdir_p("Audio/BGM")
+    FileUtils.mkdir_p(File.dirname(A::RECEIPT_PATH))
+    @crypto=CountCrypto.new
+    @pins=A::TRACKS.to_h do |track|
+      bytes="OggS".b + ([track].pack("C")*65536)
+      File.binwrite(path(track),bytes)
+      [track,Digest::SHA256.hexdigest(bytes)]
+    end
+    A.instance_variable_set(:@ready,false)
+    A.instance_variable_set(:@admitted_audio_stamps,nil)
+    BluePocoPaldeaNative.disabled=nil
+    BlueMusic.choices={}
+    $game_map=nil
+    $PokemonGlobal=Struct.new(:nextBattleBGM,:nextBattleVictoryBGM).new
+    $base_cue=nil
+    $base_calls=[]
+  end
+  def teardown
+    Dir.chdir(@pwd)
+    FileUtils.remove_entry(@tmp)
+  end
+  def path(track); "Audio/BGM/"+A.asset(track); end
+  def seal(text); Digest::SHA256.hexdigest(text); end
+  def receipt
+    observation=A.capture_audio_observation(@crypto)
+    File.binwrite("before.tsv",observation)
+    whole=A::TRACKS.map{|n| format("%03d\t%s\n",n,@pins.fetch(n))}.join
+    File.binwrite("expected.sha",whole)
+    installed=A::TRACKS.map{|n| format("%03d\t%s\n",n,Digest::SHA256.file(path(n)).hexdigest)}.join
+    File.binwrite("actual.sha",installed)
+    File.binwrite("after.tsv",A.capture_audio_observation(@crypto))
+    B.compose("before.tsv","after.tsv","expected.sha","actual.sha")
+  end
+  def publish(raw)
+    File.binwrite(A::RECEIPT_PATH,raw)
+    seal(raw)
+  end
+  def test_verified_fast_path_checks_all_11_and_never_full_hashes_at_boot
+    pin=publish(receipt)
+    @crypto.sizes.clear
+    assert A.install!(@crypto,@pins,receipt_sha256: pin)
+    assert_equal 16,@crypto.sizes.size
+    assert_operator @crypto.sizes.max,:<=,A::RECEIPT_LIMIT
+    assert_operator @crypto.sizes.sum,:<,55_000
+    A::FIELD.each do |id,track|
+      map=PaldeaAudioFixture::FixtureMap.new(id)
+      assert_equal :native_value,BlueMusic.apply_map(map)
+      assert_equal A.asset(track),map.raw.bgm.name
+      assert map.raw.autoplay_bgm
+    end
+    $game_map=PaldeaAudioFixture::FixtureMap.new(372)
+    assert_equal "foreign_wild",pbGetWildBattleBGM.name
+  end
+  def test_missing_forged_misrooted_and_false_whole_hash_proofs_fail_closed
+    raw=receipt
+    refute A.install!(@crypto,@pins,receipt_sha256: seal(raw))
+    pin=publish(raw)
+    File.binwrite(A::RECEIPT_PATH,raw.sub(A::RECEIPT_MAGIC,"FORGED"))
+    refute A.install!(@crypto,@pins,receipt_sha256: pin)
+    refute A.install!(@crypto,@pins,receipt_sha256: publish(raw.sub(File.realpath("."),"/wrong/root")))
+    refute A.install!(@crypto,@pins,receipt_sha256: publish(raw.sub(@pins.fetch(3),"2"*64)))
+    refute A.install!(@crypto,@pins,receipt_sha256: publish(raw.lines[0..-2].join))
+    File.binwrite("actual.sha",File.binread("actual.sha").sub(@pins.fetch(3),"1"*64))
+    assert_raises(ArgumentError){B.compose("before.tsv","after.tsv","expected.sha","actual.sha")}
+    File.binwrite("actual.sha",File.binread("expected.sha"))
+    File.binwrite("after.tsv",File.binread("after.tsv").sub("003","339"))
+    assert_raises(ArgumentError){B.compose("before.tsv","after.tsv","expected.sha","actual.sha")}
+  end
+  def test_same_size_unsampled_edit_with_restored_mtime_and_file_replacement_refuse_prior_receipt
+    pin=publish(receipt)
+    before=File.stat(path(3))
+    sleep 0.02
+    File.open(path(3),"r+b"){|io|io.seek(16384);io.write("X")}
+    File.utime(before.atime,before.mtime,path(3))
+    after=File.stat(path(3))
+    assert_equal before.size,after.size
+    assert_equal before.mtime,after.mtime
+    refute_equal before.ctime,after.ctime
+    refute A.install!(@crypto,@pins,receipt_sha256: pin)
+    File.rename(path(4),path(4)+".old")
+    File.symlink(File.basename(path(4)+".old"),path(4))
+    refute A.install!(@crypto,@pins,receipt_sha256: pin)
+  end
+  def test_unavailable_receipt_uses_whole_file_fallback_only_when_not_requested
+    @crypto.sizes.clear
+    assert A.install!(@crypto,@pins)
+    assert_equal [65540]*15,@crypto.sizes
+  end
+  def test_track_revalidation_catches_changes_while_hooks_installed
+    pin=publish(receipt)
+    assert A.install!(@crypto,@pins,receipt_sha256: pin)
+    assert_equal A.asset(3),A.audio(3).name
+    File.open(path(3),"ab"){|io|io.write("X")}
+    assert_nil A.audio(3)
+    assert_equal A.asset(4),A.audio(4).name
   end
 end
