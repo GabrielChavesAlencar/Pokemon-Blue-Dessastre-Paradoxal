@@ -31,3 +31,45 @@ jobs:
           name: paldea-starfall-academy-source-only
           path: ${{ runner.temp }}/starfall-signed-qa/
           if-no-files-found: error
+
+  navi-signed-frontage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .starfall-approved
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/exteriores/35-bosque-tagtree/mapa.png
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .starfall-stock
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Data/MapInfos.rxdata
+            Data/Tilesets.rxdata
+      - name: Stage guarded Navi entrance without opening the reserved base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          gh api "repos/${{ github.repository }}/actions/artifacts/16878829103/zip" > "$RUNNER_TEMP/starfall-approved-violet.zip"
+          echo "58c708df549cac75b13603e25b14fb090158cf0425d7c52fdffe59abe0ea373e  $RUNNER_TEMP/starfall-approved-violet.zip" | sha256sum -c -
+          python3 qa/paldea_campaign/stage_approved_navi_frontage.py .starfall-stock .starfall-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/starfall-approved-violet.zip" "$RUNNER_TEMP/starfall-navi-source"
+          ruby -c "$RUNNER_TEMP/starfall-navi-source/navifrontage-binding.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-starfall-navi-frontage-source-only
+          path: ${{ runner.temp }}/starfall-navi-source/
+          if-no-files-found: error
