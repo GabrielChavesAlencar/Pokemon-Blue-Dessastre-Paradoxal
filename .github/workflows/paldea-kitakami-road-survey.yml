@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/witness_kitakami_first_trip_native.rb'
       - 'qa/paldea_campaign/plan_kitakami_mossui_native.py'
       - 'qa/paldea_campaign/stage_approved_mossui_opening.py'
       - 'qa/paldea_campaign/paldea_mossui_runtime.rb'
@@ -127,7 +128,10 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_mossui_opening.rb
           python qa/paldea_campaign/mount_approved_mossui_center.py --base "$RUNNER_TEMP/paldea-kitakami-first-trip" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-mossui-center"
           python qa/paldea_campaign/stage_approved_mossui_opening.py --base "$RUNNER_TEMP/paldea-mossui-center" --out "$RUNNER_TEMP/paldea-mossui-story"
-          python qa/paldea_campaign/plan_kitakami_mossui_native.py --base "$RUNNER_TEMP/paldea-mossui-story" --out "$RUNNER_TEMP/paldea-kitakami-itinerary.tsv"
+          python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-mossui-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-approach"
+          python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-kitakami-province-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-travel"
+          ruby -c qa/paldea_campaign/witness_kitakami_first_trip_native.rb
+          python qa/paldea_campaign/plan_kitakami_mossui_native.py --base "$RUNNER_TEMP/paldea-kitakami-province-travel" --out "$RUNNER_TEMP/paldea-kitakami-itinerary.tsv"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-kitakami-road-source-proof
