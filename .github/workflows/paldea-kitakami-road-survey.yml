@@ -1,8 +1,9 @@
-name: Paldea - validar Violet até Mossui e Carmine no Game.exe (Windows QA)
+name: Paldea - Apple Hills e Reveler's Road (geometria QA sem jogo)
 on:
   push:
-    branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
+    branches: [qa/paldea-kitakami-apple-and-reveler-20261215]
     paths:
+      - 'qa/paldea_campaign/*apple_reveler*'
       - 'qa/paldea_campaign/stage_approved_blueberry_savanna_walk.py'
       - 'qa/paldea_campaign/*savanna_habitat*'
       - 'qa/paldea_campaign/*canyon_habitat*'
@@ -334,6 +335,15 @@ jobs:
           path: ${{ runner.temp }}/paldea-coastal-duel-source
           if-no-files-found: error
           retention-days: 10
+      - name: Provar o piso local de Apple Hills e Reveler's Road sem alterar o RPG
+        run: |
+          python qa/paldea_campaign/survey_apple_reveler_habitat.py --base "$RUNNER_TEMP/paldea-kitakami-ending" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/apple-reveler-survey.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-apple-reveler-source-survey
+          path: ${{ runner.temp }}/apple-reveler-survey.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Compile a Savanna natural walking encounter patch (separate QA only)
         run: |
           set -euo pipefail
@@ -431,70 +441,3 @@ jobs:
           path: ${{ runner.temp }}/paldea-native-overlay
           if-no-files-found: error
           retention-days: 3
-  windows-native:
-    if: github.ref == 'refs/heads/qa/mapid-paldea-approved-campaign'
-    needs: preflight
-    concurrency:
-      group: paldea-approved-opening-native-windows
-      cancel-in-progress: false
-    runs-on: windows-2022
-    timeout-minutes: 38
-    env:
-      PYTHONPATH: .
-      PYTHONUTF8: '1'
-      GIT_TERMINAL_PROMPT: '0'
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: paldea-kitakami-native-overlay
-          path: ${{ runner.temp }}/paldea-native-overlay
-      - name: Baixar base do motor e renderizador para cópia descartável
-        run: |
-          $ProgressPreference = 'SilentlyContinue'
-          $env:GIT_CONFIG_COUNT = '2'
-          $env:GIT_CONFIG_KEY_0 = 'core.longpaths'
-          $env:GIT_CONFIG_VALUE_0 = 'true'
-          $env:GIT_CONFIG_KEY_1 = 'http.version'
-          $env:GIT_CONFIG_VALUE_1 = 'HTTP/1.1'
-          $game = Join-Path $env:RUNNER_TEMP 'paldea-native-game'
-          $rev = 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
-          if (Test-Path $game) { throw 'Pasta de QA já existe.' }
-          git init --quiet $game
-          if ($LASTEXITCODE) { throw 'init' }
-          git -C $game sparse-checkout init --cone
-          if ($LASTEXITCODE) { throw 'sparse init' }
-          git -C $game sparse-checkout set Audio Data Fonts Graphics PBS Plugins
-          if ($LASTEXITCODE) { throw 'sparse set' }
-          git -C $game remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
-          if ($LASTEXITCODE) { throw 'remote' }
-          git -C $game fetch --depth=1 --filter=blob:none origin $rev
-          if ($LASTEXITCODE) { throw 'fetch' }
-          git -C $game checkout -q --detach FETCH_HEAD
-          if ($LASTEXITCODE -or (git -C $game rev-parse HEAD) -ne $rev) { throw 'Donor pin' }
-          $archive = Join-Path $env:RUNNER_TEMP 'paldea-native-mesa.7z'
-          $dest = Join-Path $env:RUNNER_TEMP 'paldea-native-mesa'
-          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
-          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
-          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
-          if ($LASTEXITCODE) { throw 'Falha ao extrair Mesa.' }
-      - name: Validar Violet, Briar, Carmine e o Centro Comunitário na mesma partida
-        run: |
-          python -m pip install Pillow==11.3.0
-          if ($LASTEXITCODE) { throw 'Pillow' }
-          python qa/paldea_campaign/paldea_kitakami_campaign_native.py run "$env:RUNNER_TEMP/paldea-native-game" "$env:RUNNER_TEMP/paldea-native-overlay" "$env:RUNNER_TEMP/paldea-native-mesa" "$env:RUNNER_TEMP/paldea-native-report.json" --intro
-          if ($LASTEXITCODE) { throw 'Sem evidência do motor nativo.' }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: paldea-kitakami-native-report
-          path: ${{ runner.temp }}/paldea-native-report.json
-          if-no-files-found: error
-          retention-days: 14
