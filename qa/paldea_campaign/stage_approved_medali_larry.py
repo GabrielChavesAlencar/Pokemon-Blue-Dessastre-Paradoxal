@@ -27,11 +27,11 @@ HALL_PALETTE=RECEPTION[1]|{(164,166,151),(124,138,130),(201,207,189),(200,210,19
 FLOOR={(107,90,73),(103,94,83),(142,125,104)}
 COURT={(88,124,82),(189,141,87),(85,118,79),(96,133,87),(91,128,83)}
 OUTSIDE={
-    "santiago":((34,33),(34,34),"Santiago the student","trainer_PALDEA_QA_MEDALI_STUDENT"),
+    "santiago":((34,33),(35,33),"Santiago the student","trainer_PALDEA_QA_MEDALI_STUDENT"),
     "gisela":((31,34),(31,35),"Gisela the student","trainer_PALDEA_QA_MEDALI_STUDENT"),
     "adara":((40,33),(40,34),"Adara the student","trainer_PALDEA_QA_MEDALI_STUDENT"),
     "bird":((37,30),(38,30),"Squawkabilly clue","PaldeaQAMedaliBird"),
-    "stairs":((37,31),(38,31),"Stairs clue",None),
+    "stairs":((37,31),(36,31),"Stairs clue",None),
     "stand":((42,35),(42,34),"Ice cream stand clue",None),
 }
 FRONTS={
