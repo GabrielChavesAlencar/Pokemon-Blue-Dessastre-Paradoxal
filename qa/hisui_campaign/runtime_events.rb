@@ -55,7 +55,8 @@ module Hisui
     end
 
     def landed(map_id:, x:, y:, surface:, mode:, time:, has_party:,
-               step_token:, moved:, passable:, busy: false, encounter_disabled: false)
+               step_token:, moved:, passable:, busy: false, encounter_disabled: false,
+               encounter_guard: nil)
       return :pass_to_base unless @port.bind(map_id)
       return :hisui_suppressed if @dispatching || busy || encounter_disabled ||
                                   moved != true || passable != true || step_token.nil?
@@ -71,6 +72,7 @@ module Hisui
                                  step_serial: @serial, moved: true, has_party: has_party,
                                  time: time, mode: mode)
       return :hisui_suppressed unless intent.fetch(:operation) == :wild_battle_intent
+      return :hisui_suppressed if encounter_guard && encounter_guard.call(intent) != true
 
       @dispatching = true
       begin
