@@ -12,6 +12,7 @@ from mount_approved_cabo_poco_path import ROOT
 from paldea_cabo_poco import serialize
 from stage_approved_cove_descent import actor
 from stage_approved_opening_art import child,require
+from mount_approved_player_home import connected
 
 FIGURES={
   "PaldeaQACascarrafaDesk":("#50716d","#d59b78","#4f3b45"),
@@ -20,7 +21,7 @@ FIGURES={
   "PaldeaQAMarketHost":("#a67869","#c99775","#603d3b"),
 }
 SPECS={
-  8006:[("desk",(87,10),(87,9),"Kofu's forgotten wallet","PaldeaQACascarrafaDesk")],
+  8006:[("desk",(33,42),(34,42),"Kofu's forgotten wallet","PaldeaQACascarrafaDesk")],
   8007:[("guard",(29,40),(29,41),"Kofu's market apprentice","trainer_PALDEA_QA_HUGO"),
         ("kofu",(31,40),(31,41),"give Kofu his wallet","PaldeaQAKofuHost"),
         ("auction",(33,40),(33,41),"Hoenn wakame auction","PaldeaQAMarketHost")],
@@ -63,8 +64,12 @@ def stage(base,out):
         require(not ev and not m.attrs["@encounter_list"],"Existing town events cannot be overwritten")
         floor={(i%w,i//w) for i,c in enumerate(cells[:w*h]) if c==385}
         for key,stance,pos,label,sprite in specs:
-            require(stance in floor and pos not in floor and abs(pos[0]-stance[0])+abs(pos[1]-stance[1])==1,
-                    "Actor would occupy the boardwalk or leave its approved stance")
+            require(stance in floor and abs(pos[0]-stance[0])+abs(pos[1]-stance[1])==1,
+                    "Actor outside its approved interaction stance")
+            if key=="desk":
+                require(stance in connected(floor-{pos},(15,39)), "Receptionist blocks the outdoor approach")
+            else:
+                require(pos not in floor, "Market actor occupies the boardwalk")
             page=event_page(script=f"PaldeaKofuMarket.run(@event_id,get_character(0),:{key})",sprite=sprite)
             n=actor(ev,pos,("Paldea: "+label+" [QA]").encode(),[page])
             require(page.attrs["@trigger"]==0 and not page.attrs["@through"],"Expected authored interaction")

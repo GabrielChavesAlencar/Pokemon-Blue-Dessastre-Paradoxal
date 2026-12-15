@@ -3,7 +3,7 @@ module PaldeaKofuMarket
   Q=PaldeaKofuTest
   WALLET=:PALDEA_KOFU_WALLET
   TYPE=:PALDEA_QA_HUGO
-  STANCES={desk:[87,10],guard:[29,40],kofu:[31,40],auction:[33,40]}.freeze
+  STANCES={desk:[33,42],guard:[29,40],kofu:[31,40],auction:[33,40]}.freeze
   PARTY=[
     [:FLOATZEL,28,[:WATERGUN,:BITE,:SWIFT,:AQUAJET].freeze].freeze,
     [:CLAUNCHER,28,[:FLAIL,:AQUAJET,:SMACKDOWN,:HONECLAWS].freeze].freeze
@@ -92,7 +92,7 @@ module PaldeaKofuMarket
     $player.money=coins if phase==:guard && initial==:carrying_wallet && result!=:guard_defeated && $player.money!=coins
     case result
     when :carrying_wallet
-      pbMessage("Recepção: Kofu esqueceu a carteira. Leve-a ao mercado de Porto Marinada.")
+      pbMessage("Recepção: Kofu saiu correndo para Porto Marinada e deixou a carteira cair. Leve-a ao mercado, por favor.")
     when :guard_defeated
       pbMessage("Hugo: Você venceu. Pode entregar a carteira ao Kofu.")
     when :lost_retry
