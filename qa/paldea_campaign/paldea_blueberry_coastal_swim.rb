@@ -34,6 +34,9 @@ module PaldeaBlueberryCoastalSwim
   def self.permitted?(kind,map,event,id,hero,global:,bag:,swim_earned:,facing:,free:)
     spots=defined?(BLUE_PALDEA_COASTAL_SWIM) ? BLUE_PALDEA_COASTAL_SWIM : {}
     row=spots[kind]
+    if kind==:court_bank && defined?(BLUE_PALDEA_COASTAL_SWIM_CLIMB_BANK)
+      row=BLUE_PALDEA_COASTAL_SWIM_CLIMB_BANK
+    end
     return false unless row && map && hero && map.map_id==MID &&
       free && swim_earned && P.open?(global,bag) && P.state(global)[:step]==:member
     tile,stance,label=row
