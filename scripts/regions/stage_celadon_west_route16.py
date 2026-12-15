@@ -110,9 +110,9 @@ def traversal(source_maps,tiles,city_params=None):
     demand(entries,"No certified adjacent walking border cells")
     warp={(sid,*pos):(destination,*spawn) for ((sid,_),(pos,destination,spawn,_,_)) in WALKS.items()}
     always_blocked={(136,37,28),(138,*FLY_AT)}|{(sid,*v[0]) for ((sid,_),v) in SEALED.items()}
-    def reach(with_cut):
+    def reach(with_cut, starts=entries):
         blocked=always_blocked|({(136,47,26)} if not with_cut else set())
-        seen=set(entries)-blocked
+        seen=set(starts)-blocked
         todo=deque(seen)
         while todo:
             a=todo.popleft()
@@ -135,8 +135,12 @@ def traversal(source_maps,tiles,city_params=None):
     demand(not any(mid==138 for mid,_,_ in pre),"Original Cut gate could be bypassed")
     stances=[p for p in ((4,3),(3,2),(5,2),(4,1)) if (138,*p) in post]
     demand(stances,"No certified route from city to original Fly NPC with Cut")
+    back=reach(True,[(138,*stances[0])])
+    return_rows=[p[2] for p in entries if p in back]
+    demand(return_rows,"No signed path back from the Fly NPC to Celadon")
     return {"registered_border_rows":[x[2] for x in entries],"fly_stance":stances[0],
-            "cut_blocks_fly":True,"walking_cells_before_cut":len(pre),"walking_cells_after_cut":len(post)}
+            "return_to_celadon_rows":return_rows,"cut_blocks_fly":True,
+            "walking_cells_before_cut":len(pre),"walking_cells_after_cut":len(post)}
 
 
 def native_connection(before,dst):
