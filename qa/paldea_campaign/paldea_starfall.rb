@@ -26,19 +26,22 @@ module PaldeaStarfall
     raise ArgumentError,"Starfall event bindings already loaded" if @events
     have={}
     owners={}
+    tiles={}
     rows.each do |role,crew,m,i,xy,label|
       map=crew ? MAPS[crew] : FINALE_MAP[role]
       roles=crew ? [:guard,:bell,:boss] : FINALE_MAP.keys
       unless map==m && roles.include?(role) && i.is_a?(Integer) && i>0 &&
              xy.is_a?(Array) && xy.length==2 && xy.all? { |n| n.is_a?(Integer) && n>=0 } &&
              label=="Paldea: Starfall #{[crew,role].compact.join(' ')} [QA]" &&
-             !have.key?([role,crew]) && !owners.key?([m,i])
+             !have.key?([role,crew]) && !owners.key?([m,i]) && !tiles.key?([m,*xy])
         raise ArgumentError,"Invalid or duplicate Starfall event owner"
       end
       have[[role,crew].freeze]=[m,i,xy.dup.freeze,label.dup.freeze].freeze
       owners[[m,i]]=true
+      tiles[[m,*xy]]=true
     end
     @events=have.freeze
+    Game_Event.prepend(ScopedPresence) if defined?(Game_Event) && !Game_Event.ancestors.include?(ScopedPresence)
   end
 
   def self.owned?(role,crew,map,event,id,player)
@@ -46,6 +49,57 @@ module PaldeaStarfall
     return false unless row && map && event && player && map.map_id==row[0] && id==row[1] &&
                         F.owner?(map,event,id,row[3]) && [event.x,event.y]==row[2]
     (player.x-event.x).abs+(player.y-event.y).abs==1
+  end
+
+
+  def self.bound_role(map_id,id,event)
+    return nil unless @events
+    pair=@events.find { |_,(m,i,xy,name)| m==map_id && i==id && name==event.name && [event.x,event.y]==xy }
+    pair && pair[0]
+  end
+
+  def self.visible?(role,crew,global)
+    return false unless global && H.briefed?(global)
+    rows=A.current_state(global)
+    if crew
+      return rows[key(crew,:guard)]!=true if role==:guard
+      return rows[key(crew,:guard)]==true && rows[key(crew,:barrage)]!=true if role==:bell
+      return rows[key(crew,:barrage)]==true && rows[key(crew,:boss)]!=true if role==:boss
+      return false
+    end
+    return false unless ready_for_finale?(global)
+    case role
+    when :clavell then rows[CLAVELL]!=true
+    when :penny then rows[CLAVELL]==true && rows[PENNY]!=true
+    when :office then rows[PENNY]==true && rows[OFFICE]!=true
+    when :thanks then rows[OFFICE]==true && rows[REWARD]!=true
+    else false
+    end
+  end
+
+  module ScopedPresence
+    def refresh
+      output=super
+      binding=PaldeaStarfall.bound_role(@map_id,@id,self)
+      if binding
+        if PaldeaStarfall.visible?(*binding,$PokemonGlobal)
+          if @paldea_starfall_masked && @page
+            @character_name=@page.graphic.character_name
+          end
+          @paldea_starfall_masked=false
+        else
+          @character_name=""
+          @paldea_starfall_masked=true
+        end
+      end
+      output
+    end
+
+    def start(*args)
+      binding=PaldeaStarfall.bound_role(@map_id,@id,self)
+      return if binding && !PaldeaStarfall.visible?(*binding,$PokemonGlobal)
+      super(*args)
+    end
   end
 
   def self.ready_for_finale?(global)
@@ -182,6 +236,7 @@ module PaldeaStarfall
       unavailable:"Este encontro ainda não está disponível nesta versão.",
       unfinished:"A batalha não terminou; tente de novo."}
     pbMessage(words[result]) if words[result]
+    $game_map.need_refresh=true if $game_map
     result
   end
 
