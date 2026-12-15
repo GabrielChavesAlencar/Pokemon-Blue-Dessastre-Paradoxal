@@ -116,7 +116,7 @@ class NativeMap:
             sname="trainer_PALDEA_QA_ARVEN" if step in ("meal","duel","lab") else "PaldeaQAAsadoTraces"
             code=f"PaldeaLegendsTrail.action({args})"
             if swim:
-                code=f"PaldeaLegendsTrail.swim(:{step},@event_id,get_character(0),{swim[0]},{swim[1]})"
+                code=f"PaldeaLegendsTrail.swim(@event_id,get_character(0),:{step},{swim[0]},{swim[1]})"
             e=event_page(script=code,sprite=sname)
             if swim:e.attrs["@through"]=True
         eid=actor(self.events,p,name.encode(),[e])
