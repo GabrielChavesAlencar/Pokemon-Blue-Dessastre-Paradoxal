@@ -112,7 +112,7 @@ def stage(chamber,terrain,archive,out):
     prior={(j%w-offset,j//w) for j,a in enumerate(cells[:size]) if a==385 and offset<=j%w<offset+83}
     require(not model.attrs["@encounter_list"] and ORIGIN in prior,"Unexpected native E09 preimage")
     water_c=swatches(im,WATER_SEEDS,lambda p:45<=p[0]<=100 and 20<=p[1]-p[0]<=70 and 10<=p[2]-p[1]<=50)
-    bank_c=swatches(im,BANK_SEEDS,lambda p:95<=p[0]<=164 and 14<=p[1]-p[0]<=45 and 12<=p[2]-p[1]<=40)
+    bank_c=swatches(im,BANK_SEEDS[:2],lambda p:95<=p[0]<=164 and 14<=p[1]-p[0]<=45 and 12<=p[2]-p[1]<=40)
     wet=signed_cells(im,FOCUS_WATER,water_c)
     bank=signed_cells(im,FOCUS_BANK,bank_c,tolerance=21)
     print("E09 ORIGINAL WATER PROBE",sorted(water_c),sorted(bank_c),len(wet),len(bank),"existing shore",sorted(prior))
