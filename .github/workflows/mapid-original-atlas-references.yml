@@ -1,0 +1,62 @@
+name: MapID original atlas references QA
+on:
+  push:
+    branches: [qa/mapid-active-region-atlas-20261215]
+    paths:
+      - 'qa/mapid_lab/compile_original_atlas_references.py'
+      - '.github/workflows/mapid-original-atlas-references.yml'
+permissions:
+  contents: read
+jobs:
+  original-references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: pret/pokefirered
+          ref: ce6406d8c2eaf46d543c8a2606de0c3cb1951982
+          path: .ref-frlg
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            graphics/region_map/region_map.png
+            graphics/region_map/region_map.pal
+            graphics/region_map/kanto.bin
+            src/region_map.c
+            src/data/region_map/region_map_layout_kanto.h
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: pret/pokeemerald
+          ref: 0d3100185e0b13faabfc589fc402dd46f83c1d6a
+          path: .ref-emerald
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            graphics/pokenav/region_map/map.png
+            graphics/pokenav/region_map/map.bin
+            graphics/pokenav/region_map/map.pal
+            src/region_map.c
+            src/data/region_map/region_map_layout.h
+            src/data/region_map/region_map_sections.json
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6cb753e6f3b2bd5835b89a03ca71e958193d6bf5
+          path: .ref-poco
+          sparse-checkout: android/poco-20261213
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 qa/mapid_lab/compile_original_atlas_references.py --kanto .ref-frlg --hoenn .ref-emerald \
+            --archive .ref-poco/android/poco-20261213/mapid-poco-20261213.tar.gz \
+            --manifest .ref-poco/android/poco-20261213/manifest.json --out atlas-original-reference-only
+          git diff --check HEAD^ HEAD
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-original-kanto-hoenn-atlas-evidence-only
+          path: atlas-original-reference-only/*.json
+          retention-days: 14
