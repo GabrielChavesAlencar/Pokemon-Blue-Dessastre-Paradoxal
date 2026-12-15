@@ -133,11 +133,11 @@ module PaldeaApprovedIntroNative
       test=PaldeaApprovedIntroNative
       foes=battle.pbParty(1).compact
       test.need(!battle.trainerBattle? && battle.decision==0 && battle.canLose &&
-        foes.map { |m| [m.species,m.level] }==[[:LECHONK,3]],"Native tutorial did not start a real level-three Lechonk battle")
+        foes.map { |m| [m.species,m.level,m.moves.map(&:id)] }==[[:LECHONK,3,[:TACKLE,:TAILWHIP]]],"Native tutorial did not start a real level-three Lechonk battle")
       trace=test.capture_trace
       trace[:starts]+=1
       trace[:thrown_in_battle]=0
-      trace[:first_turn]=true
+      trace[:weakening_turns]=0
       trace[:available_moves]=battle.pbParty(0).compact.first.moves.map(&:id)
       trace[:wild_profile]=foes.map { |m| [m.species_data.catch_rate,m.hp,m.totalhp,m.moves.map(&:id)] }
       battle.extend(CaptureObservations)
@@ -145,13 +145,14 @@ module PaldeaApprovedIntroNative
 
     def pbCommandMenu(index,*)
       t=PaldeaApprovedIntroNative.capture_trace
-      if t[:first_turn]
-        t[:first_turn]=false
-        hero=@battle.battlers.fetch(index)
-        foe=@battle.battlers.compact.find { |z| z.index.odd? }
-        # One weak, neutral attack first, as Nemona advises. Do not retry
-        # attacks against a weakened target or change the actual catch RNG.
-        return 0 if foe && foe.hp>=15 && hero.moves.any? { |m| m && m.id==:TACKLE && m.pp>0 }
+      hero=@battle.battlers.fetch(index)
+      foe=@battle.battlers.compact.find { |z| z.index.odd? }
+      # Stop after two light attacks or sooner once reduced. Do not alter
+      # the engine's catch calculation or substitute a ball outcome.
+      if t[:throws]==0 && t[:weakening_turns]<2 && foe && foe.hp>=10 && hero.hp>=10 &&
+         hero.moves.any? { |m| m && m.id==:TACKLE && m.pp>0 }
+        t[:weakening_turns]+=1
+        return 0
       end
       $bag.quantity(:POKEBALL)>0 ? 1 : 0
     end

@@ -6,6 +6,7 @@ module PaldeaOpeningCapture
   NPC="Paldea: Nemona catching tutorial [QA]".freeze
   SPECIES=:LECHONK
   LEVEL=3
+  MOVES=[:TACKLE,:TAILWHIP].freeze
   BALL=:POKEBALL
   READY="poco_tutorial_initial_balls".freeze
   CAUGHT="poco_tutorial_caught".freeze
@@ -70,12 +71,18 @@ module PaldeaOpeningCapture
   def self.native_battle
     return nil if BattleCreationHelperMethods.skip_battle?
     return nil unless GameData::Species.exists?(SPECIES) && $player.party.any?(&:able?)
+    return nil unless MOVES.all? { |id| GameData::Move.exists?(id) }
+    # This tutorial owns one authored Lechonk. The general donor can give
+    # TM/endgame moves to level-three encounters; do not change species data.
+    pokemon=Pokemon.new(SPECIES,LEVEL)
+    pokemon.moves.replace(MOVES.map { |id| Pokemon::Move.new(id) })
+    pokemon.record_first_moves if pokemon.respond_to?(:record_first_moves)
     setBattleRule("single")
     setBattleRule("canLose")
     setBattleRule("cannotRun")
     setBattleRule("noPartner")
     setBattleRule("outcomeVar",0)
-    WildBattle.start_core(Pokemon.new(SPECIES,LEVEL))
+    WildBattle.start_core(pokemon)
   end
 
   def self.on_interact(id,event)
