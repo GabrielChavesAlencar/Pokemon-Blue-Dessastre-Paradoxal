@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_alfornada_tulip.py'
+      - 'qa/paldea_campaign/*paldea_alfornada_tulip.rb'
       - 'qa/paldea_campaign/stage_approved_montenevera_ryme.py'
       - 'qa/paldea_campaign/*paldea_montenevera_ryme.rb'
       - 'qa/paldea_campaign/stage_approved_medali_larry.py'
@@ -224,6 +226,8 @@ jobs:
           python qa/paldea_campaign/stage_approved_medali_larry.py --base "$RUNNER_TEMP/paldea-asado-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-medali-larry"
           ruby qa/paldea_campaign/test_paldea_montenevera_ryme.rb
           python qa/paldea_campaign/stage_approved_montenevera_ryme.py --base "$RUNNER_TEMP/paldea-medali-larry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-montenevera-ryme"
+          ruby qa/paldea_campaign/test_paldea_alfornada_tulip.rb
+          python qa/paldea_campaign/stage_approved_alfornada_tulip.py --base "$RUNNER_TEMP/paldea-montenevera-ryme" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-alfornada-tulip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -268,5 +272,6 @@ jobs:
             ${{ runner.temp }}/paldea-asado-story/asado-titan-story-receipt.json
             ${{ runner.temp }}/paldea-medali-larry/medali-larry-receipt.json
             ${{ runner.temp }}/paldea-montenevera-ryme/montenevera-ryme-receipt.json
+            ${{ runner.temp }}/paldea-alfornada-tulip/alfornada-tulip-receipt.json
           if-no-files-found: error
           retention-days: 14
