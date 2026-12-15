@@ -9,9 +9,9 @@ import struct
 import subprocess
 from PIL import Image,ImageDraw
 
-from build_johto_events import EVENT_CLASSES,event_page
 from compose_approved_opening_transfers import read_cells
 from mount_approved_cabo_poco_path import ROOT,RubyData,table
+from build_johto_events import EVENT_CLASSES,event_page
 from mount_approved_gym_towns import crop
 from mount_approved_player_home import connected
 from paldea_cabo_poco import loads,serialize,table as decode
