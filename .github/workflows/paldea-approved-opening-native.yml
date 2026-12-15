@@ -169,7 +169,7 @@ jobs:
           if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
           & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
           if ($LASTEXITCODE) { throw 'Falha ao extrair Mesa.' }
-      - name: Executar porta, escadas, diálogos e reabertura do prólogo
+      - name: Validar Academia e Caça ao Tesouro na mesma partida
         run: |
           python -m pip install Pillow==11.3.0
           if ($LASTEXITCODE) { throw 'Pillow' }

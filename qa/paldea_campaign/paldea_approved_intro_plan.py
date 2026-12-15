@@ -188,5 +188,48 @@ def plan(root):
     trigger("action",WELCOME,(20,13),(20,12),0,(ACADEMY,20,13),"welcome")
     trigger("action",ACADEMY_RETURN,(20,19),(20,20),0,(CITY,49,25),"welcome")
     trigger("action",ACADEMY_DOOR,(49,25),(49,24),0,(ACADEMY,20,19),"welcome")
+    # Exercise the desk's authentic event menu before and after prerequisites.
+    def act_near(label,mid_id,at,state):
+        floor,events=scanned[mid_id]
+        stances=[(at[0]-dx,at[1]-dy) for dx,dy in D.values()]
+        for stance in stances:
+            if stance not in floor or stance in events: continue
+            try:
+                movement(stance)
+            except ValueError:
+                continue
+            trigger("action",label,stance,at,0,(mid_id,*stance),state)
+            return
+        raise ValueError("No reachable actor interaction: "+label)
+
+    desk="Paldea: Academy travel terminal [QA]"
+    front=(21,10)
+    trigger("action",desk,front,(21,9),0,(ACADEMY,*front),"desk_cancel")
+    for phase,landing,actor,label in [
+        ("homeroom",(56,16),(65,11),"Jacq first homeroom"),
+        ("staff",(77,40),(73,33),"Nemona and La Primera in the staff room"),
+        ("cafeteria",(88,17),(86,13),"Arven and Cassiopeia in the cafeteria"),
+        ("director",(16,42),(16,37),"professor briefing in Clavell office"),
+        ("dorm",(47,38),(45,32),"first night in the Academy dorm"),
+    ]:
+        trigger("action",desk,front,(21,9),0,(ACADEMY,*landing),"desk_"+phase)
+        if phase=="dorm":
+            act_near("Paldea: "+label+" [QA]",ACADEMY,actor,"dorm_cancel")
+        act_near("Paldea: "+label+" [QA]",ACADEMY,actor,"done_"+phase)
+        if phase=="cafeteria":
+            act_near("Paldea: "+label+" [QA]",ACADEMY,actor,"done_"+phase)
+        trigger("action","Paldea: Academy return from "+phase+" [QA]",landing,(landing[0],landing[1]+1),0,
+                (ACADEMY,*front),"done_"+phase)
+    trigger("action",desk,front,(21,9),0,(CITY,59,27),"desk_schoolyard")
+    trigger("action","Paldea: return from the Academy schoolyard [QA]",(59,27),(60,27),0,
+            (ACADEMY,*front),"done_dorm")
+    trigger("action",desk,front,(21,9),0,(CITY,59,27),"desk_schoolyard")
+    trigger("action","Paldea: Clavell announces the Treasure Hunt [QA]",(59,27),(59,26),0,
+            (CITY,59,27),"announcement")
+    trigger("action","Paldea: return from the Academy schoolyard [QA]",(59,27),(60,27),0,
+            (CITY,49,25),"announcement")
+    act_near("Paldea: Nemona at the start of the Treasure Hunt [QA]",CITY,(49,30),"invitations")
+    lines.append(("save",mid,*position))
+    act_near("Paldea: Arven at the start of the Treasure Hunt [QA]",CITY,(51,30),"invitations")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

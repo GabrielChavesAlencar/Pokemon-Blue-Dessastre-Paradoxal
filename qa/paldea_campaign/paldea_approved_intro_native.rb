@@ -1,6 +1,6 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_STAR_ACADEMY_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_TREASURE_BRIEFING_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
@@ -8,6 +8,37 @@ module PaldeaApprovedIntroNative
          "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true],"arven"=>[true,true,true],"viewed"=>[true,true,true],"clinic"=>[true,true,true],"healed"=>[true,true,true],"rival"=>[true,true,true],"star1"=>[true,true,true],"star2"=>[true,true,true],
          "star3"=>[true,true,true],"welcome"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
+
+  ACADEMY_PHASES=%w[homeroom staff cafeteria director dorm].freeze
+  DESK_CHOICES={
+    "desk_cancel"=>["Sala 1-A","Voltar"],
+    "desk_homeroom"=>["Sala 1-A","Voltar"],
+    "desk_staff"=>["Sala 1-A","Sala dos professores","Cantina","Voltar"],
+    "desk_cafeteria"=>["Sala 1-A","Sala dos professores","Cantina","Voltar"],
+    "desk_director"=>["Sala 1-A","Sala dos professores","Cantina","Gabinete do diretor","Voltar"],
+    "desk_dorm"=>["Sala 1-A","Sala dos professores","Cantina","Gabinete do diretor","Dormitório","Voltar"],
+    "desk_schoolyard"=>["Sala 1-A","Sala dos professores","Cantina","Gabinete do diretor","Dormitório","Pátio da Academia","Voltar"],
+  }.freeze
+  DESK_ANSWER={"desk_cancel"=>1,"desk_homeroom"=>0,"desk_staff"=>1,"desk_cafeteria"=>2,
+               "desk_director"=>3,"desk_dorm"=>4,"desk_schoolyard"=>5}.freeze
+  DESK_PROMPT="Selecione um destino da Academia.".freeze
+  DORM_PROMPT="Descansar na cama do dormitório?".freeze
+  TREASURE_TALK=[
+    "Jacq: Boas-vindas à turma 1-A! Sou o professor de Biologia. Pode se sentar na segunda fileira.",
+    "Nemona: Aquela era Geeta, La Primera! Quero que você desafie os oito ginásios e tente alcançar o nível de Campeão.",
+    "Arven: Preciso de ajuda com os cinco Titãs. As Herba Mystica que eles guardam têm propriedades especiais.",
+    "Arven: Leve esta Poeira Estelar. Obrigado por me ouvir.",
+    "Seu Rotom Phone toca. Cassiopeia pede sua ajuda com a Operação Starfall.",
+    "Clavell: Alguém da Área Zero quer falar com você.",
+    "Sada: Conheço Koraidon. Ele precisa recuperar as forças. Posso confiar os cuidados dele a você?",
+    "Alguns dias se passam. Um anúncio pede que os alunos se reúnam no pátio.",
+    "Clavell: Começa hoje o projeto de campo da Academia Naranja: a Caça ao Tesouro!",
+    "Clavell: Viajem por Paldea e descubram o que é valioso para vocês. Não entrem na Grande Cratera.",
+    "Nemona: Na Rota da Vitória, desafie os oito ginásios e depois tente alcançar o nível de Campeão.",
+    "Arven: No Caminho das Lendas, procure comigo os cinco Titãs e as Herba Mystica.",
+    "Cassiopeia liga: Na Operação Starfall, ajude a desmantelar as cinco bases da Equipe Star.",
+    "Arven: E quando encontrarmos as ervas, vou fazer um sanduíche que até Koraidon vai querer provar.",
+  ].freeze
 
   module AutoClose
     private
@@ -49,7 +80,22 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return 0
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES]
+    if line==DESK_PROMPT
+      state=@academy_menu
+      need(state && !block && args==[DESK_CHOICES.fetch(state),DESK_CHOICES.fetch(state).length],
+           "Academy desk unlocks did not match #{state.inspect}: #{args.inspect}")
+      @academy_menu=nil
+      @desk_actions<<state
+      return DESK_ANSWER.fetch(state)
+    end
+    if line==DORM_PROMPT
+      need(!@dorm_pick.nil? && args==[["Sim","Não"],2] && !block,"Unexpected dorm choice")
+      entry=@dorm_pick
+      @dorm_pick=nil
+      @dorm_choices<<entry
+      return entry
+    end
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES,*TREASURE_TALK]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -527,6 +573,14 @@ module PaldeaApprovedIntroNative
   end
 
   def self.flags(state)
+    if !FACTS.key?(state)
+      orient=PaldeaAcademyOrientation
+      seen=orient.current($PokemonGlobal).keys.map(&:to_s)
+      need(seen==ACADEMY_PHASES.first(@lessons),"Academy prerequisites or persisted room order: #{state} #{seen.inspect}")
+      need(PaldeaTreasureHunt.stage($PokemonGlobal)==@hunt_stage,"Treasure Hunt progressed early or lost its briefing")
+      need($bag.quantity(:STARDUST)==@stardust_base+(@lessons>=3 ? 1 : 0),"Poeira Estelar count changed twice")
+      state="welcome"
+    end
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
@@ -700,16 +754,15 @@ module PaldeaApprovedIntroNative
 
   def self.reopen(saves,expected)
     before=PaldeaOpeningStarter.current_state($PokemonGlobal).dup
-    # The full uninterrupted walk crosses the donor's 300-step autosave.
-    # Its only permitted slot is created inside this fresh Windows profile.
-    auto=File.join(saves,"Auto 1.rxdata")
+    names=Dir.children(saves)
+    legal=SaveData::AUTO_SLOTS.map { |slot| slot+".rxdata" }
+    automatic=names-["QA.rxdata"]
     need(SaveData::FILE_PATH==File.join(saves,"QA.rxdata") &&
-         SaveData::AUTO_SLOTS.first=="Auto 1" &&
-         SaveData.get_full_path("Auto 1").tr("\\","/")==auto.tr("\\","/") &&
-         Dir.children(saves)==["Auto 1.rxdata"] &&
-         File.file?(auto) && !File.symlink?(auto) && File.size(auto)>64,
-         "Unexpected save destination or autosave slot: #{Dir.children(saves).inspect}")
-    @auto_snapshot=File.binread(auto)
+         automatic.include?("Auto 1.rxdata") && (automatic-legal).empty? &&
+         names.all? { |name| File.file?(File.join(saves,name)) && !File.symlink?(File.join(saves,name)) &&
+                               File.size(File.join(saves,name))>64 },
+         "Unexpected disposable save slot: #{names.inspect}")
+    auto_snapshot=automatic.to_h { |name| [name,File.binread(File.join(saves,name))] }
     SaveData.save_to_file(SaveData::FILE_PATH)
     need(File.file?(SaveData::FILE_PATH) && File.size(SaveData::FILE_PATH)>64,"No native file written")
     old_global=$PokemonGlobal
@@ -722,7 +775,7 @@ module PaldeaApprovedIntroNative
     Graphics.transition(0)
     wait_engine
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
-         PaldeaOpeningStarter.current_state($PokemonGlobal)==before && File.binread(auto)==@auto_snapshot,
+         PaldeaOpeningStarter.current_state($PokemonGlobal)==before && auto_snapshot.all? { |name,bytes| File.binread(File.join(saves,name))==bytes },
          "Intro didn't survive a true save/reload or overwrote its auto slot")
     flags("welcome")
   end
@@ -746,14 +799,18 @@ module PaldeaApprovedIntroNative
     PokemonPokedexInfo_Scene.prepend(NativeCatchDexBrief)
     Input.singleton_class.prepend(DexBackInput)
     @messages=[]
+    @desk_actions=[]
+    @dorm_choices=[]
+    @lessons=0
+    @hunt_stage=nil
     @battle_trace={starts:0,moves:0,finished:[]}
     @arven_trace={starts:0,moves:0,ends:[]}
     @gate_trace={starts:0,moves:0,ends:[],tera:[]}
     @star_trace={starts:[],moves:0,ends:[],tera:[],potions:0}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==51 && rows.count { |r| r.first=="touch" }==23 &&
-         rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
+    need(rows.count { |r| r.first=="action" }==76 && rows.count { |r| r.first=="touch" }==23 &&
+         rows.count { |r| r.first=="save" }==2,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
     $data_system.start_map_id,$data_system.start_x,$data_system.start_y=8027,13,13
@@ -796,6 +853,14 @@ module PaldeaApprovedIntroNative
         elsif label=="Paldea: round the south Center toward the bridge [QA]"
           @cove_choice=[ROUND_PROMPT,0]
         end
+        if state.start_with?("desk_")
+          need(label==PaldeaAcademyTravel::DESK,"Fixture menu targeted the wrong event")
+          @academy_menu=state
+          @stardust_base||=$bag.quantity(:STARDUST)
+        end
+        if label==PaldeaAcademyOrientation::SCENES[:dorm] && %w[dorm_cancel done_dorm].include?(state)
+          @dorm_pick=(state=="dorm_cancel" ? 1 : 0)
+        end
         star_index=PaldeaOpeningTeamStar::NPC.index(label)
         @star_phase=[0,2].include?(star_index) ? star_index : nil
         @gate_rival_armed=(label==PaldeaOpeningMesagozaGate::NAME)
@@ -835,6 +900,12 @@ module PaldeaApprovedIntroNative
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
         need(@choice_prompt.nil? && @cove_choice.nil? && @clinic_choice.nil?,"Native event did not present its expected choice")
         need(party_condition==prior_condition,"Declined nurse still changed the party") if nursing && state=="clinic"
+        need(@academy_menu.nil? && @dorm_pick.nil?,"Native Academy choice was not consumed")
+        phase=PaldeaAcademyOrientation::SCENES.key(label)
+        if phase && state=="done_#{phase}"
+          @lessons=[@lessons,ACADEMY_PHASES.index(phase.to_s)+1].max
+        end
+        @hunt_stage=state.to_sym if %w[announcement invitations].include?(state)
         flags(state)
         triggers+=1
       when "save"
@@ -845,7 +916,9 @@ module PaldeaApprovedIntroNative
         raise "Unknown fixture step"
       end
     end
-    flags("welcome")
+    flags("invitations")
+    need(@desk_actions==%w[desk_cancel desk_homeroom desk_staff desk_cafeteria desk_director desk_dorm desk_schoolyard desk_schoolyard] &&
+         @dorm_choices==[1,0] && @lessons==5 && @hunt_stage==:invitations,"Academy menu actions were incomplete")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -876,15 +949,14 @@ module PaldeaApprovedIntroNative
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35+retry_lines+retry_lines).reject.with_index { |line,i|
+         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35+TREASURE_TALK.length+2*retry_lines).reject.with_index { |line,i|
            line==STAR_RETRY || (i>0 && ["Recruta: Ei, não se meta no recrutamento da Equipe Star!","Recruta: Agora é a minha vez!"].include?(line) &&
-                                @messages.last(35+retry_lines+retry_lines)[i+1]==STAR_RETRY)
-         }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES &&
-         walked>30 && triggers==74 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
+                                @messages.last(35+TREASURE_TALK.length+2*retry_lines)[i+1]==STAR_RETRY)
+         }==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES+TREASURE_TALK &&
+         walked>30 && triggers==99 && loaded==2 && Dir.children(saves).include?("QA.rxdata"),
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,retry_lines,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
     puts "#{MARKER} #{walked} #{triggers} #{loaded} #{verdict}"
   end
 end
-
