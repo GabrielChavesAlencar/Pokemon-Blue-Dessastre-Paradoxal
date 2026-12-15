@@ -72,6 +72,8 @@ jobs:
           root=Path(os.environ["RUNNER_TEMP"])
           base=root/"zero-minimal-stock"
           (base/"Data").mkdir(parents=True)
+          (base/"Graphics/Tilesets").mkdir(parents=True)
+          (base/"Graphics/Pictures").mkdir(parents=True)
           for name in ("MapInfos.rxdata","Tilesets.rxdata"):
               shutil.copy2(Path(".station-stock/Data")/name,base/"Data"/name)
           with ZipFile(root/"old-area-zero.zip") as archive:
