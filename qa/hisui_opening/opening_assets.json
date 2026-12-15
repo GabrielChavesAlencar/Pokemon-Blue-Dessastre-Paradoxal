@@ -1,0 +1,135 @@
+{
+  "schema": "hisui-hs00-opening-assets-v1",
+  "scope": "static_visual_only",
+  "map_ids_confirmed": false,
+  "functional_transfers": false,
+  "exterior": {
+    "region": "jubi",
+    "matrix_sha256": [
+      "bdb623e819c0929e6d995671b784eee93516e06de36ec32ad5b6cc61716ff772",
+      "18ceca8f776060ed3b6afcafe64700d41503cd8b451cbb22d79e5a3524527d7c"
+    ],
+    "png_sha256": [
+      "900cb9519becd8ff56cc08579df9738d74e09fc695cb921b9e5a40638ce1da19",
+      "aa3d30486bea45fa321aca35e790a0cf09f46c8a8f91516f9b241738d632b65f"
+    ],
+    "size": [
+      128,
+      135
+    ],
+    "marker_count": 12,
+    "markers_for_review": [
+      "Prelude Beach",
+      "Practice Field",
+      "Seaside Gate",
+      "Canala Avenue",
+      "Canala Bridge",
+      "Floaro Main Street"
+    ],
+    "dry_visual_anchors": {
+      "prelude_beach_dry_approach": {
+        "tile": [
+          25,
+          111
+        ],
+        "stack": [
+          543,
+          0,
+          0
+        ]
+      },
+      "practice_field_marker": {
+        "tile": [
+          89,
+          99
+        ],
+        "stack": [
+          385,
+          0,
+          0
+        ]
+      },
+      "seaside_gate_south_approach": {
+        "tile": [
+          62,
+          69
+        ],
+        "stack": [
+          489,
+          0,
+          0
+        ]
+      },
+      "canala_avenue_marker": {
+        "tile": [
+          62,
+          50
+        ],
+        "stack": [
+          388,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "interior_matrix_sha256": "fb140cc6bee26b1f2891c583b4e57076558e335f4ab3c6604d66bbdbf5766876",
+  "interiors": {
+    "I01": {
+      "size": [
+        20,
+        15
+      ],
+      "png_sha256": "165f3307a3f888dd489207da317e3d3f1c4657cb3982805ec720ccdfddadf1af",
+      "dry_visual_anchors": {
+        "quarters_threshold_approach": {
+          "tile": [
+            9,
+            12
+          ],
+          "stack": [
+            865,
+            0,
+            0
+          ]
+        }
+      },
+      "archive_matrix_sha256": "e034ee4b934c2619b9bbcf39b739dc5fc878811dd8bb9f32dbb0737e35709e22",
+      "archive_png_sha256": "1ea014fb4b316fcc2b064b9bf94aaa58717f3c6fae74e4117c8927a204153a84"
+    },
+    "I02": {
+      "size": [
+        37,
+        28
+      ],
+      "png_sha256": "e26bd8933ed2621357f9af441d063af05076df2473cd2dd198bf2bc305abd23f",
+      "dry_visual_anchors": {
+        "galaxy_hall_threshold_approach": {
+          "tile": [
+            18,
+            24
+          ],
+          "stack": [
+            601,
+            0,
+            0
+          ]
+        },
+        "galaxy_hall_front_lobby": {
+          "tile": [
+            18,
+            21
+          ],
+          "stack": [
+            735,
+            0,
+            0
+          ]
+        }
+      },
+      "archive_matrix_sha256": "15e283c1262a4ee34de55e9a9ecadc162a1b9392dda35697a8ddef0b4a905d1c",
+      "archive_png_sha256": "d1560f086d97d9bd651bab632ce2c720274dff61b9c3be11d66756d856cdcbc1"
+    }
+  },
+  "note": "Coordinates mark unobstructed illustrated dry tiles only. The nominal Prelude Beach marker is water, and gate/bridge/street markers have visual overlays. No collision, facing, spawn, bidirectional transfer, map ownership or gameplay is proven."
+}

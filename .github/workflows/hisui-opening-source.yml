@@ -1,0 +1,43 @@
+name: Hisui HS01 - source QA
+on:
+  push:
+    branches: ["qa/hisui-opening-hs01"]
+    paths:
+      - "qa/hisui_opening/**"
+      - "docs/hisui/exteriores-kanto-v02/**"
+      - "docs/hisui/interiores-kanto-v02/**"
+      - ".github/workflows/hisui-opening-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  opening-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Test opening rules
+        run: |
+          gem install minitest -v 5.25.4 --no-document
+          ruby -c qa/hisui_opening/opening.rb
+          ruby qa/hisui_opening/test_opening.rb
+      - name: Verify the three visual assets and reject engine activation
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --exterior docs/hisui/exteriores-kanto-v02/jubi-matrix.rle.json
+            --exterior-png docs/hisui/exteriores-kanto-v02/jubi-native.png
+            --interior docs/hisui/interiores-kanto-v02
+            --quarters docs/hisui/interiores-kanto-v02/I01.png
+            --hall docs/hisui/interiores-kanto-v02/I02.png
+          )
+          python3 qa/hisui_opening/validate_assets.py "${args[@]}"
+          code=0
+          python3 qa/hisui_opening/validate_assets.py --require-engine-ready "${args[@]}" || code=$?
+          test "$code" -eq 2
