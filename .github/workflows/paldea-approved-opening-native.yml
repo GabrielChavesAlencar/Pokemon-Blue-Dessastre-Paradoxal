@@ -6,6 +6,7 @@ on:
       - 'qa/paldea_campaign/paldea_approved_opening_native.*'
       - 'qa/paldea_campaign/paldea_approved_intro_*.rb'
       - 'qa/paldea_campaign/paldea_approved_intro_plan.py'
+      - 'qa/paldea_campaign/paldea_opening_beach_battle.rb'
       - '.github/workflows/paldea-approved-opening-native.yml'
 permissions:
   contents: read

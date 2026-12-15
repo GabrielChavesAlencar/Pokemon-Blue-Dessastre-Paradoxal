@@ -73,11 +73,18 @@ module PaldeaOpeningBeachBattle
 
   def self.native_battle(species,ability,moves)
     return nil if BattleCreationHelperMethods.skip_battle?
-    return nil unless GameData::Species.get(species).abilities.first==ability
+    return nil unless GameData::Ability.exists?(ability)
     party=[{species:species,level:LEVEL,ability:ability,ability_index:0,moves:moves.dup,gender:0,no_tera:true}]
     spec=GameData::Trainer.new({id:[TYPE,"Nemona",0],trainer_type:TYPE,real_name:"Nemona",
                                 version:0,items:[],pokemon:party})
     trainer=spec.to_trainer
+    # This battle owns a single authored opponent. The compiled donor may
+    # use regional/hidden defaults (e.g. Sprigatito with Protean); keep the
+    # Scarlet/Violet roster without rewriting global species data.
+    foe=trainer.party.first
+    return nil unless trainer.party.length==1 && foe.species==species && foe.level==LEVEL
+    foe.ability=ability
+    return nil unless foe.ability_id==ability
     setBattleRule("single")
     setBattleRule("canLose")
     setBattleRule("cannotRun")
