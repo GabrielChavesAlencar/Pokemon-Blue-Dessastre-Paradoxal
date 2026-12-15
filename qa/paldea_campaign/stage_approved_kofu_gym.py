@@ -13,7 +13,7 @@ from mount_approved_cabo_poco_path import ROOT
 from mount_approved_gym_towns import crop
 from mount_approved_player_home import connected
 from paldea_cabo_poco import RubyData, serialize
-from stage_approved_cove_descent import actor, samples
+from stage_approved_cove_descent import actor
 from stage_approved_farewell_gate import command
 from stage_approved_kofu_approaches import CITY, CITY_ART, HALL_ART
 from stage_approved_opening_art import child, require
@@ -25,6 +25,12 @@ HALL_ENTRY, HALL_EXIT, HALL_HOST, HALL_STAND = (86, 20), (86, 21), (87, 9), (87,
 DESK = (33, 42)
 HALL_GROUND = {(171, 177, 169), (172, 173, 162), (164, 166, 151), (207, 213, 198)}
 SCRIPT = "PaldeaCascarrafaKofu"
+
+
+def samples(image, point):
+    # Match the independently surveyed 8x8 interior pixel grid.
+    x, y = point
+    return [image.getpixel((32*x+i,32*y+j)) for i in range(2,31,4) for j in range(2,31,4)]
 
 
 def transfer(method, xy, direction, fallback=None):
