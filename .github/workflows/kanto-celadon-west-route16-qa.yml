@@ -6,6 +6,7 @@ on:
       - '.github/workflows/kanto-celadon-west-route16-qa.yml'
       - 'scripts/regions/audit_celadon_west_route16.py'
       - 'scripts/regions/stage_celadon_west_route16.py'
+      - 'scripts/regions/test_stage_celadon_west_route16.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +34,9 @@ jobs:
         run: |
           python3 -m py_compile scripts/regions/stage_celadon_west_route16.py
           python3 scripts/regions/stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/donor-walk.txt"
+      - name: Assemble the reversible donor-backed native MapID fixture
+        run: |
+          python3 scripts/regions/test_stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/composer-fixture.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kanto-celadon-west-route16-source-only
