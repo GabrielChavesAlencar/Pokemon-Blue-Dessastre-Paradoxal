@@ -1,0 +1,22 @@
+{
+  "schema": "hisui-qa-session-readiness-v1",
+  "activation": false,
+  "source_only": true,
+  "installed_map_count": 0,
+  "known_missing": [
+    "faixa central exclusiva de Hisui e arquivos/index reais da base descartável, com hashes",
+    "grade de colisão/água real, posição e retorno para cada portal/espaço",
+    "IDs/formas de Pokémon e itens registrados; assets autorizados de NPC, tipos e áudio",
+    "eventos/menus em mapas, transação da bolsa e persistência regional verificáveis",
+    "callbacks de batalha, captura, créditos e cenas sem efeitos em outras regiões",
+    "Hall of Origin aprovado e identificado"
+  ],
+  "guard_order": [
+    "fields",
+    "legends",
+    "nobles",
+    "volo",
+    "lake_trials",
+    "regigigas_guard_after_capture"
+  ]
+}

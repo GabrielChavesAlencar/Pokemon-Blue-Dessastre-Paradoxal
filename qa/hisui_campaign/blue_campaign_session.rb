@@ -1,0 +1,197 @@
+# frozen_string_literal: true
+require_relative "blue_actor_bindings"
+require_relative "blue_npc_pages"
+require_relative "blue_battles"
+require_relative "blue_terrain_roles"
+require_relative "blue_services"
+require_relative "research_ledger"
+require_relative "blue_story_inventory"
+require_relative "blue_story_captures"
+require_relative "blue_expeditions"
+require_relative "blue_rides"
+require_relative "noble_arena"
+require_relative "volo_sequence"
+require_relative "blue_origin_climax"
+require_relative "blue_lake_trials"
+require_relative "blue_regigigas_gate"
+require_relative "runtime_audio"
+require_relative "audio_intake"
+
+module Hisui
+  # No auto-boot. The authoring branch has no eligible manifest or host.
+  # All modules share exactly one Progress (including after HS01 adoption).
+  class BlueCampaignSession
+    STATE_SCHEMA = "hisui-qa-campaign-session-v1".freeze
+    ACTOR_SOURCES = %i[services inventory expeditions captures nobles climax volo lakes regigigas].freeze
+    attr_reader :port, :inventory, :rides, :expeditions
+
+    def initialize(folder:, manifest:, host:, admission:, progress: nil, state: nil, dice: Random.new)
+      @host, @admission = host, admission
+      @manifest = manifest
+      raise ArgumentError, "independent QA approval required" unless admitted?
+      root = record("installed_root", String)
+      music = JsonInput.read(folder, "music.json")
+      intake = AudioIntake.resolve(reference: music, records: record("audio_receipts", Hash),
+                                  game_root: root, authorization: callback(:audio_authorized))
+      @catalog = Catalog.new(folder, tracks: intake.fetch(:tracks))
+      @port = WorldPort.new(@catalog, registry: record("registry", Hash),
+                           resolve_species: ->(token) { @battle.species_for(token) },
+                           dice: dice, restored_progress: progress)
+      registry = record("registry", Hash)
+      unless !registry.empty? && registry.keys.all? { |id| installed?(id) }
+        raise ArgumentError, "Hisui native map list incomplete"
+      end
+
+      options = record("module_options", Hash)
+      @inventory = BlueStoryInventory.new(port: @port, catalog: @catalog,
+        routes: @catalog.load_file("story_reward_routes.json"), **options_for(options, :inventory))
+      @ledger = ResearchLedger.new(**options_for(options, :research))
+      if state
+        raise ArgumentError, "ambiguous restored progress" if progress
+        raise ArgumentError, "invalid QA state" unless restore_state(state)
+      end
+
+      actors = BlueActorBindings.new(demands: @catalog.load_file("native_actor_demands.json"),
+        fights: @catalog.battles.to_h { |row| [row.fetch("key"), row] },
+        installed_root: root, baseline_sha256: record("baseline_sha256", String),
+        **options_for(options, :actors))
+      @battle = BlueBattles.new(port: @port, exact_trainer: actors.method(:trainer),
+        binding_for_trainer_type: ->(_) { nil }, **options_for(options, :battle))
+      @npc = BlueNPCPages.new(port: @port, actors: actors,
+        run_action: ->(row, state) { dispatch_action(row, state) }, **options_for(options, :npc))
+      @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **options_for(options, :captures))
+
+      @expeditions = BlueExpeditions.new(port: @port, **options_for(options, :expeditions))
+      @rides = BlueRides.new(port: @port, **options_for(options, :rides))
+      @services = BlueServices.new(port: @port, catalog: @catalog, ledger: @ledger,
+                                  **options_for(options, :services))
+      @nobles = NobleArena.new(port: @port, **options_for(options, :nobles))
+      @climax = BlueOriginClimax.new(port: @port, captures: @captures, **options_for(options, :climax))
+      @volo = VoloSequence.new(port: @port, catalog: @catalog, plates: @inventory.method(:owned_plate_keys),
+                               **options_for(options, :volo))
+      @lakes = BlueLakeTrials.new(port: @port, inventory: @inventory, **options_for(options, :lakes))
+      @regigigas = BlueRegigigasGate.new(port: @port, inventory: @inventory, **options_for(options, :regigigas))
+
+      handlers = record("fallback_story_handlers", Hash)
+      ACTOR_SOURCES.each do |owner|
+        handlers = instance_variable_get("@#{owner}").story_handlers(handlers)
+      end
+      @script = StoryRuntime.new(port: @port, catalog: @catalog,
+        bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
+        after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
+      terrain = BlueTerrainRoles.new(port: @port, **options_for(options, :terrain))
+      grid_loader = NativeZoneBindings.new(port: @port, base_digest: record("baseline_sha256", String),
+                                           catalog: @catalog)
+      grids = grid_loader.load(record("zone_receipts", Array), read_blob: callback(:read_grid),
+                              identity: callback(:map_identity))
+      step = StepRuntime.new(port: @port, grids: grids, launch_wild: @battle.method(:launch_wild))
+      @steps = BluePlayerSteps.new(port: @port, runtime: step, terrain_role: terrain.method(:call),
+                                    **options_for(options, :steps))
+      @audio = AudioRuntime.new(port: @port, catalog: @catalog, **options_for(options, :audio))
+      @clock = callback(:period)
+      @active = false
+    end
+
+    # Host must explicitly wrap a verified disposable game loop. Even after
+    # detaching the stock prepend is harmless because it has no QA host.
+    def with_qa_loop
+      raise ArgumentError, "QA loop is not authorized" if @active || !admitted?
+      @active = true
+      begin
+        BluePlayerStepHook.install(@steps, permit: ->(hook) { admitted? && callback(:hook_permitted).call(hook) == true })
+        HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) { yield self }
+      ensure
+        BluePlayerStepHook.detach(@steps)
+        @active = false
+      end
+    end
+
+    def full_position_changed(map_id)
+      return :pass_to_base unless @active && admitted?
+      @audio.enter(map_id: installed?(map_id) ? map_id : nil, time: @clock.call)
+    end
+
+    def story_event(map_id:, event_id:)
+      return :blocked unless @active && admitted? && installed?(map_id) &&
+                             callback(:current_map).call == map_id &&
+                             callback(:current_event).call == event_id
+      @script.interact(map_id: map_id, event_id: event_id)
+    end
+
+    def save_in_memory
+      return :out_of_scope unless @active && admitted? && @port.bind(callback(:current_map).call)
+      callback(:write_scoped_state).call(
+        {"schema" => STATE_SCHEMA, "campaign" => @port.progress.regional_snapshot,
+         "research" => @ledger.snapshot}
+      )
+    end
+
+    private
+
+    def restore_state(state)
+      state.is_a?(Hash) && state["schema"] == STATE_SCHEMA &&
+        @port.progress.restore_regional_snapshot(state["campaign"]) == :restored && @ledger.restore(state["research"])
+    end
+
+    def npc_event(map_id, event_id, name)
+      return :blocked unless @active && admitted? && installed?(map_id)
+      @npc.interact(map_id: map_id, event_id: event_id, event_name: name,
+                    bindings: record("npc_bindings", Hash))
+    end
+
+    def dispatch_action(row, state)
+      map_id = callback(:current_map).call
+      event_id = callback(:current_event).call
+      return :blocked unless @active && admitted? && @port.bind(map_id) &&
+                             record("npc_bindings", Hash)[[map_id, event_id]].equal?(row)
+      if row["action"] == "story"
+        story_event(map_id: map_id, event_id: event_id)
+      elsif row["action"] == "service"
+        @services.interact(map_id: map_id, event_id: event_id, actor: row["actor"], action: row["service"])
+      else
+        callback(:field_action).call(map_id, event_id, row, state)
+      end
+    end
+
+    def installed?(id)
+      row = @port.bind(id)
+      return false unless row && row["map_sha256"].to_s.match?(/\A[0-9a-f]{64}\z/)
+      observed = callback(:map_identity).call(id)
+      observed.is_a?(Hash) && observed["indexed"] == true && observed["owner"] == REGION &&
+        observed["base_digest"] == @manifest["baseline_sha256"] &&
+        observed["map_sha256"] == row["map_sha256"]
+    end
+
+    def admitted?
+      @manifest.is_a?(Hash) && @manifest["owner"] == REGION &&
+        @manifest["base_kind"] == "disposable_qa" &&
+        @manifest["user_saves_present"] == false &&
+        @manifest["baseline_sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+        @admission.call(@manifest) == true
+    end
+
+    def record(key, klass)
+      row = @manifest[key]
+      raise ArgumentError, "missing reviewed QA input #{key}" unless row.is_a?(klass)
+      row
+    end
+
+    def callback(key)
+      fn = @host.fetch(key)
+      raise ArgumentError, "missing native adapter #{key}" unless fn.respond_to?(:call)
+      fn
+    end
+
+    def options_for(options, key)
+      row = options.fetch(key)
+      raise ArgumentError, "invalid native options for #{key}" unless row.is_a?(Hash) && row.keys.all? { |k| k.is_a?(Symbol) }
+      row
+    end
+
+    module JsonInput
+      def self.read(folder, filename)
+        JSON.parse(File.binread(File.join(folder, filename)))
+      end
+    end
+  end
+end
