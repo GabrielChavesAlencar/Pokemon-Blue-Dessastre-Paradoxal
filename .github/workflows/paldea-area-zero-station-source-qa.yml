@@ -40,6 +40,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/exteriores/09-medali/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/24-paldea-west-area-3/mapa.png
             docs/mapas-aprovados/paldea/exteriores/40-zero-gate-plato/mapa.png
             docs/mapas-aprovados/paldea/exteriores/41-grande-cratera-area-zero/mapa.png
             docs/mapas-aprovados/paldea/interiores/2[1-7]-*/mapa.png
@@ -115,4 +117,55 @@ jobs:
         with:
           name: paldea-area-zero-finale-qa-only
           path: ${{ runner.temp }}/zero-finale-qa-only/
+          if-no-files-found: error
+
+      - name: Compile the Medali south road and guarded West Three approach
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16905713626/zip" > "$RUNNER_TEMP/medali-signed.zip"
+          echo "9831d2b454c83243bae5383ecfef1701628f83b61e8b09019758bb44c613e775  $RUNNER_TEMP/medali-signed.zip" | sha256sum -c -
+          PYTHONPATH=qa/paldea_campaign python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os,json
+          from mount_approved_sector_group import stage_group
+          from mount_approved_south_west_provinces import SITES
+          from stage_approved_area_zero_approach import stage
+          root=Path(os.environ["RUNNER_TEMP"])
+          archive=Path(".station-approved/docs/mapas-aprovados/paldea")
+          mid,key,name,path,spec=next(r for r in SITES if r[0]==8020)
+          territory=root/"west3-signed-native"
+          stage_group(root/"zero-minimal-stock",archive,territory,[(mid,key,name,((path,spec),))],
+                      None,0,"west-three-independent.json","PALDEA_WEST_THREE_PROVEN_TERRAIN_OK")
+          exact={
+              "Map8009.rxdata":"dbf8511da40daec455f624367176c7f656c58690a32038fa5ccb6170cf1d8e1b",
+              "medali-larry-receipt.json":"a6b6db39333c849b884d5b10c78a3869052bc32a79f97d47bf6f8758ef5620a3",
+          }
+          with ZipFile(root/"medali-signed.zip") as z:
+              if set(z.namelist())!=set(exact)|{"SHA256SUMS"}:
+                  raise ValueError("Unexpected Medali handoff files")
+              for name,digest in exact.items():
+                  raw=z.read(name)
+                  if sha256(raw).hexdigest()!=digest:
+                      raise ValueError("Medali native handoff changed")
+                  if name.endswith(".rxdata"):
+                      medali=raw
+          joined=root/"approach-three-native-maps"
+          (joined/"Data").mkdir(parents=True)
+          files={"Data/Map8009.rxdata":medali,"Data/Map8020.rxdata":(territory/"Data/Map8020.rxdata").read_bytes(),
+                 "Data/Map8050.rxdata":(root/"zero-station-qa-only/Data/Map8050.rxdata").read_bytes()}
+          for name,body in files.items():
+              (joined/name).write_bytes(body)
+          pins=root/"area-zero-approach-pins.json"
+          pins.write_text(json.dumps({n:sha256(v).hexdigest() for n,v in files.items()}))
+          stage(joined,archive,pins,root/"zero-approach-qa-only")
+          PY
+          ruby -c "$RUNNER_TEMP/zero-approach-qa-only/area-zero-approach-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-area-zero-overworld-approach-qa-only
+          path: ${{ runner.temp }}/zero-approach-qa-only/
           if-no-files-found: error
