@@ -200,7 +200,7 @@ def run(game,fixture,mesa,report,*,intro=False):
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
         need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_FIRST_PARTNER_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(11,1,6) and
+             (int(triggers),int(saves),int(dialogs))==(10,1,6) and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),

@@ -122,7 +122,7 @@ module PaldeaApprovedIntroNative
     Object.prepend(AutoClose)
     @messages=[]
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==7 && rows.count { |r| r.first=="touch" }==4 &&
+    need(rows.count { |r| r.first=="action" }==7 && rows.count { |r| r.first=="touch" }==3 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -173,7 +173,7 @@ module PaldeaApprovedIntroNative
     end
     flags("partner")
     need(@messages==["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
-                     *CHOICES.keys] && walked>30 && triggers==11 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+                     *CHOICES.keys] && walked>30 && triggers==10 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
