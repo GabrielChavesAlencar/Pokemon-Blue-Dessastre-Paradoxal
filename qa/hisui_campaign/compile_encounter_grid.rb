@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require "json"
+require "digest"
 require_relative "runtime_events"
 
 module Hisui
@@ -9,19 +10,43 @@ module Hisui
   # . impassable/unknown). Real masks come from the target QA maps, not the PNG.
   class EncounterGridCompiler
     CODES = %w[L W S .].freeze
-    NEIGHBORS = [[1, 0], [-1, 0], [0, 1], [0, -1]].freeze
+    NEIGHBORS = [[1, 0, 4, 2], [-1, 0, 2, 4], [0, 1, 1, 8], [0, -1, 8, 1]].freeze
 
     def initialize(catalog)
       @catalog = catalog
     end
 
-    def compile(region:, walk_mask:, safe_radius: 5, anchor_radius: 8, max_distance: nil)
+    # Only checked native reports can produce native provenance. Still inactive
+    # until a separate map binding and the exact report are accepted in QA.
+    def compile_capture(report, expected_map_sha:, expected_base_digest:, **policy)
+      raise ArgumentError, "native survey required" unless report.is_a?(Hash) &&
+        report["schema"] == "hisui-native-survey-v1" && report["activation"] == false &&
+        expected_map_sha.to_s.match?(/\A[0-9a-f]{64}\z/) &&
+        expected_base_digest.to_s.match?(/\A[0-9a-f]{64}\z/) &&
+        report["map_sha256"] == expected_map_sha && report["base_digest"] == expected_base_digest &&
+        report["map_id"].is_a?(Integer) && report["map_id"] > 0
+      digest = Digest::SHA256.hexdigest(JSON.generate(report.reject { |k, _| k == "report_sha256" }))
+      raise ArgumentError, "native survey digest mismatch" unless report["report_sha256"] == digest
+      r = compile(region: report.fetch("region"), walk_mask: report.fetch("walk_mask"),
+                  edge_mask: report.fetch("reciprocal_edges"), **policy)
+      raise ArgumentError, "survey size mismatch" unless r["size"] == report["size"]
+      r.merge("native_provenance" => {
+        "map_id" => report.fetch("map_id"), "base_digest" => expected_base_digest,
+        "map_sha256" => expected_map_sha, "report_sha256" => digest
+      })
+    end
+
+    def compile(region:, walk_mask:, edge_mask: nil, safe_radius: 5, anchor_radius: 8, max_distance: nil)
       key = @catalog.region(region)
       chapter = @catalog.locations.fetch(key)
       w, h = chapter.fetch("size")
       unless walk_mask.is_a?(Array) && walk_mask.size == h &&
              walk_mask.all? { |r| r.is_a?(String) && r.length == w && r.each_char.all? { |c| CODES.include?(c) } }
         raise ArgumentError, "walk mask must match approved map dimensions and terrain codes"
+      end
+      if edge_mask && !(edge_mask.is_a?(Array) && edge_mask.size == h &&
+         edge_mask.all? { |r| r.is_a?(Array) && r.size == w && r.all? { |bits| bits.is_a?(Integer) && bits.between?(0, 15) } })
+        raise ArgumentError, "invalid reciprocal edge matrix"
       end
       raise ArgumentError, "invalid radii" unless [safe_radius, anchor_radius].all? { |n| n.is_a?(Integer) && n >= 0 }
       raise ArgumentError, "invalid distance" if max_distance && (!max_distance.is_a?(Integer) || max_distance < 0)
@@ -81,10 +106,13 @@ module Hisui
         x, y, dist = queue[idx]
         idx += 1
         next if max_distance && dist >= max_distance
-        NEIGHBORS.each do |dx, dy|
+        NEIGHBORS.each do |dx, dy, from_bit, to_bit|
           nx, ny = x + dx, y + dy
           next unless nx.between?(0, w - 1) && ny.between?(0, h - 1) &&
                       mask[ny][nx] == mask[y][x] && output[ny][nx].nil?
+          if edge_mask
+            next if (edge_mask[y][x] & from_bit).zero? || (edge_mask[ny][nx] & to_bit).zero?
+          end
           output[ny][nx] = output[y][x]
           queue << [nx, ny, dist + 1]
         end
