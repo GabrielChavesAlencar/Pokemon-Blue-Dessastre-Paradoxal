@@ -19,7 +19,6 @@ module PaldeaAsadoTitan
     Violet: [:IRON_TREADS,:QUARKDRIVE,[:RAPIDSPIN,:IRONHEAD,:KNOCKOFF,:STOMPINGTANTRUM].freeze,:MIRAIDON].freeze,
   }.freeze
   PARTNER=[:SCOVILLAIN,:CHLOROPHYLL,[:FIREFANG,:RAZORLEAF,:SCARYFACE,:HEADBUTT].freeze].freeze
-  TAG=:@paldea_owned_asado_titan
 
   def self.stage(world)
     state=A.current_state(world)[KEY]
@@ -75,7 +74,7 @@ module PaldeaAsadoTitan
   end
 
   def self.first_battle_titan?(pokemon)
-    @active==:first && pokemon && pokemon.instance_variable_get(TAG)==:first &&
+    @active==:first && pokemon && pokemon.equal?(@first_titan) &&
       ROSTER.values.any? { |row| [row[0],row[0].to_s.delete("_").to_sym].include?(pokemon.species) }
   end
 
@@ -121,7 +120,6 @@ module PaldeaAsadoTitan
     return nil unless titan
     expected=row.equal?(ROSTER[:Scarlet]) ? [:GROUND,:FIGHTING] : [:GROUND,:STEEL]
     return nil unless titan.types.sort==expected.sort
-    titan.instance_variable_set(TAG,step)
     partner=nil
     if step==:pursuit
       partner=arven
@@ -134,6 +132,7 @@ module PaldeaAsadoTitan
     Battle.prepend(Retreat) unless Battle.ancestors.include?(Retreat)
     begin
       @active=step
+      @first_titan=titan if step==:first
       $PokemonGlobal.partner=partner
       setBattleRule(partner ? "2v1" : "single")
       %w[canLose cannotRun disablePokeBalls].each { |rule| setBattleRule(rule) }
@@ -141,6 +140,7 @@ module PaldeaAsadoTitan
       WildBattle.start_core(titan)
     ensure
       @active=nil
+      @first_titan=nil
       $PokemonGlobal.partner=nil if $PokemonGlobal.partner.equal?(partner)
       $game_temp.clear_battle_rules
     end
