@@ -122,7 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/${{ github.repository }}/actions/artifacts/16906007457/zip" > "$RUNNER_TEMP/kitakami-west-native.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/16918213838/zip" > "$RUNNER_TEMP/kitakami-west-native.zip"
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 qa/paldea_campaign/stage_approved_kitakami_west_habitats.py "$RUNNER_TEMP/kitakami-west-native.zip" 241 "$RUNNER_TEMP/paldea-kitakami-west-encounters"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
