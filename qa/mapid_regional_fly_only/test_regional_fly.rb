@@ -78,6 +78,8 @@ class RegionalFlyTest < Minitest::Test
     $game_temp.fly_destination=CELL_H.dup
     snapshot=Marshal.dump([$PokemonGlobal,$game_map,$game_temp])
     refute HiddenMoveHandlers.triggerUseMove(:FLY,nil)
+    refute HiddenMoveHandlers.triggerUseMove("FLY",nil)
+    refute pbFlyToNewLocation(nil,"FLY")
     refute pbFlyToNewLocation
     assert_equal snapshot,Marshal.dump([$PokemonGlobal,$game_map,$game_temp])
     assert_empty $transfers
