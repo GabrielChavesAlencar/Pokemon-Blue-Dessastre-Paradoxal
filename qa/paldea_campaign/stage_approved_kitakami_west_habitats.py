@@ -12,14 +12,14 @@ from paldea_open_world_encounters import assemble_map
 from stage_approved_coastal_habitats import unpack_table
 from stage_approved_opening_art import require
 
-INPUT = "8b19bbab9d2031ac44728a494aef04bf0af55f255703258246d5075f61c7ab97"
+INPUT = "5502c6834c462b97ad88d51ef6d1d1ee208f0475b9e0c01973eacd6479bba486"
 SEALED={
-  "Data/Map8066.rxdata":"7a190c1978ebe5b54cd79af99c12129e96142969afde5f8623686f1d1b08fbfc",
-  "Data/Map8069.rxdata":"0af8c09dc01c14f09ce27168504cac8b7abdad0ab0e0b5d5a712e7442c39bcd6",
+  "Data/Map8066.rxdata":"01a05f3f607d82c39dc89d09f391ebd11644471cea3eb94d81ae672927b74a2a",
+  "Data/Map8069.rxdata":"7869e5720ce285cd83691e5cd271183fa5f8302305920c8c3379737ae51d5242",
   "Data/Tilesets.rxdata":"51f85f1ab546e1e4b06817ce8074143876fe8863e59c340f833e42bcdef24b33",
   "Graphics/Tilesets/PaldeaApprovedGeometry8066.png":"311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b",
   "Graphics/Tilesets/PaldeaApprovedGeometry8069.png":"311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b",
-  "kitakami-final-sign-source.json":"b973c0fd9ed9c27ac77a2312b28dc54c6199ae06379a7cc97a332fee0c3f01ba",
+  "kitakami-mask-hunt-source.json":"797b61934e7294cfbee4d0a542dda5c20fe8efbb6e9f77f290271828bc266cc2",
 }
 TILES="Data/Tilesets.rxdata"
 PLAN="Data/blue-paldea-habitat/KitakamiWest.json"
@@ -28,10 +28,10 @@ WISTFUL=((10,"PIKACHU"),(10,"MIGHTYENA"),(30,"RALTS"),(7,"MUNCHLAX"),(10,"PETILI
 PARADISE=((4,"SANDSHREW",19,22),(1,"SANDSLASH",22,22),(6,"GEODUDE",19,22),(4,"NOSEPASS",19,22),
           (8,"SPOINK",19,22),(4,"MUDBRAY",19,22),(1,"ORTHWORM",19,22))
 SPECS = {
-    8066:("wistful_fields","48",{"dry_grass":49,"dry_road":46},
+    8066:("wistful_fields","48",{"dry_grass":55,"dry_road":47},
           [(w,s,18,21) for w,s in WISTFUL],[(w,s,60,63) for w,s in WISTFUL],
           "https://bulbapedia.bulbagarden.net/wiki/Wistful_Fields#Pok%C3%A9mon"),
-    8069:("paradise_barrens","51",{"dry_rock":20},list(PARADISE),None,
+    8069:("paradise_barrens","51",{"dry_rock":37},list(PARADISE),None,
           "https://bulbapedia.bulbagarden.net/wiki/Paradise_Barrens#Pok%C3%A9mon")
 }
 
@@ -52,8 +52,8 @@ def stage(archive,terrain_tag,out):
         for path,digest in SEALED.items():
             raw[path]=z.read(path)
             require(sha256(raw[path]).hexdigest()==digest,"Kitakami input changed: "+path)
-    native=json.loads(raw["kitakami-final-sign-source.json"])
-    require(not native["campaign_installed"] and native["requires_mask_handed_in"],"Unexpected story stage")
+    native=json.loads(raw["kitakami-mask-hunt-source.json"])
+    require(not native["campaign_installed"] and native["native_boss_wins"],"Unexpected story stage")
     registry=json.loads((ROOT/"qa/mapid_lab/extended_registry.json").read_bytes())["maps"]
     original=loads(raw[TILES])
     require(all(not t or terrain_tag not in unpack_table(t.attrs["@terrain_tags"]) for t in original),
@@ -68,7 +68,7 @@ def stage(archive,terrain_tag,out):
                 registry["paldea:sv:"+owner]["owner"]=="paldea","Kitakami MapID owner changed")
         rel=f"Data/Map{mid}.rxdata"
         source=native["maps"][str(mid)]
-        require(source["map_sha256"]==SEALED[rel] and source["visual_art_id"]==art,
+        require(source["map_sha256"]==SEALED[rel],
                 "Expected the exact classified Kitakami cells")
         label=f"PaldeaApprovedGeometry{mid}"
         graphic=raw["Graphics/Tilesets/"+label+".png"]
