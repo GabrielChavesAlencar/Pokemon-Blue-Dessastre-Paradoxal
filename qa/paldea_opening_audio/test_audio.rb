@@ -8,6 +8,8 @@ module RPG
   AudioFile = Struct.new(:name,:volume,:pitch)
 end
 
+NPCTrainer = Struct.new(:trainer_type,:name)
+
 module BluePocoPaldeaNative
   IDS=[8000,8001,8002,8003,8012,8013,8014,8027,8028,8029,8031].freeze
   class << self
@@ -51,7 +53,7 @@ class PaldeaAudioFixture < Minitest::Test
   end
   A=BluePocoPaldeaAudio
   Crypto=Digest::SHA256
-  TRACKS=[3,4,9,10,11,15,21,26,27,28,32,39,40].freeze
+  TRACKS=[3,4,7,9,10,11,15,19,21,26,27,28,32,39,40].freeze
 
   def setup
     @pwd=Dir.pwd
@@ -122,6 +124,27 @@ class PaldeaAudioFixture < Minitest::Test
     cue(pbGetTrainerBattleBGM,39)
     cue(pbGetTrainerBattleBGMFromType(:GENERIC),39)
     cue(pbGetTrainerVictoryBGM,40,true)
+  end
+  def test_rival_requires_signed_map_exact_trainer_type_name_and_single_opponent
+    assert A.install!(Crypto,@tracks)
+    nemona=NPCTrainer.new(:PALDEAN_SV_NEMONA,"Nemona")
+    arven=NPCTrainer.new(:PALDEA_QA_ARVEN,"Arven")
+    use_map(8000)
+    cue(pbGetTrainerBattleBGM([nemona]),7)
+    cue(pbGetTrainerBattleBGMFromType(:PALDEAN_SV_NEMONA),39)
+    cue(pbGetTrainerBattleBGM([nemona,arven]),39)
+    cue(pbGetTrainerBattleBGM(NPCTrainer.new(:PALDEAN_SV_NEMONA,"Impostor")),39)
+    cue(pbGetTrainerBattleBGM(NPCTrainer.new(:GENERIC,"Nemona")),39)
+    use_map(8012)
+    cue(pbGetTrainerBattleBGM(nemona),7)
+    use_map(8028)
+    cue(pbGetTrainerBattleBGM(arven),19)
+    cue(pbGetTrainerBattleBGM(nemona),39)
+    cue(pbGetTrainerVictoryBGM(arven),40,true)
+    use_map(8029)
+    cue(pbGetTrainerBattleBGM(arven),39)
+    use_map(4000)
+    assert_equal "foreign_trainer",pbGetTrainerBattleBGM(nemona).name
   end
   def test_deliberate_scripted_local_and_map_cues_stay_native
     assert A.install!(Crypto,@tracks)
