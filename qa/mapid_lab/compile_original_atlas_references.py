@@ -197,7 +197,7 @@ def main():
         ("KANTO",347,{"Route 9","Rota 9","Kanto Route 9","Kanto - Route 9","Kanto - Rota 9"}, "MAPSEC_ROUTE_9"),
         ("KANTO",348,{"Route 10","Rota 10","Kanto Route 10","Kanto - Route 10","Kanto - Rota 10"}, "MAPSEC_ROUTE_10"),
         ("KANTO",352,{"Lavender Town","Lavender","Cidade de Lavender","Kanto - Lavender Town"}, "MAPSEC_LAVENDER_TOWN"),
-        ("HOENN",2000,{"Littleroot Town","Littleroot","Cidade de Littleroot","Hoenn - Littleroot Town","Hoenn - Littleroot"}, "MAPSEC_LITTLEROOT_TOWN"),
+        ("HOENN",2000,{"Littleroot Town","Littleroot","Cidade de Littleroot","Hoenn - Littleroot Town","Hoenn - Littleroot","BlueLab_hoenn_Littleroot Town"}, "MAPSEC_LITTLEROOT_TOWN"),
     ]
     proposed = [classify(mid,nn,sec,kgeom if region=="KANTO" else hgeom,names,bodies,region) for region,mid,nn,sec in proposal]
     # Independent same-project native attestation; source lanes are not merged.
@@ -211,12 +211,20 @@ def main():
         "corroborating_source_commit":"2739f357ee966f0204f90b056773c6a605dc988b",
         "corroborating_static_run":49630065275,"owned_section_reference":True,
         "section_ref_only_not_runtime_position":True,"armed_fly":False,"fly_location":None})
+    assert [r["map_id"] for r in proposed if r["owned_section_reference"]] == [2000,372]
+    assert all(not r["armed_fly"] and r["fly_location"] is None for r in proposed)
+    signed_hoenn_ids=(2000,2001,2006,2010,2035,2042,2047,2052,2058,2077,2095)
     out={"format":1,"scope":"nonboot original graphics references, no packaged game and no native joins",
          "native_town_map_written":False,"fly_points_armed":0,"map_positions_written":False,
-         "mapinfo_archive_sha256":ARCHIVE,"section_reference_proposals":proposed,"regions":{}}
+         "mapinfo_archive_sha256":ARCHIVE,"section_reference_proposals":proposed,
+         "other_signed_hoenn_bodies_for_audit":[{"map_id":mid,"label":names[str(mid)],"body_sha256":bodies[mid],
+            "armed_fly":False} for mid in signed_hoenn_ids if mid != 2000],"regions":{}}
     for region,source,geometry in (("KANTO",kanto,kgeom),("HOENN",hoenn,hgeom)):
         bitmap,report=render(source,region)
         # Do not publish the donor's graphics or create a live Graphics folder.
+        expected={"KANTO":"2215f71d35c1942e310b3d6daebe7056592f81882aa917e6bdded26d0b96ee62",
+                  "HOENN":"2dd9ee2fd204b1a8750d4ee1d88af22ab3db38d8f3f14455ae6d6706d7ad"}
+        assert report["rgba_pixel_sha256"]==expected[region], region
         report["rendered_rgba_png_sha256"]=digest(bitmap)
         report["section_count"]=len(geometry)
         report["source_blobs"]=KANTO if region=="KANTO" else HOENN
