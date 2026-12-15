@@ -107,6 +107,26 @@ module PaldeaApprovedIntroNative
     end
   end
 
+  module CaptureObservations
+    def pbCaptureCalc(*args,**kwargs,&block)
+      result=super
+      target=@battlers.compact.find { |x| x.index.odd? }
+      PaldeaApprovedIntroNative.capture_trace[:rolls]<<[
+        target && [target.hp,target.totalhp,target.status],
+        args.select { |x| x.is_a?(Numeric) || x.is_a?(Symbol) },result
+      ]
+      result
+    end
+
+    def pbThrowPokeBall(*args,**kwargs,&block)
+      result=super
+      PaldeaApprovedIntroNative.capture_trace[:throw_engine]<<[
+        args.select { |x| x.is_a?(Numeric) || x.is_a?(Symbol) },@decision
+      ]
+      result
+    end
+  end
+
   module RealCatchMenus
     def pbStartBattle(battle)
       super
@@ -119,6 +139,8 @@ module PaldeaApprovedIntroNative
       trace[:thrown_in_battle]=0
       trace[:first_turn]=true
       trace[:available_moves]=battle.pbParty(0).compact.first.moves.map(&:id)
+      trace[:wild_profile]=foes.map { |m| [m.species_data.catch_rate,m.hp,m.totalhp,m.moves.map(&:id)] }
+      battle.extend(CaptureObservations)
     end
 
     def pbCommandMenu(index,*)
@@ -316,7 +338,7 @@ module PaldeaApprovedIntroNative
     BattleCreationHelperMethods.singleton_class.prepend(NativeBeachScene)
     @messages=[]
     @battle_trace={starts:0,moves:0,finished:[]}
-    @capture_trace={starts:0,throws:0,damage:0,outcomes:[]}
+    @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[]}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
     need(rows.count { |r| r.first=="action" }==13 && rows.count { |r| r.first=="touch" }==10 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
