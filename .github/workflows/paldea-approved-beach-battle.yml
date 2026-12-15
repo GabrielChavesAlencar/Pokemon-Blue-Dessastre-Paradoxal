@@ -1,0 +1,22 @@
+name: Paldea - programar a primeira batalha de Nemona e Pokédex (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/paldea_opening_beach_battle.rb'
+      - 'qa/paldea_campaign/test_paldea_opening_beach_battle.rb'
+      - '.github/workflows/paldea-approved-beach-battle.yml'
+permissions:
+  contents: read
+jobs:
+  beach-battle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -c qa/paldea_campaign/paldea_opening_beach_battle.rb
+          ruby qa/paldea_campaign/test_paldea_opening_beach_battle.rb
+          echo PALDEA_APPROVED_FIRST_NEMONA_AND_DEX_RUBY_OK
