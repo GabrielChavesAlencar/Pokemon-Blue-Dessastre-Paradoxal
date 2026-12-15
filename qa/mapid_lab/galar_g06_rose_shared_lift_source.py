@@ -4,6 +4,7 @@ from hashlib import sha256
 import io,json,os,sys
 from PIL import Image
 import galar_postwick_pilot as native
+import galar_g02_wedgehurst_lab_stage as lab
 import galar_g02_sonia_native_pages as pages
 import galar_g06_wyndon_facilities_source as public
 import galar_g06_wyndon_tower_plant_rooms as tower
