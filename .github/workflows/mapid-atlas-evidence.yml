@@ -1,0 +1,45 @@
+name: MapID nonboot atlas evidence inventory
+on:
+  push:
+    branches: [qa/mapid-active-region-atlas-20261215]
+    paths:
+      - 'qa/mapid_lab/inventory_active_region_atlas.py'
+      - '.github/workflows/mapid-atlas-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6cb753e6f3b2bd5835b89a03ca71e958193d6bf5
+          path: .atlas-poco
+          sparse-checkout: android/poco-20261214
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .atlas-donor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            PBS/town_map.txt
+            PBS/map_metadata.txt
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 qa/mapid_lab/inventory_active_region_atlas.py --out mapid-atlas-evidence.json \
+            --repo project . "$GITHUB_SHA" \
+            --repo poco-published-delta .atlas-poco 6cb753e6f3b2bd5835b89a03ca71e958193d6bf5 \
+            --repo decades-donor .atlas-donor ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          git diff --check HEAD^ HEAD
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mapid-atlas-evidence-nonboot
+          path: mapid-atlas-evidence.json
+          retention-days: 14
