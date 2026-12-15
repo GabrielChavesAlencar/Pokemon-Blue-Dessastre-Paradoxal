@@ -11,6 +11,9 @@ module BluePaldeaHabitatBoot
   TAG = :BluePaldeaOpenWilderness
 
   def self.install_coastal!(game_root, receipt_sha256)
+    unless receipt_sha256.is_a?(String) && /\A[0-9a-f]{64}\z/.match?(receipt_sha256)
+      raise ArgumentError, "Expected a pinned Coastal package receipt"
+    end
     root = File.realpath(game_root)
     read = lambda do |rel, expected = nil|
       path = File.join(root, rel)
