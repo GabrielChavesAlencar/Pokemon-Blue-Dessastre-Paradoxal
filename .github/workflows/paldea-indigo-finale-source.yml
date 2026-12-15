@@ -1,0 +1,28 @@
+name: Paldea Indigo Disk finale source QA
+on:
+  push:
+    branches: [qa/paldea-indigo-finale-source-20261215]
+    paths:
+      - 'qa/paldea_campaign/paldea_blueberry_elite_*.rb'
+      - 'qa/paldea_campaign/paldea_indigo_underdepths.rb'
+      - 'qa/paldea_campaign/test_paldea_indigo_finale.rb'
+      - '.github/workflows/paldea-indigo-finale-source.yml'
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb; do
+            ruby -c "$script"
+          done
+          ruby qa/paldea_campaign/test_paldea_indigo_finale.rb
+          ruby qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb
+          git diff --check HEAD^
+          printf '%s\n' "MAPID_PALDEA_INDIGO_FINALE_SOURCE_OK no_map_mount=true native=false"
