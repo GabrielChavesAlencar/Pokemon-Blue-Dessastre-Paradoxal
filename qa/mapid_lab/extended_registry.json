@@ -11432,6 +11432,54 @@
           "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
         ]
       ]
+    },
+    "paldea:sv:blueberry_league_club": {
+      "owner": "paldea",
+      "id": 8088,
+      "state": "reserved",
+      "evidence": "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf"
+        ]
+      ]
+    },
+    "paldea:sv:blueberry_dormitory": {
+      "owner": "paldea",
+      "id": 8089,
+      "state": "reserved",
+      "evidence": "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf"
+        ]
+      ]
+    },
+    "paldea:sv:blueberry_cafeteria": {
+      "owner": "paldea",
+      "id": 8090,
+      "state": "reserved",
+      "evidence": "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf"
+        ]
+      ]
+    },
+    "paldea:sv:blueberry_classroom_1_4": {
+      "owner": "paldea",
+      "id": 8091,
+      "state": "reserved",
+      "evidence": "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf",
+      "history": [
+        [
+          "reserved",
+          "regional:plan:e0634cace8f5f201a2d0552fda00ac2b610820cf"
+        ]
+      ]
     }
   },
   "quarantine": {}
