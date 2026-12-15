@@ -12,7 +12,7 @@ module PaldeaGlaseado
   MACHINE=:PALDEA_TM124_ICE_SPINNER
   TIME=90
   GATES=6
-  LABELS={door:"Glaseado gym entrance",exit:"Glaseado gym return",clerk:"Glaseado gym reception",
+  LABELS={door:"Glaseado gym entrance",exit:"Glaseado gym return",clerk:"Glaseado gym reception",upper:"Glaseado reception upper exit",lobby_high:"Glaseado upper trail door",
     start:"Start Snow Slope Run",finish:"Finish Snow Slope Run",leader:"Grusha at the snow court"}.freeze
   TEAM=[
     [:FROSMOTH,47,:SHIELDDUST,[:BLIZZARD,:BUGBUZZ,:TAILWIND].freeze,1,nil].freeze,
@@ -35,7 +35,7 @@ module PaldeaGlaseado
     label=LABELS[role]
     label="Snow Slope checkpoint #{role}" if role.is_a?(Integer) && role.between?(1,GATES)
     return false unless map && label
-    room=[:clerk,:exit].include?(role) ? LOBBY : MT
+    room=[:clerk,:exit,:upper].include?(role) ? LOBBY : MT
     map.map_id==room && F.owner?(map,event,id,"Paldea: #{label} [QA]")
   end
 
@@ -156,7 +156,7 @@ module PaldeaGlaseado
   end
 
   def self.gate?(id,event,key,x,y)
-    [:door,:exit].include?(key) && at?(id,event,key,x,y) && H.briefed?($PokemonGlobal)
+    [:door,:exit,:upper,:lobby_high].include?(key) && at?(id,event,key,x,y) && H.briefed?($PokemonGlobal)
   end
 
   def self.step(id,event,key,x,y)
