@@ -10,6 +10,25 @@ REL="Data/Map7103.rxdata"
 def sha(v):return sha256(v).hexdigest()
 def ck(v,m):
     if not v:raise ValueError(m)
+def wrap_kabu_contact(before,tileset):
+    """Change only exact existing Rose page; keep opening fallback."""
+    obj=native.loads(before)
+    check_cell(before,tileset,(19,28),(19,27),2)
+    e=obj.attrs["@events"][7342].attrs
+    pg=e["@pages"][0].attrs
+    seq=pg["@list"]
+    old=b"BlueGalarMotostokeArenaGate.talk(:rose,self)"
+    ck([e["@x"],e["@y"]]==[20,11] and e["@name"]==b"GALAR_CEREMONY_ROSE" and pg["@trigger"]==0 and
+       len(e["@pages"])==1 and [i.attrs["@code"] for i in seq]==[355,0] and seq[0].attrs["@parameters"]==[old],
+       "the original Rose Action is not the authorized anchor")
+    seq[0].attrs["@parameters"]=[b"defined?(BlueGalarKabuArenaBattle) ? BlueGalarKabuArenaBattle.interact(self) : ("+old+b")"]
+    body=native.serialize(obj,extra_classes=pages.RULES)
+    oldm=native.loads(before).attrs;newm=native.loads(body).attrs
+    ck(all(v==newm[k] for k,v in oldm.items() if k!="@events") and
+       set(oldm["@events"])==set(newm["@events"]) and all(
+           v==newm["@events"][i] for i,v in oldm["@events"].items() if i!=7342),"other arena actors or tile data changed")
+    return body
+
 def stage(world,doors,approved,out):
     tmp=Path(os.environ["RUNNER_TEMP"]).resolve()
     ck(os.getenv("GITHUB_ACTIONS")=="true" and not out.exists() and all(p.resolve().parent==tmp and not p.is_symlink()
@@ -27,20 +46,7 @@ def stage(world,doors,approved,out):
     before=load_checked(world,REL,w["files"][REL])
     obj=native.loads(before)
     tiles=native.loads(load_checked(world,"Data/Tilesets.rxdata",w["files"]["Data/Tilesets.rxdata"]))
-    check_cell(before,tiles[obj.attrs["@tileset_id"]],(19,28),(19,27),2)
-    e=obj.attrs["@events"][7342].attrs
-    pg=e["@pages"][0].attrs
-    seq=pg["@list"]
-    old=b"BlueGalarMotostokeArenaGate.talk(:rose,self)"
-    ck([e["@x"],e["@y"]]==[20,11] and e["@name"]==b"GALAR_CEREMONY_ROSE" and pg["@trigger"]==0 and
-       len(e["@pages"])==1 and [i.attrs["@code"] for i in seq]==[355,0] and seq[0].attrs["@parameters"]==[old],
-       "the original Rose Action is not the authorized anchor")
-    seq[0].attrs["@parameters"]=[b"defined?(BlueGalarKabuArenaBattle) ? BlueGalarKabuArenaBattle.interact(self) : ("+old+b")"]
-    body=native.serialize(obj,extra_classes=pages.RULES)
-    oldm=native.loads(before).attrs;newm=native.loads(body).attrs
-    ck(all(v==newm[k] for k,v in oldm.items() if k!="@events") and
-       set(oldm["@events"])==set(newm["@events"]) and all(
-           v==newm["@events"][i] for i,v in oldm["@events"].items() if i!=7342),"other arena actors or tile data changed")
+    body=wrap_kabu_contact(before,tiles[obj.attrs["@tileset_id"]])
     out.mkdir()
     (out/"Map7103.rxdata").write_bytes(body)
     (out/"receipt.json").write_text(json.dumps({"map":7103,"before":sha(before),"after":sha(body),"event":7342,
