@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/kanto-celadon-west-route16-qa.yml'
       - 'scripts/regions/audit_celadon_west_route16.py'
+      - 'scripts/regions/stage_celadon_west_route16.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +29,10 @@ jobs:
       - name: Extract exact geometry witnesses and source hashes without activating maps
         run: |
           python3 scripts/regions/audit_celadon_west_route16.py ".blue-work/frlg-source/Essentials FRLG" "$RUNNER_TEMP/celadon-proof/route16.json"
+      - name: Trace the dry walking graph before and after Cut
+        run: |
+          python3 -m py_compile scripts/regions/stage_celadon_west_route16.py
+          python3 scripts/regions/stage_celadon_west_route16.py --source ".blue-work/frlg-source/Essentials FRLG" | tee "$RUNNER_TEMP/celadon-proof/donor-walk.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kanto-celadon-west-route16-source-only
