@@ -3,7 +3,8 @@
 # any shared species data, trainer data, save variables or Pokémon.
 module PaldeaStarfallBattles
   TRAINERS = {segin:"Giacomo",schedar:"Mela",navi:"Atticus",ruchbah:"Ortega",caph:"Eri",
-              clavell:"Clavell",penny:"Penny"}.freeze
+              clavell:"Clavell",penny:"Penny",guard_navi:"Youssef",guard_ruchbah:"Harrington",
+              guard_caph:"Carmen"}.freeze
 
   def self.mon(species,level,ability=nil,moves=[],tera=nil,form=0,type=nil)
     [species,level,ability,moves.freeze,tera,form,type].freeze
@@ -80,7 +81,7 @@ module PaldeaStarfallBattles
 
   def self.for(role,crew,starter)
     case role
-    when :guard then GUARDS[crew] && [[:guard,GUARDS.fetch(crew)]]
+    when :guard then GUARDS[crew] && [[:"guard_#{crew}",GUARDS.fetch(crew)]]
     when :boss then BASES[crew] && [[crew,BASES.fetch(crew)]]
     when :bell
       return nil unless POOLS[crew]
