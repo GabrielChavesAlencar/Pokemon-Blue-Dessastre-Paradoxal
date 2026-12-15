@@ -15,9 +15,14 @@ module Hisui
       "retreat"=>"ancient_retreat"
     }.freeze
 
-    def initialize(catalog, registry:, resolve_species:, dice: Random.new)
+    def initialize(catalog, registry:, resolve_species:, dice: Random.new, restored_progress: nil)
       @catalog, @registry, @resolve_species = catalog, registry, resolve_species
-      @progress, @encounters, @audio = Progress.new(catalog), Encounters.new(catalog, rng: dice), AudioRouter.new(catalog)
+      unless restored_progress.nil? || restored_progress.is_a?(Progress)
+        raise ArgumentError, "Hisui campaign state required"
+      end
+      @progress = restored_progress || Progress.new(catalog)
+      @encounters = Encounters.new(catalog, rng: dice)
+      @audio = AudioRouter.new(catalog)
     end
 
     def bind(map_id)
