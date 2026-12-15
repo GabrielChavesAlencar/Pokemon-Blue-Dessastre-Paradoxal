@@ -1,0 +1,19 @@
+name: Paldea - validar Equipe Star e Tera Orb antes da Academia (QA)
+on:
+  push:
+    branches: [qa/mapid-paldea-approved-campaign]
+    paths:
+      - 'qa/paldea_campaign/*opening_team_star*'
+      - '.github/workflows/paldea-approved-team-star-contract.yml'
+permissions:
+  contents: read
+jobs:
+  ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir ordem, lutas, Tera Orb e reabertura
+        run: ruby qa/paldea_campaign/test_paldea_opening_team_star.rb
