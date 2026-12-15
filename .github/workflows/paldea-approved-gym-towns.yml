@@ -3,6 +3,8 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/mount_approved_area_zero.py'
+      - 'qa/paldea_campaign/mount_approved_sector_group.py'
       - 'qa/paldea_campaign/mount_approved_east_north_provinces.py'
       - 'qa/paldea_campaign/mount_approved_south_west_provinces.py'
       - 'qa/paldea_campaign/mount_approved_kitakami_exteriors.py'
@@ -126,6 +128,7 @@ jobs:
           python qa/paldea_campaign/mount_approved_kitakami_exteriors.py --base "$RUNNER_TEMP/paldea-blueberry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-exteriors"
           python qa/paldea_campaign/mount_approved_south_west_provinces.py --base "$RUNNER_TEMP/paldea-kitakami-exteriors" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-south-west"
           python qa/paldea_campaign/mount_approved_east_north_provinces.py --base "$RUNNER_TEMP/paldea-south-west" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-east-north"
+          python qa/paldea_campaign/mount_approved_area_zero.py --base "$RUNNER_TEMP/paldea-east-north" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-area-zero"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -141,5 +144,6 @@ jobs:
             ${{ runner.temp }}/paldea-kitakami-exteriors/kitakami-exteriors-terrain-receipt.json
             ${{ runner.temp }}/paldea-south-west/south-west-provinces-terrain-receipt.json
             ${{ runner.temp }}/paldea-east-north/east-north-provinces-terrain-receipt.json
+            ${{ runner.temp }}/paldea-area-zero/area-zero-terrain-receipt.json
           if-no-files-found: error
           retention-days: 14
