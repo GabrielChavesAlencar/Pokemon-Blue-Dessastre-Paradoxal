@@ -105,11 +105,12 @@ def run(game,fixture,mesa,report):
     # Reuse the exact engine witness. Only the expected cohort size and
     # receipt marker differ; the test is still nonce-bound and save-free.
     base=Path(native.__file__).with_name(native.SCRIPT).read_text(encoding="utf-8")
-    require(base.count("rows.length==19")==1 and base.count(native.MARK)==0 and
+    require(base.count("rows.length==19 && rows.map(&:first).uniq.length==19")==1 and base.count(native.MARK)==0 and
             base.count("PALDEA_APPROVED_OPENING_NATIVE_GEOMETRY_OK")==1,"Native verifier changed, review first")
     with TemporaryDirectory(dir=Path(os.environ["RUNNER_TEMP"])) as d:
         folder=Path(d)
-        (folder/native.SCRIPT).write_text(base.replace("rows.length==19","rows.length==14").replace(
+        (folder/native.SCRIPT).write_text(base.replace("rows.length==19 && rows.map(&:first).uniq.length==19",
+            "rows.length==14 && rows.map(&:first).uniq.length==14").replace(
             "PALDEA_APPROVED_OPENING_NATIVE_GEOMETRY_OK",MARKER),encoding="utf-8")
         native.__file__=str(folder/"adapter.py")
         native.run(game,fixture,mesa,report)
