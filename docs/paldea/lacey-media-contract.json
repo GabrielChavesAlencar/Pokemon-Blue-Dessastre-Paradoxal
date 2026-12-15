@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "league_member": "lacey",
+  "status": "sealed",
+  "approval_ref": null,
+  "required": {
+    "battle": {
+      "target": "Audio/BGM/MapID_SV_BB_Elite_Four_Battle.ogg",
+      "accepted": null
+    },
+    "victory": {
+      "target": "Audio/BGM/MapID_SV_BB_Elite_Four_Victory.ogg",
+      "accepted": null
+    },
+    "trainer": {
+      "target": "Graphics/Trainers/PALDEA_QA_BB_LACEY_ELITE.png",
+      "accepted": null
+    },
+    "character": {
+      "target": "Graphics/Characters/trainer_PALDEA_QA_BB_LACEY_ELITE.png",
+      "accepted": null
+    }
+  },
+  "source_audit": {
+    "project": "e16dd2374286496d2a57f47e3172329180a80d32",
+    "stock_donor": "HazyCrazy/Pokemon-Decades@ff6091b23603b3298ad72a7584b02a51e1d01c0e",
+    "official_album": "https://www.pokemoncenter-online.com/4560423196699.html",
+    "character_reference": "https://www.pokemon.co.jp/ex/sv_dlc/ja/character/230622_02/",
+    "battle_title": "Battle! (BB League Elite Four)",
+    "victory_title": "Victory! (BB League Elite Four)",
+    "cd_index": {
+      "disc": 6,
+      "battle": 11,
+      "victory": 12,
+      "battle_seconds": 174,
+      "victory_seconds": 36
+    },
+    "composer": "Minako Adachi",
+    "battle_candidate": {
+      "path": "Audio/BGM/Pokemon SV BBA Elite Four Battle.ogg",
+      "git_blob": "a11ea62becef6dd3563cac268fbcada50dec4b16",
+      "sha256": "5abd8f08123ad3088e9355abea504116c118bc59e5726f541b823b3c84b4337c",
+      "size": 2311556,
+      "duration_seconds": 299.739138,
+      "authenticated": false,
+      "reason": "An exact donor file, but the Vorbis stream has no title/provenance/loop comments and the encoding is longer than the official album cue."
+    },
+    "victory_candidate": null,
+    "trainer_candidate": null,
+    "character_candidate": null,
+    "excluded_alias": "PALDEA_QA_LACEY (procedurally generated opening test graphics)",
+    "media_included": false,
+    "audible_gameplay_verified": false
+  }
+}
