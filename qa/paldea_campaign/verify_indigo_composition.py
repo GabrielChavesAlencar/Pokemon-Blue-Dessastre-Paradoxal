@@ -378,12 +378,17 @@ def verify(paths):
     zero=loads(zero_table)
     eligibility={}
     for mid,slot in plateau.items():
-        require(alias_safe(zero,slot,mid),"Zero Lab/Underdepths signed record missing")
+        source_matches=alias_safe(zero,slot,mid)
+        source_candidates=[i for i,v in enumerate(zero) if v and v.attrs["@tileset_name"]==f"PaldeaApprovedGeometry{mid}".encode()]
+        # Map8056 came from a separately regenerated minimal-stock station chain.
+        # A mismatch is a real unresolved composition result, not permission to reassign its ID.
+        require(mid==8056 or source_matches,"Old Underdepths source row missing")
         owns=alias_safe(coastal_table,slot,mid)
         alternate=[i for i,v in enumerate(coastal_table) if v and v.attrs["@tileset_name"]==f"PaldeaApprovedGeometry{mid}".encode()]
-        membership=owns and coastal_table[slot]==zero[slot]
+        membership=source_matches and owns and coastal_table[slot]==zero[slot]
         incumbent=coastal_table[slot] if slot<len(coastal_table) else None
-        eligibility[str(mid)]={"source_slot":slot,"other_lineage_slots":alternate,
+        eligibility[str(mid)]={"source_slot":slot,"source_row_verified":source_matches,"area_catalog_slots":source_candidates,
+            "other_lineage_slots":alternate,
             "other_lineage_incumbent":incumbent.attrs["@tileset_name"].decode("utf-8") if incumbent else None,
             "shared_record_identical":bool(membership),"cannot_copy_without_final_host":True}
     both=[a for a,b in zip(zero,coastal_table) if a!=b]
@@ -398,8 +403,12 @@ def verify(paths):
        "Data/PluginScripts.rxdata":"Native compatibility and plugin ordering on final host not witnessed.",
        "paldea-opening-starter.rb":"Do not concatenate independently staged callbacks; actor/media/receipt dependencies are unresolved.",
        "Data/Map8083.rxdata":"Map ownership and Surf/quiz chain pass; Lacey fight remains media-sealed.",
+       "Data/Map8056.rxdata":"Base events preserved and elevator guarded, but isolated Lab palette allocation must be reconciled with the full atlas and host before writing.",
+       "Graphics/Tilesets/PaldeaApprovedGeometry8056.png":"Exact standalone Lab rendering bundle is not proven for common host.",
        "Data/Map8057.rxdata":"Entry and chamber local ownership only; E06↔E10 and battle sequences sealed.",
        "Data/Map8082.rxdata":"Dry encounter areas pass; no native central-plaza/outer route or Crispin trial.",
+       "Data/Map8081.rxdata and Data/Map8086.rxdata":"Academy and Central Plaza roles are outside this audited local-only bundle.",
+       "Data/Map8087.rxdata–Data/Map8091.rxdata":"No common exact cave, club, dorm, cafeteria or classroom/study role preimage; no new mounts.",
     }
     return {"qa_only":True,"nonbootable":True,"output_roles":["manifest"],"native_gameplay":False,
         "installer_or_save_output":False,"allow_merge_production":False,"negative_conflicts_rejected":5,
