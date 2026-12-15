@@ -48,6 +48,7 @@ jobs:
           sparse-checkout: |
             docs/mapas-aprovados/paldea/index.json
             docs/mapas-aprovados/paldea/exteriores/35-bosque-tagtree/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/26-paldea-north-area-2/mapa.png
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: HazyCrazy/Pokemon-Decades
@@ -82,4 +83,19 @@ jobs:
         with:
           name: paldea-starfall-navi-camp-source-only
           path: ${{ runner.temp }}/starfall-navi-camp/
+          if-no-files-found: error
+
+      - name: Stage Caph compound without opening any unsigned shoreline tiles
+        run: |
+          set -euo pipefail
+          python3 qa/paldea_campaign/stage_approved_caph_frontage.py .starfall-stock .starfall-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/starfall-approved-violet.zip" "$RUNNER_TEMP/starfall-caph-source"
+          python3 qa/paldea_campaign/stage_approved_caph_camp.py "$RUNNER_TEMP/starfall-caph-source" .starfall-approved/docs/mapas-aprovados/paldea "$RUNNER_TEMP/starfall-caph-camp"
+          ruby -c "$RUNNER_TEMP/starfall-caph-source/caphfrontage-binding.rb"
+          ruby -c "$RUNNER_TEMP/starfall-caph-camp/caph-camp-binding.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-starfall-caph-local-source-only
+          path: |
+            ${{ runner.temp }}/starfall-caph-source/
+            ${{ runner.temp }}/starfall-caph-camp/
           if-no-files-found: error
