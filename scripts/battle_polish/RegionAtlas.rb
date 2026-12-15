@@ -166,6 +166,12 @@ module BlueMapIDRegionalAtlas
       c=BlueMapIDRegionalAtlas.context
       return super unless c && c[1]==:encounters && block
       s=c[2]
+      if defined?(BluePaldeaPokedexProjection) && BluePaldeaPokedexProjection.active?(s)
+        rows=[]
+        result=super(version,*args) { |row| rows << row if BlueMapIDRegionalAtlas.point_for(s,row.map) }
+        BluePaldeaPokedexProjection.rows(s,c[0],version,rows).each(&block)
+        return result
+      end
       super(version,*args) { |row| block.call(row) if BlueMapIDRegionalAtlas.point_for(s,row.map) }
     end
   end
@@ -364,7 +370,22 @@ module BlueMapIDRegionalAtlas
     def pbGetEncounterPoints
       return super unless @blue_dex_managed
       return [] unless BlueMapIDRegionalAtlas.live?(@blue_dex_atlas)
+      if defined?(BluePaldeaPokedexProjection) && BluePaldeaPokedexProjection.active?(@blue_dex_atlas)
+        stamp=BluePaldeaPokedexProjection.stamp(self)
+        if stamp!=@blue_paldea_dex_stamp
+          @initialSpecies=nil  # Invalidate ARM's cached method/map list on same-species form/time changes.
+          @blue_paldea_dex_stamp=stamp
+        end
+      end
       BlueMapIDRegionalAtlas.with_context(self,:encounters,@blue_dex_atlas) {super}
+    end
+
+    def pbFindEncounter(types,species)
+      if defined?(BluePaldeaPokedexProjection::SelectedMethods) &&
+         types.is_a?(BluePaldeaPokedexProjection::SelectedMethods)
+        return types.any? { |_,slots| slots.any? { |slot| slot[1]==species } }
+      end
+      super
     end
 
     def drawPageArea
@@ -407,7 +428,7 @@ module BlueMapIDRegionalAtlas
       super
     ensure
       @blue_blank_bitmaps&.each { |b| b.dispose unless b.disposed? }
-      @blue_blank_bitmaps=nil;@blue_dex_managed=false;@blue_dex_atlas=nil
+      @blue_blank_bitmaps=nil;@blue_dex_managed=false;@blue_dex_atlas=nil;@blue_paldea_dex_stamp=nil
     end
   end
 
