@@ -4,10 +4,11 @@ module PaldeaKlawfNative
   MOVES=[:VISEGRIP,:ROCKSMASH,:BLOCK,:ROCKTOMB].freeze
   SHELLDER_MOVES=[:WATERGUN,:ICESHARD,:LIFEDEW,:LEER].freeze
   ARVEN=PaldeaOpeningArven::TYPE
+  TITAN_MARK=:@paldea_klawf_titan
 
   module RockTitan
     def types
-      return [:ROCK] if @paldea_klawf_titan==true && species==:KLAWF
+      return [:ROCK] if PaldeaKlawfNative.titan?(self)
       super
     end
   end
@@ -17,10 +18,19 @@ module PaldeaKlawfNative
       super
       return unless @decision==0 && PaldeaKlawfNative.retreating?
       own=pbParty(1).compact
-      return unless own.size==1 && own[0].instance_variable_get(:@paldea_klawf_titan)==true
+      return unless own.size==1 && PaldeaKlawfNative.titan?(own[0])
       titan=own.first
       @decision=1 if titan.hp>0 && titan.hp*10<=titan.totalhp
     end
+  end
+
+  def self.titan?(specimen)
+    specimen.species==:KLAWF && specimen.instance_variable_get(TITAN_MARK)==true
+  end
+
+  def self.mark_titan(specimen)
+    raise ArgumentError,"Expected the owned Titan specimen" unless specimen.species==:KLAWF
+    specimen.instance_variable_set(TITAN_MARK,true)
   end
 
   def self.retreating?
@@ -61,7 +71,7 @@ module PaldeaKlawfNative
     rescue_partner=(ally ? partner_data : nil)
     return nil if ally && !rescue_partner
     Pokemon.prepend(RockTitan) unless Pokemon.ancestors.include?(RockTitan)
-    titan.instance_variable_set(:@paldea_kla_wf_titan,true)
+    mark_titan(titan)
     titan.gender=1
     if ally
       doubled=titan.totalhp*2
