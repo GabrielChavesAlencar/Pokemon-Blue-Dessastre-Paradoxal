@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign, qa/mapid-paldea-dlcs-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_kitakami_signs.py'
+      - 'qa/paldea_campaign/paldea_kitakami_signs.rb'
+      - 'qa/paldea_campaign/test_paldea_kitakami_signs.rb'
       - 'qa/paldea_campaign/stage_approved_blueberry_opening.py'
       - 'qa/paldea_campaign/paldea_blueberry_opening.rb'
       - 'qa/paldea_campaign/test_paldea_blueberry_opening.rb'
@@ -140,6 +143,9 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_blueberry_opening.rb
           python qa/paldea_campaign/mount_approved_blueberry.py --base "$RUNNER_TEMP/paldea-mossui-study" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-blueberry-terrain"
           python qa/paldea_campaign/stage_approved_blueberry_opening.py --base "$RUNNER_TEMP/paldea-blueberry-terrain" --out "$RUNNER_TEMP/paldea-blueberry-opening"
+          ruby qa/paldea_campaign/test_paldea_kitakami_signs.rb
+          python qa/paldea_campaign/mount_approved_kitakami_exteriors.py --base "$RUNNER_TEMP/paldea-blueberry-opening" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-landmarks"
+          python qa/paldea_campaign/stage_approved_kitakami_signs.py --base "$RUNNER_TEMP/paldea-kitakami-landmarks" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-first-signs"
           python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-mossui-study" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-approach"
           python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-kitakami-province-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-province-travel"
           ruby -c qa/paldea_campaign/witness_kitakami_first_trip_native.rb
