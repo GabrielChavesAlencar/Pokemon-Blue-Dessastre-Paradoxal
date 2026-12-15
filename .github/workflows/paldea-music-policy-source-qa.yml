@@ -1,0 +1,20 @@
+name: Paldea original music policy (source QA)
+on:
+  push:
+    branches: [qa/paldea-area-zero-stations-20261215]
+    paths:
+      - "qa/paldea_campaign/*paldea_cue_policy.rb"
+      - ".github/workflows/paldea-music-policy-source-qa.yml"
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate region, scene overrides and missing music without playback
+        working-directory: qa/paldea_campaign
+        run: ruby test_paldea_cue_policy.rb
