@@ -9,13 +9,18 @@ on:
 permissions:
   contents: read
 jobs:
-  ruby-fixtures:
+  source-fixtures:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: .
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Check source and run both-edition cove fixtures
         run: |
           ruby -c qa/paldea_campaign/paldea_cove_legendary_pair.rb
           ruby qa/paldea_campaign/test_paldea_cove_legendary_pair.rb
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/test_stage_paldea_cove_legendary_pair.py -v
