@@ -1,0 +1,24 @@
+{
+  "schema": "hisui-qa-base-candidate-v1",
+  "approved": false,
+  "activation": false,
+  "native_census_for_hisui": false,
+  "recipe_reference": {
+    "source_revision": "be6e683daac14a5cb6fa8a34605985fb5fcd1e48",
+    "path": "scripts/mapid_windows/stage_checkout.py",
+    "blob_sha": "d8f93968a61639877de26cae308de28a7799ef2c",
+    "candidate_stage": "blue-mapid-ib02-stage",
+    "note": "Referência técnica para futura cópia temporária, não autorização para executar ou importar o overlay de Unova."
+  },
+  "central_registry": {
+    "source_revision": "f78be1bce7665c6f54378b069742817769b25baf",
+    "blob_sha": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
+    "records": 952,
+    "hisui_records": 0
+  },
+  "first_symbolic_batch": [
+    "hisui:jubilife_coast_village",
+    "hisui:your_quarters",
+    "hisui:galaxy_hall_1f"
+  ]
+}
