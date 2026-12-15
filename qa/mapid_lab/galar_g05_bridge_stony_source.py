@@ -42,7 +42,12 @@ def run(art,seed,out):
     ck(set(before["@events"])=={7570} and not before["@encounter_list"],"original Stony east page differs")
     w,h=stony.W,stony.H
     pixs=(art/(stony.SLUG+".png")).read_bytes()
-    ck(stony.blob(pixs)==stony.PINS[1] and sha(pixs)==json_e["art_sha256"],"wrong Stony approved art")
+    meta=(art/(stony.SLUG+".json")).read_bytes()
+    ck((stony.blob(meta),stony.blob(pixs))==stony.PINS and
+       sha(pixs)==json.loads(meta)["sha256_imagem"],"wrong Stony approved art")
+    # The older receipt field is a hash of its rebuilt native atlas, not
+    # the raw authored PNG. Verify the two asset identities separately.
+    pins.load_checked(east,stony.ROLE+".png",json_e["art_sha256"])
     im=Image.open(io.BytesIO(pixs)).convert("RGBA");p=im.load()
     target=(197,165,113)
     def count(x,y):
