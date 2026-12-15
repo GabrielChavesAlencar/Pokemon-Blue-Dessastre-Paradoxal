@@ -1,5 +1,6 @@
 require "minitest/autorun"
 require_relative "paldea_academy_ace_tournament"
+require_relative "paldea_academy_ace_rosters"
 require_relative "paldea_academy_ace_native_battle"
 require_relative "paldea_mochi_mayhem"
 

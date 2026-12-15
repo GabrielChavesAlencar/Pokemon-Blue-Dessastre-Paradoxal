@@ -1,6 +1,7 @@
 # Battle relay for exact future signed PBS trainers. Inert without the manifest.
 module PaldeaAcademyAceNativeBattle
   A=PaldeaAcademyAceTournament
+  R=PaldeaAcademyAceRosters
   MARK="PaldeaAcademyAceQA".freeze
 
   def self.audio(cue,win=false)
@@ -9,23 +10,22 @@ module PaldeaAcademyAceNativeBattle
     pbResolveAudioFile(win ? "../../Audio/BGM/#{cue}" : cue)
   end
 
-  def self.fingerprint(trainer)
-    trainer.party.map { |mon| [mon.species,mon.form,mon.level,mon.gender,mon.ability_id,
-      mon.moves.map(&:id),mon.item_id,mon.tera_type,mon.shiny?] }
-  end
-
   def self.verified_trainer(kind,ctx)
     return nil unless A.at?(kind,ctx) && defined?(BLUE_PALDEA_ACADEMY_ACE_NATIVE)
-    row=BLUE_PALDEA_ACADEMY_ACE_NATIVE[kind]
-    return nil unless row.is_a?(Hash) && row.keys.sort==[:battle,:name,:party,:trainer_type,:version,:victory] &&
+    selection=R.selector(kind,ctx)
+    return nil unless selection
+    retail=R.profile(kind,*selection)
+    return nil unless retail
+    row=BLUE_PALDEA_ACADEMY_ACE_NATIVE[[kind,*selection]]
+    return nil unless row.is_a?(Hash) && row.keys.sort==[:battle,:name,:trainer_type,:version,:victory] &&
       row[:trainer_type].to_s.match?(/\APALDEA_ACE_QA_[A-Z_]+\z/) &&
-      row[:name].is_a?(String) && !row[:name].empty? && row[:version].is_a?(Integer) && row[:version]>=0 &&
-      row[:party].is_a?(Array) && row[:party].length.between?(1,6)
+      row[:name].is_a?(String) && !row[:name].empty? && row[:version].is_a?(Integer) && row[:version]>=0
     type=GameData::TrainerType.try_get(row[:trainer_type])
     return nil unless type && type.flags.include?(MARK) && pbResolveBitmap("Graphics/Trainers/#{type.id}") &&
       pbResolveBitmap("Graphics/Characters/trainer_#{type.id}")
     tr=pbLoadTrainer(type.id,row[:name],row[:version])
-    return nil unless tr && tr.trainer_type==type.id && tr.name==row[:name] && fingerprint(tr)==row[:party]
+    return nil unless tr && tr.trainer_type==type.id && tr.name==row[:name] && tr.party.map { |mon| R.witness(mon) }==retail[:rows] &&
+      R.prepare_tera!(tr,retail)
     battle,victory=audio(row[:battle]),audio(row[:victory],true)
     battle && victory ? [tr,battle,victory] : nil
   end

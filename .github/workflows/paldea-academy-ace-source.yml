@@ -16,11 +16,25 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .ace-roster-donor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            PBS
+            Plugins/[[]DBK_006[]] Terastallization/[[]006[]] Battle.rb
+            Plugins/[[]DBK_006[]] Terastallization/[[]009[]] Battle_AI.rb
+          persist-credentials: false
       - run: |
           set -euo pipefail
           ruby -c qa/paldea_campaign/paldea_academy_ace_tournament.rb
           ruby -c qa/paldea_campaign/paldea_academy_ace_native_battle.rb
+          ruby -c qa/paldea_campaign/paldea_academy_ace_rosters.rb
+          ruby qa/paldea_campaign/test_paldea_academy_ace_rosters.rb
           ruby qa/paldea_campaign/test_paldea_academy_ace_tournament.rb
+          python3 qa/paldea_campaign/audit_paldea_academy_ace_rosters.py .ace-roster-donor docs/paldea/academy-ace-retail-reference.txt
           ruby qa/paldea_campaign/test_paldea_mochi_mayhem.rb
           test "$(git diff --name-only HEAD^ HEAD | grep -Ec 'Map[0-9]+\.rxdata$' || true)" = 0
           git diff --check HEAD^ HEAD
