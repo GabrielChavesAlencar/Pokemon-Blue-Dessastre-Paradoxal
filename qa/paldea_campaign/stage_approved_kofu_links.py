@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 from compose_approved_opening_transfers import read_cells
 from build_johto_events import EVENT_CLASSES,event_page

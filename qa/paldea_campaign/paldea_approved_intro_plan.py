@@ -57,9 +57,9 @@ CLAVELL="Paldea: Clavell presents partners [QA]"
 STAIRS="Cabo Poco stairs [QA]"
 DOOR="Cabo Poco home door [QA]"
 
-def plan(root):
+def plan(root, *, provincial_only=False):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY,SOUTH_TWO,SOUTH_THREE,CORTONDO]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY,SOUTH_TWO,SOUTH_THREE]+([] if provincial_only else [CORTONDO]):
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -241,6 +241,8 @@ def plan(root):
     trigger("action","Paldea: east road from Mesagoza [QA]",(98,46),(99,46),0,(SOUTH_THREE,3,25),"invitations")
     trigger("action","Paldea: return from South Province Area Three [QA]",(3,25),(2,25),0,(CITY,98,46),"invitations")
     lines.append(("save",CITY,98,46))
+    if provincial_only:
+        return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
     trigger("action","Paldea: west road from Mesagoza [QA]",(1,50),(0,50),0,(SOUTH_TWO,64,30),"invitations")
     trigger("action","Paldea: road to Cortondo [QA]",(5,13),(4,13),0,(CORTONDO,67,26),"invitations")
     attendant="Paldea: Cortondo course attendant [QA]"

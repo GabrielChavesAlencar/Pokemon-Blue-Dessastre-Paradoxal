@@ -6,7 +6,7 @@ A origem das artes é [o índice aprovado, fixado por revisão](https://github.c
 | Medida | Confirmado | O que ainda falta |
 |---|---:|---|
 | Entradas de arte montadas parcialmente em cópia de QA | 164/164 | Colisão completa, conexões, programação e provas de motor onde aplicável |
-| Entradas com terreno testado no Game.exe | 31/164 | 133 entradas sem essa prova de terreno |
+| Entradas com terreno testado no Game.exe | 60/164 | 104 entradas sem essa prova de terreno |
 | História validada em uma mesma partida | Até o Desafio da Azeitona em Cortondo | Batalha da Katy, demais ginásios, Titãs, Equipe Star, Área Zero, Kitakami e Blueberry |
 | Campanha principal liberada | Não | Integração e testes ponta a ponta, sem exceções que pulem etapas |
 
@@ -23,9 +23,10 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 - [Game.exe: saídas de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49529733947): bloqueio antes da Caça ao Tesouro e ida/volta para Sul 2 e Sul 3 após os convites.
 - [Game.exe: Desafio da Azeitona](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531805705): acesso, inscrição, movimento físico e persistência no meio e ao término da prova. Não inclui a batalha da Katy.
 - [Katy em Cortondo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49532303326): arena e progressão da insígnia/MT021 programadas na cópia isolada; sem vitória no motor comprovada.
-- [Kofu e a prova do leilão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196): carteira, condições e lances cobertos por teste unitário; sem mapa/nativo nessa rodada.
+- [Kofu e a prova do leilão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196): carteira, condições e lances cobertos por teste unitário; sem mapa/nativo nessa rodada. O vínculo com o cais e o NPC do mercado já foi testado [estaticamente](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49537935584), sem caminhada contínua no motor.
 - [Kitakami, primeiro lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458): 14 artes comprovadas, em 13 MapIDs. O teste confirmou movimento, bloqueio e raster, sem usar campanha ou save.
 
-- [Blueberry e Terário, segundo lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562): 18 artes na rodada seguinte, ainda não contadas como aprovadas.
+- [Blueberry e Terário, segundo lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562): 18 artes passaram pelo movimento e pela verificação do raster, sem campanha ou save.
+- [Área Zero: cavernas no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377): 11 artes tiveram movimento, raster e colisão testados. Não comprova a história da Área Zero.
 
 Para publicar a campanha falta provar a progressão real, as duas variantes e cada retorno de mapa com saves descartáveis. Este trabalho não altera a main, o instalador, o Android nem saves pessoais.

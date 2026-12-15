@@ -95,7 +95,7 @@ def package(overlay,out,*,intro=False):
     if intro:
         from paldea_approved_intro_plan import plan
         path=out/"intro.tsv"
-        path.write_bytes(plan(overlay))
+        path.write_bytes(plan(overlay, provincial_only=True))
         document["intro_sha256"]=digest(path)
         print("PALDEA_NATIVE_INTRO_WALK_PLAN_OK",len(path.read_bytes().splitlines()))
     (out/"manifest.json").write_text(json.dumps(document,indent=2)+"\n",encoding="ascii")
