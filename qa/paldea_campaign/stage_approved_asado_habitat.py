@@ -63,20 +63,20 @@ def trail(floor,start,dest):
         dest=walked[dest]
     return seq
 
-def entrances(base,w,h):
+def entrances(base,w,h,mid=MID):
     native=[]
     for path in sorted((base/"Data").glob("Map[0-9]*.rxdata")):
-        mid=int(path.stem[3:])
+        owner_mid=int(path.stem[3:])
         game,_,_=read_cells(path.read_bytes())
         for eid,event in game.attrs["@events"].items():
             for page in event.attrs["@pages"]:
                 for command in page.attrs["@list"]:
                     args=command.attrs["@parameters"]
-                    if (command.attrs["@code"]==201 and len(args)>=4 and args[:2]==[0,MID]):
+                    if (command.attrs["@code"]==201 and len(args)>=4 and args[:2]==[0,mid]):
                         x,y=args[2:4]
                         require(type(x) is int and type(y) is int and 0<=x<w and 0<=y<h,
                                 "Unbounded Asado native arrival")
-                        native.append((mid,eid,x,y))
+                        native.append((owner_mid,eid,x,y))
     return sorted(set(native))
 
 def go(base,archive,impl,out):

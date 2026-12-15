@@ -1,9 +1,10 @@
-name: Paldea - certified Asado east dune habitats (source only)
+name: Paldea - certified Asado and Area Two walking habitats (source only)
 on:
   push:
     branches: [qa/paldea-asado-habitats-20261215]
     paths:
       - "qa/paldea_campaign/*asado_habitat*"
+      - "qa/paldea_campaign/*south_two_habitat*"
       - ".github/workflows/paldea-asado-habitats-qa.yml"
 permissions:
   contents: read
@@ -188,5 +189,19 @@ jobs:
         with:
           name: paldea-asado-east-dune-habitat-qa-delta
           path: ${{ runner.temp }}/paldea-asado-habitat
+          if-no-files-found: error
+          retention-days: 14
+      - name: Compile the approved Area Two prairie shoulder without touching Cortondo or gates
+        run: |
+          set -euo pipefail
+          src="$PWD/.paldea-habitat-source/qa/paldea_campaign"
+          proof="$RUNNER_TEMP/paldea-south-two-habitat"
+          PYTHONPATH="$src:$PWD" python qa/paldea_campaign/stage_approved_south_two_habitat.py --base "$RUNNER_TEMP/paldea-legends-ingress" --archive .paldea-approved/docs/mapas-aprovados/paldea --impl "$src" --asado "$RUNNER_TEMP/paldea-asado-habitat" --out "$proof"
+          ruby qa/paldea_campaign/test_paldea_south_two_habitat.rb "$proof" "$RUNNER_TEMP/asado-main-pbs.txt" "$RUNNER_TEMP/asado-gen9-pbs.txt"
+          (cd "$proof" && find Data preimage field-preimage -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt && sha256sum south-two-prairie-habitat-source.json >> SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-south-two-prairie-qa-delta
+          path: ${{ runner.temp }}/paldea-south-two-habitat
           if-no-files-found: error
           retention-days: 14
