@@ -19,6 +19,20 @@ module BlueGalarRoute9WaterStory
       @owner,@land_bike,@prior,@attest,@water_cell=owner,land,prior,attest,cell
     end
 
+    # Read-only preflight: a physical Action may not start a stock battle or
+    # Doctor dialogue before its exact Route 9 milestone is eligible.
+    def ready_for?(kind)
+      id=identity
+      row=id&&state(id)
+      return false unless row&&$game_map&&$game_map.map_id==ROUTE
+      case kind
+      when :yell_win; !row[:yell]
+      when :doctor; row[:yell]&&!row[:water]
+      when :marnie_win; row[:water]&&!row[:marnie]
+      else; false
+      end
+    end
+
     def action(kind,witness)
       id=identity
       row=id && state(id)
