@@ -86,4 +86,45 @@ class TestPaldeaVictoryRoad < Minitest::Test
     assert_equal :already_complete,fight(:nemona)
     assert_equal 3,@heals
   end
+
+  def test_geeta_clear_does_not_require_nemona_or_credits_and_is_read_only
+    refute Q.league_cleared?(@world)
+    assert_equal :passed,interview
+    Q::ORDER.first(4).each { |key| assert_equal :won,fight(key) }
+    assert_nil Q.league_clear_receipt(@world)
+    assert_equal :wrong_owner,fight(:geeta,1,"SPRIGATITO",8002)
+    assert_equal :unfinished,fight(:geeta,3)
+    refute Q::A.current_state(@world).key?(Q::LEAGUE_CLEAR)
+    assert_equal :defeat,fight(:geeta,2)
+    refute Q.league_cleared?(@world)
+    Q::ORDER.first(4).each { |key| assert_equal :won,fight(key) }
+    assert_equal :won,fight(:geeta)
+    receipt={version: 1, opponent: :geeta, proof: :owned_win}
+    assert_equal receipt,Q.league_clear_receipt(@world)
+    assert Q.league_clear_receipt(@world).frozen?
+    assert Q.league_cleared?(@world)
+    refute Q.complete?(@world)
+    refute Q::A.current_state(@world).key?(Q::FINAL)
+    assert_equal :defeat,fight(:nemona,2)
+    assert_equal receipt,Q.league_clear_receipt(@world)
+    assert_equal :won,fight(:nemona)
+    assert_equal receipt,Q.league_clear_receipt(@world)
+  end
+
+  def test_legacy_receipt_requires_exact_signed_geeta_and_elite_wins_and_never_writes
+    assert_equal :passed,interview
+    Q::ORDER.first(5).each { |key| assert_equal :won,fight(key) }
+    legacy=Q::A.current_state(@world).reject { |key,_v| key==Q::LEAGUE_CLEAR }.freeze
+    @world.instance_variable_set(Q::A::STORE,legacy)
+    assert_equal({version: 1, opponent: :geeta, proof: :verified_legacy_wins},Q.league_clear_receipt(@world))
+    assert_same legacy,@world.instance_variable_get(Q::A::STORE)
+    refute Q::A.current_state(@world).key?(Q::LEAGUE_CLEAR)
+    [legacy.reject { |key,_v| key==Q.payout_key(:geeta) },
+     legacy.reject { |key,_v| key==Q.payout_key(:poppy) },
+     legacy.merge(Q::KEY=>5),legacy.merge(Q::LEAGUE_CLEAR=>false),
+     {Q::FINAL=>true,Q::KEY=>7}, {Q::LEAGUE_CLEAR=>true,Q::KEY=>6}].each do |invalid|
+      @world.instance_variable_set(Q::A::STORE,invalid.freeze)
+      refute Q.league_cleared?(@world)
+    end
+  end
 end
