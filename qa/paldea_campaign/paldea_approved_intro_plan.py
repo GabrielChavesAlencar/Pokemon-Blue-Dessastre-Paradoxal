@@ -72,8 +72,5 @@ def plan(root):
     trigger("action","Paldea: physical QUAXLY [QA]",(51,17),(51,18),0,(CABO,51,17),"declined")
     trigger("action","Paldea: physical FUECOCO [QA]",(50,17),(50,18),0,(CABO,50,17),"partner")
     lines.append(("save",CABO,50,17))
-    # Keep the earlier separately proved return-home test distinct. The
-    # next canonical stop from the yard is Nemona's court, not the house.
-    movement((60,16))
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
