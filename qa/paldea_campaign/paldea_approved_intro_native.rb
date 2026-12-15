@@ -116,11 +116,20 @@ module PaldeaApprovedIntroNative
       trace=test.capture_trace
       trace[:starts]+=1
       trace[:thrown_in_battle]=0
+      trace[:first_turn]=true
+      trace[:available_moves]=battle.pbParty(0).compact.first.moves.map(&:id)
     end
 
-    def pbCommandMenu(*)
-      # Do not request damage here: a critical hit could end this early
-      # tutorial. Use the real Bag command and ordinary catch odds.
+    def pbCommandMenu(index,*)
+      t=PaldeaApprovedIntroNative.capture_trace
+      if t[:first_turn]
+        t[:first_turn]=false
+        hero=@battle.battlers.fetch(index)
+        foe=@battle.battlers.compact.find { |z| z.index.odd? }
+        # One weak, neutral attack first, as Nemona advises. Do not retry
+        # attacks against a weakened target or change the actual catch RNG.
+        return 0 if foe && foe.hp>=15 && hero.moves.any? { |m| m && m.id==:TACKLE && m.pp>0 }
+      end
       $bag.quantity(:POKEBALL)>0 ? 1 : 0
     end
 
@@ -128,7 +137,8 @@ module PaldeaApprovedIntroNative
       t=PaldeaApprovedIntroNative.capture_trace
       t[:damage]+=1
       battler=@battle.battlers.fetch(index)
-      best=battler.moves.index { |m| m && m.pp>0 && m.damagingMove? }
+      best=battler.moves.index { |m| m && m.pp>0 && m.id==:TACKLE }
+      best ||= battler.moves.index { |m| m && m.pp>0 && m.damagingMove? }
       PaldeaApprovedIntroNative.need(t[:damage]<35 && best && (yield best),
         "Native tutorial failed to accept a legal move after the last ball")
     end
@@ -215,7 +225,9 @@ module PaldeaApprovedIntroNative
            "Farewell reward duplicated, incomplete, or not regional: #{current.inspect}")
       @after_gift_cash=cash+10000
     end
-    need(captured,"Requested tutorial capture was not completed") if state=="caught"
+    need(captured,"Requested tutorial capture was not completed: #{@capture_trace.inspect}; "+
+         "party=#{hero.map { |m| [m.species,m.level,m.hp] }.inspect}; "+
+         "balls=#{$bag.quantity(:POKEBALL)}; #{rows.inspect}; #{@messages.last(6).inspect}") if state=="caught"
     if lesson
       need(rows[PaldeaOpeningCapture::READY]==true,"Tutorial didn't grant the initial Poké Balls")
       if captured
