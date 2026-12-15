@@ -12,7 +12,7 @@ from build_johto_events import EVENT_CLASSES, event_page, ruby
 from mount_approved_cabo_poco_path import serialize
 from paldea_cabo_poco import RubyData
 from stage_approved_opening_art import require
-from stage_approved_indigo_zero_entry import DEPTHS,ART,ART_SHA,digest,member,pinned_zip,route
+from stage_approved_indigo_zero_entry import DEPTHS,ART,ART_SHA,digest,floor_candidates,member,pinned_zip,route
 
 ENTRY_SHA="70c8ce239451f98c9998a5016dd7cf87559a321dc90584d96d0557a7d890eca8"
 SPRITE="Graphics/Characters/Followers/GLIMMORA.png"
@@ -119,7 +119,11 @@ def run(entry,archive,donor,out):
     road=road_cells(image)
     print("GLIMMORA approved road probe",len(road),sorted(primary_swatches(image)),APPROACH in road,ACTOR in road)
     require({APPROACH,ACTOR}<=road,"An encounter point is off the original signed road")
-    proof=route(e06|road,(10,30),APPROACH)
+    apron=floor_candidates(image)
+    # This single transitional tile is already independently signed by the ingress fixture.
+    join=(11,30)
+    require(join in apron and (12,30) in road,"No approved shared join from the left archive apron")
+    proof=route(e06|road|{join},(10,30),APPROACH)
     print("E06 BFS reach",len(proof) if proof else 0,
           "start road edges",sorted(v for v in road if v[0]<=23),
           "first floor arrivals",sorted(v for v in e06 if v[1]>=25),flush=True)
