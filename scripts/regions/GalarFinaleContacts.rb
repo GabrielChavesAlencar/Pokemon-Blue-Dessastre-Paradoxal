@@ -2,6 +2,8 @@
 # progress itself. The active finale cursor and genuine host witness both decide.
 module BlueGalarFinaleContacts
   PINS={}.freeze
+  INDEXED_PINS={}.freeze
+  INDEXED_MAPS={wyndon_cup:7036,plant_rose:7035}.freeze
   ROLES={
     wyndon_cup:[7650,[:semifinal_marnie,:semifinal_hop,:finals_bede,:finals_nessa,:finals_variant,
                      :finals_raihan,:broadcast,:champion_leon]],
@@ -23,6 +25,29 @@ module BlueGalarFinaleContacts
     return false unless locked.values.map{|r|r[:map]}.uniq.length==4
     lines=locked.sort.map{|k,v|[k,v[:map],v[:id],v[:sprite],*v[:xy],*v[:stand],v[:face],v[:sha256]].join(",")}
     return false unless BlueGalarRailEngineEnvelope.sha256("galar:g06:finale-contacts:v1\n"+lines.join("\n"))==PINS[cohort]
+    @finale,@owner,@verify,@driver,@isolated=finale,owner,verify_map,scene_driver,isolated
+    @roles=locked
+    true
+  end
+  # The two already indexed rooms can be proved independently without giving
+  # the unnumbered Tower lift/office roles guessed authority.
+  def self.publish_indexed!(cohort:,roles:,catalog_sha:,finale:,owner:,verify_map:,scene_driver:,isolated:)
+    require "digest"
+    return false if @roles||!INDEXED_PINS.key?(cohort)||!roles.is_a?(Hash)||
+      roles.keys.sort!=INDEXED_MAPS.keys.sort||!catalog_sha.is_a?(String)||!catalog_sha.match?(/\A[a-f0-9]{64}\z/)||
+      ![:next_event,:observe].all?{|f|finale.respond_to?(f)}||
+      ![owner,verify_map,scene_driver,isolated].all?{|f|f.is_a?(Proc)}||isolated.call!=true
+    locked=roles.to_h do |name,row|
+      return false unless row.is_a?(Hash)&&row.keys.sort==[:face,:id,:map,:sha256,:sprite,:stand,:xy]&&
+        row[:id]==ROLES.fetch(name)[0]&&row[:map]==INDEXED_MAPS.fetch(name)&&[2,4,6,8].include?(row[:face])&&
+        row[:sha256].is_a?(String)&&row[:sha256].match?(/\A[0-9a-f]{64}\z/)&&
+        row[:sprite].is_a?(String)&&row[:sprite].match?(/\ABlueGalar[A-Za-z0-9]+QA\z/)&&
+        [row[:xy],row[:stand]].all?{|a|a.is_a?(Array)&&a.size==2&&a.all?{|v|v.is_a?(Integer)&&v>=0}}
+      [name,row.transform_values{|v|v.is_a?(String)||v.is_a?(Array) ? v.dup.freeze : v}.freeze]
+    end.freeze
+    lines=locked.sort.map{|k,v|[k,v[:map],v[:id],v[:sprite],*v[:xy],*v[:stand],v[:face],v[:sha256]].join(",")}
+    seal=Digest::SHA256.hexdigest(["galar:g06:finale-indexed:v1",catalog_sha,*lines].join("\n"))
+    return false unless seal==INDEXED_PINS.fetch(cohort)
     @finale,@owner,@verify,@driver,@isolated=finale,owner,verify_map,scene_driver,isolated
     @roles=locked
     true
