@@ -18,6 +18,7 @@ jobs:
           ruby -c paldea_area_zero_physical.rb
           ruby test_paldea_area_zero_story_gate.rb
           ruby test_paldea_area_zero_physical.rb
+          ruby test_paldea_area_zero_finale.rb
           python3 -m py_compile stage_approved_area_zero_stations.py
 
   signed-geometry:
