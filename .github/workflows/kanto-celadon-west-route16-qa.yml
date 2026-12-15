@@ -1,0 +1,35 @@
+name: Kanto Celadon west and Route 16 donor proof
+on:
+  push:
+    branches: [qa/kanto-celadon-route16-poco-20261215]
+    paths:
+      - '.github/workflows/kanto-celadon-west-route16-qa.yml'
+      - 'scripts/regions/audit_celadon_west_route16.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  donor-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reuse the pinned FRLG archive when cached
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .blue-work/frlg-source/FRLG.rar
+          key: kanto-frlg-48883c8217bcd9e7fa1b9446bddaa9db5f9715a7ba73ac02785b6660769e2683
+      - name: Install stable libarchive and prepare only verified source files
+        run: |
+          sudo apt-get install -qy libarchive-tools
+          python3 scripts/regions/ensure_source.py
+      - name: Extract exact geometry witnesses and source hashes without activating maps
+        run: |
+          python3 scripts/regions/audit_celadon_west_route16.py ".blue-work/frlg-source/Essentials FRLG" "$RUNNER_TEMP/celadon-proof/route16.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kanto-celadon-west-route16-source-only
+          path: ${{ runner.temp }}/celadon-proof
+          retention-days: 5
