@@ -1,0 +1,337 @@
+{
+  "schema": "hisui-opening-event-layout-v1",
+  "activation": false,
+  "source_revision": "3170cf4ff328c5b2b7fddea2e74a53c69f6eead5",
+  "scope": "Três plantas do prólogo, sem MapIDs, personagens posicionados, eventos de motor nem deslocamento automático. Todo ponto indicado é referência de arte.",
+  "events": [
+    {
+      "key": "intro_wake",
+      "action": "wake",
+      "asset": "jubi",
+      "place": "prelude-beach",
+      "trigger": "dedicated_hisui_start",
+      "actor": null,
+      "species": null,
+      "anchor_reference": "prelude_beach_dry_approach",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "prologue_story",
+      "lines": [
+        "Você acorda ao som das ondas. Uma voz chama da praia."
+      ],
+      "options": null
+    },
+    {
+      "key": "laventon_beach",
+      "action": "meet_laventon",
+      "asset": "jubi",
+      "place": "prelude-beach",
+      "trigger": "npc",
+      "actor": "laventon_beach",
+      "species": null,
+      "anchor_reference": "prelude_beach_dry_approach",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "prologue_story",
+      "lines": [
+        "Laventon: Você se machucou? Sou o professor Laventon. Preciso de ajuda para recuperar três Pokémon."
+      ],
+      "options": null
+    },
+    {
+      "key": "arc_phone",
+      "action": "recover_arc_phone",
+      "asset": "jubi",
+      "place": "prelude-beach",
+      "trigger": "story_item",
+      "actor": null,
+      "species": null,
+      "anchor_reference": "prelude_beach_dry_approach",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "prologue_story",
+      "lines": [
+        "Um aparelho estranho está na areia. A tela se acende quando você se aproxima."
+      ],
+      "options": null
+    },
+    {
+      "key": "practice_intro",
+      "action": "begin_practice",
+      "asset": "jubi",
+      "place": "practice-field",
+      "trigger": "npc",
+      "actor": "laventon_beach",
+      "species": null,
+      "anchor_reference": "practice_field_marker",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "practice_field",
+      "lines": [
+        "Laventon: Pegue estas 50 Poké Bolas só para o treino. Aproxime-se dos três Pokémon e tente acertá-los."
+      ],
+      "options": null
+    },
+    {
+      "key": "practice_refill",
+      "action": "refill",
+      "asset": "jubi",
+      "place": "practice-field",
+      "trigger": "npc",
+      "actor": "laventon_beach",
+      "species": null,
+      "anchor_reference": "practice_field_marker",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "practice_field",
+      "lines": [
+        "Laventon: Acabaram? Aqui estão mais dez para praticar."
+      ],
+      "options": null
+    },
+    {
+      "key": "practice_rowlet",
+      "action": "practice_target",
+      "asset": "jubi",
+      "place": "practice-field",
+      "trigger": "practice_species",
+      "actor": null,
+      "species": "rowlet",
+      "anchor_reference": "practice_field_marker",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "practice_field",
+      "lines": [],
+      "options": null
+    },
+    {
+      "key": "practice_cyndaquil",
+      "action": "practice_target",
+      "asset": "jubi",
+      "place": "practice-field",
+      "trigger": "practice_species",
+      "actor": null,
+      "species": "cyndaquil",
+      "anchor_reference": "practice_field_marker",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "practice_field",
+      "lines": [],
+      "options": null
+    },
+    {
+      "key": "practice_oshawott",
+      "action": "practice_target",
+      "asset": "jubi",
+      "place": "practice-field",
+      "trigger": "practice_species",
+      "actor": null,
+      "species": "oshawott",
+      "anchor_reference": "practice_field_marker",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "practice_field",
+      "lines": [],
+      "options": null
+    },
+    {
+      "key": "jubilife_gate",
+      "action": "enter_jubilife",
+      "asset": "jubi",
+      "place": "jubilife-seaside-gate",
+      "trigger": "local_threshold",
+      "actor": null,
+      "species": null,
+      "anchor_reference": "seaside_gate_south_approach",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "jubilife_village",
+      "lines": [
+        "Laventon: Bem-vindo a Jubilife. Aqui fica a sede da Equipe Galáxia."
+      ],
+      "options": null
+    },
+    {
+      "key": "wallflower",
+      "action": "visit_wallflower",
+      "asset": "jubi",
+      "place": "wallflower",
+      "trigger": "npc",
+      "actor": "beni",
+      "species": null,
+      "anchor_reference": null,
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "jubilife_village",
+      "lines": [
+        "Beni: Uma porção de mochi de batata. Hoje vocês comem aqui fora."
+      ],
+      "options": null
+    },
+    {
+      "key": "quarters_enter",
+      "action": "enter_quarters",
+      "asset": "I01",
+      "place": "your-quarters",
+      "trigger": "enter_after_verified_transfer",
+      "actor": null,
+      "species": null,
+      "anchor_reference": "quarters_threshold_approach",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "player_quarters",
+      "lines": [
+        "Este vai ser seu alojamento. Você pode descansar aqui."
+      ],
+      "options": null
+    },
+    {
+      "key": "quarters_rest",
+      "action": "rest",
+      "asset": "I01",
+      "place": "your-quarters",
+      "trigger": "futon_choice",
+      "actor": null,
+      "species": null,
+      "anchor_reference": null,
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "player_quarters",
+      "lines": [
+        "Descansar até o amanhecer?"
+      ],
+      "options": [
+        "rest",
+        "cancel"
+      ]
+    },
+    {
+      "key": "cyllene_report",
+      "action": "report_to_cyllene",
+      "asset": "I02",
+      "place": "galaxy-hall-1f",
+      "trigger": "npc",
+      "actor": "cyllene",
+      "species": null,
+      "anchor_reference": "galaxy_hall_front_lobby",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "galaxy_hall",
+      "lines": [
+        "Cyllene: Quer um lugar na equipe? Então vai precisar passar no teste do Corpo de Pesquisa."
+      ],
+      "options": null
+    },
+    {
+      "key": "laventon_choices",
+      "action": "speak_to_laventon",
+      "asset": "I02",
+      "place": "galaxy-hall-1f",
+      "trigger": "npc",
+      "actor": "laventon",
+      "species": null,
+      "anchor_reference": "galaxy_hall_front_lobby",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "galaxy_hall",
+      "lines": [
+        "Laventon: Você já conheceu os três. Escolha qual vai levar para o teste."
+      ],
+      "options": null
+    },
+    {
+      "key": "starter_pick",
+      "action": "starter_selection",
+      "asset": "I02",
+      "place": "galaxy-hall-1f",
+      "trigger": "choice",
+      "actor": "laventon",
+      "species": null,
+      "anchor_reference": "galaxy_hall_front_lobby",
+      "verified_x_y": null,
+      "native_event_id": null,
+      "graphic": null,
+      "audio_context": "galaxy_hall",
+      "lines": [
+        "Qual Pokémon vai com você?"
+      ],
+      "options": [
+        "rowlet",
+        "cyndaquil",
+        "oshawott"
+      ]
+    }
+  ],
+  "play_space": [
+    {
+      "link": "beach-practice",
+      "from": "jubi:prelude-beach",
+      "to": "jubi:practice-field",
+      "kind": "walk_on_same_map",
+      "requires_opening_phase": "arc_phone",
+      "native_passability": null
+    },
+    {
+      "link": "practice-gate",
+      "from": "jubi:practice-field",
+      "to": "jubi:seaside-gate",
+      "kind": "walk_on_same_map",
+      "requires_opening_phase": "practice_complete",
+      "native_passability": null
+    },
+    {
+      "link": "wallflower-quarters",
+      "from": "jubi:quarters-facade",
+      "to": "I01:threshold",
+      "kind": "paired_transfer",
+      "requires_opening_phase": "wallflower",
+      "return_required": true,
+      "native_passability": null
+    },
+    {
+      "link": "morning-galaxy",
+      "from": "jubi:galaxy-hall-facade",
+      "to": "I02:threshold",
+      "kind": "paired_transfer",
+      "requires_opening_phase": "morning",
+      "return_required": true,
+      "native_passability": null
+    }
+  ],
+  "outcomes": {
+    "miss": {
+      "line": "A Poké Bola não acertou.",
+      "affects_real_bag": false
+    },
+    "escaped": {
+      "line": "Ele escapou! Tente outra vez.",
+      "affects_real_party": false
+    },
+    "practice_catch": {
+      "line": "Acertou! Falta encontrar os outros.",
+      "affects_real_party": false
+    },
+    "tutorial_complete": {
+      "line": "Laventon: Você conseguiu os três. Agora vamos para Jubilife.",
+      "discard_practice_loan": true
+    },
+    "starter_chosen": {
+      "transfers_to": "hisui-mission-2-before-first-volo",
+      "expedition_enabled": false
+    }
+  }
+}
