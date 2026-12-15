@@ -58,6 +58,7 @@ class PaldeaHabitatRuntimeTest < Minitest::Test
     $PokemonGlobal = GlobalFixture.new(false, false)
     $fixture_edition = :scarlet
     $fixture_daypart = :day
+    $fixture_postgame = false
   end
 
   def test_same_map_has_different_land_and_water_pools
@@ -73,6 +74,14 @@ class PaldeaHabitatRuntimeTest < Minitest::Test
     assert_equal :Water, @encounters.encounter_type
     assert_equal :MAGIKARP, @encounters.choose_wild_pokemon(:Water).first
     assert_nil @encounters.choose_wild_pokemon(:Land)
+  end
+
+  def test_late_levels_follow_only_the_local_earned_ending
+    assert_equal [:LECHONK, 5, 7], @encounters.choose_wild_pokemon(:Land)
+    $fixture_postgame = true
+    assert_equal [:LECHONK, 60, 63], @encounters.choose_wild_pokemon(:Land)
+    $game_player.x = 1
+    assert_equal [:PSYDUCK, 5, 7], @encounters.choose_wild_pokemon(:Land)
   end
 
   def test_edition_time_safe_cells_and_foreign_maps
@@ -108,9 +117,12 @@ habitats = %w[LECHONK PSYDUCK MAGIKARP].each_with_index.map do |species, x|
   { "method" => (x == 2 ? "water" : "land"), "cells" => [[x, 0]], "step_chance" => 17,
     "pools" => test_pool(species) }
 end
+late = test_pool("LECHONK")
+late.each_value { |pools| pools.each_value { |rows| rows.each { |row| row[2], row[3] = 60, 63 } } }
+habitats[0]["postgame_pools"] = late
 plan = { "format" => 1, "maps" => [{ "map_id" => 8012, "shape" => [4, 1], "map_sha256" => digest,
                                      "reserved" => [[3, 0]], "habitats" => habitats }] }
-args = { terrain_number: 44, edition: -> { $fixture_edition }, daypart: -> { $fixture_daypart } }
+args = { terrain_number: 44, edition: -> { $fixture_edition }, daypart: -> { $fixture_daypart }, postgame: -> { $fixture_postgame } }
 begin
   BluePaldeaHabitat.bind!(plan, **args, map_digest: ->(_mid) { "0" * 64 })
   raise "Unexpected map accepted"
