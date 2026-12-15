@@ -1,0 +1,34 @@
+name: "Galar G08 - rehearse exact rollback in detached hosted scratch"
+on:
+  push:
+    branches: ['qa/galar-g02-wedgehurst-lab-approved-20261212']
+    paths:
+      - '.github/workflows/galar-g08-windows-rollback-rehearsal-source.yml'
+      - 'qa/mapid_lab/galar_g08_windows_rollback_rehearsal.py'
+      - 'tests/mapid_galar_g08_windows_rollback_rehearsal_fixture.py'
+permissions:
+  contents: read
+jobs:
+  structural:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal' && github.ref == 'refs/heads/qa/galar-g02-wedgehurst-lab-approved-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the published plan and original staging fixture, then rehearse reverse
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          python3 tests/mapid_galar_g08_windows_candidate_fixture.py
+          python3 tests/mapid_galar_g08_scratch_stage_fixture.py
+          python3 tests/mapid_galar_g08_windows_rollback_rehearsal_fixture.py "$RUNNER_TEMP/g08-rollback-source-proof.json"
+      - name: Upload hash receipts only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g08-rollback-source-proof
+          path: ${{ runner.temp }}/g08-rollback-source-proof.json
+          if-no-files-found: error
+          retention-days: 7
