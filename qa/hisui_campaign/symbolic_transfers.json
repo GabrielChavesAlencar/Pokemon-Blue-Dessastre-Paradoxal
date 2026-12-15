@@ -1,0 +1,358 @@
+{
+  "schema": "hisui-symbolic-transfer-plan-v1",
+  "activation": false,
+  "map_ids_assigned": 0,
+  "note": "Proposta conforme arte e história do fangame. Não fornece MapIDs, posições ou prova de ida/volta. Se uma regra temporal atrasar entrada obrigatória, revisar o contrato nativo antes de abrir; nunca usar a proposta como lista de permissões final.",
+  "links": [
+    {
+      "key": "jubilife-quarters",
+      "origin": "jubilife:rest-quarter-facade",
+      "destination": "interior:I01",
+      "requires_facts": [],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Porta física; retorno à mesma fachada."
+    },
+    {
+      "key": "galaxy-hall",
+      "origin": "jubilife:galaxy-hall-facade",
+      "destination": "interior:I02",
+      "requires_facts": [
+        "first_night"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Verificar entrada única e volta para Jubilife."
+    },
+    {
+      "key": "galaxy-hall-1f-2f",
+      "origin": "interior:I02",
+      "destination": "interior:I03",
+      "requires_facts": [
+        "first_night"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Escadaria; ida e volta com posição e orientação próprias."
+    },
+    {
+      "key": "galaxy-hall-2f-3f",
+      "origin": "interior:I03",
+      "destination": "interior:I04",
+      "requires_facts": [
+        "survey_uniform"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Primeiro uso de campanha após o uniforme. Preservar controle de Kamado."
+    },
+    {
+      "key": "galaxy-hall-basement",
+      "origin": "interior:I02",
+      "destination": "interior:I05",
+      "requires_facts": [
+        "survey_corps_member"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Serviço de suprimentos, sem novo corredor inventado."
+    },
+    {
+      "key": "cogita",
+      "origin": "retreat:cogita-facade",
+      "destination": "interior:I11",
+      "requires_facts": [],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Porta de retorno. Primeiro acesso deve depender do evento de chegada durante missão 13, não da conclusão da missão."
+    },
+    {
+      "key": "verity",
+      "origin": "obsidian:verity-islet",
+      "destination": "interior:I16",
+      "requires_facts": [
+        "clan_ally"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Entrada e retorno na mesma ilha; não ligar os lagos entre si."
+    },
+    {
+      "key": "solaceon",
+      "origin": "crimson:solaceon-entrance",
+      "destination": "interior:I17",
+      "requires_facts": [
+        "survey_rank:2"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Mesma entrada no entorno em Crimson."
+    },
+    {
+      "key": "valor",
+      "origin": "crimson:valor-islet",
+      "destination": "interior:I18",
+      "requires_facts": [
+        "clan_ally"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Entrada e retorno na mesma ilha."
+    },
+    {
+      "key": "acuity",
+      "origin": "alabaster:acuity-islet",
+      "destination": "interior:I32",
+      "requires_facts": [
+        "clan_ally"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Entrada e retorno na mesma ilha."
+    },
+    {
+      "key": "tidal-south",
+      "origin": "cobalt:tranquility-cove",
+      "destination": "interior:I19:south",
+      "requires_facts": [
+        "ride:basculegion"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Acessa o ramo sul pelo mar, sem teleporte a Seagrass."
+    },
+    {
+      "key": "tidal-north",
+      "origin": "cobalt:seagrass-haven",
+      "destination": "interior:I19:north",
+      "requires_facts": [
+        "ride:basculegion"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Acessa o ramo norte; verificar continuidade do túnel."
+    },
+    {
+      "key": "oreburrow-north",
+      "origin": "obsidian:grueling-grove",
+      "destination": "interior:I15:north",
+      "requires_facts": [],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Uma das duas bocas atestadas no catálogo visual."
+    },
+    {
+      "key": "oreburrow-south",
+      "origin": "obsidian:heartwood",
+      "destination": "interior:I15:south",
+      "requires_facts": [],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Segunda boca em Heartwood, sem teleporte direto."
+    },
+    {
+      "key": "lava-dome",
+      "origin": "cobalt:firespit-island",
+      "destination": "interior:I22",
+      "requires_facts": [
+        "plate_investigations_open",
+        "ride:basculegion"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "A pista de Heatran no pós-jogo não abre durante a missão de Arcanine."
+    },
+    {
+      "key": "wayward",
+      "origin": "coronet:wayward-cave-approach",
+      "destination": "interior:I23",
+      "requires_facts": [
+        "survey_rank:4"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Primeira travessia com Ingo. A boca oposta requer as duas saídas e retorno verificados."
+    },
+    {
+      "key": "quarry",
+      "origin": "coronet:ancient-quarry-approach",
+      "destination": "interior:I24",
+      "requires_facts": [
+        "survey_rank:4"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Primeira travessia após Ingo. Não saltar a pedreira via atalho."
+    },
+    {
+      "key": "primeval",
+      "origin": "coronet:primeval-grotto-approach",
+      "destination": "interior:I25",
+      "requires_facts": [
+        "first_legend"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Minério da Origin Ball; não presumir passagem por fora da entrada."
+    },
+    {
+      "key": "stone-portal",
+      "origin": "coronet:stone-portal-approach",
+      "destination": "interior:I26",
+      "requires_facts": [
+        "red_chain"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Acesso pelo norte ao Temple of Sinnoh só com continuidade confirmada."
+    },
+    {
+      "key": "snowpoint",
+      "origin": "alabaster:snowpoint-temple-entrance",
+      "destination": "interior:I14-1F",
+      "requires_facts": [
+        "survey_rank:5"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Sabi e quebra-cabeças não são substituídos por uma passagem."
+    },
+    {
+      "key": "regigigas",
+      "origin": "interior:I14-1F",
+      "destination": "interior:I14-B1F",
+      "requires_facts": [
+        "plate_investigations_open"
+      ],
+      "requires_missions": [],
+      "scope": "draft",
+      "native": {
+        "source": null,
+        "arrival": null,
+        "return": null,
+        "proof": null
+      },
+      "note": "Além das flags, exigir Stone, Icicle e Iron Plate efetivas; entrada e retorno distintos dos andares superiores."
+    }
+  ]
+}
