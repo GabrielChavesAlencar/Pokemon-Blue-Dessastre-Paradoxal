@@ -21,4 +21,7 @@ jobs:
           ruby --version
           ruby -c payload/Data/blue-paldea-opening/NativePort.rb
           ruby -c native_port_fixture.rb
+          ruby -c payload/Data/blue-paldea-opening/Entries.rb
+          ruby -c native_entries_fixture.rb
           ruby native_port_fixture.rb
+          ruby native_entries_fixture.rb

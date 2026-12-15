@@ -51,7 +51,7 @@ module BluePocoPaldeaNative
       exact!(file,hash,2_000_000)
       result[file] = hash
     end
-    raise "Paldea incomplete bundle" unless result.size == 272
+    raise "Paldea incomplete bundle" unless result.size == 273
     result.freeze
   end
 
