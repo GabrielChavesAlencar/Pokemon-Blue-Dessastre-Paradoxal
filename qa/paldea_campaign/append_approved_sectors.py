@@ -32,7 +32,8 @@ def append_sectors(base,archive,out,sites,prior_receipt,prior_count,receipt,mark
     shutil.copytree(base,out)
     ids={m for m,_,_ in sites}
     require(len(ids)==len(sites),"Repeated source map")
-    entries=set()
+    entries={}
+    used_files=set()
     rows=[]
     changed=set()
     for mid,owner,parts in sites:
@@ -60,8 +61,11 @@ def append_sectors(base,archive,out,sites,prior_receipt,prior_count,receipt,mark
         top=h
         for path,spec in parts:
             expected=[n for n,v in enumerate(idx) if any(a["file"]==path for a in v["files"])]
-            require(len(expected)==1 and expected[0] not in entries,"An approved sheet was counted twice")
-            entries.add(expected[0])
+            require(len(expected)==1 and path not in used_files,"An approved file was counted twice")
+            key_index=expected[0]
+            require(entries.get(key_index,mid)==mid,"An approved sheet cannot have multiple owners")
+            entries[key_index]=mid
+            used_files.add(path)
             art,meta=crop(archive,idx,path)
             sw,sh=meta["tiles"]
             dry={(x+cursor,y) for x,y in reviewed(art,spec)}
@@ -111,6 +115,6 @@ def append_sectors(base,archive,out,sites,prior_receipt,prior_count,receipt,mark
     subprocess.run(["ruby","-c",str(out/"raster.rb")],check=True)
     require(all(p.read_bytes()==(out/"Data"/p.name).read_bytes() for p in (base/"Data").iterdir()
                 if "Data/"+p.name not in changed),"An unrelated map or shared table changed")
-    (out/receipt).write_text(json.dumps({"maps":rows,"new_approved_arts_mounted":len(entries),"portals":0,
+    (out/receipt).write_text(json.dumps({"maps":rows,"new_approved_arts_mounted":len(entries),"mounted_sectors":len(used_files),"portals":0,
                            "campaign_installed":False},indent=2)+"\n",encoding="utf-8")
     print(marker,len(entries),len(rows),sum(s["dry_cells"] for row in rows for s in row["sectors"]))
