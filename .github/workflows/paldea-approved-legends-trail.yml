@@ -5,6 +5,7 @@ on:
     paths:
       - 'qa/paldea_campaign/*paldea_legends_trail*'
       - 'qa/paldea_campaign/stage_approved_legends_trail.py'
+      - 'qa/paldea_campaign/stage_approved_legends_ingress.py'
       - '.github/workflows/paldea-approved-legends-trail.yml'
 permissions:
   contents: read
@@ -161,9 +162,13 @@ jobs:
           python qa/paldea_campaign/stage_approved_asado_titan.py --base "$RUNNER_TEMP/paldea-levincia-iono" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-asado-story"
           ruby qa/paldea_campaign/test_paldea_legends_trail.rb
           python qa/paldea_campaign/stage_approved_legends_trail.py --base "$RUNNER_TEMP/paldea-asado-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-legends-trail"
+          python qa/paldea_campaign/stage_approved_medali_larry.py --base "$RUNNER_TEMP/paldea-legends-trail" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-legends-medali"
+          python qa/paldea_campaign/stage_approved_legends_ingress.py --base "$RUNNER_TEMP/paldea-legends-medali" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-legends-ingress"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-legends-trail-source-receipt
-          path: ${{ runner.temp }}/paldea-legends-trail/legends-trail-story-receipt.json
+          path: |
+            ${{ runner.temp }}/paldea-legends-trail/legends-trail-story-receipt.json
+            ${{ runner.temp }}/paldea-legends-ingress/legends-trail-ingress-receipt.json
           if-no-files-found: error
           retention-days: 14
