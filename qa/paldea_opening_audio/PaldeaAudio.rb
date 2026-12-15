@@ -5,7 +5,14 @@ module BluePocoPaldeaAudio
            8012=>27, 8013=>27, 8014=>27, 8027=>3,
            8028=>9, 8029=>15, 8031=>32}.freeze
   WILD = {8028=>10, 8012=>21, 8013=>21, 8014=>21}.freeze
-  TRACKS = (FIELD.values + WILD.values + [11,39,40]).uniq.sort.freeze
+  # Verified in the SHA-sealed v2 opening Story.rb; from-type queries
+  # lack actor names and do not grant a named encounter override.
+  RIVALS = {
+    8000=>[:PALDEAN_SV_NEMONA,"Nemona",7].freeze,
+    8012=>[:PALDEAN_SV_NEMONA,"Nemona",7].freeze,
+    8028=>[:PALDEA_QA_ARVEN,"Arven",19].freeze
+  }.freeze
+  TRACKS = (FIELD.values + WILD.values + RIVALS.values.map(&:last) + [11,39,40]).uniq.sort.freeze
   GLOBAL = {wild: "wild", trainer: "trainer", wild_victory: "wildVictory", trainer_victory: "trainerVictory"}.freeze
   FOREGROUND = [:wild, :trainer].freeze
   MAX_ASSET_BYTES = 32 * 1024 * 1024
@@ -39,14 +46,23 @@ module BluePocoPaldeaAudio
     (cue.respond_to?(:name) && cue.name.to_s.empty?) ||
       BlueMusic.entry("global",GLOBAL.fetch(kind))&.[](1)=="mute"
   end
-  def self.resolve(kind, prior)
+  def self.named_opponent_cue(id, candidate)
+    row=RIVALS[id]
+    return nil unless row && defined?(NPCTrainer)
+    opponents=candidate.is_a?(Array) ? candidate : [candidate]
+    return nil unless opponents.length==1 && opponents.first.is_a?(NPCTrainer)
+    opponent=opponents.first
+    return nil unless opponent.trainer_type==row[0] && opponent.name==row[1]
+    row[2]
+  end
+  def self.resolve(kind, prior, opponent=nil)
     id=current_id
     return prior unless active?(id)
     return prior if scripted?(kind) || deliberate_mute?(prior,kind) || explicit_paldea?(prior)
     number = case kind
              when :wild then WILD[id]
              when :wild_victory then 11 if WILD.key?(id)
-             when :trainer then 39
+             when :trainer then named_opponent_cue(id,opponent) || 39
              when :trainer_victory then 40
              end
     number ? (audio(number,!FOREGROUND.include?(kind)) || prior) : prior
@@ -74,7 +90,7 @@ module BluePocoPaldeaAudio
       BluePocoPaldeaAudio.resolve(:wild,super)
     end
     def pbGetTrainerBattleBGM(*args,**kw)
-      BluePocoPaldeaAudio.resolve(:trainer,super)
+      BluePocoPaldeaAudio.resolve(:trainer,super,args[0])
     end
     def pbGetTrainerBattleBGMFromType(*args,**kw)
       BluePocoPaldeaAudio.resolve(:trainer,super)
