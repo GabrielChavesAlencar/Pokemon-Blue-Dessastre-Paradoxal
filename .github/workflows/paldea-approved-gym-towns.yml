@@ -1,8 +1,11 @@
 name: Paldea - montar cidades e recepções dos oito ginásios (QA)
 on:
   push:
-    branches: [qa/mapid-paldea-approved-campaign]
+    branches: [qa/mapid-paldea-approved-campaign, qa/paldea-base-campaign-resume-20261215]
     paths:
+      - 'qa/paldea_campaign/stage_approved_kofu_gym.py'
+      - 'qa/paldea_campaign/*paldea_cascarrafa_kofu.rb'
+      - 'qa/paldea_campaign/witness_klawf_trial_native.rb'
       - 'qa/paldea_campaign/stage_approved_kofu_links.py'
       - 'qa/paldea_campaign/paldea_kofu_transit.rb'
       - 'qa/paldea_campaign/stage_approved_kofu_transit.py'
@@ -189,6 +192,9 @@ jobs:
           python qa/paldea_campaign/stage_approved_kofu_market.py --base "$RUNNER_TEMP/paldea-kofu-approaches" --out "$RUNNER_TEMP/paldea-kofu-market"
           python qa/paldea_campaign/stage_approved_kofu_transit.py --base "$RUNNER_TEMP/paldea-kofu-market" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-transit"
           python qa/paldea_campaign/stage_approved_kofu_links.py --base "$RUNNER_TEMP/paldea-kofu-transit" --out "$RUNNER_TEMP/paldea-kofu-links"
+          ruby -c qa/paldea_campaign/witness_klawf_trial_native.rb
+          ruby qa/paldea_campaign/test_paldea_cascarrafa_kofu.rb
+          python qa/paldea_campaign/stage_approved_kofu_gym.py --base "$RUNNER_TEMP/paldea-kofu-links" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-gym"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -225,5 +231,6 @@ jobs:
             ${{ runner.temp }}/paldea-kofu-market/kofu-market-receipt.json
             ${{ runner.temp }}/paldea-kofu-transit/kofu-transit-receipt.json
             ${{ runner.temp }}/paldea-kofu-links/kofu-road-links-receipt.json
+            ${{ runner.temp }}/paldea-kofu-gym/kofu-gym-receipt.json
           if-no-files-found: error
           retention-days: 14
