@@ -1,0 +1,63 @@
+name: Paldea cove pair on the signed opening map
+on:
+  push:
+    branches: [qa/paldea-area-zero-stations-20261215]
+    paths:
+      - '.github/workflows/paldea-cove-pair-on-signed-opening.yml'
+      - 'qa/paldea_campaign/stage_paldea_cove_legendary_pair.py'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  map-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      PYTHONPATH: qa/paldea_campaign:qa/mapid_lab:scripts/regions
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read only the signed opening artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: '16878002536'
+          SOURCE_SHA: c87bcbd7d6b72a00fbbf25f9504da144d362b548de85c231015077e6be218227
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ID/zip" -o "$RUNNER_TEMP/opening.zip"
+          printf '%s  %s\n' "$SOURCE_SHA" "$RUNNER_TEMP/opening.zip" | sha256sum -c -
+      - name: Stage two callbacks without replacing other events or map tiles
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          from stage_paldea_cove_legendary_pair import mount
+          root = Path(os.environ["RUNNER_TEMP"])
+          with ZipFile(root / "opening.zip") as archive:
+              files = [f for f in archive.infolist() if not f.is_dir()]
+              matches = [f for f in files if f.filename == "Data/Map8028.rxdata" or f.filename.endswith("/Data/Map8028.rxdata")]
+              if len(matches) != 1:
+                  raise ValueError("Expected exactly one native Cabo Poco map")
+              raw = archive.read(matches[0])
+          event, patch = mount(raw)
+          out = root / "paldea-cove-pair"
+          (out / "Data").mkdir(parents=True)
+          (out / "Data/Map8028.rxdata").write_bytes(patch)
+          result = {"mapid": 8028, "event": event, "original_sha256": sha256(raw).hexdigest(),
+                    "output_sha256": sha256(patch).hexdigest(), "native_playtest": False,
+                    "runtime_installed": False, "source_artifact": 16878002536}
+          (out / "proof.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("MAPID_PALDEA_COVE_PAIR_MAP_STAGED", result)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-cove-pair-signed-event-staging
+          path: ${{ runner.temp }}/paldea-cove-pair
+          retention-days: 5
