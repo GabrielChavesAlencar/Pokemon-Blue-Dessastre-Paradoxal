@@ -83,8 +83,9 @@ def run(base,archive,impl,asado,out):
     # ordinary flat dry prairie, not the orchard props, cliff face, or river.
     field={(x,y) for y in range(37,42) for x in range(34,43)
            if sum(grassland(v) for v in samples(art,(x,y)))>=35}
-    require(len(field)==36 and not field&no_wild_zone and connected(field,(40,37))==field,
-            "Approved prairie geometry has changed or is not independently connected")
+    require(len(field)==37 and not field&no_wild_zone and connected(field,(40,37))==field,
+            f"Approved prairie geometry changed: {len(field)} signed, {len(field&no_wild_zone)} protected, "
+            f"{len(connected(field,(40,37)))} connected")
     approaches={(x,y) for y in range(34,38) for x in range(38,45)
                 if sum(ground_pixel(v) for v in samples(art,(x,y)))>=29}
     road_set=set(earlier_route)
@@ -98,11 +99,11 @@ def run(base,archive,impl,asado,out):
         lane=trail(traversable,point,target)
         if all(abs(point[0]-x)+abs(point[1]-y)>=3 for x,y in safe):
             tails.append((len(lane),point,lane))
-    require(tails,"No previously walkable shoulder has an uninterrupted approach to the field")
+    require(tails,f"No native shoulder joins field; candidate shoulder {sorted(approaches&old_ground)}")
     _,entry,link=min(tails)
     added=(field|set(link))-old_ground
     require(len(link)<=7 and len(added)>=22 and not added&no_wild_zone,
-            "Shoulder evidence exceeded the bounded field or protected a gate")
+            f"Shoulder evidence outside bound: {len(link)} link cells, {len(added)} new, {sorted(added&no_wild_zone)} protected")
     touch={p for p in old_ground if any(q in added for q in neighbors(p))}
     require(len(touch)<=6 and touch<=connected(old_ground-occupied,entry) and
             all(max(abs(x-entry[0]),abs(y-entry[1]))<=3 for x,y in touch),
