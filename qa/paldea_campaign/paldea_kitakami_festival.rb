@@ -164,6 +164,10 @@ module PaldeaKitakamiFestival
     ctx=live(id,event)
     case kind
     when :family
+      if defined?(PaldeaKitakamiCrystal) && PaldeaKitakamiCrystal.ready?(ctx[:global],ctx[:bag]) &&
+         [nil,:cluster].include?(PaldeaKitakamiCrystal.phase(ctx[:global]))
+        return PaldeaKitakamiCrystal.on_scene(id,event,:family)
+      end
       family(**ctx,items:method(:register),talk:-> (which) {
         if which==:prepare
           pbMessage("Avó: Este é seu Cartão de Estilo Verde. Venha participar do Festival das Máscaras!")
