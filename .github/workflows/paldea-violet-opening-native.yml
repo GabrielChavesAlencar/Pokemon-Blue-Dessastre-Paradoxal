@@ -1,4 +1,4 @@
-name: Paldea Violet - preparar testemunha do prólogo (QA)
+name: Paldea Violet - validar prólogo e caminhos provinciais no Game.exe (Windows QA)
 on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
@@ -115,3 +115,69 @@ jobs:
           path: ${{ runner.temp }}/paldea-native-overlay
           if-no-files-found: error
           retention-days: 3
+  windows-native:
+    needs: preflight
+    concurrency:
+      group: paldea-approved-opening-native-windows
+      cancel-in-progress: false
+    runs-on: windows-2022
+    timeout-minutes: 34
+    env:
+      PYTHONPATH: .
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paldea-violet-native-overlay
+          path: ${{ runner.temp }}/paldea-native-overlay
+      - name: Baixar base do motor e renderizador para cópia descartável
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $env:GIT_CONFIG_COUNT = '2'
+          $env:GIT_CONFIG_KEY_0 = 'core.longpaths'
+          $env:GIT_CONFIG_VALUE_0 = 'true'
+          $env:GIT_CONFIG_KEY_1 = 'http.version'
+          $env:GIT_CONFIG_VALUE_1 = 'HTTP/1.1'
+          $game = Join-Path $env:RUNNER_TEMP 'paldea-native-game'
+          $rev = 'ff6091b23603b3298ad72a7584b02a51e1d01c0e'
+          if (Test-Path $game) { throw 'Pasta de QA já existe.' }
+          git init --quiet $game
+          if ($LASTEXITCODE) { throw 'init' }
+          git -C $game sparse-checkout init --cone
+          if ($LASTEXITCODE) { throw 'sparse init' }
+          git -C $game sparse-checkout set Audio Data Fonts Graphics PBS Plugins
+          if ($LASTEXITCODE) { throw 'sparse set' }
+          git -C $game remote add origin https://github.com/HazyCrazy/Pokemon-Decades.git
+          if ($LASTEXITCODE) { throw 'remote' }
+          git -C $game fetch --depth=1 --filter=blob:none origin $rev
+          if ($LASTEXITCODE) { throw 'fetch' }
+          git -C $game checkout -q --detach FETCH_HEAD
+          if ($LASTEXITCODE -or (git -C $game rev-parse HEAD) -ne $rev) { throw 'Donor pin' }
+          $archive = Join-Path $env:RUNNER_TEMP 'paldea-native-mesa.7z'
+          $dest = Join-Path $env:RUNNER_TEMP 'paldea-native-mesa'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') { throw 'Mesa SHA-256 incorreto.' }
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $archive "-o$dest" -y | Out-Null
+          if ($LASTEXITCODE) { throw 'Falha ao extrair Mesa.' }
+      - name: Validar prólogo de Violet, Miraidon e os dois caminhos provinciais
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { throw 'Pillow' }
+          python qa/paldea_campaign/paldea_violet_campaign_native.py run "$env:RUNNER_TEMP/paldea-native-game" "$env:RUNNER_TEMP/paldea-native-overlay" "$env:RUNNER_TEMP/paldea-native-mesa" "$env:RUNNER_TEMP/paldea-native-report.json" --intro
+          if ($LASTEXITCODE) { throw 'Sem evidência do motor nativo.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-violet-native-report
+          path: ${{ runner.temp }}/paldea-native-report.json
+          if-no-files-found: error
+          retention-days: 14

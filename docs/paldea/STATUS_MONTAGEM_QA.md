@@ -7,7 +7,7 @@ A origem das artes é [o índice aprovado, fixado por revisão](https://github.c
 |---|---:|---|
 | Entradas de arte montadas parcialmente em cópia de QA | 164/164 | Colisão completa, conexões, programação e provas de motor onde aplicável |
 | Entradas com terreno testado no Game.exe | 60/164 | 104 entradas sem essa prova de terreno |
-| História validada em uma mesma partida | Até o Desafio da Azeitona em Cortondo | Batalha da Katy, demais ginásios, Titãs, Equipe Star, Área Zero, Kitakami e Blueberry |
+| História validada em uma mesma partida | Até o Desafio da Azeitona, com vitória da Katy usando equipe controlada de QA | Balanceamento com equipe natural, demais ginásios, Titãs, Equipe Star, Área Zero, Kitakami e Blueberry |
 | Campanha principal liberada | Não | Integração e testes ponta a ponta, sem exceções que pulem etapas |
 
 As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cavernas. Não são 164 MapIDs. Entradas de múltiplos setores ou estados mantêm a arte aprovada; quando a comprovação só cobre um piso ou uma faixa seca, o restante permanece fechado. Mapas de QA com geometria montada não são destinos instalados na campanha principal.
@@ -22,7 +22,7 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 
 - [Game.exe: saídas de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49529733947): bloqueio antes da Caça ao Tesouro e ida/volta para Sul 2 e Sul 3 após os convites.
 - [Game.exe: Desafio da Azeitona](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531805705): acesso, inscrição, movimento físico e persistência no meio e ao término da prova. Não inclui a batalha da Katy.
-- [Katy em Cortondo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49532303326): arena e progressão da insígnia/MT021 programadas na cópia isolada; sem vitória no motor comprovada.
+- [Katy em Cortondo](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49532303326): arena e progressão da insígnia/MT021 programadas na cópia isolada; [Game.exe aprovou a batalha e a persistência da recompensa](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49537576403), usando uma equipe temporária de QA só na luta e restaurando a equipe original antes de salvar.
 - [Kofu e a prova do leilão](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196): carteira, condições e lances cobertos por teste unitário; sem mapa/nativo nessa rodada. O vínculo com o cais e o NPC do mercado já foi testado [estaticamente](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49537935584), sem caminhada contínua no motor.
 - [Kitakami, primeiro lote de terreno no Game.exe](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458): 14 artes comprovadas, em 13 MapIDs. O teste confirmou movimento, bloqueio e raster, sem usar campanha ou save.
 
@@ -31,5 +31,5 @@ As 164 entradas são 62 conjuntos exteriores, 32 interiores e 70 pranchas de cav
 
 Para publicar a campanha falta provar a progressão real, as duas variantes e cada retorno de mapa com saves descartáveis. Este trabalho não altera a main, o instalador, o Android nem saves pessoais.
 - [Kitakami Road e Mossui](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49539177322): as artes se alinham em 383 de 390 amostras. Corredores de 55 e 29 tiles montados nas folhas 8064 e 8063. Viagem, passagens e porta do Centro Comunitário continuam fechadas.
-- [Kofu: estradas entre Cascarrafa, Asado e Porto Marinada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49538728625): quatro ligações condicionais passaram na checagem estática. A porta do ginásio continua fechada.
+- [Kofu: estradas entre Cascarrafa, Asado e Porto Marinada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49538728625): quatro ligações condicionais passaram na checagem estática. A entrega da carteira no exterior também [passou na checagem](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49539725857); a porta do ginásio continua fechada.
 - [Violet: prólogo até as duas saídas de Mesagoza](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49538728693): preparação da prova corrigida e aprovada no Linux. A versão Miraidon ainda precisa da rodada no Game.exe.
