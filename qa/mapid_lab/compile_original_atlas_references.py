@@ -223,7 +223,7 @@ def main():
         bitmap,report=render(source,region)
         # Do not publish the donor's graphics or create a live Graphics folder.
         expected={"KANTO":"2215f71d35c1942e310b3d6daebe7056592f81882aa917e6bdded26d0b96ee62",
-                  "HOENN":"2dd9ee2fd204b1a8750d4ee1d88af22ab3db38d8f3f14455ae6d6706d7ad"}
+                  "HOENN":"2dd9ee2fd204b1a8750d4ee1d88af22cf87ab3db38d8f3f14455ae6d6706d7ad"}
         assert report["rgba_pixel_sha256"]==expected[region], region
         report["rendered_rgba_png_sha256"]=digest(bitmap)
         report["section_count"]=len(geometry)
