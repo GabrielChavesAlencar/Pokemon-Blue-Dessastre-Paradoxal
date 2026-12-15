@@ -1,0 +1,309 @@
+{
+  "schema": "hisui-reward-routes-v1",
+  "routes": {
+    "poke_ball:20": {
+      "type": "item",
+      "item": "poke_ball",
+      "count": 20,
+      "source": {
+        "mission": 2,
+        "step": "starter"
+      }
+    },
+    "hisui_pokedex": {
+      "type": "item",
+      "item": "hisui_pokedex",
+      "count": 1,
+      "source": {
+        "mission": 3,
+        "step": "dex"
+      }
+    },
+    "celestica_flute": {
+      "type": "item",
+      "item": "celestica_flute",
+      "count": 1,
+      "source": {
+        "mission": 7,
+        "step": "ride"
+      }
+    },
+    "mind_plate": {
+      "type": "item",
+      "item": "mind_plate",
+      "count": 1,
+      "source": {
+        "mission": 7,
+        "step": "ride"
+      }
+    },
+    "insect_plate": {
+      "type": "item",
+      "item": "insect_plate",
+      "count": 1,
+      "source": {
+        "mission": 7,
+        "step": "quell"
+      }
+    },
+    "wall_fragment": {
+      "type": "item",
+      "item": "wall_fragment",
+      "count": 1,
+      "source": {
+        "mission": 8,
+        "step": "recover-fragment"
+      }
+    },
+    "earth_plate": {
+      "type": "item",
+      "item": "earth_plate",
+      "count": 1,
+      "source": {
+        "mission": 8,
+        "step": "calm-ursaluna"
+      }
+    },
+    "meadow_plate": {
+      "type": "item",
+      "item": "meadow_plate",
+      "count": 1,
+      "source": {
+        "mission": 8,
+        "step": "quell"
+      }
+    },
+    "splash_plate": {
+      "type": "item",
+      "item": "splash_plate",
+      "count": 1,
+      "source": {
+        "mission": 10,
+        "step": "ride"
+      }
+    },
+    "flame_plate": {
+      "type": "item",
+      "item": "flame_plate",
+      "count": 1,
+      "source": {
+        "mission": 10,
+        "step": "quell"
+      }
+    },
+    "toxic_plate": {
+      "type": "item",
+      "item": "toxic_plate",
+      "count": 1,
+      "source": {
+        "mission": 11,
+        "step": "climb"
+      }
+    },
+    "zap_plate": {
+      "type": "item",
+      "item": "zap_plate",
+      "count": 1,
+      "source": {
+        "mission": 11,
+        "step": "quell"
+      }
+    },
+    "sky_plate": {
+      "type": "item",
+      "item": "sky_plate",
+      "count": 1,
+      "source": {
+        "mission": 12,
+        "step": "roof"
+      }
+    },
+    "eternal_ice": {
+      "type": "item",
+      "item": "eternal_ice",
+      "count": 1,
+      "source": {
+        "mission": 12,
+        "step": "eternal-ice"
+      }
+    },
+    "icicle_plate": {
+      "type": "item",
+      "item": "icicle_plate",
+      "count": 1,
+      "source": {
+        "mission": 12,
+        "step": "quell"
+      }
+    },
+    "mesprits_plume": {
+      "type": "item",
+      "item": "mesprits_plume",
+      "count": 1,
+      "source": {
+        "mission": 14,
+        "step": "trial"
+      }
+    },
+    "azelfs_fang": {
+      "type": "item",
+      "item": "azelfs_fang",
+      "count": 1,
+      "source": {
+        "mission": 15,
+        "step": "trial"
+      }
+    },
+    "uxies_claw": {
+      "type": "item",
+      "item": "uxies_claw",
+      "count": 1,
+      "source": {
+        "mission": 16,
+        "step": "trial"
+      }
+    },
+    "red_chain": {
+      "type": "item",
+      "item": "red_chain",
+      "count": 1,
+      "source": {
+        "mission": 17,
+        "step": "forge"
+      }
+    },
+    "origin_ore": {
+      "type": "item",
+      "item": "origin_ore",
+      "count": 1,
+      "source": {
+        "mission": 18,
+        "step": "ore"
+      }
+    },
+    "stone_plate": {
+      "type": "item",
+      "item": "stone_plate",
+      "count": 1,
+      "source": {
+        "mission": 20,
+        "step": "alpha"
+      }
+    },
+    "draco_plate": {
+      "type": "item",
+      "item": "draco_plate",
+      "count": 1,
+      "source": {
+        "mission": 21,
+        "step": "plate"
+      }
+    },
+    "iron_plate": {
+      "type": "item",
+      "item": "iron_plate",
+      "count": 1,
+      "source": {
+        "mission": 22,
+        "step": "heatran"
+      }
+    },
+    "dread_plate": {
+      "type": "item",
+      "item": "dread_plate",
+      "count": 1,
+      "source": {
+        "mission": 23,
+        "step": "cresselia"
+      }
+    },
+    "blank_plate": {
+      "type": "item",
+      "item": "blank_plate",
+      "count": 1,
+      "source": {
+        "mission": 24,
+        "step": "regigigas"
+      }
+    },
+    "fist_plate": {
+      "type": "item",
+      "item": "fist_plate",
+      "count": 1,
+      "source": {
+        "mission": 25,
+        "step": "rematch"
+      }
+    },
+    "spooky_plate": {
+      "type": "item",
+      "item": "spooky_plate",
+      "count": 1,
+      "source": {
+        "mission": 26,
+        "step": "giratina"
+      }
+    },
+    "azure_flute": {
+      "type": "item",
+      "item": "azure_flute",
+      "count": 1,
+      "source": {
+        "mission": 26,
+        "step": "giratina"
+      }
+    },
+    "legend_plate": {
+      "type": "item",
+      "item": "legend_plate",
+      "count": 1,
+      "source": {
+        "mission": 27,
+        "step": "arceus"
+      }
+    }
+  },
+  "excluded": {
+    "handled_or_temporary": [
+      "arc_phone",
+      "practice_ball_loan:50",
+      "survey_uniform",
+      "survey_sandals",
+      "balm:kleavor",
+      "balm:lilligant",
+      "basculegion_food",
+      "balm:arcanine",
+      "balm:electrode",
+      "balm:avalugg",
+      "origin_ball",
+      "pixie_plate"
+    ],
+    "story_state_only": [
+      "practice_complete",
+      "first_night",
+      "starter:rowlet_or_cyndaquil_or_oshawott",
+      "survey_corps_member",
+      "poke_ball_recipe",
+      "craft_poke_ball_validated",
+      "survey_rank:1",
+      "ride:wyrdeer",
+      "survey_rank:2",
+      "ride:ursaluna",
+      "arezu_found",
+      "survey_rank:3",
+      "ride:basculegion",
+      "survey_rank:4",
+      "ride:sneasler",
+      "survey_rank:5",
+      "ride:braviary",
+      "jubilife_banished",
+      "clan_ally:adaman_or_irida",
+      "first_legend:adaman_dialga_or_irida_palkia",
+      "red_chain_broken",
+      "counterpart:adaman_origin_palkia_or_irida_origin_dialga",
+      "credits_rolled",
+      "plate_investigations_open",
+      "arceus"
+    ]
+  }
+}

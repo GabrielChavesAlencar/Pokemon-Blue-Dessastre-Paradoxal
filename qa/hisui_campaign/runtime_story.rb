@@ -5,8 +5,9 @@ module Hisui
   # Calls the host-neutral campaign logic from audited native events. The host
   # supplies synchronous handlers, which return evidence only after real engine actions.
   class StoryRuntime
-    def initialize(port:, catalog:, bindings:, handlers:, ready:)
+    def initialize(port:, catalog:, bindings:, handlers:, ready:, after_commit: nil)
       @port, @catalog, @bindings, @handlers, @ready = port, catalog, bindings, handlers, ready
+      @after_commit = after_commit
       @busy = false
     end
 
@@ -53,11 +54,14 @@ module Hisui
         return :hisui_not_ready unless @ready.call(args, @port.progress) == true
         evidence = action.call(args)
         return :hisui_cancelled unless evidence.is_a?(Hash)
-        if id == 26 && step_key == "volo"
-          return @port.progress.finish_volo_chain(evidence)
-        end
-        @port.story_result(map_id: map_id, mission: id, step_key: step_key, place: place,
-                           kind: kind, evidence: evidence, actor: step["actor"])
+        result = if id == 26 && step_key == "volo"
+                   @port.progress.finish_volo_chain(evidence)
+                 else
+                   @port.story_result(map_id: map_id, mission: id, step_key: step_key, place: place,
+                                      kind: kind, evidence: evidence, actor: step["actor"])
+                 end
+        @after_commit&.call(args, result) if [:advanced, :completed].include?(result)
+        result
       ensure
         @busy = false
       end

@@ -1,0 +1,77 @@
+{
+  "schema": "hisui-material-candidates-v1",
+  "active": false,
+  "note": "Pontos propostos para adaptação Blue, não coordenadas ou espólios provados do jogo original. Recargas esperam ciclo de campo respaldado pelo motor.",
+  "nodes": [
+    {
+      "key": "aspiration-apricorn",
+      "region": "obsidian",
+      "place": "aspiration-hill",
+      "item": "apricorn",
+      "method": "tree",
+      "cadence": "cycle",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "aspiration-tumblestone",
+      "region": "obsidian",
+      "place": "aspiration-hill",
+      "item": "tumblestone",
+      "method": "ore",
+      "cadence": "cycle",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "horseshoe-apricorn",
+      "region": "obsidian",
+      "place": "horseshoe-plains",
+      "item": "apricorn",
+      "method": "tree",
+      "cadence": "cycle",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "grueling-tumblestone",
+      "region": "obsidian",
+      "place": "grueling-grove",
+      "item": "tumblestone",
+      "method": "ore",
+      "cadence": "cycle",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "deertrack-wood",
+      "region": "obsidian",
+      "place": "deertrack-path",
+      "item": "wood",
+      "method": "pickup",
+      "cadence": "once",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "heartwood-wood",
+      "region": "obsidian",
+      "place": "the-heartwood",
+      "item": "wood",
+      "method": "pickup",
+      "cadence": "once",
+      "count": 1,
+      "placement": "requires_native_review"
+    },
+    {
+      "key": "pantry-wood",
+      "region": "obsidian",
+      "place": "natures-pantry",
+      "item": "wood",
+      "method": "pickup",
+      "cadence": "once",
+      "count": 1,
+      "placement": "requires_native_review"
+    }
+  ]
+}
