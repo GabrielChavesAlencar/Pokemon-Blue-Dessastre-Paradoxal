@@ -31,9 +31,10 @@ module PaldeaAreaZeroFinaleScene
             "O programa de defesa assumiu o controle da máquina do tempo."
           when :protocol_won
             "Seu companheiro venceu. O programa de defesa foi interrompido."
+          when :outro_ready
+            "O retorno à Academia ainda não está ligado nesta versão de teste."
           when :retry
-            role==:farewell ? "O retorno à Academia ainda não está ligado nesta versão de teste." :
-              "A máquina continua ativa. Prepare-se para tentar novamente."
+            "A máquina continua ativa. Prepare-se para tentar novamente."
           when :locked
             role==:protocol ? "É preciso derrotar a inteligência artificial primeiro." : nil
           end
