@@ -69,13 +69,15 @@ jobs:
           ids=proof.fetch("scope").transform_keys(&:to_i)
           pins={21=>proof.fetch("protected_unchanged").fetch("Audio/BGM/Blue_Kanto_FRLG_21.ogg")}
           [25,40].each { |n| pins[n]=proof.fetch("after").fetch("Audio/BGM/Blue_Kanto_FRLG_#{n}.ogg") }
+          crypto=Object.new
+          def crypto.sha256(raw); Digest::SHA256.hexdigest(raw); end
           Dir.mktmpdir("celadon-source-qa") do |room|
             Dir.chdir(room) do
               FileUtils.mkdir_p "Audio/BGM"
               FileUtils.cp original, "Audio/BGM/"
               [25,40].each { |n| FileUtils.cp File.join(out,"overlay/Audio/BGM/Blue_Kanto_FRLG_#{n}.ogg"),"Audio/BGM/" }
               maps=ids.transform_values{|row| Room.new(row.fetch("name"))}
-              need BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              need BluePocoCeladonMusic.install!(crypto,pins,maps)
               ids.each do |id,row|
                 entry=GameMap.new(id)
                 need BlueMusic.apply_map(entry)==:original_return
@@ -93,13 +95,13 @@ jobs:
               need custom.music==["mine",true]
               BlueMusic.prefs={}
               File.binwrite("Audio/BGM/Blue_Kanto_FRLG_40.ogg","tampered")
-              need !BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              need !BluePocoCeladonMusic.install!(crypto,pins,maps)
               bad=GameMap.new(372); BlueMusic.apply_map(bad)
               keep=GameMap.new(381); BlueMusic.apply_map(keep)
               need bad.music==["native fallback",false]
               need keep.music==["Blue_Kanto_FRLG_25",true]
               maps[381]=Room.new("Unrelated")
-              need !BluePocoCeladonMusic.install!(Digest::SHA256,pins,maps)
+              need !BluePocoCeladonMusic.install!(crypto,pins,maps)
               denied=GameMap.new(381); BlueMusic.apply_map(denied)
               need denied.music==["native fallback",false]
               need BlueMusic.singleton_class.ancestors.count(BluePocoCeladonMusic::Overworld)==1
