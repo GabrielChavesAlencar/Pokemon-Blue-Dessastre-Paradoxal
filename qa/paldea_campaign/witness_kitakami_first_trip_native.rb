@@ -4,6 +4,7 @@ module PaldeaKitakamiMossuiNative
   V=PaldeaKitakamiVisit
   M=PaldeaMossuiOpening
   G=PaldeaExpansionGate
+  S=PaldeaMossuiStudy
   MARKER="PALDEA_APPROVED_NATIVE_KITAKAMI_MOSSUI_OK".freeze
   INVITATION="Briar: A Academia vai fazer um estudo de campo em Kitakami. Quer viajar comigo agora?".freeze
   D=P::DELTA
@@ -17,6 +18,13 @@ module PaldeaKitakamiMossuiNative
     private
     def pbMessage(line,*args,&block)
       n=PaldeaKitakamiMossuiNative
+      if [n::S::REST,n::S::BACK,n::S::REVISIT].include?(line)
+        n::P.need(args==[[_INTL("Yes"),_INTL("No")],2] && !block && [0,1].include?(n.choice),
+                  "Unexpected Mossui Study confirmation")
+        picked=n.choice
+        n.choice=nil
+        return picked
+      end
       if line==n::INVITATION
         n::P.need(args==[["Viajar","Agora não"],1] && !block && [0,1].include?(n.choice),
                   "Unexpected Briar invitation prompt")
@@ -97,16 +105,26 @@ module PaldeaKitakamiMossuiNative
            else :sent_to_mossui
            end
     P.need(V.phase(save)==wanted,"Wrong trip phase after #{stage}")
-    if %w[kit_carmine_result kit_center_entered kit_center_return kit_center_reentered kit_caretaker].include?(stage)
+    if stage.start_with?("kit_study_") ||
+       %w[kit_carmine_result kit_center_entered kit_center_return kit_center_reentered kit_caretaker].include?(stage)
       P.need(M.outcome(save)==:won && M.center_access?(save) && $player.money==@cash+728,
              "Carmine win did not unlock the room or keep the exact one-time prize")
     else
       P.need(M.outcome(save).nil? && !M.center_access?(save),"Community Center unlocked before Carmine")
     end
+    study=case stage
+          when "kit_caretaker" then :checked_in
+          when "kit_study_rest" then :rested
+          else stage.start_with?("kit_study_") ? :briefed : nil
+          end
+    P.need(S.phase(save)==study && $bag.quantity(S::ITEM)==(study==:briefed ? 1 : 0),
+           "Mossui study milestone or exact Roto-Stick count missing")
+    if [:rested,:briefed].include?(study)
+      P.need($player.party.first.hp==$player.party.first.totalhp,"Mossui recovery did not heal the real starter")
+    end
   end
 
   def self.run
-    P.run
     P.need(P.pos==[8002,98,46],"Violet prefix did not finish at the expected Mesagoza exit")
     path=File.realpath(ENV.fetch("PALDEA_NATIVE_PROFILE"))
     nonce=ENV.fetch("PALDEA_NATIVE_NONCE")
@@ -136,7 +154,9 @@ module PaldeaKitakamiMossuiNative
                current.name==label && [$game_player.x+dx,$game_player.y+dy]==[tx,ty],
                "Kitakami scenario hit wrong actual event: #{label}")
         @choice=1 if step=="kit_trip_declined"
-        @choice=0 if step=="kit_trip_accepted"
+        @choice=0 if %w[kit_trip_accepted kit_study_rest kit_study_home kit_study_revisit].include?(step)
+        @choice=1 if step=="kit_study_home_declined"
+        $player.party.first.hp=1 if step=="kit_study_rest"
         start_fixture if step=="kit_carmine_result"
         begin
           $game_player.turn_generic(dir)
@@ -172,8 +192,8 @@ module PaldeaKitakamiMossuiNative
         raise "Unexpected QA operation #{op}"
       end
     end
-    P.need(actions==15 && loads==5 && walks>80 && @trace[:starts]==1 && @trace[:moves]>=3 &&
-           @trace[:ends]==[[1,1,[0,0,0]]] && latest=="kit_caretaker",
+    P.need(actions==22 && loads==7 && walks>80 && @trace[:starts]==1 && @trace[:moves]>=3 &&
+           @trace[:ends]==[[1,1,[0,0,0]]] && latest=="kit_study_revisit",
            "Missing native battle, full walk, or save/reload evidence")
     File.binwrite("Data/paldea-native-kitakami-witness.tsv",[nonce,MARKER,walks,actions,loads,@trace[:moves]].join("\t")+"\n")
     puts MARKER

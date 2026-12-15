@@ -83,7 +83,18 @@ def plan(root):
     action(FRONT,OUTSIDE_CAP,door,"kit_center_reentered",(MOSSUI,ARRIVAL))
     action(COUNTER,CARETAKER,"Paldea: Mossui Community Center caretaker [QA]","kit_caretaker",(MOSSUI,COUNTER))
     save()
-    require(count==15 and state==(MOSSUI,COUNTER),"Missing story proof steps")
+    caretaker="Paldea: Mossui Community Center caretaker [QA]"
+    action(COUNTER,CARETAKER,caretaker,"kit_study_rest",(MOSSUI,COUNTER))
+    action(COUNTER,CARETAKER,caretaker,"kit_study_briefed",(MOSSUI,COUNTER))
+    save()
+    action(ARRIVAL,INSIDE_CAP,"Paldea: Mossui Community Center exit [QA]","kit_study_exit",(MOSSUI,FRONT))
+    action((1,30),(1,31),back,"kit_study_road",(ROAD,(41,21)))
+    briar="Paldea: Briar on Kitakami Road [QA]"
+    action((27,59),(28,59),briar,"kit_study_home_declined",(ROAD,(27,59)))
+    action((27,59),(28,59),briar,"kit_study_home",(ACADEMY,(18,13)))
+    save()
+    action((18,13),(18,12),school,"kit_study_revisit",(ROAD,(27,59)))
+    require(count==22 and state==(ROAD,(27,59)),"Missing story proof steps")
     return ("\n".join(rows)+"\n").encode("ascii")
 
 

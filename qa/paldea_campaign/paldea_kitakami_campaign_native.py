@@ -16,7 +16,7 @@ from mount_approved_cabo_poco_path import loads
 from scripts.official_rules.prepare_restore import Marshal,RubyString,dump
 
 REV="ff6091b23603b3298ad72a7584b02a51e1d01c0e"
-REF="refs/heads/qa/mapid-paldea-approved-campaign"
+REFS={"refs/heads/qa/mapid-paldea-approved-campaign","refs/heads/qa/mapid-paldea-dlcs-20261215"}
 REPO="GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal"
 MARK="PALDEA_APPROVED_OPENING_NATIVE_GEOMETRY_OK"
 ANCHORS=[
@@ -133,7 +133,7 @@ def inject(raw,*,intro=False):
 """
     if intro:
         block=block.replace("paldea_approved_opening_native.rb","witness_violet_opening_native.rb").replace(
-            "PaldeaApprovedOpeningNative.run",'load "Data/witness_kitakami_first_trip_native.rb"\n      PaldeaKitakamiMossuiNative.run')
+            "PaldeaApprovedOpeningNative.run",'PaldeaApprovedIntroNative.run\n      load "Data/witness_kitakami_first_trip_native.rb"\n      PaldeaKitakamiMossuiNative.run')
     mains[0][2]=RubyString(zlib.compress(old.replace(anchor,block+anchor).encode("utf-8")))
     return b"\x04\x08"+dump(s)
 
@@ -141,7 +141,7 @@ def run(game,fixture,mesa,report,*,intro=False):
     temp=Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     game,fixture,mesa=(p.resolve(strict=True) for p in (game,fixture,mesa))
     need(os.name=="nt" and os.environ.get("GITHUB_ACTIONS")=="true" and
-         os.environ.get("GITHUB_REF")==REF and os.environ.get("GITHUB_REPOSITORY")==REPO and
+         os.environ.get("GITHUB_REF") in REFS and os.environ.get("GITHUB_REPOSITORY")==REPO and
          game==temp/"paldea-native-game" and fixture==temp/"paldea-native-overlay"
          and report.resolve()==temp/"paldea-native-report.json" and not report.exists(),"Runner isolation failed")
     expected=read(fixture/"manifest.json")
@@ -257,17 +257,17 @@ def run(game,fixture,mesa,report,*,intro=False):
         suffix=(profile/"kitakami.tsv").read_text(encoding="ascii").splitlines()[len(plan):]
         need(challenge==nonce and kit_marker=="PALDEA_APPROVED_NATIVE_KITAKAMI_MOSSUI_OK" and
              int(k_walk)==sum(row.startswith("walk\t") for row in suffix) and
-             (int(k_actions),int(k_loads))==(15,5) and 3<=int(k_moves)<16,
+             (int(k_actions),int(k_loads))==(22,7) and 3<=int(k_moves)<16,
              "Missing genuine native continuation in Kitakami")
         result.update(opening_marker=marker,marker=kit_marker,kitakami_walk=int(k_walk),kitakami_events=int(k_actions),
                       kitakami_reopens=int(k_loads),carmine_native_moves=int(k_moves))
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
                   mapids=sorted(ids),campaign_tested=False,
-                  story_playthrough_tested=False,scope="Same Violet New Game through one native controlled Carmine win and caretaker, no ending" if intro else "terrain only",
+                  story_playthrough_tested=False,scope="Same Violet New Game through one native controlled Carmine win, rest, Roto-Stick, and Academy return/re-entry, no ending" if intro else "terrain only",
                   save_files_written=len(list((profile/"saves").iterdir())) if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"Violet to Mossui: one controlled Carmine fight, reciprocal doors and save/reopen" if intro else "native motion and raster only")
+    print(result["marker"],"Violet to Mossui: one controlled Carmine fight, Roto-Stick and reciprocal Academy travel with save/reopen" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)
