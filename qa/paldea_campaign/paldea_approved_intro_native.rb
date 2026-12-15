@@ -1,10 +1,11 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_COVE_RESCUE_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_GROTTO_EXIT_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
-         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true],"tutorial"=>[true,true,true],"caught"=>[true,true,true],"cove"=>[true,true,true],"fed"=>[true,true,true]}.freeze
+         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true],"tutorial"=>[true,true,true],"caught"=>[true,true,true],"cove"=>[true,true,true],"fed"=>[true,true,true],"g1"=>[true,true,true],"g2"=>[true,true,true],
+         "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
@@ -25,7 +26,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return CHOICES.fetch(line)
     end
-    if [VERSION_PROMPT,FOOD_PROMPT].include?(line)
+    if [VERSION_PROMPT,FOOD_PROMPT,DROP_PROMPT].include?(line)
       expected_args=line==VERSION_PROMPT ? [PaldeaOpeningCovePath::CHOICES,3] : [["Sim","Não"],2]
       need(args==expected_args && !block && @cove_choice && @cove_choice[0]==line,
            "Unexpected native cove choice #{line.inspect}")
@@ -34,7 +35,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return answer
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -60,6 +61,17 @@ module PaldeaApprovedIntroNative
     "Um grito ecoa da enseada. Ao se aproximar, você escorrega pelo barranco.",
     "A passagem ainda está fechada.",FOOD_PROMPT,FOOD_PROMPT,
     "O Pokémon come o sanduíche, recupera as forças e segue em direção à gruta."
+  ].freeze
+
+  DROP_PROMPT="Descer para a trilha do farol?".freeze
+  GROTTO_DIALOGUE=[
+    "Koraidon parte a rocha e olha para trás, esperando por você.",
+    "Um grupo de Houndour cerca a passagem. O rugido de Koraidon faz o grupo recuar.",
+    "Koraidon parte outra rocha, abrindo caminho para a próxima câmara.",
+    "Um Houndoom encurrala você! Antes que seu Pokémon consiga atacar, Koraidon salta para protegê-lo.",
+    "Koraidon leva você para fora da gruta. Nemona chama do outro lado da passagem!",
+    "Nemona: Que susto! Pegue esta TM032. Ela ensina Swift. Vamos seguir pela trilha até o farol.",
+    DROP_PROMPT
   ].freeze
 
   def self.capture_scope?
@@ -263,8 +275,9 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
-    cove=%w[cove fed].include?(state)
-    fed=state=="fed"
+    progress={"g1"=>1,"g2"=>2,"g3"=>3,"rescued"=>4,"swift"=>4}.fetch(state,0)
+    cove=%w[cove fed].include?(state) || progress>0
+    fed=cove && state!="cove"
     lesson=cove || %w[tutorial caught].include?(state)
     captured=rows[PaldeaOpeningCapture::DONE]==true && rows[PaldeaOpeningCapture::CAUGHT]==true
     finished_farewell=lesson || state=="gift"
@@ -313,6 +326,22 @@ module PaldeaApprovedIntroNative
              $game_self_switches[[8028,actor.id,"A"]] && !$game_self_switches[[8028,actor.id,"B"]],
              "Unexpected cove actor or version flags")
       end
+    end
+    phase=rows.fetch(PaldeaOpeningGrotto::FIELD,0)
+    need(phase==progress,"Grotto story phase #{phase}, expected #{progress}")
+    if $game_map.map_id==8029
+      actors=$game_map.events.values.select { |e| PaldeaOpeningGrotto::ROLES.first(3).include?(e.name) }
+      need(actors.size==3 && actors.all? { |e|
+        cleared=PaldeaOpeningGrotto::ROLES.index(e.name)<progress
+        !!$game_self_switches[[8029,e.id,"A"]]==cleared && (!!e.character_name.to_s.empty?)==cleared
+      },"First three native Grotto blockers did not clear in order")
+    end
+    @prior_tm=$bag.quantity(PaldeaOpeningLedge::TM) if state=="rescued"
+    if state=="swift"
+      need(PaldeaOpeningLedge.complete?($PokemonGlobal) && $bag.quantity(PaldeaOpeningLedge::TM)==@prior_tm+1 &&
+           GameData::Item.get(PaldeaOpeningLedge::TM).move==:SWIFT,"Swift was not given once")
+    else
+      need(!rows[PaldeaOpeningLedge::GIFT],"Swift was awarded before the ledge")
     end
     if lesson
       need(rows[PaldeaOpeningCapture::READY]==true,"Tutorial didn't grant the initial Poké Balls")
@@ -380,7 +409,7 @@ module PaldeaApprovedIntroNative
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
          PaldeaOpeningStarter.current_state($PokemonGlobal)==before,
          "Intro didn't survive a true save/reload")
-    flags("fed")
+    flags("swift")
   end
 
   def self.run
@@ -405,7 +434,7 @@ module PaldeaApprovedIntroNative
     @battle_trace={starts:0,moves:0,finished:[]}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==16 && rows.count { |r| r.first=="touch" }==14 &&
+    need(rows.count { |r| r.first=="action" }==24 && rows.count { |r| r.first=="touch" }==14 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -440,6 +469,8 @@ module PaldeaApprovedIntroNative
           @cove_choice=[VERSION_PROMPT,0]
         elsif label==PaldeaOpeningCove::NAME
           @cove_choice=[FOOD_PROMPT,state=="fed" ? 0 : 1]
+        elsif label==PaldeaOpeningLedge::DROP && state=="swift"
+          @cove_choice=[DROP_PROMPT,0]
         end
         @capture_armed=(label==PaldeaOpeningCapture::NPC)
         @pre_capture_balls||=$bag.quantity(:POKEBALL) if @capture_armed
@@ -456,14 +487,14 @@ module PaldeaApprovedIntroNative
         flags(state)
         triggers+=1
       when "save"
-        flags("fed")
+        flags("swift")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("fed")
+    flags("swift")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -477,8 +508,8 @@ module PaldeaApprovedIntroNative
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(6)==COVE_DIALOGUE &&
-         walked>30 && triggers==30 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(13)==COVE_DIALOGUE+GROTTO_DIALOGUE &&
+         walked>30 && triggers==38 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")

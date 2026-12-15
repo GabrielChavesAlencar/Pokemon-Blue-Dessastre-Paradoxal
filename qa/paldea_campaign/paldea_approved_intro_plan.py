@@ -11,6 +11,12 @@ CLIFF="Paldea: cliff discovery [QA]"
 PARTNER="Paldea: companion in the lower cove [QA]"
 MOUTH="Paldea: lower mouth to Inlet Grotto [QA]"
 RETURN="Paldea: lower mouth to Poco Path [QA]"
+ROCK1="Paldea: guide breaks first rock [QA]"
+PACK="Paldea: guide disperses Houndour [QA]"
+ROCK2="Paldea: guide breaks second rock [QA]"
+RESCUE="Paldea: Houndoom rescue [QA]"
+LEDGE="Paldea: Nemona at upper grotto ledge [QA]"
+DROP="Paldea: one-way drop to lighthouse road [QA]"
 GATE="Paldea: gate to Poco Path [QA]"
 BACK="Paldea: return to Cabo Poco [QA]"
 FAREWELL="Paldea: Mom's farewell [QA]"
@@ -36,8 +42,18 @@ def plan(root):
     def movement(end):
         nonlocal position
         floor,rows=scanned[mid]
-        ignored={k for k,v in rows.items() if v.attrs["@name"].decode() in passed and
-                 v.attrs["@pages"][0].attrs["@through"] and k in floor}
+        ignored=set()
+        for k,v in rows.items():
+            name=v.attrs["@name"].decode()
+            if name not in passed or k not in floor: continue
+            pages=v.attrs["@pages"]
+            if name in (ROCK1,PACK,ROCK2):
+                condition=pages[-1].attrs["@condition"].attrs
+                if len(pages)!=2 or not pages[-1].attrs["@through"] or not condition["@self_switch_valid"] or condition["@self_switch_ch"]!=b"A":
+                    raise ValueError("Wrong cleared Grotto page for "+name)
+                ignored.add(k)
+            elif pages[0].attrs["@through"]:
+                ignored.add(k)
         reachable=(floor-set(rows))|ignored
         reachable|={position}
         if end not in reachable: raise ValueError(f"Target obstructed {mid} {end}")
@@ -68,7 +84,7 @@ def plan(root):
         eventid=obj["@id"]
         lines.append((mode,direction,*dest,mid,eventid,*target,label,state))
         mid,position=dest[0],tuple(dest[1:])
-        if label in {MOM,CLAVELL}: passed.add(label)
+        if label in {MOM,CLAVELL,ROCK1,PACK,ROCK2}: passed.add(label)
 
     # The player attempts the gear early, then performs the authentic order.
     trigger("action",GEAR,(18,12),(19,12),0,(HOME,18,12),"none")
@@ -99,8 +115,16 @@ def plan(root):
     trigger("action",PARTNER,(11,58),(12,58),0,(POCO,11,58),"cove")
     trigger("action",PARTNER,(11,58),(12,58),0,(POCO,11,58),"fed")
     trigger("touch",MOUTH,(10,55),(10,54),1,(CAVE,31,52),"fed")
-    lines.append(("save",CAVE,31,52))
     trigger("touch",RETURN,(31,52),(31,53),1,(POCO,10,55),"fed")
     trigger("touch",MOUTH,(10,55),(10,54),1,(CAVE,31,52),"fed")
+    trigger("action",ROCK1,(30,38),(30,37),0,(CAVE,30,38),"g1")
+    trigger("action",PACK,(29,28),(29,27),0,(CAVE,29,28),"g2")
+    trigger("action",ROCK2,(28,23),(28,22),0,(CAVE,28,23),"g3")
+    trigger("action",RESCUE,(26,15),(26,14),0,(POCO,35,19),"rescued")
+    trigger("action",DROP,(34,19),(33,19),0,(POCO,34,19),"rescued")
+    trigger("action",LEDGE,(35,19),(35,20),0,(POCO,35,19),"swift")
+    trigger("action",LEDGE,(35,19),(35,20),0,(POCO,35,19),"swift")
+    trigger("action",DROP,(34,19),(33,19),0,(POCO,32,19),"swift")
+    lines.append(("save",POCO,32,19))
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
