@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+require_relative "runtime_events"
+
+module Hisui
+  # Calls the host-neutral campaign logic from audited native events. The host
+  # supplies synchronous handlers, which return evidence only after real engine actions.
+  class StoryRuntime
+    def initialize(port:, catalog:, bindings:, handlers:)
+      @port, @catalog, @bindings, @handlers = port, catalog, bindings, handlers
+      @busy = false
+    end
+
+    def interact(map_id:, event_id:)
+      map = @port.bind(map_id)
+      return :pass_to_base unless map
+      return :hisui_busy if @busy
+      row = @bindings[[map_id, event_id]]
+      return :hisui_unbound unless row.is_a?(Hash) && row["owner"] == REGION &&
+                                   row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/)
+      id, step_key, place = row.values_at("mission", "step", "place")
+      mission = @catalog.missions[id]
+      return :hisui_unbound unless mission && Array(map["places"]).include?(place)
+      steps = mission.fetch("steps")
+      step = steps.find { |candidate| candidate["key"] == step_key && candidate["place"] == place }
+      return :hisui_unbound unless step
+      return :hisui_completed if @port.progress.completed.include?(id)
+
+      kind = step.fetch("kind")
+      action = @handlers[kind]
+      return :hisui_handler_missing unless action.respond_to?(:call)
+
+      current = @port.progress.current_step(id)
+      if current.nil?
+        return :hisui_not_ready unless step.equal?(steps.first) || (id == 21 && steps.first(3).include?(step))
+        return :hisui_not_ready unless @port.progress.begin_mission(id) == :started
+        current = @port.progress.current_step(id)
+      end
+      if id == 21 && steps.first(3).include?(step) && steps.first(3).include?(current)
+        return :hisui_completed if @port.progress.fact?("caught:#{step.fetch('battle')}")
+      else
+        return :hisui_not_ready unless current.equal?(step)
+      end
+
+      args = {
+        mission: id, key: step_key, map_id: map_id, place: place, actor: step["actor"],
+        requirements: Array(step["requires"]).dup.freeze, grants: Array(step["grant"]).dup.freeze,
+        battle_key: step["battle"], fight: @catalog.fight(step["battle"], clan: @port.progress.clan)
+      }.freeze
+      @busy = true
+      begin
+        evidence = action.call(args)
+        return :hisui_cancelled unless evidence.is_a?(Hash)
+        @port.story_result(map_id: map_id, mission: id, step_key: step_key, place: place,
+                           kind: kind, evidence: evidence, actor: step["actor"])
+      ensure
+        @busy = false
+      end
+    end
+  end
+
+  # A stepping portal is separate from the encounter trigger. The adapter submits
+  # the actual position; neither the player's next map nor coordinates are user input.
+  class GateRuntime
+    DIRECTIONS = [2, 4, 6, 8].freeze
+
+    def initialize(port:, gates:, passable:, transfer:)
+      @port, @gates, @passable, @transfer = port, gates, passable, transfer
+      @busy = false
+    end
+
+    def cross(map_id:, event_id:, x:, y:)
+      return :pass_to_base unless @port.bind(map_id)
+      return :hisui_busy if @busy
+      gate = @gates[[map_id, event_id]]
+      return :hisui_unbound unless verified?(gate) && gate["source"] == [x, y]
+      target = gate["arrival"]
+      return :hisui_blocked unless target.is_a?(Array) && target.length == 4 && target.all? { |v| v.is_a?(Integer) }
+      destination, tx, ty, direction = target
+      return :hisui_blocked unless @port.bind(destination) && DIRECTIONS.include?(direction)
+      back = @gates[[destination, gate["return_event"]]]
+      return :hisui_blocked unless verified?(back) && back["return_event"] == event_id &&
+                                   back["arrival"].is_a?(Array) && back["arrival"][0] == map_id
+      return :hisui_not_ready unless Array(gate["requires_facts"]).all? { |v| @port.progress.fact?(v) }
+      return :hisui_not_ready unless Array(gate["requires_missions"]).all? { |v| @port.progress.completed.include?(v) }
+      return :hisui_blocked unless @passable.call(destination, tx, ty) == true
+
+      @busy = true
+      begin
+        @transfer.call(destination, tx, ty, direction) == true ? :hisui_transferred : :hisui_blocked
+      ensure
+        @busy = false
+      end
+    end
+
+    private
+
+    def verified?(row)
+      row.is_a?(Hash) && row["owner"] == REGION && row["physical_return_verified"] == true &&
+        row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/)
+    end
+  end
+end
