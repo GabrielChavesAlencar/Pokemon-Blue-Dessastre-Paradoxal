@@ -314,7 +314,7 @@ jobs:
           path: ${{ runner.temp }}/paldea-coastal-duel-source
           if-no-files-found: error
           retention-days: 10
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607a02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-dlc-source-receipts
           path: |
