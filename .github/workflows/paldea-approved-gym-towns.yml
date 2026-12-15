@@ -228,10 +228,21 @@ jobs:
           python qa/paldea_campaign/stage_approved_medali_larry.py --base "$RUNNER_TEMP/paldea-asado-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-medali-larry"
           ruby qa/paldea_campaign/test_paldea_montenevera_ryme.rb
           python qa/paldea_campaign/stage_approved_montenevera_ryme.py --base "$RUNNER_TEMP/paldea-medali-larry" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-montenevera-ryme"
+          mkdir "$RUNNER_TEMP/paldea-medali-handoff"
+          cp "$RUNNER_TEMP/paldea-medali-larry/Data/Map8009.rxdata" "$RUNNER_TEMP/paldea-medali-handoff/"
+          cp "$RUNNER_TEMP/paldea-medali-larry/medali-larry-receipt.json" "$RUNNER_TEMP/paldea-medali-handoff/"
+          (cd "$RUNNER_TEMP/paldea-medali-handoff" && sha256sum Map8009.rxdata medali-larry-receipt.json | tee SHA256SUMS)
           ruby qa/paldea_campaign/test_paldea_alfornada_tulip.rb
           python qa/paldea_campaign/stage_approved_alfornada_tulip.py --base "$RUNNER_TEMP/paldea-montenevera-ryme" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-alfornada-tulip"
           ruby qa/paldea_campaign/test_paldea_glaseado_grusha.rb
           python qa/paldea_campaign/stage_approved_glaseado_grusha.py --base "$RUNNER_TEMP/paldea-alfornada-tulip" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-glaseado-grusha"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: paldea-medali-map8009-exact-qa
+          path: ${{ runner.temp }}/paldea-medali-handoff/*
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
