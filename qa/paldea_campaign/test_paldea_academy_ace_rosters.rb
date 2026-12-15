@@ -4,7 +4,7 @@ require_relative "paldea_academy_ace_rosters"
 R=PaldeaAcademyAceRosters
 class TeraMon
   def initialize(kind); @kind=kind; @allowed=true; end
-  attr_writer :terastal_able
+  def terastal_able=(value); @allowed=value; end
   def tera_type; @kind; end
   def terastal_able?; @allowed; end
 end
