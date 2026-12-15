@@ -39,9 +39,9 @@ jobs:
           end
           module BlueMusic
             class << self
-              attr_accessor :prefs
+              attr_accessor :prefs, :battle_prefs
             end
-            def self.entry(scope, id); scope=="map" ? (prefs || {})[id] : nil; end
+            def self.entry(scope, id); scope=="map" ? (prefs || {})[id] : (battle_prefs || {})[id]; end
             def self.apply_map(game_map)
               map=game_map && game_map.instance_variable_get(:@map)
               return :nil_map unless map
@@ -51,6 +51,17 @@ jobs:
               :original_return
             end
           end
+          class Object
+            private
+            def pbGetTrainerBattleBGM(*); RPG::AudioFile.new("previous trainer cue",77,90); end
+            def pbGetTrainerBattleBGMFromType(*); RPG::AudioFile.new("previous type cue",77,90); end
+            def pbGetTrainerVictoryBGM(*); RPG::AudioFile.new("existing victory",77,90); end
+            def pbGetWildBattleBGM(*); RPG::AudioFile.new("existing wild",77,90); end
+          end
+          module BlueKantoPilot
+            def self.battle(type,name,key=nil,version=0); yield(type,name,key,version); end
+          end
+          Trainer=Struct.new(:trainer_type,:name)
           Room=Struct.new(:name)
           Sheet=Struct.new(:bgm,:autoplay_bgm)
           class GameMap
@@ -76,7 +87,7 @@ jobs:
               FileUtils.mkdir_p "Audio/BGM"
               FileUtils.cp original, "Audio/BGM/"
               [25,40].each { |n| FileUtils.cp File.join(out,"overlay/Audio/BGM/Blue_Kanto_FRLG_#{n}.ogg"),"Audio/BGM/" }
-              maps=ids.transform_values{|row| Room.new(row.fetch("name"))}
+              maps=ids.transform_values{|row| Room.new(row.fetch("name").b)}
               need BluePocoCeladonMusic.install!(crypto,pins,maps)
               ids.each do |id,row|
                 entry=GameMap.new(id)
@@ -106,9 +117,51 @@ jobs:
               need denied.music==["native fallback",false]
               need BlueMusic.singleton_class.ancestors.count(BluePocoCeladonMusic::Overworld)==1
               need Object.ancestors.none?{|x|x.to_s.include?("CeladonMusic")}
+              maps[381]=Room.new(ids.fetch(381).fetch("name").b)
+              FileUtils.cp File.join(out,"overlay/Audio/BGM/Blue_Kanto_FRLG_40.ogg"),"Audio/BGM/"
+              need BluePocoCeladonMusic.install!(crypto,pins,maps)
+              reuse=original.sub("_21.ogg","_27.ogg")
+              FileUtils.cp reuse,"Audio/BGM/"
+              pin27=proof.fetch("protected_unchanged").fetch("Audio/BGM/Blue_Kanto_FRLG_27.ogg")
+              need BluePocoCeladonMusic.install_erika!(crypto,pin27)
+              erika=:BLUE_KANTO_LEADER_ERIKA
+              target=Trainer.new(erika,"Erika")
+              guest=Trainer.new(:BLUE_KANTO_LASS,"Bridget")
+              reader=Object.new
+              $game_map=GameMap.new(381)
+              need reader.send(:pbGetTrainerBattleBGM,[target]).name=="previous trainer cue"
+              battle=proc do |type,name,key,version|
+                BlueKantoPilot.battle(type,name,key,version) do
+                  [reader.send(:pbGetTrainerBattleBGM,[target]).name,
+                   reader.send(:pbGetTrainerBattleBGMFromType,erika).name,
+                   reader.send(:pbGetTrainerBattleBGM,[guest]).name,
+                   reader.send(:pbGetTrainerVictoryBGM,[target]).name,
+                   reader.send(:pbGetWildBattleBGM).name]
+                end
+              end
+              original_cues=["previous trainer cue","previous type cue","previous trainer cue","existing victory","existing wild"]
+              erika_cues=["Blue_Kanto_FRLG_27","Blue_Kanto_FRLG_27","previous trainer cue","existing victory","existing wild"]
+              need battle.call(erika,"Erika","KANTO_124_001",0)==erika_cues
+              need battle.call(erika,"Erika","KANTO_124_001",1)==original_cues
+              need battle.call(erika,"Erika","KANTO_124_002",0)==original_cues
+              need battle.call(:BLUE_KANTO_LASS,"Bridget","KANTO_124_002",0)==original_cues
+              $game_map=GameMap.new(372)
+              need battle.call(erika,"Erika","KANTO_124_001",0)==original_cues
+              $game_map=GameMap.new(381)
+              BlueMusic.battle_prefs={"gym"=>["gym","mute",""]}
+              need battle.call(erika,"Erika","KANTO_124_001",0)==original_cues
+              BlueMusic.battle_prefs={}
+              begin
+                BlueKantoPilot.battle(erika,"Erika","KANTO_124_001",0){raise ArgumentError,"mock battle exit"}
+              rescue ArgumentError
+                need reader.send(:pbGetTrainerBattleBGM,[target]).name=="previous trainer cue"
+              end
+              File.binwrite("Audio/BGM/Blue_Kanto_FRLG_27.ogg","bad")
+              need !BluePocoCeladonMusic.install_erika!(crypto,pin27)
+              need battle.call(erika,"Erika","KANTO_124_001",0)==original_cues
             end
           end
-          puts "CE_PLAYBACK_ADAPTER_CHECKED 14 approved MapIDs; 13 non-Celadon controls; preserves explicit mute/custom and existing battle hooks; native_audio=false"
+          puts "CE_PLAYBACK_ADAPTER_CHECKED 14 approved MapIDs; 13 non-Celadon controls; preserves explicit mute/custom; exact Erika battle only; regular trainer, victory and wild untouched; native_audio=false"
           RUBY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
