@@ -7,7 +7,7 @@ module Hisui
   class OriginRuntime
     TEMPLE = "temple-of-sinnoh"
     HALL = "hall-of-origin"
-    FLUTE = "AZUREFLUTE"
+    FLUTE = :azure_flute # symbolic; the host resolves the installed item
 
     def initialize(port:, temple_id:, hall_id:, bag_has:, dex_complete:, prompt_phone:,
                    run_ascent:, start_balm_session:, play_challenge:, end_balm_session:)
@@ -28,7 +28,7 @@ module Hisui
         temple?(args) && hall_verified? && flute_and_dex?
       when "arceus"
         args[:map_id] == @hall_id && args[:place] == HALL && hall_verified? && flute_and_dex? &&
-          args[:battle_key] == "arceus_challenge" && args[:fight]
+          args[:battle_key] == "arceus_challenge" && !args[:fight].nil?
       else
         false
       end
@@ -46,7 +46,8 @@ module Hisui
     def flute_receipt(args)
       return nil unless args[:key] == "flute" && ready?(args, @port.progress)
       # Host must prove both maps, scoped transfer and safe arrival/return before
-      # animating the stairway, hauling the player, or producing this receipt.
+      # animating the stairway or producing this receipt. The host must enqueue
+      # the next event until StoryRuntime finishes recording the flute stage.
       return nil unless @run_ascent.call(@temple_id, @hall_id) == :arrived_with_verified_return
       { "confirmed" => true, "hisui_dex_all_non_mythicals" => true }
     end
