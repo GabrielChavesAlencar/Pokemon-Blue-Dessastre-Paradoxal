@@ -22,7 +22,7 @@ NURSE_GIT="48738162e9611f377cae56a40ca4d8cb76862a69"
 NURSE_SHA="4366424b12c83383fcbb63eaaaf39e54332145d717c8006b4735fb87f27c97e6"
 ACTORS=(
  ((37,24),(37,25),"Paldea: Nemona introduces the Los Platos Center [QA]","on_nemona","NPC_SV_Nemona"),
- ((39,24),(39,25),"Paldea: Los Platos nurse [QA]","on_nurse","NPC_SV_Nurse"),
+ ((38,24),(38,25),"Paldea: Los Platos nurse [QA]","on_nurse","NPC_SV_Nurse"),
 )
 def stage(base,archive,nurse,out):
     base,archive=(d.resolve(strict=True) for d in (base,archive))
