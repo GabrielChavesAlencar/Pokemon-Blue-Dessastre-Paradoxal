@@ -128,4 +128,42 @@ jobs:
           python qa/paldea_campaign/mount_approved_last_base_art.py --base "$RUNNER_TEMP/paldea-provincial-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-lighthouse-lab" --lighthouse
           python qa/paldea_campaign/stage_approved_provincial_approaches.py --base "$RUNNER_TEMP/paldea-lighthouse-lab" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-approaches"
           ruby -c qa/paldea_campaign/paldea_legends_trail.rb
-          python qa/paldea_campaign/survey_paldea_legends_trail.py --base "$RUNNER_TEMP/paldea-provincial-approaches" --archive .paldea-approved/docs/mapas-aprovados/paldea
+          ruby qa/paldea_campaign/test_paldea_provincial_travel.rb
+          python qa/paldea_campaign/stage_approved_provincial_travel.py --base "$RUNNER_TEMP/paldea-provincial-approaches" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-provincial-travel"
+          python qa/paldea_campaign/stage_approved_cortondo_trial.py --base "$RUNNER_TEMP/paldea-provincial-travel" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-trial"
+          ruby qa/paldea_campaign/test_paldea_cortondo_katy.rb
+          ruby qa/paldea_campaign/test_paldea_klawf_trial.rb
+          ruby qa/paldea_campaign/test_paldea_klawf_native_profile.rb
+          ruby qa/paldea_campaign/test_paldea_kofu_quest.rb
+          ruby qa/paldea_campaign/test_paldea_expansion_gate.rb
+          python qa/paldea_campaign/stage_approved_cortondo_approach.py --base "$RUNNER_TEMP/paldea-cortondo-trial" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-approach"
+          python qa/paldea_campaign/stage_approved_cortondo_katy.py --base "$RUNNER_TEMP/paldea-cortondo-approach" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-cortondo-katy"
+          python qa/paldea_campaign/stage_approved_klawf_approach.py --base "$RUNNER_TEMP/paldea-cortondo-katy" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-klawf-approach"
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/KLAWF.png" -o "$RUNNER_TEMP/paldea-klawf.png"
+          python qa/paldea_campaign/stage_approved_klawf_outdoors.py --base "$RUNNER_TEMP/paldea-klawf-approach" --out "$RUNNER_TEMP/paldea-klawf-outdoors" --asset "$RUNNER_TEMP/paldea-klawf.png"
+          python qa/paldea_campaign/stage_approved_klawf_den.py --base "$RUNNER_TEMP/paldea-klawf-outdoors" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-klawf-den"
+          python qa/paldea_campaign/stage_approved_kofu_approaches.py --base "$RUNNER_TEMP/paldea-klawf-den" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-approaches"
+          python qa/paldea_campaign/stage_approved_kofu_market.py --base "$RUNNER_TEMP/paldea-kofu-approaches" --out "$RUNNER_TEMP/paldea-kofu-market"
+          python qa/paldea_campaign/stage_approved_kofu_transit.py --base "$RUNNER_TEMP/paldea-kofu-market" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-transit"
+          python qa/paldea_campaign/stage_approved_kofu_links.py --base "$RUNNER_TEMP/paldea-kofu-transit" --out "$RUNNER_TEMP/paldea-kofu-links"
+          ruby -c qa/paldea_campaign/witness_klawf_trial_native.rb
+          ruby qa/paldea_campaign/test_paldea_cascarrafa_kofu.rb
+          python qa/paldea_campaign/stage_approved_kofu_gym.py --base "$RUNNER_TEMP/paldea-kofu-links" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kofu-gym"
+          python qa/paldea_campaign/stage_approved_artazon_road.py --base "$RUNNER_TEMP/paldea-kofu-gym" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-artazon-road"
+          ruby qa/paldea_campaign/test_paldea_artazon_sunflora.rb
+          curl -fsSL "https://raw.githubusercontent.com/HazyCrazy/Pokemon-Decades/ff6091b23603b3298ad72a7584b02a51e1d01c0e/Graphics/Characters/Followers/SUNFLORA.png" -o "$RUNNER_TEMP/paldea-sunflora.png"
+          python qa/paldea_campaign/stage_approved_artazon_sunflora.py --base "$RUNNER_TEMP/paldea-artazon-road" --archive .paldea-approved/docs/mapas-aprovados/paldea --donor "$RUNNER_TEMP/paldea-sunflora.png" --out "$RUNNER_TEMP/paldea-artazon-sunflora"
+          ruby qa/paldea_campaign/test_paldea_artazon_brassius.rb
+          python qa/paldea_campaign/stage_approved_artazon_brassius.py --base "$RUNNER_TEMP/paldea-artazon-sunflora" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-artazon-brassius"
+          ruby qa/paldea_campaign/test_paldea_levincia_iono.rb
+          python qa/paldea_campaign/stage_approved_levincia_iono.py --base "$RUNNER_TEMP/paldea-artazon-brassius" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-levincia-iono"
+          ruby qa/paldea_campaign/test_paldea_asado_titan.rb
+          python qa/paldea_campaign/stage_approved_asado_titan.py --base "$RUNNER_TEMP/paldea-levincia-iono" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-asado-story"
+          ruby qa/paldea_campaign/test_paldea_legends_trail.rb
+          python qa/paldea_campaign/stage_approved_legends_trail.py --base "$RUNNER_TEMP/paldea-asado-story" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-legends-trail"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-legends-trail-source-receipt
+          path: ${{ runner.temp }}/paldea-legends-trail/legends-trail-story-receipt.json
+          if-no-files-found: error
+          retention-days: 14
