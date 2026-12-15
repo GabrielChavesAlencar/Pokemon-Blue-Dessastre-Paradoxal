@@ -1,0 +1,516 @@
+{
+  "revision": "v02",
+  "approved_brt": "2026-12-15T12:12:21-03:00",
+  "layer_encoding": "row-major [tile,run]",
+  "checksums": {
+    "Interior general": "4676b506cd3b59014056e99ed8517cc9116a28a8c15f0728a4a0a8eeabedc440",
+    "Caves": "0e62c5731b40a9be632cf43a8d5bd28618008d9a4787204380a2fc6c27924e90",
+    "Ruins interior": "6859a06d9ccf43ed8ccc8fe62c527b14981ae8b273d761079c2a2155dc7ffa7b"
+  },
+  "entries": [
+    {
+      "tag": "I01",
+      "png": "I01.png",
+      "bytes": 3247,
+      "matrix": "I01.json",
+      "matrix_bytes": 2187,
+      "sha256": "1ea014fb4b316fcc2b064b9bf94aaa58717f3c6fae74e4117c8927a204153a84",
+      "matrix_sha256": "e034ee4b934c2619b9bbcf39b739dc5fc878811dd8bb9f32dbb0737e35709e22",
+      "size": [
+        20,
+        15
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I02",
+      "png": "I02.png",
+      "bytes": 9822,
+      "matrix": "I02.json",
+      "matrix_bytes": 6083,
+      "sha256": "d1560f086d97d9bd651bab632ce2c720274dff61b9c3be11d66756d856cdcbc1",
+      "matrix_sha256": "15e283c1262a4ee34de55e9a9ecadc162a1b9392dda35697a8ddef0b4a905d1c",
+      "size": [
+        37,
+        28
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I03",
+      "png": "I03.png",
+      "bytes": 8086,
+      "matrix": "I03.json",
+      "matrix_bytes": 4288,
+      "sha256": "181d271bc59a25f5a5bf6f8fbae7d21aaa16796e8c8bc4125ab83f6da8a95a54",
+      "matrix_sha256": "f9e0b42ffeca63461e8dc8a64b279d546a24de99870ece69ccf8f3b67c0177f1",
+      "size": [
+        37,
+        28
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I04",
+      "png": "I04.png",
+      "bytes": 7381,
+      "matrix": "I04.json",
+      "matrix_bytes": 3196,
+      "sha256": "3e37376117a690bfc49b576d333ca5d60616a567a392955020d718fe5f421a99",
+      "matrix_sha256": "e904d006a01d952f586b61b9e7e6450634b9c0762ac0d70ebf4e0ca7a56436de",
+      "size": [
+        37,
+        28
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I05",
+      "png": "I05.png",
+      "bytes": 6840,
+      "matrix": "I05.json",
+      "matrix_bytes": 3516,
+      "sha256": "04d94adbad145b1727098d9a59ed5c0876073849e07ed4922ed298780aa81f52",
+      "matrix_sha256": "9b8cb156903f5d8b0bf9e6263786e0b108d08f3f3005cac7eaa04d9a5b06fc9e",
+      "size": [
+        37,
+        28
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I06",
+      "png": "I06.png",
+      "bytes": 2345,
+      "matrix": "I06.json",
+      "matrix_bytes": 1689,
+      "sha256": "db2072b1f58db780b747f8de8e1bb0ea69b3981ddbce8a5d1c891f6f5857b97f",
+      "matrix_sha256": "a4bae10a293cbe9b10dc12530fa8069e1e7ce06c2f8a0a616e280f4dd1302431",
+      "size": [
+        19,
+        15
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I07",
+      "png": "I07.png",
+      "bytes": 1645,
+      "matrix": "I07.json",
+      "matrix_bytes": 1264,
+      "sha256": "4efc18e9b6b099b571def41bed63447a51ffe93726992674063df892df282b9f",
+      "matrix_sha256": "8b652968b1d790ca52e3410db3617686261e0cd57467adfa3f8c897d71fc4ea5",
+      "size": [
+        14,
+        13
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I08",
+      "png": "I08.png",
+      "bytes": 2953,
+      "matrix": "I08.json",
+      "matrix_bytes": 2149,
+      "sha256": "75bb43ba253aae1e43db4823c4656791ec718cb536e941317688868570f6c21f",
+      "matrix_sha256": "0c0c4ad07bb320e954694ee3b62bfc31e895ee740a186910ba46851617d77a58",
+      "size": [
+        17,
+        15
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I09",
+      "png": "I09.png",
+      "bytes": 2857,
+      "matrix": "I09.json",
+      "matrix_bytes": 1778,
+      "sha256": "b40bd3f379e4bc7a9e7bf466b0762b899982cb6799f99f0a1723981e192cc9ed",
+      "matrix_sha256": "6a4429adf88a1c6d5bc66056c6e94a563c4e374ec49b7bebfff371f5211d5d82",
+      "size": [
+        17,
+        15
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I10",
+      "png": "I10.png",
+      "bytes": 3115,
+      "matrix": "I10.json",
+      "matrix_bytes": 1893,
+      "sha256": "78fe9076ff11b79b7ccc979acf53f80912252e841ae94c8e0045467046268b2d",
+      "matrix_sha256": "df9ff2e1090caf1a02a320288efccfc2ce760fb46540c40038973847783b2b79",
+      "size": [
+        18,
+        16
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I11",
+      "png": "I11.png",
+      "bytes": 3317,
+      "matrix": "I11.json",
+      "matrix_bytes": 1813,
+      "sha256": "89862d4efdb4e3f27fd84ff877bbeb1c7e20f17a71df514a9fbe24c2be5baa1f",
+      "matrix_sha256": "76957cff48a2503c8ac194d10ecf163c70ba1044e6ac8006cc89c3758b116238",
+      "size": [
+        18,
+        17
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I12",
+      "png": "I12.png",
+      "bytes": 2301,
+      "matrix": "I12.json",
+      "matrix_bytes": 1670,
+      "sha256": "963985d76a1b98ca1948426498f726dba7950e1ea9f83015d466656247d88947",
+      "matrix_sha256": "3990cdef2f2afb4470ed9b561b166c6d983105c3fe39d32e663ceab03ecc0e4a",
+      "size": [
+        16,
+        14
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I13",
+      "png": "I13.png",
+      "bytes": 2292,
+      "matrix": "I13.json",
+      "matrix_bytes": 1675,
+      "sha256": "40eaa116f3e4fdc8cd178c79179ef135cb006118f1d40fc776534e2f06755dc1",
+      "matrix_sha256": "bef61f942a1cc4251fa03d6b2fce695d9905d259b5075c66717d0349c4a66743",
+      "size": [
+        16,
+        14
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I14-1F",
+      "png": "I14-1F.png",
+      "bytes": 4839,
+      "matrix": "I14-1F.json",
+      "matrix_bytes": 2725,
+      "sha256": "1912eb945c52cfc110579dd99ef270dea6355628ba0d4ab638d700d6c798bc7a",
+      "matrix_sha256": "1990cfbc94a439f42133d68613570eeaaeea4114f52426e31731257add3145ac",
+      "size": [
+        30,
+        22
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I14-2F",
+      "png": "I14-2F.png",
+      "bytes": 4414,
+      "matrix": "I14-2F.json",
+      "matrix_bytes": 2534,
+      "sha256": "d927eca7534afdcedef8a80c2343d9f1558dcc19f7ad766cc37e1f0abc324d5b",
+      "matrix_sha256": "56e1a97abe470f723928c86fd64dc631ffadf6b0abcf2048a06642b254db9098",
+      "size": [
+        28,
+        22
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I14-3F",
+      "png": "I14-3F.png",
+      "bytes": 5690,
+      "matrix": "I14-3F.json",
+      "matrix_bytes": 3063,
+      "sha256": "be9ce4527c4671c4560ebedf8bea0171343fbb77487a5ac94b1a1e1b2efbf657",
+      "matrix_sha256": "ff6351cd1281efaa24d2ee4c5c17079507c66accf6a164ce4e96095606ec6567",
+      "size": [
+        32,
+        24
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I14-4F",
+      "png": "I14-4F.png",
+      "bytes": 7451,
+      "matrix": "I14-4F.json",
+      "matrix_bytes": 3620,
+      "sha256": "771f7e8ae7723a69009e1fb3162a39fa6ca78388c13242f110840b0c1fad402c",
+      "matrix_sha256": "165e852bd14904a0613b384463d1193c4281fcd62ad951142eb289f9485cab8a",
+      "size": [
+        36,
+        28
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I14-B1F",
+      "png": "I14-B1F.png",
+      "bytes": 4093,
+      "matrix": "I14-B1F.json",
+      "matrix_bytes": 2275,
+      "sha256": "3bd7f9c27a0adab12065582f05c30efc17cd7e2bc116e588f08d3fd2a764844c",
+      "matrix_sha256": "c3db96dda2734c81257f6c3fe0414de7aed183ead4b84e34eaf67a04ff8c763a",
+      "size": [
+        24,
+        25
+      ],
+      "atlas": "Interior general"
+    },
+    {
+      "tag": "I15",
+      "png": "I15.png",
+      "bytes": 29073,
+      "matrix": "I15.json",
+      "matrix_bytes": 3711,
+      "sha256": "95aeb403fdfb985bfb4335d0e5d35184dcf3dfe50673ca9e6a5483ce0f4e9e62",
+      "matrix_sha256": "3a8aaef21a3799cc6a5a5bffd8155bf4055bb736bc1cd463d2d5b759e816cb6a",
+      "size": [
+        39,
+        49
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I16",
+      "png": "I16.png",
+      "bytes": 10204,
+      "matrix": "I16.json",
+      "matrix_bytes": 2548,
+      "sha256": "d4b905bd256101ddd44a45e17f0f60fdc6f21134b0991cb9c6b67c82a830585f",
+      "matrix_sha256": "779e9f0bc8da6e673ce3254650cd411b131cc62d948724a7e9bd01858a2d97f1",
+      "size": [
+        33,
+        34
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I17",
+      "png": "I17.png",
+      "bytes": 9142,
+      "matrix": "I17.json",
+      "matrix_bytes": 2626,
+      "sha256": "3a60c73a38c80b9ace2de46e33609673fd0a4753f3704b2417fa31d511d8bf22",
+      "matrix_sha256": "72ac0eb7860c108f4c2cd33320211c6fbef00fefab06e76412f3b10ef6e12447",
+      "size": [
+        40,
+        33
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I18",
+      "png": "I18.png",
+      "bytes": 10067,
+      "matrix": "I18.json",
+      "matrix_bytes": 2585,
+      "sha256": "e314d2abe61af60010947cf158c169ab902f344ede1d4bea41720fac0f0de729",
+      "matrix_sha256": "b2addff4ab718957aa2a9ecaf280f15b49cdd6571cc2fa55c9125af5bd18b517",
+      "size": [
+        35,
+        34
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I19",
+      "png": "I19.png",
+      "bytes": 12208,
+      "matrix": "I19.json",
+      "matrix_bytes": 3797,
+      "sha256": "087136ead6d678944cd1b8e73f94809076d5c433c9159fff2c2f2b566e2e7e6a",
+      "matrix_sha256": "ba23b63c75437852d408e4e491b15647c272587ee7756e7e5797db7fd3d2ad03",
+      "size": [
+        33,
+        37
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I20",
+      "png": "I20.png",
+      "bytes": 8424,
+      "matrix": "I20.json",
+      "matrix_bytes": 2279,
+      "sha256": "5ecbb760fce52d1f0fed911fa12a99b4a39b60021acc9a9d28217522e803d9e2",
+      "matrix_sha256": "5d3b4e22af8e04c440fd1b25fbb921ca09e8b381319023eaf56badadea861119",
+      "size": [
+        34,
+        32
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I21",
+      "png": "I21.png",
+      "bytes": 11602,
+      "matrix": "I21.json",
+      "matrix_bytes": 2853,
+      "sha256": "46d5de1cf645d5f810589520d8490121e23990eb0e9c1af882311cecd1c2d688",
+      "matrix_sha256": "d492d6dbcc3ea7d04c376761594a843b5957d155eb252073121b986421e24dfa",
+      "size": [
+        36,
+        35
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I22",
+      "png": "I22.png",
+      "bytes": 21019,
+      "matrix": "I22.json",
+      "matrix_bytes": 2781,
+      "sha256": "abf7ad4bea77171e9457a0b174549fab3bdc3cec81125e4a8b63d80c6822b1c9",
+      "matrix_sha256": "274dd70073a1d96513beea385b912a2210d5b7f77b3fb20571803df5fbd5d30e",
+      "size": [
+        39,
+        38
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I23",
+      "png": "I23.png",
+      "bytes": 27942,
+      "matrix": "I23.json",
+      "matrix_bytes": 4314,
+      "sha256": "a6b1b248dfdab6d2572e66813c3eae8c07c856cb1a6f35e6462910b1aba85276",
+      "matrix_sha256": "5cfcd960df81b0217e31f4a19382a2a859083990a513d3f1a4aaab09575f9aad",
+      "size": [
+        44,
+        34
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I24",
+      "png": "I24.png",
+      "bytes": 11127,
+      "matrix": "I24.json",
+      "matrix_bytes": 2824,
+      "sha256": "841945da998379e6bf75884a3c0bef401dcc05d9368a01c872ca302d8235063e",
+      "matrix_sha256": "1da5ba25e97d06208f48cc6823f77d77cb65bee156d7eee4aac772fa1cb0db86",
+      "size": [
+        42,
+        31
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I25",
+      "png": "I25.png",
+      "bytes": 14677,
+      "matrix": "I25.json",
+      "matrix_bytes": 2049,
+      "sha256": "33b04cb525fa246eedbe0b7d8a86382fbabeb1f489abac434561d0b565f836a0",
+      "matrix_sha256": "aa43a51ecca409f4a7547ea7cf1ab110b9f9b656f275cf7298f14cf7580d425a",
+      "size": [
+        35,
+        26
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I26",
+      "png": "I26.png",
+      "bytes": 5989,
+      "matrix": "I26.json",
+      "matrix_bytes": 1723,
+      "sha256": "139630c21bbc90b6bb1ed743459737b7e069e48d6c6bd59c0ff0f0f5c0a571bf",
+      "matrix_sha256": "0529977c14ae3786ea89193b80ec52f9ef099f6a0590ccac8a0a919b8fa386ad",
+      "size": [
+        22,
+        24
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I27",
+      "png": "I27.png",
+      "bytes": 27343,
+      "matrix": "I27.json",
+      "matrix_bytes": 6599,
+      "sha256": "0cf0d26e7937c54b4e9a1b1eafda71514e8ec6ff577f74a4cdcc69ba6c773bac",
+      "matrix_sha256": "7f147ad7f738ae29d4c4b6969df548e7583ac23a4a12e0e080265b49bd447eb6",
+      "size": [
+        44,
+        31
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I28",
+      "png": "I28.png",
+      "bytes": 17710,
+      "matrix": "I28.json",
+      "matrix_bytes": 4730,
+      "sha256": "eea5bde76211fa9b2d5a62e19ec8dbd89d42b8d3e1f5f87848d401f86fa995b4",
+      "matrix_sha256": "59e3575631629885bf3181c6c749d905ef5f59a05f154721b86f39eb044798ee",
+      "size": [
+        33,
+        26
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I29",
+      "png": "I29.png",
+      "bytes": 17222,
+      "matrix": "I29.json",
+      "matrix_bytes": 4092,
+      "sha256": "a8a6c6f86beaaa64fe31d916cdf0a68ee6b0fa3abd5e4fdbec3b0fc709c1dbc0",
+      "matrix_sha256": "12daed1d0c7ac8d71c597b060f60f7819ccaf878042ab6e7b0cf0bdab9e6227d",
+      "size": [
+        34,
+        26
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I30",
+      "png": "I30.png",
+      "bytes": 28684,
+      "matrix": "I30.json",
+      "matrix_bytes": 6853,
+      "sha256": "bcc777349836860ce319916f6ff463d0a7c469665675fda7ca4a2d0e8e3429f0",
+      "matrix_sha256": "137da66499ec5bd603de0cf922cde6c0fc95e956c1ace85344a4af71614b0847",
+      "size": [
+        46,
+        34
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I31",
+      "png": "I31.png",
+      "bytes": 10044,
+      "matrix": "I31.json",
+      "matrix_bytes": 3135,
+      "sha256": "27c14ef6319c3a1b1853f58c04020de19479ce954347ec570876c8ab007b672d",
+      "matrix_sha256": "bf3b3579c6a34702c7acef537b00eb2f69cf3a0f1030479f3ed8a6ea0380df51",
+      "size": [
+        26,
+        23
+      ],
+      "atlas": "Caves"
+    },
+    {
+      "tag": "I32",
+      "png": "I32.png",
+      "bytes": 19954,
+      "matrix": "I32.json",
+      "matrix_bytes": 4600,
+      "sha256": "d7d8259bdb37880ea3a6abfcc2d2fbc3e8af3098724289068b910a140eb0f3d9",
+      "matrix_sha256": "c5cbd479984e053624202f25f0860275cfe5e7fb0102c0cb00394e8777b291e0",
+      "size": [
+        34,
+        29
+      ],
+      "atlas": "Caves"
+    }
+  ]
+}
