@@ -27,6 +27,10 @@ FLAGS=[(39,10),(38,14),(40,17),(43,21),(49,23),(55,26)]
 FINISH=(59,31)
 GRUSHA=(62,31)
 GRUSHA_STAND=(63,31)
+UPPER_NPC=(60,32)
+UPPER_STAND=(60,31)
+LOBBY_UP=(12,11)
+LOBBY_UP_STAND=(13,11)
 LAND=(16,18)
 EXIT=(16,19)
 CLERK=(16,7)
@@ -75,7 +79,7 @@ def stage(base,archive,out):
         plan=floor.copy()
         put=lambda xy,text,pages:actor(events,xy,f"Paldea: {text} [QA]".encode(),pages)
         if world==MT:
-            seal={DOOR,START,GRUSHA}
+            seal={DOOR,START,GRUSHA,UPPER_NPC}
             road_cells={(x,y) for x in range(36,66) for y in range(8,42)
                         if sum(px in SNOW for px in samples(road,(x,y)))>=39}
             summit={(x,y) for x in range(38,46) for y in range(8,18)
@@ -85,7 +89,7 @@ def stage(base,archive,out):
             space=(floor|road_cells|summit|flank)-seal
             require(sum(px in {(170,174,171),(170,168,161)} for px in samples(road,DOOR))>=48 and
                     sum(px==(223,222,211) for px in samples(road,PORCH))>=48,"Glaseado facade or front path shifted")
-            for start,goal in [*zip([ANCHOR,PORCH,START_STAND,*FLAGS],[PORCH,START_STAND,*FLAGS,FINISH]),
+            for start,goal in [*zip([ANCHOR,UPPER_STAND,START_STAND,*FLAGS],[PORCH,START_STAND,*FLAGS,FINISH]),
                                 (FINISH,GRUSHA_STAND)]:
                 plan.update(path(start,goal,space))
             check=connected(plan-seal,ANCHOR)
@@ -93,6 +97,9 @@ def stage(base,archive,out):
                     "A closed Glaseado cave would become accessible")
             ids["lobby"]=put(DOOR,"Glaseado gym entrance",[evt_warp(ROOM,LAND,8,
                 f"PaldeaGlaseado.gate?(@event_id,get_character(0),:door,{PORCH[0]},{PORCH[1]})")])
+            require(UPPER_STAND not in check,"A low path would cross the painted lodge")
+            ids["upper_lobby"]=put(UPPER_NPC,"Glaseado upper trail door",[evt_warp(ROOM,LOBBY_UP_STAND,8,
+                f"PaldeaGlaseado.gate?(@event_id,get_character(0),:lobby_high,{UPPER_STAND[0]},{UPPER_STAND[1]})")])
             ids["start"]=put(START,"Start Snow Slope Run",[event_page(
                 script=f"PaldeaGlaseado.step(@event_id,get_character(0),:start,{START_STAND[0]},{START_STAND[1]})",
                 sprite="PaldeaQAAlfornadaCoach")])
@@ -108,10 +115,13 @@ def stage(base,archive,out):
                 marker.attrs["@through"]=True
                 ids[f"flag{i}" if i<=len(FLAGS) else "finish"]=put((x,y),label,[marker])
         else:
-            certified={(x,y) for x in range(15,18) for y in range(8,19)
+            certified={(x,y) for x in range(12,18) for y in range(8,19)
                        if sum(z in HALL_PALETTE for z in samples(hall,(x,y)))>=32}
             require(sum(x==(164,166,151) for x in samples(hall,EXIT))>=42,"Glaseado hall entrance art does not match")
-            plan.update(path(LAND,DESK,(floor|certified)-{EXIT,CLERK}))
+            plan.update(path(LAND,DESK,(floor|certified)-{EXIT,CLERK,LOBBY_UP}))
+            plan.update(path(LAND,LOBBY_UP_STAND,(floor|certified)-{EXIT,CLERK,LOBBY_UP}))
+            ids["upper_exit"]=put(LOBBY_UP,"Glaseado reception upper exit",[evt_warp(MT,UPPER_STAND,8,
+                 f"PaldeaGlaseado.gate?(@event_id,get_character(0),:upper,{LOBBY_UP_STAND[0]},{LOBBY_UP_STAND[1]})")])
             ids["exit"]=put(EXIT,"Glaseado gym return",[evt_warp(MT,PORCH,2,
                 f"PaldeaGlaseado.gate?(@event_id,get_character(0),:exit,{LAND[0]},{LAND[1]})")])
             ids["clerk"]=put(CLERK,"Glaseado gym reception",[event_page(
@@ -141,7 +151,7 @@ def stage(base,archive,out):
                 if f"Data/{f.name}" not in data),"Unrelated native map data changed")
     (out/"glaseado-grusha-receipt.json").write_text(json.dumps({
         "mapids":[MT,ROOM],"events":ids,"certified_new_tiles":counts,"flags":FLAGS,"finish":FINISH,
-        "adaptation":"walking through ordered slalom markers in 90 seconds; not native Koraidon/Miraidon physics",
+        "adaptation":"signed lodge connects the two terrain heights; 90-second 2D slalom, not native ride physics",
         "original_team_and_typed_ace":True,"reward":"MT124","intercity_warps":0,
         "native_gameplay_tested":False,"campaign_installed":False,
     },indent=2)+"\n",encoding="utf-8")
