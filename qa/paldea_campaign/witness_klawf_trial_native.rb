@@ -792,7 +792,7 @@ module PaldeaApprovedIntroNative
   end
 
   def self.wait_engine
-    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed || !@star_phase.nil?) ? 150 : 7)
+    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed || !@star_phase.nil? || @klawf_phase) ? 150 : 7)
     idle=0
     loop do
       frame

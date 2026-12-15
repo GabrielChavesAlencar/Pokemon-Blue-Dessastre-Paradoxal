@@ -810,7 +810,7 @@ end
   end
 
   def self.wait_engine
-    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed || !@star_phase.nil?) ? 150 : 7)
+    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed || !@star_phase.nil? || @katy_fixture) ? 150 : 7)
     idle=0
     loop do
       frame
@@ -819,7 +819,7 @@ end
                 pbMapInterpreter.running? || event_queued)
       idle=stopped ? idle+1 : 0
       return if idle>=2
-      need(System.uptime<limit,"Native queue timed out near #{pos.inspect}")
+      need(System.uptime<limit,"Native queue timed out near #{pos.inspect}; interpreter=#{pbMapInterpreter.running?}, pending=#{event_queued}, transfer=#{$game_temp.player_transferring}, katy=#{PaldeaApprovedKatyWitness.trace.inspect}")
     end
   end
 
