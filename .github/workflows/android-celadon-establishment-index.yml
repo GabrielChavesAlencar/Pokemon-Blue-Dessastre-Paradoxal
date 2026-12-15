@@ -1,0 +1,44 @@
+name: Inspect the signed Android Celadon index
+on:
+  push:
+    branches: [qa/android-celadon-establishment-bgm-20261215]
+    paths: ['.github/workflows/android-celadon-establishment-index.yml']
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify archive and inspect index without unpacking any save
+        run: |
+          python3 android/poco-20261213/verify_delta.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from server.ruby_marshal import loads,text
+          import re,tarfile,zlib
+          p=Path("android/poco-20261213/mapid-poco-20261213.tar.gz")
+          with tarfile.open(p,"r:gz") as t:
+              paths=t.getnames()
+              def read(rel):
+                  a=[x for x in paths if x.endswith("/"+rel) or x==rel]
+                  assert len(a)==1
+                  return t.extractfile(a[0]).read()
+              file=read("Data/MapInfos.rxdata")
+              assert sha256(file).hexdigest()=="2a45c6a97fb8fd43e3d94fbfe045ce7c9fcbd30632f96f8892405774c0f788cb"
+              info=loads(file)
+              for id,x in sorted(info.items()):
+                  name=text(x.attrs.get("@name"))
+                  parent=x.attrs.get("@parent_id")
+                  if re.search("Celadon|Rocket|Condomini|Game Corner|Rota 16|Route 16",name,re.I) or id in {74,75,276,277,278,279,598,599,*range(372,382)}:
+                      print("CE_MAP",id,parent,repr(name))
+              file=read("Data/Scripts.rxdata")
+              assert sha256(file).hexdigest()=="2133d47058cef4041522c25df5234178976358baf354f4acbc454ecc74aec426"
+              for id,title,body in loads(file):
+                  src=zlib.decompress(body)
+                  if b"module BlueMusic" in src and b"def self.kanto_region?" in src:
+                      print("CE_RUNTIME",id,text(title),len(src),sha256(src).hexdigest())
+          PY
