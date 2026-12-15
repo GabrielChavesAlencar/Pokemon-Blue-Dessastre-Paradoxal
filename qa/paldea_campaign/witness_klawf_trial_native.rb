@@ -54,7 +54,19 @@ module PaldeaApprovedIntroNative
   ].freeze
 
   def self.klawf_phase; @klawf_phase; end
-  def self.klawf_trace; @klawf_trace||={seen:[],moves:0,ended:[]}; end
+  def self.klawf_trace; @klawf_trace||={seen:[],moves:0,ended:[],targets:[]}; end
+
+  def self.confirm_klawf_target?
+    @confirm_klawf_target==true
+  end
+
+  def self.with_klawf_target
+    need(klawf_phase==:chase && !confirm_klawf_target?,"Unowned or repeated Titan target prompt")
+    @confirm_klawf_target=true
+    yield
+  ensure
+    @confirm_klawf_target=false
+  end
 
   module AutoClose
     private
@@ -251,6 +263,7 @@ module PaldeaApprovedIntroNative
   module DexBackInput
     def trigger?(key)
       return true if key==Input::BACK && PaldeaApprovedIntroNative.dex_back?
+      return true if key==Input::USE && PaldeaApprovedIntroNative.confirm_klawf_target?
       super
     end
   end
@@ -589,6 +602,21 @@ module PaldeaApprovedIntroNative
       trace=PaldeaApprovedIntroNative.klawf_trace
       PaldeaApprovedIntroNative.need(slot && trace[:moves]<60 && yield(slot),"Titan witness could not queue the real move")
       trace[:moves]+=1
+    end
+    # Only supply the input to the real chooser that a player would press.
+    # Keep the engine target list, selection, registration and damage intact.
+    def pbChooseTarget(index, data, *extra)
+      test=PaldeaApprovedIntroNative
+      target=pbFirstTarget(index,data)
+      foe=@battle.battlers[target]
+      test.need(test.klawf_phase==:chase && @battle.pbOwnedByPlayer?(index) &&
+                data.num_targets==1 && foe && target.odd? && !foe.fainted? &&
+                PaldeaKlawfNative.titan?(foe.pokemon),"Expected an active Klawf as the default registered target")
+      test.trace_phase("Klawf: confirming selected target in the native doubles menu")
+      actual=test.with_klawf_target { super(index,data,*extra) }
+      test.need(actual==target,"The selected native target was not Klawf")
+      test.klawf_trace[:targets]<<[index,actual]
+      actual
     end
     def pbEndBattle(result)
       phase=PaldeaApprovedIntroNative.klawf_phase
@@ -1000,6 +1028,8 @@ module PaldeaApprovedIntroNative
     flags("invitations")
     need(@desk_actions==%w[desk_cancel desk_homeroom desk_staff desk_cafeteria desk_director desk_dorm desk_schoolyard desk_schoolyard] &&
          @dorm_choices==[1,0] && @lessons==5 && @hunt_stage==:invitations,"Academy menu actions were incomplete")
+    need(!klawf_trace[:targets].empty? && klawf_trace[:targets].all? { |user, target| user.even? && target.odd? },
+         "Klawf rematch did not pass through the live target menu")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
