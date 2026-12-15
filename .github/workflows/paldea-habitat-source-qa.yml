@@ -24,3 +24,60 @@ jobs:
           ruby test_paldea_habitat_runtime.rb
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 -m unittest -v test_paldea_open_world_encounters test_paldea_habitats_coastal_stage
+
+  coastal-exact-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the fixed Coastal source package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16904006138/zip" > "$RUNNER_TEMP/paldea-coastal.zip"
+          echo "2305e4a0c504a88795d5600783ca0888633fd5e1e351216c7297bb0f004cec59  $RUNNER_TEMP/paldea-coastal.zip" | sha256sum -c -
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path(os.environ["RUNNER_TEMP"])
+          out = root / "paldea-coastal-source"
+          names = {"Data/Map8083.rxdata", "Data/Tilesets.rxdata", "Graphics/Tilesets/PaldeaApprovedGeometry8083.png"}
+          extra = {"blueberry-coastal-class-source.json", "SHA256SUMS.txt"}
+          with ZipFile(root / "paldea-coastal.zip") as archive:
+              docs = [i for i in archive.infolist() if not i.is_dir()]
+              if len(docs) != 5 or {i.filename for i in docs} != names | extra or any(i.file_size > 12_000_000 for i in docs):
+                  raise ValueError("Unexpected Coastal source package membership")
+              files = {i.filename: archive.read(i) for i in docs}
+          pins = {}
+          for line in files["SHA256SUMS.txt"].decode("ascii").splitlines():
+              digest, path = line.split("  ", 1)
+              if path in pins or path not in names | {"blueberry-coastal-class-source.json"} or sha256(files[path]).hexdigest() != digest:
+                  raise ValueError("Invalid Coastal native input pin")
+              pins[path] = digest
+          if set(pins) != names | {"blueberry-coastal-class-source.json"} or pins["Data/Map8083.rxdata"] != "dad58defcd45616a89fe16467b12089249121122a3422b5e8e5ee3059c8337b3":
+              raise ValueError("Coastal source receipt changed")
+          for name in names:
+              path = out / name
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(files[name])
+          (root / "paldea-coastal-pins.json").write_text(json.dumps({name: pins[name] for name in sorted(names)}))
+          PY
+      - name: Stage the habitat against the actual 8083 files
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/stage_approved_coastal_habitats.py "$RUNNER_TEMP/paldea-coastal-source" "$RUNNER_TEMP/paldea-coastal-pins.json" 241 "$RUNNER_TEMP/paldea-coastal-encounters"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-coastal-habitats-qa-delta
+          path: ${{ runner.temp }}/paldea-coastal-encounters/
+          if-no-files-found: error
