@@ -53,6 +53,42 @@ module PaldeaApprovedIntroNative
     @capture_trace
   end
 
+  def self.dex_back?
+    return false unless @native_dex_input
+    @native_dex_input=false
+    @capture_trace[:dex_back]+=1
+    true
+  end
+
+  def self.real_dex_brief
+    @native_dex_input=true
+    yield
+  ensure
+    @native_dex_input=false
+  end
+
+  def self.trace_phase(text)
+    File.binwrite(File.join(ENV.fetch("PALDEA_NATIVE_PROFILE"),"stage.txt"),text)
+  end
+
+  module DexBackInput
+    def trigger?(key)
+      return true if key==Input::BACK && PaldeaApprovedIntroNative.dex_back?
+      super
+    end
+  end
+
+  module NativeCatchDexBrief
+    def pbSceneBrief
+      return super unless PaldeaApprovedIntroNative.capture_scope?
+      test=PaldeaApprovedIntroNative
+      test.need(@species==:LECHONK,"The tutorial attempted to show the wrong Pokédex page: #{@species.inspect}")
+      test.trace_phase("Lechonk Pokédex brief: waiting for native Back")
+      test.real_dex_brief { super }
+      test.trace_phase("Lechonk Pokédex brief: closed")
+    end
+  end
+
   def self.rewards
     [$bag.quantity(:POTION),$bag.quantity(PaldeaOpeningFarewell::ITEM),$player.money]
   end
@@ -119,7 +155,9 @@ module PaldeaApprovedIntroNative
     end
 
     def pbThrowPokeBall(*args,**kwargs,&block)
+      PaldeaApprovedIntroNative.trace_phase("Lechonk: native Poké Ball throw")
       result=super
+      PaldeaApprovedIntroNative.trace_phase("Lechonk: native throw returned decision #{@decision}")
       PaldeaApprovedIntroNative.capture_trace[:throw_engine]<<[
         args.select { |x| x.is_a?(Numeric) || x.is_a?(Symbol) },@decision
       ]
@@ -252,7 +290,7 @@ module PaldeaApprovedIntroNative
         outcomes=@capture_trace.fetch(:outcomes)
         need(hero[1].species==:LECHONK && hero[1].level==3 && $player.pokedex.owned?(:LECHONK) &&
              @capture_trace.fetch(:starts)==outcomes.size && outcomes.count([4,4])==1 &&
-             @capture_trace.fetch(:throws)==1 && @capture_trace.fetch(:starts)==1 &&
+             @capture_trace.fetch(:throws)==1 && @capture_trace.fetch(:starts)==1 && @capture_trace.fetch(:dex_back)==1 &&
              $bag.quantity(:POKEBALL)==@pre_capture_balls+15+retry_balls-@capture_trace.fetch(:throws),
              "Capture, ownership, or exact bag expenditure/payout is inconsistent: #{@capture_trace.inspect}")
       end
@@ -330,9 +368,11 @@ module PaldeaApprovedIntroNative
     load "Data/paldea-native-paldea-opening-starter.rb"
     Object.prepend(AutoClose)
     BattleCreationHelperMethods.singleton_class.prepend(NativeBeachScene)
+    PokemonPokedexInfo_Scene.prepend(NativeCatchDexBrief)
+    Input.singleton_class.prepend(DexBackInput)
     @messages=[]
     @battle_trace={starts:0,moves:0,finished:[]}
-    @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[]}
+    @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
     need(rows.count { |r| r.first=="action" }==13 && rows.count { |r| r.first=="touch" }==10 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
