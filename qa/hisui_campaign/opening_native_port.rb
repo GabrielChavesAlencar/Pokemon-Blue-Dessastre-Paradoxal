@@ -18,6 +18,13 @@ module Hisui
       return :busy if @busy
       action = event.fetch("action").to_sym
       phase = @opening.snapshot.fetch(:phase)
+      # One physical actor can serve two consecutive logical events.
+      action = :begin_practice if action == :practice_laventon && phase == :arc_phone
+      action = :refill if action == :practice_laventon && phase == :practice
+      action = :speak_to_laventon if action == :hall_laventon && phase == :entry_trial
+      if action == :hall_laventon && phase == :starter_choice
+        return with_witness(map_id, event_id, event) { :awaiting_starter_choice }
+      end
       if action == :refill
         return :blocked unless phase == :practice && @opening.snapshot.fetch(:practice_balls).zero?
       else
@@ -49,8 +56,12 @@ module Hisui
 
     def choose(map_id:, event_id:, species:)
       event = verified_event(map_id, event_id)
-      return :unbound unless event && event["action"] == "starter_selection" &&
-                              event["species"] == species.to_s
+      permitted = event && case event["action"]
+                           when "starter_selection" then event["species"] == species.to_s
+                           when "hall_laventon" then Array(event["species_choices"]).include?(species.to_s)
+                           else false
+                           end
+      return :unbound unless permitted
       return :blocked unless @opening.snapshot.fetch(:phase) == :starter_choice &&
                               Opening::STARTERS.include?(species)
       with_witness(map_id, event_id, event) do
