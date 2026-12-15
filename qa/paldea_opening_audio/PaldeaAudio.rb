@@ -60,8 +60,8 @@ module BluePocoPaldeaAudio
     return prior unless active?(id)
     return prior if scripted?(kind) || deliberate_mute?(prior,kind) || explicit_paldea?(prior)
     number = case kind
-             when :wild then WILD[id]
-             when :wild_victory then 11 if WILD.key?(id)
+             when :wild then WILD.fetch(id,10)
+             when :wild_victory then 11
              when :trainer then named_opponent_cue(id,opponent) || 39
              when :trainer_victory then 40
              end

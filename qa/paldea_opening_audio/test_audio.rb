@@ -116,11 +116,11 @@ class PaldeaAudioFixture < Minitest::Test
       cue(pbGetWildBattleBGM,21)
       cue(pbGetWildVictoryBGM,11,true)
     end
-    use_map(8027)
-    assert_equal "foreign_wild",pbGetWildBattleBGM.name
-    use_map(8029)
-    assert_equal "foreign_wild",pbGetWildBattleBGM.name
-    assert_equal "foreign_wild_win",pbGetWildVictoryBGM.name
+    [8000,8001,8002,8003,8027,8029,8031].each do |id|
+      use_map(id)
+      cue(pbGetWildBattleBGM,10)
+      cue(pbGetWildVictoryBGM,11,true)
+    end
     cue(pbGetTrainerBattleBGM,39)
     cue(pbGetTrainerBattleBGMFromType(:GENERIC),39)
     cue(pbGetTrainerVictoryBGM,40,true)
@@ -153,6 +153,7 @@ class PaldeaAudioFixture < Minitest::Test
     assert_equal "donor",field(8028).bgm.name
     $PokemonGlobal.nextBattleBGM=RPG::AudioFile.new("deliberate_story",45,90)
     $PokemonGlobal.nextBattleVictoryBGM=RPG::AudioFile.new("deliberate_win",55,90)
+    # Explicit pending custom cue, even a non-local-looking name, is not a generic global default.
     assert_same $PokemonGlobal.nextBattleBGM,pbGetWildBattleBGM
     assert_same $PokemonGlobal.nextBattleBGM,pbGetTrainerBattleBGM
     assert_same $PokemonGlobal.nextBattleVictoryBGM,pbGetWildVictoryBGM

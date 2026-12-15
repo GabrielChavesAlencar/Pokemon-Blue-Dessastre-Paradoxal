@@ -1,0 +1,21 @@
+name: Paldea Android opening original music source QA
+on:
+  push:
+    branches: [qa/paldea-opener-audio-20261215]
+    paths:
+      - 'qa/paldea_opening_audio/**'
+      - '.github/workflows/qa-paldea-opening-audio.yml'
+permissions:
+  contents: read
+jobs:
+  ruby-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          ruby -v
+          ruby -c qa/paldea_opening_audio/PaldeaAudio.rb
+          ruby qa/paldea_opening_audio/test_audio.rb
+          echo PALDEA_POCO_OPENING_AUDIO_SOURCE_OK
