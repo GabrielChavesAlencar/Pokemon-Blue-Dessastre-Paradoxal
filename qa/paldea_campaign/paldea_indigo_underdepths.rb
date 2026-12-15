@@ -34,9 +34,22 @@ module PaldeaIndigoUnderdepths
     s
   end
 
+  def self.install_bindings!(incoming)
+    rows=@physical || {}.freeze
+    incoming.each do |kind,(mid,xy,label)|
+      unless MAPS[kind]==mid && xy.is_a?(Array) && xy.length==2 && xy.all? { |p| p.is_a?(Integer) && p>=0 } &&
+        label.is_a?(String) && !label.empty? && (!rows[kind] || rows[kind]==[mid,xy,label])
+        raise ArgumentError,"Unrecognized or duplicate Indigo binding"
+      end
+    end
+    @physical=rows.merge(incoming.transform_values { |m,p,n| [m,p.dup.freeze,n.dup.freeze].freeze }).freeze
+  end
+
   def self.at?(kind,ctx)
     rows=defined?(BLUE_PALDEA_BB_UNDERDEPTHS) ? BLUE_PALDEA_BB_UNDERDEPTHS : {}
-    row=rows[kind]
+    physical=@physical && @physical[kind]
+    return false if physical && rows[kind] && physical!=rows[kind]
+    row=physical || rows[kind]
     map,event,id,hero,still_here=ctx.values_at(:map,:event,:id,:hero,:still_here)
     return false unless row && map && hero && still_here && still_here.call
     mid,xy,label=row
