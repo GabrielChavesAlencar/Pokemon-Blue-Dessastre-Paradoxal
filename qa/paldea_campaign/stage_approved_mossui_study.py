@@ -6,8 +6,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from build_johto_events import EVENT_CLASSES
 from compose_approved_opening_transfers import read_cells
+from build_johto_events import EVENT_CLASSES
 from mount_approved_cabo_poco_path import ROOT
 from paldea_cabo_poco import serialize
 from stage_approved_farewell_gate import command
