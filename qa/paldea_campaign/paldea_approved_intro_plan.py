@@ -6,6 +6,11 @@ from compose_approved_opening_transfers import read_cells
 HOME=8027
 CABO=8000
 POCO=8028
+CAVE=8029
+CLIFF="Paldea: cliff discovery [QA]"
+PARTNER="Paldea: companion in the lower cove [QA]"
+MOUTH="Paldea: lower mouth to Inlet Grotto [QA]"
+RETURN="Paldea: lower mouth to Poco Path [QA]"
 GATE="Paldea: gate to Poco Path [QA]"
 BACK="Paldea: return to Cabo Poco [QA]"
 FAREWELL="Paldea: Mom's farewell [QA]"
@@ -19,7 +24,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO]:
+    for mid in [HOME,CABO,POCO,CAVE]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -88,7 +93,14 @@ def plan(root):
     npc="Paldea: Nemona catching tutorial [QA]"
     for state in ("tutorial","tutorial","caught"):
         trigger("action",npc,(24,62),(25,62),0,(POCO,24,62),state)
-    lines.append(("save",POCO,24,62))
     trigger("action",npc,(24,62),(25,62),0,(POCO,24,62),"caught")
+    trigger("action",CLIFF,(20,46),(19,46),0,(POCO,11,58),"cove")
+    trigger("touch",MOUTH,(10,55),(10,54),1,(POCO,10,54),"cove")
+    trigger("action",PARTNER,(11,58),(12,58),0,(POCO,11,58),"cove")
+    trigger("action",PARTNER,(11,58),(12,58),0,(POCO,11,58),"fed")
+    trigger("touch",MOUTH,(10,55),(10,54),1,(CAVE,31,52),"fed")
+    lines.append(("save",CAVE,31,52))
+    trigger("touch",RETURN,(31,52),(31,53),1,(POCO,10,55),"fed")
+    trigger("touch",MOUTH,(10,55),(10,54),1,(CAVE,31,52),"fed")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
