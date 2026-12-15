@@ -32,7 +32,7 @@ TRANSITS = [
     (8009,(25,57),"Medali south road",8020,(42,33),6,False),
     (8020,(41,33),"West Three to Medali",8009,(25,56),8,False),
     (8020,(45,43),"West Three to Zero Gate",8050,(23,23),6,True),
-    (8050,(24,23),"Zero Gate to West Three",8020,(45,42),8,False)
+    (8050,None,"Zero Gate to West Three",8020,(45,42),8,False)
 ]
 
 def samples(im,point,palette):
@@ -73,9 +73,14 @@ def stage(base,archive,pins_file,out):
     require((27,55) in plans[8009]["floor"],"Medali southern entrance not physically reachable")
     require((54,30) in plans[8020]["floor"] and west.isdisjoint(plans[8020]["floor"]),
             "West Three has a conflicting prior gate corridor")
-    require((23,23) in plans[8050]["floor"] and (24,23) in plans[8050]["floor"] and
+    require((23,23) in plans[8050]["floor"] and
             any(e.attrs["@name"]==b"Paldea: Area Zero entry [QA]" for e in plans[8050]["obj"].attrs["@events"].values()),
             "Zero Gate stations are not staged on the approved landing")
+    outer_used={(e.attrs["@x"],e.attrs["@y"]) for e in plans[8050]["obj"].attrs["@events"].values()}
+    exit_pos=next((p for p in ((24,23),(23,24),(22,23),(23,22))
+                   if p in plans[8050]["floor"] and p not in outer_used),None)
+    require(exit_pos is not None,"No dry physical return beside the Zero Gate exterior landing")
+    transits=[(mid,where or exit_pos,name,to,land,face,guard) for mid,where,name,to,land,face,guard in TRANSITS]
     plans[8009]["add"]=MEDALI-plans[8009]["floor"]
     plans[8020]["add"]=west
     for mid,info in plans.items():
@@ -90,10 +95,10 @@ def stage(base,archive,pins_file,out):
         info["floor"]|=info["add"]
         data=pack("<5I",3,w,h,3,len(cells))+pack(f"<{len(cells)}H",*cells)
         info["obj"].attrs["@data"]=RubyData("Table",data)
-    for mid,where,name,to,land,face,guard in TRANSITS:
+    for mid,where,name,to,land,face,guard in transits:
         src,dest=plans[mid],plans[to]
         require(where in src["floor"] and land in dest["floor"],"No signed floor for route endpoint")
-        require(not any(other[0]==to and other[1]==land for other in TRANSITS),
+        require(not any(other[0]==to and other[1]==land for other in transits),
                 "Destination would instantly fire the reciprocal transfer")
         for info,xy in ((src,where),(dest,land)):
             require(all((e.attrs["@x"],e.attrs["@y"])!=xy for e in info["obj"].attrs["@events"].values()),
