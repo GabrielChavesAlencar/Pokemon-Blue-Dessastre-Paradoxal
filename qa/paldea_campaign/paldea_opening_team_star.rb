@@ -93,11 +93,17 @@ module PaldeaOpeningTeamStar
     type=TYPES.fetch(phase)
     return nil unless GameData::TrainerType.exists?(type)
     species,level,ability,moves,gender,_payment=data
-    slot=GameData::Species.get(species).abilities.index(ability)
-    return nil unless slot && moves.all? { |i| GameData::Move.exists?(i) }
+    return nil unless GameData::Species.exists?(species) && GameData::Ability.exists?(ability) &&
+                      moves.all? { |i| GameData::Move.exists?(i) }
+    slot=GameData::Species.get(species).abilities.index(ability)||0
     party=[{species:species,level:level,ability:ability,ability_index:slot,moves:moves.dup,gender:gender,no_tera:true}]
     spec=GameData::Trainer.new({id:[type,"Recruta da Equipe Star",0],trainer_type:type,
               real_name:"Recruta da Equipe Star",version:0,items:[],pokemon:party})
+    trainer=spec.to_trainer
+    foe=trainer.party.first
+    return nil unless trainer.party.length==1 && foe.species==species && foe.level==level
+    foe.ability=ability
+    return nil unless foe.ability_id==ability
     Battle.prepend(NoEarlyOrb) unless Battle.ancestors.include?(NoEarlyOrb)
     setBattleRule("single")
     setBattleRule("canLose")
@@ -107,7 +113,7 @@ module PaldeaOpeningTeamStar
     setBattleRule("outcomeVar",0)
     begin
       @active_fight=phase
-      TrainerBattle.start_core(spec.to_trainer)
+      TrainerBattle.start_core(trainer)
     ensure
       @active_fight=nil
     end

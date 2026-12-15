@@ -10,6 +10,14 @@ CAVE=8029
 AREA=8012
 TOWN=8001
 CITY=8002
+ACADEMY=8031
+SHROODLE="Paldea: Team Star Shroodle [QA]"
+ORB="Paldea: Nemona offers the Tera Orb [QA]"
+YUNGOOS="Paldea: Team Star Yungoos [QA]"
+ACADEMY_STAIRS="Paldea: stairs toward the Academy [QA]"
+ACADEMY_DOOR="Paldea: front door of the Academy [QA]"
+ACADEMY_RETURN="Paldea: return to the Academy stairway [QA]"
+WELCOME="Paldea: Nemona welcomes you to the Academy [QA]"
 TOWN_NORTH="Paldea: Los Platos north path [QA]"
 ROUND_CENTER="Paldea: round the south Center toward the bridge [QA]"
 NEMONA_GATE="Paldea: Nemona challenges at the Mesagoza gate [QA]"
@@ -48,7 +56,7 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY]:
+    for mid in [HOME,CABO,POCO,CAVE,AREA,TOWN,CITY,ACADEMY]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
@@ -167,8 +175,18 @@ def plan(root):
     trigger("action",NEMONA_GATE,(31,2),(32,2),0,(AREA,31,2),"rival")
     trigger("action",NEMONA_GATE,(31,2),(32,2),0,(AREA,31,2),"rival")
     trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
-    lines.append(("save",CITY,49,87))
     trigger("touch",CITY_BACK,(49,87),(49,88),1,(AREA,31,1),"rival")
     trigger("action",CITY_GATE,(31,1),(31,0),0,(CITY,49,87),"rival")
+    trigger("action",ACADEMY_STAIRS,(49,43),(49,42),0,(CITY,49,43),"rival")
+    trigger("action",SHROODLE,(47,47),(47,46),0,(CITY,47,47),"star1")
+    trigger("action",ORB,(49,47),(49,46),0,(CITY,49,47),"star2")
+    trigger("action",YUNGOOS,(51,47),(51,46),0,(CITY,51,47),"star3")
+    trigger("action",ACADEMY_STAIRS,(49,43),(49,42),0,(CITY,49,40),"star3")
+    trigger("action",ACADEMY_DOOR,(49,25),(49,24),0,(ACADEMY,20,19),"star3")
+    trigger("action",WELCOME,(20,13),(20,12),0,(ACADEMY,20,13),"welcome")
+    lines.append(("save",ACADEMY,20,13))
+    trigger("action",WELCOME,(20,13),(20,12),0,(ACADEMY,20,13),"welcome")
+    trigger("action",ACADEMY_RETURN,(20,19),(20,20),0,(CITY,49,25),"welcome")
+    trigger("action",ACADEMY_DOOR,(49,25),(49,24),0,(ACADEMY,20,19),"welcome")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")

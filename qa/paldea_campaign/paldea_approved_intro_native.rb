@@ -1,11 +1,12 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_MESAGOZA_GATE_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_STAR_ACADEMY_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
          "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true],"tutorial"=>[true,true,true],"caught"=>[true,true,true],"cove"=>[true,true,true],"fed"=>[true,true,true],"g1"=>[true,true,true],"g2"=>[true,true,true],
-         "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true],"arven"=>[true,true,true],"viewed"=>[true,true,true],"clinic"=>[true,true,true],"healed"=>[true,true,true],"rival"=>[true,true,true]}.freeze
+         "g3"=>[true,true,true],"rescued"=>[true,true,true],"swift"=>[true,true,true],"arven"=>[true,true,true],"viewed"=>[true,true,true],"clinic"=>[true,true,true],"healed"=>[true,true,true],"rival"=>[true,true,true],"star1"=>[true,true,true],"star2"=>[true,true,true],
+         "star3"=>[true,true,true],"welcome"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
@@ -42,7 +43,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return answer
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT,*CATCH_TALK,*COVE_DIALOGUE,*GROTTO_DIALOGUE,*LIGHTHOUSE_DIALOGUE,*CLINIC_LINES,*MESAGOZA_LINES,*ACADEMY_LINES]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -107,6 +108,24 @@ module PaldeaApprovedIntroNative
     "Nemona: Você venceu meu Pawmi terastalizado! Leve estes três Revives. Pode seguir pelo portão.",
     "Nemona: Vamos recuperar seu time. Depois pode seguir para Mesagoza."
   ].freeze
+
+  ACADEMY_LINES=[
+    "A Equipe Star ainda está bloqueando as escadas.",
+    "Recruta: Ei, não se meta no recrutamento da Equipe Star!",
+    "Nemona: Este é seu Tera Orb. Experimente terastalizar na próxima batalha se quiser!",
+    "Recruta: Agora é a minha vez!",
+    "Penny: Obrigada pela ajuda!",
+    "Nemona: Bem-vindo à Academia Naranja! Aqui no saguão você pode se inscrever para as aulas.",
+    "Nemona: Vou contar ao diretor Clavell o que aconteceu com a Equipe Star e com a Penny. A turma 1-A vai começar."
+  ].freeze
+
+  def self.star_phase
+    @star_phase
+  end
+
+  def self.star_trace
+    @star_trace
+  end
 
   def self.gate_scope?
     @gate_rival_armed==true
@@ -398,6 +417,77 @@ module PaldeaApprovedIntroNative
     end
   end
 
+  module PlayerTeraWitness
+    def pbTerastallize(index)
+      actor=@battlers.fetch(index)
+      was_tera=actor.tera?
+      result=super
+      if !was_tera && actor.tera?
+        PaldeaApprovedIntroNative.need(index.even? && PaldeaApprovedIntroNative.star_phase==2 &&
+             actor.species==:FUECOCO && actor.tera_type==:FIRE,"Unexpected Team Star Tera owner or type")
+        PaldeaApprovedIntroNative.star_trace[:tera]<<[actor.species,actor.tera_type]
+      end
+      result
+    end
+  end
+
+  module RealStarMenus
+    def pbStartBattle(battle)
+      super
+      test=PaldeaApprovedIntroNative
+      phase=test.star_phase
+      roster={0=>[:SHROODLE,8,:UNBURDEN,[:SCRATCH,:LEER]],2=>[:YUNGOOS,9,:STAKEOUT,[:TACKLE,:LEER,:BITE]]}.fetch(phase)
+      rival=Array(battle.opponent)
+      foes=battle.pbParty(1).compact
+      hero=battle.pbParty(0).compact
+      test.need(rival.size==1 && rival.first.trainer_type==PaldeaOpeningTeamStar::TYPES.fetch(phase) &&
+        foes.map { |m| [m.species,m.level,m.ability_id,m.moves.map(&:id)] }==[roster] &&
+        hero.map(&:species)==[:FUECOCO,:LECHONK] && battle.canLose && battle.captureSuccess.nil? &&
+        !foes.first.terastal_able?,
+        "Wrong native Team Star rival or rules: #{foes.map { |m| [m.species,m.level,m.ability_id,m.moves.map(&:id)] }.inspect}")
+      test.need(!battle.pbCanTerastallize?(0),"Tera incorrectly usable for the first Team Star fight") if phase==0
+      battle.extend(PlayerTeraWitness)
+      test.star_trace[:starts]<<phase
+    end
+    def pbCommandMenu(index,*)
+      hero=@battle.battlers.fetch(index)
+      hero.hp*2<hero.totalhp && $bag.quantity(:POTION)>0 && PaldeaApprovedIntroNative.star_trace[:potions]<2 ? 1 : 0
+    end
+    def pbItemMenu(index,*)
+      hero=@battle.battlers.fetch(index)
+      item=GameData::Item.get(:POTION)
+      PaldeaApprovedIntroNative.need(item.battle_use==1 && $bag.quantity(item.id)>0 &&
+        (yield item.id,1,hero.pokemonIndex,-1,self),"Native Bag rejected the Potion")
+      PaldeaApprovedIntroNative.star_trace[:potions]+=1
+    end
+    def pbDisplayConfirmMessage(*); false; end
+    def pbDisplayPausedMessage(line,&animation)
+      pbDisplayMessage(line,true,&animation)
+    end
+    def pbPartyScreen(index,*)
+      hero=@battle.battlers.fetch(index)
+      party=@battle.pbParty(index)
+      choices=party.each_index.select { |i| i!=hero.pokemonIndex && party[i] && party[i].able? }
+      PaldeaApprovedIntroNative.need(choices.any? { |i| yield i,self },"No legal native replacement for the Team Star fight")
+    end
+    def pbFightMenu(index,*)
+      trace=PaldeaApprovedIntroNative.star_trace
+      hero=@battle.battlers.fetch(index)
+      if PaldeaApprovedIntroNative.star_phase==2 && hero.species==:FUECOCO && !hero.tera? &&
+         @battle.pbCanTerastallize?(index) && !@battle.pbRegisteredTerastallize?(index)
+        @battle.pbRegisterTerastallize(index)
+      end
+      chosen=[:EMBER,:TACKLE].filter_map { |id| hero.moves.index { |m| m && m.id==id && m.pp>0 } }.first
+      PaldeaApprovedIntroNative.need(chosen && trace[:moves]<50 && (yield chosen),"Legal native Team Star attack rejected")
+      trace[:moves]+=1
+    end
+    def pbEndBattle(result)
+      PaldeaApprovedIntroNative.star_trace[:ends]<<[PaldeaApprovedIntroNative.star_phase,result,@battle.decision,
+                                                  @battle.pbParty(1).compact.map(&:hp)]
+      super
+    end
+  end
+
   module NativeBeachScene
     def create_battle_scene
       scene=super
@@ -410,6 +500,9 @@ module PaldeaApprovedIntroNative
       elsif PaldeaApprovedIntroNative.gate_scope?
         PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native Mesagoza rival scene missing")
         scene.extend(RealGateRivalMenus)
+      elsif !PaldeaApprovedIntroNative.star_phase.nil?
+        PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native Team Star scene missing")
+        scene.extend(RealStarMenus)
       elsif PaldeaApprovedIntroNative.capture_scope?
         PaldeaApprovedIntroNative.need(scene.is_a?(Battle::Scene),"Native tutorial battle scene missing")
         scene.extend(RealCatchMenus)
@@ -430,8 +523,9 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
-    gate=state=="rival"
-    clinic=%w[clinic healed rival].include?(state)
+    star_step={"star1"=>1,"star2"=>2,"star3"=>3,"welcome"=>3}.fetch(state,0)
+    gate=state=="rival" || star_step>0
+    clinic=gate || %w[clinic healed].include?(state)
     arven=clinic || %w[arven viewed].include?(state)
     progress=arven ? 4 : {"g1"=>1,"g2"=>2,"g3"=>3,"rescued"=>4,"swift"=>4}.fetch(state,0)
     cove=%w[cove fed].include?(state) || progress>0
@@ -465,7 +559,7 @@ module PaldeaApprovedIntroNative
       current=rewards
       # The exact one-time cash is already checked at both sides of the
       # gate before a wild battle can invoke the donor's reward mechanics.
-      need(l==0 && current.first(2)==[p+5,fed ? 0 : 1] && (lesson || current[2]==cash+10000) &&
+      need(l==0 && current.first(2)==[p+5-@star_trace.fetch(:potions),fed ? 0 : 1] && (lesson || current[2]==cash+10000) &&
            registered.is_key_item? && registered.has_flag?("PaldeaOpeningLunch"),
            "Farewell reward duplicated, incomplete, or not regional: #{current.inspect}")
       @after_gift_cash=cash+10000
@@ -534,6 +628,20 @@ module PaldeaApprovedIntroNative
     else
       need(!rows[gate_core::RESULT] && !rows[gate_core::GIFT],"Mesagoza rival finished too early")
     end
+    star=PaldeaOpeningTeamStar
+    academy=PaldeaOpeningAcademy
+    need(rows.fetch(star::STEP,0)==star_step &&
+         $bag.quantity(:TERAORB)==(star_step>=2 ? 1 : 0) &&
+         (academy.welcomed?($PokemonGlobal)==true)==(state=="welcome"),
+         "Wrong ordered Team Star, Tera Orb or Academy state")
+    if star_step>=1 && $game_map.map_id==8002
+      gone=star::NPC.first(star_step)
+      gone=gone+[PaldeaOpeningStarField::PENNY] if star_step==3
+      map_actors=$game_map.events.values.select { |e| gone.include?(e.name) }
+      need(map_actors.size==gone.size && map_actors.all? { |e|
+        e.character_name.to_s.empty? && $game_self_switches[[8002,e.id,"A"]]
+      },"Cleared Team Star actors did not hide natively")
+    end
     if lesson
       need(rows[PaldeaOpeningCapture::READY]==true,"Tutorial didn't grant the initial Poké Balls")
       if captured
@@ -563,7 +671,7 @@ module PaldeaApprovedIntroNative
   end
 
   def self.wait_engine
-    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed) ? 150 : 7)
+    limit=System.uptime+((@battle_armed || @capture_armed || @arven_armed || @gate_rival_armed || !@star_phase.nil?) ? 150 : 7)
     idle=0
     loop do
       frame
@@ -609,7 +717,7 @@ module PaldeaApprovedIntroNative
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
          PaldeaOpeningStarter.current_state($PokemonGlobal)==before && File.binread(auto)==@auto_snapshot,
          "Intro didn't survive a true save/reload or overwrote its auto slot")
-    flags("rival")
+    flags("welcome")
   end
 
   def self.run
@@ -634,9 +742,10 @@ module PaldeaApprovedIntroNative
     @battle_trace={starts:0,moves:0,finished:[]}
     @arven_trace={starts:0,moves:0,ends:[]}
     @gate_trace={starts:0,moves:0,ends:[],tera:[]}
+    @star_trace={starts:[],moves:0,ends:[],tera:[],potions:0}
     @capture_trace={starts:0,throws:0,damage:0,outcomes:[],rolls:[],throw_engine:[],dex_back:0}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==41 && rows.count { |r| r.first=="touch" }==23 &&
+    need(rows.count { |r| r.first=="action" }==51 && rows.count { |r| r.first=="touch" }==23 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -680,6 +789,8 @@ module PaldeaApprovedIntroNative
         elsif label=="Paldea: round the south Center toward the bridge [QA]"
           @cove_choice=[ROUND_PROMPT,0]
         end
+        star_index=PaldeaOpeningTeamStar::NPC.index(label)
+        @star_phase=[0,2].include?(star_index) ? star_index : nil
         @gate_rival_armed=(label==PaldeaOpeningMesagozaGate::NAME)
         @before_revives||=$bag.quantity(:REVIVE) if @gate_rival_armed
         nursing=(label==PaldeaOpeningLosPlatos::NURSE)
@@ -700,20 +811,21 @@ module PaldeaApprovedIntroNative
           motion(d)
         end
         @battle_armed=@capture_armed=@arven_armed=@gate_rival_armed=false
+        @star_phase=nil
         need(pos==[mid,x,y],"Transfer for #{label} reached #{pos.inspect}, expected #{[mid,x,y].inspect}")
         need(@choice_prompt.nil? && @cove_choice.nil? && @clinic_choice.nil?,"Native event did not present its expected choice")
         need(party_condition==prior_condition,"Declined nurse still changed the party") if nursing && state=="clinic"
         flags(state)
         triggers+=1
       when "save"
-        flags("rival")
+        flags("welcome")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("rival")
+    flags("welcome")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -729,14 +841,17 @@ module PaldeaApprovedIntroNative
          @gate_trace.fetch(:ends)==[[gate_code,gate_code]] && @gate_trace.fetch(:tera)==[[:PAWMI,:ELECTRIC]],
          "Native gate battle or Pawmi Tera witness mismatch: #{@gate_trace.inspect}")
     gate_lines=MESAGOZA_LINES.first(2)+[MESAGOZA_LINES.fetch(gate_result=="win" ? 2 : 3)]
+    need(@star_trace.fetch(:starts)==[0,2] && @star_trace.fetch(:moves)>0 &&
+         @star_trace.fetch(:ends)==[[0,1,1,[0]],[2,1,1,[0]]] &&
+         @star_trace.fetch(:tera)==[[:FUECOCO,:FIRE]],"Two genuine Team Star wins and Fire Tera required: #{@star_trace.inspect}")
     before_lesson=["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
                    GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT]
     lesson=@messages.drop(before_lesson.length).first(2)
     need(@messages.first(before_lesson.length)==before_lesson &&
          lesson.first==CATCH_TALK[0] && lesson.last==CATCH_TALK[1] &&
          lesson.count(CATCH_TALK[0])==1 && lesson.count(CATCH_TALK[1])==1 &&
-         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(28)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines &&
-         walked>30 && triggers==64 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
+         lesson.all? { |line| CATCH_TALK.include?(line) } && @messages.last(35)==COVE_DIALOGUE+GROTTO_DIALOGUE+LIGHTHOUSE_DIALOGUE+CLINIC_LINES+gate_lines+ACADEMY_LINES &&
+         walked>30 && triggers==74 && loaded==1 && Dir.children(saves).sort==["Auto 1.rxdata","QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves),@capture_trace.fetch(:starts),@capture_trace.fetch(:throws),$player.money-@after_gift_cash,gate_result,@gate_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
