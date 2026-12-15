@@ -3,6 +3,9 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/mount_approved_mossui_center.py'
+      - 'qa/paldea_campaign/paldea_mossui_opening.rb'
+      - 'qa/paldea_campaign/test_paldea_mossui_opening.rb'
       - 'qa/paldea_campaign/stage_approved_kitakami_first_trip.py'
       - 'qa/paldea_campaign/paldea_kitakami_visit.rb'
       - 'qa/paldea_campaign/test_paldea_kitakami_visit.rb'
@@ -118,11 +121,14 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_kitakami_visit.rb
           python qa/paldea_campaign/stage_approved_kitakami_road.py --base "$RUNNER_TEMP/paldea-kitakami-opening" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-kitakami-road"
           python qa/paldea_campaign/stage_approved_kitakami_first_trip.py --base "$RUNNER_TEMP/paldea-kitakami-road" --out "$RUNNER_TEMP/paldea-kitakami-first-trip"
+          ruby qa/paldea_campaign/test_paldea_mossui_opening.rb
+          python qa/paldea_campaign/mount_approved_mossui_center.py --base "$RUNNER_TEMP/paldea-kitakami-first-trip" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-mossui-center"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-kitakami-road-source-proof
           path: |
             ${{ runner.temp }}/paldea-kitakami-road/kitakami-road-survey.json
             ${{ runner.temp }}/paldea-kitakami-first-trip/kitakami-first-trip-source.json
+            ${{ runner.temp }}/paldea-mossui-center/mossui-center-survey.json
           if-no-files-found: error
           retention-days: 7
