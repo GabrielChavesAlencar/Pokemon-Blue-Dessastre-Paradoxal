@@ -198,9 +198,9 @@ def run(game,fixture,mesa,report,*,intro=False):
         need(len(lines)==1,"Intro witness has extra rows")
         bound,marker,walked,triggers,saves,dialogs,verdict,moves=lines[0].split("\t")
         plan=(profile/"intro.tsv").read_text(encoding="ascii").splitlines()
-        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_FIRST_BATTLE_OK" and
+        need(bound==nonce and marker=="PALDEA_APPROVED_NATIVE_FAREWELL_ROUNDTRIP_OK" and
              int(walked)==sum(row.startswith("walk\t") for row in plan) and
-             (int(triggers),int(saves),int(dialogs))==(13,1,9) and verdict in {"win","loss"} and 0<int(moves)<=35 and
+             (int(triggers),int(saves),int(dialogs))==(19,1,11) and verdict in {"win","loss"} and 0<int(moves)<=35 and
              {p.name for p in (profile/"saves").iterdir()}=={"QA.rxdata"},
              "Intro receipt missing evidence of motion, map events, or save/reload")
         result={"nonce":bound,"marker":marker,"walked":int(walked),"events":int(triggers),
@@ -224,11 +224,11 @@ def run(game,fixture,mesa,report,*,intro=False):
          "Engine changed shared data or created a save")
     del result["nonce"]
     result.update(source=expected["source"],approved_arts=0 if intro else len(ANCHORS),
-                  mapids=[8000,8027] if intro else sorted(IDS),campaign_tested=False,
-                  story_playthrough_tested=False,scope="intro through first native battle and Pokedex persistence" if intro else "terrain only",
+                  mapids=[8000,8027,8028] if intro else sorted(IDS),campaign_tested=False,
+                  story_playthrough_tested=False,scope="intro through one-time farewell and native Poco Path round trip" if intro else "terrain only",
                   save_files_written=1 if intro else 0)
     report.write_text(json.dumps(result,indent=2)+"\n",encoding="ascii")
-    print(result["marker"],"through first battle only" if intro else "native motion and raster only")
+    print(result["marker"],"through the Poco Path round trip only" if intro else "native motion and raster only")
 
 if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)

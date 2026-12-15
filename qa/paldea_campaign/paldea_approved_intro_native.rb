@@ -1,10 +1,10 @@
 # Windows test only. Native movement, map events, transfers and save/load are not stubbed.
 module PaldeaApprovedIntroNative
-  MARKER="PALDEA_APPROVED_NATIVE_FIRST_BATTLE_OK".freeze
+  MARKER="PALDEA_APPROVED_NATIVE_FAREWELL_ROUNDTRIP_OK".freeze
   DELTA={2=>[0,1],4=>[-1,0],6=>[1,0],8=>[0,-1]}.freeze
   FACTS={"none"=>[false,false,false],"mom"=>[true,false,false],
          "gear"=>[true,true,false],"intro"=>[true,true,true],
-         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true]}.freeze
+         "declined"=>[true,true,true],"partner"=>[true,true,true],"beach"=>[true,true,true],"gift"=>[true,true,true]}.freeze
   CHOICES={"Quer escolher Quaxly?"=>1,"Quer escolher Fuecoco?"=>0}.freeze
 
   module AutoClose
@@ -25,7 +25,7 @@ module PaldeaApprovedIntroNative
       @messages<<line
       return CHOICES.fetch(line)
     end
-    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK]
+    allowed=PaldeaOpeningIntro::LINES.values+["Fale com sua mãe primeiro.",*BEACH_TALK,GATE_BLOCKED,MOM_GIFT]
     need(args.empty? && !block && allowed.include?(line),"Unexpected dialogue from native interpreter: #{line.inspect}")
     @messages<<line
     0
@@ -34,6 +34,13 @@ module PaldeaApprovedIntroNative
   BEACH_TALK=["Nemona: Vamos experimentar o que nossos parceiros conseguem fazer?",
               "Nemona: Adicionei a Pokédex ao seu Rotom Phone. Ela vai ajudar na sua jornada.",
               "Nemona: Vamos nos encontrar perto da saída."].freeze
+
+  GATE_BLOCKED="Ainda falta falar com a sua mae depois da praia.".freeze
+  MOM_GIFT="Mãe: Leve um sanduíche, cinco Poções e dinheiro para o primeiro dia. Cuide bem do seu parceiro!".freeze
+
+  def self.rewards
+    [$bag.quantity(:POTION),$bag.quantity(PaldeaOpeningFarewell::ITEM),$player.money]
+  end
 
   def self.battle_scope?
     @battle_armed==true
@@ -107,16 +114,17 @@ module PaldeaApprovedIntroNative
     rows=PaldeaOpeningStarter.current_state($PokemonGlobal)
     now=%w[mom_met gear_ready intro].map { |k| rows[k]==true }
     need(now==FACTS.fetch(state),"Intro facts are #{now.inspect}, expected #{state} at #{pos.inspect}")
-    chosen=%w[partner beach].include?(state)
+    has_dex=%w[beach gift].include?(state)
+    chosen=has_dex || state=="partner"
     fact=PaldeaOpeningStarter::Fact.fact_species(rows)
     hero=$player.party
-    party_ok=chosen ? (hero.size==1 && hero[0].species==:FUECOCO && (state=="beach" ? hero[0].level>=5 : hero[0].level==5)) : hero.empty?
+    party_ok=chosen ? (hero.size==1 && hero[0].species==:FUECOCO && (has_dex ? hero[0].level>=5 : hero[0].level==5)) : hero.empty?
     need(fact==(chosen ? "FUECOCO" : nil) && party_ok,
          "Unexpected native starter award at #{pos.inspect}: #{fact.inspect}")
-    if state=="beach"
+    if has_dex
       need(%w[win loss].include?(rows["nemona_beach_result"]) && rows["nemona_beach_dex"]==true &&
            $player.has_pokedex && $player.pokedex.owned?(:FUECOCO) && hero[0].hp==hero[0].totalhp &&
-           !rows["mom_farewell"],"Native beach state mismatch at #{pos.inspect}: "+
+           (rows["mom_farewell"]==true)==(state=="gift"),"Native beach state mismatch at #{pos.inspect}: "+
            "rows=#{rows.inspect}; dex=#{$player.has_pokedex.inspect}/#{$player.pokedex.owned?(:FUECOCO).inspect}; "+
            "hp=#{hero[0].hp}/#{hero[0].totalhp}; trace=#{@battle_trace.inspect}; "+
            "sprigatito_abilities=#{GameData::Species.get(:SPRIGATITO).abilities.inspect}; "+
@@ -124,6 +132,13 @@ module PaldeaApprovedIntroNative
     else
       need(!rows["nemona_beach_result"] && !rows["nemona_beach_dex"] && !rows["mom_farewell"],
            "Beach or farewell ran too early")
+    end
+    @pre_gift=rewards if state=="beach"
+    if state=="gift"
+      p,l,cash=@pre_gift
+      registered=GameData::Item.get(PaldeaOpeningFarewell::ITEM)
+      need(l==0 && rewards==[p+5,1,cash+10000] && registered.is_key_item? &&
+           registered.has_flag?("PaldeaOpeningLunch"),"Farewell reward duplicated, incomplete, or not regional: #{rewards.inspect}")
     end
     if $game_map.map_id==8000
       actors=$game_map.events.values.select { |e| PaldeaOpeningStarter::ACTORS.include?(e.name) }
@@ -179,7 +194,7 @@ module PaldeaApprovedIntroNative
     need(!$PokemonGlobal.equal?(old_global) && pos==expected && @messages.length==count &&
          PaldeaOpeningStarter.current_state($PokemonGlobal)==before,
          "Intro didn't survive a true save/reload")
-    flags("beach")
+    flags("gift")
   end
 
   def self.run
@@ -201,7 +216,7 @@ module PaldeaApprovedIntroNative
     @messages=[]
     @battle_trace={starts:0,moves:0,finished:[]}
     rows=File.binread(File.join(profile,"intro.tsv")).lines.map { |s| s.chomp.split("\t") }
-    need(rows.count { |r| r.first=="action" }==9 && rows.count { |r| r.first=="touch" }==4 &&
+    need(rows.count { |r| r.first=="action" }==9 && rows.count { |r| r.first=="touch" }==10 &&
          rows.count { |r| r.first=="save" }==1,"Incomplete verified itinerary")
     SaveData.initialize_bootup_values
     # Adjust only the entry coordinates of this isolated New Game. No story flags, inventory or party fabricated.
@@ -245,14 +260,14 @@ module PaldeaApprovedIntroNative
         flags(state)
         triggers+=1
       when "save"
-        flags("beach")
+        flags("gift")
         reopen(saves,cols.map { |s| Integer(s,10) })
         loaded+=1
       else
         raise "Unknown fixture step"
       end
     end
-    flags("beach")
+    flags("gift")
     verdict=PaldeaOpeningStarter.current_state($PokemonGlobal).fetch("nemona_beach_result")
     native_code=verdict=="win" ? 1 : 2
     finished=@battle_trace.fetch(:finished)
@@ -261,10 +276,10 @@ module PaldeaApprovedIntroNative
       (verdict=="win" ? finished[0][3]==[0] : finished[0][2]==[0]),
       "The live battle did not resolve naturally exactly once: #{finished.inspect}")
     need(@messages==["Fale com sua mãe primeiro.",*[:mom,:gear,:clavell].map { |k| PaldeaOpeningIntro::LINES.fetch(k) },
-                     *CHOICES.keys,*BEACH_TALK] && walked>30 && triggers==13 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
+                     GATE_BLOCKED,*CHOICES.keys,*BEACH_TALK,MOM_GIFT] && walked>30 && triggers==19 && loaded==1 && Dir.children(saves)==["QA.rxdata"],
          "Incomplete native sequence: #{@messages.inspect} #{walked}/#{triggers}/#{loaded}")
     line=[nonce,MARKER,walked,triggers,loaded,@messages.length,verdict,@battle_trace.fetch(:moves)].join("\t")
     File.binwrite("Data/paldea-native-intro-witness.tsv",line+"\n")
-    puts "#{MARKER} #{walked} #{triggers} #{loaded}"
+    puts "#{MARKER} #{walked} #{triggers} #{loaded} #{verdict}"
   end
 end

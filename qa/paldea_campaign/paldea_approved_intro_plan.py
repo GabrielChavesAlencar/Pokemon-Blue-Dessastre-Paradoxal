@@ -5,6 +5,10 @@ from compose_approved_opening_transfers import read_cells
 
 HOME=8027
 CABO=8000
+POCO=8028
+GATE="Paldea: gate to Poco Path [QA]"
+BACK="Paldea: return to Cabo Poco [QA]"
+FAREWELL="Paldea: Mom's farewell [QA]"
 SPAWN=(13,13)
 D={2:(0,1),4:(-1,0),6:(1,0),8:(0,-1)}
 MOM="Paldea: Mom at home [QA]"
@@ -15,19 +19,20 @@ DOOR="Cabo Poco home door [QA]"
 
 def plan(root):
     scanned={}
-    for mid in [HOME,CABO]:
+    for mid in [HOME,CABO,POCO]:
         obj,(w,h),cells=read_cells((root/f"Data/Map{mid}.rxdata").read_bytes())
         floor={(i%w,i//w) for i,t in enumerate(cells[:w*h]) if t==385}
         rows={(v.attrs["@x"],v.attrs["@y"]):v for v in obj.attrs["@events"].values()}
         scanned[mid]=(floor,rows)
     mid,position=HOME,SPAWN
     lines=[]
-    allow_mom=False
+    passed=set()
 
     def movement(end):
         nonlocal position
         floor,rows=scanned[mid]
-        ignored={k for k,v in rows.items() if allow_mom and v.attrs["@name"]==MOM.encode()}
+        ignored={k for k,v in rows.items() if v.attrs["@name"].decode() in passed and
+                 v.attrs["@pages"][0].attrs["@through"] and k in floor}
         reachable=(floor-set(rows))|ignored
         reachable|={position}
         if end not in reachable: raise ValueError(f"Target obstructed {mid} {end}")
@@ -45,7 +50,7 @@ def plan(root):
         position=end
 
     def trigger(mode,label,stance,target,number,dest,state):
-        nonlocal mid,position,allow_mom
+        nonlocal mid,position
         movement(stance)
         floor,rows=scanned[mid]
         obj=rows[target].attrs
@@ -58,7 +63,7 @@ def plan(root):
         eventid=obj["@id"]
         lines.append((mode,direction,*dest,mid,eventid,*target,label,state))
         mid,position=dest[0],tuple(dest[1:])
-        if label==MOM: allow_mom=True
+        if label in {MOM,CLAVELL}: passed.add(label)
 
     # The player attempts the gear early, then performs the authentic order.
     trigger("action",GEAR,(18,12),(19,12),0,(HOME,18,12),"none")
@@ -69,11 +74,17 @@ def plan(root):
     trigger("action",STAIRS,(7,7),(6,7),0,(HOME,52,14),"gear")
     trigger("touch",DOOR,(51,16),(51,17),1,(CABO,14,16),"gear")
     trigger("touch",CLAVELL,(18,14),(19,14),1,(CABO,19,14),"intro")
+    trigger("touch",GATE,(32,1),(32,0),1,(CABO,32,0),"intro")
     trigger("action","Paldea: physical QUAXLY [QA]",(51,17),(51,18),0,(CABO,51,17),"declined")
     trigger("action","Paldea: physical FUECOCO [QA]",(50,17),(50,18),0,(CABO,50,17),"partner")
     trigger("touch","Paldea: Mom's farewell [QA]",(54,17),(54,16),1,(CABO,54,16),"partner")
     trigger("action","Paldea: Nemona first beach battle [QA]",(60,16),(61,16),0,(CABO,60,16),"beach")
-    lines.append(("save",CABO,60,16))
     trigger("action","Paldea: Nemona first beach battle [QA]",(60,16),(61,16),0,(CABO,60,16),"beach")
+    trigger("touch",FAREWELL,(55,16),(54,16),1,(CABO,54,16),"gift")
+    trigger("touch",FAREWELL,(55,16),(54,16),1,(CABO,54,16),"gift")
+    trigger("touch",GATE,(32,1),(32,0),1,(POCO,23,65),"gift")
+    lines.append(("save",POCO,23,65))
+    trigger("touch",BACK,(23,65),(23,66),1,(CABO,32,1),"gift")
+    trigger("touch",GATE,(32,1),(32,0),1,(POCO,23,65),"gift")
     if not sum(line[0]=="walk" for line in lines)>30: raise ValueError("Unexpectedly short campaign walk")
     return ("\n".join("\t".join(map(str,l)) for l in lines)+"\n").encode("ascii")
