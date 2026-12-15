@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+require_relative "runtime_events"
+
+module Hisui
+  # Concrete Blue battle calls scoped to a future verified Hisui map. Exact
+  # forms and roster data still require an independent binding; no fallback
+  # to a base species or another region's trainer type is allowed.
+  class BlueBattles
+    def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:)
+      @port, @find_species, @find_type, @permit = port, binding_for_species, binding_for_trainer_type, permit
+      @busy = false
+    end
+
+    def species_for(token)
+      return nil unless token && defined?(GameData::Species)
+      row = @find_species.call(token.to_s)
+      return nil unless row.is_a?(Hash) && row["verified"] == true && row["token"] == token.to_s &&
+                        row["native"].is_a?(Symbol) && row["base"].is_a?(Symbol) &&
+                        row["form"].is_a?(Integer) && row["form"] >= 0
+      data = GameData::Species.get(row.fetch("native"))
+      return nil unless data && data.id == row["native"] && data.species == row["base"] &&
+                        data.form == row["form"]
+      row
+    rescue ArgumentError, KeyError
+      nil
+    end
+
+    # Callback supplied to StepRuntime. Caller must already have made a regional
+    # step decision and scoped this call to the current MapID and state.
+    def launch_wild(species_row, level, encounter)
+      return false unless permitted?(:wild, encounter) && defined?(WildBattle)
+      return false unless encounter.is_a?(Hash) && encounter[:region] == REGION && encounter[:kind] == :wild &&
+                          encounter[:level] == level && species_row == species_for(encounter[:species])
+      pokemon = native_pokemon(species_row, level)
+      return false unless pokemon
+      @busy = true
+      begin
+        setBattleRule("single")
+        WildBattle.start_core(pokemon)
+        true
+      ensure
+        @busy = false
+      end
+    end
+
+    # Only single-round ordinary trainer rows go here. Nobles, alpha encounters,
+    # special story fights or Volo's chained encounter require separate handlers.
+    def launch_trainer(fight)
+      return :blocked unless fight.is_a?(Hash) && fight["kind"] == "trainer" &&
+                             permitted?(:trainer, fight) && defined?(TrainerBattle) && defined?(NPCTrainer)
+      teams = fight["teams"]
+      return :blocked unless teams.is_a?(Array) && teams.size == 1 &&
+                             teams[0].is_a?(Array) && teams[0].length.between?(1, 6)
+      type = @find_type.call(fight.fetch("key"))
+      return :unbound_type unless type.is_a?(Symbol) && defined?(GameData::TrainerType) &&
+                                  GameData::TrainerType.get(type).id == type
+      party = teams[0].map do |entry|
+        next nil unless entry.is_a?(Hash) && (entry.keys - %w[species level]).empty?
+        native_pokemon(species_for(entry["species"]), entry["level"])
+      end
+      return :unbound_roster if party.any?(&:nil?)
+      opponent = NPCTrainer.new(fight.fetch("trainer"), type)
+      opponent.party.replace(party)
+      @busy = true
+      begin
+        setBattleRule("single")
+        result = TrainerBattle.start_core(opponent)
+        result == 1 ? :win : :retry
+      ensure
+        @busy = false
+      end
+    end
+
+    private
+
+    def permitted?(kind, row)
+      return false if @busy || !$game_map || !$player || $player.able_pokemon_count < 1
+      id = $game_map.map_id
+      @port.bind(id) && @permit.call(id, kind, row) == true
+    end
+
+    def native_pokemon(row, level)
+      return nil unless row.is_a?(Hash) && level.is_a?(Integer) && level.between?(1, 100) && defined?(Pokemon)
+      mon = Pokemon.new(row.fetch("native"), level)
+      return nil unless mon.species == row.fetch("base") && mon.form == row.fetch("form")
+      mon
+    end
+  end
+end
