@@ -1,0 +1,33 @@
+name: Paldea shared Mesagoza composition QA
+on:
+  push:
+    branches: [qa/paldea-area-zero-stations-20261215]
+    paths:
+      - "qa/paldea_campaign/compose_approved_mesagoza_three_stories.py"
+      - ".github/workflows/paldea-mesagoza-three-stories-source-qa.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Merge the three exact native Map8002 source snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16878829103/zip" > "$RUNNER_TEMP/mesagoza-vanilla.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/16918692016/zip" > "$RUNNER_TEMP/mesagoza-league.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/16919010402/zip" > "$RUNNER_TEMP/mesagoza-ending.zip"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 qa/paldea_campaign/compose_approved_mesagoza_three_stories.py "$RUNNER_TEMP/mesagoza-vanilla.zip" "$RUNNER_TEMP/mesagoza-league.zip" "$RUNNER_TEMP/mesagoza-ending.zip" "$RUNNER_TEMP/paldea-mesagoza-composed-qa"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-mesagoza-three-stories-qa-only
+          path: ${{ runner.temp }}/paldea-mesagoza-composed-qa/
+          if-no-files-found: error
