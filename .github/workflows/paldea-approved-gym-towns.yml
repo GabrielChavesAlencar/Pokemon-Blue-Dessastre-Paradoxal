@@ -3,6 +3,7 @@ on:
   push:
     branches: [qa/mapid-paldea-approved-campaign]
     paths:
+      - 'qa/paldea_campaign/append_approved_sectors.py'
       - 'qa/paldea_campaign/mount_approved_coasts_desert.py'
       - 'qa/paldea_campaign/mount_approved_league_caves.py'
       - 'qa/paldea_campaign/mount_approved_area_zero.py'
@@ -132,7 +133,8 @@ jobs:
           python qa/paldea_campaign/mount_approved_east_north_provinces.py --base "$RUNNER_TEMP/paldea-south-west" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-east-north"
           python qa/paldea_campaign/mount_approved_area_zero.py --base "$RUNNER_TEMP/paldea-east-north" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-area-zero"
           python qa/paldea_campaign/mount_approved_league_caves.py --base "$RUNNER_TEMP/paldea-area-zero" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-league-caves"
-          python qa/paldea_campaign/mount_approved_coasts_desert.py --base "$RUNNER_TEMP/paldea-league-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-coasts-desert"
+          python qa/paldea_campaign/mount_approved_coasts_desert.py --base "$RUNNER_TEMP/paldea-league-caves" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-coasts"
+          python qa/paldea_campaign/mount_approved_coasts_desert.py --base "$RUNNER_TEMP/paldea-coasts" --archive .paldea-approved/docs/mapas-aprovados/paldea --out "$RUNNER_TEMP/paldea-coasts-desert" --desert
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: paldea-gym-upper-terrain-receipt
@@ -150,6 +152,7 @@ jobs:
             ${{ runner.temp }}/paldea-east-north/east-north-provinces-terrain-receipt.json
             ${{ runner.temp }}/paldea-area-zero/area-zero-terrain-receipt.json
             ${{ runner.temp }}/paldea-league-caves/league-caves-terrain-receipt.json
-            ${{ runner.temp }}/paldea-coasts-desert/coasts-desert-terrain-receipt.json
+            ${{ runner.temp }}/paldea-coasts/coasts-terrain-receipt.json
+            ${{ runner.temp }}/paldea-coasts-desert/asado-titan-chamber-receipt.json
           if-no-files-found: error
           retention-days: 14

@@ -2,14 +2,9 @@
 import argparse
 from pathlib import Path
 from mount_approved_sector_group import shade,stage_group
+from append_approved_sectors import append_sectors
 
 SITES=[
- (8034,"asado_desert","Deserto Asado",(
-  ("exteriores/34-deserto-asado/mapa.png",
-   ((35,49,28,34),{(188,165,118),(212,181,132),(198,164,116)},27,(39,31),(49,34),87)),
-  ("cavernas/a08-herba-acida-asado/mapa.png",
-   ((10,17,14,18),shade(59,109,(0,7),(5,14)),27,(12,15),(17,18),40)),
- )),
  (8042,"south_paldean_sea","Mar de Paldea Sul",(
   ("exteriores/28-mar-de-paldea-sul/mapa.png",
    ((15,33,11,17),{(149,173,112)},27,(15,11),(33,17),132)),
@@ -36,6 +31,15 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for key in ("base","archive","out"):
         p.add_argument("--"+key,type=Path,required=True)
+    p.add_argument('--desert',action='store_true')
     a=p.parse_args()
-    stage_group(a.base,a.archive,a.out,SITES,"league-caves-terrain-receipt.json",9,
-                "coasts-desert-terrain-receipt.json","PALDEA_APPROVED_COASTS_DESERT_STATIC_OK")
+    if a.desert:
+        existing=[(8034,"asado_desert",(
+            ("cavernas/a08-herba-acida-asado/mapa.png",
+             ((10,17,14,18),shade(59,109,(0,7),(5,14)),27,(12,15),(17,18),40)),
+        ))]
+        append_sectors(a.base,a.archive,a.out,existing,"coasts-terrain-receipt.json",5,
+                       "asado-titan-chamber-receipt.json","PALDEA_APPROVED_ASADO_CHAMBER_STATIC_OK")
+    else:
+        stage_group(a.base,a.archive,a.out,SITES,"league-caves-terrain-receipt.json",9,
+                    "coasts-terrain-receipt.json","PALDEA_APPROVED_COASTS_STATIC_OK")
