@@ -19,3 +19,78 @@ jobs:
           ruby test_paldea_area_zero_story_gate.rb
           ruby test_paldea_area_zero_physical.rb
           python3 -m py_compile stage_approved_area_zero_stations.py
+
+  signed-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e0634cace8f5f201a2d0552fda00ac2b610820cf
+          path: .station-approved
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/mapas-aprovados/paldea/index.json
+            docs/mapas-aprovados/paldea/exteriores/40-zero-gate-plato/mapa.png
+            docs/mapas-aprovados/paldea/exteriores/41-grande-cratera-area-zero/mapa.png
+            docs/mapas-aprovados/paldea/interiores/2[1-7]-*/mapa.png
+            docs/mapas-aprovados/paldea/cavernas/e05-*/mapa.png
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .station-stock
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Data/MapInfos.rxdata
+            Data/Tilesets.rxdata
+      - name: Compile guarded stations on the seven native approved maps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/16877468164/zip" > "$RUNNER_TEMP/old-area-zero.zip"
+          echo "358759ab4c997ec3dfcf5f86f38be0a36806bc873510a8028ad992f35547568e  $RUNNER_TEMP/old-area-zero.zip" | sha256sum -c -
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          PYTHONPATH=qa/paldea_campaign python3 - <<'PY'
+          from hashlib import sha256
+          import json, os
+          from pathlib import Path
+          import shutil
+          from zipfile import ZipFile
+          from mount_approved_sector_group import stage_group
+          from mount_approved_area_zero import SITES
+          from stage_approved_area_zero_stations import stage
+          root=Path(os.environ["RUNNER_TEMP"])
+          base=root/"zero-minimal-stock"
+          (base/"Data").mkdir(parents=True)
+          for name in ("MapInfos.rxdata","Tilesets.rxdata"):
+              shutil.copy2(Path(".station-stock/Data")/name,base/"Data"/name)
+          with ZipFile(root/"old-area-zero.zip") as archive:
+              r=archive.read("raster.rb")
+          header,sep,body=r.partition(b"}.freeze\n")
+          if not sep or not header.startswith(b"BLUE_PALDEA_RASTER_PLAN={") or b"module PaldeaApprovedRasterQA" not in body:
+              raise ValueError("Expected the pinned approved raster renderer")
+          (base/"raster.rb").write_bytes(b"BLUE_PALDEA_RASTER_PLAN={\n"+sep+body)
+          mounted=root/"zero-approved-native"
+          stage_group(base,Path(".station-approved/docs/mapas-aprovados/paldea"),mounted,SITES,None,0,
+                      "area-zero-terrain-receipt.json","PALDEA_AREA_ZERO_STATION_TERRAIN_OK")
+          names=["area-zero-terrain-receipt.json"]+[f"Data/Map{i}.rxdata" for i in range(8050,8057)]
+          pins=root/"zero-station-pins.json"
+          pins.write_text(json.dumps({n:sha256((mounted/n).read_bytes()).hexdigest() for n in names}))
+          stage(mounted,pins,root/"zero-station-qa-only")
+          PY
+          ruby -c "$RUNNER_TEMP/zero-station-qa-only/area-zero-station-runtime.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paldea-area-zero-stations-qa-only
+          path: ${{ runner.temp }}/zero-station-qa-only/
+          if-no-files-found: error
