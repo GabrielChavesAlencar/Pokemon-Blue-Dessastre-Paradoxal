@@ -19,10 +19,10 @@ ART={
  8036:"exteriores/38-lago-casseroya/mapa.png",
 }
 TAGS={
- "levincia_to_east":"Levincia: saída norte para Província Leste 3",
- "east_to_levincia":"Província Leste 3: saída para Levincia",
- "medali_to_lake":"Medali: trilha norte para Lago Casseroya",
- "lake_to_medali":"Lago Casseroya: trilha sul para Medali",
+ "levincia_to_east":"Levincia north exit to East Province Area Three",
+ "east_to_levincia":"East Province Area Three road to Levincia",
+ "medali_to_lake":"Medali north trail to Casseroya Lake",
+ "lake_to_medali":"Casseroya Lake south trail to Medali",
 }
 PAVEMENT={(200,212,194),(117,136,132),(206,220,206),(225,232,230),(120,144,127),
           (123,150,136),(158,183,193),(106,156,175),(216,211,197),(237,228,206)}
