@@ -42,7 +42,8 @@ def road_cells(image):
         return any(sum(abs(a-b) for a,b in zip(p,c))<=8 for c in colors)
     return {(x,y) for y in range(11,31) for x in range(9,56)
             if all(close(image.getpixel((32*x+a,32*y+b))) for a,b in
-                   ((10,10),(16,10),(22,10),(10,16),(16,16),(22,16),(10,22),(16,22),(22,22)))}
+                   ((16,10),(11,16),(16,16),(21,16),(16,22))) and
+                   sum(close(image.getpixel((32*x+a,32*y+b))) for a in range(4,30,4) for b in range(4,30,4))>=37}
 
 E10="cavernas/e10-camara-de-terapagos/mapa.png"
 E10_SHA="0ab72fc679b8ae1f8a1eea1b0e13b668effc18f51205c2c33f5c9d7638ce0f49"
@@ -119,6 +120,9 @@ def run(entry,archive,donor,out):
     print("GLIMMORA approved road probe",len(road),sorted(primary_swatches(image)),APPROACH in road,ACTOR in road)
     require({APPROACH,ACTOR}<=road,"An encounter point is off the original signed road")
     proof=route(e06|road,(10,30),APPROACH)
+    print("E06 BFS reach",len(proof) if proof else 0,
+          "start road edges",sorted(v for v in road if v[0]<=23),
+          "first floor arrivals",sorted(v for v in e06 if v[1]>=25),flush=True)
     require(proof and 38<=len(proof)<=105,"No same-height painted dry route from the archive landing")
     additions={(x+offset,y) for x,y in set(proof+[ACTOR])-e06}
     require(all(tiles[x+y*w]==384 for x,y in additions),"Unexpected prior collision classifier")
