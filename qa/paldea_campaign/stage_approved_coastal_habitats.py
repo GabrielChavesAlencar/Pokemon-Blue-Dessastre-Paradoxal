@@ -94,7 +94,8 @@ def stage(base, pins_file, terrain_tag, out):
     runtime=Path(__file__).with_name("paldea_habitat_runtime.rb").read_bytes()
     files={MAP:baked,TILES:tiles_bytes,"Data/blue-paldea-habitat/Coastal8083.json":(
            json.dumps(data,indent=2)+"\n").encode(),
-           "Data/blue-paldea-habitat/Runtime.rb":runtime}
+           "Data/blue-paldea-habitat/Runtime.rb":runtime,
+           "Data/blue-paldea-habitat/Boot.rb":Path(__file__).with_name("paldea_coastal_habitat_boot.rb").read_bytes()}
     receipt={"status":"qa_stage_only","base":pins,"terrain_tag":terrain_tag,"map_id":MAP_ID,
              "prairie_cells":len(taken),"reserved_cells":len(safe),"source":SOURCE,
              "species_scope":"selected outdoor-class subset; no biodiversity unlock or water",
