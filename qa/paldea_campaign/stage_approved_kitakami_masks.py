@@ -3,6 +3,7 @@ import argparse
 from copy import deepcopy
 from hashlib import sha1,sha256
 import json
+from itertools import product
 from pathlib import Path
 import shutil
 import struct
@@ -47,6 +48,40 @@ ACTORS={
  "fezandipiti":(ONI,(112,61),(113,61),"Fezandipiti on the eastern Oni Mountain trail","PaldeaQALoyalFEZANDIPITI"),
 }
 
+# These are alternate signed frontages for the same three Mossui witnesses.
+# Their old interaction stances remain fixed; only the blocking actor tile may move.
+TOWN_WITNESSES={
+ "clue_water":((9,16),(10,15),(11,16),(10,17)),
+ "clue_west":((11,17),(12,18),(12,16),(13,17)),
+ "clue_peak":((21,18),(20,19),(20,17),(19,18)),
+}
+TOWN_EXISTING={(15,16),(16,18),(2,12),(25,16),(4,8),(3,10)}
+
+
+def town_witnesses(old,safe,blocked,start,stances,cap):
+    baseline=connected(old-blocked,start)
+    require(TOWN_EXISTING<=baseline,"Mossui approach was broken before the mask witnesses")
+    options=[]
+    for rank,pair in enumerate(product(*TOWN_WITNESSES.values())):
+        sites=set(pair)
+        if len(sites)!=len(pair) or sites&(blocked|stances|TOWN_EXISTING|{start}) or not sites<=safe:
+            continue
+        permitted=(old|safe)-blocked-sites
+        floor=set()
+        try:
+            for xy in sorted(stances|TOWN_EXISTING):
+                if xy not in connected((old|floor)-blocked-sites,start):
+                    floor|=route(permitted,start,xy,old|floor)
+        except RuntimeError:
+            continue
+        active=connected((old|floor)-blocked-sites,start)
+        if active>=(baseline-sites)|stances and len(floor-old)<=cap:
+            options.append((len(floor-old),len(sites&old),rank,pair,floor))
+    require(bool(options),"No signed witness placements preserve Mossui's previous routes")
+    _,_,_,pair,floor=min(options)
+    return dict(zip(TOWN_WITNESSES,pair)),floor
+
+
 def stage(base,archive,artifacts,out):
     base,archive,artifacts=(p.resolve(strict=True) for p in (base,archive,artifacts))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Fresh QA destination required")
@@ -55,6 +90,7 @@ def stage(base,archive,artifacts,out):
     west=json.loads(child(base,"kitakami-final-sign-source.json").read_bytes())
     idx=json.loads(child(archive,"index.json").read_bytes())["maps"]
     data,maps,bind={}, {}, {}
+    actors=dict(ACTORS)
     for mid,(file,(l,r,t,b),start,palette,cap) in MAPS.items():
         img,meta=crop(archive,idx,file)
         img=img.convert("RGB")
@@ -69,9 +105,16 @@ def stage(base,archive,artifacts,out):
         require(not sites&blocked,"Loyal Three or a witness overlaps a prior scene")
         safe={(x,y) for x in range(l,r+1) for y in range(t,b+1)
              if sum(c in palette for c in samples(img,(x,y)))>=27}
-        floor=set()
-        for xy in sorted(new_stances):
-            floor|=route((old|safe)-blocked-sites,start,xy,old|floor)
+        if mid==TOWN:
+            positions,floor=town_witnesses(old,safe,blocked,start,new_stances,cap)
+            for key,point in positions.items():
+                owner,_,*rest=actors[key]
+                actors[key]=(owner,point,*rest)
+            sites=set(positions.values())
+        else:
+            floor=set()
+            for xy in sorted(new_stances):
+                floor|=route((old|safe)-blocked-sites,start,xy,old|floor)
         active=connected((old|floor)-blocked-sites,start)
         require(new_stances<=active and len(floor-old)<=cap,"No bounded signed ground for mask hunt")
         if mid==ONI:
@@ -104,7 +147,7 @@ def stage(base,archive,artifacts,out):
             groups[row].append(pt)
         data[mid]={"added":len(floor-old),"exclude":sorted(exclusions),
                    "classifications":groups,"dry_habitat_candidate_cells":filtered}
-    for kind,(mid,xy,stance,label,sprite) in ACTORS.items():
+    for kind,(mid,xy,stance,label,sprite) in actors.items():
         title="Paldea: "+label+" [QA]"
         require(abs(xy[0]-stance[0])+abs(xy[1]-stance[1])==1,"Unusable event stance")
         p=event_page(sprite=sprite,script=f"PaldeaKitakamiMasks.on_act(@event_id,get_character(0),:{kind})")
