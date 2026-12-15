@@ -89,6 +89,7 @@ class TestPaldeaVictoryRoad < Minitest::Test
 
   def test_geeta_clear_does_not_require_nemona_or_credits_and_is_read_only
     refute Q.league_cleared?(@world)
+    refute PaldeaLeagueVictory.league_clear?(@world)
     assert_equal :passed,interview
     Q::ORDER.first(4).each { |key| assert_equal :won,fight(key) }
     assert_nil Q.league_clear_receipt(@world)
@@ -103,6 +104,7 @@ class TestPaldeaVictoryRoad < Minitest::Test
     assert_equal receipt,Q.league_clear_receipt(@world)
     assert Q.league_clear_receipt(@world).frozen?
     assert Q.league_cleared?(@world)
+    assert PaldeaLeagueVictory.league_clear?(@world)
     refute Q.complete?(@world)
     refute Q::A.current_state(@world).key?(Q::FINAL)
     assert_equal :defeat,fight(:nemona,2)
