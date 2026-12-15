@@ -19,6 +19,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HazyCrazy/Pokemon-Decades
+          ref: ff6091b23603b3298ad72a7584b02a51e1d01c0e
+          path: .pbs-audit-donor
+          sparse-checkout: PBS
+          persist-credentials: false
       - run: |
           set -eu
           for script in qa/paldea_campaign/paldea_blueberry_elite_*.rb qa/paldea_campaign/paldea_indigo_underdepths.rb qa/paldea_campaign/paldea_blueberry_walk_bbq.rb; do
@@ -27,5 +35,6 @@ jobs:
           ruby qa/paldea_campaign/test_paldea_indigo_finale.rb
           ruby qa/paldea_campaign/test_paldea_blueberry_lacey_trial.rb
           ruby qa/paldea_campaign/test_paldea_indigo_trials.rb
+          ruby qa/paldea_campaign/audit_paldea_indigo_party_pbs.rb .pbs-audit-donor/PBS
           git diff --check HEAD^
           printf '%s\n' "MAPID_PALDEA_INDIGO_FINALE_SOURCE_OK no_map_mount=true native=false"
