@@ -137,6 +137,11 @@ def traversal(source_maps,tiles,city_params=None):
     demand(stances,"No certified route from city to original Fly NPC with Cut")
     back=reach(True,[(138,*stances[0])])
     return_rows=[p[2] for p in entries if p in back]
+    if not return_rows:
+        print("KANTO_ROUTE16_RETURN_DIAGNOSTIC", {sid:sum(1 for x in back if x[0]==sid) for sid in data})
+        for mid, x, y in ((138,4,6),(138,4,7),(138,4,8),(136,16,21),(136,26,21),(136,33,21),(137,1,3),(137,11,3)):
+            p=data[mid]
+            print("RETURN_CELL",mid,x,y,"reachable",(mid,x,y) in back,"directions",[d for d in (2,4,6,8) if passes(p,(x,y),d)],"tiles",[p[2][z*p[0]*p[1]+y*p[0]+x] for z in (0,1,2)])
     demand(return_rows,"No signed path back from the Fly NPC to Celadon")
     return {"registered_border_rows":[x[2] for x in entries],"fly_stance":stances[0],
             "return_to_celadon_rows":return_rows,"cut_blocks_fly":True,
