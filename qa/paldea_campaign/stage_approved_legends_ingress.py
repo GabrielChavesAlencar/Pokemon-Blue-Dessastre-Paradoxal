@@ -92,6 +92,44 @@ def west_audit(img):
     return {"map":8020,"stream_cell":flooded,"water_and_bank_samples":water_sample_count,
             "western_shore_reachable":False,"external_transfer_armed":False}
 
+def finale_audit(base,previous):
+    front,lab=NativeMap(base,8028),NativeMap(base,8030)
+    area=NativeMap(base,8012)
+    def owner(key,game):
+        row,=[r for r in previous["events"] if r[0]=="story" and r[1]==key and r[2]==game.mid]
+        _,_,_,eid,name,x,y,sx,sy=row
+        e=game.events[eid]
+        require(e.attrs["@name"]==name.encode() and
+                (e.attrs["@x"],e.attrs["@y"])==(x,y) and (sx,sy) in neighbors((x,y)),
+                "Arven physical event owner changed")
+        pg,=e.attrs["@pages"]
+        return pg.attrs["@list"],(sx,sy)
+    def warp(commands):
+        return [c.attrs["@parameters"] for c in commands if c.attrs["@code"]==201]
+    enter,door=owner("enter",front)
+    leave,inside=owner("leave",lab)
+    talk,prof=owner("lab",lab)
+    battle,duel=owner("duel",front)
+    gates=[e for e in area.events.values() if e.attrs["@name"]==b"Paldea: south road back to Poco Path [QA]"]
+    require(len(gates)==1,"The existing south-road return actor is absent")
+    ret,=gates[0].attrs["@pages"]
+    returned,=warp(ret.attrs["@list"])
+    require(returned[1:4]==[8028,25,1],"Existing Area One return no longer lands at the lighthouse")
+    origin=tuple(returned[2:4])
+    dry=connected(front.floor-front.occupied,origin)
+    require({origin,door,duel}<=dry and {inside,prof}<=connected(lab.floor-lab.occupied,inside),
+            "Warm Arven branch not reachable from authentic return")
+    require(warp(enter)==[[0,8030,*inside,8,0]] and warp(leave)==[[0,8028,*door,2,0]]
+            and b"PaldeaLegendsTrail.guard?(:story,:enter,@" in enter[0].attrs["@parameters"][1],
+            "Lab door must be gated and reciprocal")
+    for commands,token in [(talk,b"PaldeaLegendsTrail.action(:story,:lab,@"),
+                           (battle,b"PaldeaLegendsTrail.action(:story,:duel,@")]:
+        require(any(c.attrs["@parameters"] and isinstance(c.attrs["@parameters"][0],bytes) and
+                    token in c.attrs["@parameters"][0] for c in commands),
+                "Missing physical lab or finale dispatch")
+    return {"province_return_map":8012,"lighthouse_arrival":origin,"lab_entry":door,
+            "lab_scene":prof,"arven_duel":duel,"warm_branch_static":True}
+
 def stage(base,archive,out):
     base,archive=(p.resolve(strict=True) for p in (base,archive))
     require(not out.exists() and not out.resolve().is_relative_to(base),"Need fresh Legends route output")
@@ -102,6 +140,7 @@ def stage(base,archive,out):
     def raster(rel):
         png,meta=crop(archive,inventory,rel)
         return png.convert("RGB")
+    finale=finale_audit(base,previous)
     west=west_audit(raster(WEST))
     east=east_audit(NativeMap(base,8023),raster(EAST))
     lake_game=NativeMap(base,8036)
@@ -110,10 +149,11 @@ def stage(base,archive,out):
     lake_game.write(out)
     require(all(f.read_bytes()==(out/"Data"/f.name).read_bytes() for f in (base/"Data").iterdir()
                 if f"Data/{f.name}"!=lake_game.path),"Unrelated map data changed")
-    receipt={"local_casseroya_ingress":lake,"west_province_3":west,"east_province_3":east,
+    receipt={"local_casseroya_ingress":lake,"west_province_3":west,"east_province_3":east,"warm_arven_route":finale,
              "armed_external_transfers":0,"native_gameplay_tested":False,"campaign_installed":False}
     (out/"legends-trail-ingress-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
     print("PALDEA_LEGENDS_LAKE_LOCAL_STATIC_OK",len(lake["footprint"]),lake["new_dry_cells"],lake["swimmable_tiles"])
+    print("PALDEA_LEGENDS_ARVEN_WARM_ROUTE_STATIC_OK", finale)
     print("PALDEA_LEGENDS_EXTERNAL_GATES_CLOSED",west["water_and_bank_samples"],east["reached_dry_cells"])
 
 if __name__=="__main__":
