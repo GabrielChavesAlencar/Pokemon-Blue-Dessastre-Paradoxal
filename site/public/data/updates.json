@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "033f7c6ef0ead00c5921648a7cb2797a5a8dcd93",
+      "date": "2026-12-16T09:26:56-03:00",
+      "title": "site: ampliar atlas regional e adicionar Hisui em planejamento (#506)",
+      "category": "Novidades"
+    },
+    {
       "sha": "a78d2b319ba4f4c41d65ec05269dec47d71a2061",
       "date": "2026-12-16T07:48:38-03:00",
       "title": "site: catálogo de campanhas, endgame e roadmap (#505)",
