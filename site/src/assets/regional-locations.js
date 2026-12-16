@@ -3,13 +3,13 @@ import {regionPicker} from './regions.js';
 import {atlasMap} from './regional-atlas-maps.js';
 
 export const regionalLocationIds = Object.freeze(['kanto','johto','hoenn','sinnoh','unova','kalos']);
-export const regionalEventLocationIds = Object.freeze(['alola','galar','paldea']);
+export const regionalEventLocationIds = Object.freeze(['alola','galar','paldea','hisui']);
 const badge={catalog:'Catálogo da fonte',pilot:'Dados do piloto',scenario:'Somente cenário',
   review:'Em revisão',source:'Prévia em código',planned:'Referência planejada',
   'device-preview':'Prévia jogável no Android',qa:'Teste parcial no Windows',reference:'Subárea de referência'};
 const atlasBadges={...badge,source:'Programação parcial',planned:'Roadmap',design:'Arte aprovada',
   'installed-preview':'Incluído na prévia Android'};
-const badgesFor=region=>region==='galar'?{...atlasBadges,qa:'Checagem parcial em QA'}:['alola','paldea'].includes(region)?atlasBadges:badge;
+const badgesFor=region=>region==='hisui'?{...atlasBadges,planned:'Em planejamento',reference:'Em planejamento · Referência'}:region==='galar'?{...atlasBadges,qa:'Checagem parcial em QA'}:['alola','paldea'].includes(region)?atlasBadges:badge;
 const areaBadge=(region,a)=>badgesFor(region)[a.status];
 const guides={sinnoh:'/sinnoh?aba=areas',unova:'/unova/areas'};
 const pageSize=18;
@@ -127,8 +127,8 @@ export function regionalLocationPage(data,region,model,search) {
       <p class="data-note">${atlasStatuses.map(id=>esc(labels[id])+': '+entry.areas.filter(a=>a.status===id).length).join(' · ')}</p>
       <div class="atlas-source-links">${entry.references.map(r=>`<a class="text-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join(' ')}</div>`:'';
   return `<div class="container atlas-page">${regionPicker('localizacoes',region)}
-    <header class="page-heading"><div><span class="eyebrow">ATLAS DE ENCONTROS</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
-    <p>Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.</p></div>
+    <header class="page-heading"><div><span class="eyebrow">${esc(entry.planLabel??'ATLAS DE ENCONTROS')}</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
+    <p>${entry.planLabel?'Áreas de Legends: Arceus como referência. Não há encontros implementados nesta região.':'Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.'}</p></div>
     <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
     ${atlasSummary||'<p class="atlas-disclaimer">Quando há mapa regional, o zoom é aproximado. Prévia, presente e referência não significam encontro confirmado na versão instalada.</p>'}
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">

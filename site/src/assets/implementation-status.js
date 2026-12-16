@@ -93,7 +93,7 @@ export function implementationStatusPage(data,requestedView=''){
     '<a href="/status-implementacao'+(id?'?visao='+id:'')+'"'+(id===view?' aria-current="page"':'')+
     '>'+esc(label)+'</a>').join('')+'</nav>';
   const cards=regions.map(r=>'<section class="impl-card" id="status-'+r.id+'" aria-labelledby="status-title-'+r.id+'">'+
-    '<header><p class="impl-kicker">'+esc(r.track)+'</p><h2 id="status-title-'+r.id+'">'+esc(r.name)+'</h2></header>'+
+    '<header><p class="impl-kicker">'+esc(r.id==='hisui'?'Em planejamento · '+r.track:r.track)+'</p><h2 id="status-title-'+r.id+'">'+esc(r.name)+'</h2></header>'+
     '<div class="impl-metrics'+(filter?' impl-metrics--single':'')+'">'+fields.map(([key,label])=>measurement(label,key,r[key],r.id)).join('')+'</div>'+
     (r.detail&&(!filter||filter==='programmed')?'<p class="impl-detail">'+esc(r.detail)+'</p>':'')+
     '<footer class="impl-sources"><strong>Fontes</strong><ul>'+r.sources.map(s=>'<li><a href="'+esc(sourceUrl(s.url))+

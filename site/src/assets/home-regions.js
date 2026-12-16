@@ -84,6 +84,7 @@ export function homeRegionCatalog() {
         <a class="home-region-link" href="${region.atlas?'/localizacoes?regiao='+region.id:'/pokedex?geracao='+(index+1)}" aria-label="${region.atlas?'Ver atlas de ':'Ver Pokémon de '}${region.name}">${region.atlas?'Ver atlas':'Ver Pokémon'} ${icon('arrow')}</a>
       </li>`).join('')}
     </ol>
+    <article class="panel region-entry"><span class="eyebrow">Em planejamento</span><h3>Hisui · Expedição especial</h3><p>Explore as referências de Legends: Arceus, separadas das nove gerações do circuito.</p><a class="text-link" href="/hisui">Ver plano de Hisui ${icon('arrow')}</a></article>
   </section>`;
 }
 

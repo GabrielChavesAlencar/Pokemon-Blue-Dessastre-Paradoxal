@@ -15,9 +15,10 @@ export function regionsPage(registry){
     const description=key==='HISUI'
       ? 'Expedição sem Liga. Quem começa em Hisui libera '+hisui.startExits.map(id=>regions[id].name).join(' e ')+' ao terminar o arco principal.'
       : 'Viagem livre pelo NPC da cidade inicial, sem precisar vencer a Liga. O destino aparece quando os mapas estiverem integrados e validados no mesmo jogo.';
-    return '<article class="panel region-entry"><span class="eyebrow">'+labels[region.status]+
+    return '<article class="panel region-entry"><span class="eyebrow">'+(key==='HISUI'?'Em planejamento':labels[region.status])+
       '</span><h2>'+esc(region.name)+'</h2><p><strong>'+esc(region.base)+'</strong></p><p>'+esc(description)+'</p>'+
       (region.pilot?'<p>Trecho em preparação: '+region.pilot.map(esc).join(', ')+'.</p>':'')+
+      (key==='HISUI'?'<a class="text-link" href="/hisui">Ver plano de Hisui '+icon('arrow')+'</a>':'')+
       (key==='DECADES'?'<a class="text-link" href="/localizacoes">Ver mapa e encontros '+icon('arrow')+'</a>':'')+
       (key==='KANTO'?'<a class="text-link" href="/localizacoes?regiao=kanto">Explorar piloto '+icon('arrow')+'</a><p><a class="text-link" href="/balanceamento?regiao=kanto">Balanceamento de Kanto '+icon('arrow')+'</a></p>':'')+
       (key==='JOHTO'?'<a class="text-link" href="/localizacoes?regiao=johto">Explorar piloto de Johto '+icon('arrow')+'</a>':'')+
@@ -35,7 +36,7 @@ export function regionsPage(registry){
 
 export function regionPicker(page,region){
   const choices=[['decades','Decades','/'+page],['kanto','Kanto','/'+page+'?regiao=kanto'],['johto','Johto','/'+page+'?regiao=johto'],['hoenn','Hoenn','/'+page+'?regiao=hoenn'],['sinnoh','Sinnoh','/'+page+'?regiao=sinnoh']];
-  if(page==='localizacoes')choices.push(['unova','Unova','/localizacoes?regiao=unova'],['kalos','Kalos','/localizacoes?regiao=kalos'],['alola','Alola','/localizacoes?regiao=alola'],['galar','Galar','/localizacoes?regiao=galar'],['paldea','Paldea','/localizacoes?regiao=paldea']);
+  if(page==='localizacoes')choices.push(['unova','Unova','/localizacoes?regiao=unova'],['kalos','Kalos','/localizacoes?regiao=kalos'],['alola','Alola','/localizacoes?regiao=alola'],['galar','Galar','/localizacoes?regiao=galar'],['paldea','Paldea','/localizacoes?regiao=paldea'],['hisui','Hisui · Em planejamento','/localizacoes?regiao=hisui']);
   return '<nav class="region-picker" aria-label="Selecionar região">'+choices.map(([id,name,href])=>
     '<a class="filter-chip'+(id===region?' active':'')+'" href="'+href+'"'+
     (id===region?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
