@@ -24,7 +24,29 @@ module Hisui
     end
 
     def ready?
-      PAIRS.keys.all? { |key| verified_pair(key) }
+      !endpoints.nil?
+    end
+
+    def endpoints
+      routes = {}
+      occupied = {}
+      PAIRS.each_key do |key|
+        pair = verified_pair(key)
+        return nil unless pair
+        pair.each do |row|
+          id = row.fetch("map_id")
+          event = row.fetch("door_event_id")
+          coordinate = [id, *row.fetch("threshold").first(2)]
+          return nil if routes.key?([id, event]) || occupied[coordinate]
+          occupied[coordinate] = true
+          routes[[id, event].freeze] = [key, row].freeze
+        end
+      end
+      routes.freeze
+    end
+
+    def door_key(map_id, event_id)
+      endpoints&.dig([map_id, event_id], 0)
     end
 
     def cross(key:, map_id:, event_id:)

@@ -4,6 +4,7 @@ require_relative "blue_npc_pages"
 require_relative "blue_battles"
 require_relative "runtime_story"
 require_relative "blue_opening_links"
+require_relative "blue_opening_door_events"
 require_relative "blue_opening_loop"
 require_relative "blue_opening_start"
 require_relative "blue_practice_throw"
@@ -247,7 +248,9 @@ module Hisui
         BluePlayerStepHook.install(@steps, permit: ->(hook) { admitted? && callback(:hook_permitted).call(hook) == true })
         HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) do
           if @opening_loop
-            @opening_loop.with_input { yield self }
+            @opening_loop.with_input do
+              BlueOpeningDoorEvents.with_dispatch(method(:opening_native_door)) { yield self }
+            end
           else
             yield self
           end
@@ -335,6 +338,13 @@ module Hisui
     def opening_practice_cancelled(ticket:)
       return :blocked unless @practice_throw && @active && admitted?
       @practice_throw.cancelled(ticket: ticket)
+    end
+
+    def opening_native_door(map_id, event_id)
+      return :blocked unless @opening_links && live_event?(map_id, event_id)
+      key = @opening_links.door_key(map_id, event_id)
+      return :unbound unless key
+      opening_door(key: key, map_id: map_id, event_id: event_id)
     end
 
     def opening_door(key:, map_id:, event_id:)
