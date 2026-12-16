@@ -1,6 +1,13 @@
 const supported=new Set(['KANTO','JOHTO','HOENN','SINNOH','UNOVA','KALOS','ALOLA','GALAR','HISUI','PALDEA']);
 const roles=new Set(['trainer','gym','elite','champion','rival','story']);
 const cache=new WeakMap();
+// Retail HGSS rematch trainer IDs, not runtime MapIDs, first battles or story doubles.
+const johtoFullPower=new Map([
+  ['gym:Falkner',712],['gym:Bugsy',713],['gym:Whitney',714],['gym:Morty',715],
+  ['gym:Chuck',718],['gym:Jasmine',717],['gym:Pryce',716],['gym:Clair',719],
+  ['elite:Will',702],['elite:Koga',703],['elite:Bruno',704],['elite:Karen',705],['champion:Lance',701]
+]);
+export const johtoFullPowerLabel='2º time · Full Power';
 const isLink=s=>typeof s==='string'&&/^https:\/\/[a-z0-9.-]+(?:[/?#]|$)/i.test(s);
 export function decodeBattlePlanning(data,region){
   if(data?.schema!==1||data.region!==region||!Array.isArray(data.sources)||!Array.isArray(data.rows))
@@ -21,9 +28,14 @@ export function decodeBattlePlanning(data,region){
         !Number.isInteger(p[1])||p[1]<1||p[1]>100)throw Error('battle-reference-roster-invalid');
       return {species:p[0],level:p[1],formLabel:p[2]||'',dex:p[3]||null,reference:true};
     });
+    const rematchId=region==='JOHTO'?johtoFullPower.get(role+':'+name):null;
+    const fullPower=Boolean(rematchId&&team.length===6&&match==='Registro hgss-'+rematchId&&
+      sourceGame==='Pokémon HeartGold / SoulSilver'&&
+      /^https:\/\/github\.com\/pret\/pokeheartgold\/blob\/[0-9a-f]{40}\/files\/poketool\/trainer\/trainers\.json#L[1-9][0-9]*$/.test(source));
     return {id:'future-'+region.toLowerCase()+'-'+i,region,name,area,role,
       roleLabel:roleLabel||'',origin:'official-game-reference',planning:true,source,sourceGame,
-      note:note||'',match:match||'',qa:qaUrl,variants:team.length?[{label:variant||'Equipe da edição de referência',
+      note:note||'',match:match||'',qa:qaUrl,variants:team.length?[{label:fullPower?johtoFullPowerLabel:(variant||'Equipe da edição de referência'),
+      ...(fullPower?{kind:'rematch',referenceTrainerId:rematchId}:{}),
       levelPolicy:'historical-reference',team,sourceGame,source,area,note:note||'',match:match||'',proof:isLink(proof)?proof:null,qa:qaUrl}]:[]};
   });
   return {records,error:false};
@@ -72,7 +84,8 @@ export function plannedRowsFor(native,planning,kind,region){
     const id=named?row.role+':'+key(row.name):row.id;
     const existing=groups.get(id);
     if(!existing){groups.set(id,{...row,variants:[...row.variants]});continue;}
-    if(row.area!==existing.area)existing.area='';
+    // Keep the first gym's location on the card; the Dojo belongs to the rematch variant.
+    if(row.area!==existing.area&&!row.variants.some(v=>v.referenceTrainerId))existing.area='';
     existing.variants.push(...row.variants);
     existing.qa??=row.qa;
   }

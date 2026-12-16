@@ -84,6 +84,7 @@ function team(variant,index,playerLevel,model,row,position){
     battleTeamTabs('<p class="data-note">'+esc(roster)+'</p><ul class="battle-party">'+variant.team.map(p=>pokemonCard(p,model)).join('')+'</ul>',variant,{modes,playerLevel,dynamic:isDynamicTrainer(row),position:'catalog-'+position+'-'+index,reference:variant.levelPolicy==='historical-reference'})+
     (modes.length?'<dl class="battle-modes" aria-label="Nível previsto por dificuldade">'+modes.map(m=>
       '<div><dt>'+m.label+'</dt><dd data-battle-percent="'+m.percent+'">'+esc(projectedLabel(m.percent,playerLevel))+'</dd></div>').join('')+'</dl>':'')+
+    (variant.referenceTrainerId?'<p class="data-note"><strong>Não confirmado no Blue</strong> · Revanche de pós-jogo em HeartGold / SoulSilver.</p>':'')+
     (variant.source?'<p class="data-note">'+[variant.area,variant.match,variant.note].filter(Boolean).map(esc).join(' · ')+
       '</p><a class="text-link" href="'+esc(variant.source)+'" target="_blank" rel="noopener noreferrer">Conferir fonte ↗</a>'+(variant.proof?'<p><a class="text-link" href="'+esc(variant.proof)+'" target="_blank" rel="noopener noreferrer">Local e contexto ↗</a></p>':''):'')+
     '</details>';
@@ -190,8 +191,17 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
   const region=battleCatalogRegion(data,url,kind);
   const regionNames=new Map([...data.notices,...data.regions].map(x=>[x.id,x.name]));
   const playerLevel=level(q.get('player'));
-  const native=battleCatalogRows(data,kind,region);
-  const future=plannedRowsFor(data.rows,planning,kind,region);
+  const native=battleCatalogRows(data,kind,region).map(row=>{
+    if(region!=='JOHTO'||!['boss','league'].includes(kind))return row;
+    // Show Falkner's documented Blue teams and HGSS rematch on the same card.
+    // Any actual Blue rematch takes precedence; references never gain campaign levels.
+    if(row.variants.some(v=>v.kind==='rematch'))return row;
+    const matching=(planning?.records??[]).filter(p=>p.region===row.region&&p.name===row.name&&p.role===row.role);
+    const reference=matching.flatMap(p=>p.variants).find(v=>v.kind==='rematch'&&v.referenceTrainerId);
+    return reference?{...row,variants:[...row.variants,reference]}:row;
+  });
+  const nativeView=new Map(native.map(row=>[row.id,row]));
+  const future=plannedRowsFor(data.rows.map(row=>nativeView.get(row.id)??row),planning,kind,region);
   const rows=[...native,...future];
   const regionName=regionNames.get(region)??region;
   const pages=Math.max(1,Math.ceil(rows.length/perPage));
@@ -207,6 +217,8 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1))+'">Próxima →</a>':'')+'</nav>':'';
   const notice=data.notices.find(n=>n.id===region);
   const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
+  const johtoNote=region==='JOHTO'&&['boss','league'].includes(kind)&&(planning?.records??[]).some(r=>r.variants.some(v=>v.referenceTrainerId))?
+    '<p class="data-note">Os times Full Power de Johto são as revanches dos jogos originais. As equipes estão no site como referência, sem confirmação de disponibilidade no Blue.</p>':'';
   const leagueNote=kind==='league'&&region==='HISUI'?'<p class="data-note">Hisui não tem Liga nem Elite Four. Veja Volo, Giratina, Arceus e os desafios de pós-jogo em <a href="/hisui">Hisui · Em planejamento</a>.</p>':kind==='league'&&region==='GALAR'?
     '<p class="data-note">Galar usa a Copa dos Campeões em vez de Elite Four.</p>':'';
 
@@ -216,7 +228,7 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
   return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+titles[kind]+'</h1>'+
     '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
     battleRegionNav(action,regionNames,region)+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
-    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+johtoNote+
     (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
     (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe do jogo original ainda não foi confirmada na versão jogável do Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
       (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage))+'">Ver as fichas não implementadas →</a></p>':'')+
