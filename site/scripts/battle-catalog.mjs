@@ -120,5 +120,31 @@ export async function generateBattleCatalog(siteRoot){
     kantoPower:'../data/kanto-full-power.json'};
   const source=Object.fromEntries(await Promise.all(Object.entries(inputs).map(async ([k,file])=>[k,
     JSON.parse(await readFile(path.join(siteRoot,file),'utf8'))])));
-  return normalizeBattleCatalog(source);
+  const campaignEvidence=validateCampaignEvidence(JSON.parse(await readFile(path.join(siteRoot,'public/data/campaign-evidence.json'),'utf8')));
+  return {...normalizeBattleCatalog(source),campaignEvidence};
+}
+
+export function validateCampaignEvidence(d) {
+  const regions=new Set(['DECADES','KANTO','JOHTO','HOENN','SINNOH','UNOVA','KALOS','ALOLA','GALAR','PALDEA','HISUI']);
+  const scopes=new Set(['map','trainer','boss','league']);
+  const states=new Set(['qa-source','qa-mounted','qa-tested','android']);
+  const safeText=s=>typeof s==='string'&&s.length>0&&s.length<=280;
+  const mapId=id=>Number.isInteger(id)&&id>0&&id<=99999;
+  const origin=s=>s&&/^[a-f0-9]{40}$/.test(s.ref)&&/^(?:scripts|qa|android|docs)\/[\w./-]+$/.test(s.path)&&s.path.split('/').every(x=>x&&x!=='.'&&x!=='..');
+  const fails=()=>{throw new Error('campaign-evidence-invalid');};
+  if(d?.schema!==1||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||![d.maps,d.teams,d.roadmap].every(Array.isArray))fails();
+  const keys=new Set();
+  for(const row of d.teams){
+    if(!row||!regions.has(row.region)||!scopes.has(row.kind)||row.kind==='map'||!safeText(row.name)||!safeText(row.area)||
+      !/^[a-z0-9-]+$/.test(row.id)||keys.has(row.id)||!states.has(row.status)||row.status==='android'||!origin(row.source)||
+      (row.map!==null&&!mapId(row.map))||(row.note!==undefined&&!safeText(row.note))||
+      !Array.isArray(row.team)||!row.team.length||row.team.length>6||row.team.some(p=>!p||!/^[A-Z0-9_]+$/.test(p.species)||
+      !Number.isInteger(p.level)||p.level<1||p.level>100||(p.tera!==undefined&&!/^[A-Z]+$/.test(p.tera))||
+      (p.form!==undefined&&(!Number.isInteger(p.form)||p.form<1))))fails();
+    keys.add(row.id);
+  }
+  for(const row of d.maps)if(!row||!regions.has(row.region)||!safeText(row.name)||!safeText(row.note)||!states.has(row.status)||
+    !origin(row.source)||!Array.isArray(row.ids)||!row.ids.length||row.ids.some(id=>!mapId(id)))fails();
+  for(const row of d.roadmap)if(!row||!regions.has(row.region)||!scopes.has(row.scope)||!safeText(row.label)||!origin(row.source))fails();
+  return d;
 }

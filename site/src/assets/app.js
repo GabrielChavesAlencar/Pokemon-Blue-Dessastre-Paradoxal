@@ -1,3 +1,4 @@
+import {campaignEvidencePanel} from './campaign-evidence.js';
 import {bindHomeMap} from './home-map-interaction.js';
 import {bindHomeLegendaries} from './home-legendaries.js';
 import {clearBattleTeamTabs,selectBattleTeamTab,refreshBattleTeamLevel} from './battle-evolution.js';
@@ -94,6 +95,8 @@ async function render(scroll=false){
       const kind=kinds[route];
       const planning=await loadBattlePlanning(battleCatalogRegion(data,url,kind));if(id!==renderId)return;
       main.innerHTML=battleCatalogPage(data,{url,kind,model,planning});
+      const evidence=campaignEvidencePanel(data,battleCatalogRegion(data,url,kind),kind);
+      if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
       main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
       setPage(titles[route]);
     }else if(route==='pendencias'){
@@ -217,6 +220,12 @@ async function render(scroll=false){
       if(parts[1]){const guide=model.guides.find(x=>x.id===parts[1]);if(!guide)throw new Error('not-found');main.innerHTML=guideDetail(model,guide);setPage(guide.title);}
       else{main.innerHTML=guides(model);setPage('Guias');}
     }else throw new Error('not-found');
+    if(route==='localizacoes'&&!parts[1]){
+      const data=await loadBattleCatalog().catch(()=>null);if(id!==renderId)return;
+      const key=(url.searchParams.get('regiao')||'decades').toUpperCase();
+      const evidence=data?campaignEvidencePanel(data,key,'map'):'';
+      if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
+    }
   }catch(error){
     main.innerHTML=`<div class="container">${empty(error.message==='not-found'?'Este caminho ainda não foi descoberto.':'Não foi possível abrir esta página.',error.message==='not-found'?'Volte ao início e encontre um novo destino.':'Tente recarregar a página em alguns instantes.')}<div class="load-more"><a class="button button-primary" href="/">Voltar ao início ${icon('arrow')}</a></div></div>`;setPage('Página não encontrada');
   }finally{if(id===renderId){main.removeAttribute('aria-busy');if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}}}

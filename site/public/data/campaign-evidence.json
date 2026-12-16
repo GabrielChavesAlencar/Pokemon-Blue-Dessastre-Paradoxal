@@ -1,0 +1,1206 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "teams": [
+    {
+      "id": "paldea-0",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Katy",
+      "area": "Cortondo",
+      "map": 8003,
+      "status": "qa-tested",
+      "team": [
+        {
+          "species": "NYMBLE",
+          "level": 14
+        },
+        {
+          "species": "TAROUNTULA",
+          "level": 14
+        },
+        {
+          "species": "TEDDIURSA",
+          "level": 15,
+          "tera": "BUG"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_cortondo_katy.rb"
+      },
+      "note": "Vitória em QA Windows com equipe descartável; não comprova o equilíbrio da campanha."
+    },
+    {
+      "id": "paldea-1",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Brassius",
+      "area": "Artazon",
+      "map": 8004,
+      "status": "qa-mounted",
+      "team": [
+        {
+          "species": "PETILIL",
+          "level": 16
+        },
+        {
+          "species": "SMOLIV",
+          "level": 16
+        },
+        {
+          "species": "SUDOWOODO",
+          "level": 17,
+          "tera": "GRASS"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_artazon_brassius.rb"
+      }
+    },
+    {
+      "id": "paldea-2",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Iono",
+      "area": "Levincia",
+      "map": 8005,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WATTREL",
+          "level": 23
+        },
+        {
+          "species": "BELLIBOLT",
+          "level": 23
+        },
+        {
+          "species": "LUXIO",
+          "level": 23
+        },
+        {
+          "species": "MISMAGIUS",
+          "level": 24,
+          "tera": "ELECTRIC"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_levincia_iono.rb"
+      }
+    },
+    {
+      "id": "paldea-3",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Kofu",
+      "area": "Cascarrafa",
+      "map": 8006,
+      "status": "qa-mounted",
+      "team": [
+        {
+          "species": "VELUZA",
+          "level": 29
+        },
+        {
+          "species": "WUGTRIO",
+          "level": 29
+        },
+        {
+          "species": "CRABOMINABLE",
+          "level": 30,
+          "tera": "WATER"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_cascarrafa_kofu.rb"
+      },
+      "note": "Ligado a Cortondo via Província Oeste 1 na cópia de teste."
+    },
+    {
+      "id": "paldea-4",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Larry",
+      "area": "Medali",
+      "map": 8009,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KOMALA",
+          "level": 35
+        },
+        {
+          "species": "DUDUNSPARCE",
+          "level": 35
+        },
+        {
+          "species": "STARAPTOR",
+          "level": 36,
+          "tera": "NORMAL"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_medali_larry.rb"
+      }
+    },
+    {
+      "id": "paldea-5",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Ryme",
+      "area": "Montenevera",
+      "map": 8011,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BANETTE",
+          "level": 41
+        },
+        {
+          "species": "MIMIKYU",
+          "level": 41
+        },
+        {
+          "species": "HOUNDSTONE",
+          "level": 41
+        },
+        {
+          "species": "TOXTRICITY",
+          "level": 42,
+          "tera": "GHOST"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_montenevera_ryme.rb"
+      },
+      "note": "Batalha em dupla."
+    },
+    {
+      "id": "paldea-6",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Tulip",
+      "area": "Alfornada",
+      "map": 8010,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "FARIGIRAF",
+          "level": 44
+        },
+        {
+          "species": "GARDEVOIR",
+          "level": 44
+        },
+        {
+          "species": "ESPATHRA",
+          "level": 44
+        },
+        {
+          "species": "FLORGES",
+          "level": 45,
+          "tera": "PSYCHIC"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_alfornada_tulip.rb"
+      }
+    },
+    {
+      "id": "paldea-7",
+      "region": "PALDEA",
+      "kind": "boss",
+      "name": "Grusha",
+      "area": "Ginásio de Glaseado",
+      "map": 8040,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "FROSMOTH",
+          "level": 47
+        },
+        {
+          "species": "BEARTIC",
+          "level": 47
+        },
+        {
+          "species": "CETITAN",
+          "level": 47
+        },
+        {
+          "species": "ALTARIA",
+          "level": 48,
+          "tera": "ICE"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_glaseado_grusha.rb"
+      }
+    },
+    {
+      "id": "paldea-8",
+      "region": "PALDEA",
+      "kind": "league",
+      "name": "Rika",
+      "area": "Liga Pokémon de Paldea",
+      "map": 8033,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WHISCASH",
+          "level": 57
+        },
+        {
+          "species": "CAMERUPT",
+          "level": 57
+        },
+        {
+          "species": "DONPHAN",
+          "level": 57
+        },
+        {
+          "species": "DUGTRIO",
+          "level": 57
+        },
+        {
+          "species": "CLODSIRE",
+          "level": 58,
+          "tera": "GROUND"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_league_rosters.rb"
+      },
+      "note": "Primeiro desafio da Elite 4, não é revanche."
+    },
+    {
+      "id": "paldea-9",
+      "region": "PALDEA",
+      "kind": "league",
+      "name": "Poppy",
+      "area": "Liga Pokémon de Paldea",
+      "map": 8033,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "COPPERAJAH",
+          "level": 58
+        },
+        {
+          "species": "MAGNEZONE",
+          "level": 58
+        },
+        {
+          "species": "BRONZONG",
+          "level": 58
+        },
+        {
+          "species": "CORVIKNIGHT",
+          "level": 58
+        },
+        {
+          "species": "TINKATON",
+          "level": 59,
+          "tera": "STEEL"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_league_rosters.rb"
+      },
+      "note": "Primeiro desafio da Elite 4, não é revanche."
+    },
+    {
+      "id": "paldea-10",
+      "region": "PALDEA",
+      "kind": "league",
+      "name": "Larry",
+      "area": "Liga Pokémon de Paldea",
+      "map": 8033,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TROPIUS",
+          "level": 59
+        },
+        {
+          "species": "ORICORIO",
+          "level": 59
+        },
+        {
+          "species": "ALTARIA",
+          "level": 59
+        },
+        {
+          "species": "STARAPTOR",
+          "level": 59
+        },
+        {
+          "species": "FLAMIGO",
+          "level": 60,
+          "tera": "FLYING"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_league_rosters.rb"
+      },
+      "note": "Primeiro desafio da Elite 4, não é revanche."
+    },
+    {
+      "id": "paldea-11",
+      "region": "PALDEA",
+      "kind": "league",
+      "name": "Hassel",
+      "area": "Liga Pokémon de Paldea",
+      "map": 8033,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "NOIVERN",
+          "level": 60
+        },
+        {
+          "species": "HAXORUS",
+          "level": 60
+        },
+        {
+          "species": "DRAGALGE",
+          "level": 60
+        },
+        {
+          "species": "FLAPPLE",
+          "level": 60
+        },
+        {
+          "species": "BAXCALIBUR",
+          "level": 61,
+          "tera": "DRAGON"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_league_rosters.rb"
+      },
+      "note": "Primeiro desafio da Elite 4, não é revanche."
+    },
+    {
+      "id": "paldea-12",
+      "region": "PALDEA",
+      "kind": "league",
+      "name": "Geeta",
+      "area": "Liga Pokémon de Paldea",
+      "map": 8033,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ESPATHRA",
+          "level": 61
+        },
+        {
+          "species": "GOGOAT",
+          "level": 61
+        },
+        {
+          "species": "VELUZA",
+          "level": 61
+        },
+        {
+          "species": "AVALUGG",
+          "level": 61
+        },
+        {
+          "species": "KINGAMBIT",
+          "level": 61
+        },
+        {
+          "species": "GLIMMORA",
+          "level": 62,
+          "tera": "ROCK"
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_league_rosters.rb"
+      },
+      "note": "Campeã da campanha, não é revanche."
+    },
+    {
+      "id": "kalos-13",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Viola",
+      "area": "Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SURSKIT",
+          "level": 10
+        },
+        {
+          "species": "VIVILLON",
+          "level": 12
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-14",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Grant",
+      "area": "Cyllage",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "AMAURA",
+          "level": 25
+        },
+        {
+          "species": "TYRUNT",
+          "level": 25
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_cyllage.py"
+      }
+    },
+    {
+      "id": "kalos-15",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Korrina",
+      "area": "Shalour",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MIENFOO",
+          "level": 29
+        },
+        {
+          "species": "MACHOKE",
+          "level": 28
+        },
+        {
+          "species": "HAWLUCHA",
+          "level": 32
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_shalour_gym.py"
+      }
+    },
+    {
+      "id": "kalos-16",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Ramos",
+      "area": "Coumarine",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "JUMPLUFF",
+          "level": 30
+        },
+        {
+          "species": "WEEPINBELL",
+          "level": 31
+        },
+        {
+          "species": "GOGOAT",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_coumarine_gym.py"
+      }
+    },
+    {
+      "id": "kalos-17",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Clemont",
+      "area": "Torre Prisma, Lumiose",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "EMOLGA",
+          "level": 35
+        },
+        {
+          "species": "MAGNETON",
+          "level": 35
+        },
+        {
+          "species": "HELIOLISK",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_prism_tower.py"
+      }
+    },
+    {
+      "id": "kalos-18",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Valerie",
+      "area": "Laverre",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MAWILE",
+          "level": 38
+        },
+        {
+          "species": "MRMIME",
+          "level": 39
+        },
+        {
+          "species": "SYLVEON",
+          "level": 42
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_laverre_gym.py"
+      }
+    },
+    {
+      "id": "kalos-19",
+      "region": "KALOS",
+      "kind": "boss",
+      "name": "Olympia",
+      "area": "Anistar",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SIGILYPH",
+          "level": 44
+        },
+        {
+          "species": "SLOWKING",
+          "level": 45
+        },
+        {
+          "species": "MEOWSTIC",
+          "level": 48,
+          "form": 1
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_anistar.py"
+      }
+    },
+    {
+      "id": "paldea-20",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Hugo",
+      "area": "Mercado de Porto Marinada",
+      "map": 8007,
+      "status": "qa-mounted",
+      "team": [
+        {
+          "species": "FLOATZEL",
+          "level": 28
+        },
+        {
+          "species": "CLAUNCHER",
+          "level": 28
+        }
+      ],
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/runtime/MapIDKofu.rb"
+      }
+    },
+    {
+      "id": "paldea-21",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Santiago",
+      "area": "Medali",
+      "map": 8009,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DUNSPARCE",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_medali_larry.rb"
+      }
+    },
+    {
+      "id": "paldea-22",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Gisela",
+      "area": "Medali",
+      "map": 8009,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "URSARING",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_medali_larry.rb"
+      }
+    },
+    {
+      "id": "paldea-23",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Adara",
+      "area": "Medali",
+      "map": 8009,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GUMSHOOS",
+          "level": 34
+        },
+        {
+          "species": "GREEDENT",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_medali_larry.rb"
+      }
+    },
+    {
+      "id": "paldea-24",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Tas",
+      "area": "Montenevera",
+      "map": 8011,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SHUPPET",
+          "level": 40
+        },
+        {
+          "species": "GREAVARD",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_montenevera_ryme.rb"
+      }
+    },
+    {
+      "id": "paldea-25",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Lani",
+      "area": "Montenevera",
+      "map": 8011,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HAUNTER",
+          "level": 40
+        },
+        {
+          "species": "MISDREAVUS",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_montenevera_ryme.rb"
+      }
+    },
+    {
+      "id": "paldea-26",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "MC Sledge",
+      "area": "Montenevera",
+      "map": 8011,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SABLEYE",
+          "level": 40
+        },
+        {
+          "species": "DRIFBLIM",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_montenevera_ryme.rb"
+      }
+    },
+    {
+      "id": "paldea-27",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Emily",
+      "area": "Alfornada",
+      "map": 8010,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GOTHORITA",
+          "level": 43
+        },
+        {
+          "species": "KIRLIA",
+          "level": 43
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_alfornada_tulip.rb"
+      }
+    },
+    {
+      "id": "paldea-28",
+      "region": "PALDEA",
+      "kind": "trainer",
+      "name": "Rafael",
+      "area": "Alfornada",
+      "map": 8010,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GRUMPIG",
+          "level": 43
+        },
+        {
+          "species": "INDEEDEE",
+          "level": 43
+        },
+        {
+          "species": "MEDICHAM",
+          "level": 43
+        }
+      ],
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "qa/paldea_campaign/paldea_alfornada_tulip.rb"
+      }
+    },
+    {
+      "id": "kalos-t-29",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Austin",
+      "area": "Rota 2",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ZIGZAGOON",
+          "level": 5
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-30",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Joey",
+      "area": "Floresta de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SCATTERBUG",
+          "level": 3
+        },
+        {
+          "species": "FLETCHLING",
+          "level": 3
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-31",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Anna",
+      "area": "Floresta de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PIKACHU",
+          "level": 5
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-32",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Lise",
+      "area": "Floresta de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WEEDLE",
+          "level": 2
+        },
+        {
+          "species": "BUNNELBY",
+          "level": 4
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-33",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Oliver",
+      "area": "Rota 3",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CATERPIE",
+          "level": 2
+        },
+        {
+          "species": "AZURILL",
+          "level": 4
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-34",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Ella",
+      "area": "Rota 3",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PICHU",
+          "level": 5
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-35",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Bridget",
+      "area": "Rota 3",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BIDOOF",
+          "level": 6
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-36",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Brighton",
+      "area": "Rota 3",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PANSAGE",
+          "level": 3
+        },
+        {
+          "species": "PANSEAR",
+          "level": 3
+        },
+        {
+          "species": "PANPOUR",
+          "level": 3
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-37",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "David",
+      "area": "Ginásio de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "LEDYBA",
+          "level": 10
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-38",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Zachary",
+      "area": "Ginásio de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SPEWPA",
+          "level": 10
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    },
+    {
+      "id": "kalos-t-39",
+      "region": "KALOS",
+      "kind": "trainer",
+      "name": "Charlotte",
+      "area": "Ginásio de Santalune",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KAKUNA",
+          "level": 7
+        },
+        {
+          "species": "COMBEE",
+          "level": 9
+        }
+      ],
+      "source": {
+        "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
+        "path": "scripts/regions/kalos_opening_battle_data.py"
+      }
+    }
+  ],
+  "maps": [
+    {
+      "region": "KANTO",
+      "name": "Celadon, Rota 16, guarita e casa do Fly",
+      "ids": [
+        372,
+        653,
+        654,
+        655
+      ],
+      "status": "android",
+      "note": "Correção aplicada no POCO. Caminho ligado a Celadon e áudio de Erika revisado.",
+      "source": {
+        "ref": "26f58941aa6ddc33d26a05d00d232796aae057b0",
+        "path": "android/poco-20261215-paldea-celadon/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "name": "Cortondo, Província Oeste 1 e Cascarrafa",
+      "ids": [
+        8003,
+        8018,
+        8006
+      ],
+      "status": "qa-mounted",
+      "note": "Ida e volta verificadas em checagem estrutural do candidato Windows.",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "name": "Porto Marinada e Deserto Asado",
+      "ids": [
+        8007,
+        8034
+      ],
+      "status": "qa-mounted",
+      "note": "Leilão e passagem na cópia de teste; percurso jogado ainda não confirmado.",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "name": "História principal de Kitakami",
+      "ids": [
+        8063,
+        8064,
+        8065,
+        8066,
+        8069,
+        8073,
+        8074,
+        8075,
+        8076,
+        8078,
+        8080
+      ],
+      "status": "qa-mounted",
+      "note": "Programada até o encerramento. As batalhas do percurso foram simuladas.",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "name": "Área Zero: portão, estações e laboratório",
+      "ids": [
+        8050,
+        8051,
+        8052,
+        8053,
+        8054,
+        8055,
+        8056
+      ],
+      "status": "qa-mounted",
+      "note": "Falta acesso externo pela campanha e teste jogado.",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/zero_paths.json"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "name": "Mesagoza e Liga Pokémon",
+      "ids": [
+        8002,
+        8033
+      ],
+      "status": "qa-source",
+      "note": "Vínculo compilado em QA; não é Liga jogável na entrega principal.",
+      "source": {
+        "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
+        "path": "docs/paldea/QA_LIGA_E_TRAVESSIA_OESTE_20261215.md"
+      }
+    }
+  ],
+  "roadmap": [
+    {
+      "region": "KALOS",
+      "scope": "boss",
+      "label": "Wulfric e integração dos ginásios ao instalador",
+      "source": {
+        "ref": "cf20ebbf9534f2934645704b2a5806daa7c53b60",
+        "path": "docs/KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+      }
+    },
+    {
+      "region": "KALOS",
+      "scope": "league",
+      "label": "Elite 4, Diantha e revanches ainda sem confirmação na entrega principal",
+      "source": {
+        "ref": "cf20ebbf9534f2934645704b2a5806daa7c53b60",
+        "path": "docs/KALOS_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "scope": "map",
+      "label": "Entrada jogável da Área Zero, acessos restantes dos Titãs, Blueberry e epílogo",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "scope": "boss",
+      "label": "Ligar os ginásios restantes à campanha e confirmar as revanches de endgame",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    },
+    {
+      "region": "PALDEA",
+      "scope": "league",
+      "label": "Integrar a Liga ao jogo principal e confirmar as equipes de revanche",
+      "source": {
+        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+        "path": "scripts/mapid_windows/campaign/README.md"
+      }
+    }
+  ]
+}

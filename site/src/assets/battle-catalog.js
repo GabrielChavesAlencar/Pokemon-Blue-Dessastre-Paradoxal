@@ -218,10 +218,10 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
     battleRegionNav(action,regionNames,region)+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
     '<h2 id="battle-region-heading">'+esc(regionName)+'</h2><p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+
     (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
-    (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe da edição original ainda não foi confirmada no Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
+    (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe do jogo original ainda não foi confirmada na versão jogável do Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
       (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage))+'">Ver as fichas não implementadas →</a></p>':'')+
       '<a class="text-link" href="https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/main/docs/PORTAL_PLANEJAMENTO_BATALHAS_ATE_PALDEA.md">Pesquisa e plano de implementação ↗</a>':'')+
     (planning?.error?'<p class="data-note" role="status">As referências externas não carregaram nesta tentativa. O catálogo Blue continua disponível.</p>':'')+
-    (rows.length?panel(visible.filter(r=>!r.planning),'Catálogo Blue')+panel(visible.filter(r=>r.planning),'Referências para implementação futura')+(!native.length&&guide?'<p><a class="text-link" href="'+esc(guide)+'">Consultar o guia da região ↗</a></p>':''):empty)+
+    (rows.length?panel(visible.filter(r=>!r.planning),'Catálogo Blue')+panel(visible.filter(r=>r.planning),'Roadmap e referências dos jogos originais')+(!native.length&&guide?'<p><a class="text-link" href="'+esc(guide)+'">Consultar o guia da região ↗</a></p>':''):empty)+
     pagination+'</section></div>';
 }
