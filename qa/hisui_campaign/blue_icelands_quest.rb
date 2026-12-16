@@ -88,7 +88,11 @@ module Hisui
         row.is_a?(Hash) && row["door"] == i + 1 && row["sequence"] == DOORS[i] &&
           row["opened"] == true && row["return_clear"] == true && row["proof"].to_s.match?(SHA)
       end
-      return nil unless valid && @verify_doors.call(args, rows) == true
+      # Each of the three statue doors must be observed independently.
+      # These receipts never open the separately gated Regigigas basement.
+      return nil unless valid && rows.map { |row| row.fetch("proof") }.uniq.length == DOORS.length &&
+                        rows.none? { |row| row["regigigas_door_opened"] == true } &&
+                        @verify_doors.call(args, rows) == true
       {"confirmed" => true}.freeze
     end
 
