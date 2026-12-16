@@ -149,3 +149,60 @@ def build(*, mapinfos_bytes, registry_bytes, approval, inventory, candidates,
     return {"schema": "hisui-qa-opening-mount-plan-v1", "target": "windows_disposable_qa",
             "batch": "hs01_opening", "base_digest": base, "inventory_sha256": inventory["report_sha256"],
             "activation": False, "can_install": False, "maps_installed": 0, "steps": steps}
+
+
+def inspect_target(*, plan, observed, verify_other_files):
+    """Classify a separate QA readback; never writes, repairs, or activates it.
+
+    `observed` comes from an independent scan of the copy, not from the
+    candidate archive. None means the scanner actually confirmed absence.
+    The other-files verifier must compare the whole sealed baseline apart
+    from the four listed paths and reject an incomplete scan.
+    """
+    require(isinstance(plan, dict) and
+            plan.get("schema") == "hisui-qa-opening-mount-plan-v1" and
+            plan.get("target") == "windows_disposable_qa" and plan.get("batch") == "hs01_opening" and
+            is_digest(plan.get("base_digest")) and is_digest(plan.get("inventory_sha256")) and
+            plan.get("activation") is False and plan.get("can_install") is False and
+            callable(verify_other_files), "invalid QA plan or missing independent verifier")
+    steps = plan.get("steps")
+    require(isinstance(steps, list) and len(steps) == 4 and all(isinstance(row, dict) for row in steps),
+            "expected exactly the three maps followed by the index")
+    index = steps[-1]
+    require(index.get("op") == "swap_index_last" and index.get("target") == "Data/MapInfos.rxdata" and
+            index.get("retain_original_for_rollback") is True and
+            is_digest(index.get("expected_old_sha256")) and is_digest(index.get("candidate_sha256")) and
+            index["expected_old_sha256"] != index["candidate_sha256"], "invalid QA index step")
+    indexed_maps = {}
+    for row in steps[:-1]:
+        map_id = row.get("map_id")
+        require(type(map_id) is int and 9500 <= map_id <= 9999 and
+                row.get("op") == "add_map_exclusive" and row.get("target") == f"Data/Map{map_id:03d}.rxdata" and
+                row.get("expected_target") == "absent" and row["target"] not in indexed_maps and
+                isinstance(row.get("stable_key"), str) and is_digest(row.get("candidate_sha256")),
+                "invalid QA map step")
+        indexed_maps[row["target"]] = row
+    require({row["stable_key"] for row in indexed_maps.values()} == MAPS.keys(),
+            "wrong opening map coverage")
+    scope = frozenset((*indexed_maps, index["target"]))
+    require(isinstance(observed, dict) and observed.keys() == scope and
+            all(value is None or is_digest(value) for value in observed.values()),
+            "readback cannot distinguish absent, present and unscanned files")
+    known = {path for path, row in indexed_maps.items() if observed[path] == row["candidate_sha256"]}
+    unexpected = sorted(path for path in indexed_maps if observed[path] is not None and path not in known)
+    index_hash = observed[index["target"]]
+    if index_hash not in (index["expected_old_sha256"], index["candidate_sha256"]):
+        unexpected.append(index["target"])
+    untouched = verify_other_files(plan["base_digest"], plan["inventory_sha256"], scope) is True
+    if unexpected or not untouched:
+        state = "unexpected_change"
+    elif index_hash == index["candidate_sha256"]:
+        state = "candidate_complete" if len(known) == len(indexed_maps) else "new_index_with_missing_maps"
+    elif known:
+        state = "partial_maps_with_old_index"
+    else:
+        state = "baseline_unchanged"
+    return {"schema": "hisui-qa-opening-readback-v1", "base_digest": plan["base_digest"],
+            "state": state, "expected_maps_present": sorted(known), "unexpected_paths": unexpected,
+            "outside_scope_unchanged": untouched, "index_sha256": index_hash,
+            "activation": False, "tested_in_game": False}
