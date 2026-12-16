@@ -17,7 +17,7 @@ module Hisui
       raw = $PokemonGlobal.instance_variable_get(SLOT)
       opening = Opening.new
       progress = Progress.new(@catalog)
-      return [:new, opening, progress] if raw.nil?
+      return [:new, opening, progress, nil] if raw.nil?
       return [:invalid, nil, nil] unless record?(raw)
 
       if raw["opening"]
@@ -44,10 +44,10 @@ module Hisui
       elsif opening.snapshot.fetch(:phase) == :starter_chosen || progress.starter
         return [:invalid, nil, nil]
       end
-      [:restored, opening, progress]
+      [:restored, opening, progress, raw["research"]]
     end
 
-    def persist(opening:, progress:)
+    def persist(opening:, progress:, research: nil)
       return :out_of_scope unless @scope.call == true && $PokemonGlobal
       old = $PokemonGlobal.instance_variable_get(SLOT)
       return :invalid unless old.nil? || record?(old)
@@ -65,6 +65,7 @@ module Hisui
       next_record["schema"] = SCHEMA
       next_record["opening"] = opening_data
       next_record["campaign"] = campaign_data
+      next_record["research"] = research unless research.nil?
       $PokemonGlobal.instance_variable_set(SLOT, next_record)
       :persisted_in_memory
     end
@@ -74,8 +75,9 @@ module Hisui
     def record?(value)
       return false unless value.is_a?(Hash) && (value["schema"] == SCHEMA ||
         (value.keys == ["starter_grant"] && value["starter_grant"].is_a?(Hash)))
-      return false if value.keys.any? { |key| !%w[schema opening campaign starter_grant].include?(key) }
-      !value.key?("starter_grant") || value["starter_grant"].is_a?(Hash)
+      return false if value.keys.any? { |key| !%w[schema opening campaign starter_grant research].include?(key) }
+      (!value.key?("starter_grant") || value["starter_grant"].is_a?(Hash)) &&
+        (!value.key?("research") || value["research"].is_a?(Hash))
     end
   end
 end

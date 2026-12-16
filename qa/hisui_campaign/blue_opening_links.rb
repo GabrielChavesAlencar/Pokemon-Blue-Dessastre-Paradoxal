@@ -23,6 +23,10 @@ module Hisui
       @pending = nil
     end
 
+    def ready?
+      PAIRS.keys.all? { |key| verified_pair(key) }
+    end
+
     def cross(key:, map_id:, event_id:)
       return :busy if @pending
       pair = verified_pair(key)

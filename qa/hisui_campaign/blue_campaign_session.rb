@@ -4,6 +4,7 @@ require_relative "blue_npc_pages"
 require_relative "blue_battles"
 require_relative "runtime_story"
 require_relative "blue_opening_links"
+require_relative "blue_opening_loop"
 require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
@@ -51,6 +52,14 @@ module Hisui
       intake = AudioIntake.resolve(reference: music, records: record("audio_receipts", Hash),
                                   game_root: root, authorization: callback(:audio_authorized))
       @catalog = Catalog.new(folder, tracks: intake.fetch(:tracks))
+      options = record("module_options", Hash)
+      if options.key?(:opening)
+        raise ArgumentError, "opening uses one scoped state record" if state || progress
+        @opening_state = BlueOpeningState.new(catalog: @catalog,
+          scope: -> { admitted? && callback(:opening_state_scope).call == true })
+        status, @opening, progress, opening_research = @opening_state.load_session
+        raise ArgumentError, "invalid opening state" unless %i[new restored].include?(status)
+      end
       @port = WorldPort.new(@catalog, registry: record("registry", Hash),
                            resolve_species: ->(token) { @battle.species_for(token) },
                            dice: dice, restored_progress: progress)
@@ -59,10 +68,12 @@ module Hisui
         raise ArgumentError, "Hisui native map list incomplete"
       end
 
-      options = record("module_options", Hash)
       @inventory = BlueStoryInventory.new(port: @port, catalog: @catalog,
         routes: @catalog.load_file("story_reward_routes.json"), **options_for(options, :inventory))
       @ledger = ResearchLedger.new(**options_for(options, :research))
+      if opening_research && !@ledger.restore(opening_research)
+        raise ArgumentError, "invalid opening research state"
+      end
       if state
         raise ArgumentError, "ambiguous restored progress" if progress
         raise ArgumentError, "invalid QA state" unless restore_state(state)
@@ -98,9 +109,22 @@ module Hisui
       @first_volo = BlueFirstVolo.new(port: @port, battle: @battle,
         witness: ->(map_id, event_id, _) { live_event?(map_id, event_id) })
       handlers = @first_volo.story_handlers(handlers)
+      if @opening
+        raise ArgumentError, "opening requires both reciprocal doors" unless options.key?(:opening_links)
+        @opening_loop = BlueOpeningLoop.new(opening: @opening, port: @port,
+          base_digest: record("baseline_sha256", String), installed: method(:installed?),
+          current_map: callback(:current_map), live_event: method(:live_event?),
+          permit: -> { @active && admitted? && callback(:opening_state_scope).call == true },
+          persist: ->(_) { save_in_memory }, **options_for(options, :opening))
+      end
       if options.key?(:opening_links)
+        link_options = options_for(options, :opening_links)
+        if @opening_loop
+          link_options = link_options.merge(opening_phase: @opening_loop.method(:phase),
+            register_quarters_arrival: @opening_loop.method(:quarters_arrival))
+        end
         @opening_links = BlueOpeningLinks.new(port: @port,
-          base_digest: record("baseline_sha256", String), **options_for(options, :opening_links))
+          base_digest: record("baseline_sha256", String), **link_options)
       end
       if options.key?(:entry_trial)
         @entry_trial = BlueEntryTrial.new(port: @port,
@@ -203,10 +227,19 @@ module Hisui
     # detaching the stock prepend is harmless because it has no QA host.
     def with_qa_loop
       raise ArgumentError, "QA loop is not authorized" if @active || !admitted?
+      if @opening_loop && !@opening_links.ready?
+        raise ArgumentError, "unproven opening doors"
+      end
       @active = true
       begin
         BluePlayerStepHook.install(@steps, permit: ->(hook) { admitted? && callback(:hook_permitted).call(hook) == true })
-        HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) { yield self }
+        HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) do
+          if @opening_loop
+            @opening_loop.with_input { yield self }
+          else
+            yield self
+          end
+        end
       ensure
         @opening_links&.clear_pending
         @expeditions.clear_transfer_evidence
@@ -260,6 +293,11 @@ module Hisui
       @script.interact(map_id: map_id, event_id: event_id)
     end
 
+    def opening_native_receipt(map_id:, event_id:, receipt:)
+      return :blocked unless @opening_loop && @active && admitted?
+      @opening_loop.native_receipt(map_id: map_id, event_id: event_id, receipt: receipt)
+    end
+
     def opening_door(key:, map_id:, event_id:)
       return :blocked unless @opening_links && live_event?(map_id, event_id)
       @opening_links.cross(key: key, map_id: map_id, event_id: event_id)
@@ -277,6 +315,9 @@ module Hisui
 
     def save_in_memory
       return :out_of_scope unless @active && admitted? && @port.bind(callback(:current_map).call)
+      if @opening_state
+        return @opening_state.persist(opening: @opening, progress: @port.progress, research: @ledger.snapshot)
+      end
       callback(:write_scoped_state).call(
         {"schema" => STATE_SCHEMA, "campaign" => @port.progress.regional_snapshot,
          "research" => @ledger.snapshot}
