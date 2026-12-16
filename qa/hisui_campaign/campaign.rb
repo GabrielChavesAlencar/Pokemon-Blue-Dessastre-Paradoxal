@@ -289,8 +289,20 @@ module Hisui
       :completed
     end
 
-    def selected_fight(id)
+    # Mission 21 exposes three separate capture events. A reviewed cave event
+    # may explicitly choose its own pending lake step rather than using the
+    # default cursor, which only indicates the first remaining capture.
+    def selected_fight(id, step_key: nil)
       step = current_step(id)
+      if step_key
+        if id == 21 && @active[id] && @active[id] < 3
+          trio = @catalog.missions.fetch(id).fetch("steps").first(3)
+          step = trio.find { |row| row.fetch("key") == step_key.to_s }
+          return nil unless step && !fact?("caught:#{step.fetch('battle')}")
+        else
+          return nil unless step && step.fetch("key") == step_key.to_s
+        end
+      end
       return nil unless step && step["battle"]
       @catalog.fight(step["battle"], clan: @clan)
     end
