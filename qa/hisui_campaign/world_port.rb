@@ -55,11 +55,18 @@ module Hisui
 
     def player_audio(map_id:, time:, context: nil, battle_context: nil, legendary: nil, intro_noble: nil)
       ctx = bind(map_id)
-      return {action: :inherit} unless ctx
+      unless ctx
+        @audio.clear
+        return {action: :inherit}
+      end
       chosen = context || ctx["audio_context"] ||
-               (ctx["setting"] == "cave" ? "other_caves" : REGION_MUSIC[@catalog.region(ctx["map_region"])])
-      @audio.cue(region: REGION, context: chosen, time: time,
-                 battle_context: battle_context, legendary: legendary, intro_noble: intro_noble)
+               (ctx["setting"].to_s == "cave" ? "other_caves" : REGION_MUSIC[@catalog.region(ctx["map_region"])])
+      cue = @audio.cue(region: REGION, context: chosen, time: time,
+                       battle_context: battle_context, legendary: legendary, intro_noble: intro_noble)
+      # With :inherit, Blue's base audio may replace the last Hisui cue.
+      # A later authorized cue must be offered again instead of returning :keep.
+      @audio.clear if cue[:action] == :inherit
+      cue
     end
 
     # place is symbolic and must belong to this MapID in the separately audited manifest.
