@@ -64,7 +64,7 @@ def collect(*, listing, read, lexer):
                                             "deployment_and_synthetic_reopen", "pending_pr_reservations"]}
 
 
-def analyze(locations, scripts, lexer):
+def analyze(locations, scripts, lexer, *, on_row=None):
     if len(locations) != len(scripts) or len(scripts) > 2500:
         raise ValueError("invalid lexical batch")
     output = lexer(scripts)
