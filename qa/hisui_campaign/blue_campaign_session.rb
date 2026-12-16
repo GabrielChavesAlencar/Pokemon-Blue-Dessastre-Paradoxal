@@ -5,6 +5,7 @@ require_relative "blue_battles"
 require_relative "runtime_story"
 require_relative "blue_opening_links"
 require_relative "blue_entry_trial"
+require_relative "blue_crafting_lesson"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -91,6 +92,12 @@ module Hisui
           witness: ->(args) { live_event?(args[:map_id], args[:event_id]) },
           **options_for(options, :entry_trial))
         handlers = @entry_trial.story_handlers(handlers)
+      end
+      if options.key?(:crafting_lesson)
+        @crafting_lesson = BlueCraftingLesson.new(port: @port,
+          witness: ->(args) { live_event?(args[:map_id], args[:event_id]) },
+          **options_for(options, :crafting_lesson))
+        handlers = @crafting_lesson.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
