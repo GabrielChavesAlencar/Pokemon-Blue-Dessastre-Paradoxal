@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "630f9cad2f48105149fc830419fd8e83c0629e68",
+      "date": "2026-12-16T06:49:25-03:00",
+      "title": "MapID Windows: programa etapas dos Titãs, nado em Casseroya e conclusão com Arven",
+      "category": "Melhorias"
+    },
+    {
       "sha": "d28d2b77d77567451a845bfc16e0c331563547f2",
       "date": "2026-12-16T06:40:53-03:00",
       "title": "MapID Windows: integra o Titã de Asado, caverna e habitats por edição na Pokédex",
