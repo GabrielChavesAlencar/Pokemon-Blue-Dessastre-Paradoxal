@@ -14,10 +14,12 @@ module Hisui
     SHA = /\A[0-9a-f]{64}\z/
 
     def initialize(port:, battles:, inventory:, live:, reviewed:, scene:, verify_scene:,
-                   duel:, verify_duel:, scent_verified:, balms_ready:)
+                   duel:, verify_duel:, scent_verified:, balms_ready:,
+                   scent_trail: nil, verify_scent_step: nil, player_pose: nil)
       @port, @battles, @inventory, @live, @reviewed = port, battles, inventory, live, reviewed
       @scene, @verify_scene, @duel, @verify_duel = scene, verify_scene, duel, verify_duel
       @scent_verified, @balms_ready = scent_verified, balms_ready
+      @scent_trail, @verify_scent_step, @player_pose = scent_trail, verify_scent_step, player_pose
     end
 
     def story_handlers(fallback)
@@ -57,7 +59,7 @@ module Hisui
       when ["ride", "find-arezu"]
         return nil unless @port.progress.abilities.include?("ride:ursaluna") &&
                           reviewed?(args, "crimson-mirelands", "Arezu", "find-arezu") &&
-                          @scent_verified.call(args) == true
+                          reached_arezu_by_scent?(args)
         confirmed_scene(args, "crimson-mirelands", "Arezu", "find-arezu") ? {"confirmed" => true}.freeze : nil
       when ["noble", "quell"]
         return nil unless args[:battle_key] == "noble_lilligant" &&
@@ -65,6 +67,38 @@ module Hisui
                           reviewed?(args, "brava-arena", "Lilligant", "quell-lilligant") && @balms_ready.call(args) == true
         existing&.call(args)
       end
+    end
+
+    # The host supplies the verified trace from the active Ursaluna search,
+    # not a path inferred from the art. Its verifier checks native movement,
+    # mount, passability and observation against the reviewed course.
+    def reached_arezu_by_scent?(args)
+      return false unless [@scent_trail, @verify_scent_step, @player_pose].all? { |source| source.respond_to?(:call) }
+      map_id = args[:map_id]
+      map = @port.bind(map_id)
+      return false unless map && map["map_region"] == "crimson" && map["map_sha256"].to_s.match?(SHA)
+      record = @scent_trail.call(args)
+      return false unless record.is_a?(Hash) &&
+                          record.values_at("map_id", "event_id", "map_sha256", "ride", "discoverable") ==
+                            [map_id, args[:event_id], map["map_sha256"], "ursaluna", "arezu"] &&
+                          record["proof"].to_s.match?(SHA)
+      steps = record["steps"]
+      return false unless steps.is_a?(Array) && steps.size.between?(2, 4096)
+      previous = nil
+      steps.each_with_index do |step, index|
+        return false unless step.is_a?(Hash) && step["proof"].to_s.match?(SHA)
+        pose, tick = step.values_at("pose", "tick")
+        return false unless pose.is_a?(Array) && pose.length == 4 && pose[0] == map_id &&
+                            pose[1, 2].all? { |n| n.is_a?(Integer) && n >= 0 } &&
+                            [2, 4, 6, 8].include?(pose[3]) && tick.is_a?(Integer) && tick >= 0
+        if previous
+          px, py = previous.fetch("pose").values_at(1, 2)
+          return false unless tick > previous.fetch("tick") && (pose[1] - px).abs + (pose[2] - py).abs == 1
+        end
+        return false unless @verify_scent_step.call(args, record, step, previous, index) == true
+        previous = step
+      end
+      @player_pose.call == previous.fetch("pose") && @scent_verified.call(args) == true
     end
 
     def coin(args)
