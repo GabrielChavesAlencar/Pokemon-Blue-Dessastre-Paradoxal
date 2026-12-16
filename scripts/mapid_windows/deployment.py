@@ -16,6 +16,9 @@ OWNER = "blue-mapid-lab-deployment-v1"
 VERSION = re.compile(r"[0-9a-f]{40}\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 DEVICE = re.compile(r"(?:AUX|CON|NUL|PRN|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|\Z)", re.I)
+SAVE_SUFFIX = re.compile(r"\.(?:sav|rvdata2?)(?:\.(?:bak|backup|old|tmp|[0-9]+))*\Z", re.I)
+RXDATA_SUFFIX = re.compile(r"\.rxdata(?:\.(?:bak|backup|old|tmp|[0-9]+))*\Z", re.I)
+SAVE_STEM = re.compile(r"\A(?:game|save|file(?:\d|[ _.-]|\Z)|auto(?:\d|[ _.-]|\Z))", re.I)
 
 
 def need(ok, why):
@@ -103,11 +106,28 @@ def safe_rel(name):
     return PurePosixPath(name)
 
 
+def is_save_data(parts):
+    """Reject common save formats and save-like RGSS files, including backups.
+
+    RGSS uses rxdata for both game data and saves: permit ordinary rxdata
+    only beneath Data, and reject known save names even there. This is a
+    filename guard, not a detector for content deliberately renamed as data.
+    """
+    name = parts[-1]
+    if SAVE_SUFFIX.search(name):
+        return True
+    match = RXDATA_SUFFIX.search(name)
+    return bool(match and (parts[0].casefold() != "data" or
+                           SAVE_STEM.match(name[:match.start()])))
+
+
 def inventory(runtime):
-    need(plain(runtime).is_dir(),"missing prepared runtime")
+    need(all_parents(runtime).is_dir(),"missing prepared runtime")
     result = {}
     folded = set()
-    for folder, dirs, files in os.walk(runtime, followlinks=False):
+    def fail_walk(error):
+        raise error
+    for folder, dirs, files in os.walk(runtime, followlinks=False, onerror=fail_walk):
         here=Path(folder)
         for name in sorted(dirs+files):
             path=plain(here/name)
@@ -124,8 +144,8 @@ def inventory(runtime):
                      path.suffix.casefold() in (".png",".jpg",".jpeg",".bmp",".gif",".webp"))
                 need(art,"runtime contains save data or an unexpected save directory: "+rel)
             if name in files:
-                need(path.is_file() and not re.match(r"(?:Game|File |Auto ).*\.(?:rxdata|sav)(?:\.bak)?\Z",
-                                                     path.name,re.I), "unowned save or special file")
+                need(path.is_file() and not is_save_data(parts),
+                     "unowned save or special file: "+rel)
                 result[rel]={"size":path.stat().st_size,"sha256":digest(path)}
     return result
 
@@ -133,7 +153,7 @@ def inventory(runtime):
 def manifest_for(folder, rev):
     rev=version(rev)
     files=inventory(folder/"runtime")
-    need({"Game.exe","Data/MapInfos.rxdata","Data/Tilesets.rxdata"}<=files.keys(),
+    need({"Game.exe","Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/Scripts.rxdata"}<=files.keys(),
          "essential runtime files missing")
     return {"schema":OWNER,"revision":rev,"files":files}
 
@@ -141,9 +161,11 @@ def manifest_for(folder, rev):
 def verify(folder, rev, expected):
     version(rev)
     need(type(expected) is str and SHA.fullmatch(expected),"expected recipe manifest pin missing")
-    need(plain(folder).is_dir() and set(p.name for p in folder.iterdir())=={"runtime","manifest.json"},
+    need(all_parents(folder).is_dir() and set(p.name for p in folder.iterdir())=={"runtime","manifest.json"},
          "unexpected package content")
-    raw=plain(folder/"manifest.json").read_bytes()
+    manifest_path=plain(folder/"manifest.json")
+    need(manifest_path.is_file(),"invalid manifest file")
+    raw=manifest_path.read_bytes()
     need(sha256(raw).hexdigest()==expected,"recipe manifest pin differs")
     need(raw==wire(manifest_for(folder,rev)),"runtime files differ from the verified recipe manifest")
 
@@ -152,6 +174,7 @@ def read_state(root):
     path=plain(root/"state.json")
     if not path.exists():
         return None
+    need(path.is_file(),"invalid deployment state file")
     obj=json.loads(path.read_bytes())
     need(type(obj) is dict and set(obj)=={"schema","current","previous"} and obj["schema"]==OWNER,
          "unrecognized deployment state")
@@ -179,33 +202,37 @@ def lock(root):
         path.rmdir()
 
 
-def publish(root, rev, pin, interrupt=lambda point: None):
-    root=own(root)
-    rev=version(rev)
+def publish_locked(root, rev, pin, incoming, interrupt=lambda point: None):
+    """Publish a verified incoming folder while the caller owns the lock."""
     current={"revision":rev,"manifest_sha256":pin}
+    state=read_state(root)
+    destination=root/"versions"/rev
+    if state is not None and state["current"]==current:
+        verify(destination,rev,pin)
+        return "unchanged"
+    if plain(destination).exists():
+        verify(destination,rev,pin)
+    else:
+        verify(incoming,rev,pin)
+        interrupt("before_move")
+        os.rename(incoming,destination)
+        interrupt("after_move")
+        verify(destination,rev,pin)
+    if state is not None:
+        prev=state["current"]
+        verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
+    else:
+        prev=None
+    interrupt("before_pointer")
+    atomic(root/"state.json",wire({"schema":OWNER,"current":current,"previous":prev}))
+    return "installed" if prev is None else "updated"
+
+
+def publish(root, rev, pin, interrupt=lambda point: None):
+    rev=version(rev)
+    root=own(root)
     with lock(root):
-        state=read_state(root)
-        destination=root/"versions"/rev
-        incoming=root/"incoming"/rev
-        if state is not None and state["current"]==current:
-            verify(destination,rev,pin)
-            return "unchanged"
-        if plain(destination).exists():
-            verify(destination,rev,pin)
-        else:
-            verify(incoming,rev,pin)
-            interrupt("before_move")
-            os.rename(incoming,destination)
-            interrupt("after_move")
-            verify(destination,rev,pin)
-        if state is not None:
-            prev=state["current"]
-            verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
-        else:
-            prev=None
-        interrupt("before_pointer")
-        atomic(root/"state.json",wire({"schema":OWNER,"current":current,"previous":prev}))
-        return "installed" if prev is None else "updated"
+        return publish_locked(root, rev, pin, root/"incoming"/rev, interrupt)
 
 
 def rollback(root):
@@ -217,3 +244,4 @@ def rollback(root):
         verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
         atomic(root/"state.json",wire({"schema":OWNER,"current":prev,"previous":state["current"]}))
         return prev["revision"]
+
