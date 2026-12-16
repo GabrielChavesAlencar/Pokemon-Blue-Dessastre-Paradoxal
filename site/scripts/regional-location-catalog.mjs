@@ -8,11 +8,31 @@ const methodLabels = {Land:'Grama',LandDay:'Grama de dia',LandNight:'Grama à no
   Water:'Surf',OldRod:'Vara velha',GoodRod:'Vara boa',SuperRod:'Supervara',Cave:'Caverna',
   CaveDay:'Caverna de dia',CaveNight:'Caverna à noite',RockSmash:'Quebra de pedras'};
 const row = (id,name,status,extra={}) => ({id,name,status,methods:[],references:[],...extra});
+const originalSource = url => {
+  try {
+    const u=new URL(url);
+    return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(
+      (['serebii.net','www.serebii.net'].includes(u.hostname)&&(u.pathname.startsWith('/pokearth/')||u.pathname.startsWith('/legendsarceus/')))||
+      (u.hostname==='github.com'&&/^\/(cristobalmitchell\/pokedex|Scotts-Thoughts\/pokemon-data|PokeAPI\/pokeapi)\/(blob|tree)\//.test(u.pathname))||
+      ['pokemondb.net','www.pokemondb.net'].includes(u.hostname)&&u.pathname.startsWith('/location/')||u.hostname==='hisui.beaterstudios.com'||u.hostname==='altissimo1.github.io'||
+      (u.hostname==='bulbapedia.bulbagarden.net'&&u.pathname.startsWith('/wiki/'))||
+      (u.hostname==='pokeidb.com'&&u.pathname.startsWith('/location/'))||
+      (u.hostname==='playtested.guide'&&u.pathname.startsWith('/pokemon-scarlet-violet/guides/'))
+    );
+  } catch {return false;}
+};
+const validOriginal = record => record && Array.isArray(record.sources) && record.sources.length &&
+  record.sources.every(s=>s.label&&originalSource(s.url)) && Array.isArray(record.groups) &&
+  record.groups.length && record.groups.every(g=>g.label&&Array.isArray(g.editions)&&g.editions.length&&
+    g.editions.every(x=>typeof x==='string'&&x.length<=40)&&Array.isArray(g.species)&&g.species.length&&
+    g.species.every(p=>Number.isInteger(p.number)&&p.number>=1&&p.number<=1025&&
+      typeof p.name==='string'&&p.name.length>=2&&p.name.length<=60&&
+      (p.variant===undefined||typeof p.variant==='boolean')));
 const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilot', {
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
 
-export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,alola,galar,paldea,hisui,events={schema:1,regions:{}}}) {
+export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,alola,galar,paldea,hisui,originals={schema:1,regions:{}},bluePreviews={schema:1,regions:{}},events={schema:1,regions:{}}}) {
   const johtoRows = pilotRows(johto);
   const knownJohto = new Set(johtoRows.map(r=>key(r.name)));
   const gifts = unovaGift.events?.find(evt=>evt.event_key==='UNOVA_U07_STARTER_GIFT'||evt.key==='UNOVA_U07_STARTER_GIFT'||evt.id==='UNOVA_U07_STARTER_GIFT');
@@ -36,11 +56,18 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
   if(events.schema!==1||!events.regions)throw new Error('Invalid regional events catalog');
   const allowedLink=url=>typeof url==='string'&&/^https:\/\/github\.com\/GabrielChavesAlencar\/Pokemon-Blue-Dessastre-Paradoxal\/(?:blob\/[a-f0-9]{40}\/|actions\/runs\/\d+)/.test(url);
   const atlases={alola,galar,paldea,hisui};
+  if(originals.schema!==1||!originals.regions||Object.keys(originals.regions).some(r=>!Object.hasOwn(atlases,r)))
+    throw new Error('Invalid original encounter catalog');
+  if(bluePreviews.schema!==1||!bluePreviews.regions||
+     Object.keys(bluePreviews.regions).some(r=>!Object.hasOwn(atlases,r)))
+    throw new Error('Invalid Blue preview encounter catalog');
+  const usedOriginals={};
   for(const [region,atlas] of Object.entries(atlases)){
     if(!atlas)continue;
     const title=names[region];
     const states=new Set(['device-preview','installed-preview','qa','source','design','planned','reference']);
     const seen=new Set();
+    const references=originals.regions[region]??{};
     if(atlas.schema!==1||!Array.isArray(atlas.areas)||!Array.isArray(atlas.islands)||
        !Array.isArray(atlas.references)||!Number.isInteger(atlas.projectCount))
       throw new Error('Invalid '+title+' atlas');
@@ -52,8 +79,22 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
         (!['planned','reference'].includes(a.status)&&!a.evidence.length))
         throw new Error('Invalid '+title+' atlas area: '+a.id);
       seen.add(a.id);
-      return row(a.id,a.name,a.status,{island:a.island,note:a.note,evidence:a.evidence,parent:a.parent,gifts:a.gifts});
+      const original=references[a.id];
+      if(original!==undefined&&original!==null&&!validOriginal(original))
+        throw new Error('Invalid original encounters: '+region+'/'+a.id);
+      const blue=bluePreviews.regions[region]?.[a.id];
+      if(blue&&(!blue.note||!Array.isArray(blue.sources)||!blue.sources.length||
+        !blue.sources.every(x=>x.label&&allowedLink(x.url))||!Array.isArray(blue.methods)||
+        !blue.methods.length||!blue.methods.every(m=>m.label&&Array.isArray(m.slots)&&m.slots.length&&
+          m.slots.reduce((n,slot)=>n+slot[3],0)===100)))
+        throw new Error('Invalid Blue preview encounters: '+region+'/'+a.id);
+      return row(a.id,a.name,a.status,{...(blue?{
+          methods:blue.methods,blueEncounterNote:blue.note,blueEncounterSources:blue.sources
+        }:{}),island:a.island,note:a.note,evidence:a.evidence,parent:a.parent,gifts:a.gifts,
+        originalEncounters:original??undefined,
+        originalEncounterState:original===null?'not-applicable':original?'reference': 'unverified'});
     });
+    usedOriginals[region]=seen;
     if(groups[region].some(a=>a.parent&&(!seen.has(a.parent)||a.id===a.parent)))
       throw new Error('Invalid '+title+' atlas parent');
   }
@@ -73,6 +114,13 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
       area.evidence=[...(area.evidence??[]),...evidence];
     }
   }
+  for(const [region,original] of Object.entries(originals.regions)){
+    if(Object.keys(original).some(id=>!usedOriginals[region]?.has(id)))
+      throw new Error('Unknown original encounter location: '+region);
+  }
+  for(const [region,preview] of Object.entries(bluePreviews.regions))
+    if(Object.keys(preview).some(id=>!usedOriginals[region]?.has(id)))
+      throw new Error('Unknown Blue preview encounter location: '+region);
   const output = {};
   for (const [region,areas] of Object.entries(groups)) {
     const ids = new Set();
@@ -107,7 +155,13 @@ export async function buildRegionalLocations(siteRoot,dist,sinnoh,unova) {
     readFile(resolve(siteRoot,'../data/regions/unova-u07-nuvema-events.json'),'utf8').then(JSON.parse),
     read('regional-event-locations'), read('alola-atlas'), read('galar-atlas'), read('paldea-atlas'), read('hisui-atlas')
   ]);
-  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events,alola,galar,paldea,hisui});
+  const regionNames=['alola','galar','paldea','hisui'];
+  const originals={schema:1,regions:Object.fromEntries(await Promise.all(regionNames.map(async region=>[
+    region,JSON.parse(await readFile(resolve(siteRoot,'data/original-encounters',region+'.json'),'utf8'))
+  ])))};
+  const bluePreviews=JSON.parse(await readFile(resolve(siteRoot,'data/blue-atlas-preview-encounters.json'),'utf8'));
+  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events,alola,galar,paldea,hisui,originals,bluePreviews});
   await writeFile(resolve(dist,'data/regional-locations.json'),JSON.stringify(data));
   return Object.fromEntries(Object.entries(data.regions).map(([id,r])=>[id,r.areas.length]));
 }
+

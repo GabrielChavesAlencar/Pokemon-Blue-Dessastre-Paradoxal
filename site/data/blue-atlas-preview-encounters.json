@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "regions": {
+    "alola": {
+      "rota-1": {
+        "sources": [
+          {
+            "label": "Alola Rota 1 · dados e zonas da prévia",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/82779004a22681192d9fd3abf7834519f3df4364/qa/regions/alola_campaign/primary_v01/route01_encounters.json"
+          },
+          {
+            "label": "Distribuição da prévia Android · verificador e hash da tabela",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6cb753e6f3b2bd5835b89a03ca71e958193d6bf5/android/poco-20261214/overlay/Data/blue-mapid-poco-av/Encounters.rb"
+          },
+          {
+            "label": "Manifesto do pacote da prévia Android",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6cb753e6f3b2bd5835b89a03ca71e958193d6bf5/android/poco-20261214/manifest.json"
+          }
+        ],
+        "note": "Configuração de encontros da prévia do Blue. Tabela-fonte conferida por SHA-256; a captura em jogo em todos os setores não foi testada.",
+        "methods": [
+          {
+            "label": "Grama perto de Iki · dia",
+            "slots": [
+              [
+                "CATERPIE",
+                2,
+                3,
+                35
+              ],
+              [
+                "BUNEARY",
+                2,
+                3,
+                30
+              ],
+              [
+                "YUNGOOS",
+                2,
+                3,
+                35
+              ]
+            ]
+          },
+          {
+            "label": "Grama perto de Iki · noite",
+            "slots": [
+              [
+                "CATERPIE",
+                2,
+                3,
+                35
+              ],
+              [
+                "BUNEARY",
+                2,
+                3,
+                30
+              ],
+              [
+                "RATTATA_1",
+                2,
+                3,
+                35
+              ]
+            ]
+          },
+          {
+            "label": "Arredores de Hau’oli · dia e noite",
+            "slots": [
+              [
+                "SLOWPOKE",
+                4,
+                7,
+                20
+              ],
+              [
+                "WINGULL",
+                4,
+                7,
+                50
+              ],
+              [
+                "INKAY",
+                4,
+                7,
+                30
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "galar": {
+      "rota-1": {
+        "sources": [
+          {
+            "label": "Distribuição da prévia Android · tabela GALAR_HIDDEN",
+            "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6cb753e6f3b2bd5835b89a03ca71e958193d6bf5/android/poco-20261214/overlay/Data/blue-mapid-poco-av/Encounters.rb"
+          }
+        ],
+        "note": "Configuração da grama oculta na prévia do Blue, conferida na fonte. A captura em jogo não foi testada.",
+        "methods": [
+          {
+            "label": "Grama oculta da prévia",
+            "slots": [
+              [
+                "SKWOVET",
+                2,
+                5,
+                40
+              ],
+              [
+                "BLIPBUG",
+                2,
+                5,
+                30
+              ],
+              [
+                "CATERPIE",
+                2,
+                5,
+                15
+              ],
+              [
+                "GRUBBIN",
+                2,
+                5,
+                10
+              ],
+              [
+                "HOOTHOOT",
+                2,
+                5,
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
