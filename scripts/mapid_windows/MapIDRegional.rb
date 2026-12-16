@@ -8,7 +8,7 @@ module MapIDRegional
 
   def self.owner(id)
     return nil unless id.is_a?(Integer) && @maps.key?(id)
-    return "Kitakami" if [8063,8064].include?(id)
+    return "Kitakami" if [8063,8064,8065,8075].include?(id)
     NAMES[id / 1000]
   end
 
@@ -380,12 +380,15 @@ module MapIDRegional
   end
 
   def self.install
-    {"MapInfos.rxdata"=>"337e33c668c6e6e425a91e891ad7c5d76aebdcf16f45cbbe6bb9cfa55ee9fe41",
+    expansion = File.file?("Data/MapIDArtazon.rb")
+    world_pin = expansion ? "470d7e55eadc1e250129437ca435b4a5e43b87c54389ee3f823d85fff0911247" :
+                            "337e33c668c6e6e425a91e891ad7c5d76aebdcf16f45cbbe6bb9cfa55ee9fe41"
+    {"MapInfos.rxdata"=>world_pin,
      "town_map.dat"=>"127a1241a85c50f2d86ce69771791bcd4f66f66d7b89ca4ba20e5205b922fd0b"}.each do |name,sha|
       raise "MapID: índice diferente #{name}" unless BlueMapIDHoennReleaseDigests.sha256(File.binread("Data/"+name)) == sha
     end
     @maps = load_data("Data/MapInfos.rxdata").freeze
-    raise "MapID: região incompatível" unless @maps.size == 1015 && Settings.bag_pocket_names.size == 9 &&
+    raise "MapID: região incompatível" unless @maps.size == (expansion ? 1018 : 1015) && Settings.bag_pocket_names.size == 9 &&
       Settings.get_zcrystal_pocket == 9 && BlueAndroidKantoFlash.installed?
     MapIDWestGate::IDS.each do |id|
       raise "MapID: metadata #{id}" if GameData::MapMetadata.try_get(id)

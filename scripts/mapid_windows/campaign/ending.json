@@ -1,0 +1,62 @@
+{
+  "files": {
+    "Data/Map8063.rxdata": {
+      "before": "97dbc616fc67f17b548335d2d1899f3f86c0fe87e64237f611b0e88f52873468",
+      "after": "6fd424a305a5e33e85f5dca53a92d77f9ddd071fb0595c72518a5f4443a779e2"
+    },
+    "Data/Map8076.rxdata": {
+      "before": "4027e29f77d94ee87cbf29254619e7ed662027147756ef13ba310db366e7e52d",
+      "after": "46ae6b86655eab41154d2b2aad567f9f91006ab0e61479970a351831fa210d58"
+    },
+    "Data/Map8075.rxdata": {
+      "before": "71ea77089f0516e00d39c49b3905507241e5efd678b1f3533c3de4bd9dd9a9d2",
+      "after": "ebf4b06dedc2a2a59c61658c5823f869bb3cb7e864230cc3f8278c1589e2238d"
+    },
+    "Data/MapIDSchoolTrip.rb": {
+      "before": "35a55f42b8b94661f0c13642630db719a069c1db9382c3254d3d35e55e5a8b64",
+      "after": "d32800019465bd7aa7d809104580d7f3c7efefee6c46498e7a3c73b5d1b6cf42"
+    }
+  },
+  "events": {
+    "apology": {
+      "mapid": 8063,
+      "id": 14,
+      "position": [
+        18,
+        16
+      ],
+      "stance": [
+        18,
+        17
+      ],
+      "label": "Paldea: Mossui apologizes to Ogerpon [QA]"
+    },
+    "kieran": {
+      "mapid": 8076,
+      "id": 8,
+      "position": [
+        94,
+        50
+      ],
+      "stance": [
+        95,
+        50
+      ],
+      "label": "Paldea: Kieran's final trial at the Dreaded Den [QA]"
+    },
+    "carmine": {
+      "mapid": 8075,
+      "id": 5,
+      "position": [
+        12,
+        11
+      ],
+      "stance": [
+        13,
+        11
+      ],
+      "label": "Paldea: Carmine's farewell battle at Loyalty Plaza [QA]"
+    }
+  },
+  "terrain_changed": false
+}

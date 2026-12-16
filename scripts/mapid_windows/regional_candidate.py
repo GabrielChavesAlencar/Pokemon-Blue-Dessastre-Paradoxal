@@ -31,11 +31,20 @@ def bind_decades_shop(base,files):
     files[source] = replacement.encode("utf8")
 
 
-def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyon=None):
+def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyon=None, campaign=None, art=None):
     files = compose(base, celadon)
     files.update(south_two(base, artifact, projection, canyon))
     files["Data/MapIDRegional.rb"] += b"\n" + (HERE/"MapIDHabitatBoot.rb").read_bytes()
     attach(base, files, kitakami)
+    if campaign:
+        from scripts.mapid_windows import dlc_continuation, titan_campaign, artazon_windows
+        check(canyon and music,"Campaign requires Area Three and the opening score")
+        dlc_continuation.attach(base,files,kitakami)
+        titan_campaign.attach(base,files,canyon,campaign,artazon=True)
+        from scripts.mapid_windows import titan_campaign_den
+        check(art is not None, "Missing approved cavern art")
+        titan_campaign_den.attach(base,files,canyon,campaign,art)
+        artazon_windows.attach(base,files,kitakami,campaign)
     bind_decades_shop(base,files)
     if music is not None:
         from scripts.mapid_windows.paldea_windows_music import bind
@@ -53,7 +62,7 @@ def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyo
     before = loads((base/table).read_bytes())
     after = loads(files[table])
     slots = [223,224] if canyon else [223]
-    check([i for i,(a,b) in enumerate(zip(before,after[:len(before)],strict=True)) if a != b] == slots and len(after)==len(before)+2,
+    check([i for i,(a,b) in enumerate(zip(before,after[:len(before)],strict=True)) if a != b] == slots and len(after)==len(before)+(5 if campaign else 2),
           "Unrelated palette edit")
     owners = [p.name for p in (base/"Data").glob("Map[0-9]*.rxdata")
               if loads(p.read_bytes()).attrs["@tileset_id"] in slots]
@@ -67,11 +76,14 @@ def compose_all(base, celadon, artifact, projection, kitakami, music=None, canyo
         return code.replace(old,sha(files[RECEIPT]).encode().hex())
 
     files["Data/Scripts.rxdata"] = replace_comp(files["Data/Scripts.rxdata"], b"Main", reseal)
+    if campaign:
+        from scripts.mapid_windows.region_music import bind as bind_music
+        bind_music(base,files)
     return files
 
 
-def stage(base, celadon, artifact, projection, kitakami, output, music=None, canyon=None):
-    files = compose_all(base, celadon, artifact, projection, kitakami, music, canyon)
+def stage(base, celadon, artifact, projection, kitakami, output, music=None, canyon=None, campaign=None, art=None):
+    files = compose_all(base, celadon, artifact, projection, kitakami, music, canyon, campaign, art)
     output.mkdir(parents=True,exist_ok=False)
     for path, raw in files.items():
         target = output/path
@@ -89,4 +101,6 @@ if __name__ == "__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--music",type=Path,help="Verified local Paldea opening media directory")
     parser.add_argument("--canyon",type=Path,help="Verified South Three source archive")
+    parser.add_argument("--campaign",type=Path,help="Pinned QA campaign source directory")
+    parser.add_argument("--art",type=Path,help="Verified approved Paldea cave boards")
     stage(**vars(parser.parse_args()))

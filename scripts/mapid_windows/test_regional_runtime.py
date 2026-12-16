@@ -48,6 +48,8 @@ def run(runtime, command):
         (Path(tmp) / "PokemonBag.rb").write_bytes(scripts[b"PokemonBag"])
         (Path(tmp) / "BluePocoKantoFlashPort.rb").write_bytes(bytes.fromhex(flash.decode()))
         (Path(tmp) / "WorldGuard.rb").write_bytes(guard.encode("utf8"))
+        for fixture in ("dlc_continuation_test.rb","artazon_test.rb"):
+            (Path(tmp)/fixture).write_bytes(suite.with_name(fixture).read_bytes())
         subprocess.run([*command, str(suite)], check=True, cwd=runtime,
                        env=dict(os.environ, MAPID_TEST_SOURCES=tmp))
 

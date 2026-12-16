@@ -129,6 +129,7 @@ module PaldeaTreasureHunt
     def self.owner?(map,event,id,label);map.events[id].equal?(event) && event.name==label;end
   end
   def self.announced?(g);$announced;end
+  def self.briefed?(g);$announced;end
 end
 load "Data/MapIDWorld.rb"
 verify("early mount",BlueMapIDRegionalPrologue.exact_world?(load_data("Data/MapInfos.rxdata")))
@@ -229,7 +230,7 @@ $PokemonGlobal.surfing=true
 verify("water separation",!BluePaldeaHabitat.here)
 if BluePaldeaHabitat.dex_maps.include?(8014)
   $PokemonGlobal.surfing=false
-  $game_map=MapStub.new(8014,68,48,{})
+  $game_map=MapStub.new(8014,*MAPID_HABITATS["maps"].find{|m|m["map_id"]==8014}["shape"],{})
   $game_player.x,$game_player.y=29,16
   verify("rocky habitat",BluePaldeaHabitat.here[2].any?{|r|r[1]==:NACLI} &&
     MapIDRegional.habitats(:NACLI).include?(MapIDRegional.maps[8014].name.delete_suffix(" [QA]")))
@@ -273,11 +274,17 @@ progress=-> {study.progress(**desk,healer:$player,bag:$bag,present:yes,still_her
 verify("study",3.times.map{progress.call}==[:checked_in,:rested,:briefed])
 progress.call
 verify("Roto-Stick", $bag.quantity(study::ITEM)==1)
+if defined?(PaldeaKitakamiSigns)
+  eval(File.read(File.join(ENV.fetch("MAPID_TEST_SOURCES"),"dlc_continuation_test.rb")),binding)
+end
 verify("return",study.confirm_transfer(:home,**road,bag:$bag,choose:yes,still_here:yes))
 $PokemonGlobal=Marshal.load(Marshal.dump($PokemonGlobal))
 verify("revisit after reload",study.confirm_transfer(:road,**school.merge(global:$PokemonGlobal),bag:$bag,choose:yes,still_here:yes))
 verify("Blueberry blocked",!PaldeaExpansionGate.blueberry_story?($PokemonGlobal))
 
+if defined?(PaldeaArtazonBrassius)
+  eval(File.read(File.join(ENV.fetch("MAPID_TEST_SOURCES"),"artazon_test.rb")),binding)
+end
 if defined?(MapIDPaldeaMusic)
   verify("Paldea tracks",MapIDPaldeaMusic::MEDIA.size==15)
   prior=RPG::AudioFile.new("Foreign")

@@ -1,0 +1,373 @@
+{
+  "files": {
+    "Graphics/Characters/PaldeaQALoyalOKIDOGI.png": {
+      "before": null,
+      "after": "edaff4b516f4de753d269d3f358b031f216c52a1494adb396bd68528051a6021"
+    },
+    "Graphics/Characters/PaldeaQALoyalMUNKIDORI.png": {
+      "before": null,
+      "after": "ab906e9d4ff140b140a846c07b6042d410bd4ba503c4994fd82d351e7d629adf"
+    },
+    "Graphics/Characters/PaldeaQALoyalFEZANDIPITI.png": {
+      "before": null,
+      "after": "19563f578745075407f08a10537fe2014b471c113257aadbaca9b3819d2332bb"
+    },
+    "Graphics/Characters/PaldeaQALoyalOGERPON.png": {
+      "before": null,
+      "after": "5a9a96c6de848d58d6be5317855177f012fd459fa2119f09e918da1e905987b8"
+    },
+    "Data/Map8063.rxdata": {
+      "before": "b3662380e985af01fa1eca0ef252e11dfdd510dd7284b3461b52053f77b8be84",
+      "after": "97dbc616fc67f17b548335d2d1899f3f86c0fe87e64237f611b0e88f52873468"
+    },
+    "Data/Map8066.rxdata": {
+      "before": "5b9a6708441e938666e6509d22a422db118a781f2d753bc3f99cecfaf805f828",
+      "after": "acd607cec1fdd7e5b1fa70590eb0d855aa24b9fed7767fd374d496c848b6b1ae"
+    },
+    "Data/Map8069.rxdata": {
+      "before": "601716f71ae4e00a3bce4893c526f2627a31adc636fac4f82e9cf422f153df57",
+      "after": "661962458f2b50e801330edd39eabec5100e616c1ab35ecd11b418c5508838a7"
+    },
+    "Data/Map8076.rxdata": {
+      "before": "8a88c21351606c14a6c1170a7b37a9af67bc7cb8cf152ad1957237670423f199",
+      "after": "4027e29f77d94ee87cbf29254619e7ed662027147756ef13ba310db366e7e52d"
+    },
+    "Data/Map8078.rxdata": {
+      "before": "ea069ecd331f2e330289df0b638371f612b223d985dc11ecb6ee84317c8fe9cc",
+      "after": "8f54f21c57401f2d0f157eb6b717ae6986ffa8fe1fc17540cc887366434b715d"
+    },
+    "Data/MapIDSchoolTrip.rb": {
+      "before": "cb6b40922ac95162d486f940123f3f408bd787ff0eef298466e5ac6e763a4506",
+      "after": "35a55f42b8b94661f0c13642630db719a069c1db9382c3254d3d35e55e5a8b64"
+    }
+  },
+  "events": {
+    "raid": {
+      "mapid": 8076,
+      "id": 5,
+      "pos": [
+        96,
+        51
+      ],
+      "stance": [
+        96,
+        50
+      ],
+      "label": "Paldea: Munkidori outside the Dreaded Den [QA]"
+    },
+    "ogerpon": {
+      "mapid": 8078,
+      "id": 3,
+      "pos": [
+        11,
+        8
+      ],
+      "stance": [
+        11,
+        9
+      ],
+      "label": "Paldea: Ogerpon at home in the Dreaded Den [QA]"
+    },
+    "clue_water": {
+      "mapid": 8063,
+      "id": 11,
+      "pos": [
+        10,
+        15
+      ],
+      "stance": [
+        10,
+        16
+      ],
+      "label": "Paldea: Mossui witness near the west lane [QA]"
+    },
+    "clue_west": {
+      "mapid": 8063,
+      "id": 12,
+      "pos": [
+        11,
+        17
+      ],
+      "stance": [
+        12,
+        17
+      ],
+      "label": "Paldea: Mossui witness near the Community Center [QA]"
+    },
+    "clue_peak": {
+      "mapid": 8063,
+      "id": 13,
+      "pos": [
+        21,
+        18
+      ],
+      "stance": [
+        20,
+        18
+      ],
+      "label": "Paldea: Mossui witness by the east bridge [QA]"
+    },
+    "okidogi": {
+      "mapid": 8069,
+      "id": 4,
+      "pos": [
+        18,
+        17
+      ],
+      "stance": [
+        18,
+        18
+      ],
+      "label": "Paldea: Okidogi in Paradise Barrens [QA]"
+    },
+    "munkidori": {
+      "mapid": 8066,
+      "id": 3,
+      "pos": [
+        19,
+        101
+      ],
+      "stance": [
+        18,
+        101
+      ],
+      "label": "Paldea: Munkidori by Wisteria Pond [QA]"
+    },
+    "flee": {
+      "mapid": 8076,
+      "id": 6,
+      "pos": [
+        106,
+        66
+      ],
+      "stance": [
+        107,
+        66
+      ],
+      "label": "Paldea: Fezandipiti takes wing in Oni Mountain [QA]"
+    },
+    "fezandipiti": {
+      "mapid": 8076,
+      "id": 7,
+      "pos": [
+        112,
+        61
+      ],
+      "stance": [
+        113,
+        61
+      ],
+      "label": "Paldea: Fezandipiti on the eastern Oni Mountain trail [QA]"
+    }
+  },
+  "added_cells": {
+    "8063": [],
+    "8066": [
+      [
+        18,
+        92
+      ],
+      [
+        18,
+        93
+      ],
+      [
+        18,
+        94
+      ],
+      [
+        18,
+        95
+      ],
+      [
+        18,
+        96
+      ],
+      [
+        18,
+        97
+      ],
+      [
+        18,
+        98
+      ],
+      [
+        18,
+        99
+      ],
+      [
+        18,
+        100
+      ],
+      [
+        18,
+        101
+      ]
+    ],
+    "8069": [
+      [
+        18,
+        18
+      ],
+      [
+        18,
+        19
+      ],
+      [
+        19,
+        19
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        20,
+        22
+      ],
+      [
+        20,
+        23
+      ],
+      [
+        20,
+        24
+      ],
+      [
+        20,
+        25
+      ],
+      [
+        21,
+        25
+      ],
+      [
+        22,
+        25
+      ],
+      [
+        23,
+        25
+      ],
+      [
+        24,
+        25
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        25,
+        26
+      ],
+      [
+        26,
+        26
+      ],
+      [
+        27,
+        26
+      ],
+      [
+        28,
+        26
+      ],
+      [
+        28,
+        27
+      ]
+    ],
+    "8076": [
+      [
+        106,
+        73
+      ],
+      [
+        107,
+        66
+      ],
+      [
+        107,
+        67
+      ],
+      [
+        107,
+        68
+      ],
+      [
+        107,
+        69
+      ],
+      [
+        107,
+        70
+      ],
+      [
+        107,
+        71
+      ],
+      [
+        107,
+        72
+      ],
+      [
+        107,
+        73
+      ],
+      [
+        108,
+        66
+      ],
+      [
+        109,
+        66
+      ],
+      [
+        110,
+        62
+      ],
+      [
+        110,
+        63
+      ],
+      [
+        110,
+        64
+      ],
+      [
+        110,
+        65
+      ],
+      [
+        110,
+        66
+      ],
+      [
+        111,
+        62
+      ],
+      [
+        112,
+        62
+      ],
+      [
+        113,
+        61
+      ],
+      [
+        113,
+        62
+      ]
+    ],
+    "8078": []
+  }
+}

@@ -1,0 +1,716 @@
+{
+  "files": {
+    "Graphics/Characters/PaldeaQACascarrafaDesk.png": {
+      "before": null,
+      "after": "cca21982db87250c668116580250bc1fa4d41c4efa6304986f52351e4e8b004a"
+    },
+    "Graphics/Characters/PaldeaQAKofuHost.png": {
+      "before": null,
+      "after": "5789a8efe1293268194701a6245ccf1c6e076698654235804897fc0bb896d60b"
+    },
+    "Graphics/Characters/PaldeaQAMarketHost.png": {
+      "before": null,
+      "after": "9611cc365b626ae65b006445528aa5b92934ffa8f172ddc948a63678187417f8"
+    },
+    "Graphics/Characters/trainer_PALDEA_QA_HUGO.png": {
+      "before": null,
+      "after": "95876f6b4162067ce20df63459d4ce103cd8d5495e072454e3bca40335a00c36"
+    },
+    "Graphics/Trainers/PALDEA_QA_HUGO.png": {
+      "before": null,
+      "after": "b0202f9dab06b807aa4dc3979c7eb044602da7b767239d8c10b81bbcfadf9af0"
+    },
+    "Graphics/Trainers/PALDEA_QA_KOFU.png": {
+      "before": null,
+      "after": "ed3ae84cb9501dea019ae3931956935bf4372035aa184ba417976502de653cf0"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/000.png": {
+      "before": null,
+      "after": "f67a5530bfd3f1f69164fcc82b946cc31e146d4bea52ed53cd926d6cf23cb0f2"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/001.png": {
+      "before": null,
+      "after": "3eaa4bc427ee7a13c42ee38e9452b580e8a739865495f0b704e6b97571130d66"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/002.png": {
+      "before": null,
+      "after": "b168161329281c1f8fab255a270335e46e13045520e5be1bb76b7b252a4a784f"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/003.png": {
+      "before": null,
+      "after": "bdfa7acdcf093cdcbfc26c8a37f3682ff2b3649a3e57449b01af227e9d02effe"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/004.png": {
+      "before": null,
+      "after": "62ae9f56f1ec9ec46bf2de6ba2a1dde541cb873f6827c12c400e6b9c672d3214"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/005.png": {
+      "before": null,
+      "after": "6423345b2ee6c2b405dc04e6aee83e932c13614466b2b89cfdcef6a43826692c"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/006.png": {
+      "before": null,
+      "after": "1fce5174eb817088cec6fcba23374868d4810d5797721800b49feef041397572"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/007.png": {
+      "before": null,
+      "after": "ff76ed6797e08699a10d4bc51a16de3f303989c1bef71f988365ecace4b25db7"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/008.png": {
+      "before": null,
+      "after": "fc362e541b2ba4367d429828630de27338248eca4d1391ba25a718215f7a15f1"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/009.png": {
+      "before": null,
+      "after": "6813b456f48b6b958705e7c8013a935c88ef9bf06c13d21fdce2ab789486ecc5"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/010.png": {
+      "before": null,
+      "after": "428cd8e739c6a7725feace21955456c4858ca6aee55cbb182545ef1524adf484"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/011.png": {
+      "before": null,
+      "after": "fb8c5e96f182bf4d47cb66f114ae88a522e05b15dc507d6484025ce2ae6ae3e1"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/012.png": {
+      "before": null,
+      "after": "84b71e262645b71d8b01ad37493dc31c74f5e2006eec94e1f5c6dd6776e6d1e0"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/013.png": {
+      "before": null,
+      "after": "dfe2dbdba539a47f7a567c9a458bb098b064e716bc9b203ecc016b7ed6ca4295"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/014.png": {
+      "before": null,
+      "after": "e34917632727a9779a1901263bb8b4f50936652d67a311163fd4fd276c5fc06f"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/015.png": {
+      "before": null,
+      "after": "e78c1b739fd41f39e27f494aae1fa9f4d4c983b2b336d7010c632774f655d6c8"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/016.png": {
+      "before": null,
+      "after": "aa27dc67e7f188d6ab809525ebfb23cbc24d522b7cae9da1d6bc353457daa6aa"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/017.png": {
+      "before": null,
+      "after": "76890e99f319ab00a45dca4a3e3ade8a8eccd4b9a12f7001babe0cf703384a83"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/018.png": {
+      "before": null,
+      "after": "074065f07e35265d9695cced0f42844dbb02e5766c4ed185d0a372b2d033b093"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/019.png": {
+      "before": null,
+      "after": "074065f07e35265d9695cced0f42844dbb02e5766c4ed185d0a372b2d033b093"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/020.png": {
+      "before": null,
+      "after": "0fea818a29dec1792e9998f1de32ad43ba7e0332904d5c559e9f08c2385b982e"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/021.png": {
+      "before": null,
+      "after": "c67ccad9e6e76463d3e200703f6c14c694b5bcdec93913176b2f98ecdb6b7d66"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/022.png": {
+      "before": null,
+      "after": "00ab582656b4eecd51ba8e5860936ed6b191fbb898bf51fe6d02ae869f1d6128"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/023.png": {
+      "before": null,
+      "after": "27ed51c41eaa0ca957b73504f93bcf40cc55faeee4eb01e06b5b0241de3292e1"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/024.png": {
+      "before": null,
+      "after": "351376dbd4892895d3401ade270fbe1419bc9d42f53850f37bedcce43855aabb"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/025.png": {
+      "before": null,
+      "after": "074065f07e35265d9695cced0f42844dbb02e5766c4ed185d0a372b2d033b093"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/026.png": {
+      "before": null,
+      "after": "074065f07e35265d9695cced0f42844dbb02e5766c4ed185d0a372b2d033b093"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/027.png": {
+      "before": null,
+      "after": "0fea818a29dec1792e9998f1de32ad43ba7e0332904d5c559e9f08c2385b982e"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/028.png": {
+      "before": null,
+      "after": "3f465aea185134197938d92d17eb6a36128639a9549252678ff7dcf609a54bba"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/029.png": {
+      "before": null,
+      "after": "0b1a0193cb3e76c4011faf80aeefa80f8e337d121612a956d2e8b04e8ecc8d4f"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/030.png": {
+      "before": null,
+      "after": "967ba6d348fd763361257b23e3d484e92ef67b35d99ed72f09366e1a149edd78"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/031.png": {
+      "before": null,
+      "after": "3ffaf7db511e31c31e1e96f859f94efec99d10458d1834f31583f1d343e87c89"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/032.png": {
+      "before": null,
+      "after": "e6d5a09ea49b6f1ea07c20f7af67f9ee74b817396973901f90f6daa31ec98eb0"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/033.png": {
+      "before": null,
+      "after": "e6d5a09ea49b6f1ea07c20f7af67f9ee74b817396973901f90f6daa31ec98eb0"
+    },
+    "Graphics/Pictures/PaldeaApproved8006/034.png": {
+      "before": null,
+      "after": "6af83c2ec62a99a2d940afb1926653f2c02c0dd8eef1a6f68e1015fdd2f57505"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8006.png": {
+      "before": null,
+      "after": "311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/000.png": {
+      "before": null,
+      "after": "ff6ec731c4159347aa471399f6dcc620b518d2ff07827412bd2b6911c91eefd1"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/001.png": {
+      "before": null,
+      "after": "632e1e251ec002ffa722a838fab3024224e0c01ab6cb2a0c38196e96e2cb0315"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/002.png": {
+      "before": null,
+      "after": "af6f795ab57d1f74b7c06d2a154860a42373753736d5f4040a40e458e7c0ab51"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/003.png": {
+      "before": null,
+      "after": "10e3bcf7d6dd01cb66ec4c717c3930f0745102546442249a0e6d2810598e83a3"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/004.png": {
+      "before": null,
+      "after": "55df608e1b833396ed24bcc06934487baabf76abf6507f5b0bddb32234075b74"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/005.png": {
+      "before": null,
+      "after": "82005cfaead79182da652c8fb5a02fcc23a20da8cd1c7518ee2d55c4a6000eb4"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/006.png": {
+      "before": null,
+      "after": "6e4d9e30091d64a572f80499f9eebf3a2f4285d5734be6d653df5109532b73a0"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/007.png": {
+      "before": null,
+      "after": "2fd399c0d6ec1b6ad437ed2bb90c5ec5bb9047014ebbdbb776cc0ee19277f2ed"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/008.png": {
+      "before": null,
+      "after": "d8b02b8f32a88949dfbd1c2d889e835bca97363858b6b4c4c3e7deba4b433973"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/009.png": {
+      "before": null,
+      "after": "f283bd771707c3416744e23025a206ac0cb498e379c6e9362a47726cf51262f2"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/010.png": {
+      "before": null,
+      "after": "0c8282862848c4f3c17acedbced3b8bd7ef2dc87f7ec02602628688f4f0ba615"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/011.png": {
+      "before": null,
+      "after": "9fa2ec7ab0ab8a2fb59b60fab0f0324b6c8595bc105400c104d053e0aebca1a5"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/012.png": {
+      "before": null,
+      "after": "7beb8cb9703004160a0ae5487cee0105e247d61384f9d551ea6fc739b7dae9fc"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/013.png": {
+      "before": null,
+      "after": "6d09de6ffb4c43cdbb1282485b8d487560763750a96d144397f6eb8c2ef3e18d"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/014.png": {
+      "before": null,
+      "after": "66417001050f37a5b75c5e5c0cac381cc793ab23bcc541c2e8d97ed1b3c569fb"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/015.png": {
+      "before": null,
+      "after": "ca58e5f9308f1f4db0057b97274bf723de55290fe06f77f8840b0ee74ab15c4b"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/016.png": {
+      "before": null,
+      "after": "7f4d3e988d764c071394900cfbde21d9d9353da774f573136742568ec6a343d4"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/017.png": {
+      "before": null,
+      "after": "05424350005b85f0496e9208ffa2b65e3f22613177767f34a4c184ec5ad8958d"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/018.png": {
+      "before": null,
+      "after": "e6eb03d7f83f754e28ff79749f916ca005623ab771023a25b3122f0b9dad2dd3"
+    },
+    "Graphics/Pictures/PaldeaApproved8007/019.png": {
+      "before": null,
+      "after": "2fca2a0ef803ef70948dc440c8bd5bc598ea0979e6d229f0ad57c971543b6b56"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8007.png": {
+      "before": null,
+      "after": "311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/000.png": {
+      "before": null,
+      "after": "2c3841a140650cbf36fc9452451618dd45fdcc0f82ebe5e4cfcdc323babf11c7"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/001.png": {
+      "before": null,
+      "after": "62aeb15c6f49bf6efe1069b0ca5871da78ddb6961864c06a66cdd9c16c0fd6c2"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/002.png": {
+      "before": null,
+      "after": "8c8ea81b96ed1cb740b277448904ef85a5f0e099a51d37a4ce1ef06c932e56a1"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/003.png": {
+      "before": null,
+      "after": "594b4cd428aab336aec063b44729be0f123953a70b3cc716c9fb12717356dddd"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/004.png": {
+      "before": null,
+      "after": "39c1bd76638411f9867ae7b795fa4c05257b63a6a5749f205299a0e087660893"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/005.png": {
+      "before": null,
+      "after": "adeebf9ac87a4482126436babb92a640a7426c246b8c3a296fb451b2a5fa00fe"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/006.png": {
+      "before": null,
+      "after": "18c83bfe74e5fd571c854c4b893366d5f1c4ed64bc12f4355ea605df369126c6"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/007.png": {
+      "before": null,
+      "after": "47c835a606de29b09723f9e4fc4e8b8513151665448f4f0f4d29c06cbb725678"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/008.png": {
+      "before": null,
+      "after": "9347dedaccdac4f423697a4da0c49acf5f515d67cf56d08bac95d10ffb66539a"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/009.png": {
+      "before": null,
+      "after": "fcc3f2dc5ad5d90217f00bd1be8d12b9dabeee205cf55036d6ce872acb38eb07"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/010.png": {
+      "before": null,
+      "after": "5b56ffc0794c79f3652049c599e3af2dafe2b1d1bfb828ff52df469787012ee9"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/011.png": {
+      "before": null,
+      "after": "3096ef93055061681f70e211529c93ba80b76cfe8d29b290f89f416e2c167d2a"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/012.png": {
+      "before": null,
+      "after": "1e2e9ab6fdb8e765a6ea62d93796bd4fb8cdbea57b6a3e4fd46c2e3f9392e1f0"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/013.png": {
+      "before": null,
+      "after": "f565a61ea8d688187b38e99bbc0768243e4c33253f71e76f5792505e76136ea0"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/014.png": {
+      "before": null,
+      "after": "9b6540163b282b03e8f493e98b447bb25d8f7d61c301dd35d5ed01099f08cec8"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/015.png": {
+      "before": null,
+      "after": "79f98b60251334a283ec9a895aa418f059daead8d6555a8ba262c9dd06123cce"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/016.png": {
+      "before": null,
+      "after": "20291d198df12eddf8df56cca2e6221ba3fe57c21deadd258a6ec2fa73a71301"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/017.png": {
+      "before": null,
+      "after": "140a205cd35bed32d84d849e22eb33fd554c3d26b030910e4c52c02b26f1f0da"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/018.png": {
+      "before": null,
+      "after": "8d73ce34873d9b18ab884c1e09d571d50a9ad81660bbecf13f9486189075b18f"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/019.png": {
+      "before": null,
+      "after": "84329dfde37e1dd76cbd2fea38c63de283acb924b77edc9c5c710261ad59dfb5"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/020.png": {
+      "before": null,
+      "after": "cd1c9ff9a143a3b2260e3127d2674e0ad8c92e1720c6c4d50419634493c4ade3"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/021.png": {
+      "before": null,
+      "after": "f92208428b9bd79549ba77f2380ef96b3900f01605246e6b4e02944de03d69f4"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/022.png": {
+      "before": null,
+      "after": "08f8af4eb44655d496fa1c2e6f401fe2671a6b074e1b330505b6045705bf7528"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/023.png": {
+      "before": null,
+      "after": "0ee39dd228452b92197602c2e7c8444873aa7283cdd18626030ebbff7b321138"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8034.png": {
+      "before": null,
+      "after": "311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b"
+    },
+    "Data/Map8006.rxdata": {
+      "before": null,
+      "after": "8d35ffd95168966c4f0cd615cd2398fdfa6c78d11a976641456c666d6daf6883"
+    },
+    "Data/Map8007.rxdata": {
+      "before": null,
+      "after": "b72ce4bea60e1e073cb0a787182121038be8586b9c1f97901ba0cc7bc7ef0042"
+    },
+    "Data/Map8034.rxdata": {
+      "before": null,
+      "after": "2cf2ced0b9e1d95f29f63391c13135391b336c9804fd4f767d9dd67393eba8fa"
+    },
+    "Data/MapInfos.rxdata": {
+      "before": "a6c5e0fa1582c03160f8ea04804a39406d0b5d35b1aab9c573bd2d97f5ff28ef",
+      "after": "29dd81baaf29fba8030f0f0c50d587c02cdeab50d5c49a965515d2582ed2e45a"
+    },
+    "Data/Tilesets.rxdata": {
+      "before": "83028ea03fcda773315e4145c0708a385db96050f0a742c59aea9afddbad3cbb",
+      "after": "330c0e945a087032f7e21d6c85a437bd9faa6b6d30beed7a482150e6d2347398"
+    },
+    "Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb": {
+      "before": "7aed3d5797fc09e2cd4464534ff02c94a2c6ba7d988bf54c19cbc6ad179accfd",
+      "after": "ab3f99c27d2d4f2b0ec78925915133d042a0db2c1e75d80bd4035d36a472d5e5"
+    },
+    "Data/PluginScripts.rxdata": {
+      "before": "936c44336fc18e9dd79025b3ef7d35d43412db15dbffafa7d669b7ea43590307",
+      "after": "7ba7250d27d42abd8b23fe550b80f21ff0717e48aa469a5030408604baa95a78"
+    },
+    "Data/MapIDKofu.rb": {
+      "before": null,
+      "after": "2f409a0d4379299acb25ed875b897af490279f706d040019bad2758ea5cfe830"
+    },
+    "Data/MapIDRegional.rb": {
+      "before": "b363f0940386fb34e33f4cfce64272b3966c234244380ea9a12e484200108ae6",
+      "after": "a44624e9dae8e3ad91134ae0ac3fd04b549fc4de903f7406108d949d69fc9136"
+    },
+    "Data/blue-windows-unova-native-receipt.json": {
+      "before": "c31095ed7577a78231da753270ac1f4eefeec2b729cee5f84a86f7f8f5e05de0",
+      "after": "b172e6b9c6eecb3d9b28cebf049e11a95c63fa5fe0fabc52a23451825f2dd55e"
+    },
+    "Data/Scripts.rxdata": {
+      "before": "015d983c512e6323fdb2c6bdd8bb9a13ee1785a57f991202111896e5b37ada82",
+      "after": "d6dc924ccf9172a6783d0f920b11775fac64c6e4487a336eaf19da83c4f8b84c"
+    }
+  },
+  "sources": {
+    "stage_approved_kofu_market.py": "1195451d20d5f65ad46eee696513e6f4f4d9e2f3",
+    "stage_approved_kofu_links.py": "c6a69fe53ee685cd14b6e2ed4750266cf4aecc7b",
+    "stage_approved_kofu_gym.py": "8a5efc324f94cd4a8483950b48ce401d84a45aa2",
+    "paldea_kofu_market.rb": "e7e3210ffdbcbe2b61b52aa9faec913e1d543c03",
+    "paldea_cascarrafa_kofu.rb": "fc2ad2820399d674a0d7f2fccd237c8c9f094442",
+    "paldea_kofu_test.rb": "d0e4840d7f87465d7d1a6da698f6675345f0ed3c",
+    "paldea_kofu_transit.rb": "3acd367eeb565c33b18c22c50296d552286689e4",
+    "test_paldea_kofu_quest.rb": "b9f904eacaf4aea5d1fb34d67858bb4c92ffd655",
+    "test_paldea_cascarrafa_kofu.rb": "3d69f5481dce84d279b2fd2028c8929ca89493d6"
+  },
+  "maps": {
+    "8006": {
+      "slot": 263,
+      "grid": [
+        105,
+        74
+      ],
+      "pages": 35,
+      "initial": 84,
+      "approach": 28,
+      "road": 1,
+      "steps": 3,
+      "floor": 132,
+      "pixels": true,
+      "paths": [
+        [
+          [
+            1,
+            39
+          ],
+          [
+            [
+              [
+                33,
+                42
+              ],
+              35
+            ]
+          ]
+        ],
+        [
+          [
+            86,
+            20
+          ],
+          [
+            [
+              [
+                87,
+                10
+              ],
+              11
+            ]
+          ]
+        ],
+        [
+          [
+            37,
+            40
+          ],
+          [
+            [
+              [
+                40,
+                39
+              ],
+              4
+            ]
+          ]
+        ]
+      ]
+    },
+    "8007": {
+      "slot": 264,
+      "grid": [
+        54,
+        65
+      ],
+      "pages": 20,
+      "initial": 116,
+      "approach": 9,
+      "road": 18,
+      "steps": 31,
+      "floor": 143,
+      "pixels": true,
+      "paths": [
+        [
+          [
+            52,
+            16
+          ],
+          [
+            [
+              [
+                29,
+                40
+              ],
+              49
+            ],
+            [
+              [
+                31,
+                40
+              ],
+              47
+            ],
+            [
+              [
+                33,
+                40
+              ],
+              45
+            ]
+          ]
+        ]
+      ]
+    },
+    "8034": {
+      "slot": 265,
+      "grid": [
+        82,
+        50
+      ],
+      "pages": 24,
+      "initial": 61,
+      "approach": 0,
+      "road": 80,
+      "steps": 96,
+      "floor": 141,
+      "pixels": true,
+      "paths": [
+        [
+          [
+            1,
+            22
+          ],
+          [
+            [
+              [
+                80,
+                31
+              ],
+              96
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "events": {
+    "8006/1": [
+      [
+        34,
+        42
+      ],
+      "Kofu's forgotten wallet",
+      "PaldeaCascarrafaKofu.lobby?(@event_id,get_character(0))",
+      [
+        8006,
+        86,
+        20,
+        8
+      ],
+      "PaldeaKofuMarket.run(@event_id,get_character(0),:desk)"
+    ],
+    "8007/1": [
+      [
+        29,
+        41
+      ],
+      "Kofu's market apprentice",
+      null,
+      null,
+      "PaldeaKofuMarket.run(@event_id,get_character(0),:guard)"
+    ],
+    "8007/2": [
+      [
+        31,
+        41
+      ],
+      "give Kofu his wallet",
+      null,
+      null,
+      "PaldeaKofuMarket.run(@event_id,get_character(0),:kofu)"
+    ],
+    "8007/3": [
+      [
+        33,
+        41
+      ],
+      "Hoenn wakame auction",
+      null,
+      null,
+      "PaldeaKofuMarket.run(@event_id,get_character(0),:auction)"
+    ],
+    "8006/2": [
+      [
+        0,
+        39
+      ],
+      "Cascarrafa road to Asado",
+      "PaldeaKofuTransit.guard?(@event_id,get_character(0),:city_to_asado)",
+      [
+        8034,
+        80,
+        31,
+        4
+      ],
+      null
+    ],
+    "8034/1": [
+      [
+        81,
+        31
+      ],
+      "Asado road to Cascarrafa",
+      "PaldeaKofuTransit.guard?(@event_id,get_character(0),:asado_to_city)",
+      [
+        8006,
+        1,
+        39,
+        6
+      ],
+      null
+    ],
+    "8034/2": [
+      [
+        0,
+        22
+      ],
+      "Asado road to Porto Marinada",
+      "PaldeaKofuTransit.guard?(@event_id,get_character(0),:asado_to_port)",
+      [
+        8007,
+        52,
+        16,
+        4
+      ],
+      null
+    ],
+    "8007/4": [
+      [
+        53,
+        16
+      ],
+      "Porto Marinada road to Asado",
+      "PaldeaKofuTransit.guard?(@event_id,get_character(0),:port_to_asado)",
+      [
+        8034,
+        1,
+        22,
+        6
+      ],
+      null
+    ],
+    "8006/3": [
+      [
+        86,
+        21
+      ],
+      "Exit Cascarrafa reception",
+      "PaldeaCascarrafaKofu.leave_lobby?(@event_id,get_character(0))",
+      [
+        8006,
+        33,
+        42,
+        4
+      ],
+      null
+    ],
+    "8006/4": [
+      [
+        87,
+        9
+      ],
+      "Reception escort to Kofu's court",
+      "PaldeaCascarrafaKofu.court?(@event_id,get_character(0))",
+      [
+        8006,
+        37,
+        40,
+        6
+      ],
+      null
+    ],
+    "8006/5": [
+      [
+        37,
+        41
+      ],
+      "Exit Kofu's court",
+      "PaldeaCascarrafaKofu.leave_court?(@event_id,get_character(0))",
+      [
+        8006,
+        87,
+        10,
+        2
+      ],
+      null
+    ],
+    "8006/6": [
+      [
+        40,
+        38
+      ],
+      "Kofu at the Cascarrafa battle court",
+      null,
+      null,
+      "PaldeaCascarrafaKofu.match(@event_id,get_character(0))"
+    ]
+  },
+  "court_min_samples": 47,
+  "court_cells": 18,
+  "added_gym": 19,
+  "gameplay": false
+}

@@ -118,3 +118,19 @@ python -B -m scripts.mapid_windows.verify_poco_20261215 $copiaComDelta $pasta26f
 ```
 
 O teste automatizado no Game.exe levou o personagem de Kanto aos nove destinos disponíveis e de volta pelo Agente Regional. Alola e Galar são visitas temporárias sem gravação. Em Kalos, o mapa de chegada não define uma música e o Windows agora interrompe a faixa de Pallet. O Fly exige seleção na interface, histórico e sessão compatíveis, região física, visita e destino cadastrados até a transferência. Sem atlas calibrado, a interface apresenta nomes locais e não cria pontos de voo. A campanha de Paldea e os finais das expansões continuam em desenvolvimento. Não há instalador final neste lote.
+
+## 16/12/2026 — candidato descartável Windows, expansão da campanha
+
+Este registro se refere ao perfil local de 1.028 MapIDs. Preserva os IDs já registrados no projeto, sem reserva de casa decorativa, mudança de saves ou instalação pública. O cadastro de Paldea nesse perfil tem 26 mapas. A fonte das verificações é `scripts/mapid_windows/audit_regional_candidate.py`.
+
+| MapIDs | Uso efetivo no candidato |
+|---|---|
+| 8014 e 8004 | Continuação da Área Sul 3, Klawf e Artazon |
+| 8065 e 8075 | Apple Hills e Praça da Lealdade |
+| 8073 e 8074 | Salão e Estrada dos Foliões, segunda placa |
+| 8076 e 8078 | Montanha Oni e Toca do Medo, encontro e retorno |
+| 8066 e 8069 | Campos Tristões e Paradise Barrens, terceira placa |
+| 8080 | Lago Cristal e retorno à Montanha Oni |
+| 8006, 8007 e 8034 | Cascarrafa, Porto Marinada e Asado. Carteira, leilão, ginásio e quatro travessias. Recepção e arena são setores do 8006 |
+
+A abertura de Kitakami usa o evento 14 do 8031 e preserva 8063 e 8064. Festival, Memorial, máscaras e final usam os mapas da tabela e os da abertura. Os três mapas de Kofu entram em conjunto. O caminho externo pela Província Oeste 1 (8018) continua fechado nesse perfil. As verificações de estrutura e regras não comprovam uma partida de ponta a ponta.

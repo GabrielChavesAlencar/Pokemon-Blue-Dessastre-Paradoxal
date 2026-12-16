@@ -42,6 +42,11 @@ def compare(runtime, package, production):
             allowed = {"@tileset_id"} if folder else {"@bgm"}
             if mid in (8013,8014):
                 allowed.add("@data")  # certified separately by the terrain compiler
+            if mid==8014 and 7 in actual["@events"]:
+                verified(runtime/"Data"/label,"3f48829130956fa504abac082c1b8d3be0f8dd7749680a9001d5786a709c9e05")
+                allowed.add("@width")
+                for event in (2,3,4,5,6,7):
+                    actual["@events"].pop(event)
             if mid==8031:
                 actor = actual["@events"].pop(14)
                 check(actor.attrs["@name"]==b"Paldea: Briar at the Academy [QA]","school trip")
