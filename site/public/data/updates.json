@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "7b77fe9f8ebd4e96ea1a7b3b0157b89151a84f30",
+      "date": "2026-12-16T06:36:22-03:00",
+      "title": "MapID Windows: conecta Cortondo e Cascarrafa pela Província Oeste com ponte e retorno protegido",
+      "category": "Melhorias"
+    },
+    {
       "sha": "e7421ef6b114572d3d87b2d95919a4909b52fb87",
       "date": "2026-12-16T06:30:12-03:00",
       "title": "MapID Windows: valida o percurso da Máscara Verde e vincula o encontro único da enseada à Liga local",
