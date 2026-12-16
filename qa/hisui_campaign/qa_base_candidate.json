@@ -8,17 +8,24 @@
     "path": "scripts/mapid_windows/stage_checkout.py",
     "blob_sha": "d8f93968a61639877de26cae308de28a7799ef2c",
     "candidate_stage": "blue-mapid-ib02-stage",
-    "note": "Referência técnica para futura cópia temporária, não autorização para executar ou importar o overlay de Unova."
+    "note": "Este estágio é um overlay parcial e não pode ser inventariado como jogo. A referência histórica só ajuda a identificar as camadas da futura cópia Windows descartável já montada, antes de qualquer overlay de região."
   },
   "central_registry": {
     "source_revision": "f78be1bce7665c6f54378b069742817769b25baf",
     "blob_sha": "0c29d14bc07f8784ca8d1ba6d25fbb6d346a3b11",
     "records": 952,
-    "hisui_records": 0
+    "hisui_records": 0,
+    "allocation_policy_pr": 504,
+    "hisui_range_proposed_by_owner": [
+      9500,
+      9999
+    ],
+    "policy_merged_verified": false
   },
   "first_symbolic_batch": [
     "hisui:jubilife_coast_village",
     "hisui:your_quarters",
     "hisui:galaxy_hall_1f"
-  ]
+  ],
+  "required_base_scope": "assembled_game_root"
 }

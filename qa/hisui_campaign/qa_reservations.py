@@ -12,7 +12,9 @@ import re
 HISUI = "hisui"
 NAME = re.compile(r"hisui:[a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*){0,3}\Z")
 QA = "windows_disposable_qa"
-PROTECTED_BY_CURRENT_ALLOCATOR = range(1, 10_000)
+HISUI_RANGE = (9500, 9999)
+CENTRAL_POLICY_PR = 504
+BASE_SCOPE = "assembled_game_root"
 CENSUSES = (
     "indexed_ids", "map_file_ids", "transfer_destinations", "metadata_ids",
     "connection_ids", "script_references", "save_reopen_references", "pending_pr_reservations",
@@ -40,9 +42,8 @@ def classify_current(registry):
 def reviewed_reservations(registry_bytes, approval, inventory, candidates):
     """Validate a proposed exact assignment, never produce a new assignment.
 
-    A future allocator/registry change is a separate reviewed project decision.
-    Existing ranges 1–9999 cannot be consumed by this Hisui-specific adapter.
-    The approval is read from the trusted central decision, not a caller guess.
+    PR #504 defines 9500–9999; this does not approve any individual map.
+    The trusted central approval must attest the merged policy and exact registry.
     Inventory is obtained from a verified throwaway Windows QA copy and
     independent references; it must attest the source and complete scan.
     """
@@ -55,10 +56,16 @@ def reviewed_reservations(registry_bytes, approval, inventory, candidates):
     require(approval.get("state") == "reviewed_central_qa_reservation" and
             approval.get("region") == HISUI and approval.get("target") == QA and
             approval.get("registry_sha256") == registry_hash and
+            approval.get("allocation_policy_pr") == CENTRAL_POLICY_PR and
+            approval.get("allocation_policy_source") == "main" and
+            approval.get("allocation_policy_merged") is True and
+            isinstance(approval.get("allocation_policy_revision"), str) and
+            re.fullmatch(r"[0-9a-f]{40}", approval["allocation_policy_revision"]) is not None and
             is_digest(approval.get("allocation_policy_sha256")) and
             is_digest(approval.get("approval_sha256")), "central Hisui approval missing")
 
-    require(inventory.get("target") == QA and inventory.get("complete") is True and
+    require(inventory.get("target") == QA and inventory.get("base_scope") == BASE_SCOPE and
+            inventory.get("complete") is True and
             is_digest(inventory.get("base_digest")) and
             is_digest(inventory.get("report_sha256")) and
             approval.get("base_digest") == inventory["base_digest"] and
@@ -80,10 +87,9 @@ def reviewed_reservations(registry_bytes, approval, inventory, candidates):
                 for k in reg["quarantine"]), "ambiguous quarantine list")
     quarantine = {int(number) for number in reg["quarantine"]}
     scope = approval.get("hisui_range")
-    require(isinstance(scope, list) and len(scope) == 2 and
-            all(type(s) is int and s > 0 for s in scope) and scope[0] <= scope[1]
-            and scope[0] > max(PROTECTED_BY_CURRENT_ALLOCATOR),
-            "Hisui range overlaps current legacy or indexed region policies")
+    require(isinstance(scope, list) and tuple(scope) == HISUI_RANGE and
+            all(type(n) is int for n in scope),
+            "expected exactly the approved Hisui block (9500–9999)")
     assignments = approval.get("assignments")
     require(isinstance(assignments, dict) and assignments, "no centrally assigned Hisui keys")
     require(set(assignments) == set(candidates), "assignment coverage differs from approved QA batch")

@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 import re
 
+BASE_SCOPE = "assembled_game_root"
 CONTROL = ("Game.exe", "Data/MapInfos.rxdata", "Data/Tilesets.rxdata", "Data/Scripts.rxdata")
 MAP_NAME = re.compile(r"Data/Map([0-9]{3,9})\.rxdata\Z", re.IGNORECASE)
 HEX = re.compile(r"[0-9a-f]{64}\Z")
@@ -41,13 +42,15 @@ def get_hash(read, path):
 def sealed_identity(*, acquisition, census, listing, read, verify_review):
     """Attest receipt and disk bytes; blank reports and package URLs never qualify."""
     need(acquisition.get("kind") == "windows_disposable_qa" and
+         acquisition.get("base_scope") == BASE_SCOPE and
          acquisition.get("personal_saves_present") is False and
          acquisition.get("launcher_executed") is False and
          acquisition.get("installation_modified") is False and
          acquisition.get("input_approval_verified") is True and
          is_sha(acquisition.get("source_revision"), GIT) and
          is_sha(acquisition.get("review_token")), "not a sealed hosted QA base")
-    need(census.get("complete") is True and census.get("source_revision") == acquisition["source_revision"] and
+    need(census.get("complete") is True and census.get("base_scope") == BASE_SCOPE and
+         census.get("source_revision") == acquisition["source_revision"] and
          census.get("review_token") == acquisition["review_token"] and
          verify_review(acquisition, census) is True, "an independent census of this exact base is required")
     inventory = {}
@@ -81,12 +84,12 @@ def sealed_identity(*, acquisition, census, listing, read, verify_review):
          "control files differ from the reviewed copy")
     actual_maps = {str(num): get_hash(read, path) for num, path in sorted(paths.items())}
     need(actual_maps == census.get("map_sha256"), "one or more native maps changed after the census")
-    records = {"source_revision": acquisition["source_revision"], "control_sha256": controls,
+    records = {"base_scope": BASE_SCOPE, "source_revision": acquisition["source_revision"], "control_sha256": controls,
                "map_sha256": actual_maps}
     footprint = sha256(compact(records)).hexdigest()
     need(footprint == census.get("base_digest") and footprint == acquisition.get("base_digest"),
          "the claimed base digest does not match the sealed copy")
-    report = {"target": "windows_disposable_qa", "complete": True, "base_digest": footprint,
+    report = {"target": "windows_disposable_qa", "base_scope": BASE_SCOPE, "complete": True, "base_digest": footprint,
               **inventory}
     report["report_sha256"] = sha256(compact(report)).hexdigest()
     return report
