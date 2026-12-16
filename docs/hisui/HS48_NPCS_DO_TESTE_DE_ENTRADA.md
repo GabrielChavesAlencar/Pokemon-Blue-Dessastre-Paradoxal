@@ -1,0 +1,5 @@
+# HS48 — Volo e Kamado no teste de entrada
+
+A primeira batalha depois do inicial e a audiência final do teste agora têm composição de NPC nativo para QA. Volo aparece no portão de Jubilife com a identidade revisada, e a vitória contra Togepi segue a mesma progressão do teste: derrota não libera o acampamento; a viagem só conta com chegada real. Kamado usa o escritório do 3º andar, e o roteiro só confirma a admissão depois do uniforme vestido. Os dois podem ser preparados separadamente, sem colocar Kamado no térreo por falta do mapa.
+
+A composição reaproveita as páginas de NPC do Blue e registra o mesmo ponto tanto no índice de NPCs quanto no roteiro. Exige identidade, posição e hash da cópia revisada; recusa bater de frente com página existente, porta ou ponto virtual reservado do prólogo. Cyllene, o futon, a chegada ao acampamento e as três capturas não ganham eventos duplicados por este módulo. Esta alteração não criou MapIDs, não instalou eventos, não abriu nenhuma viagem e não executou testes.
