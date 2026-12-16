@@ -123,10 +123,10 @@ module Hisui
 
     def regional_snapshot
       {
-        "schema" => "hisui-state-v1", "starter" => @starter, "clan" => @clan,
+        "schema" => "hisui-state-v1", "starter" => @starter&.dup, "clan" => @clan&.dup,
         "active" => @active.dup, "completed" => @completed.to_a.sort,
-        "abilities" => @abilities.to_a.sort, "grants" => @grants.to_a.sort,
-        "trainers_won" => @won_trainers.to_a.sort, "facts" => @facts.to_a.sort
+        "abilities" => @abilities.to_a.sort.map(&:dup), "grants" => @grants.to_a.sort.map(&:dup),
+        "trainers_won" => @won_trainers.to_a.sort.map(&:dup), "facts" => @facts.to_a.sort.map(&:dup)
       }.freeze
     end
 
@@ -162,8 +162,8 @@ module Hisui
       return :invalid unless data["abilities"].all? { |v| v.start_with?("ride:") && data["facts"].include?(v) } &&
                              data["trainers_won"].all? { |key| @catalog.trainer(key) }
       @active, @completed = next_active, completed_set
-      @abilities, @grants, @won_trainers, @facts = names.map { |name| Set.new(data.fetch(name)) }
-      @starter, @clan = starter, clan
+      @abilities, @grants, @won_trainers, @facts = names.map { |name| Set.new(data.fetch(name).map(&:dup)) }
+      @starter, @clan = starter&.dup, clan&.dup
       :restored
     end
 
