@@ -27,5 +27,13 @@
     "hisui:your_quarters",
     "hisui:galaxy_hall_1f"
   ],
-  "required_base_scope": "assembled_game_root"
+  "required_base_scope": "assembled_game_root",
+  "assembled_recipe_candidate": {
+    "source_revision": "e407a38691a448b823317a590acc2d8295837ce8",
+    "document": "docs/qa/BLUE_STORY_CENSO_WINDOWS.md",
+    "historical_actions_run": 46568351717,
+    "historical_map_count": 600,
+    "proof_kind": "assembly_recipe_only",
+    "not_valid_as_hisui_census": true
+  }
 }

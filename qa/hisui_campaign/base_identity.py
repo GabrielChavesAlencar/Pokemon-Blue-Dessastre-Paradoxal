@@ -11,6 +11,8 @@ import re
 
 BASE_SCOPE = "assembled_game_root"
 CONTROL = ("Game.exe", "Data/MapInfos.rxdata", "Data/Tilesets.rxdata", "Data/Scripts.rxdata")
+REFERENCE_ROOTS = {"data", "pbs", "plugins", "scripts"}
+REFERENCE_CONTROL = ("Data/PluginScripts.rxdata", "Data/CommonEvents.rxdata")
 MAP_NAME = re.compile(r"Data/Map([0-9]{3,9})\.rxdata\Z", re.IGNORECASE)
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 GIT = re.compile(r"[0-9a-f]{40}\Z")
@@ -62,6 +64,9 @@ def sealed_identity(*, acquisition, census, listing, read, verify_review):
 
     need(isinstance(listing, (list, tuple)) and all(isinstance(p, str) for p in listing),
          "invalid scoped game file listing")
+    need(all(path and "\\" not in path and ":" not in path and
+             all(part not in ("", ".", "..") for part in path.split("/")) for path in listing),
+         "listing contains unsafe or non-relative paths")
     all_names = {p.lower() for p in listing}
     need(len(all_names) == len(listing) and all(p.lower() in all_names and p in listing for p in CONTROL),
          "colliding or missing canonical controls")
@@ -84,8 +89,20 @@ def sealed_identity(*, acquisition, census, listing, read, verify_review):
          "control files differ from the reviewed copy")
     actual_maps = {str(num): get_hash(read, path) for num, path in sorted(paths.items())}
     need(actual_maps == census.get("map_sha256"), "one or more native maps changed after the census")
-    records = {"base_scope": BASE_SCOPE, "source_revision": acquisition["source_revision"], "control_sha256": controls,
-               "map_sha256": actual_maps}
+    # A fresh run must account for the actual compiled plugins, common events,
+    # map metadata/connections and loose source files, not only the core maps.
+    # Do not treat a missing optional source directory as evidence of coverage:
+    # the independently reviewed census must still account for every list.
+    need(all(name in listing for name in REFERENCE_CONTROL), "missing compiled reference inputs")
+    physical_map_paths = set(paths.values())
+    reference_files = sorted(path for path in listing
+                             if path.split("/", 1)[0].lower() in REFERENCE_ROOTS
+                             and path not in CONTROL and path not in physical_map_paths)
+    reference_hashes = {path: get_hash(read, path) for path in reference_files}
+    need(reference_hashes == acquisition.get("reference_sha256") ==
+         census.get("reference_sha256"), "reference files differ from the reviewed copy")
+    records = {"base_scope": BASE_SCOPE, "source_revision": acquisition["source_revision"],
+               "control_sha256": controls, "map_sha256": actual_maps, "reference_sha256": reference_hashes}
     footprint = sha256(compact(records)).hexdigest()
     need(footprint == census.get("base_digest") and footprint == acquisition.get("base_digest"),
          "the claimed base digest does not match the sealed copy")
