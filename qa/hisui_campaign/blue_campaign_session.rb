@@ -14,6 +14,7 @@ require_relative "blue_coast_quest"
 require_relative "blue_highlands_quest"
 require_relative "blue_icelands_quest"
 require_relative "blue_disaster_quest"
+require_relative "blue_lake_journey"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -149,6 +150,11 @@ module Hisui
           live: method(:live_event?), **options_for(options, :disaster_quest))
         handlers = @disaster_quest.story_handlers(handlers)
       end
+      if options.key?(:lake_journey)
+        @lake_journey = BlueLakeJourney.new(port: @port, inventory: @inventory,
+          live: method(:live_event?), **options_for(options, :lake_journey))
+        handlers = @lake_journey.story_handlers(handlers)
+      end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
@@ -207,6 +213,18 @@ module Hisui
       evidence = @research_lesson.report_again(map_id: map_id, event_id: event_id)
       save_in_memory if evidence
       evidence || :blocked
+    end
+
+    def lake_entry_allowed?(mission:, map_id:, event_id:)
+      @lake_journey && live_event?(map_id, event_id) &&
+        @lake_journey.enter?(mission: mission, map_id: map_id, event_id: event_id) == true
+    end
+
+    def retry_lake_reward(source:, map_id:, event_id:)
+      return :blocked unless @lake_journey && live_event?(map_id, event_id)
+      report = @lake_journey.claim(source: source, map_id: map_id, event_id: event_id)
+      save_in_memory if report && report.values.include?(:applied)
+      report || :blocked
     end
 
     def story_event(map_id:, event_id:)

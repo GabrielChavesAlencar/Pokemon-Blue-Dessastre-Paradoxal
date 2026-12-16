@@ -23,9 +23,9 @@ module Hisui
 
     # Called after a real regional story event. Unclaimed rewards remain
     # in Progress across a retry; the native receipt must live with the bag.
-    def flush_rewards
+    def flush_rewards(labels: nil)
       return {} unless @port.bind(@current_map.call)
-      @rewards.deliver
+      @rewards.deliver(labels: labels)
     end
 
     def after_commit(_args, _result)

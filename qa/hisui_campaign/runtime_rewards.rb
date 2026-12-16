@@ -12,7 +12,7 @@ module Hisui
       @busy = false
     end
 
-    def deliver
+    def deliver(labels: nil)
       return {}.freeze if @busy
       report = {}
       @busy = true
@@ -21,6 +21,7 @@ module Hisui
           match = OWNED_STAMP.match(stamp)
           next unless match
           label = match[1]
+          next if labels && !labels.include?(label)
           route = @routes[label]
           next unless route && route["type"] == "item" && route["temporary"] != true
           native = @resolve_item.call(route.fetch("item"))

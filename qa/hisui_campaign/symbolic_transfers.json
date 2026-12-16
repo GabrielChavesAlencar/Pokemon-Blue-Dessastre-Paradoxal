@@ -107,7 +107,8 @@
       "origin": "obsidian:verity-islet",
       "destination": "interior:I16",
       "requires_facts": [
-        "clan_ally"
+        "clan_ally",
+        "lake_open:verity"
       ],
       "requires_missions": [],
       "scope": "draft",
@@ -141,7 +142,8 @@
       "origin": "crimson:valor-islet",
       "destination": "interior:I18",
       "requires_facts": [
-        "clan_ally"
+        "clan_ally",
+        "lake_open:valor"
       ],
       "requires_missions": [],
       "scope": "draft",
@@ -158,7 +160,8 @@
       "origin": "alabaster:acuity-islet",
       "destination": "interior:I32",
       "requires_facts": [
-        "clan_ally"
+        "clan_ally",
+        "lake_open:acuity"
       ],
       "requires_missions": [],
       "scope": "draft",

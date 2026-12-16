@@ -1125,6 +1125,9 @@
           "place": "lake-verity",
           "requires": [
             "clan_ally"
+          ],
+          "grant": [
+            "lake_open:verity"
           ]
         },
         {
@@ -1169,6 +1172,9 @@
           "place": "lake-valor",
           "requires": [
             "clan_ally"
+          ],
+          "grant": [
+            "lake_open:valor"
           ]
         },
         {
@@ -1213,6 +1219,9 @@
           "place": "lake-acuity",
           "requires": [
             "clan_ally"
+          ],
+          "grant": [
+            "lake_open:acuity"
           ]
         },
         {

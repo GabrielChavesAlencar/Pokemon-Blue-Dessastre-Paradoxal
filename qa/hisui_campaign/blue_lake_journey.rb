@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  class BlueLakeJourney
+    LAKES = {
+      14 => ["verity", "lake-verity", "verity-cavern", "alpha_hisuian_goodra", "mesprits_plume"],
+      15 => ["valor", "lake-valor", "valor-cavern", "alpha_overqwil", "azelfs_fang"],
+      16 => ["acuity", "lake-acuity", "acuity-cavern", "alpha_hisuian_zoroark", "uxies_claw"]
+    }.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    def initialize(port:, inventory:, live:, reviewed:, open_by_arc_phone:, verify_pair_and_opening:)
+      @port, @inventory, @live, @reviewed = port, inventory, live, reviewed
+      @open_by_arc_phone, @verify_pair_and_opening = open_by_arc_phone, verify_pair_and_opening
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      %w[scene battle-or-capture trial].each do |kind|
+        routes[kind] = lambda do |args|
+          m = args[:mission]
+          if LAKES.key?(m)
+            step(args, kind, fallback[kind])
+          elsif m == 17 && args[:key] == "forge" && kind == "scene"
+            forge(args, fallback[kind])
+          else
+            fallback[kind]&.call(args)
+          end
+        end
+      end
+      routes.freeze
+    end
+
+    # This only gates the inward route for a verified pair. It never schedules
+    # a transfer or gates a physically reviewed return from the cave.
+    def enter?(mission:, map_id:, event_id:)
+      profile = LAKES[mission]
+      return false unless profile
+      lake, shore, cave = profile.first(3)
+      @port.progress.completed.include?(13) && @port.progress.fact?("lake_open:#{lake}") &&
+        reviewed?(map_id, event_id, shore, "lake_entry:#{lake}") &&
+        @verify_pair_and_opening.call(mission, shore, cave, nil) == true
+    end
+
+    # If the reward was earned with a full bag, retry the one item at its
+    # reviewed source, not every pending item in the entire campaign.
+    def claim(source:, map_id:, event_id:)
+      if source == "red_chain"
+        return nil unless gifts_complete? && @port.progress.fact?("red_chain") &&
+                          reviewed?(map_id, event_id, "shrouded-ruins", "claim:red_chain")
+      else
+        row = LAKES.find { |_, profile| profile.last == source }
+        return nil unless row && @port.progress.completed.include?(row[0]) &&
+                          @port.progress.fact?(source) &&
+                          reviewed?(map_id, event_id, row[1][2], "claim:#{source}")
+      end
+      @inventory.flush_rewards(labels: [source].freeze)
+    end
+
+    private
+
+    def step(args, kind, previous)
+      return nil unless @port.progress.completed.include?(13) && @port.progress.fact?("clan_ally") && @port.progress.clan
+      lake, shore, cave, alpha = LAKES.fetch(args[:mission])
+      map, event = args.values_at(:map_id, :event_id)
+      if kind == "scene" && args[:key] == "arrive"
+        return nil unless args[:place] == shore && @port.progress.fact?("arc_phone") &&
+                          reviewed?(map, event, shore, "open_lake:#{lake}")
+        stamp = "hisui:mission:#{args[:mission]}:open_lake"
+        receipt = @open_by_arc_phone.call(args, @port.progress.clan, stamp)
+        return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp && receipt["lake"] == lake &&
+                          receipt["source"] == "arc_phone" && receipt["opened"] == true && receipt["proof"].to_s.match?(SHA) &&
+                          @verify_pair_and_opening.call(args[:mission], shore, cave, receipt) == true
+        {"confirmed" => true}.freeze
+      elsif args[:place] == cave && @port.progress.fact?("lake_open:#{lake}") &&
+            reviewed?(map, event, cave, "lake_#{kind}:#{lake}")
+        if kind == "battle-or-capture" && args[:key] == "alpha" && args[:battle_key] == alpha
+          previous&.call(args)
+        elsif kind == "trial" && args[:key] == "trial" && @port.progress.fact?("resolved:#{alpha}")
+          previous&.call(args)
+        end
+      end
+    end
+
+    def forge(args, previous)
+      return nil unless args[:place] == "shrouded-ruins" && args[:actor] == "Cogita" &&
+                        gifts_complete? && reviewed?(args[:map_id], args[:event_id], "shrouded-ruins", "forge_red_chain")
+      previous&.call(args)
+    end
+
+    def gifts_complete?
+      LAKES.all? { |id, profile| @port.progress.completed.include?(id) && @port.progress.fact?(profile.last) }
+    end
+
+    def reviewed?(map_id, event_id, place, action)
+      row = @port.bind(map_id)
+      row && Array(row["places"]).include?(place) && @live.call(map_id, event_id) == true &&
+        @reviewed.call(map_id, event_id, place, action) == true
+    end
+  end
+end
