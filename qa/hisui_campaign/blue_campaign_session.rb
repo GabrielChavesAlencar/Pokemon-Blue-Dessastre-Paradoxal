@@ -6,6 +6,7 @@ require_relative "runtime_story"
 require_relative "blue_opening_links"
 require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
+require_relative "blue_research_lesson"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -99,6 +100,11 @@ module Hisui
           **options_for(options, :crafting_lesson))
         handlers = @crafting_lesson.story_handlers(handlers)
       end
+      if options.key?(:research_lesson)
+        @research_lesson = BlueResearchLesson.new(port: @port, ledger: @ledger, services: @services,
+          event_live: method(:live_event?), **options_for(options, :research_lesson))
+        handlers = @research_lesson.story_handlers(handlers)
+      end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
@@ -142,6 +148,21 @@ module Hisui
       return nil unless @active && admitted? && actual.is_a?(Array) && actual.length == 4 &&
                         actual[0] == callback(:current_map).call && installed?(actual[0])
       @expeditions.arrived(actual)
+    end
+
+    def research_observation(map_id:, receipt:)
+      return :unverified unless @research_lesson && @active && admitted? && installed?(map_id) &&
+                                callback(:current_map).call == map_id
+      result = @research_lesson.observe(map_id: map_id, receipt: receipt)
+      save_in_memory if result == :recorded
+      result
+    end
+
+    def research_report_event(map_id:, event_id:)
+      return :blocked unless @research_lesson && live_event?(map_id, event_id)
+      evidence = @research_lesson.report_again(map_id: map_id, event_id: event_id)
+      save_in_memory if evidence
+      evidence || :blocked
     end
 
     def story_event(map_id:, event_id:)
