@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "959dab6a38a6ddc494514bb34cc381d14cf28cee",
+      "date": "2026-12-16T11:22:00-03:00",
+      "title": "site: ampliar encontros e catálogo Full Power por região (#507)",
+      "category": "Melhorias"
+    },
+    {
       "sha": "7567ec8eab3ae22ee6ce2b67914bcedfd850c8db",
       "date": "2026-12-16T10:27:48-03:00",
       "title": "MapID Windows: instalador offline verificado e CI de EXE isolado",
