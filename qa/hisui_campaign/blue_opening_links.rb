@@ -65,7 +65,7 @@ module Hisui
                              @player_pose.call == [map_id, *origin.fetch("threshold")]
       ticket = Object.new.freeze
       expected = [target["map_id"], *target.fetch("landing")].freeze
-      @pending = [ticket, key, i, expected].freeze
+      @pending = [ticket, key, i, expected, pair_identity(key, pair)].freeze
       unless @enqueue.call(ticket, *expected) == true
         @pending = nil
         return :blocked
@@ -78,11 +78,10 @@ module Hisui
 
     def arrived(ticket:)
       return :unbound unless @pending && @pending.first.equal?(ticket)
-      _, key, i, expected = @pending
-      pair = verified_pair(key)
-      return :blocked unless pair && expected == [pair[1 - i]["map_id"], *pair[1 - i]["landing"]] &&
-                             @player_pose.call == expected
+      _, key, i, expected, identity = @pending
       @pending = nil
+      pair = verified_pair(key)
+      return :blocked unless pair && pair_identity(key, pair) == identity && @player_pose.call == expected
       return :arrived unless i.zero? && key == "wallflower-quarters" && @opening_phase.call == :wallflower
       result = @register_quarters_arrival.call(expected, ticket)
       result == :advanced ? :arrived : :opening_receipt_required
@@ -99,6 +98,18 @@ module Hisui
     end
 
     private
+
+    # Capture the reviewed endpoints at scheduling time. Matching coordinates
+    # alone cannot acknowledge a transfer after one candidate map was replaced.
+    def pair_identity(key, ends)
+      proof = @pairs.fetch(key).fetch("proof").dup.freeze
+      endpoints = ends.map do |row|
+        [row.fetch("map_id"), row.fetch("door_event_id"), row.fetch("stable_key").dup.freeze,
+         row.fetch("map_sha256").dup.freeze, row.fetch("threshold").dup.freeze,
+         row.fetch("landing").dup.freeze].freeze
+      end
+      [proof, endpoints.freeze].freeze
+    end
 
     def verified_pair(key)
       stable_keys = PAIRS[key]
