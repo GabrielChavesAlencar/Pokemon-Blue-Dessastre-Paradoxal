@@ -38,6 +38,7 @@ module Hisui
         token = @open_scene.call(args, species)
         return nil unless token
         gauge, vitality, last_frame, dazed = 100, 3, -1, 0
+        used_openings, counted_projectiles = {}, {}
         TICKS.times do
           frame = @next_frame.call(token)
           return nil unless frame.is_a?(Hash) && frame[:number].is_a?(Integer) &&
@@ -51,18 +52,30 @@ module Hisui
             return nil if vitality.zero?
           when :duel
             if frame[:battle_opening] == true
-              decision = @run_duel.call(token, entry)
-              return nil unless [:win, :loss].include?(decision)
-              return nil if decision == :loss
-              dazed = 3
+              opening = frame[:opening_id]
+              return nil unless valid_action_id?(opening)
+              # The host verifier must bind this ID to one actual opening
+              # in the active arena. Repeated callbacks have no new effect.
+              if dazed.zero? && !used_openings.key?(opening)
+                used_openings[opening] = true
+                decision = @run_duel.call(token, entry)
+                return nil unless decision == :win
+                dazed = 3
+                next
+              end
             end
           when :balm
             if frame[:projectile_hit] == true
-              gauge -= dazed.positive? ? 20 : 10
-              return {"battle" => key, "noble_cleared" => true}.freeze if gauge <= 0
+              projectile = frame[:projectile_id]
+              return nil unless valid_action_id?(projectile)
+              unless counted_projectiles.key?(projectile)
+                counted_projectiles[projectile] = true
+                gauge -= dazed.positive? ? 20 : 10
+                return {"battle" => key, "noble_cleared" => true}.freeze if gauge <= 0
+              end
             end
           end
-          dazed -= 1 if frame[:action] != :duel && dazed.positive?
+          dazed -= 1 if dazed.positive?
         end
         nil
       ensure
@@ -73,6 +86,13 @@ module Hisui
         end
       end
     end
+
+    # IDs are local to an arena token and vetted by verify_frame; a new
+    # frame number by itself does not prove a new opening or a new projectile.
+    def valid_action_id?(id)
+      id.is_a?(Integer) && id.positive?
+    end
+    private :valid_action_id?
 
     def story_handlers(fallback)
       fallback.merge("noble" => lambda do |args|
