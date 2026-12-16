@@ -10,7 +10,13 @@ import zlib
 from scripts.mapid_windows.celadon_windows import loads, check, sha
 
 HERE=Path(__file__).resolve().parent
-SERIES=("west",)
+SERIES=("west","asado")
+
+
+def profile(root):
+    if not (root/"Data/Map8018.rxdata").is_file():
+        return ()
+    return SERIES[:2] if (root/"Data/MapIDAsado.rb").is_file() else SERIES[:1]
 
 
 def manifest(name):

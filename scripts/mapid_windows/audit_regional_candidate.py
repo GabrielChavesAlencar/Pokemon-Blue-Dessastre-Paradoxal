@@ -308,14 +308,19 @@ def audit(root):
         plan = json.loads(Path(__file__).with_name("campaign").joinpath("kofu.json").read_bytes())
         from scripts.mapid_windows.campaign.cove import audit_cove, SCRIPT, LINE, LOADER
         pair = (root / SCRIPT).exists()
-        from scripts.mapid_windows.campaign.series import verify_history
+        from scripts.mapid_windows.campaign.series import verify_history, profile
         west = WEST_IDS <= exact_paldea_ids
         if west:
             check(pair,"West requires the cove module")
             from scripts.mapid_windows.campaign.west import verify_paths
             route = {mid:read(f"Map{mid}.rxdata") for mid in (8003,8018,8006,8034,8007)}
             check(verify_paths(route, tiles)==[81,116,54,35,96,45],"Western routes")
-        updated = verify_history(root, ("west",) if west else ())
+        updated = verify_history(root, profile(root))
+        if "asado" in profile(root):
+            desert=route[8034].attrs
+            check(desert["@tileset_id"]==265 and set(desert["@events"])==set(range(1,8)), "Asado owners")
+            check(table(desert["@data"]).count(386)==37 and
+                  table(tiles[265].attrs["@terrain_tags"])[386]==241,"Asado terrain")
         if pair:
             audit_cove(root,extended=west)
         for name, hashes in plan["files"].items():

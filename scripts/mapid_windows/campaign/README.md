@@ -23,3 +23,7 @@ O vínculo da primeira visita usa o 8028 existente e as páginas de edição A e
 A etapa west acrescenta o 8018 ao perfil com a enseada e habilita o caminho de Cortondo até Kofu. Na pasta dot-west-one-windows-20261216 dentro de MAPID_WORK, west.png, cortondo.png e cave.png são as imagens mapa.png de exteriores/22-paldea-west-area-1, exteriores/04-cortondo e cavernas/a06-herba-amarga-bombirdier na revisão e0634cac de docs/mapas-aprovados/paldea. O arquivo registry.json é qa/mapid_lab/extended_registry.json em cdee73ff. Os demais insumos são os pacotes locais conferidos na etapa de Kofu.
 
 Execute `python -m scripts.mapid_windows.campaign.series west rehearse` na raiz. O modo install repete o ensaio, exige o perfil anterior e monta somente no candidato. O modo check examina o perfil já instalado. O modo rollback exige as pós-imagens exatas e restaura as pré-imagens. Sempre desfaça os lotes na ordem inversa. O plano west.json registra os 59 arquivos e suas assinaturas. A página de ponte usa desenho próprio em camada separada, sem alterar pixels das artes aprovadas.
+
+## Titã de Asado
+
+A etapa asado sucede west. Usa o ZIP local 16924293505 e a arte cavernas/a08-herba-acida-asado/mapa.png de e0634cac em dot-titans-windows-20261216/a08-herba-acida-asado.png. O construtor valida os eventos antigos e importa só os atores 3–7 e os pisos comprovados. A suíte confere as duas edições, os quatro períodos e a coincidência entre a distribuição de 37 pisos e a Pokédex. O registro de planeio é regional. Não instala uma licença global de movimento.

@@ -52,7 +52,8 @@ def audit_cove(root, extended=False):
     loader = (root / LOADER).read_bytes()
     if extended:
         from scripts.mapid_windows.campaign.series import verify_history
-        verify_history(root, ("west",))
+        from scripts.mapid_windows.campaign.series import profile
+        verify_history(root, profile(root))
     check(((extended and loader.count(LINE)==1) or
           (loader.endswith(LINE) and sha(loader[:-len(LINE)]) == BASE)) and
           (root / SCRIPT).read_bytes() == source(), "Cove loader mismatch")

@@ -1,0 +1,79 @@
+{
+  "files": {
+    "Data/Map8034.rxdata": {
+      "before": "2cf2ced0b9e1d95f29f63391c13135391b336c9804fd4f767d9dd67393eba8fa",
+      "after": "f2461bab3646dc99ffafa289bf344b9ce1f8c174a35522e643e5c7d64d491f12"
+    },
+    "Data/MapIDAsado.rb": {
+      "before": null,
+      "after": "6462eab0c4956c5444a2c4a767ab6ea8ec64525f59d1418ec836c9e9414e1039"
+    },
+    "Data/MapIDHabitat.rb": {
+      "before": "4a45039b968e63581ab5fe173beb4f228c7944fc1103f83aac6046567b0caa20",
+      "after": "2ee08913867d6241678a2c63355a65a2c5d864241118d37f3af9fcd9a2904456"
+    },
+    "Data/MapIDRegional.rb": {
+      "before": "a1ba4af1740e971fcb51622d7fcd22c62250174687e4e419768cdd13650cf7b6",
+      "after": "47f48755261fffd2f8db537188e4a700b5a79cdafcfdf3638edc8ff9d4913054"
+    },
+    "Data/PluginScripts.rxdata": {
+      "before": "939d28dc8a851cf6b581c75d2cad59eb6a735a347ad39845b0cae1931c0c86e7",
+      "after": "4336c5f2293f608df330b8cacff07d139324dfb9362b8272c01edcaf3ca23d10"
+    },
+    "Data/Scripts.rxdata": {
+      "before": "3e64a3e53413495c07e3bae465b97f6c2622d9135c72a0a64f5b60722753b7f3",
+      "after": "5b25583e22325aae2903cb945217200b82bca719afd653fb999d74b9a06ba323"
+    },
+    "Data/Tilesets.rxdata": {
+      "before": "5ca154ae4a4d6365120c2c621bd431ed1e891cc26461a5270a88ea69ac03ed00",
+      "after": "50f10aca8b6eb188312adeea3e4ed1b073228437923b554457cdd118b3384a16"
+    },
+    "Data/blue-windows-unova-native-receipt.json": {
+      "before": "cd5b8808e96a8a4c14890be03d91e55270cc14b4d803750f7b97c7c69e0d8d52",
+      "after": "b0a7d160f6eda2b967530c981e733dd431841f16274db379325ebc768c52337a"
+    },
+    "Graphics/Characters/PaldeaQAAsadoTraces.png": {
+      "before": null,
+      "after": "dea57456e32d751ed7a80157e2a374ab8f857df5b67f6a8715c1e8749444a3e5"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/024.png": {
+      "before": null,
+      "after": "5b5eb8ea8f70f2b26958d6c1763972111813b452e2255e3e19dc5c36f78b2014"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/025.png": {
+      "before": null,
+      "after": "068d67540354874c13f0e3356c6a1f70a518de7c575db1b8c0eb69c32af0a05b"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/026.png": {
+      "before": null,
+      "after": "763c5e968611bbf1d9547a324ea0c7864a9b505c2f83b4121171f091f5d9b36e"
+    },
+    "Graphics/Pictures/PaldeaApproved8034/027.png": {
+      "before": null,
+      "after": "ccba842ee5dab3a251490b9e7fa50142f6b064051620f127c9e444dc60c52a31"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8034.png": {
+      "before": "311e4d675deedeb9e9467e445de4d30c0fbda785990d912b0e1acaf42370785b",
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb": {
+      "before": "d8a37c3fc31d3cafffc9c5793fc8b7b7ea61004aaaedf9745fb93baed50c6fc2",
+      "after": "9339b3e2f1ba7e4cb7173754a1cd34333145f5191f0773713df63c7a13765eef"
+    }
+  },
+  "paths": [
+    81,
+    116,
+    54,
+    35,
+    96,
+    45,
+    37,
+    14,
+    4,
+    7
+  ],
+  "habitat_cells": 37,
+  "mapid": 8034,
+  "gameplay": false
+}
