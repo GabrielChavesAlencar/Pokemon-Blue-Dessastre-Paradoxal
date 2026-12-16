@@ -40,9 +40,10 @@ test('the original 242-species dex is paginated and searchable without marking e
   assert.match(last,/#242 · HISUI/);assert.match(last,/#491 na Pokédex Nacional/);
   assert.doesNotMatch(last,/Próxima/);
 });
-test('51 battle records remain reference-only; Hisui has no synthetic League',()=>{
+test('51 earlier and 14 additional battle records remain reference-only; Hisui has no synthetic League',()=>{
   const plan=decodeBattlePlanning(battles,'HISUI');
-  assert.equal(plan.records.length,51);
+  assert.equal(battles.rows.length,51);
+  assert.equal(plan.records.length,65);
   assert.ok(plan.records.every(r=>r.planning));
   for(const npc of ['Bren','Wenton','Zisu','Ress','Volo'])
     assert.ok(plannedRowsFor([],plan,'trainer','HISUI').some(r=>r.name===npc),npc);

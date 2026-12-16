@@ -1,4 +1,5 @@
 import {esc,icon} from './utils.js';
+import {originalPokemon,originalSpecies} from './original-encounters.js';
 
 const scopes={catalog:'Catálogo da fonte',pilot:'Dados do piloto',source:'Prévia em código',review:'Em revisão',scenario:'Somente cenário',planned:'Planejado'};
 export function regionalPokemonLocations(atlas,model,base,form=0){
@@ -19,10 +20,14 @@ export function regionalPokemonLocations(atlas,model,base,form=0){
       });
       const reference=(a.references??[]).some(matches),gift=(a.gifts??[]).some(matches);
       const event=(a.events??[]).find(e=>matches(e?.species));
-      if(!methods.length&&!reference&&!gift&&!event)continue;
+      const original=originalSpecies(a).some(p=>{
+        const hit=originalPokemon(model,p);
+        return hit?.id===base&&hit.form===form;
+      });
+      if(!methods.length&&!reference&&!gift&&!event&&!original)continue;
       rows.push({region,regionName:group.name,area:a.name,scope:scopes[a.status]??'Referência',
         href:'/localizacoes?'+new URLSearchParams({regiao:region,area:a.id}).toString(),
-        methods,reference,gift,event:event?.label??null});
+        methods,reference,gift,original,event:event?.label??null});
     }
   }
   return rows;
@@ -45,6 +50,7 @@ export function regionalPokemonPanel(atlas,model,base,form=0,unavailable=false){
       group.map(row=>{
         const lines=row.methods.map(m=>m.label+range(m));
         if(row.gift)lines.push('Presente planejado · não é encontro selvagem');
+        if(row.original)lines.push('No jogo original · não confirmado no Blue');
         if(row.reference)lines.push('Referência de espécie · não confirmada no Blue');
         if(row.event)lines.push('Evento · '+row.event);
         return '<li><a class="text-link" href="'+esc(row.href)+'">'+esc(row.area)+' '+icon('arrow')+
