@@ -107,6 +107,7 @@ def sealed_identity(*, acquisition, census, listing, read, verify_review):
     need(footprint == census.get("base_digest") and footprint == acquisition.get("base_digest"),
          "the claimed base digest does not match the sealed copy")
     report = {"target": "windows_disposable_qa", "base_scope": BASE_SCOPE, "complete": True, "base_digest": footprint,
-                "tilesets_sha256": controls["Data/Tilesets.rxdata"], **inventory}
+                "tilesets_sha256": controls["Data/Tilesets.rxdata"],
+              "mapinfos_sha256": controls["Data/MapInfos.rxdata"], **inventory}
     report["report_sha256"] = sha256(compact(report)).hexdigest()
     return report
