@@ -484,6 +484,14 @@
       ],
       "approx": false
     },
+    "galaxy-hall-approach": {
+      "kind": "exterior",
+      "region": "jubilife",
+      "asset": "jubi",
+      "marker": "Galaxy Hall exterior approach",
+      "visual_tile": null,
+      "approx": true
+    },
     "galaxy-hall-3f": {
       "kind": "indoor",
       "asset": "I04"
@@ -1401,7 +1409,7 @@
     {
       "mission": 11,
       "step": "adaman-test",
-      "place": "galaxy-hall-3f",
+      "place": "galaxy-hall-approach",
       "kind": "battle",
       "actor": "Adaman",
       "battle": "adaman_test"

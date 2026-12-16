@@ -799,7 +799,7 @@
         {
           "key": "adaman-test",
           "kind": "battle",
-          "place": "galaxy-hall-3f",
+          "place": "galaxy-hall-approach",
           "actor": "Adaman",
           "battle": "adaman_test"
         },
