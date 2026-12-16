@@ -16,6 +16,9 @@ OWNER = "blue-mapid-lab-deployment-v1"
 VERSION = re.compile(r"[0-9a-f]{40}\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 DEVICE = re.compile(r"(?:AUX|CON|NUL|PRN|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|\Z)", re.I)
+SAVE_SUFFIX = re.compile(r"\.(?:sav|rvdata2?)(?:\.(?:bak|backup|old|tmp|[0-9]+))*\Z", re.I)
+RXDATA_SUFFIX = re.compile(r"\.rxdata(?:\.(?:bak|backup|old|tmp|[0-9]+))*\Z", re.I)
+SAVE_STEM = re.compile(r"\A(?:game|save|file(?:\d|[ _.-]|\Z)|auto(?:\d|[ _.-]|\Z))", re.I)
 
 
 def need(ok, why):
@@ -103,6 +106,21 @@ def safe_rel(name):
     return PurePosixPath(name)
 
 
+def is_save_data(parts):
+    """Reject common save formats and save-like RGSS files, including backups.
+
+    RGSS uses rxdata for both game data and saves: permit ordinary rxdata
+    only beneath Data, and reject known save names even there. This is a
+    filename guard, not a detector for content deliberately renamed as data.
+    """
+    name = parts[-1]
+    if SAVE_SUFFIX.search(name):
+        return True
+    match = RXDATA_SUFFIX.search(name)
+    return bool(match and (parts[0].casefold() != "data" or
+                           SAVE_STEM.match(name[:match.start()])))
+
+
 def inventory(runtime):
     need(plain(runtime).is_dir(),"missing prepared runtime")
     result = {}
@@ -124,8 +142,8 @@ def inventory(runtime):
                      path.suffix.casefold() in (".png",".jpg",".jpeg",".bmp",".gif",".webp"))
                 need(art,"runtime contains save data or an unexpected save directory: "+rel)
             if name in files:
-                need(path.is_file() and not re.match(r"(?:Game|File |Auto ).*\.(?:rxdata|sav)(?:\.bak)?\Z",
-                                                     path.name,re.I), "unowned save or special file")
+                need(path.is_file() and not is_save_data(parts),
+                     "unowned save or special file: "+rel)
                 result[rel]={"size":path.stat().st_size,"sha256":digest(path)}
     return result
 
@@ -133,7 +151,7 @@ def inventory(runtime):
 def manifest_for(folder, rev):
     rev=version(rev)
     files=inventory(folder/"runtime")
-    need({"Game.exe","Data/MapInfos.rxdata","Data/Tilesets.rxdata"}<=files.keys(),
+    need({"Game.exe","Data/MapInfos.rxdata","Data/Tilesets.rxdata","Data/Scripts.rxdata"}<=files.keys(),
          "essential runtime files missing")
     return {"schema":OWNER,"revision":rev,"files":files}
 
@@ -217,3 +235,4 @@ def rollback(root):
         verify(root/"versions"/prev["revision"],prev["revision"],prev["manifest_sha256"])
         atomic(root/"state.json",wire({"schema":OWNER,"current":prev,"previous":state["current"]}))
         return prev["revision"]
+
