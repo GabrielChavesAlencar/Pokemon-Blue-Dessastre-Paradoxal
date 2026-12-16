@@ -1,0 +1,3272 @@
+{
+  "schema": 1,
+  "edition": "Pokémon Scarlet / Violet e O Tesouro Oculto da Área Zero",
+  "projectCount": 164,
+  "scopeLabel": "164 entradas de arte do projeto e 35 locais ou subdivisões complementares. Fichas de cenário não equivalem a MapIDs distintos.",
+  "islands": [
+    "Paldea base",
+    "Área Zero",
+    "Kitakami",
+    "Academia Blueberry e Terário"
+  ],
+  "references": [
+    {
+      "label": "Relatório de mapas e testes de Paldea",
+      "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+    },
+    {
+      "label": "Inventário visual aprovado",
+      "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/index.json"
+    },
+    {
+      "label": "Site oficial de Scarlet e Violet",
+      "url": "https://scarletviolet.pokemon.com/en-us/"
+    },
+    {
+      "label": "Índice geográfico de Scarlet e Violet",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_in_Pok%C3%A9mon_Scarlet_and_Violet"
+    }
+  ],
+  "areas": [
+    {
+      "id": "cabo-poco",
+      "name": "Cabo Poco",
+      "island": "Paldea base",
+      "status": "device-preview",
+      "note": "Novo Jogo de Paldea abriu no JoiPlay e a abertura com áudio foi aplicada na instalação Android em 15/12/2026. Isso não libera a campanha inteira nem as DLCs.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/01-cabo-poco/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "los-platos",
+      "name": "Los Platos",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8001 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/02-losplatos/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mesagoza",
+      "name": "Mesagoza",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8002 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/03-mesagoza/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "cortondo",
+      "name": "Cortondo",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8003 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/04-cortondo/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "alfornada",
+      "name": "Alfornada",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/05-alfornada/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "artazon",
+      "name": "Artazon",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/06-artazon/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "cascarrafa",
+      "name": "Cascarrafa",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/07-cascarrafa/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "porto-marinada",
+      "name": "Porto Marinada",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Leilão de Kofu e parte das conexões preparados e checados em QA de código; não foram certificados em campanha.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/08-portomarinada/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "medali",
+      "name": "Medali",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/09-medali/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "levincia",
+      "name": "Levincia",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/10-levincia/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "zapapico",
+      "name": "Zapapico",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/11-zapapico/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "montenevera",
+      "name": "Montenevera",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/12-montenevera/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-1",
+      "name": "Província Sul 1",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8012 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/13-paldea-south-area-1/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-2",
+      "name": "Província Sul 2",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8013 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/14-paldea-south-area-2/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-3",
+      "name": "Província Sul 3",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8014 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/15-paldea-south-area-3/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-4",
+      "name": "Província Sul 4",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/16-paldea-south-area-4/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-5",
+      "name": "Província Sul 5",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/17-paldea-south-area-5/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-sul-6",
+      "name": "Província Sul 6",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/18-paldea-south-area-6/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-leste-1",
+      "name": "Província Leste 1",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/19-paldea-east-area-1/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-leste-2",
+      "name": "Província Leste 2",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/20-paldea-east-area-2/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-leste-3",
+      "name": "Província Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/21-paldea-east-area-3/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-oeste-1",
+      "name": "Província Oeste 1",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/22-paldea-west-area-1/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-oeste-2",
+      "name": "Província Oeste 2",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/23-paldea-west-area-2/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-oeste-3",
+      "name": "Província Oeste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/24-paldea-west-area-3/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-norte-1",
+      "name": "Província Norte 1",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/25-paldea-north-area-1/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-norte-2",
+      "name": "Província Norte 2",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/26-paldea-north-area-2/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "provincia-norte-3",
+      "name": "Província Norte 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/27-paldea-north-area-3/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mar-de-paldea-sul",
+      "name": "Mar de Paldea Sul",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/28-mar-de-paldea-sul/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mar-de-paldea-leste",
+      "name": "Mar de Paldea Leste",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/29-mar-de-paldea-leste/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mar-de-paldea-oeste",
+      "name": "Mar de Paldea Oeste",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/30-mar-de-paldea-oeste/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mar-de-paldea-norte",
+      "name": "Mar de Paldea Norte",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/31-mar-de-paldea-norte/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "poco-path",
+      "name": "Poco Path",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8028 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/32-poco-path/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "liga-pokemon-exterior",
+      "name": "Liga Pokémon (exterior)",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/33-liga-exterior-e-terraco/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "asado-desert",
+      "name": "Asado Desert",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/34-deserto-asado/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "tagtree-thicket",
+      "name": "Tagtree Thicket",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/35-bosque-tagtree/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "glaseado-mountain",
+      "name": "Glaseado Mountain",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/36-montanha-glaseado/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "dalizapa-passage-trechos-abertos",
+      "name": "Dalizapa Passage (trechos abertos)",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/37-passagem-dalizapa-aberta/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "casseroya-lake",
+      "name": "Casseroya Lake",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/38-lago-casseroya/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "socarrat-trail",
+      "name": "Socarrat Trail",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/39-trilha-socarrat/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "zero-gate-plato",
+      "name": "Zero Gate (platô)",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/40-zero-gate-plato/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "area-zero-exterior",
+      "name": "Área Zero (exterior)",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Foram testadas regras de abertura depois dos três finais em QA de fonte; não confirma portal ou campanha instalada.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49543466568"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/41-grande-cratera-area-zero/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "quarto-do-protagonista-cabo-poco",
+      "name": "Quarto do protagonista (Cabo Poco)",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8027 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/01-cabo-poco-quarto-2f/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "terreo-da-casa-cabo-poco",
+      "name": "Térreo da casa (Cabo Poco)",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8027 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/02-cabo-poco-terreo/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "saguao-e-biblioteca-da-academia",
+      "name": "Saguão e biblioteca da Academia",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/03-academia-saguao-biblioteca/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "sala-de-aula-1-a",
+      "name": "Sala de aula 1-A",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/04-academia-sala-1a/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "cantina-da-academia",
+      "name": "Cantina da Academia",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/05-academia-cantina/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "sala-dos-professores",
+      "name": "Sala dos professores",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/06-academia-sala-professores/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "gabinete-de-clavell",
+      "name": "Gabinete de Clavell",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/07-academia-gabinete-clavell/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "dormitorio-do-protagonista",
+      "name": "Dormitório do protagonista",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8031 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/08-academia-dormitorio/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-cortondo",
+      "name": "Recepção do Ginásio de Cortondo",
+      "island": "Paldea base",
+      "status": "qa",
+      "note": "Desafio e batalha de Katy testados no trecho de Cortondo em Windows, com equipe controlada. A prova não valida todos os acessos da recepção nem o balanceamento.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49537576403"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/09-paldea-09-recepcao-cortondo/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-artazon",
+      "name": "Recepção do Ginásio de Artazon",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/10-paldea-10-recepcao-artazon/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-levincia",
+      "name": "Recepção do Ginásio de Levincia",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/11-paldea-11-recepcao-levincia/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-cascarrafa",
+      "name": "Recepção do Ginásio de Cascarrafa",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Leilão de Kofu e parte das conexões preparados em QA de código. Isso não comprova a entrada oficial na arena.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/12-paldea-12-recepcao-cascarrafa/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-medali",
+      "name": "Recepção do Ginásio de Medali",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/13-paldea-13-recepcao-medali/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-montenevera",
+      "name": "Recepção do Ginásio de Montenevera",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/14-paldea-14-recepcao-montenevera/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-alfornada",
+      "name": "Recepção do Ginásio de Alfornada",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/15-paldea-15-recepcao-alfornada/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recepcao-do-ginasio-de-glaseado",
+      "name": "Recepção do Ginásio de Glaseado",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/16-paldea-16-recepcao-glaseado/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "treasure-eatery",
+      "name": "Treasure Eatery",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/17-paldea-17-treasure-eatery/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "sala-da-entrevista-de-rika",
+      "name": "Sala da entrevista de Rika",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/18-entrevista-de-rika/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "arena-compartilhada-da-elite-dos-quatro",
+      "name": "Arena compartilhada da Elite dos Quatro",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/19-arena-interna-elite-quatro/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "laboratorio-do-farol",
+      "name": "Laboratório do farol",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/20-farol-poco-path-laboratorio/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "interior-de-zero-gate",
+      "name": "Interior de Zero Gate",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/21-zero-gate-interior/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "inlet-grotto",
+      "name": "Inlet Grotto",
+      "island": "Paldea base",
+      "status": "installed-preview",
+      "note": "O mapa 8029 faz parte do pacote de abertura aplicado no Android. Isso não confirma, nesta ficha, todos os acessos, eventos, combates ou a progressão completa.",
+      "evidence": [
+        {
+          "label": "Manifesto da abertura instalada no Android",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/26f58941aa6ddc33d26a05d00d232796aae057b0/android/poco-20261215-paldea-celadon/manifest.json"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a01-inlet-grotto/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "caverna-de-alfornada",
+      "name": "Caverna de Alfornada",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a02-alfornada-cavern/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "dalizapa-passagem-subterranea",
+      "name": "Dalizapa · Passagem subterrânea",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a03-dalizapa-passage/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "colonnade-hollow",
+      "name": "Colonnade Hollow",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a04-colonnade-hollow/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "herba-mystica-doce-klawf",
+      "name": "Herba Mystica Doce · Klawf",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a05-herba-doce-klawf/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "herba-mystica-amarga-bombirdier",
+      "name": "Herba Mystica Amarga · Bombirdier",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a06-herba-amarga-bombirdier/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "herba-mystica-salgada-orthworm",
+      "name": "Herba Mystica Salgada · Orthworm",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a07-herba-salgada-orthworm/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "herba-mystica-acida-deserto-asado",
+      "name": "Herba Mystica Ácida · Deserto Asado",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a08-herba-acida-asado/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "herba-mystica-picante-casseroya",
+      "name": "Herba Mystica Picante · Casseroya",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a09-herba-picante-casseroya/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "fury-falls-caminho-do-selo-azul",
+      "name": "Fury Falls · Caminho do selo azul",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/a10-fury-falls-firescourge/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "passagem-de-gible-sul-4-oeste-1",
+      "name": "Passagem de Gible · Sul 4 ↔ Oeste 1",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b01-sul4-oeste1-gible/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "tunel-de-campo-provincia-sul-3",
+      "name": "Túnel de campo · Província Sul 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b02-sul3-tunel-de-campo/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-costeira-de-hawlucha-sul-6",
+      "name": "Gruta costeira de Hawlucha · Sul 6",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b03-sul6-hawlucha/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "travessia-do-tm094-leste-1-leste-3",
+      "name": "Travessia do TM094 · Leste 1 ↔ Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b04-leste1-leste3-transito/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "galeria-de-pyroar-leste-3",
+      "name": "Galeria de Pyroar · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b05-leste3-pyroar/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "galeria-de-espeon-leste-3",
+      "name": "Galeria de Espeon · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b06-leste3-espeon/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "galeria-acessivel-pelo-rio-leste-3",
+      "name": "Galeria acessível pelo rio · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b07-leste3-galeria-rio/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "galeria-rasa-da-pedreira-principal-leste-3",
+      "name": "Galeria rasa da pedreira principal · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b08-leste3-ortworm-tm029/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recanto-acima-do-rio-leste-3",
+      "name": "Recanto acima do rio · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b09-leste3-monte-rio/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-pedreira-do-centro-norte-leste-3",
+      "name": "Gruta da pedreira do Centro Norte · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b10-leste3-pedreira-centro-norte/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "caverna-costeira-do-tm170-glaseado-norte-3",
+      "name": "Caverna costeira do TM170 · Glaseado / Norte 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b11-glaseado-norte3-tm170/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "recanto-do-tm083-encosta-de-glaseado",
+      "name": "Recanto do TM083 · encosta de Glaseado",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b12-glaseado-tm083/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-do-tm081-borda-norte-de-glaseado",
+      "name": "Gruta do TM081 · borda norte de Glaseado",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b13-glaseado-tm081/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-gelada-do-tm158-glaseado",
+      "name": "Gruta gelada do TM158 · Glaseado",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b14-glaseado-tm158/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "camara-dos-tres-tms-noroeste-de-norte-1",
+      "name": "Câmara dos três TMs · Noroeste de Norte 1",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b15-norte1-tres-tms/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "atalho-a-nordeste-de-casseroya",
+      "name": "Atalho a nordeste de Casseroya",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b16-casseroya-glaseado/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "rebaixo-da-pedreira-sudoeste-leste-3",
+      "name": "Rebaixo da pedreira sudoeste · Leste 3",
+      "island": "Paldea base",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/b17-leste3-pedreira-sudoeste/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "estacao-de-pesquisa-1",
+      "name": "Estação de pesquisa 1",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/22-area-zero-estacao-de-pesquisa-1/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "estacao-de-pesquisa-2",
+      "name": "Estação de pesquisa 2",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/23-area-zero-estacao-de-pesquisa-2/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "estacao-de-pesquisa-3",
+      "name": "Estação de pesquisa 3",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/24-estacao-pesquisa-3/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "estacao-de-pesquisa-4",
+      "name": "Estação de pesquisa 4",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/25-estacao-pesquisa-4/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "laboratorio-zero-entrada",
+      "name": "Laboratório Zero (entrada)",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/26-laboratorio-zero/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "camara-da-maquina-do-tempo",
+      "name": "Câmara da máquina do tempo",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/27-camara-maquina-do-tempo/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "cavidade-pequena-da-estacao-2",
+      "name": "Cavidade pequena da Estação 2",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e01-cavidade-pequena-estacao-2/README.md"
+        }
+      ]
+    },
+    {
+      "id": "caverna-a-direita-da-estacao-3",
+      "name": "Caverna à direita da Estação 3",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e02-caverna-estacao-3-direita/README.md"
+        }
+      ]
+    },
+    {
+      "id": "caverna-suspensa-da-cascata",
+      "name": "Caverna suspensa da cascata",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e03-caverna-suspensa-da-cascata/README.md"
+        }
+      ]
+    },
+    {
+      "id": "caverna-gramada-e-simbolos",
+      "name": "Caverna gramada e símbolos",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e04-caverna-gramada-e-simbolos/README.md"
+        }
+      ]
+    },
+    {
+      "id": "profundezas-da-area-zero",
+      "name": "Profundezas da Área Zero",
+      "island": "Área Zero",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e05-profundezas-area-zero-base/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "arquivo-e-passagem-de-glimmora",
+      "name": "Arquivo e passagem de Glimmora",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e06-arquivo-e-passagem-glimmora/README.md"
+        }
+      ]
+    },
+    {
+      "id": "galeria-alta-do-noivern",
+      "name": "Galeria alta do Noivern",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e07-galeria-alta-do-noivern/README.md"
+        }
+      ]
+    },
+    {
+      "id": "desvio-do-pokemon-paradox",
+      "name": "Desvio do Pokémon Paradox",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e08-desvio-paradox-underdepths/README.md"
+        }
+      ]
+    },
+    {
+      "id": "espiral-lago-e-arvore-de-cristal",
+      "name": "Espiral, lago e árvore de cristal",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e09-espiral-lago-e-arvore-cristal/README.md"
+        }
+      ]
+    },
+    {
+      "id": "camara-de-terapagos",
+      "name": "Câmara de Terapagos",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e10-camara-de-terapagos/README.md"
+        }
+      ]
+    },
+    {
+      "id": "fenda-oculta-de-garchomp",
+      "name": "Fenda oculta de Garchomp",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e11-fenda-oculta-de-garchomp/README.md"
+        }
+      ]
+    },
+    {
+      "id": "camara-de-recompensas-oculta",
+      "name": "Câmara de recompensas oculta",
+      "island": "Área Zero",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49535454377"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/e12-camara-de-recompensas-oculta/README.md"
+        }
+      ]
+    },
+    {
+      "id": "kitakami-road",
+      "name": "Kitakami Road",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "A entrada de Kitakami e o caminho até Mossui têm prova de código; não estão validados no Android.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49541037366"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/42-kitakami-road/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mossui-town",
+      "name": "Mossui Town",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Eventos de chegada foram checados em QA de fonte. Isso não confirma instalação da DLC.",
+      "evidence": [
+        {
+          "label": "Checagem do trecho documentado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49541712264"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/43-mossui-town/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "apple-hills",
+      "name": "Apple Hills",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/44-apple-hills/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "loyalty-plaza",
+      "name": "Loyalty Plaza",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/45-loyalty-plaza/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "revelers-road",
+      "name": "Reveler’s Road",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/46-revelers-road/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "kitakami-hall",
+      "name": "Kitakami Hall",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/47-kitakami-hall/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "wistful-fields",
+      "name": "Wistful Fields",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/48-wistful-fields/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "mossfell-confluence",
+      "name": "Mossfell Confluence",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/49-mossfell-confluence/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "fellhorn-gorge",
+      "name": "Fellhorn Gorge",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/50-fellhorn-gorge/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "paradise-barrens",
+      "name": "Paradise Barrens",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/51-paradise-barrens/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "kitakami-wilds",
+      "name": "Kitakami Wilds",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/52-kitakami-wilds/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "timeless-woods",
+      "name": "Timeless Woods",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/53-timeless-woods/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "infernal-pass",
+      "name": "Infernal Pass",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/54-infernal-pass/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "oni-mountain",
+      "name": "Oni Mountain",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/55-oni-mountain/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "crystal-pool",
+      "name": "Crystal Pool",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/56-crystal-pool/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "centro-comunitario-de-mossui",
+      "name": "Centro Comunitário de Mossui",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/28-centro-comunitario-mossui/README.md"
+        }
+      ]
+    },
+    {
+      "id": "onis-maw",
+      "name": "Oni’s Maw",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c001-onis-maw/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "dreaded-den",
+      "name": "Dreaded Den",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c002-dreaded-den/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "chilling-waterhead",
+      "name": "Chilling Waterhead",
+      "island": "Kitakami",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c003-chilling-waterhead/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "cavernas-do-lago-de-crystal-pool",
+      "name": "Cavernas do lago de Crystal Pool",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c004-crystal-pool-feebas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "oni-mountain-stream-cave-e-reentrancias",
+      "name": "Oni Mountain: Stream Cave e reentrâncias",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c005-oni-mountain-stream-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "infernal-pass-west-cave",
+      "name": "Infernal Pass: West Cave",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c006-infernal-pass-west/README.md"
+        }
+      ]
+    },
+    {
+      "id": "infernal-pass-north-cave",
+      "name": "Infernal Pass: North Cave",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c007-infernal-pass-north/README.md"
+        }
+      ]
+    },
+    {
+      "id": "kitakami-road-grutas-sudoeste-e-da-parada",
+      "name": "Kitakami Road: grutas sudoeste e da parada",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c008-kitakami-road-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "apple-hills-abrigo-da-cachoeira",
+      "name": "Apple Hills: abrigo da cachoeira",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c009-apple-hills-cachoeira/README.md"
+        }
+      ]
+    },
+    {
+      "id": "revelers-road-gruta-do-canion",
+      "name": "Reveler’s Road: gruta do cânion",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c010-revelers-road-gruta/README.md"
+        }
+      ]
+    },
+    {
+      "id": "mossfell-confluence-grutas-das-duas-margens",
+      "name": "Mossfell Confluence: grutas das duas margens",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c011-mossfell-duas-margens/README.md"
+        }
+      ]
+    },
+    {
+      "id": "fellhorn-gorge-grutas-oeste-e-sul",
+      "name": "Fellhorn Gorge: grutas oeste e sul",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c012-fellhorn-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "paradise-barrens-reentrancias-sul-e-leste",
+      "name": "Paradise Barrens: reentrâncias sul e leste",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c013-paradise-barrens-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "kitakami-wilds-encosta-e-escarpa",
+      "name": "Kitakami Wilds: encosta e escarpa",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c014-kitakami-wilds-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "timeless-woods-reentrancias-sudoeste-e-norte",
+      "name": "Timeless Woods: reentrâncias sudoeste e norte",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c015-timeless-woods-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "wistful-fields-abrigo-do-oeste-e-ilha-do-sudoeste",
+      "name": "Wistful Fields: abrigo do oeste e ilha do sudoeste",
+      "island": "Kitakami",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49531769458"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/c016-wistful-fields-grutas/README.md"
+        }
+      ]
+    },
+    {
+      "id": "academia-blueberry-plataforma",
+      "name": "Academia Blueberry (plataforma)",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/57-entrada-academia-blueberry/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "central-plaza",
+      "name": "Central Plaza",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/58-praca-central-terario/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "savanna-biome",
+      "name": "Savanna Biome",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/59-terario-savana/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "coastal-biome",
+      "name": "Coastal Biome",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/60-terario-costeiro/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "canyon-biome",
+      "name": "Canyon Biome",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/61-terario-canions/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "polar-biome",
+      "name": "Polar Biome",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/exteriores/62-terario-polar/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "sala-do-clube-da-liga-de-blueberry",
+      "name": "Sala do Clube da Liga de Blueberry",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/29-blueberry-clube-liga/README.md"
+        }
+      ]
+    },
+    {
+      "id": "dormitorio-de-blueberry",
+      "name": "Dormitório de Blueberry",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/30-blueberry-dormitorio-jogador/README.md"
+        }
+      ]
+    },
+    {
+      "id": "cafeteria-de-blueberry",
+      "name": "Cafeteria de Blueberry",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/31-blueberry-cafeteria/README.md"
+        }
+      ]
+    },
+    {
+      "id": "sala-de-aula-1-4-de-blueberry",
+      "name": "Sala de aula 1-4 de Blueberry",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/interiores/32-blueberry-sala-1-4/README.md"
+        }
+      ]
+    },
+    {
+      "id": "chargestone-cavern-canion-polar",
+      "name": "Chargestone Cavern · Cânion–Polar",
+      "island": "Academia Blueberry e Terário",
+      "status": "source",
+      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "evidence": [
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d01-chargestone-cavern/README.md"
+        },
+        {
+          "label": "Relatório de montagem e limites",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "torchlit-labyrinth-coastal",
+      "name": "Torchlit Labyrinth · Coastal",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d02-torchlit-labyrinth/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-praca-central",
+      "name": "Gruta da Praça Central",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d03-central-plaza-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-praca-da-savana",
+      "name": "Gruta da Praça da Savana",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d04-savanna-plaza-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-area-de-descanso",
+      "name": "Gruta da Área de Descanso",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d05-rest-area-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-ao-lado-da-ponte",
+      "name": "Gruta ao Lado da Ponte",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d06-bridgeside-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-ponte-leste",
+      "name": "Gruta da Ponte Leste",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d07-east-bridge-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-baixa-da-ponte-oeste",
+      "name": "Gruta Baixa da Ponte Oeste",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d08-lower-west-bridge-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-sala-de-aula-externa",
+      "name": "Gruta da Sala de Aula Externa",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d09-outdoor-classroom-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-cachoeira",
+      "name": "Gruta da Cachoeira",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d10-waterfall-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "cliffside-cave-gruta-do-paredao",
+      "name": "Cliffside Cave (Gruta do Paredão)",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d11-cliffside-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-montanha-norte",
+      "name": "Gruta da Montanha Norte",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d12-north-mountain-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-montanha-leste",
+      "name": "Gruta da Montanha Leste",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d13-east-mountain-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-da-praca-polar",
+      "name": "Gruta da Praça Polar",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d14-polar-plaza-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gruta-do-iceberg",
+      "name": "Gruta do Iceberg",
+      "island": "Academia Blueberry e Terário",
+      "status": "qa",
+      "note": "Terreno e movimento validados numa cópia isolada de Windows. A prova não abriu portais nem confirmou campanha, batalhas ou acesso na instalação. A posição ou subdivisão é uma referência inferida da ficha visual.",
+      "evidence": [
+        {
+          "label": "Prova de terreno e movimento no Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49534091562"
+        },
+        {
+          "label": "Arte e referências aprovadas",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e0634cace8f5f201a2d0552fda00ac2b610820cf/docs/mapas-aprovados/paldea/cavernas/d15-iceberg-cave/README.md"
+        }
+      ]
+    },
+    {
+      "id": "casa-de-nemona-e-quintal",
+      "name": "Casa de Nemona e quintal",
+      "island": "Paldea base",
+      "parent": "cabo-poco",
+      "status": "installed-preview",
+      "note": "Subárea de Cabo Poco na abertura instalada. A escolha de inicial foi documentada em QA e não é uma prova individual jogada no Android.",
+      "evidence": [
+        {
+          "label": "Ver evidência do trecho",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49540079995"
+        }
+      ]
+    },
+    {
+      "id": "praia-de-cabo-poco-primeira-batalha",
+      "name": "Praia de Cabo Poco · primeira batalha",
+      "island": "Paldea base",
+      "parent": "cabo-poco",
+      "status": "installed-preview",
+      "note": "Setor do mapa de Cabo Poco no pacote da abertura. O teste específico da batalha foi em QA, não um novo mapa Android.",
+      "evidence": [
+        {
+          "label": "Ver evidência do trecho",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49540079995"
+        }
+      ]
+    },
+    {
+      "id": "farol-de-poco-path-exterior",
+      "name": "Farol de Poco Path · exterior",
+      "island": "Paldea base",
+      "parent": "poco-path",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "academia-naranja-scarlet",
+      "name": "Academia Naranja · Scarlet",
+      "island": "Paldea base",
+      "parent": "saguao-e-biblioteca-da-academia",
+      "status": "reference",
+      "note": "Nome da Academia em Scarlet. É uma variante da área da Academia, não uma segunda cidade ou MapID.",
+      "evidence": [
+        {
+          "label": "Ver relatório do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "academia-uva-violet",
+      "name": "Academia Uva · Violet",
+      "island": "Paldea base",
+      "parent": "saguao-e-biblioteca-da-academia",
+      "status": "qa",
+      "note": "Variante de Violet da Academia. A abertura com Uva, Miraidon e Turo passou em Windows com um save descartável.",
+      "evidence": [
+        {
+          "label": "Ver evidência do trecho",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49540079995"
+        }
+      ]
+    },
+    {
+      "id": "grand-olive-orchard-olival-de-cortondo",
+      "name": "Grand Olive Orchard · Olival de Cortondo",
+      "island": "Paldea base",
+      "parent": "cortondo",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "mercado-e-leilao-de-porto-marinada",
+      "name": "Mercado e leilão de Porto Marinada",
+      "island": "Paldea base",
+      "parent": "porto-marinada",
+      "status": "source",
+      "note": "A lógica do leilão de wakame passou em uma checagem isolada de código. A versão principal e os acessos não foram validados.",
+      "evidence": [
+        {
+          "label": "Ver evidência do trecho",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49533269196"
+        }
+      ]
+    },
+    {
+      "id": "base-segin-equipe-star",
+      "name": "Base Segin · Equipe Star",
+      "island": "Paldea base",
+      "parent": "provincia-oeste-1",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "base-schedar-equipe-star",
+      "name": "Base Schedar · Equipe Star",
+      "island": "Paldea base",
+      "parent": "provincia-leste-1",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "base-navi-equipe-star",
+      "name": "Base Navi · Equipe Star",
+      "island": "Paldea base",
+      "parent": "tagtree-thicket",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "base-ruchbah-equipe-star",
+      "name": "Base Ruchbah · Equipe Star",
+      "island": "Paldea base",
+      "parent": "provincia-norte-3",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "base-caph-equipe-star",
+      "name": "Base Caph · Equipe Star",
+      "island": "Paldea base",
+      "parent": "provincia-norte-2",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "santuario-grasswither",
+      "name": "Santuário Grasswither",
+      "island": "Paldea base",
+      "parent": "provincia-sul-1",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "santuario-icerend",
+      "name": "Santuário Icerend",
+      "island": "Paldea base",
+      "parent": "provincia-oeste-1",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "santuario-groundblight",
+      "name": "Santuário Groundblight",
+      "island": "Paldea base",
+      "parent": "socarrat-trail",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "santuario-firescourge",
+      "name": "Santuário Firescourge",
+      "island": "Paldea base",
+      "parent": "provincia-norte-2",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "ilha-do-tita-falso-dragao",
+      "name": "Ilha do Titã Falso Dragão",
+      "island": "Paldea base",
+      "parent": "casseroya-lake",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "fury-falls-cascata-exterior",
+      "name": "Fury Falls · cascata exterior",
+      "island": "Paldea base",
+      "parent": "provincia-norte-2",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "gruta-ao-sul-do-lago-casseroya",
+      "name": "Gruta ao sul do Lago Casseroya",
+      "island": "Paldea base",
+      "parent": "casseroya-lake",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "grande-cratera-de-paldea",
+      "name": "Grande Cratera de Paldea",
+      "island": "Área Zero",
+      "parent": "area-zero-exterior",
+      "status": "reference",
+      "note": "Designação geográfica; abre a ficha da Área Zero. Não equivale a um local adicional liberado.",
+      "evidence": [
+        {
+          "label": "Ver relatório do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "oni-mountain-cume",
+      "name": "Oni Mountain · Cume",
+      "island": "Kitakami",
+      "parent": "oni-mountain",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "loja-peachys-em-mossui",
+      "name": "Loja Peachy’s, em Mossui",
+      "island": "Kitakami",
+      "parent": "mossui-town",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "area-da-festa-das-mascaras",
+      "name": "Área da festa das máscaras",
+      "island": "Kitakami",
+      "parent": "kitakami-hall",
+      "status": "source",
+      "note": "Festa e sequência de Kitakami programadas em QA, sem confirmação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Ver relatório do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "primeira-placa-da-lenda",
+      "name": "Primeira placa da lenda",
+      "island": "Kitakami",
+      "parent": "loyalty-plaza",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "segunda-placa-da-lenda",
+      "name": "Segunda placa da lenda",
+      "island": "Kitakami",
+      "parent": "revelers-road",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "terceira-placa-da-lenda",
+      "name": "Terceira placa da lenda",
+      "island": "Kitakami",
+      "parent": "kitakami-hall",
+      "status": "source",
+      "note": "Percurso e placa preparados em QA; acesso não certificado no Android.",
+      "evidence": [
+        {
+          "label": "Ver relatório do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "savanna-plaza",
+      "name": "Savanna Plaza",
+      "island": "Academia Blueberry e Terário",
+      "parent": "savanna-biome",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "coastal-plaza",
+      "name": "Coastal Plaza",
+      "island": "Academia Blueberry e Terário",
+      "parent": "coastal-biome",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "canyon-plaza",
+      "name": "Canyon Plaza",
+      "island": "Academia Blueberry e Terário",
+      "parent": "canyon-biome",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "polar-plaza",
+      "name": "Polar Plaza",
+      "island": "Academia Blueberry e Terário",
+      "parent": "polar-biome",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "terario-entrada",
+      "name": "Terário · entrada",
+      "island": "Academia Blueberry e Terário",
+      "parent": "academia-blueberry-plataforma",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "quadra-de-crispin",
+      "name": "Quadra de Crispin",
+      "island": "Academia Blueberry e Terário",
+      "parent": "savanna-plaza",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "quadra-de-lacey",
+      "name": "Quadra de Lacey",
+      "island": "Academia Blueberry e Terário",
+      "parent": "coastal-plaza",
+      "status": "source",
+      "note": "Quiz e quadra em QA. O duelo da Elite de Blueberry continua bloqueado enquanto faltam recursos autênticos.",
+      "evidence": [
+        {
+          "label": "Ver relatório do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        }
+      ]
+    },
+    {
+      "id": "quadra-de-amarys",
+      "name": "Quadra de Amarys",
+      "island": "Academia Blueberry e Terário",
+      "parent": "canyon-plaza",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "quadra-de-drayton",
+      "name": "Quadra de Drayton",
+      "island": "Academia Blueberry e Terário",
+      "parent": "polar-plaza",
+      "status": "planned",
+      "note": "Local ou subdivisão do jogo original. Acesso próprio no Blue ainda não confirmado.",
+      "evidence": []
+    }
+  ]
+}

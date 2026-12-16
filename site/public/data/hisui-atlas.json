@@ -1,0 +1,1238 @@
+{
+  "schema": 1,
+  "edition": "Pokémon Legends: Arceus · referência para Hisui",
+  "projectCount": 149,
+  "scopeLabel": "Inventário de referência do original. Nenhuma ficha representa um mapa jogável, uma posição no Blue ou um encontro implementado.",
+  "planLabel": "Em planejamento",
+  "islands": [
+    "Jubilife Village",
+    "Obsidian Fieldlands",
+    "Crimson Mirelands",
+    "Cobalt Coastlands",
+    "Coronet Highlands",
+    "Alabaster Icelands",
+    "História e pós-jogo"
+  ],
+  "references": [
+    {
+      "label": "Pokémon Legends: Arceus · site oficial",
+      "url": "https://www.pokemon.com/us/pokemon-video-games/pokemon-legends-arceus"
+    },
+    {
+      "label": "Índice dos locais do original",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_in_Pok%C3%A9mon_Legends%3A_Arceus"
+    },
+    {
+      "label": "Pokédex de Hisui · ordem do original",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_Hisui_Pok%C3%A9dex_number"
+    }
+  ],
+  "areas": [
+    {
+      "id": "jubilife-village",
+      "name": "Jubilife Village",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Base da equipe de pesquisa na referência de Legends: Arceus. Escolha de inicial, serviços e acesso às expedições estão em planejamento no Blue.",
+      "evidence": [],
+      "gifts": [
+        "ROWLET",
+        "CYNDAQUIL",
+        "OSHAWOTT"
+      ]
+    },
+    {
+      "id": "obsidian-fieldlands",
+      "name": "Obsidian Fieldlands",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "crimson-mirelands",
+      "name": "Crimson Mirelands",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "cobalt-coastlands",
+      "name": "Cobalt Coastlands",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "coronet-highlands",
+      "name": "Coronet Highlands",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "alabaster-icelands",
+      "name": "Alabaster Icelands",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ancient-retreat",
+      "name": "Ancient Retreat",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "aspiration-hill",
+      "name": "Aspiration Hill",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "horseshoe-plains",
+      "name": "Horseshoe Plains",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "deertrack-path",
+      "name": "Deertrack Path",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "deertrack-heights",
+      "name": "Deertrack Heights",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "obsidian-falls",
+      "name": "Obsidian Falls",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "oreburrow-tunnel",
+      "name": "Oreburrow Tunnel",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "natures-pantry",
+      "name": "Nature's Pantry",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "the-heartwood",
+      "name": "The Heartwood",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "grandtree-arena",
+      "name": "Grandtree Arena",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "grueling-grove",
+      "name": "Grueling Grove",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lake-verity",
+      "name": "Lake Verity",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "sandgem-flats",
+      "name": "Sandgem Flats",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "tidewater-dam",
+      "name": "Tidewater Dam",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "floaro-gardens",
+      "name": "Floaro Gardens",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ramanas-island",
+      "name": "Ramanas Island",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "fieldlands-camp",
+      "name": "Fieldlands Camp",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "heights-camp",
+      "name": "Heights Camp",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "windswept-run",
+      "name": "Windswept Run",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "worn-bridge",
+      "name": "Worn Bridge",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "moss-rock",
+      "name": "Moss Rock",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "golden-lowlands",
+      "name": "Golden Lowlands",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "solaceon-ruins",
+      "name": "Solaceon Ruins",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "gapejaw-bog",
+      "name": "Gapejaw Bog",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "sludge-mound",
+      "name": "Sludge Mound",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "scarlet-bog",
+      "name": "Scarlet Bog",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "bolderoll-slope",
+      "name": "Bolderoll Slope",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "diamond-settlement",
+      "name": "Diamond Settlement",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lake-valor",
+      "name": "Lake Valor",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "cloudpool-ridge",
+      "name": "Cloudpool Ridge",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "shrouded-ruins",
+      "name": "Shrouded Ruins",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "holm-of-trials",
+      "name": "Holm of Trials",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "droning-meadow",
+      "name": "Droning Meadow",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "mirelands-camp",
+      "name": "Mirelands Camp",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "bogbound-camp",
+      "name": "Bogbound Camp",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "crossing-slope",
+      "name": "Crossing Slope",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ginkgo-landing",
+      "name": "Ginkgo Landing",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "deadwood-haunt",
+      "name": "Deadwood Haunt",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "hideaway-bay",
+      "name": "Hideaway Bay",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "tombolo-walk",
+      "name": "Tombolo Walk",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "veilstone-cape",
+      "name": "Veilstone Cape",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "seagrass-haven",
+      "name": "Seagrass Haven",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "firespit-island",
+      "name": "Firespit Island",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "iscans-home",
+      "name": "Iscan's Home",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "spring-path",
+      "name": "Spring Path",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lunkers-lair",
+      "name": "Lunker's Lair",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "islespy-shore",
+      "name": "Islespy Shore",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "windbreak-stand",
+      "name": "Windbreak Stand",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "tidal-passage",
+      "name": "Tidal Passage",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "seaside-hollow",
+      "name": "Seaside Hollow",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "beachside-camp",
+      "name": "Beachside Camp",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "coastlands-camp",
+      "name": "Coastlands Camp",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "turnback-cave",
+      "name": "Turnback Cave",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lava-dome-sanctum",
+      "name": "Lava Dome Sanctum",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "highlands-camp",
+      "name": "Highlands Camp",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "heavenward-lookout",
+      "name": "Heavenward Lookout",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "wayward-wood",
+      "name": "Wayward Wood",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ancient-quarry",
+      "name": "Ancient Quarry",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "celestica-trail",
+      "name": "Celestica Trail",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lonely-spring",
+      "name": "Lonely Spring",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "fabled-spring",
+      "name": "Fabled Spring",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "bolderoll-ravine",
+      "name": "Bolderoll Ravine",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "stonetooth-rows",
+      "name": "Stonetooth Rows",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "primeval-grotto",
+      "name": "Primeval Grotto",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "clamberclaw-cliffs",
+      "name": "Clamberclaw Cliffs",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "celestica-ruins",
+      "name": "Celestica Ruins",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "moonview-arena",
+      "name": "Moonview Arena",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "summit-camp",
+      "name": "Summit Camp",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "cloudcap-pass",
+      "name": "Cloudcap Pass",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "spear-pillar",
+      "name": "Spear Pillar",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "wayward-cave",
+      "name": "Wayward Cave",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "snowfields-camp",
+      "name": "Snowfields Camp",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "whiteout-valley",
+      "name": "Whiteout Valley",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "crevasse-passage",
+      "name": "Crevasse Passage",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "bonechill-wastes",
+      "name": "Bonechill Wastes",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "avaluggs-legacy",
+      "name": "Avalugg's Legacy",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "glacier-terrace",
+      "name": "Glacier Terrace",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "lake-acuity",
+      "name": "Lake Acuity",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "snowpoint-temple",
+      "name": "Snowpoint Temple",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "hibernal-cave",
+      "name": "Hibernal Cave",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "icebound-falls",
+      "name": "Icebound Falls",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "avalanche-slopes",
+      "name": "Avalanche Slopes",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "arenas-approach",
+      "name": "Arena's Approach",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "pearl-settlement",
+      "name": "Pearl Settlement",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "hearts-crag",
+      "name": "Heart's Crag",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ice-column-chamber",
+      "name": "Ice Column Chamber",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "icepeak-camp",
+      "name": "Icepeak Camp",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "verity-cavern",
+      "name": "Verity Cavern",
+      "island": "Obsidian Fieldlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "valor-cavern",
+      "name": "Valor Cavern",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "cottonsedge-prairie",
+      "name": "Cottonsedge Prairie",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "mountain-camp",
+      "name": "Mountain Camp",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "stone-portal",
+      "name": "Stone Portal",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "temple-of-sinnoh",
+      "name": "Temple of Sinnoh",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ice-rock",
+      "name": "Ice Rock",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "acuity-cavern",
+      "name": "Acuity Cavern",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "icepeak-cavern",
+      "name": "Icepeak Cavern",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "secret-hollow",
+      "name": "Secret Hollow",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "galaxy-hall",
+      "name": "Galaxy Hall",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "general-store",
+      "name": "General Store",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "candy-stand",
+      "name": "Candy Stand",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "craftworks",
+      "name": "Craftworks",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ginkgo-guild-cart",
+      "name": "Ginkgo Guild Cart",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "trading-post",
+      "name": "Trading Post",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "pastures",
+      "name": "Pastures",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "clothier",
+      "name": "Clothier",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "hairdresser",
+      "name": "Hairdresser",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "photography-studio",
+      "name": "Photography Studio",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "farm",
+      "name": "Farm",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "training-grounds",
+      "name": "Training Grounds",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "folk-shrine",
+      "name": "Folk Shrine",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "your-quarters",
+      "name": "Your Quarters",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "castaway-shore",
+      "name": "Castaway Shore",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "sands-reach",
+      "name": "Sand's Reach",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "sonorous-path",
+      "name": "Sonorous Path",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "sacred-plaza",
+      "name": "Sacred Plaza",
+      "island": "Coronet Highlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "front-gate",
+      "name": "Front Gate",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "seaside-gate",
+      "name": "Seaside Gate",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "canala-avenue",
+      "name": "Canala Avenue",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "floaro-main-street",
+      "name": "Floaro Main Street",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "prelude-beach",
+      "name": "Prelude Beach",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "practice-field",
+      "name": "Practice Field",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "brava-arena",
+      "name": "Brava Arena",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "molten-arena",
+      "name": "Molten Arena",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "icepeak-arena",
+      "name": "Icepeak Arena",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "snowfall-hot-spring",
+      "name": "Snowfall Hot Spring",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "ursas-ring",
+      "name": "Ursa's Ring",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "diamond-heath",
+      "name": "Diamond Heath",
+      "island": "Crimson Mirelands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "aipom-hill",
+      "name": "Aipom Hill",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "bathers-lagoon",
+      "name": "Bathers' Lagoon",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "tranquility-cove",
+      "name": "Tranquility Cove",
+      "island": "Cobalt Coastlands",
+      "status": "planned",
+      "note": "Local identificado em Pokémon Legends: Arceus. Não há acesso ou tabela de encontros confirmados no Blue.",
+      "evidence": []
+    },
+    {
+      "id": "hall-of-origin",
+      "name": "Hall of Origin",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "evidence": []
+    },
+    {
+      "id": "space-time-distortions",
+      "name": "Space-time Distortions",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "evidence": []
+    },
+    {
+      "id": "mass-outbreaks",
+      "name": "Mass Outbreaks",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "evidence": []
+    },
+    {
+      "id": "massive-mass-outbreaks",
+      "name": "Massive Mass Outbreaks",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "evidence": []
+    },
+    {
+      "id": "magma-arena",
+      "name": "Magma Arena",
+      "island": "Cobalt Coastlands",
+      "status": "reference",
+      "note": "Nome usado em algumas referências de batalha para Molten Arena, o ponto de Arcanine. Não é uma arena adicional.",
+      "parent": "molten-arena",
+      "evidence": []
+    },
+    {
+      "id": "snowpoint-temple-1f",
+      "name": "Snowpoint Temple · 1F",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "snowpoint-temple",
+      "evidence": []
+    },
+    {
+      "id": "snowpoint-temple-2f",
+      "name": "Snowpoint Temple · 2F",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "snowpoint-temple",
+      "evidence": []
+    },
+    {
+      "id": "snowpoint-temple-3f",
+      "name": "Snowpoint Temple · 3F",
+      "island": "Alabaster Icelands",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "snowpoint-temple",
+      "evidence": []
+    },
+    {
+      "id": "galaxy-hall-escritorio-de-laventon",
+      "name": "Galaxy Hall · Escritório de Laventon",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "galaxy-hall",
+      "evidence": []
+    },
+    {
+      "id": "galaxy-hall-gabinete-de-cyllene",
+      "name": "Galaxy Hall · Gabinete de Cyllene",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "galaxy-hall",
+      "evidence": []
+    },
+    {
+      "id": "galaxy-hall-gabinete-de-kamado",
+      "name": "Galaxy Hall · Gabinete de Kamado",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "galaxy-hall",
+      "evidence": []
+    },
+    {
+      "id": "galaxy-hall-subsolo",
+      "name": "Galaxy Hall · Subsolo",
+      "island": "Jubilife Village",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "galaxy-hall",
+      "evidence": []
+    },
+    {
+      "id": "eternal-battle-reverie",
+      "name": "Eternal Battle Reverie",
+      "island": "História e pós-jogo",
+      "status": "planned",
+      "note": "Local, setor ou sistema do original. Adaptação ao Blue em planejamento.",
+      "parent": "your-quarters",
+      "evidence": []
+    }
+  ]
+}

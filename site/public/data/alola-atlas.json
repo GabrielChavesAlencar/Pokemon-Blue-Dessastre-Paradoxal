@@ -1,0 +1,1864 @@
+{
+  "schema": 1,
+  "edition": "Ultra Sun / Ultra Moon, com variantes de Sun / Moon",
+  "projectCount": 104,
+  "islands": [
+    "Melemele",
+    "Akala",
+    "Ula’ula",
+    "Poni",
+    "Aether Paradise",
+    "Ultraespaço",
+    "Serviços e pós-jogo"
+  ],
+  "references": [
+    {
+      "label": "Inventário do projeto",
+      "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+    },
+    {
+      "label": "Guia oficial de Alola",
+      "url": "https://www.pokemon.com/uk/features/the-first-timers-guide-to-the-alola-region"
+    },
+    {
+      "label": "Índice de locais de Sun/Moon e Ultra Sun/Ultra Moon",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_(Sun,_Moon,_Ultra_Sun,_and_Ultra_Moon)"
+    }
+  ],
+  "areas": [
+    {
+      "id": "rota-1",
+      "name": "Rota 1",
+      "island": "Melemele",
+      "status": "device-preview",
+      "note": "Prévia instalada e testada no JoiPlay em 13/12/2026. Novo Jogo, escolha de inicial e viagem de ida e volta pelo Agente Regional. Não grava o progresso da prévia e não representa a campanha completa. Faltam checagem de todos os setores de encontros e primeiro Grubbin de história.",
+      "evidence": [
+        {
+          "label": "Verificação do pacote de prévia Android (código)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49144781754"
+        },
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48788387072"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-2",
+      "name": "Rota 2",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Faltam inventário total de treinadores/itens e conciliação do conteúdo do Centro e acessos.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48924645152"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-3",
+      "name": "Rota 3",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Entrada oeste, grama norte, Hau, indicação de Hala, ponte e ligação sul a Rota 1/Iki programados. Pendentes treinadores comuns, itens, sombras e grama sul.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-4",
+      "name": "Rota 4",
+      "island": "Akala",
+      "status": "source",
+      "note": "Trecho por terra Heahea → Rota 4 → Paniola e ramal do Vale programados; faltam treinadores, itens e selvagens.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-5",
+      "name": "Rota 5",
+      "island": "Akala",
+      "status": "source",
+      "note": "Rancho/Brooklet, Gladion, Hau, passagens Rota 8/Lush Jungle e salto nativo descendente no roteiro. Pendem Centro, treinadores, itens, selvagens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-6",
+      "name": "Rota 6",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada do Rancho, Hapu e passagens a Royal Avenue/Heahea leste programadas. Pendem ramal de Paniola, outros itens/treinadores, selvagens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-7",
+      "name": "Rota 7",
+      "island": "Akala",
+      "status": "source",
+      "note": "Passagens Royal/Wela, Mohn e guia do túnel após Kiawe programados. Pendem Pelago funcional, natação, itens, treinadores e selvagens.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-8",
+      "name": "Rota 8",
+      "island": "Akala",
+      "status": "source",
+      "note": "Travessia do túnel, Colress/TM43 de Alola e o acesso alto da Rota 5 programados. Outros NPCs, serviços, itens, fósseis e selvagens pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-9",
+      "name": "Rota 9",
+      "island": "Akala",
+      "status": "source",
+      "note": "Saída do túnel, Looker e conexões Konikoni/Memorial Hill programadas. Restam posto/Ditto, itens, treinadores e selvagens.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-10",
+      "name": "Rota 10",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Saída de Malie, dois Skull Houndour/Golbat, Kukui e ônibus programados. Restam busca de Stufful, treinadores/itens/encontros e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-11",
+      "name": "Rota 11",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Malie, guia, quatro grupos de treinadores, oito itens, TM66, encontros diurnos/noturnos e portão para Rota 12 programados. Pendem Roto Prize Money, SOS/Island Scan e teste no motor.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-12",
+      "name": "Rota 12",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Passagem da Rota 11 após Electrium Z, Hapu, Ride Pager, Mudsdale e Rota 13 programados. Pendem treinadores, itens, encontros, ramais e teste em Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-13",
+      "name": "Rota 13",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Rota 12, alerta de Gladion/Cosmog, Hau/Max Potion, três itens e Tapu Village programados. Pendem pesca, motel/TM12, adesivos, Haina e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-14",
+      "name": "Rota 14",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Acesso de Tapu após a defesa de Lillie, guia Acerola, Max Potion e escada do Megamart programados. Pendem Frillish, treinadores, pesca, nado, demais itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-15",
+      "name": "Rota 15",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Caminhos secos, Grimsley, transporte Sharpedo, rocha e encontro com a Rota 16 programados. Pendem opcionais de praia, pesca e fauna, treinadores e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-16",
+      "name": "Rota 16",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Travessia Sharpedo, Rota 15 e conexão ao prado programadas. Pendem Centro, base Aether, frutas, encontros e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-17",
+      "name": "Rota 17",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Prado, posto, trilha, fauna comum, dupla Pawniard/Scraggy e Nanu programados. Pendem treinadores normais, terreno alto, frutas, chuva, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-01",
+      "name": "Hau’oli City",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Faltam conciliar todos os acessos/serviços e eventos previstos nos quatro setores de Hau’oli.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48898233889"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-02",
+      "name": "Iki Town",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Prólogo parcialmente testado. Hala, recompensas, Tauros, rocha e adesivo programados sem prova nativa. Faltam auditoria de itens e serviços restantes.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48855114217"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-03",
+      "name": "Mahalo Trail",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Falta conciliar o restante dos itens e a conexão das Ruínas na etapa prevista.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48820692042"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-04",
+      "name": "Ruínas do Conflito (exterior)",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-05",
+      "name": "Escola de Treinadores (pátio)",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Falta fechar o inventário de eventos da escola e seus acessos.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48881424820"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-06",
+      "name": "Entrada de Verdant Cavern",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-07",
+      "name": "Cemitério de Hau’oli",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Cemitério 6033 usa arte aprovada e tem ida e volta na Rota 2 opcionais desde a primeira visita. Após Mina: Hau/Max Elixir e Ilima/Pétala Laranja, com equipe USUM. Pendem fauna, treinadores opcionais, coletas normais e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-08",
+      "name": "Campos de Frutas",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Superfície tem itens e presentes provados; não há certificação integral do conjunto.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48970117885"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-09",
+      "name": "Big Wave Beach",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Falta conciliar Mantine Surf e acessos condicionados, inclusive Sandy Cave.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48959015933"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-10",
+      "name": "Melemele Meadow",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Planta, passagens, pedido de Lillie e flores programados; faltam itens, treinador opcional e Rotom.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-11",
+      "name": "Kala’e Bay",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-12",
+      "name": "Melemele Sea",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-13",
+      "name": "Ten Carat Hill (clareira)",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-14",
+      "name": "Heahea Beach",
+      "island": "Akala",
+      "status": "source",
+      "note": "Recepção de Hau, garrafa/Heart Scale, Soda Pop, Mantine e saída sul programados. Serviços e retorno de Mantine pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-15",
+      "name": "Heahea City",
+      "island": "Akala",
+      "status": "source",
+      "note": "Porto/hotel/Dexio, Rota 4, Rota 6, Laboratório Dimensional, Diglett e ponte a Hano programados. Serviços/itens e Game.exe pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-16",
+      "name": "Pikachu Valley",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada/retorno do Vale programados; moldura, quiz, itens e encontros restantes pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-17",
+      "name": "Paniola Town",
+      "island": "Akala",
+      "status": "source",
+      "note": "Cancela, Hau e prêmio Dire Hit programados; serviços, itens e Team Skull restantes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-18",
+      "name": "Paniola Ranch (inclui fachada da creche)",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada, Mallow, Stoutland e portão dos Sudowoodo após Lana programados. Pendentes Ultra Recon/Poipole, Mystic Water, outros itens, treinadores e selvagens.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-19",
+      "name": "Brooklet Hill",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada, Lana, Lapras local, dois lagos, portão e Totem Araquanid com recompensa programados. Treinadores, itens de chão, pesca e selvagens comuns pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-20",
+      "name": "Royal Avenue (inclui fachada do Domo)",
+      "island": "Akala",
+      "status": "source",
+      "note": "Acessos Rota 6, Domo e Rota 7 após Kiawe programados. Comércio/serviços, NPCs, itens e validação no motor pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-21",
+      "name": "Wela Volcano Park",
+      "island": "Akala",
+      "status": "source",
+      "note": "Sopé, patamares, coleta, Totem Marowak, Firium Z e Charizard Glide regional programados. Pendem teste no motor, mais locais de voo, treinadores/itens e selvagens. Revisita com David, Kiawe e Pétala Vermelha programada; roteiro futuro de Game.exe ainda pendente.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-22",
+      "name": "Lush Jungle",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada, Mallow, três coletas/cozimento, lutas pelas escolhas erradas, Lurantis, Grassium Z e Kukui/Smart Strike programados. Restam encontros comuns, itens/serviços opcionais, setor Machamp bloqueado e validação nativa. Revisita da prova de Mina: batalha de Mallow (US) ou Lana (UM), com Pétalas Verde e Azul independentes; recursos preservados.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-23",
+      "name": "Centro de Restauração de Fósseis (exterior)",
+      "island": "Akala",
+      "status": "source",
+      "note": "Clareira e acesso exterior programados separadamente, sem comprovação de integração.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c84b9cf67b9fa250d939f07853fccffc714ef6f5/docs/ALOLA_MAPID_FOSSIL_CLEARING_SOURCE.md"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-24",
+      "name": "Konikoni City",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada por Rota 9, passeio pela rua sul e atendimento para a joalheria programados. Pendentes serviços, mirante/ramais, itens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-25",
+      "name": "Memorial Hill",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entradas da Rota 9 e saída para Outskirts, pedido Aether e luta por Slowpoke programados. Restam treinadores, itens, selvagens e motor.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-26",
+      "name": "Akala Outskirts",
+      "island": "Akala",
+      "status": "source",
+      "note": "Passagens para Memorial Hill/Ruínas e batalha de Plumeria programadas. Restam outros treinadores, itens, selvagens e motor.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-27",
+      "name": "Ruínas da Vida (exterior)",
+      "island": "Akala",
+      "status": "source",
+      "note": "Chegada exterior, Lillie, batalha de Olivia com Lycanroc Noturno, Rockium Z e selo de Akala programados. Pendem prova no motor e ligação ao resort. A ruína interior permanece fechada pela história.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-28",
+      "name": "Hano Grand Resort (exterior)",
+      "island": "Akala",
+      "status": "source",
+      "note": "Ponte leste de Heahea, fachada e ligação ao saguão/praia programadas. Pendem serviços, itens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-29",
+      "name": "Hano Beach",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entrada/retorno do Resort e passeio em areia programados. Pendem Pyukumuku, Surf, itens, treinadores/selvagens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-30",
+      "name": "Malie City (exterior)",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Malie, Hau, biblioteca, rotas 10/11, voo de Charizard, grande prova de Nanu e pedido de resgate programados. Pendem embarque, demais serviços, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-31",
+      "name": "Jardim de Malie",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Busca de Kukui, volta do Observatório, devolução da máscara, duelo de Guzma e cristal do inicial programados. Restam fauna, entradas opcionais, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-32",
+      "name": "Outer Cape",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Acesso recíproco por Malie e caminho no promontório programados. Serviço, itens, treinador e selvagens pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-33",
+      "name": "Monte Hokulani (exterior)",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Ônibus/cume, Kukui, Molayne, acesso ao observatório e busca de Charjabug programados. Pendentes serviços, itens, selvagens e teste.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-34",
+      "name": "Blush Mountain (exterior)",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-35",
+      "name": "Ula’ula Beach",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-36",
+      "name": "Tapu Village",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Portal da Rota 13, Hau e Ultra Recon, Angus/Choice Specs condicionado pela experiência e quatro tabelas de grama por edição e horário programados. Pendem centro, científico, ramais, aliados, troca e teste em Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-37",
+      "name": "Thrifty Megamart abandonado (exterior)",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Rota 14, porta, retorno automático e prêmio de Acerola programados. Pendem repórter pós-Nanu e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-38",
+      "name": "Aether House",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Pátio, Lillie/Skull, Plumeria e convite de Nanu à grande prova programados. Pendem validação Game.exe e detalhes posteriores. Revisita: Hau e Guzma; Grip Claw de entrega única.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-39",
+      "name": "Haina Desert",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-40",
+      "name": "Ruínas da Abundância",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-41",
+      "name": "Ula’ula Meadow",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Rota 16, Faba, passagem para Rota 17, Repeat Ball, Adrenaline Orb e fauna nas flores programados. Pendem Lago, treinadores, néctar e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-42",
+      "name": "Lago do Sol e da Lua",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-43",
+      "name": "Po Town e Shady House",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Entrada com Nanu, visita e retorno da Shady House, cura e despedida de Acerola programados. Pendem cercas, guardas próprios, Centro, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-44",
+      "name": "Monte Lanakila e Liga Pokémon",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Base, Gladion, cratera e pico ligados; captura opcional de Necrozma Lv. 65, cristal e duas máquinas de Colress programados. O retorno de Necrozma depende de futura defesa de título. Pendem Liga, coletas, fauna e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-45",
+      "name": "Seafolk Village e cais",
+      "island": "Poni",
+      "status": "source",
+      "note": "Chegada por balsa, retorno a Aether, Lillie e indicação de Hapu com Mina programados em 6009. Saída norte para Poni Wilds programada. Pendem interiores, NPCs opcionais, pescaria, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-46",
+      "name": "Poni Beach",
+      "island": "Poni",
+      "status": "source",
+      "note": "Praia aprovada montada com conexão física opcional a Poni Wilds. Max Repel programado. Pendem Mantine Surf, pérolas regeneráveis e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-47",
+      "name": "Poni Wilds",
+      "island": "Poni",
+      "status": "source",
+      "note": "Entrada/retorno de Seafolk e desvio para Poni Beach programados, com acesso leste ainda bloqueado. Fauna de grama USUM programada (cinco espécies, incluindo Gastrodon East). Seis batalhas, incluindo a dupla de Cara/Douglas e desafio de Julia com Focus Sash, programadas. Rare Candy oculta, Max Potion, Dusk Stone e adesivo programados. Três frutíferas diárias com Crabrawler e coleta transacional programadas. Saída leste para Ancient Poni Path programada. Pendem Island Scan e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-48",
+      "name": "Ancient Poni Path",
+      "island": "Poni",
+      "status": "source",
+      "note": "Ancient Poni Path montado em 6075 com retorno a Poni Wilds, Hapu/Mudsdale e orientação da avó. Licença de Machamp Shove e montagem via Ride Pager programadas. Costa ligada; As duas batalhas Skull, Plumeria e cura de Lillie após Exeggutor estão programadas. Pendem vínculo do cânion, eventos opcionais, fauna e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-49",
+      "name": "Poni Breaker Coast",
+      "island": "Poni",
+      "status": "source",
+      "note": "Trecho costeiro aprovado e passagens de ida/volta entre Ancient Poni Path e ruínas. Pendem treinadores, encontros, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-50",
+      "name": "Ruínas da Esperança",
+      "island": "Poni",
+      "status": "source",
+      "note": "Exterior aprovado, Lillie e Mudsdale, e entrada física ao quebra-cabeça do santuário. Pendem itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-51",
+      "name": "Exeggutor Island",
+      "island": "Poni",
+      "status": "source",
+      "note": "S.S. Magikarp conecta 6009 e 6078 após cerimônia de Hapu; introdução de Lillie. Três Pinsir (42, 42 e 43) capturáveis programados, separados da fauna comum. Subida pelo Exeggutor, flauta da edição e retorno a Seafolk programados. Pendem outras coletas, fauna da ilha e Game.exe. Revisita: Grande Prova de Hapu, Groundium Z e selo próprio de Poni. Liga não aberta até montar Lanakila.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-52",
+      "name": "Vast Poni Canyon (trechos abertos)",
+      "island": "Poni",
+      "status": "source",
+      "note": "Entrada física e retorno de Ancient Poni, Hapu, Poipole 49 do Recon e cura/Max Revive de Lillie programados. Três galerias ligadas em QA. Hiroshi, Heather, Eric e cura de Lillie antes do trial programados; pendem treinadores opcionais, itens, selvagens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-53",
+      "name": "Altar do Sol e da Lua",
+      "island": "Poni",
+      "status": "source",
+      "note": "Altar 6080: flautas, Nebby, primeira fusão, Warp Ride e retorno após vitória na torre; recompensa de três Beast Balls e saída de Lillie. Falta Game.exe e continuidade de Mina.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-54",
+      "name": "Poni Grove",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-55",
+      "name": "Poni Plains",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-56",
+      "name": "Poni Meadow",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-57",
+      "name": "Poni Coast",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-58",
+      "name": "Poni Gauntlet",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-59",
+      "name": "Chegada ao Battle Tree",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-60",
+      "name": "Aether Paradise (exterior)",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Jardins norte, passagem de ida e volta após Faba, Hau e dois Full Heal programados em 6091. A sequência Skull/Guzma condiciona a porta da mansão. Vestíbulo/câmara ligados como filhos técnicos de 6091. Pendem plataforma sul, pós-mansão e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "exteriors-61",
+      "name": "Ultra Megalopolis",
+      "island": "Ultraespaço",
+      "status": "source",
+      "note": "Ultra Megalopolis 6092: Warp Ride de história, acesso à torre, Poipole opcional Lv. 40, retorno e revisita em fenda branca. Outros destinos Ultra pendentes; Game.exe ainda não executado.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-01",
+      "name": "Casa inicial de Melemele",
+      "island": "Melemele",
+      "status": "device-preview",
+      "note": "Prévia instalada e testada no JoiPlay em 13/12/2026. Ponto inicial de Novo Jogo e porta de ida e volta à Rota 1. Não grava o progresso da prévia e não representa a campanha completa. Abertura e porta provadas; roteiro completo da mãe e revisão integral pendentes.",
+      "evidence": [
+        {
+          "label": "Verificação do pacote de prévia Android (código)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49144781754"
+        },
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48760467542"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-02",
+      "name": "Laboratório de Kukui",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Visita/Rotom testados; falta fechar revisão de conteúdo e instalação no jogo principal.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48861631205"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-03",
+      "name": "Centros Pokémon do roteiro de Melemele",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Só o primeiro Centro tem interior tutorial provado; o conjunto inclui outros Centros.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48878622263"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-04",
+      "name": "Escola de Treinadores",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Térreo e lutas testados; falta fechar checklist do conjunto e resolver a vinculação canônica do interior.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48887553225"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-05",
+      "name": "Centro de Informações Turísticas de Hau’oli",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Visita/Poké Finder provados; MapID descartável ainda não é o vínculo definitivo.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48901426241"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-06",
+      "name": "Verdant Cavern",
+      "island": "Melemele",
+      "status": "qa",
+      "note": "Roteiro e captura validados em etapas; variante Ultra Moon e outros encontros previstos pendentes.",
+      "evidence": [
+        {
+          "label": "Teste parcial no motor Windows",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49085953223"
+        },
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-07",
+      "name": "Seaward Cave",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Planta, ida/volta, Corda de Fuga, Furfrou, resgate e selvagens terrestres programados; faltam itens e ramais restantes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-08",
+      "name": "Battle Royal Dome",
+      "island": "Akala",
+      "status": "source",
+      "note": "Saguão, arena, demonstração Royal adaptada e convite de Kiawe para Rota 7 programados. Pendentes Game.exe, serviços e modo repetível.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-09",
+      "name": "Dividing Peak Tunnel",
+      "island": "Akala",
+      "status": "source",
+      "note": "Passagem recíproca R7/R8 e diálogo da Ultra Recon com trava até concluir programados. Kecleon/Wimpod, itens e validação no motor pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-10",
+      "name": "Laboratório de Pesquisa Dimensional",
+      "island": "Akala",
+      "status": "source",
+      "note": "Reserva QA 6099, entrada, saguão/elevador e conversa de Burnet programados; a cena dá condição para abrir Diglett. Falta Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-11",
+      "name": "Diglett’s Tunnel",
+      "island": "Akala",
+      "status": "source",
+      "note": "Entradas de Heahea e Rota 9, Olivia, luta em dupla com Hau e Max Ether programados. Treinadores comuns, pedras, itens e encontros pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-12",
+      "name": "Joalheria de Olivia",
+      "island": "Akala",
+      "status": "source",
+      "note": "Reserva QA 6100, interior aprovado, Probopass, carta de Olivia e Max Potion programados. Comércio e teste pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-13",
+      "name": "Hano Grand Resort",
+      "island": "Akala",
+      "status": "source",
+      "note": "Saguão 6101, Hau, Faba e embarque confirmado para Aether programados. Pendem serviços, extras e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-14",
+      "name": "Biblioteca de Malie",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Dois andares da biblioteca, convite de Lillie e encontro com Acerola/A Luz de Alola programados. Extras e Game.exe pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-15",
+      "name": "Observatório Hokulani",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Quatro setores, Charjabug, circuito 3×3, Elekid/Electabuzz/Togedemaru, Electrium Z e Máscara do Professor programados. Pendem extras e prova Game.exe. Revisita: Pétala Amarela com Sophocles, luta só em US.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-16",
+      "name": "Thrifty Megamart abandonado",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Fotos e falsa Acerola, Totem Mimikyu com aura de cinco atributos/Disguise, aliados Banette e Jellicent, retorno, Ghostium Z e fauna pós-prova programados. Mimikium pós-Nanu e Game.exe pendentes.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-17",
+      "name": "Aether House (interior)",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Hunter, Oranguru, Acerola, Yungoos, retorno e revelação do sequestro de Lillie/Nebby com Gladion programados. Pendem serviços/pós-jogo aplicáveis e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-18",
+      "name": "Shady House",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Senhas, telhado, recruta, Escape Rope, batalha de Guzma, resgate e baú de Buginium Z programados. Pendem outros treinadores, adesivos e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-19",
+      "name": "Interior de Mount Lanakila",
+      "island": "Ula’ula",
+      "status": "source",
+      "note": "Duas cavernas aprovadas montadas em 6071, isoladas e conectadas somente por patamar/cratera; passagem obrigatória, captura futura opcional. Pendem boulders, treinadores, fauna e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-20",
+      "name": "Liga Pokémon: interiores",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Incluído no inventário de Alola. Não há comprovação de acesso na versão instalada.",
+      "evidence": [
+        {
+          "label": "Inventário de mapas do projeto",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-21",
+      "name": "Ruins of Hope (interior)",
+      "island": "Poni",
+      "status": "source",
+      "note": "Interior aprovado em filho técnico 6108, chão navegável isolado, dois blocos de Machamp e câmara. Cerimônia de Hapu e retorno a Seafolk por Charizard programados. Pendem balsa/flautas de Exeggutor e prova Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-22",
+      "name": "Vast Poni Canyon (interiores)",
+      "island": "Poni",
+      "status": "source",
+      "note": "Filho 6109 contém galerias baixa e alta e setor final da prova, desconectados fisicamente. Três galerias e prova com Jangmo-o, Hakamo-o, Totem Kommo-o, aliados/Dragonium Z programados. Pendem ligação ao altar, fauna comum, itens e Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-23",
+      "name": "Casa-barco de Mina",
+      "island": "Poni",
+      "status": "source",
+      "note": "Casa-barco 6111, Mina/Pétala Rosa, Flor Arco-íris, Totem Ribombee e Fairium Z programados. Resta instalar adesivo, fechar roteiro Game.exe das últimas pétalas e validar no motor.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-24",
+      "name": "Aether Paradise: interiores da campanha",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Primeira balsa, docas, recepção/jardim, Faba/Wicke/Lusamine, Nihilego, Ultra Recon e a entrega de Psychic programados. Segunda balsa após Nanu, docas hostis e seis lutas programadas no mesmo mapa. Itens do cais e Hypno de Faba em 1F programados; elevador B2F, corredor, salas A/B e Max Revive de Hau programados; três guardas, dupla com Hau, documentos de Cosmog e Full Restore programados. As três duplas em 1F, cura de Wicke e autorização para os jardins também estão programadas. Ligação norte aos jardins programada; vestíbulo/câmara e Poipole do Recon programados; Lusamine, fuga e Cosmoem programados; amanhecer, Master Ball e balsa de Poni também programados. Pendem serviços opcionais e validação Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-25",
+      "name": "Megalo Tower",
+      "island": "Ultraespaço",
+      "status": "source",
+      "note": "Megalo Tower 6093: elevador e Ultra Necrozma, vitória obrigatória. Arte de campo provisória. Poipole e retorno na mesma fase; falta Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "interiors-26",
+      "name": "Alola Photo Club de Hau’oli",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Recepção, foto introdutória e convite de Hau programados em setor principal de QA 6098. Sem editor avançado e sem prova Game.exe.",
+      "evidence": [
+        {
+          "label": "Registro de implementação do mapa",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        }
+      ]
+    },
+    {
+      "id": "hauoli-outskirts",
+      "name": "Arredores de Hau’oli · Hau’oli Outskirts",
+      "island": "Melemele",
+      "status": "reference",
+      "note": "Setor da Rota 1, não um mapa adicional. A prévia verificada está na ficha da Rota 1.",
+      "parent": "rota-1",
+      "evidence": []
+    },
+    {
+      "id": "hauoli-beachfront",
+      "name": "Hau’oli · Beachfront",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "hauoli-shopping-district",
+      "name": "Hau’oli · Shopping District",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "hauoli-marina",
+      "name": "Hau’oli · Marina",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "plank-bridge",
+      "name": "Ponte de Mahalo · Plank Bridge",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ruins-of-conflict",
+      "name": "Ruínas do Conflito · interior",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "verdant-cavern-trial",
+      "name": "Verdant Cavern · área da prova",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "verdant-cavern-totem",
+      "name": "Verdant Cavern · covil do Totem",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "sandy-cave",
+      "name": "Sandy Cave",
+      "island": "Melemele",
+      "status": "source",
+      "note": "Geometria de ligação praia–caverna em QA, mantida fechada. Não confirma acesso.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/74a45a02862f1fa8ad70362b1e89466b19b6c2ba/.github/workflows/mapid-alola-beach-cave-closed-pair.yml"
+        }
+      ]
+    },
+    {
+      "id": "ten-carat-hill-interior",
+      "name": "Ten Carat Hill · túnel",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "farthest-hollow",
+      "name": "Ten Carat Hill · Farthest Hollow",
+      "island": "Melemele",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "paniola-nursery",
+      "name": "Creche de Paniola",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "brooklet-hill-totem",
+      "name": "Brooklet Hill · covil do Totem",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "wela-volcano-park-totem",
+      "name": "Wela Volcano Park · covil do Totem",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "fossil-restoration-center",
+      "name": "Centro de Restauração de Fósseis · interior",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ruins-of-life",
+      "name": "Ruínas da Vida · interior",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "thrifty-megamart-royal",
+      "name": "Thrifty Megamart · loja de Royal Avenue",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "heahea-photo-club",
+      "name": "Alola Photo Club · Heahea",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "game-freak-office",
+      "name": "Escritório da Game Freak · Heahea",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "tide-song-hotel",
+      "name": "Tide Song Hotel · Heahea",
+      "island": "Akala",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "geothermal-power-plant",
+      "name": "Usina Geotérmica · Blush Mountain",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "malie-kantonian-gym",
+      "name": "Kantonian Gym · Malie",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "route-17-police-station",
+      "name": "Delegacia da Rota 17",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "lake-of-the-sunne",
+      "name": "Lake of the Sunne · variante",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "lake-of-the-moone",
+      "name": "Lake of the Moone · variante",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "po-town",
+      "name": "Po Town",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "mount-lanakila",
+      "name": "Mount Lanakila · subida",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "pokemon-league",
+      "name": "Liga Pokémon · entrada",
+      "island": "Ula’ula",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "battle-tree",
+      "name": "Battle Tree · interior",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "resolution-cave",
+      "name": "Resolution Cave",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "altar-of-the-sunne",
+      "name": "Altar of the Sunne · variante",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "altar-of-the-moone",
+      "name": "Altar of the Moone · variante",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "plains-grotto",
+      "name": "Plains Grotto",
+      "island": "Poni",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "aether-docks",
+      "name": "Aether Paradise · docas",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Geometria das docas B1F em QA. Ainda não há acesso comprovado no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/bdebf75c4e92e0299fe5db51f701147215796bbf/docs/ALOLA_AETHER_DOCKS_DRY_GEOMETRY.md"
+        }
+      ]
+    },
+    {
+      "id": "aether-entrance",
+      "name": "Aether Paradise · recepção",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Saguão 1F preparado como mapa isolado, sem MapID ativo.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/195ea07f9829b5ecd2034f5374438c4b59bd8abf/docs/ALOLA_AETHER_ENTRANCE_1F_DRY_GEOMETRY.md"
+        }
+      ]
+    },
+    {
+      "id": "aether-conservation",
+      "name": "Aether Paradise · conservação",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Jardim 2F preparado como mapa isolado, sem acesso instalado.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9e2182368f04f6eb039141063fa77fc63cb34a19/docs/ALOLA_AETHER_CONSERVATION_2F_DRY_GEOMETRY.md"
+        }
+      ]
+    },
+    {
+      "id": "aether-labs",
+      "name": "Aether Paradise · laboratórios e corredores",
+      "island": "Aether Paradise",
+      "status": "source",
+      "note": "Preparação parcial do elevador B2F e do corredor leste. O acesso ainda está fechado.",
+      "evidence": [
+        {
+          "label": "Escopo da implementação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/640357742178de72ab1d51bf616898923a3bfb5a/docs/ALOLA_AETHER_B2F_DRY_GEOMETRY.md"
+        }
+      ]
+    },
+    {
+      "id": "aether-mansion",
+      "name": "Aether Paradise · mansão de Lusamine",
+      "island": "Aether Paradise",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-deep-sea",
+      "name": "Ultra Deep Sea · Ultra Space em Sun/Moon",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-plant",
+      "name": "Ultra Plant",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-crater",
+      "name": "Ultra Crater",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-desert",
+      "name": "Ultra Desert",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-forest",
+      "name": "Ultra Forest",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-jungle",
+      "name": "Ultra Jungle",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-ruin",
+      "name": "Ultra Ruin",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "ultra-space-wilds",
+      "name": "Ultra Space Wilds",
+      "island": "Ultraespaço",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "festival-plaza",
+      "name": "Festival Plaza",
+      "island": "Serviços e pós-jogo",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "poke-pelago",
+      "name": "Poké Pelago",
+      "island": "Serviços e pós-jogo",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    },
+    {
+      "id": "team-rocket-castle",
+      "name": "Castelo da Equipe Rainbow Rocket",
+      "island": "Serviços e pós-jogo",
+      "status": "planned",
+      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
+      "evidence": []
+    }
+  ]
+}

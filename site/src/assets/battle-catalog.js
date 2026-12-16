@@ -207,7 +207,7 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1))+'">Próxima →</a>':'')+'</nav>':'';
   const notice=data.notices.find(n=>n.id===region);
   const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
-  const leagueNote=kind==='league'&&region==='GALAR'?
+  const leagueNote=kind==='league'&&region==='HISUI'?'<p class="data-note">Hisui não tem Liga nem Elite Four. Veja Volo, Giratina, Arceus e os desafios de pós-jogo em <a href="/hisui">Hisui · Em planejamento</a>.</p>':kind==='league'&&region==='GALAR'?
     '<p class="data-note">Galar usa a Copa dos Campeões em vez de Elite Four.</p>':'';
 
   const emptyReason=region==='HISUI'&&kind==='league'?'Hisui não tem Liga nem Elite Four nesta edição. Veja os confrontos em Treinadores e Chefes.':notice?.reason??'Ainda não há equipes documentadas nesta seção desta região.';
@@ -216,7 +216,7 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
   return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+titles[kind]+'</h1>'+
     '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
     battleRegionNav(action,regionNames,region)+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
-    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2><p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+
     (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
     (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe do jogo original ainda não foi confirmada na versão jogável do Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
       (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage))+'">Ver as fichas não implementadas →</a></p>':'')+

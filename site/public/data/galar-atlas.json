@@ -1,0 +1,1951 @@
+{
+  "schema": 1,
+  "edition": "Pokémon Sword / Shield e suas duas expansões",
+  "scopeLabel": "Rotas 1–10, cidades, estações, interiores aprovados, Wild Area, Isle of Armor e Crown Tundra.",
+  "projectCount": 165,
+  "islands": [
+    "Campanha base",
+    "Wild Area",
+    "Isle of Armor",
+    "Crown Tundra"
+  ],
+  "references": [
+    {
+      "label": "Inventário de Galar do projeto",
+      "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c2394292e22833856a464e2688948c0ea6f00b8d/docs/GALAR_GD02_INVENTARIO_E_PROGRESSAO.md"
+    },
+    {
+      "label": "Mapa e guia oficial de Galar",
+      "url": "https://swordshield.pokemon.com/en-us/story/the-galar-region/"
+    },
+    {
+      "label": "Índice geográfico de Sword e Shield",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_in_Pok%C3%A9mon_Sword_and_Shield"
+    }
+  ],
+  "areas": [
+    {
+      "id": "postwick",
+      "name": "Postwick",
+      "island": "Campanha base",
+      "status": "device-preview",
+      "note": "Prévia de exploração instalada em dezembro de 2026. A entrada e a saída pelo Agente Regional foram testadas no JoiPlay. A prévia não inclui campanha, entrega de inicial nem gravação de progresso.",
+      "evidence": [
+        {
+          "label": "Pacote da prévia Android · escopo de instalação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7052906a8f4ac9bbe9a8b8286e5e5673f0484ef6/qa/mapid_lab/galar_android_walk_overlay.py"
+        }
+      ]
+    },
+    {
+      "id": "slumbering-weald",
+      "name": "Slumbering Weald",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1c5624c0ca3ec2446cf4d77825e9e205d81ca522/docs/galar/WEALD_PRIMEIRA_VISITA_B01E.md"
+        }
+      ]
+    },
+    {
+      "id": "rota-1",
+      "name": "Rota 1",
+      "island": "Campanha base",
+      "status": "installed-preview",
+      "note": "Mapa incluído na prévia Android de exploração; a validação individual jogando no POCO não está confirmada. A prévia não inclui campanha nem gravação. Os arquivos de encontros da grama foram conferidos na instalação depois da atualização; a captura em jogo não foi testada.",
+      "evidence": [
+        {
+          "label": "Pacote da prévia Android · escopo de instalação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7052906a8f4ac9bbe9a8b8286e5e5673f0484ef6/qa/mapid_lab/galar_android_walk_overlay.py"
+        }
+      ]
+    },
+    {
+      "id": "wedgehurst",
+      "name": "Wedgehurst",
+      "island": "Campanha base",
+      "status": "installed-preview",
+      "note": "Mapa incluído na prévia Android de exploração; a validação individual jogando no POCO não está confirmada. A prévia não inclui campanha nem gravação.",
+      "evidence": [
+        {
+          "label": "Pacote da prévia Android · escopo de instalação",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7052906a8f4ac9bbe9a8b8286e5e5673f0484ef6/qa/mapid_lab/galar_android_walk_overlay.py"
+        }
+      ]
+    },
+    {
+      "id": "wedgehurst-station",
+      "name": "Estação de Wedgehurst",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c3f32ca9ac8bdad6ce0088f6597bc6e537b9f31b/docs/galar/WEDGEHURST_ESTACAO_B01B.md"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-2",
+      "name": "Rota 2",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/32420dd1fe18839bfa35f213cbf93f7c2caae5ca/docs/galar/ROTA_2_SELADA_B02A.md"
+        }
+      ]
+    },
+    {
+      "id": "magnolia-house",
+      "name": "Casa da Professora Magnolia",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/07ac81403a8805e0fe152dc08a3e9112ac7fc3ba/docs/galar/CASA_MAGNOLIA_SELADA_B02A.md"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "motostoke",
+      "name": "Motostoke",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/483761c4c213210f61965f72c76863e728276ced/docs/galar/MOTOSTOKE_SELADO_B02C.md"
+        }
+      ]
+    },
+    {
+      "id": "motostoke-station",
+      "name": "Estação de Motostoke",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "motostoke-stadium",
+      "name": "Estádio de Motostoke",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fa261b0bcea805ba384fdab4ba9906ddd31f2867/.github/workflows/galar-b04g-kabu-mission-source.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "budew-drop-inn",
+      "name": "Budew Drop Inn",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-3",
+      "name": "Rota 3",
+      "island": "Campanha base",
+      "status": "qa",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "evidence": [
+        {
+          "label": "Checagem de terreno e ligações em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47627492042"
+        },
+        {
+          "label": "Revisão de código do terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_route03.py"
+        }
+      ]
+    },
+    {
+      "id": "galar-mine",
+      "name": "Galar Mine",
+      "island": "Campanha base",
+      "status": "qa",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "evidence": [
+        {
+          "label": "Checagem de terreno e ligações em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47627492042"
+        },
+        {
+          "label": "Revisão de código do terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_mine01.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-4",
+      "name": "Rota 4",
+      "island": "Campanha base",
+      "status": "qa",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "evidence": [
+        {
+          "label": "Checagem de terreno e ligações em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47627492042"
+        },
+        {
+          "label": "Revisão de código do terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_route04.py"
+        }
+      ]
+    },
+    {
+      "id": "turffield",
+      "name": "Turffield",
+      "island": "Campanha base",
+      "status": "qa",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "evidence": [
+        {
+          "label": "Checagem de terreno e ligações em QA",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47627492042"
+        },
+        {
+          "label": "Revisão de código do terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_turffield.py"
+        }
+      ]
+    },
+    {
+      "id": "turffield-stadium",
+      "name": "Estádio de Turffield",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5801706b0a52b4fd3e072d6ec86fa6247ad7d7a6/.github/workflows/galar-b03c-turffield-wooloo-mission-source.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-5",
+      "name": "Rota 5",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ae50d98712b04736fe030249cdbde940389d8112/docs/galar/ROTA_5_SELADA_B04A.md"
+        }
+      ]
+    },
+    {
+      "id": "creche-pokemon-da-rota-5",
+      "name": "Creche Pokémon da Rota 5",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "hulbury",
+      "name": "Hulbury",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed8cc5b69b9c3d8109ec97d86b8e7de95e67a7d0/.github/workflows/mapid-galar-b04b-hulbury-sealed.yml"
+        }
+      ]
+    },
+    {
+      "id": "hulbury-station",
+      "name": "Estação de Hulbury",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "hulbury-stadium",
+      "name": "Estádio de Hulbury",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/62f797716150394f1c0b51bd103a338c135676e2/.github/workflows/galar-b04j-hulbury-nessa-water-mission.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "the-captains-table",
+      "name": "The Captain’s Table",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "farol-e-mercado-de-hulbury",
+      "name": "Farol e mercado de Hulbury",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "motostoke-outskirts",
+      "name": "Motostoke Outskirts",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/eb79df87ed6d40ab3e5666e0e696b40a3b7a66dc/qa/mapid_lab/galar_b04d_outskirts_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "galar-mine-2",
+      "name": "Galar Mine No. 2",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6e12bef0f95858f4a1d5b3809a520dfd9c1ea144/.github/workflows/mapid-galar-b04c-mine2-dry.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke",
+      "name": "Hammerlocke",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3c9fd26746bf838985d868b59b81cf13f73ac202/.github/workflows/galar-b05f-hammerlocke-admission.yml"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-station",
+      "name": "Estação de Hammerlocke",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-stadium",
+      "name": "Estádio de Hammerlocke",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/7a80f9256c3bf56c129978a3b257bbf50d09abfa/.github/workflows/galar-b07i-hammerlocke-doubles-mission.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-vault",
+      "name": "Hammerlocke Vault",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "energy-plant",
+      "name": "Usina de Energia de Hammerlocke",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d7d0b507c65f82e171f29fdb5cd5b450e69c412b/.github/workflows/galar-b08ap-post-leon-plant-access.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "tower-summit",
+      "name": "Tower Summit",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "rota-6",
+      "name": "Rota 6",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c4ed82fd468490b155662aceb1d8d03948673d58/qa/mapid_lab/galar_b05a_route06_terraces.py"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side",
+      "name": "Stow-on-Side",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b2a130e269eb014c5e77ebeafdbffbaf398fa00f/qa/mapid_lab/galar_b05b_stow_on_side_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side-stadium",
+      "name": "Estádio de Stow-on-Side",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/408e755988c435a906d7fac257e5b4c22fbae01e/.github/workflows/galar-b05i-stow-sword-registration.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "mural-de-stow-on-side",
+      "name": "Mural de Stow-on-Side",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "glimwood-tangle",
+      "name": "Glimwood Tangle",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/65b5eb8588fbd9ca432199d0c6bb2004797abf8e/qa/mapid_lab/galar_b05c_glimwood_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "ballonlea",
+      "name": "Ballonlea",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4eef18f5582fb3f10826f01b985a72932c00266c/qa/mapid_lab/galar_b05d_ballonlea_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "ballonlea-stadium",
+      "name": "Estádio de Ballonlea",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/940d9099538d2efebab68037f18875e336a3a80d/qa/mapid_lab/galar_b05e_ballonlea_stadium_shell.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-7",
+      "name": "Rota 7",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e62fed241f9199f9b60830cb2a5dfdcc9e6007dd/qa/mapid_lab/galar_b06a_route07_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "rota-8",
+      "name": "Rota 8",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d6fa799adc45a3639be2eba3785c4becfa7cf2db/qa/mapid_lab/galar_b06b_route08_ruins.py"
+        }
+      ]
+    },
+    {
+      "id": "steamdrift-way",
+      "name": "Steamdrift Way",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "rota-9",
+      "name": "Rota 9",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3aa101839c3de6c2b3de045cf36d0003f4dccda6/qa/mapid_lab/galar_b06g_route09_dry_bridge.py"
+        }
+      ]
+    },
+    {
+      "id": "circhester-bay",
+      "name": "Circhester Bay",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "outer-spikemuth",
+      "name": "Outer Spikemuth",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/08596afb667162dafce8ea714abc3f8200d3253b/qa/mapid_lab/galar_b06c_outer_spikemuth_sealed.py"
+        }
+      ]
+    },
+    {
+      "id": "circhester",
+      "name": "Circhester",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4a45d7f21552a916f8f4affedda6a883e5a0d01/qa/mapid_lab/galar_b06f_circhester_authentic_frontages.py"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium",
+      "name": "Estádio de Circhester",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6019766456def237d5f8cd3570f1d02f59ac9501/.github/workflows/galar-b06v-sword-circhester-detector.yml"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "hotel-ionia",
+      "name": "Hotel Ionia",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "bobs-your-uncle",
+      "name": "Bob’s Your Uncle",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "fonte-termal-de-circhester",
+      "name": "Fonte termal de Circhester",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "spikemuth",
+      "name": "Spikemuth",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c98fef3da7ce159cedd200b48ebcf566ff93c5b/qa/mapid_lab/galar_b07a_spikemuth_dry_alley.py"
+        }
+      ]
+    },
+    {
+      "id": "palco-de-spikemuth",
+      "name": "Palco de Spikemuth",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "route-9-tunnel",
+      "name": "Túnel da Rota 9",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ccd8c21670e9f74170a64beb1b31ffba392f94b0/qa/mapid_lab/galar_b06h_route09_tunnel_dry.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rota-10",
+      "name": "Rota 10",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "white-hill-station",
+      "name": "Estação de White Hill",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/2aac1bcb13a191fad6e9a729c20a55d5fc6eb8a8/qa/mapid_lab/galar_b07b_white_hill_dry_station.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon",
+      "name": "Wyndon",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/011d2794f4bdbea5e4f9b0ee88d1f9f9826b4e1b/qa/mapid_lab/galar_b08b_wyndon_south_plaza.py"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-station",
+      "name": "Estação de Wyndon",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/5436c26e00a2f6fa443b2373ce6061b7dba40eb6/qa/mapid_lab/galar_b08a_wyndon_station_upper.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-stadium",
+      "name": "Estádio de Wyndon",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/fa11ff0a6b0d45215ea20d97c334f1df9136fad6/qa/mapid_lab/galar_b08f_wyndon_stadium_reception.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "hotel-rose-of-the-rondelands",
+      "name": "Hotel Rose of the Rondelands",
+      "island": "Campanha base",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "rose-tower",
+      "name": "Rose Tower",
+      "island": "Campanha base",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/46b9c1b30e828880b543bf1a7186dc3a6a9cf882/qa/mapid_lab/galar_b08g_rose_tower_courtyard.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "battle-tower",
+      "name": "Battle Tower",
+      "island": "Campanha base",
+      "status": "planned",
+      "note": "A Rose Tower passa a ser Battle Tower no pós-jogo. É uma fase do mesmo local no original, não um edifício a mais.",
+      "evidence": [],
+      "parent": "rose-tower"
+    },
+    {
+      "id": "meetup-spot",
+      "name": "Meetup Spot",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/86390c53ff317cde9f9bee6a2fbc861a5dcfcf81/docs/galar/MEETUP_SPOT_SELADO_B02C.md"
+        }
+      ]
+    },
+    {
+      "id": "rolling-fields",
+      "name": "Rolling Fields",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/867b23a16f33c09ec0d35e26c2074db6fa9947a5/docs/galar/ROLLING_FIELDS_SELADO_B02C.md"
+        }
+      ]
+    },
+    {
+      "id": "dappled-grove",
+      "name": "Dappled Grove",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "watchtower-ruins",
+      "name": "Watchtower Ruins",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "east-lake-axewell",
+      "name": "East Lake Axewell",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f88e163c6990aa728aa7fc837fd562dcf1c20089/docs/galar/EAST_LAKE_AXEWELL_SELADO_B02C.md"
+        }
+      ]
+    },
+    {
+      "id": "west-lake-axewell",
+      "name": "West Lake Axewell",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "axews-eye",
+      "name": "Axew’s Eye",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "south-lake-miloch",
+      "name": "South Lake Miloch",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "giants-seat",
+      "name": "Giant’s Seat",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "north-lake-miloch",
+      "name": "North Lake Miloch",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "motostoke-riverbank",
+      "name": "Motostoke Riverbank",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49444951169"
+        }
+      ]
+    },
+    {
+      "id": "bridge-field",
+      "name": "Bridge Field",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673152"
+        }
+      ]
+    },
+    {
+      "id": "stony-wilderness",
+      "name": "Stony Wilderness",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673152"
+        }
+      ]
+    },
+    {
+      "id": "dusty-bowl",
+      "name": "Dusty Bowl",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673330"
+        }
+      ]
+    },
+    {
+      "id": "giants-mirror",
+      "name": "Giant’s Mirror",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49436463715"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-hills",
+      "name": "Hammerlocke Hills",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49436463715"
+        }
+      ]
+    },
+    {
+      "id": "giants-cap",
+      "name": "Giant’s Cap",
+      "island": "Wild Area",
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673330"
+        }
+      ]
+    },
+    {
+      "id": "lake-of-outrage",
+      "name": "Lake of Outrage",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "estacao-da-wild-area",
+      "name": "Estação da Wild Area",
+      "island": "Wild Area",
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ]
+    },
+    {
+      "id": "pokemon-dens",
+      "name": "Pokémon Dens",
+      "island": "Wild Area",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "armor-station",
+      "name": "Armor Station",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "fields-of-honor",
+      "name": "Fields of Honor",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "soothing-wetlands",
+      "name": "Soothing Wetlands",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "forest-of-focus",
+      "name": "Forest of Focus",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "challenge-beach",
+      "name": "Challenge Beach",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "brawlers-cave",
+      "name": "Brawlers’ Cave",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "challenge-road",
+      "name": "Challenge Road",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "courageous-cavern",
+      "name": "Courageous Cavern",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "loop-lagoon",
+      "name": "Loop Lagoon",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "training-lowlands",
+      "name": "Training Lowlands",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "warm-up-tunnel",
+      "name": "Warm-Up Tunnel",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "potbottom-desert",
+      "name": "Potbottom Desert",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "workout-sea",
+      "name": "Workout Sea",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "stepping-stone-sea",
+      "name": "Stepping-Stone Sea",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "insular-sea",
+      "name": "Insular Sea",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "honeycalm-sea",
+      "name": "Honeycalm Sea",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "honeycalm-island",
+      "name": "Honeycalm Island",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "master-dojo",
+      "name": "Master Dojo",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "tower-of-darkness",
+      "name": "Tower of Darkness",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "tower-of-waters",
+      "name": "Tower of Waters",
+      "island": "Isle of Armor",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "crown-tundra-station",
+      "name": "Crown Tundra Station",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "slippery-slope",
+      "name": "Slippery Slope",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "freezington",
+      "name": "Freezington",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "frostpoint-field",
+      "name": "Frostpoint Field",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "giants-bed",
+      "name": "Giant’s Bed",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "old-cemetery",
+      "name": "Old Cemetery",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "snowslide-slope",
+      "name": "Snowslide Slope",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "tunnel-to-the-top",
+      "name": "Tunnel to the Top",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "path-to-the-peak",
+      "name": "Path to the Peak",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "crown-shrine",
+      "name": "Crown Shrine",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "giants-foot",
+      "name": "Giant’s Foot",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "roaring-sea-caves",
+      "name": "Roaring-Sea Caves",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "frigid-sea",
+      "name": "Frigid Sea",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "three-point-pass",
+      "name": "Three-Point Pass",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "ballimere-lake",
+      "name": "Ballimere Lake",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "lakeside-cave",
+      "name": "Lakeside Cave",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "dyna-tree-hill",
+      "name": "Dyna Tree Hill",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "rock-peak-ruins",
+      "name": "Rock Peak Ruins",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "iceberg-ruins",
+      "name": "Iceberg Ruins",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "iron-ruins",
+      "name": "Iron Ruins",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "split-decision-ruins",
+      "name": "Split-Decision Ruins",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "max-lair",
+      "name": "Max Lair",
+      "island": "Crown Tundra",
+      "status": "planned",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "player-home",
+      "name": "Casa do protagonista · Postwick",
+      "island": "Campanha base",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ],
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+    },
+    {
+      "id": "hop-leon-house",
+      "name": "Casa de Hop e Leon · Postwick",
+      "island": "Campanha base",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ],
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+    },
+    {
+      "id": "sonia-lab",
+      "name": "Laboratório de Sonia · Wedgehurst",
+      "island": "Campanha base",
+      "evidence": [
+        {
+          "label": "Revisão de código e escopo parcial",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/867d031a2c6f171ee51849d4e606a84f9fdfce94/qa/mapid_lab/test_galar_sonia_lab.py"
+        },
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ],
+      "status": "source",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado."
+    },
+    {
+      "id": "wedgehurst-pokemon-center",
+      "name": "Centro Pokémon · Wedgehurst",
+      "island": "Campanha base",
+      "evidence": [
+        {
+          "label": "Arquivo de interiores aprovados",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        }
+      ],
+      "status": "design",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+    },
+    {
+      "id": "motostoke-stadium-setor-1",
+      "name": "Estádio de Motostoke · Saguão e credenciamento",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "motostoke-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/08-motostoke-lobby-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "motostoke-stadium-setor-2",
+      "name": "Estádio de Motostoke · Arena da cerimônia e de Kabu",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "motostoke-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/08-motostoke-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "motostoke-stadium-setor-3",
+      "name": "Estádio de Motostoke · Missão de captura de Kabu",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "motostoke-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/08-motostoke-mission-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "turffield-stadium-setor-1",
+      "name": "Estádio de Turffield · Saguão verde",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "turffield-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/11-turffield-lobby-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "turffield-stadium-setor-2",
+      "name": "Estádio de Turffield · Corredor de currais dos Wooloo",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "turffield-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/11-turffield-mission-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "turffield-stadium-setor-3",
+      "name": "Estádio de Turffield · Arena de Milo",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "turffield-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/11-turffield-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "hulbury-stadium-setor-1",
+      "name": "Estádio de Hulbury · Saguão azul",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "hulbury-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/12-hulbury-lobby-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "hulbury-stadium-setor-2",
+      "name": "Estádio de Hulbury · Passarelas e válvulas",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "hulbury-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/12-hulbury-mission-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "hulbury-stadium-setor-3",
+      "name": "Estádio de Hulbury · Arena de Nessa",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "hulbury-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/12-hulbury-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-stadium-setor-1",
+      "name": "Estádio de Hammerlocke · Recepção de Rose e elevador",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "hammerlocke-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/15-hammerlocke-estadio-recepcao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "hammerlocke-stadium-setor-2",
+      "name": "Estádio de Hammerlocke · Arena de Raihan",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "hammerlocke-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/15-hammerlocke-estadio-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side-stadium-setor-1",
+      "name": "Estádio de Stow-on-Side · Recepção e balcões",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "stow-on-side-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/17-stow-on-side-estadio-recepcao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side-stadium-setor-2",
+      "name": "Estádio de Stow-on-Side · Calha de xícaras · Sword / Bea",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "stow-on-side-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/17-stow-on-side-estadio-missao-sword-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side-stadium-setor-3",
+      "name": "Estádio de Stow-on-Side · Calha de xícaras · Shield / Allister",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "stow-on-side-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/17-stow-on-side-estadio-missao-shield-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "stow-on-side-stadium-setor-4",
+      "name": "Estádio de Stow-on-Side · Arena compartilhada · Bea ou Allister",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "stow-on-side-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/17-stow-on-side-estadio-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "ballonlea-stadium-setor-1",
+      "name": "Estádio de Ballonlea · Recepção e acesso à prova",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "ballonlea-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/18-ballonlea-estadio-recepcao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "ballonlea-stadium-setor-2",
+      "name": "Estádio de Ballonlea · Palco do quiz de Opal",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "ballonlea-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/18-ballonlea-estadio-quiz-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "ballonlea-stadium-setor-3",
+      "name": "Estádio de Ballonlea · Arena de Opal",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "ballonlea-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/18-ballonlea-estadio-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium-setor-1",
+      "name": "Estádio de Circhester · Recepção e entrada da prova",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "circhester-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/19-circhester-estadio-recepcao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium-setor-2",
+      "name": "Estádio de Circhester · Circuito de armadilhas · Sword / Pedra",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "circhester-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/19-circhester-estadio-missao-sword-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium-setor-3",
+      "name": "Estádio de Circhester · Circuito de armadilhas · Shield / Gelo",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "circhester-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/19-circhester-estadio-missao-shield-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium-setor-4",
+      "name": "Estádio de Circhester · Arena de Gordie · Sword",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "circhester-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/19-circhester-estadio-arena-sword-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "circhester-stadium-setor-5",
+      "name": "Estádio de Circhester · Arena de Melony · Shield",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "circhester-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/19-circhester-estadio-arena-shield-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-stadium-setor-1",
+      "name": "Estádio de Wyndon · Saguão da Liga",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "wyndon-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/24-wyndon-estadio-saguao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-stadium-setor-2",
+      "name": "Estádio de Wyndon · Vestiário",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "wyndon-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/24-wyndon-estadio-vestiario-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-stadium-setor-3",
+      "name": "Estádio de Wyndon · Arena da Copa e da final",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "wyndon-stadium",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/24-wyndon-estadio-arena-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-station-setor-1",
+      "name": "Estação de Wyndon · Saguão e acesso à escada",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "wyndon-station",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/26-wyndon-estacao-saguao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "wyndon-station-setor-2",
+      "name": "Estação de Wyndon · Desembarque da escada e monotrilho",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "wyndon-station",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/26-wyndon-estacao-monotrilho-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "rose-tower-setor-1",
+      "name": "Rose Tower · Recepção • 1F",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "rose-tower",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/27-rose-tower-recepcao-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "rose-tower-setor-2",
+      "name": "Rose Tower · Elevador amplo",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "rose-tower",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/27-rose-tower-elevador-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "rose-tower-setor-3",
+      "name": "Rose Tower · Cobertura • Oleana",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "rose-tower",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/27-rose-tower-oleana-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "energy-plant-setor-1",
+      "name": "Usina de Energia de Hammerlocke · Chegada e passarela",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "energy-plant",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/28-hammerlocke-usina-chegada-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "energy-plant-setor-2",
+      "name": "Usina de Energia de Hammerlocke · Plataforma de Rose",
+      "island": "Campanha base",
+      "status": "design",
+      "parent": "energy-plant",
+      "note": "Setor do desenho aprovado. Não confirma entrada ou batalha na instalação.",
+      "evidence": [
+        {
+          "label": "Geometria aprovada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/28-hammerlocke-usina-rose-v1.json"
+        }
+      ]
+    },
+    {
+      "id": "magnolia-lake",
+      "name": "Lago da casa de Magnolia",
+      "island": "Campanha base",
+      "parent": "rota-2",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "slumbering-weald-ruins",
+      "name": "Ruínas de Slumbering Weald",
+      "island": "Campanha base",
+      "parent": "slumbering-weald",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "galarian-star-tournament",
+      "name": "Torneio das Estrelas de Galar",
+      "island": "Campanha base",
+      "parent": "wyndon-stadium",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "dynamax-adventures",
+      "name": "Dynamax Adventures",
+      "island": "Crown Tundra",
+      "parent": "max-lair",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "mustard-court",
+      "name": "Quadra de Mustard",
+      "island": "Isle of Armor",
+      "parent": "master-dojo",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    },
+    {
+      "id": "freezington-base",
+      "name": "Base de Peony em Freezington",
+      "island": "Crown Tundra",
+      "parent": "freezington",
+      "status": "planned",
+      "note": "Subárea ou atividade do original. Acesso nesta versão do Blue ainda não confirmado.",
+      "evidence": []
+    }
+  ]
+}

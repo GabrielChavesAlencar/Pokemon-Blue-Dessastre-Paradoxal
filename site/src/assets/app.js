@@ -1,3 +1,4 @@
+import {hisuiNotice,hisuiGuide,loadHisuiDex,hisuiDexPage} from './hisui.js';
 import {campaignEvidencePanel} from './campaign-evidence.js';
 import {bindHomeMap} from './home-map-interaction.js';
 import {bindHomeLegendaries} from './home-legendaries.js';
@@ -59,6 +60,7 @@ async function render(scroll=false){
   clearBattleTeamTabs();
   disposeHome();disposeHome=()=>{};
   const id=++renderId;const url=new URL(location.href);const parts=url.pathname.split('/').filter(Boolean);const section=parts[0]??'home';const route=section==='pokedex'&&parts[1]?'pokemon':section;
+  const selectedHisui=(url.searchParams.get('regiao')||url.searchParams.get('region')||'').toLowerCase()==='hisui';
   const identity=[route,parts[1],url.searchParams.get('regiao'),url.searchParams.get('visao')].join('/');
   if(main.dataset.identity!==identity){state=initial();if(['paradox','future'].includes(url.searchParams.get('grupo')))state.group=url.searchParams.get('grupo');if(url.searchParams.get('pokemon'))state.locationQ=model?.byId.get(url.searchParams.get('pokemon'))?.name??url.searchParams.get('pokemon');state.form=url.searchParams.get('forma')??'';state.generation=url.searchParams.get('geracao')??'';}
   main.dataset.identity=identity;currentRoute=route;currentBase=null;currentEffective=null;
@@ -73,6 +75,9 @@ async function render(scroll=false){
       disposeHome=()=>{disposeMap();disposeLegends();};
       setPage('Início');
     }
+    else if(route==='hisui'&&!parts[1]){main.innerHTML=hisuiGuide();setPage('Hisui · Em planejamento');}
+    else if(!parts[1]&&selectedHisui&&['historia','guias'].includes(route)){main.innerHTML=hisuiGuide(route);setPage((route==='historia'?'História':'Guias')+' de Hisui');}
+    else if(route==='pokedex'&&selectedHisui){const dex=await loadHisuiDex();if(id!==renderId)return;currentRoute='hisui-pokedex';main.innerHTML=hisuiDexPage(dex,model,url.searchParams);setPage('Pokédex de Hisui');}
     else if(route==='pokedex'){main.innerHTML=pokedex(model,state,favorites);setPage('Pokédex');}
     else if(route==='pokemon'){
       const base=model.byId.get(decodeURIComponent(parts[1]).toUpperCase());if(!base)throw new Error('not-found');
@@ -84,7 +89,7 @@ async function render(scroll=false){
     }else if(route==='status-implementacao'&&!parts[1]){
       const status=await loadImplementationStatus();if(id!==renderId)return;
       main.innerHTML=implementationStatusPage(status,url.searchParams.get('visao'));setPage('Status de implementação');
-    }else if(!parts[1]&&['treinadores','chefes','liga'].includes(route)&&url.searchParams.get('visao')!=='anterior'){
+    }else if(!parts[1]&&['treinadores','chefes','liga'].includes(route)&&(url.searchParams.get('visao')!=='anterior'||selectedHisui)){
       const data=await loadBattleCatalog();if(id!==renderId)return;
       const kinds={treinadores:'trainer',chefes:'boss',liga:'league'};
       const titles={treinadores:'Treinadores',chefes:'Líderes de ginásio e chefes',liga:'Elite Four e Campeões'};
@@ -97,7 +102,7 @@ async function render(scroll=false){
       main.innerHTML=battleCatalogPage(data,{url,kind,model,planning});
       const evidence=campaignEvidencePanel(data,battleCatalogRegion(data,url,kind),kind);
       if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
-      main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
+      if(!selectedHisui)main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
       setPage(titles[route]);
     }else if(route==='pendencias'){
       const pending=await loadPendingRegions();if(id!==renderId)return;
@@ -225,6 +230,11 @@ async function render(scroll=false){
       const key=(url.searchParams.get('regiao')||'decades').toUpperCase();
       const evidence=data?campaignEvidencePanel(data,key,'map'):'';
       if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
+    }
+    if(!parts[1]&&!(selectedHisui&&['historia','guias','pokedex'].includes(route))&&
+       (selectedHisui||!url.searchParams.has('regiao')&&!url.searchParams.has('region'))){
+      const panel=hisuiNotice(route,{selected:selectedHisui});
+      if(panel)main.insertAdjacentHTML('beforeend','<div class="container">'+panel+'</div>');
     }
   }catch(error){
     main.innerHTML=`<div class="container">${empty(error.message==='not-found'?'Este caminho ainda não foi descoberto.':'Não foi possível abrir esta página.',error.message==='not-found'?'Volte ao início e encontre um novo destino.':'Tente recarregar a página em alguns instantes.')}<div class="load-more"><a class="button button-primary" href="/">Voltar ao início ${icon('arrow')}</a></div></div>`;setPage('Página não encontrada');
