@@ -103,4 +103,5 @@ def prepare(*, mapinfos_bytes, registry_bytes, approval, inventory, candidates,
                   "original_index_sha256": inventory["mapinfos_sha256"],
                   "candidate_index_sha256": sha256(blob).hexdigest(),
                   "existing_rows_preserved": len(previous), "rows_added": len(additions),
+                  "added_map_ids": dict(reserved),
                   "index_written": False}

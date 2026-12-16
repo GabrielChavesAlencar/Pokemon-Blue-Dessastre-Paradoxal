@@ -1,0 +1,5 @@
+# HS47 — Candidato único para os três mapas do prólogo
+
+O código de QA reúne Jubilife, o alojamento e o térreo do Galaxy Hall com o índice aditivo HS46. A saída é um pacote em memória, com arquivos de nomes simbólicos e um manifesto de hashes. O terreno de origem permanece intacto. Os 13 pontos de história incluem ações que só aceitam comprovantes de início, chegada ou arremesso e portanto não ganham páginas de evento comuns. As quatro páginas de porta são geradas separadamente; nenhuma pode tomar o ID ou a posição de um ponto de história. A chegada não pode cair sobre outra porta ou evento físico.
+
+Os três IDs no índice e nos mapas candidatos precisam coincidir com as reservas revisadas, todos da mesma cópia de QA. O verificador do índice e os comprovantes de terreno, posições e portas ainda são obrigatórios; a composição não inferirá um ID, não abre acesso a Hisui e não instala ou escreve dados/saves. Esse candidato é só código, não um pacote já produzido. Não foram executados testes nem aberto o motor.
