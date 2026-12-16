@@ -86,6 +86,16 @@ module Hisui
       exchange("story:8:restore-wall:fragment-return", {id => 1}, {})
     end
 
+    def use_red_chain_once(args)
+      return :unavailable unless args[:mission] == 17 && args[:key] == "first" &&
+                                 args[:place] == "temple-of-sinnoh" && args[:battle_key] == "first_legend" &&
+                                 @current_map.call == args[:map_id] && @port.bind(args[:map_id]) &&
+                                 @port.progress.fact?("red_chain")
+      id = item_id("red_chain")
+      return :unbound_item unless id
+      exchange("story:17:first:red_chain", {id => 1}, {})
+    end
+
     def cogita_wood(args)
       return nil unless args[:mission] == 26 && args[:key] == "wood" && args[:place] == "cogita-tent" &&
                         @current_map.call == args[:map_id] && @port.bind(args[:map_id])

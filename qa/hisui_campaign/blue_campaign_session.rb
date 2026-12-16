@@ -15,6 +15,7 @@ require_relative "blue_highlands_quest"
 require_relative "blue_icelands_quest"
 require_relative "blue_disaster_quest"
 require_relative "blue_lake_journey"
+require_relative "blue_coronet_climax"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -154,6 +155,11 @@ module Hisui
         @lake_journey = BlueLakeJourney.new(port: @port, inventory: @inventory,
           live: method(:live_event?), **options_for(options, :lake_journey))
         handlers = @lake_journey.story_handlers(handlers)
+      end
+      if options.key?(:coronet_climax)
+        @coronet_climax = BlueCoronetClimax.new(port: @port, battles: @battle, inventory: @inventory,
+          live: method(:live_event?), **options_for(options, :coronet_climax))
+        handlers = @coronet_climax.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
