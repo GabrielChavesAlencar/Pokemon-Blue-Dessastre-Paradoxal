@@ -9,7 +9,7 @@ const badge={catalog:'Catálogo da fonte',pilot:'Dados do piloto',scenario:'Some
   'device-preview':'Prévia jogável no Android',qa:'Teste parcial no Windows',reference:'Subárea de referência'};
 const atlasBadges={...badge,source:'Programação parcial',planned:'Roadmap',design:'Arte aprovada',
   'installed-preview':'Incluído na prévia Android'};
-const badgesFor=region=>region==='galar'?{...atlasBadges,qa:'Checagem parcial em QA'}:region==='alola'?atlasBadges:badge;
+const badgesFor=region=>region==='galar'?{...atlasBadges,qa:'Checagem parcial em QA'}:['alola','paldea'].includes(region)?atlasBadges:badge;
 const areaBadge=(region,a)=>badgesFor(region)[a.status];
 const guides={sinnoh:'/sinnoh?aba=areas',unova:'/unova/areas'};
 const pageSize=18;
@@ -135,7 +135,7 @@ export function regionalLocationPage(data,region,model,search) {
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}
       <input type="search" name="busca" value="${esc(q)}" placeholder="Busque uma área ou um Pokémon…" aria-label="Buscar área ou Pokémon" maxlength="100"/></label>
       <label class="select-field"><span>Dados</span><select name="tipo" aria-label="Filtrar por dados">${[['todos','Todas as áreas'],['tabelas','Com tabela'],['referencias','Com referências'],['sem-tabela','Sem tabela']].map(([id,label])=>`<option value="${id}"${kind===id?' selected':''}>${label}</option>`).join('')}</select></label>
-      ${entry.islands?`<label class="select-field"><span>${region==='galar'?'Área ou expansão':'Ilha ou grupo'}</span><select name="ilha">${choice('','Todos os grupos',island)}${entry.islands.map(i=>choice(i,i,island)).join('')}</select></label>
+      ${entry.islands?`<label class="select-field"><span>${region==='alola'?'Ilha ou grupo':'Área ou expansão'}</span><select name="ilha">${choice('','Todos os grupos',island)}${entry.islands.map(i=>choice(i,i,island)).join('')}</select></label>
       <label class="select-field"><span>Estado</span><select name="estado">${choice('','Todos os estados',status)}${atlasStatuses.map(id=>choice(id,labels[id],status)).join('')}</select></label>`:''}
       <button class="button button-secondary" type="submit">Filtrar</button>
     </form><div class="results-heading"><span><b>${visible.length}</b> áreas encontradas</span>${currentGuide?`<a class="text-link" href="${currentGuide}">Consultar o guia ${icon('arrow')}</a>`:''}</div>

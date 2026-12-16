@@ -12,7 +12,7 @@ const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilo
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
 
-export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,alola,galar,events={schema:1,regions:{}}}) {
+export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,alola,galar,paldea,events={schema:1,regions:{}}}) {
   const johtoRows = pilotRows(johto);
   const knownJohto = new Set(johtoRows.map(r=>key(r.name)));
   const gifts = unovaGift.events?.find(evt=>evt.event_key==='UNOVA_U07_STARTER_GIFT'||evt.key==='UNOVA_U07_STARTER_GIFT'||evt.id==='UNOVA_U07_STARTER_GIFT');
@@ -35,7 +35,7 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
   };
   if(events.schema!==1||!events.regions)throw new Error('Invalid regional events catalog');
   const allowedLink=url=>typeof url==='string'&&/^https:\/\/github\.com\/GabrielChavesAlencar\/Pokemon-Blue-Dessastre-Paradoxal\/(?:blob\/[a-f0-9]{40}\/|actions\/runs\/\d+)/.test(url);
-  const atlases={alola,galar};
+  const atlases={alola,galar,paldea};
   for(const [region,atlas] of Object.entries(atlases)){
     if(!atlas)continue;
     const title=names[region];
@@ -93,7 +93,7 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
     output[region]={name:names[region],areas,...(atlas?{
       edition:atlas.edition,islands:atlas.islands,projectCount:atlas.projectCount,scopeLabel:atlas.scopeLabel,
       references:atlas.references.filter(r=>r.label&&
-        (allowedLink(r.url)||/^https:\/\/(?:www\.pokemon\.com|swordshield\.pokemon\.com|bulbapedia\.bulbagarden\.net)\//.test(r.url)))
+        (allowedLink(r.url)||/^https:\/\/(?:www\.pokemon\.com|swordshield\.pokemon\.com|scarletviolet\.pokemon\.com|bulbapedia\.bulbagarden\.net)\//.test(r.url)))
     }:{})};
   }
   return {schema:1,kalosRevision:kalos.revision,regions:output};
@@ -101,12 +101,12 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
 
 export async function buildRegionalLocations(siteRoot,dist,sinnoh,unova) {
   const read=async name=>JSON.parse(await readFile(resolve(siteRoot,'public/data',name+'.json'),'utf8'));
-  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift,events,alola,galar]=await Promise.all([
+  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift,events,alola,galar,paldea]=await Promise.all([
     read('kanto'), read('johto-pilot'), read('johto-preview'), read('hoenn-pilot'), read('kalos-locations-preview'),
     readFile(resolve(siteRoot,'../data/regions/unova-u07-nuvema-events.json'),'utf8').then(JSON.parse),
-    read('regional-event-locations'), read('alola-atlas'), read('galar-atlas')
+    read('regional-event-locations'), read('alola-atlas'), read('galar-atlas'), read('paldea-atlas')
   ]);
-  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events,alola,galar});
+  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events,alola,galar,paldea});
   await writeFile(resolve(dist,'data/regional-locations.json'),JSON.stringify(data));
   return Object.fromEntries(Object.entries(data.regions).map(([id,r])=>[id,r.areas.length]));
 }
