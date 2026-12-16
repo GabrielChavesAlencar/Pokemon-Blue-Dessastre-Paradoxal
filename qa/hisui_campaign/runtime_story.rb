@@ -50,10 +50,20 @@ module Hisui
         return :hisui_not_ready unless current.equal?(step)
       end
 
+      battle_key = step["battle"]
+      fight = if id == 21
+                # Bind the reviewed cave event to its own pending opponent.
+                # If no match exists, stop before native preflight or battle.
+                @port.progress.selected_fight(id, step_key: step_key)
+              else
+                @catalog.fight(battle_key, clan: @port.progress.clan)
+              end
+      return :hisui_unbound if id == 21 && !(fight.is_a?(Hash) && fight["species"] == battle_key.to_s.upcase)
+
       args = {
         mission: id, key: step_key, map_id: map_id, event_id: event_id, place: place, actor: step["actor"],
         requirements: Array(step["requires"]).dup.freeze, grants: Array(step["grant"]).dup.freeze,
-        battle_key: step["battle"], fight: @catalog.fight(step["battle"], clan: @port.progress.clan)
+        battle_key: battle_key, fight: fight
       }.freeze
       @busy = true
       begin
