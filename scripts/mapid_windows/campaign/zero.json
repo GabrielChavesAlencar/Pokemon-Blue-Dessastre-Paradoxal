@@ -1,0 +1,418 @@
+{
+  "files": {
+    "Data/Map8002.rxdata": {
+      "before": "0489e0ad9864e561d1ea1bd8a7e672b2394717addc741fea56eec35ef1a44714",
+      "after": "23b717b9b41e592ba72d170a3b6879cb6820cbcec05193c04bc87f9ebab03013"
+    },
+    "Data/Map8050.rxdata": {
+      "before": null,
+      "after": "32756b62533586926a55526dbb2bfe24fc6f8ead02f5743ca159f78f9747ae6c"
+    },
+    "Data/Map8051.rxdata": {
+      "before": null,
+      "after": "5a7c2c61444372e8a906540739559aa16db9ffdef9bbe7e79e0d1abb8ce478af"
+    },
+    "Data/Map8052.rxdata": {
+      "before": null,
+      "after": "221134bae4b32b38d7754094464493f3c199ff5120a89f2b9ff177271ac2300e"
+    },
+    "Data/Map8053.rxdata": {
+      "before": null,
+      "after": "c5f44d18e468adfb6f24cbaf0f1715f3a4cea7a6e25b6376f9f45a1fd85592a8"
+    },
+    "Data/Map8054.rxdata": {
+      "before": null,
+      "after": "be4f8ab2f032b178c8bd987a102ea254abc3e5795975d9ceb358a2f85c7c3137"
+    },
+    "Data/Map8055.rxdata": {
+      "before": null,
+      "after": "6bbc183402fee8a529141534892c7e5865f26de75e78e2a268f02d04ed9e70c5"
+    },
+    "Data/Map8056.rxdata": {
+      "before": null,
+      "after": "f9d2de70e2b673bbb6190510e2bde37dd4fcac508aefa0be9b8a3be8911d8d7b"
+    },
+    "Data/MapIDRegional.rb": {
+      "before": "aa55b89c5ee427b24ef42f33b5a3a77bf89ebe9a2b1ae166103295f01a720892",
+      "after": "a01c6cf462941e28f8c853b3a647f8786c686bf6603bb113c6dca9a343b88bdb"
+    },
+    "Data/MapIDZero.rb": {
+      "before": null,
+      "after": "21b60d56b1c7f145b66a72c0baeb896f20d37dd5439b3f89742b99ea6f3afbb6"
+    },
+    "Data/MapInfos.rxdata": {
+      "before": "6164115ee36b98cb1e369cc829e638d3b748a8e855229ba784a6db809b712bb9",
+      "after": "ab75404ef50bf8a65bede5d8e7b30e085d4ad02265db6dddb982d922ffbbc8bc"
+    },
+    "Data/PluginScripts.rxdata": {
+      "before": "f876175c92df1eab0f06fc88a802b7539ba3c678700341575a78e3011f1ee315",
+      "after": "9394f6876a5cd64026e5ce26686dabead9195cacc19f352821831655f9c8ee18"
+    },
+    "Data/Scripts.rxdata": {
+      "before": "57cb33000dd0f098aa40c3fa51bcf92e4f4d18f6892c15d2b7f3e744151c8869",
+      "after": "24e313d4634e5a1befac95cad5487a36ccaa373349385c7fe6577e59aa206135"
+    },
+    "Data/Tilesets.rxdata": {
+      "before": "25bc8d224d1041f10ce37dc9a88a858a83648ca256422fe7034873d62b6e6cab",
+      "after": "8723b13f2d4a796b512da2ce035bb3d01e4fa5d1dea0e8be1e33f6660b217a12"
+    },
+    "Data/blue-windows-unova-native-receipt.json": {
+      "before": "198668715f5da0c410357eec06e8b8c8d4c3a3b1e846bf2223b158a673131a18",
+      "after": "02897d04cd129b130b1ff4e3ef8ff5c09a313bf75548275624b3e3a1209f9e0f"
+    },
+    "Graphics/Characters/trainer_PALDEA_QA_ZERO_SADA.png": {
+      "before": null,
+      "after": "0bfcf997394bc6f5c5c68a71f63ae1ceb41d3d9762af13c97914c846a88c6d53"
+    },
+    "Graphics/Characters/trainer_PALDEA_QA_ZERO_TURO.png": {
+      "before": null,
+      "after": "faed52b3c2e331c9393fa3fc137a6421ffea71fb0327ca995a153aa63d74a3e7"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/000.png": {
+      "before": null,
+      "after": "b5304e97d2633f881141f7136f3332ec0f2966162657ce91e1e871d95ba72539"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/001.png": {
+      "before": null,
+      "after": "5c122efa837488d2e3e47c6c2073cd880d4f60dc4564f1ee9a049cb934950598"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/002.png": {
+      "before": null,
+      "after": "65f409eb849c08f7278c9ed1a3d3410fb067066000ef89897ce3abe526ef6a52"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/003.png": {
+      "before": null,
+      "after": "0a424d91e1b23d78a9dcc2750934e4d5b935e6d0755fe47a99f2315ee85c9d55"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/004.png": {
+      "before": null,
+      "after": "7c62093e4a3919e580850203052879f4cfea01453f28aedba09ced496f49f12d"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/005.png": {
+      "before": null,
+      "after": "4629ede128c328be35fcba17ecc835ed69c74f828faa39388503636e5757d05d"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/006.png": {
+      "before": null,
+      "after": "2c1f050ee39cde2ba0365902506eb274bb3f022661623807f4d445eeca038efc"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/007.png": {
+      "before": null,
+      "after": "a4c53386599bc360043349d621fe438b96203d28918a4bd676e1d2f8f5450145"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/008.png": {
+      "before": null,
+      "after": "d06ce8b7beafeaff3f701700f0116e847f0ef2db4f64943a4655546fb2a66a29"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/009.png": {
+      "before": null,
+      "after": "9a6f85226ad2554184f8f98812d48ffd8075c090b6689dd81b6b8a38035afb0a"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/010.png": {
+      "before": null,
+      "after": "4b00bc5183ada609415ba046a3782e0947ae9624ae62b4899b9ca544a9493b08"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/011.png": {
+      "before": null,
+      "after": "6335fb3c694aa296aa237bceb7d6d46468cd2ae8b6eb63e7f867807d3a4b3ac5"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/012.png": {
+      "before": null,
+      "after": "285a733fe60dfdb2b1adee1fad7962f9f4d03cad296d7681f32b23fd6e4ea15e"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/013.png": {
+      "before": null,
+      "after": "77c7f5c6bd56e504aec41502fb89f66d16317bb8389efb58272806ad023bf91c"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/014.png": {
+      "before": null,
+      "after": "bce9bbf10f83f7cdd85de071b8b95d8b8f61659ca05b408ed19a02efefe19b22"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/015.png": {
+      "before": null,
+      "after": "3be5c9257a15ce69f83a37048f2e08f221afcf6b9a7bebf78fc1f82451d4dc87"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/016.png": {
+      "before": null,
+      "after": "1b449d18b6daf2e3ebea09970b9b8d4900bc83f5beeceb809c9cb30e2b4ab6a7"
+    },
+    "Graphics/Pictures/PaldeaApproved8050/017.png": {
+      "before": null,
+      "after": "ecaabd827bcd97918237cddcb0cdce24f075d500d285963ed201ee61217699fa"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/000.png": {
+      "before": null,
+      "after": "5352a7daebfaa8e23295a39aee0b72d0ae51dfbbe07199bb671d1a5e549dec4f"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/001.png": {
+      "before": null,
+      "after": "ba66745e7e34951e677bb16fdfcf0eec65eb57ef88232d5d571a9e935d134e18"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/002.png": {
+      "before": null,
+      "after": "6cc342bd3a5352b9de43804d103ff0438b8121d43aec6c239c750b056bdb1f34"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/003.png": {
+      "before": null,
+      "after": "633c92011cec62fd7a7f37d705690bc93b397465b331db31622b336535c4077f"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/004.png": {
+      "before": null,
+      "after": "ee64fcbaf195118e3abec9944d7966e833ad7ae4801aca5f96f9e6f104426fff"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/005.png": {
+      "before": null,
+      "after": "dd638616de6ddc3ee3fdf5acfdf0d39cfa212cf43582e009c1698e4defcc292a"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/006.png": {
+      "before": null,
+      "after": "96a2d1a3800088af45e77f1fd89b28d3ffe537dc57110eda01b8e3b3e5877d6f"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/007.png": {
+      "before": null,
+      "after": "f6675cf37fdcbd1a6eaf7d87fa6764ff998d510ebaec207fecc14bde7c446a26"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/008.png": {
+      "before": null,
+      "after": "6bb38896d82431390afddddbbacabe66de5a73585516fbeafd636f9b6000b4f6"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/009.png": {
+      "before": null,
+      "after": "5622f94e20cedd5665d7d95766452ecb6e57b2e3a6b5510cd80d88d7e6e376af"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/010.png": {
+      "before": null,
+      "after": "54ff9890b93ec1d56b1b413ca4200f23ddaf2b6035ffde6a6d5447c124fa9235"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/011.png": {
+      "before": null,
+      "after": "f76247b24337a1188dc996ef2f6ce3205e3379c742d8cb6694e815798063a8e8"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/012.png": {
+      "before": null,
+      "after": "88269376e4e8ea8513a53677e70e6e3c9bddf2e55acbb52b4e2972f259b3bdf9"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/013.png": {
+      "before": null,
+      "after": "8cbea0258d40b7de2c1629f55218b4d2a34fc09626083c27914e7e85530546e0"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/014.png": {
+      "before": null,
+      "after": "60d8f0810a25b9258907bea6a62f285f1cac474867ec6aef6164042d9e76e239"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/015.png": {
+      "before": null,
+      "after": "59a47d42641722d3e3f3405f029c35a89e182b2ae415f594f9b7b8f51c867b4f"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/016.png": {
+      "before": null,
+      "after": "6e7ea6aa7f552dc2a361fe7ed630941641476042ab8a6b400fd7b01c6c94b045"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/017.png": {
+      "before": null,
+      "after": "8dbe38ba1c612a9f4a8f4f6c18c1ff7720a5a18ebeee2b570cd3d1cd294886e0"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/018.png": {
+      "before": null,
+      "after": "394221953c8910834be0bea00587fd27c0f3395ebb524b3280f6fc86e59b85eb"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/019.png": {
+      "before": null,
+      "after": "ac8fc90a890d28839f1c5a9134e00beddd49aa630d295539fa44cde1dea8089d"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/020.png": {
+      "before": null,
+      "after": "c1e0f801b8ecab0ea29008108d17d9598ac2e3a6f74cfafef061188ad5264ee2"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/021.png": {
+      "before": null,
+      "after": "e90f8c6decfd440f93216f9374134778e0d98fd6c6f1cacc30c3a1322dd648e2"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/022.png": {
+      "before": null,
+      "after": "5cc6bdcdeddbf1c2dd88583163e65be76ee9531dcbb68c9b52b70fce64c668ad"
+    },
+    "Graphics/Pictures/PaldeaApproved8051/023.png": {
+      "before": null,
+      "after": "ec4ab80cbf375ef11376c6c6fe4f2c2ddb98b0a4ed1769d18f5f6c16a5d711a5"
+    },
+    "Graphics/Pictures/PaldeaApproved8052/000.png": {
+      "before": null,
+      "after": "64cbca7e2e9372adc7ea0bcfc29f57178a8eb57290bbe39bcebc441a3ca799ef"
+    },
+    "Graphics/Pictures/PaldeaApproved8052/001.png": {
+      "before": null,
+      "after": "f2c50c47103fe68551a7151d252cfe5e723e3fd447533b058703e9534abda499"
+    },
+    "Graphics/Pictures/PaldeaApproved8052/002.png": {
+      "before": null,
+      "after": "73b2e61b74852708996d5f3675a67c803b018855f4eedd743faa57ffe6ea10ff"
+    },
+    "Graphics/Pictures/PaldeaApproved8052/003.png": {
+      "before": null,
+      "after": "209c4a77a33fc3abd89ceed100fe5267ea2188866b48267236794f87bbd83bce"
+    },
+    "Graphics/Pictures/PaldeaApproved8053/000.png": {
+      "before": null,
+      "after": "f0cef81a6f18abe129c594cc116dfdf6f57c8e2889c90066b7f02d95f751c891"
+    },
+    "Graphics/Pictures/PaldeaApproved8053/001.png": {
+      "before": null,
+      "after": "e9ae1e2fa5968a77245fa089c7c26e046584f699f36899509b2ac412b9fe0476"
+    },
+    "Graphics/Pictures/PaldeaApproved8053/002.png": {
+      "before": null,
+      "after": "8b984f0e23517d113deab1f5e9a31c77009dcf82659e5a1bec7538eaa8b7894f"
+    },
+    "Graphics/Pictures/PaldeaApproved8053/003.png": {
+      "before": null,
+      "after": "00c56bd750cede18a0ed9796ef0515ab9f4104b2d962738398ad6f2a76704f02"
+    },
+    "Graphics/Pictures/PaldeaApproved8054/000.png": {
+      "before": null,
+      "after": "31d5caec1d7a044a9081497ed0254610f6ab87bfd5fcd17c44e2bb68cc1d1c91"
+    },
+    "Graphics/Pictures/PaldeaApproved8054/001.png": {
+      "before": null,
+      "after": "f8793761339ab469b351544277b293833deaebd1a295fe2cb2ecfd6b2f6913c5"
+    },
+    "Graphics/Pictures/PaldeaApproved8054/002.png": {
+      "before": null,
+      "after": "3c713928c1c38b83636a79ce772f600dd13fe3d4e482c431165b384218c56020"
+    },
+    "Graphics/Pictures/PaldeaApproved8054/003.png": {
+      "before": null,
+      "after": "eab7e840b7041ff74938f3b352486f4e35c8acea03c517e713b2fd15d3ace939"
+    },
+    "Graphics/Pictures/PaldeaApproved8055/000.png": {
+      "before": null,
+      "after": "c8956badc2c0e5f4327698e037831dc4723db168cb42b7addc1048a4013cd189"
+    },
+    "Graphics/Pictures/PaldeaApproved8055/001.png": {
+      "before": null,
+      "after": "adfb7803cef1d663c9625f0ce8bf019e552e1ed3c3e4237082e569e799378c0c"
+    },
+    "Graphics/Pictures/PaldeaApproved8055/002.png": {
+      "before": null,
+      "after": "82a63857867183bc0a43146fd32557169d902228cc2e5f695f0a64c0ad98dd6e"
+    },
+    "Graphics/Pictures/PaldeaApproved8055/003.png": {
+      "before": null,
+      "after": "87dcbd71468e38373c027c8ccfa5726323b6f9aca2492ac145699ad19f8e2976"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/000.png": {
+      "before": null,
+      "after": "7196ad796a1cce4f83b1890143c8fc7577ee708bb7e81228232311fc554221eb"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/001.png": {
+      "before": null,
+      "after": "e55a73dc8d0e5fb9629f55543ac2b07ee860d724e5ecc7b4cc57503dcacaa988"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/002.png": {
+      "before": null,
+      "after": "b5b453139567b808ed824b75aa938bb17255acc62195db7c725fff529b3a40b6"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/003.png": {
+      "before": null,
+      "after": "c025a958805c7ef6d7d9247922fcaa306689b7f5e22b6fef7466cc7ab5782985"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/004.png": {
+      "before": null,
+      "after": "0580b3709c89e9b38bd4dc7d0b120fa1f264fe9272c3b1413f0df8677daefcb2"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/005.png": {
+      "before": null,
+      "after": "cd76c25dd3c9ee1c4663c8d15dfad658a105718852e5aaad23032cd2fe2d111c"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/006.png": {
+      "before": null,
+      "after": "555880d7b882846b4f60eb156a7291b2ce7015501616bdd3973bc581c14853c6"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/007.png": {
+      "before": null,
+      "after": "0fb8cf1252e9c9a00bf9fe0dd411a4893f45eca48cc67892519e4d112d0801c7"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/008.png": {
+      "before": null,
+      "after": "6efaf16dcc070b93db73b8056f3467fb641d3d58aa5a78d172eb5f0e89e3021b"
+    },
+    "Graphics/Pictures/PaldeaApproved8056/009.png": {
+      "before": null,
+      "after": "818a27c3cfdb64f79b91a31e179cfd41667fdadf2ef1968331235caa45b3390e"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8050.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8051.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8052.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8053.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8054.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8055.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Tilesets/PaldeaApprovedGeometry8056.png": {
+      "before": null,
+      "after": "4d5c985338f1d1446a4f82e8c3c94149ecf0466d71568552eee7b021706e5739"
+    },
+    "Graphics/Trainers/PALDEA_QA_ZERO_SADA.png": {
+      "before": null,
+      "after": "32f3833e9f0529ca27065f5b410034a873c880860010ee093155d67959c5d4b8"
+    },
+    "Graphics/Trainers/PALDEA_QA_ZERO_TURO.png": {
+      "before": null,
+      "after": "9770ab8c524dd559482b4af37e59bd26693855ecbc36821734ed77d1aba95979"
+    },
+    "Plugins/ZZZZ Blue Story and Presentation/RegionStart.rb": {
+      "before": "a1013abfd6728f69f611962e1f6d10b6741d764763894dc0073592e9dcf11afe",
+      "after": "fbe94a6c703cc6bc934665a0887a4480bfada2f8ae9715cfb847df7050058c06"
+    }
+  },
+  "paths": {
+    "8050": [
+      129,
+      3
+    ],
+    "8051": [
+      46,
+      6
+    ],
+    "8052": [
+      48,
+      2
+    ],
+    "8053": [
+      48,
+      2
+    ],
+    "8054": [
+      22,
+      2
+    ],
+    "8055": [
+      18,
+      2
+    ],
+    "8056": [
+      85,
+      6
+    ]
+  },
+  "external_links_missing": [
+    8050
+  ],
+  "gameplay": false
+}

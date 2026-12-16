@@ -31,3 +31,7 @@ A etapa asado sucede west. Usa o ZIP local 16924293505 e a arte cavernas/a08-her
 ## Caminho das Lendas
 
 A etapa legends sucede asado. Precisa das artes de e0634cac, com nomes e hashes em legends.py. Na pasta dot-titans-windows-20261216 ficam os arquivos mapa.png de cada setor, renomeados com o nome do diretório e extensão .png. As fontes de regras e geometria são da revisão 3029edc0. O gerador confere as 27 posições no candidato. O teste Ruby lê as posições montadas e verifica as sequências, os resultados simulados, a proteção contra avanço em derrota, o laboratório e o duelo com Arven. A entrada no norte da Província Oeste 1 percorre o gramado ao lado da estrada, sem atravessar a água. Permanecem sem ligação externa as duas áreas 8023 e 8036. Teste de marcha e de batalha no motor pendente.
+
+### Área Zero
+
+Depois de `legends`, use a etapa `zero` com o mesmo executor. O plano `zero.json` cobre 95 arquivos, com quatro entradas originais em `paldea/` e nove imagens locais identificadas pelo SHA-256 em `dot-zero-windows-20261216/`. A reversão antecede a de `legends`. No ensaio, a auditoria passou de 1.032 para 1.039 mapas, com 390 referências e dois recibos. Foram compilados quatro scripts e executadas 110 verificações com combates simulados, nas duas edições. Os quatro painéis obedecem à ordem, a derrota não concede vitória e o fim depende de chegar a Mesagoza e concluir a cena. Sem acesso exterior em 8050 até integrar a rota de entrada e os três arcos. Nenhum teste de jogo ou instalador neste lote.

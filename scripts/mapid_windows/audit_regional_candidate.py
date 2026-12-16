@@ -76,13 +76,17 @@ KITAKAMI_THIRD_IDS = frozenset((8066, 8069))
 KITAKAMI_CRYSTAL_IDS = frozenset((8080,))
 KOFU_IDS = frozenset((8006, 8007, 8034))
 WEST_IDS = frozenset((8018,))
+ZERO_IDS = frozenset(range(8050,8057))
 LEGENDS_IDS = frozenset((8023,8030,8036))
 
 
 def paldea_layout(index):
     actual = frozenset(i for i in index if 8000 <= i < 9000)
     expanded = PALDEA_OPENING_IDS | PALDEA_EXTENSION_IDS
-    if actual & LEGENDS_IDS:
+    if actual & ZERO_IDS:
+        expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
+                    KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS | LEGENDS_IDS | ZERO_IDS)
+    elif actual & LEGENDS_IDS:
         expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
                     KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS | LEGENDS_IDS)
     elif actual & WEST_IDS:
@@ -321,6 +325,7 @@ def audit(root):
             check(verify_paths(route, tiles)==[81,116,54,35,96,45],"Western routes")
         updated = verify_history(root, profile(root))
         check(("legends" in profile(root)) == (LEGENDS_IDS <= exact_paldea_ids), "Legends provider")
+        check(("zero" in profile(root)) == (ZERO_IDS <= exact_paldea_ids), "Zero provider")
         if "legends" in profile(root):
             from scripts.mapid_windows.campaign.series import manifest
             trialmaps={mid:read(f"Map{mid}.rxdata").attrs for mid in (8018,8023,8028,8030,8036)}

@@ -154,3 +154,7 @@ O mapa 8034 conserva o slot Windows 265 e as duas saídas originais. O exterior 
 ### Caminho das Lendas no candidato de 1.032 mapas
 
 O perfil acrescenta 8023 (Província Leste 3, papel 267), 8036 (Lago Casseroya, 268) e 8030 (laboratório do Farol, 269). As câmaras funcionais ficam em setores dos mapas provinciais. O laboratório é necessário para a cena posterior às cinco refeições. As alterações em 8028 preservam a enseada e em 8018 preservam as duas estradas, acrescentando o caminho seco ao ninho. A entrada física de fora para 8023 e 8036 continua fechada. Não há ponto de atlas inventado. As rotas internas, a superfície de nado e 27 atores foram verificados no perfil local.
+
+### 2026-12-16 · Área Zero no candidato Windows
+
+Mantidas as reservas `paldea:sv` de 8050 (Zero Gate), 8051 (descida), 8052–8055 (estações) e 8056 (laboratório). Papéis locais 270–276. Em 8002, somente o evento 18 da volta usa uma nova página condicionada ao retorno pendente. Sem destino de Fly nem conexão exterior provisória. As reservas continuam sob responsabilidade de Paldea.

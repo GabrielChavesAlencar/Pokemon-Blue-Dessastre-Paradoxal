@@ -10,12 +10,14 @@ import zlib
 from scripts.mapid_windows.celadon_windows import loads, check, sha
 
 HERE=Path(__file__).resolve().parent
-SERIES=("west","asado","legends")
+SERIES=("west","asado","legends","zero")
 
 
 def profile(root):
     if not (root/"Data/Map8018.rxdata").is_file():
         return ()
+    if (root/"Data/MapIDZero.rb").is_file():
+        return SERIES[:4]
     if (root/"Data/MapIDLegends.rb").is_file():
         return SERIES[:3]
     return SERIES[:2] if (root/"Data/MapIDAsado.rb").is_file() else SERIES[:1]
