@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
+      "date": "2026-12-16T06:58:45-03:00",
+      "title": "MapID Windows: evitar transferências involuntárias ao atravessar as estações da Área Zero",
+      "category": "Melhorias"
+    },
+    {
       "sha": "f641bf80f550dde27fe79eb5616ce6e7e74f4520",
       "date": "2026-12-16T06:56:54-03:00",
       "title": "MapID Windows: integrar quatro estações, laboratório e volta da Área Zero por edição",
