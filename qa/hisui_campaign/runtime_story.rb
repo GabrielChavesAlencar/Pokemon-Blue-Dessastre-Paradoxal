@@ -5,6 +5,9 @@ module Hisui
   # Calls the host-neutral campaign logic from audited native events. The host
   # supplies synchronous handlers, which return evidence only after real engine actions.
   class StoryRuntime
+    CRAFTWORKS_RIVAL_STEPS = {
+      "craftworks" => "dialogue", "craft" => "craft"
+    }.freeze
     def initialize(port:, catalog:, bindings:, handlers:, ready:, after_commit: nil)
       @port, @catalog, @bindings, @handlers, @ready = port, catalog, bindings, handlers, ready
       @after_commit = after_commit
@@ -22,6 +25,11 @@ module Hisui
       mission = @catalog.missions[id]
       return :hisui_unbound unless mission && Array(map["places"]).include?(place)
       steps = mission.fetch("steps")
+      if row.key?("native_story_route")
+        step_key = craftworks_rival_step(row, map, steps)
+        return :hisui_unbound unless step_key
+        return :hisui_completed if step_key == :done
+      end
       step = steps.find { |candidate| candidate["key"] == step_key && candidate["place"] == place }
       return :hisui_unbound unless step
       return :hisui_completed if @port.progress.completed.include?(id)
@@ -65,6 +73,26 @@ module Hisui
       ensure
         @busy = false
       end
+    end
+
+    private
+
+    # A single reviewed rival event can teach the recipe, then open the first
+    # craft on a later interaction. Laventon's Pokédex event remains separate.
+    # Unknown routes are rejected rather than interpreting arbitrary step lists.
+    def craftworks_rival_step(row, map, steps)
+      return nil unless row.values_at("native_story_route", "mission", "step", "place", "actor") ==
+                        ["craftworks-rival", 3, "craftworks", "craftworks", "Rei/Akari"] &&
+                        map["map_region"] == "jubilife" &&
+                        row["map_sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                        row["map_sha256"] == map["map_sha256"]
+      expected = CRAFTWORKS_RIVAL_STEPS.map { |key, kind| [key, kind, "craftworks", "Rei/Akari"] }
+      return nil unless steps.first(2).map { |step| step.values_at("key", "kind", "place", "actor") } == expected
+      return :done if @port.progress.completed.include?(3)
+      current = @port.progress.current_step(3)
+      return "craftworks" unless current
+      key = current.fetch("key")
+      CRAFTWORKS_RIVAL_STEPS.key?(key) ? key : :done
     end
   end
 
