@@ -12,7 +12,7 @@ const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilo
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
 
-export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events={schema:1,regions:{}}}) {
+export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,alola,events={schema:1,regions:{}}}) {
   const johtoRows = pilotRows(johto);
   const knownJohto = new Set(johtoRows.map(r=>key(r.name)));
   const gifts = unovaGift.events?.find(evt=>evt.event_key==='UNOVA_U07_STARTER_GIFT'||evt.key==='UNOVA_U07_STARTER_GIFT'||evt.id==='UNOVA_U07_STARTER_GIFT');
@@ -35,6 +35,24 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
   };
   if(events.schema!==1||!events.regions)throw new Error('Invalid regional events catalog');
   const allowedLink=url=>typeof url==='string'&&/^https:\/\/github\.com\/GabrielChavesAlencar\/Pokemon-Blue-Dessastre-Paradoxal\/(?:blob\/[a-f0-9]{40}\/|actions\/runs\/\d+)/.test(url);
+  if(alola){
+    const states=new Set(['device-preview','qa','source','planned','reference']);
+    const seen=new Set();
+    if(alola.schema!==1||!Array.isArray(alola.areas)||!Array.isArray(alola.islands)||
+       !Array.isArray(alola.references)||!Number.isInteger(alola.projectCount))
+      throw new Error('Invalid Alola atlas');
+    groups.alola=alola.areas.map(a=>{
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.id)||seen.has(a.id)||!a.name||!a.note||
+        !alola.islands.includes(a.island)||!states.has(a.status)||
+        !a.evidence.every(e=>e.label&&allowedLink(e.url))||
+        (!['planned','reference'].includes(a.status)&&!a.evidence.length))
+        throw new Error('Invalid Alola atlas area: '+a.id);
+      seen.add(a.id);
+      return row(a.id,a.name,a.status,{island:a.island,note:a.note,evidence:a.evidence,parent:a.parent});
+    });
+    if(groups.alola.some(a=>a.parent&&(!seen.has(a.parent)||a.id===a.parent)))
+      throw new Error('Invalid Alola atlas parent');
+  }
   for(const [region,entries] of Object.entries(events.regions)){
     if(!Object.hasOwn(names,region)||!Array.isArray(entries))throw new Error('Invalid regional events group');
     const areas=groups[region]??(groups[region]=[]);
@@ -68,19 +86,24 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
           throw new Error(`Invalid exported slot: ${region}/${a.id}`);
       }
     }
-    output[region]={name:names[region],areas};
+    output[region]={name:names[region],areas,...(region==='alola'&&alola?{
+      edition:alola.edition,islands:alola.islands,projectCount:alola.projectCount,
+      references:alola.references.filter(r=>r.label&&
+        (allowedLink(r.url)||/^https:\/\/(?:www\.pokemon\.com|bulbapedia\.bulbagarden\.net)\//.test(r.url)))
+    }:{})};
   }
   return {schema:1,kalosRevision:kalos.revision,regions:output};
 }
 
 export async function buildRegionalLocations(siteRoot,dist,sinnoh,unova) {
   const read=async name=>JSON.parse(await readFile(resolve(siteRoot,'public/data',name+'.json'),'utf8'));
-  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift,events]=await Promise.all([
+  const [kanto,johto,johtoPreview,hoenn,kalos,unovaGift,events,alola]=await Promise.all([
     read('kanto'), read('johto-pilot'), read('johto-preview'), read('hoenn-pilot'), read('kalos-locations-preview'),
     readFile(resolve(siteRoot,'../data/regions/unova-u07-nuvema-events.json'),'utf8').then(JSON.parse),
-    read('regional-event-locations')
+    read('regional-event-locations'), read('alola-atlas')
   ]);
-  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events});
+  const data=makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,unova,unovaGift,kalos,events,alola});
   await writeFile(resolve(dist,'data/regional-locations.json'),JSON.stringify(data));
   return Object.fromEntries(Object.entries(data.regions).map(([id,r])=>[id,r.areas.length]));
 }
+
