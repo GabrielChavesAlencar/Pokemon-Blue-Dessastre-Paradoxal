@@ -206,3 +206,34 @@ def inspect_target(*, plan, observed, verify_other_files):
             "state": state, "expected_maps_present": sorted(known), "unexpected_paths": unexpected,
             "outside_scope_unchanged": untouched, "index_sha256": index_hash,
             "activation": False, "tested_in_game": False}
+
+
+def plan_rollback(*, plan, observed, verify_other_files, original_index):
+    """Derive an exact, inert inverse for a reviewed disposable QA readback.
+
+    The original index must be the retained baseline bytes. Unknown changes
+    halt the whole plan rather than silently discarding somebody else's work.
+    """
+    readback = inspect_target(plan=plan, observed=observed, verify_other_files=verify_other_files)
+    require(readback["state"] != "unexpected_change",
+            "unknown file change or incomplete scan; refusing to propose removals")
+    index = plan["steps"][-1]
+    original_hash = digest(original_index, index["expected_old_sha256"], "rollback index")
+    result = []
+    if readback["index_sha256"] == index["candidate_sha256"]:
+        # Remove references before removing any maps, including when an interrupted
+        # mount left the new index pointing to an absent map.
+        result.append({"op": "restore_index_first", "target": index["target"],
+                       "expected_current_sha256": index["candidate_sha256"],
+                       "restore_sha256": original_hash, "source": "retained_original_index"})
+    present = set(readback["expected_maps_present"])
+    for row in reversed(plan["steps"][:-1]):
+        if row["target"] in present:
+            result.append({"op": "remove_exact_added_map", "target": row["target"],
+                           "expected_current_sha256": row["candidate_sha256"],
+                           "prior_state": "absent"})
+    return {"schema": "hisui-qa-opening-rollback-plan-v1", "target": plan["target"],
+            "base_digest": plan["base_digest"], "inventory_sha256": plan["inventory_sha256"],
+            "readback_state": readback["state"], "operations": result,
+            "activation": False, "executed": False,
+            "required_postcheck": "baseline_unchanged"}
