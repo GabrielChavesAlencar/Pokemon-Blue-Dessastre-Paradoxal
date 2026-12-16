@@ -9,6 +9,7 @@ require_relative "blue_opening_loop"
 require_relative "blue_opening_start"
 require_relative "blue_practice_throw"
 require_relative "blue_entry_trial"
+require_relative "blue_entry_trial_reuse"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
 require_relative "blue_mai_request"
@@ -118,7 +119,9 @@ module Hisui
           base_digest: record("baseline_sha256", String), installed: method(:installed?),
           current_map: callback(:current_map), live_event: method(:live_event?),
           permit: -> { @active && admitted? && callback(:opening_state_scope).call == true },
-          persist: ->(_) { save_in_memory }, **options_for(options, :opening))
+          persist: ->(_) { save_in_memory },
+          after_opening: ->(id, event, row) { @entry_trial_reuse&.call(id, event, row) },
+          **options_for(options, :opening))
       end
       if @opening_loop && options.key?(:practice_throw)
         @practice_throw = BluePracticeThrow.new(target: @opening_loop.method(:practice_target),
@@ -223,6 +226,10 @@ module Hisui
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
+      if @entry_trial && @opening_loop
+        @entry_trial_reuse = BlueEntryTrialReuse.new(port: @port, story_bindings: record("story_bindings", Hash),
+          base_digest: record("baseline_sha256", String), live: method(:live_event?), dispatch: method(:story_event))
+      end
       terrain = BlueTerrainRoles.new(port: @port, **options_for(options, :terrain))
       grid_loader = NativeZoneBindings.new(port: @port, base_digest: record("baseline_sha256", String),
                                            catalog: @catalog)

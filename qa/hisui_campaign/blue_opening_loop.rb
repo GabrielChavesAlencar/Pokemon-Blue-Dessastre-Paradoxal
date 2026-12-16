@@ -8,7 +8,7 @@ module Hisui
   class BlueOpeningLoop
     def initialize(opening:, port:, base_digest:, map_assets:, bindings:, installed:,
                    current_map:, live_event:, permit:, persist:, render:,
-                   verify_binding:, consume_receipt:)
+                   verify_binding:, consume_receipt:, after_opening: nil)
       @opening, @port, @installed = opening, port, installed
       @current_map, @live_event, @permit = current_map, live_event, permit
       @consume_receipt, @verify_binding = consume_receipt, verify_binding
@@ -19,7 +19,10 @@ module Hisui
       @runtime = OpeningNativePort.new(opening: opening, port: port, bindings: @bindings,
         witness: method(:witness?), render: render, grant_starter_once: party.method(:grant))
       @input = BlueOpeningInput.new(runtime: @runtime, save_stage: persist,
-        find_binding: ->(id, event) { current_binding(id, event) })
+        find_binding: ->(id, event) { current_binding(id, event) },
+        after_opening: ->(id, event, row) do
+          after_opening&.call(id, event, row) if phase == :starter_chosen
+        end)
       @specials = BlueOpeningSpecials.new(runtime: @runtime, bindings: @bindings,
         consume_proof: consume_receipt, save_stage: persist)
     end

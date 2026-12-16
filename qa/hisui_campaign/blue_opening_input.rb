@@ -23,8 +23,9 @@ module Hisui
       @qa_host = nil if @qa_host.equal?(host)
     end
 
-    def initialize(runtime:, find_binding:, save_stage:)
+    def initialize(runtime:, find_binding:, save_stage:, after_opening: nil)
       @runtime, @find_binding, @save_stage = runtime, find_binding, save_stage
+      @after_opening = after_opening
       @busy = false
     end
 
@@ -43,6 +44,9 @@ module Hisui
                              %w[npc_confirm local_touch].include?(row["trigger_kind"])
       begin
         @busy = true
+        # Match an audited follow-up before showing the old rest prompt.
+        followup = @after_opening&.call(real_map_id, id, row)
+        return followup unless followup.nil?
         if row["action"] == "rest"
           picked = pbMessage("Descansar até o amanhecer?", ["Descansar", "Voltar"], 2)
           return :cancelled unless picked == 0
