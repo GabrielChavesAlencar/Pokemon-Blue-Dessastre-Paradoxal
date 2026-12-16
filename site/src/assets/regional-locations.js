@@ -32,7 +32,7 @@ const urlFor=(region,params={})=>{
   return '/localizacoes?'+search.toString();
 };
 const resolved=(model,id)=>model.byId.get(id)??model.byId.get(id.toUpperCase());
-const types=new Set(['todos','tabelas','originais','referencias','sem-tabela']);
+const types=new Set(['todos','tabelas','originais','referencias','sem-tabela','sem-referencia','nao-aplicavel']);
 const unique=ids=>[...new Set(ids)];
 const encounterIds=a=>unique(a.methods.flatMap(m=>m.slots.map(slot=>slot[0])));
 const references=a=>unique([...(a.references??[]),...(a.gifts??[]),...(a.events??[]).map(x=>x.species)]);
@@ -41,7 +41,9 @@ export function filterRegionalLocations(areas,model,{q='',kind='todos'}={}) {
   const text=normalize(q);
   return areas.filter(a=>
     (kind==='tabelas'?a.methods.length>0:kind==='originais'?!!a.originalEncounters:kind==='referencias'?references(a).length>0||!!a.originalEncounters:
-       kind==='sem-tabela'?a.methods.length===0:true) &&
+       kind==='sem-tabela'?a.methods.length===0:
+       kind==='sem-referencia'?a.originalEncounterState==='unverified':
+       kind==='nao-aplicavel'?a.originalEncounterState==='not-applicable':true) &&
     (!text||normalize(a.name).includes(text)||values(a).some(id=>normalize(resolved(model,id)?.name??id).includes(text))||
        originalSpecies(a).some(p=>normalize(p.name).includes(text)||normalize(originalPokemon(model,p)?.pokemon.name??'').includes(text))));
 }
@@ -77,7 +79,12 @@ function chipList(model,ids){
 }
 function originalPanel(a,model){
   const data=a.originalEncounters;
+  const originalSourceLinks=sources=>`<p class="atlas-source-links">${sources.map(src=>`<a class="text-link" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.label)} ↗</a>`).join(' ')}</p>`;
   if(!data){
+    if(a.originalEncounterNote){
+      const heading=a.originalEncounterState==='not-applicable'?'Sem tabela selvagem para esta ficha':'Ainda sem referência exata';
+      return `<section class="panel atlas-references"><h2>${heading}</h2><p>${esc(a.originalEncounterNote)}</p>${originalSourceLinks(a.originalEncounterSources??[])}</section>`;
+    }
     if(a.originalEncounterState==='not-applicable')
       return '<p class="data-note">Não se aplica a encontros selvagens nesta ficha de cidade, serviço, interior ou cenário de história. Isso não descreve eventuais Pokémon de evento ou de presente.</p>';
     if(a.originalEncounterState==='unverified')
@@ -88,6 +95,7 @@ function originalPanel(a,model){
   const groups=[first,...data.groups.filter(g=>g!==first)];
   return `<section class="panel atlas-references"><h2>Pokémon selvagens nos jogos originais</h2>
     <p>Referência dos jogos originais, não confirmada no Blue. A lista reúne os registros da fonte para a área; clima, horário ou progresso podem mudar a disponibilidade.</p>
+    ${data.note?`<p>${esc(data.note)}</p>`:''}
     ${groups.map((group,i)=>`<details${i===0?' open':''}><summary>${esc(group.label)} · ${esc(group.editions.join(' / '))} · ${group.species.length}</summary>
       <div class="atlas-reference-list">${group.species.map(p=>{
         const hit=originalPokemon(model,p),label=esc(p.name);
@@ -95,7 +103,7 @@ function originalPanel(a,model){
         const url='/pokedex/'+encodeURIComponent(hit.id)+(hit.form?'?forma='+encodeURIComponent(hit.form):'');
         return `<a class="filter-chip" href="${esc(url)}">${hit.form?'':`<img src="${esc(sprite(hit.pokemon))}" alt="" width="40" height="40" loading="lazy" decoding="async"/>`} ${label}</a>`;
       }).join('')}</div></details>`).join('')}
-    <p class="atlas-source-links">${data.sources.map(src=>`<a class="text-link" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.label)} ↗</a>`).join(' ')}</p>
+    ${originalSourceLinks(data.sources)}
     </section>`;
 }
 function table(method,model){
@@ -153,11 +161,13 @@ export function regionalLocationPage(data,region,model,search) {
   const currentGuide=guides[region];
   const nTables=entry.areas.filter(a=>a.methods.length).length;
   const nOriginals=entry.areas.filter(a=>a.originalEncounters).length;
+  const nNotApplicable=entry.areas.filter(a=>a.originalEncounterState==='not-applicable').length;
+  const nUnverified=entry.areas.filter(a=>a.originalEncounterState==='unverified').length;
   const choice=(value,label,active)=>`<option value="${esc(value)}"${active===value?' selected':''}>${esc(label)}</option>`;
   const atlasSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
       ${entry.scopeLabel?esc(entry.scopeLabel):`São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.`}
       Uma prévia jogável não significa campanha completa; QA e programação parcial não confirmam presença na instalação.</p>
-      ${nOriginals?`<p class="data-note">${nOriginals} fichas com Pokémon dos jogos originais. Não entram na contagem de tabelas do Blue.</p>`:''}
+      ${nOriginals?`<p class="data-note">${nOriginals} com Pokémon do original · ${nNotApplicable} sem tabela selvagem aplicável · ${nUnverified} sem fonte para a ficha exata. Referências não entram na contagem de tabelas do Blue.</p>`:''}
       <p class="data-note">${atlasStatuses.map(id=>esc(labels[id])+': '+entry.areas.filter(a=>a.status===id).length).join(' · ')}</p>
       <div class="atlas-source-links">${entry.references.map(r=>`<a class="text-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join(' ')}</div>`:'';
   return `<div class="container atlas-page">${regionPicker('localizacoes',region)}
@@ -168,7 +178,7 @@ export function regionalLocationPage(data,region,model,search) {
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}
       <input type="search" name="busca" value="${esc(q)}" placeholder="Busque uma área ou um Pokémon…" aria-label="Buscar área ou Pokémon" maxlength="100"/></label>
-      <label class="select-field"><span>Dados</span><select name="tipo" aria-label="Filtrar por dados">${[['todos','Todas as áreas'],['tabelas','Com tabela do Blue'],['originais','Pokémon nos originais'],['referencias','Com referências'],['sem-tabela','Sem tabela']].map(([id,label])=>`<option value="${id}"${kind===id?' selected':''}>${label}</option>`).join('')}</select></label>
+      <label class="select-field"><span>Dados</span><select name="tipo" aria-label="Filtrar por dados">${[['todos','Todas as áreas'],['tabelas','Com tabela do Blue'],['originais','Pokémon nos originais'],['referencias','Com referências'],['sem-tabela','Sem tabela'],...(entry.islands?[['sem-referencia','Sem fonte para a ficha'],['nao-aplicavel','Não se aplica a selvagens']]:[])].map(([id,label])=>`<option value="${id}"${kind===id?' selected':''}>${label}</option>`).join('')}</select></label>
       ${entry.islands?`<label class="select-field"><span>${region==='alola'?'Ilha ou grupo':'Área ou expansão'}</span><select name="ilha">${choice('','Todos os grupos',island)}${entry.islands.map(i=>choice(i,i,island)).join('')}</select></label>
       <label class="select-field"><span>Estado</span><select name="estado">${choice('','Todos os estados',status)}${atlasStatuses.map(id=>choice(id,labels[id],status)).join('')}</select></label>`:''}
       <button class="button button-secondary" type="submit">Filtrar</button>

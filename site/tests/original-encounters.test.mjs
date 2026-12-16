@@ -67,8 +67,8 @@ test('audited atlas data only attaches to exact known cards, without modifying t
       const card=a.areas[i];
       assert.equal(card.status,source.areas[i].status);
       assert.equal(card.methods.length,0);
-      assert.equal(card.originalEncounterState,records[source.areas[i].id]===null?'not-applicable':
-        records[source.areas[i].id]?'reference':'unverified');
+      assert.equal(card.originalEncounterState,records[source.areas[i].id]?.state??(records[source.areas[i].id]===null?'not-applicable':
+        records[source.areas[i].id]?'reference':'unverified'));
     }
     assert.ok(a.areas.filter(row=>row.originalEncounters).length>15,region);
     assert.ok(a.areas.some(row=>row.originalEncounterState==='not-applicable'),region);
@@ -92,4 +92,38 @@ test('two explicit Blue preview tables are independently validated and labeled',
   assert.match(regionalLocationPage(atlas,'alola',model,new URLSearchParams({area:'rota-1'})),
     /Encontros da prévia do Blue[\s\S]*Pokémon selvagens nos jogos originais/);
   assert.match(a.blueEncounterNote,/captura em jogo em todos os setores não foi testada/);
+});
+
+test('sourced notes distinguish precisely documented absence from lack of subarea data',()=>{
+  const sources=[{label:'Ver página da área',url:'https://bulbapedia.bulbagarden.net/wiki/Snowpoint_Temple'}];
+  const atlas=withData({'rota-1':original,lab:{state:'not-applicable',note:'Só serviço.',sources},
+    'stony-shore':{state:'unverified',note:'Sem separação por piso.',sources}});
+  const areas=atlas.regions.alola.areas;
+  assert.deepEqual(filterRegionalLocations(areas,model,{kind:'sem-referencia'}).map(a=>a.id),['stony-shore']);
+  assert.deepEqual(filterRegionalLocations(areas,model,{kind:'nao-aplicavel'}).map(a=>a.id),['lab']);
+  assert.match(regionalLocationPage(atlas,'alola',model,new URLSearchParams({area:'lab'})),/Só serviço.*Snowpoint_Temple/s);
+  assert.match(regionalLocationPage(atlas,'alola',model,new URLSearchParams({area:'stony-shore'})),/Ainda sem referência exata.*Sem separação por piso/s);
+  assert.throws(()=>withData({lab:{state:'not-applicable',note:'Violação.',sources,groups:original.groups}}),/Invalid original encounters/);
+});
+test('specific audited habitats are not copied into neighboring or story-only cards',async()=>{
+  const [alola,galar,paldea,hisui]=await Promise.all(['alola','galar','paldea','hisui']
+    .map(r=>read('../data/original-encounters/'+r+'.json')));
+  const species=r=>new Set(r.groups.flatMap(g=>g.species.map(x=>x.name)));
+  assert.ok(species(alola['interiors-16']).has('Mimikyu'));
+  assert.equal(alola['exteriors-37'].state,'not-applicable');
+  assert.ok(species(alola['interiors-22']).has('Alolan Dugtrio'));
+  assert.ok(!species(alola['exteriors-52']).has('Alolan Dugtrio'));
+  assert.deepEqual(alola['altar-of-the-sunne'].groups[0].editions,['Sun']);
+  assert.ok(alola['plank-bridge'].groups.some(g=>g.editions[0]==='Ultra Sun'&&g.species[0].name==='Solgaleo'));
+  assert.ok(species(galar['wedgehurst-station']).has('Galarian Slowpoke'));
+  assert.equal(galar.wedgehurst.state,'not-applicable');
+  assert.equal(paldea.cortondo.state,'not-applicable');
+  assert.ok(species(paldea['grand-olive-orchard-olival-de-cortondo']).has('Diglett'));
+  assert.equal(paldea['central-plaza'].state,'not-applicable');
+  assert.ok(species(paldea['gruta-da-praca-central']).size>1);
+  assert.deepEqual([...species(paldea['dreaded-den'])],['Ogerpon']);
+  assert.equal(paldea['fenda-oculta-de-garchomp'].state,'not-applicable');
+  assert.deepEqual([...species(hisui['snowpoint-temple-1f'])].sort(),['Bronzong','Bronzor','Golbat','Zubat']);
+  assert.equal(hisui['snowpoint-temple-2f'].state,'unverified');
+  assert.equal(hisui['snowpoint-temple-3f'].state,'unverified');
 });

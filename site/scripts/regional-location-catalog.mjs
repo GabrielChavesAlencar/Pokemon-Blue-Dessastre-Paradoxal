@@ -12,22 +12,34 @@ const originalSource = url => {
   try {
     const u=new URL(url);
     return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(
-      (['serebii.net','www.serebii.net'].includes(u.hostname)&&(u.pathname.startsWith('/pokearth/')||u.pathname.startsWith('/legendsarceus/')))||
+      (['serebii.net','www.serebii.net'].includes(u.hostname)&&(u.pathname.startsWith('/pokearth/')||u.pathname.startsWith('/legendsarceus/')||['/scarletviolet/areazerounderdepths.shtml','/scarletviolet/titanpokemon.shtml'].includes(u.pathname)))||
       (u.hostname==='github.com'&&/^\/(cristobalmitchell\/pokedex|Scotts-Thoughts\/pokemon-data|PokeAPI\/pokeapi)\/(blob|tree)\//.test(u.pathname))||
       ['pokemondb.net','www.pokemondb.net'].includes(u.hostname)&&u.pathname.startsWith('/location/')||u.hostname==='hisui.beaterstudios.com'||u.hostname==='altissimo1.github.io'||
       (u.hostname==='bulbapedia.bulbagarden.net'&&u.pathname.startsWith('/wiki/'))||
+      (['wikidex.net','www.wikidex.net'].includes(u.hostname)&&u.pathname.startsWith('/wiki/'))||
+      (u.hostname==='www.gamerguides.com'&&u.pathname.startsWith('/pokemon-ultra-sun-moon/'))||
+      (u.hostname==='www.thonky.com'&&u.pathname.startsWith('/pokemon-sword-shield/'))||
+      (u.hostname==='www.nintendolife.com'&&u.pathname==='/guides/pokemon-scarlet-and-violet-all-wild-tera-pokemon-locations')||
+      (u.hostname==='androdromachebrog.com'&&u.pathname==='/pokemon-legends-top/zukantask0/zukantask104/')||
+      (u.hostname==='swordshield.pokemon.com'&&u.pathname.startsWith('/'))||
       (u.hostname==='pokeidb.com'&&u.pathname.startsWith('/location/'))||
       (u.hostname==='playtested.guide'&&u.pathname.startsWith('/pokemon-scarlet-violet/guides/'))
     );
   } catch {return false;}
 };
-const validOriginal = record => record && Array.isArray(record.sources) && record.sources.length &&
-  record.sources.every(s=>s.label&&originalSource(s.url)) && Array.isArray(record.groups) &&
-  record.groups.length && record.groups.every(g=>g.label&&Array.isArray(g.editions)&&g.editions.length&&
-    g.editions.every(x=>typeof x==='string'&&x.length<=40)&&Array.isArray(g.species)&&g.species.length&&
-    g.species.every(p=>Number.isInteger(p.number)&&p.number>=1&&p.number<=1025&&
-      typeof p.name==='string'&&p.name.length>=2&&p.name.length<=60&&
-      (p.variant===undefined||typeof p.variant==='boolean')));
+const validOriginal = record => {
+  if(!record||!Array.isArray(record.sources)||!record.sources.length||
+    !record.sources.every(s=>s?.label&&originalSource(s.url)))return false;
+  const noteOk=typeof record.note==='string'&&record.note.length>0&&record.note.length<=220;
+  if(record.state!==undefined)
+    return ['not-applicable','unverified'].includes(record.state)&&noteOk&&record.groups===undefined;
+  return (record.note===undefined||noteOk)&&Array.isArray(record.groups)&&record.groups.length&&
+    record.groups.every(g=>g.label&&Array.isArray(g.editions)&&g.editions.length&&
+      g.editions.every(x=>typeof x==='string'&&x.length<=40)&&Array.isArray(g.species)&&g.species.length&&
+      g.species.every(p=>Number.isInteger(p.number)&&p.number>=1&&p.number<=1025&&
+        typeof p.name==='string'&&p.name.length>=2&&p.name.length<=60&&
+        (p.variant===undefined||typeof p.variant==='boolean')));
+};
 const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilot', {
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
@@ -91,8 +103,10 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
       return row(a.id,a.name,a.status,{...(blue?{
           methods:blue.methods,blueEncounterNote:blue.note,blueEncounterSources:blue.sources
         }:{}),island:a.island,note:a.note,evidence:a.evidence,parent:a.parent,gifts:a.gifts,
-        originalEncounters:original??undefined,
-        originalEncounterState:original===null?'not-applicable':original?'reference': 'unverified'});
+        originalEncounters:original?.groups?original:undefined,
+        originalEncounterNote:original?.state?original.note:undefined,
+        originalEncounterSources:original?.state?original.sources:undefined,
+        originalEncounterState:original?.state??(original===null?'not-applicable':original?'reference':'unverified')});
     });
     usedOriginals[region]=seen;
     if(groups[region].some(a=>a.parent&&(!seen.has(a.parent)||a.id===a.parent)))
