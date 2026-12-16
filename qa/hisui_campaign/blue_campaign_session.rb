@@ -7,6 +7,7 @@ require_relative "blue_opening_links"
 require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
+require_relative "blue_mai_request"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -104,6 +105,11 @@ module Hisui
         @research_lesson = BlueResearchLesson.new(port: @port, ledger: @ledger, services: @services,
           event_live: method(:live_event?), **options_for(options, :research_lesson))
         handlers = @research_lesson.story_handlers(handlers)
+      end
+      if options.key?(:mai_request)
+        @mai_request = BlueMaiRequest.new(port: @port, battles: @battle,
+          live: method(:live_event?), **options_for(options, :mai_request))
+        handlers = @mai_request.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),

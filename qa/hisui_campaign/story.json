@@ -351,7 +351,7 @@
         },
         {
           "key": "alpha",
-          "kind": "battle",
+          "kind": "battle-or-capture",
           "place": "deertrack-heights",
           "actor": "Mai",
           "battle": "alpha_kricketune"

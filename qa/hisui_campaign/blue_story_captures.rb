@@ -8,7 +8,7 @@ module Hisui
     LOCAL = {"bidoof" => ["BIDOOF", "direct"], "starly" => ["STARLY", "stealth"],
              "shinx" => ["SHINX", "battle"], "dusclops" => ["DUSCLOPS", nil]}.freeze
     CAPTURES = %w[bidoof starly shinx dusclops first_legend mesprit azelf uxie heatran cresselia regigigas].freeze
-    ALPHAS = %w[alpha_hisuian_goodra alpha_overqwil alpha_hisuian_zoroark alpha_vespiquen].freeze
+    ALPHAS = %w[alpha_kricketune alpha_hisuian_goodra alpha_overqwil alpha_hisuian_zoroark alpha_vespiquen].freeze
 
     def initialize(port:, battles:, owned:, allocation:, receipt_for:, verify_receipt:, launch_capture:)
       @port, @battles, @owned, @allocation = port, battles, owned, allocation
@@ -28,6 +28,7 @@ module Hisui
       return nil unless entry
       species, level, method = entry
       return nil unless level.is_a?(Integer) && level.between?(1, 100) && @battles.species_for(species)
+      return nil if key == "alpha_kricketune" && (place[:alpha] != true || species != "KRICKETUNE" || level != 12)
       return nil if key == "dusclops" && place[:current_time] != "night"
 
       @busy = true
