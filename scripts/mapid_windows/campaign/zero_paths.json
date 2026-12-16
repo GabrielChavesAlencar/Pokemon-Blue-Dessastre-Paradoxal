@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Data/Map8051.rxdata": {
+      "before": "5a7c2c61444372e8a906540739559aa16db9ffdef9bbe7e79e0d1abb8ce478af",
+      "after": "bbe50475099080b4fcbd3e8c5f8678336f5c4b7731c9db11a7d1a243031e0698"
+    }
+  },
+  "paths": [
+    17,
+    24
+  ],
+  "gameplay": false
+}

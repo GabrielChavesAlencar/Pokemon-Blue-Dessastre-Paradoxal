@@ -35,3 +35,7 @@ A etapa legends sucede asado. Precisa das artes de e0634cac, com nomes e hashes 
 ### Área Zero
 
 Depois de `legends`, use a etapa `zero` com o mesmo executor. O plano `zero.json` cobre 95 arquivos, com quatro entradas originais em `paldea/` e nove imagens locais identificadas pelo SHA-256 em `dot-zero-windows-20261216/`. A reversão antecede a de `legends`. No ensaio, a auditoria passou de 1.032 para 1.039 mapas, com 390 referências e dois recibos. Foram compilados quatro scripts e executadas 110 verificações com combates simulados, nas duas edições. Os quatro painéis obedecem à ordem, a derrota não concede vitória e o fim depende de chegar a Mesagoza e concluir a cena. Sem acesso exterior em 8050 até integrar a rota de entrada e os três arcos. Nenhum teste de jogo ou instalador neste lote.
+
+### Acesso às estações
+
+A etapa obrigatória `zero_paths` vem após `zero`. Reverter na ordem inversa. Na descida 8051 os quatro acessos às estações usam o botão de ação sobre a célula. Assim é possível cruzar o acesso sem ser transferido para outra estação. A saída e o laboratório continuam por contato. O teste estático confere 17 transferências e aproximação de 24 eventos, sem alterar posições ou os requisitos da história. Falta testar os controles no motor.
