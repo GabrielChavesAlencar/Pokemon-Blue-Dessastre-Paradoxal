@@ -12,6 +12,58 @@ from opening_index_delta import MAPS, prepare as prepare_index
 from qa_reservations import is_digest, require
 from server.ruby_marshal import RubyObject, loads
 
+OPENING_PAGES = {
+    "hisui:jubilife_coast_village": {
+        "HISUI_HS01_MEET_LAVENTON": 0, "HISUI_HS01_RECOVER_ARC_PHONE": 0,
+        "HISUI_HS01_PRACTICE_LAVENTON": 0, "HISUI_HS01_ENTER_JUBILIFE": 1,
+        "HISUI_HS01_VISIT_WALLFLOWER": 0,
+        "HISUI_DOOR_WALLFLOWER_QUARTERS": 1, "HISUI_DOOR_MORNING_GALAXY": 1,
+    },
+    "hisui:your_quarters": {"HISUI_HS01_REST": 0, "HISUI_DOOR_WALLFLOWER_QUARTERS": 1},
+    "hisui:galaxy_hall_1f": {
+        "HISUI_HS01_REPORT_TO_CYLLENE": 0, "HISUI_HS01_HALL_LAVENTON": 0, "HISUI_DOOR_MORNING_GALAXY": 1,
+    },
+}
+
+
+def is_object(obj, class_name):
+    return isinstance(obj, RubyObject) and obj.name == class_name
+
+
+def review_pages(events, stable, width, height):
+    expected = OPENING_PAGES[stable]
+    positions, labels = set(), set()
+    require(len(events) == len(expected), "wrong physical event count")
+    for event_id, event in events.items():
+        require(type(event_id) is int and event_id > 0 and is_object(event, "RPG::Event"),
+                "invalid physical event record")
+        a = event.attrs
+        x, y, label = a.get("@x"), a.get("@y"), a.get("@name")
+        require(type(x) is int and type(y) is int and 0 <= x < width and 0 <= y < height and
+                a.get("@id") == event_id and type(a.get("@id")) is int and (x, y) not in positions and
+                isinstance(label, bytes), "invalid event ID or occupied tile")
+        label = label.decode("ascii")
+        require(label in expected and label not in labels, "unexpected or duplicate event name")
+        positions.add((x, y))
+        labels.add(label)
+        door = label.startswith("HISUI_DOOR_")
+        pages = a.get("@pages")
+        require(isinstance(pages, list) and len(pages) == 1 and is_object(pages[0], "RPG::Event::Page"),
+                "unexpected event page count")
+        page = pages[0].attrs
+        require(type(page.get("@trigger")) is int and page["@trigger"] == expected[label] and
+                (not door or page.get("@through") is True), "unexpected event trigger")
+        commands = page.get("@list")
+        require(isinstance(commands, list) and len(commands) == 2 and
+                all(is_object(command, "RPG::EventCommand") for command in commands),
+                "unexpected native event commands")
+        entry = b"Hisui::BlueOpeningDoorEvents.dispatch(self)" if door else b"Hisui::BlueOpeningInput.dispatch(self)"
+        for command, code, params in zip(commands, (355, 0), ([entry], [])):
+            data = command.attrs
+            require(type(data.get("@code")) is int and data["@code"] == code and
+                    type(data.get("@indent")) is int and data["@indent"] == 0 and
+                    data.get("@parameters") == params, "unexpected native event command payload")
+
 
 def digest(blob, expected, label, limit=16_000_000):
     require(isinstance(blob, bytes) and 0 < len(blob) <= limit and
@@ -69,13 +121,19 @@ def build(*, mapinfos_bytes, registry_bytes, approval, inventory, candidates,
                 "candidate file or identity does not match the reservation")
         blob = candidate_maps[name]
         digest(blob, final_hash, name)
+        source_map = loads(detached_geometry[sources[key]["file"]])
         candidate_map = loads(blob)
-        require(isinstance(candidate_map, RubyObject) and candidate_map.name == "RPG::Map" and
+        require(is_object(source_map, "RPG::Map") and is_object(candidate_map, "RPG::Map") and
                 [candidate_map.attrs.get("@width"), candidate_map.attrs.get("@height")] == size and
                 isinstance(candidate_map.attrs.get("@events"), dict) and
                 len(candidate_map.attrs["@events"]) == row["native_event_pages"] and
                 candidate_map.attrs.get("@encounter_list") == [],
                 "unexpected map shape, event count or native encounter table")
+        attrs = dict(candidate_map.attrs)
+        events = attrs.pop("@events")
+        require(attrs == {k: v for k, v in source_map.attrs.items() if k != "@events"},
+                "candidate changes native terrain, tileset or other non-event data")
+        review_pages(events, key, *size)
         expected = {"stable_key": key, "map_id": map_id, "base_digest": base,
                     "candidate_index_sha256": index_hash, "source_map_sha256": source_hash,
                     "candidate_map_sha256": final_hash}
