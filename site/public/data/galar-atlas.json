@@ -923,57 +923,92 @@
       "id": "motostoke-riverbank",
       "name": "Motostoke Riverbank",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49444951169"
+        }
+      ]
     },
     {
       "id": "bridge-field",
       "name": "Bridge Field",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673152"
+        }
+      ]
     },
     {
       "id": "stony-wilderness",
       "name": "Stony Wilderness",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673152"
+        }
+      ]
     },
     {
       "id": "dusty-bowl",
       "name": "Dusty Bowl",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673330"
+        }
+      ]
     },
     {
       "id": "giants-mirror",
       "name": "Giant’s Mirror",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49436463715"
+        }
+      ]
     },
     {
       "id": "hammerlocke-hills",
       "name": "Hammerlocke Hills",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49436463715"
+        }
+      ]
     },
     {
       "id": "giants-cap",
       "name": "Giant’s Cap",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "evidence": [
+        {
+          "label": "Ver checagem de código e terreno",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673330"
+        }
+      ]
     },
     {
       "id": "lake-of-outrage",
