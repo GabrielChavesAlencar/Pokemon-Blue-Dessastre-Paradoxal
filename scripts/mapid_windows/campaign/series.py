@@ -10,12 +10,14 @@ import zlib
 from scripts.mapid_windows.celadon_windows import loads, check, sha
 
 HERE=Path(__file__).resolve().parent
-SERIES=("west","asado")
+SERIES=("west","asado","legends")
 
 
 def profile(root):
     if not (root/"Data/Map8018.rxdata").is_file():
         return ()
+    if (root/"Data/MapIDLegends.rb").is_file():
+        return SERIES[:3]
     return SERIES[:2] if (root/"Data/MapIDAsado.rb").is_file() else SERIES[:1]
 
 
@@ -95,7 +97,7 @@ def apply(work,stage,mode):
     entries=plan["files"]
     home=work/"dot-windows-campaign-witness-20261215"
     root=home/"candidate"
-    backup=home/("prior-"+stage+"-20261216")
+    backup=home/("prior-"+stage+"-20261216"+("-r2" if stage=="legends" else ""))
     check(root.resolve()==root and backup.resolve()==backup and root.is_dir(),"Wrong candidate")
     for key in entries:
         check(key.startswith(("Data/","Plugins/","Graphics/")) and ".." not in key and

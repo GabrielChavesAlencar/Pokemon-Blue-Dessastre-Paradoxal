@@ -150,3 +150,7 @@ O teste de rotas verificou as duas direções entre a chegada a Cortondo, o cruz
 ### Asado e Erva Ácida
 
 O mapa 8034 conserva o slot Windows 265 e as duas saídas originais. O exterior permanece em (0,0) e a câmara de 28 × 22 começa em (88,0). Eventos 3–7 para os dois combates, a refeição, entrada e retorno. A volta fica livre. A ida exige os dois resultados locais. As 37 células de areia do recorte leste usam o terreno 241 e alimentam a Pokédex e os encontros. Fontes locais 16924293505 e e0634cac. Nenhuma reserva nova.
+
+### Caminho das Lendas no candidato de 1.032 mapas
+
+O perfil acrescenta 8023 (Província Leste 3, papel 267), 8036 (Lago Casseroya, 268) e 8030 (laboratório do Farol, 269). As câmaras funcionais ficam em setores dos mapas provinciais. O laboratório é necessário para a cena posterior às cinco refeições. As alterações em 8028 preservam a enseada e em 8018 preservam as duas estradas, acrescentando o caminho seco ao ninho. A entrada física de fora para 8023 e 8036 continua fechada. Não há ponto de atlas inventado. As rotas internas, a superfície de nado e 27 atores foram verificados no perfil local.

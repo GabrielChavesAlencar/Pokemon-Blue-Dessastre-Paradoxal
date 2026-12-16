@@ -76,12 +76,16 @@ KITAKAMI_THIRD_IDS = frozenset((8066, 8069))
 KITAKAMI_CRYSTAL_IDS = frozenset((8080,))
 KOFU_IDS = frozenset((8006, 8007, 8034))
 WEST_IDS = frozenset((8018,))
+LEGENDS_IDS = frozenset((8023,8030,8036))
 
 
 def paldea_layout(index):
     actual = frozenset(i for i in index if 8000 <= i < 9000)
     expanded = PALDEA_OPENING_IDS | PALDEA_EXTENSION_IDS
-    if actual & WEST_IDS:
+    if actual & LEGENDS_IDS:
+        expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
+                    KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS | LEGENDS_IDS)
+    elif actual & WEST_IDS:
         expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
                     KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS)
     elif actual & KOFU_IDS:
@@ -316,6 +320,25 @@ def audit(root):
             route = {mid:read(f"Map{mid}.rxdata") for mid in (8003,8018,8006,8034,8007)}
             check(verify_paths(route, tiles)==[81,116,54,35,96,45],"Western routes")
         updated = verify_history(root, profile(root))
+        check(("legends" in profile(root)) == (LEGENDS_IDS <= exact_paldea_ids), "Legends provider")
+        if "legends" in profile(root):
+            from scripts.mapid_windows.campaign.series import manifest
+            trialmaps={mid:read(f"Map{mid}.rxdata").attrs for mid in (8018,8023,8028,8030,8036)}
+            for q,step,mid,eid,label,x,y,sx,sy in manifest("legends")["events"]:
+                mapdata=trialmaps[mid]
+                obj=mapdata["@events"][eid].attrs
+                check((text(obj["@name"]),obj["@x"],obj["@y"])==(label,x,y),"Legends actor")
+                check(table(mapdata["@data"])[sy*mapdata["@width"]+sx]==385,"Legends stance")
+                if step in ("meal","den_out"):
+                    start={8018:(128,20),8023:(124,20),8036:(100,20)}[mid]
+                elif mid==8036 and step!="coast_launch":
+                    start=(40,32)
+                else:
+                    start={8018:(100,62),8023:(48,37),8028:(25,1),8030:(10,19),8036:(27,47)}[mid]
+                check(walk({mid:mapdata},tiles,(mid,*start),(mid,sx,sy),False) is not None,
+                      f"Blocked Legends actor {q}/{step}")
+            check(table(tiles[trialmaps[8036]["@tileset_id"]].attrs["@terrain_tags"])[386]==7,
+                  "Lake water lost")
         if "asado" in profile(root):
             desert=route[8034].attrs
             check(desert["@tileset_id"]==265 and set(desert["@events"])==set(range(1,8)), "Asado owners")

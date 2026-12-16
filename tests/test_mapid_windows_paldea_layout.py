@@ -4,6 +4,7 @@ import unittest
 from scripts.mapid_windows.audit_regional_candidate import (
     KOFU_IDS,
     WEST_IDS,
+    LEGENDS_IDS,
     KITAKAMI_CRYSTAL_IDS,
     KITAKAMI_DEN_IDS,
     KITAKAMI_EAST_IDS,
@@ -104,6 +105,14 @@ class PaldeaMapLayoutTest(unittest.TestCase):
                    KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS)
         self.assertEqual(paldea_layout(all_ids), all_ids)
         for mid in all_ids - WEST_IDS:
+            with self.subTest(mid=mid), self.assertRaises(ValueError):
+                paldea_layout(all_ids - {mid})
+
+    def test_legends_layout_is_atomic(self):
+        all_ids = (self.full | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS | KITAKAMI_THIRD_IDS |
+                   KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS | LEGENDS_IDS)
+        self.assertEqual(paldea_layout(all_ids), all_ids)
+        for mid in all_ids:
             with self.subTest(mid=mid), self.assertRaises(ValueError):
                 paldea_layout(all_ids - {mid})
 

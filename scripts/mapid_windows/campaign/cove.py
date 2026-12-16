@@ -28,7 +28,12 @@ def source():
 def audit_cove(root, extended=False):
     from scripts.mapid_windows.audit_regional_candidate import walk
     raw = (root / "Data/Map8028.rxdata").read_bytes()
-    check(sha(raw) == COVE, "Poco Path preimage")
+    if extended and (root / "Data/MapIDLegends.rb").is_file():
+        from scripts.mapid_windows.campaign.series import manifest
+        upgrade = manifest("legends")["files"]["Data/Map8028.rxdata"]
+        check(upgrade["before"] == COVE and sha(raw) == upgrade["after"], "Poco Path update")
+    else:
+        check(sha(raw) == COVE, "Poco Path preimage")
     m = loads(raw).attrs
     actor = m["@events"][6].attrs
     check(actor["@name"] == b"Paldea: companion in the lower cove [QA]" and
