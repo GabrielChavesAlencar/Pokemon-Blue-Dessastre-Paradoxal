@@ -1,0 +1,118 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  class BluePostgameRoutes
+    CAPTURES = {
+      [21, "mesprit"] => ["verity-cavern", "Mesprit", "MESPRIT", "lake_open:verity"],
+      [21, "azelf"] => ["valor-cavern", "Azelf", "AZELF", "lake_open:valor"],
+      [21, "uxie"] => ["acuity-cavern", "Uxie", "UXIE", "lake_open:acuity"],
+      [22, "heatran"] => ["lava-dome-sanctum", "Heatran", "HEATRAN", "ride:basculegion"],
+      [23, "cresselia"] => ["moonview-arena", "Cresselia", "CRESSELIA", nil],
+      [24, "regigigas"] => ["snowpoint-temple-b1f", "Regigigas", "REGIGIGAS", "snowpoint_regigigas_door_open"]
+    }.freeze
+    SCENES = {
+      [19, "wake"] => ["your-quarters", nil, "wake_after_credits", "credits_rolled"],
+      [19, "survey"] => ["galaxy-hall-1f", "Cyllene", "postgame_survey", nil],
+      [20, "heights"] => ["heights-camp", "Volo", "myths_start", nil],
+      [20, "consult"] => ["cogita-tent", "Cogita", "listen_to_plate_leads", "stone_plate"],
+      [25, "report"] => ["cogita-tent", "Cogita", "report_fist_plate", "fist_plate"]
+    }.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    def initialize(port:, battles:, captures:, inventory:, live:, reviewed:, scene:, verify_scene:,
+                   prepare_encounter:, verify_encounter:)
+      @port, @battles, @captures, @inventory = port, battles, captures, inventory
+      @live, @reviewed, @scene, @verify_scene = live, reviewed, scene, verify_scene
+      @prepare_encounter, @verify_encounter = prepare_encounter, verify_encounter
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      %w[scene dialogue battle-or-capture capture puzzle battle].each do |kind|
+        routes[kind] = lambda do |args|
+          (19..25).include?(args[:mission]) ? play(args, kind, fallback[kind]) : fallback[kind]&.call(args)
+        end
+      end
+      routes.freeze
+    end
+
+    private
+
+    def play(args, kind, previous)
+      m, key = args.values_at(:mission, :key)
+      return nil unless @port.progress.completed.include?(18) && @port.progress.fact?("credits_rolled")
+      return nil if m == 20 && !@port.progress.completed.include?(19)
+      if m >= 21
+        return nil unless @port.progress.completed.include?(20) && @port.progress.fact?("plate_investigations_open")
+      end
+      return scene_step(args) if SCENES.key?([m, key]) && %w[scene dialogue].include?(kind)
+      return capture_step(args, previous) if CAPTURES.key?([m, key]) && kind == "capture"
+      case [m, kind, key]
+      when [20, "battle-or-capture", "alpha"]
+        return nil unless args[:battle_key] == "alpha_vespiquen" &&
+                          reviewed?(args, "grueling-grove", nil, "vespiquen_alpha")
+        previous&.call(args)
+      when [24, "puzzle", "open-door"]
+        return nil unless reviewed?(args, "snowpoint-temple-b1f", nil, "regigigas_pressure_door")
+        # The existing gate opens only with the three actual Plates.
+        previous&.call(args)
+      when [25, "battle", "rematch"]
+        rematch(args)
+      end
+    end
+
+    def capture_step(args, previous)
+      place, actor, species, fact = CAPTURES.fetch([args[:mission], args[:key]])
+      return nil if fact && !@port.progress.fact?(fact)
+      return nil unless args[:battle_key] == species.downcase && reviewed?(args, place, actor, "capture_#{species.downcase}")
+      fight = args[:fight]
+      return nil unless fight.is_a?(Hash) && fight["species"] == species && fight["level"] == 70
+      # A previous capture receipt can close a pending step without replaying
+      # the shield or approach, but cannot create a new opponent.
+      if [22, 23].include?(args[:mission])
+        result = @captures.encounter(args, :capture, allow_new: false)
+        unless result
+          action = args[:mission] == 22 ? "heatran_shield_open" : "cresselia_approach_clear"
+          receipt = @prepare_encounter.call(args, action)
+          return nil unless receipt.is_a?(Hash) && receipt["action"] == action && receipt["ready"] == true &&
+                            receipt["proof"].to_s.match?(SHA) && @verify_encounter.call(args, receipt) == true
+          result = previous&.call(args)
+        end
+      else
+        result = previous&.call(args)
+      end
+      return nil unless result.is_a?(Hash) && result["capture_confirmed"] == true && result["species"] == [species]
+      result
+    end
+
+    def scene_step(args)
+      place, actor, action, fact = SCENES.fetch([args[:mission], args[:key]])
+      return nil if fact && !@port.progress.fact?(fact)
+      return nil if %w[stone_plate fist_plate].include?(fact) && !@inventory.has_all_story_items?([fact])
+      return nil unless reviewed?(args, place, actor, action)
+      stamp = "hisui:postgame:#{action}"
+      row = @scene.call(args, action, stamp)
+      return nil unless row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action &&
+                        row["confirmed"] == true && row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+      {"confirmed" => true}.freeze
+    end
+
+    def rematch(args)
+      return nil unless args[:battle_key] == "kamado_rematch" &&
+                        reviewed?(args, "prelude-beach", "Kamado", "kamado_rematch")
+      party = [["GOLEM", 65], ["BRAVIARY_HISUI", 65], ["CLEFABLE", 65], ["SNORLAX", 66]]
+      fight = args[:fight]
+      return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "trainer", "mission") ==
+                        ["kamado_prelude", "trainer", "Kamado", 25] &&
+                        fight["teams"] == [party.map { |species, level| {"species" => species, "level" => level} }]
+      @battles.launch_trainer(fight) == :win ? {"outcome" => "win", "battle" => "kamado_rematch"}.freeze : nil
+    end
+
+    def reviewed?(args, place, actor, action)
+      row = @port.bind(args[:map_id])
+      row && args[:place] == place && args[:actor] == actor && Array(row["places"]).include?(place) &&
+        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+    end
+  end
+end
