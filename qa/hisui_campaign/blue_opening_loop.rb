@@ -39,9 +39,18 @@ module Hisui
 
     def native_receipt(map_id:, event_id:, receipt:)
       row = current_binding(map_id, event_id)
-      return :unbound unless row && %w[start_receipt native_throw].include?(row["trigger_kind"])
-      return :blocked if row["trigger_kind"] == "start_receipt" && phase != :unstarted
+      return :unbound unless row && row["trigger_kind"] == "native_throw"
       accept(row, receipt)
+    end
+
+    # Only the dedicated QA New Game path calls this after the transfer.
+    # Walking to this cell is not a start signal.
+    def start_arrival(pose, ticket)
+      return :blocked unless phase == :unstarted && pose.is_a?(Array) && pose.size == 4
+      row = @bindings.values.find { |binding| binding["trigger_kind"] == "start_receipt" }
+      return :unbound unless row.values_at("map_id", "x", "y") == pose.first(3) &&
+                             current_binding(row["map_id"], row["event_id"]).equal?(row)
+      accept(row, {"trigger_kind" => "start_receipt", "ticket" => ticket, "pose" => pose}.freeze)
     end
 
     # Only the reciprocal door sends this call after matching its ticket and

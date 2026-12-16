@@ -5,6 +5,7 @@ require_relative "blue_battles"
 require_relative "runtime_story"
 require_relative "blue_opening_links"
 require_relative "blue_opening_loop"
+require_relative "blue_opening_start"
 require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
@@ -116,6 +117,12 @@ module Hisui
           current_map: callback(:current_map), live_event: method(:live_event?),
           permit: -> { @active && admitted? && callback(:opening_state_scope).call == true },
           persist: ->(_) { save_in_memory }, **options_for(options, :opening))
+      end
+      if @opening_loop && options.key?(:opening_start)
+        @opening_start = BlueOpeningStart.new(port: @port,
+          base_digest: record("baseline_sha256", String), installed: method(:installed?),
+          phase: @opening_loop.method(:phase), deliver: @opening_loop.method(:start_arrival),
+          **options_for(options, :opening_start))
       end
       if options.key?(:opening_links)
         link_options = options_for(options, :opening_links)
@@ -241,6 +248,7 @@ module Hisui
           end
         end
       ensure
+        @opening_start&.clear_pending
         @opening_links&.clear_pending
         @expeditions.clear_transfer_evidence
         BluePlayerStepHook.detach(@steps)
@@ -291,6 +299,21 @@ module Hisui
     def story_event(map_id:, event_id:)
       return :blocked unless live_event?(map_id, event_id)
       @script.interact(map_id: map_id, event_id: event_id)
+    end
+
+    def opening_new_game(launch:)
+      return :blocked unless @opening_start && @active && admitted?
+      @opening_start.request(launch: launch)
+    end
+
+    def opening_new_game_arrival(ticket:)
+      return :blocked unless @opening_start && @active && admitted?
+      @opening_start.arrived(ticket: ticket)
+    end
+
+    def opening_new_game_cancelled(ticket:)
+      return :blocked unless @opening_start && @active && admitted?
+      @opening_start.cancelled(ticket: ticket)
     end
 
     def opening_native_receipt(map_id:, event_id:, receipt:)
