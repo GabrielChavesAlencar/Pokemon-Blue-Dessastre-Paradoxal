@@ -17,11 +17,12 @@ module Hisui
     def request(launch:)
       return :busy if @pending
       return :blocked unless @phase.call == :unstarted
-      pose = reviewed_pose
-      return :unbound unless pose
+      identity = reviewed_landing
+      return :unbound unless identity
+      pose = identity.first
       return :blocked unless @authorize_fresh_launch.call(launch, @base_digest) == true
       ticket = Object.new.freeze
-      @pending = [ticket, pose].freeze
+      @pending = [ticket, identity].freeze
       return :scheduled if @enqueue.call(ticket, *pose) == true
       @pending = nil
       :blocked
@@ -32,10 +33,13 @@ module Hisui
 
     def arrived(ticket:)
       return :unbound unless @pending && @pending.first.equal?(ticket)
-      _, pose = @pending
-      return :blocked unless @phase.call == :unstarted && reviewed_pose == pose && @observe_pose.call == pose
+      _, identity = @pending
+      # Consume this completion callback even if its proof is stale.
+      # A fresh attempt is allowed without ever reusing this ticket.
       @pending = nil
-      @deliver.call(pose, ticket)
+      return :blocked unless @phase.call == :unstarted && reviewed_landing == identity &&
+                             @observe_pose.call == identity.first
+      @deliver.call(identity.first, ticket)
     end
 
     def cancelled(ticket:)
@@ -50,7 +54,7 @@ module Hisui
 
     private
 
-    def reviewed_pose
+    def reviewed_landing
       row = @landing
       return nil unless row.is_a?(Hash) && row["base_digest"] == @base_digest &&
                         row["owner"] == REGION && row["stable_key"] == "hisui:jubilife_coast_village" &&
@@ -62,7 +66,7 @@ module Hisui
                         Array(scope["places"]).include?("prelude-beach") &&
                         [x, y].all? { |n| n.is_a?(Integer) && n >= 0 } && DIRECTIONS.include?(facing) &&
                         @verify_landing.call(row) == true
-      [id, x, y, facing].freeze
+      [[id, x, y, facing].freeze, row["map_sha256"].dup.freeze, row["proof"].dup.freeze].freeze
     end
   end
 end
