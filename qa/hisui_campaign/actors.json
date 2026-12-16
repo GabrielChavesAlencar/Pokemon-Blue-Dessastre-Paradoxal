@@ -530,6 +530,23 @@
       "optional": false
     },
     {
+      "key": "irida_woods",
+      "trainer": "Irida",
+      "place": "Grandtree Arena",
+      "mission": 7,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "GLACEON",
+            "level": 17
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
       "key": "kleavor_noble",
       "trainer": "Kleavor",
       "place": "Grandtree Arena",

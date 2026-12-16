@@ -10,9 +10,10 @@ module Hisui
             "braviary" => :glide}.freeze
     DIRECTIONS = [2, 4, 6, 8].freeze
 
-    def initialize(port:, current_pose:, cell:, apply:, edge_receipts:, search_receipts:)
+    def initialize(port:, current_pose:, cell:, apply:, edge_receipts:, search_receipts:, flute_owned: nil)
       @port, @current_pose, @cell, @apply = port, current_pose, cell, apply
       @edges, @searches = edge_receipts, search_receipts
+      @flute_owned = flute_owned
       @busy = false
     end
 
@@ -20,7 +21,8 @@ module Hisui
       return :busy if @busy
       mode = MODE[ride]
       return :locked unless mode && @port.progress.fact?("celestica_flute") &&
-                            @port.progress.abilities.include?("ride:#{ride}")
+                            @port.progress.abilities.include?("ride:#{ride}") &&
+                            (!@flute_owned || @flute_owned.call == true)
       pose = @current_pose.call
       return :blocked unless pose?(pose) && @port.bind(pose[0])
       surface = @cell.call(*pose)

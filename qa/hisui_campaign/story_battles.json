@@ -10,9 +10,7 @@
     "rei_akari_pikachu": "rival_training",
     "mai_munchlax": "mai_request",
     "alpha_kricketune": "deertrack_alpha",
-    "irida_glaceon": {
-      "scripted": "irida_woods"
-    },
+    "irida_glaceon": "irida_woods",
     "noble_kleavor": "kleavor_noble",
     "coin_toxicroak": "coin_ruins",
     "ursaluna": "ursaluna_warden",
@@ -63,11 +61,6 @@
     "arceus_challenge": "arceus_final"
   },
   "scripted": {
-    "irida_woods": {
-      "species": "GLACEON",
-      "level": 17,
-      "gate": "win"
-    },
     "alpha_vespiquen": {
       "species": "VESPIQUEN",
       "level": 60,

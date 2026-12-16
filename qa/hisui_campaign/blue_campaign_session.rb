@@ -8,6 +8,7 @@ require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
 require_relative "blue_mai_request"
+require_relative "blue_kleavor_quest"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -68,7 +69,8 @@ module Hisui
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **options_for(options, :captures))
 
       @expeditions = BlueExpeditions.new(port: @port, **options_for(options, :expeditions))
-      @rides = BlueRides.new(port: @port, **options_for(options, :rides))
+      @rides = BlueRides.new(port: @port,
+        flute_owned: -> { @inventory.has_all_story_items?(["celestica_flute"]) }, **options_for(options, :rides))
       @services = BlueServices.new(port: @port, catalog: @catalog, ledger: @ledger,
                                   **options_for(options, :services))
       @nobles = NobleArena.new(port: @port, **options_for(options, :nobles))
@@ -110,6 +112,11 @@ module Hisui
         @mai_request = BlueMaiRequest.new(port: @port, battles: @battle,
           live: method(:live_event?), **options_for(options, :mai_request))
         handlers = @mai_request.story_handlers(handlers)
+      end
+      if options.key?(:kleavor_quest)
+        @kleavor_quest = BlueKleavorQuest.new(port: @port, battles: @battle,
+          live: method(:live_event?), **options_for(options, :kleavor_quest))
+        handlers = @kleavor_quest.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
