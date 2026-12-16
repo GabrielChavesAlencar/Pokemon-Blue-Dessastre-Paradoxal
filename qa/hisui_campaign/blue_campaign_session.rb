@@ -4,6 +4,7 @@ require_relative "blue_npc_pages"
 require_relative "blue_battles"
 require_relative "runtime_story"
 require_relative "blue_opening_links"
+require_relative "blue_entry_trial"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -85,6 +86,12 @@ module Hisui
         @opening_links = BlueOpeningLinks.new(port: @port,
           base_digest: record("baseline_sha256", String), **options_for(options, :opening_links))
       end
+      if options.key?(:entry_trial)
+        @entry_trial = BlueEntryTrial.new(port: @port,
+          witness: ->(args) { live_event?(args[:map_id], args[:event_id]) },
+          **options_for(options, :entry_trial))
+        handlers = @entry_trial.story_handlers(handlers)
+      end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
@@ -111,6 +118,7 @@ module Hisui
         HisuiBlueNPC.with_qa_dispatcher(method(:npc_event)) { yield self }
       ensure
         @opening_links&.clear_pending
+        @expeditions.clear_transfer_evidence
         BluePlayerStepHook.detach(@steps)
         @active = false
       end
@@ -119,6 +127,14 @@ module Hisui
     def full_position_changed(map_id)
       return :pass_to_base unless @active && admitted?
       @audio.enter(map_id: installed?(map_id) ? map_id : nil, time: @clock.call)
+    end
+
+    # A real transfer completion arms the existing Fieldlands Camp story event.
+    # A declared map or an ordinary map-change notification cannot arm it.
+    def expedition_arrival(actual:)
+      return nil unless @active && admitted? && actual.is_a?(Array) && actual.length == 4 &&
+                        actual[0] == callback(:current_map).call && installed?(actual[0])
+      @expeditions.arrived(actual)
     end
 
     def story_event(map_id:, event_id:)

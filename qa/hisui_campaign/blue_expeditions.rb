@@ -46,7 +46,8 @@ module Hisui
     def arrived(actual)
       return nil unless @pending
       key, side, pose = @pending
-      return nil unless actual == pose && @player_at.call == pose && @port.bind(pose[0])
+      return nil unless actual == pose && @player_at.call == pose && @port.bind(pose[0]) &&
+                        verified_pair(key) && @can_arrive.call(*pose, :dry_safe) == true
       @pending = nil
       @last_arrival = [key, side, pose].freeze
       {"confirmed" => true, "expedition" => key, "side" => side}.freeze
@@ -70,6 +71,11 @@ module Hisui
 
     def transfer_cancelled
       @pending = nil
+    end
+
+    def clear_transfer_evidence
+      @pending = nil
+      @last_arrival = nil
     end
 
     private
