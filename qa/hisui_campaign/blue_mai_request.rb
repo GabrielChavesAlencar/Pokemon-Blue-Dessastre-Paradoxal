@@ -8,8 +8,17 @@ module Hisui
       "mai-test" => ["deertrack-path", "Mai", "mai_munchlax", "mai_request", "Mai", "MUNCHLAX", 10]
     }.freeze
 
-    def initialize(port:, battles:, live:, reviewed:, play_scene:)
+    SITE_REGIONS = {
+      "training" => "jubilife", "mai-test" => "obsidian", "alpha" => "obsidian",
+      "wyrdeer-appears" => "obsidian", "kamado-summons" => "jubilife"
+    }.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    # The same QA placement contract covers trainers and scenes; a reviewed
+    # NPC on a different candidate or region cannot stand in for this event.
+    def initialize(port:, battles:, live:, reviewed:, play_scene:, sites: nil)
       @port, @battles, @live, @reviewed, @play_scene = port, battles, live, reviewed, play_scene
+      @sites = sites
     end
 
     def story_handlers(fallback)
@@ -71,8 +80,21 @@ module Hisui
 
     def reviewed?(args, place, actor, action)
       context = @port.bind(args[:map_id])
-      context && Array(context["places"]).include?(place) && args[:place] == place && args[:actor] == actor &&
-        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+      return false unless context && context["map_region"] == SITE_REGIONS.fetch(action) &&
+                          Array(context["places"]).include?(place) &&
+                          args[:place] == place && args[:actor] == actor
+      return false unless @sites.is_a?(Hash) && (@sites.keys - SITE_REGIONS.keys).empty?
+      slots = @sites.values.map do |row|
+        return false unless row.is_a?(Hash)
+        row.values_at("map_id", "event_id")
+      end
+      return false unless slots.uniq.size == slots.size
+      row = @sites[action]
+      return false unless row && row.values_at("owner", "mission", "step", "place", "actor", "map_id", "event_id") ==
+        [REGION, args[:mission], args[:key], place, actor, args[:map_id], args[:event_id]]
+      return false unless row["map_sha256"].to_s.match?(SHA) && row["map_sha256"] == context["map_sha256"] &&
+                          row["proof"].to_s.match?(SHA)
+      @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
     end
   end
 end
