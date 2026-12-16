@@ -10,6 +10,7 @@ from hashlib import sha256
 from approved_map_payloads import detached_native_blob, intake_one, is_digest, require
 from qa_reservations import reviewed_reservations
 from geometry_serializer import serialize_geometry
+from palette_binding import bind_batch_palettes
 
 ACTIVE = {"exterior", "story", "exploration", "service", "request"}
 ART_GROUPS = ("exterior", "interior")
@@ -48,7 +49,8 @@ def select_batch(*, approved, schedule, batch, read):
 
 
 def geometry_bundle(*, batch, candidates, registry_bytes, approval, inventory,
-                    tile_receipts, enabled_functions, native_builder=serialize_geometry):
+                    tile_receipts, enabled_functions, read_native, verify_palette,
+                    native_builder=serialize_geometry):
     """Return symbolic RXDATA names plus a report; neither is a game patch.
 
     A candidate for service/quest maps stays out until its function is separately
@@ -63,12 +65,13 @@ def geometry_bundle(*, batch, candidates, registry_bytes, approval, inventory,
                 and evidence.get("approved") is True and is_digest(evidence.get("sha256")),
                 f"map function was not reviewed: {stable}")
     reservation = reviewed_reservations(registry_bytes, approval, inventory, candidates)
-    require(isinstance(tile_receipts, dict) and set(tile_receipts) == set(candidates),
-            "missing map-specific palette evidence")
+    palettes = bind_batch_palettes(candidates=candidates, receipts=tile_receipts,
+                                  inventory=inventory, read_native=read_native,
+                                  verify_review=verify_palette)
     output = {}
     report = []
     for stable, candidate in candidates.items():
-        palette = tile_receipts[stable]
+        palette = palettes[stable]
         require(palette["base_digest"] == reservation["base_digest"], "palette for another QA base")
         raw = detached_native_blob(candidate, palette, native_builder)
         require(isinstance(raw, bytes) and raw.startswith(b"\x04\x08"),
