@@ -237,3 +237,31 @@ def plan_rollback(*, plan, observed, verify_other_files, original_index):
             "readback_state": readback["state"], "operations": result,
             "activation": False, "executed": False,
             "required_postcheck": "baseline_unchanged"}
+
+
+def opening_map_identity_receipts(*, plan, observed, verify_other_files, observed_index):
+    """Build the file-identity part of the later BlueCampaignSession input.
+
+    Do not turn these into registry passability, story, door, or arrival
+    proofs. They describe only what is on disk in the reviewed QA copy.
+    """
+    verdict = inspect_target(plan=plan, observed=observed, verify_other_files=verify_other_files)
+    require(verdict["state"] == "candidate_complete", "incomplete or changed QA candidate")
+    index_sha = verdict["index_sha256"]
+    digest(observed_index, index_sha, "independently observed MapInfos")
+    index = loads(observed_index)
+    require(isinstance(index, dict), "candidate index is not a native map index")
+    identities = {}
+    for row in plan["steps"][:-1]:
+        map_id, target = row["map_id"], row["target"]
+        entry = index.get(map_id)
+        require(is_object(entry, "RPG::MapInfo") and observed[target] == row["candidate_sha256"],
+                "indexed MapID differs from the observed and approved candidate")
+        identities[str(map_id)] = {
+            "indexed": True, "owner": "hisui", "map_id": map_id, "stable_key": row["stable_key"],
+            "base_digest": plan["base_digest"], "map_sha256": observed[target],
+            "candidate_index_sha256": index_sha, "path": target,
+        }
+    return {"schema": "hisui-qa-opening-map-identities-v1", "base_digest": plan["base_digest"],
+            "inventory_sha256": plan["inventory_sha256"], "identities": identities,
+            "verified_on_disk_only": True, "activation": False, "tested_in_game": False}
