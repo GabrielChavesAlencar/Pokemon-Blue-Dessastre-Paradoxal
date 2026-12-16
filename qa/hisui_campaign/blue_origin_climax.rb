@@ -18,7 +18,7 @@ module Hisui
       {"crafted" => true}.freeze
     end
 
-    def counterpart(args)
+    def counterpart(args, allow_new: true)
       return nil if @busy || args[:mission] != 18 || args[:key] != "counterpart" ||
                     args[:place] != "temple-of-sinnoh" || args[:battle_key] != "counterpart_origin" ||
                     !@port.bind(args[:map_id]) || @verify_place.call(args) != true
@@ -29,7 +29,9 @@ module Hisui
       begin
         # arena_clear must recognize a previously committed native capture,
         # so a credits retry does not require another Origin Ball.
-        arena = @arena_clear.call(args, pair.last, @bag_has.call("origin_ball") == true)
+        can_start = allow_new == true && @bag_has.call("origin_ball") == true
+        arena = @arena_clear.call(args, pair.last, can_start)
+        return nil if arena == :cleared_with_ball && !can_start
         return nil unless [:cleared_with_ball, :already_captured].include?(arena)
         receipt = @captures.encounter(args, :origin, allow_new: arena == :cleared_with_ball)
         return nil unless receipt && receipt["species"] == pair.last

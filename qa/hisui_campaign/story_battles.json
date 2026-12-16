@@ -58,7 +58,8 @@
         2
       ]
     },
-    "arceus_challenge": "arceus_final"
+    "arceus_challenge": "arceus_final",
+    "charm_trial": "charm_grotto"
   },
   "scripted": {
     "alpha_vespiquen": {
@@ -96,22 +97,6 @@
       "species": "REGIGIGAS",
       "level": 70,
       "gate": "capture"
-    },
-    "charm_trial": {
-      "trainer": "Charm",
-      "teams": [
-        [
-          {
-            "species": "RHYDON",
-            "level": 61
-          },
-          {
-            "species": "GENGAR",
-            "level": 62
-          }
-        ]
-      ],
-      "gate": "win"
     }
   },
   "excluded_from_random": [

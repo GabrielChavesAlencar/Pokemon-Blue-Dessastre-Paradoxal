@@ -1107,6 +1107,27 @@
       "branch": "IRIDA"
     },
     {
+      "key": "charm_grotto",
+      "trainer": "Charm",
+      "place": "Primeval Grotto",
+      "mission": 18,
+      "kind": "trainer",
+      "teams": [
+        [
+          {
+            "species": "RHYDON",
+            "level": 61
+          },
+          {
+            "species": "GENGAR",
+            "level": 62
+          }
+        ]
+      ],
+      "retry_on_loss": true,
+      "optional": false
+    },
+    {
       "key": "palkia_origin_adaman",
       "trainer": "Origin Forme Palkia",
       "place": "Temple of Sinnoh / Spear Pillar",
