@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  class BlueDisasterQuest
+    SCENES = {
+      "rift" => ["your-quarters", nil, "see_red_rift"],
+      "banishment" => ["galaxy-hall-3f", "Kamado", "escort_out_of_jubilife"],
+      "lian" => ["grandtree-arena", "Lian", "appeal_to_lian"],
+      "mai" => ["deertrack-heights", "Mai", "appeal_to_mai"],
+      "retreat" => ["ancient-retreat", "Volo", "arrive_with_volo"],
+      "cogita" => ["cogita-tent", "Cogita", "cogita_lake_guidance"]
+    }.freeze
+    ALLIES = {"Adaman" => "diamond", "Irida" => "pearl"}.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    def initialize(port:, inventory:, live:, reviewed:, scene:, verify_scene:, verify_escort:, choose:)
+      @port, @inventory, @live, @reviewed = port, inventory, live, reviewed
+      @scene, @verify_scene, @verify_escort, @choose = scene, verify_scene, verify_escort, choose
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      %w[scene dialogue choice].each do |kind|
+        routes[kind] = lambda do |args|
+          if args[:mission] == 13
+            exile_step(args, kind)
+          elsif args[:mission] == 17 && args[:key] == "rejoin" && kind == "dialogue"
+            readmit(args)
+          else
+            fallback[kind]&.call(args)
+          end
+        end
+      end
+      routes.freeze
+    end
+
+    private
+
+    def exile_step(args, kind)
+      return nil unless @port.progress.completed.include?(12)
+      return ally(args) if kind == "choice" && args[:key] == "ally"
+      row = SCENES[args[:key]]
+      return nil unless row && %w[scene dialogue].include?(kind)
+      place, actor, action = row
+      return nil unless reviewed?(args, place, actor, action)
+      return nil if %w[lian mai retreat cogita].include?(args[:key]) && !@port.progress.fact?("jubilife_banished")
+      proof = scene_receipt(args, action)
+      return nil unless proof
+      if %w[banishment retreat].include?(args[:key])
+        return nil unless proof["arrived"] == true && proof["safe_exit"] == true && @verify_escort.call(args, proof) == true
+      end
+      {"confirmed" => true}.freeze
+    end
+
+    def ally(args)
+      return nil unless @port.progress.fact?("jubilife_banished") &&
+                        reviewed?(args, "ancient-retreat", nil, "choose_clan_ally")
+      stamp = "hisui:mission:13:choose_clan_ally"
+      receipt = @choose.call(args, ALLIES.keys.freeze, stamp)
+      return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp &&
+                        receipt["action"] == "choose_clan_ally" && receipt["confirmed"] == true &&
+                        receipt["proof"].to_s.match?(SHA) && @verify_scene.call(args, receipt) == true
+      clan = ALLIES[receipt["advisor"]]
+      return nil unless clan && (!@port.progress.clan || @port.progress.clan == clan)
+      {"confirmed" => true, "clan" => clan}.freeze
+    end
+
+    def readmit(args)
+      return nil unless [14, 15, 16].all? { |id| @port.progress.completed.include?(id) } &&
+                        @port.progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"]) &&
+                        reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife")
+      scene_receipt(args, "readmit_jubilife") ? {"confirmed" => true}.freeze : nil
+    end
+
+    def scene_receipt(args, action)
+      stamp = "hisui:mission:#{args[:mission]}:#{action}"
+      row = @scene.call(args, action, stamp)
+      if row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action && row["confirmed"] == true &&
+         row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+        row
+      end
+    end
+
+    def reviewed?(args, place, actor, action)
+      map = @port.bind(args[:map_id])
+      map && args[:place] == place && args[:actor] == actor && Array(map["places"]).include?(place) &&
+        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+    end
+  end
+end

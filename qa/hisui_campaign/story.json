@@ -1276,6 +1276,9 @@
           "actor": "Cyllene",
           "requires": [
             "red_chain"
+          ],
+          "grant": [
+            "jubilife_readmitted"
           ]
         },
         {

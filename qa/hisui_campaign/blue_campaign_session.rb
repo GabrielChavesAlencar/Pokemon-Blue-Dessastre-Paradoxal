@@ -13,6 +13,7 @@ require_relative "blue_arezu_quest"
 require_relative "blue_coast_quest"
 require_relative "blue_highlands_quest"
 require_relative "blue_icelands_quest"
+require_relative "blue_disaster_quest"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -72,7 +73,8 @@ module Hisui
         run_action: ->(row, state) { dispatch_action(row, state) }, **options_for(options, :npc))
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **options_for(options, :captures))
 
-      @expeditions = BlueExpeditions.new(port: @port, **options_for(options, :expeditions))
+      @expeditions = BlueExpeditions.new(port: @port, village_return_allowed: method(:village_return_allowed?),
+        **options_for(options, :expeditions))
       @rides = BlueRides.new(port: @port,
         flute_owned: -> { @inventory.has_all_story_items?(["celestica_flute"]) }, **options_for(options, :rides))
       @services = BlueServices.new(port: @port, catalog: @catalog, ledger: @ledger,
@@ -141,6 +143,11 @@ module Hisui
         @icelands_quest = BlueIcelandsQuest.new(port: @port, battles: @battle, inventory: @inventory,
           live: method(:live_event?), **options_for(options, :icelands_quest))
         handlers = @icelands_quest.story_handlers(handlers)
+      end
+      if options.key?(:disaster_quest)
+        @disaster_quest = BlueDisasterQuest.new(port: @port, inventory: @inventory,
+          live: method(:live_event?), **options_for(options, :disaster_quest))
+        handlers = @disaster_quest.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
@@ -231,6 +238,12 @@ module Hisui
     end
 
     private
+
+    def village_return_allowed?
+      return true unless @port.progress.fact?("jubilife_banished")
+      @port.progress.fact?("jubilife_readmitted") ||
+        (@port.progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"]))
+    end
 
     def live_event?(map_id, event_id)
       @active && admitted? && installed?(map_id) && event_id.is_a?(Integer) && event_id.positive? &&

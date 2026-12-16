@@ -188,7 +188,9 @@ module Hisui
 
     def select_clan(clan)
       name = clan.to_s.downcase
-      return :invalid unless CLANS.include?(name) && (@active.key?(13) || @completed.include?(13))
+      return :invalid unless CLANS.include?(name)
+      return :selected if @completed.include?(13) && @clan == name
+      return :invalid unless current_step(13)&.fetch("key", nil) == "ally"
       return :invalid if @clan && @clan != name
       @clan = name
       @facts.add("clan_ally")

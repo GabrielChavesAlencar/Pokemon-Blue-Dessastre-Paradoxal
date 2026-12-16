@@ -14,9 +14,10 @@ module Hisui
     }.freeze
     DIRECTIONS = [2, 4, 6, 8].freeze
 
-    def initialize(port:, entries:, player_at:, can_arrive:, schedule_transfer:)
+    def initialize(port:, entries:, player_at:, can_arrive:, schedule_transfer:, village_return_allowed: nil)
       @port, @entries = port, entries
       @player_at, @can_arrive, @schedule_transfer = player_at, can_arrive, schedule_transfer
+      @village_return_allowed = village_return_allowed
       @pending = nil
     end
 
@@ -38,6 +39,7 @@ module Hisui
     # story change. The audited physical return point still has to exist.
     def return_from(key)
       return :blocked unless CAMPS.key?(key)
+      return :exiled if @village_return_allowed && @village_return_allowed.call != true
       move(key, "camp", "village")
     end
 
