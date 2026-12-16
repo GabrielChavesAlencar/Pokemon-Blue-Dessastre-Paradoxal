@@ -56,6 +56,17 @@ def collect(*, listing, read, lexer):
         else:
             add(path, blob.decode("utf-8-sig"))
 
+    result = analyze(locations, scripts, lexer)
+    return {"schema": "hisui-script-reference-triage-v1", "complete": False,
+            "can_install": False, "activation": False, "inputs_sha256": files,
+            "missing_archives": notes, **result,
+            "independent_review_required": ["computed_destinations", "inline_event_commands",
+                                            "deployment_and_synthetic_reopen", "pending_pr_reservations"]}
+
+
+def analyze(locations, scripts, lexer):
+    if len(locations) != len(scripts) or len(scripts) > 2500:
+        raise ValueError("invalid lexical batch")
     output = lexer(scripts)
     if not isinstance(output, list) or len(output) != len(locations):
         raise ValueError("incomplete lexical script report")
@@ -91,9 +102,5 @@ def collect(*, listing, read, lexer):
             if len(samples) < 5:
                 samples.append(f"{where}:{line}")
 
-    return {"schema": "hisui-script-reference-triage-v1", "complete": False,
-            "can_install": False, "activation": False, "inputs_sha256": files,
-            "missing_archives": notes, "literal_targets": direct, "untyped_high_literals": hints,
-            "unresolved": dict(unresolved), "dynamic_samples": dynamic_samples,
-            "independent_review_required": ["computed_destinations", "inline_event_commands",
-                                            "deployment_and_synthetic_reopen", "pending_pr_reservations"]}
+    return {"literal_targets": direct, "untyped_high_literals": hints,
+            "unresolved": dict(unresolved), "dynamic_samples": dynamic_samples}

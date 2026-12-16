@@ -29,7 +29,7 @@ def map_id(value):
     return type(value) is int and 1 <= value <= 9999
 
 
-def collect(*, listing, read):
+def collect(*, listing, read, event_scripts=None):
     """Return positive observations and an explicit incomplete result."""
     if not isinstance(listing, (list, tuple)) or not all(isinstance(p, str) for p in listing):
         raise ValueError("invalid scoped listing")
@@ -69,15 +69,51 @@ def collect(*, listing, read):
         else:
             note("invalid_or_out_of_scope_id", where)
 
+    def route(obj, where, *, standalone=False):
+        if event_scripts is None:
+            return
+        if standalone:
+            moves = [obj]
+        else:
+            moves = attributes(obj, "RPG::MoveRoute", where).get("@list")
+        if not isinstance(moves, list):
+            note("invalid_move_route", where)
+            return
+        for index, move in enumerate(moves):
+            source = f"{where}/move{index}"
+            values = attributes(move, "RPG::MoveCommand", source)
+            if values.get("@code") == 45:
+                args = values.get("@parameters")
+                event_scripts(args if isinstance(args, list) and len(args) == 1 else [], source)
+
     def commands(sequence, where):
         if not isinstance(sequence, list):
             raise ValueError(f"invalid event command list: {where}")
+        pending = []
+        start = None
         for i, cmd in enumerate(sequence):
             position = f"{where}/{i}"
             fields = attributes(cmd, "RPG::EventCommand", position)
             code, args = fields.get("@code"), fields.get("@parameters")
             if type(code) is not int or not isinstance(args, list):
                 raise ValueError(f"invalid event command: {position}")
+            if event_scripts is not None:
+                if code != 655 and pending:
+                    event_scripts(pending, start)
+                    pending = []
+                if code == 355:
+                    pending, start = [args[0] if len(args) == 1 else None], position
+                elif code == 655:
+                    if pending:
+                        pending.append(args[0] if len(args) == 1 else None)
+                    else:
+                        note("orphan_inline_script_continuation", position)
+                elif code == 111 and args and args[0] == 12:
+                    event_scripts(args[1:] if len(args) == 2 else [], position)
+                elif code == 209 and len(args) == 2:
+                    route(args[1], position)
+                elif code == 509 and len(args) == 1:
+                    route(args[0], position, standalone=True)
             if code == 201:
                 if len(args) != 6 or any(type(v) is not int for v in args) or args[0] != 0:
                     note("nonliteral_transfer", position)
@@ -85,6 +121,8 @@ def collect(*, listing, read):
                     record("transfer_destinations", args[1], position)
             elif code in (111, 122, 209, 355, 509, 655):
                 note("possible_indirect_reference", position)
+        if pending:
+            event_scripts(pending, start)
 
     index = read_known("Data/MapInfos.rxdata")
     if index is None:
@@ -128,6 +166,7 @@ def collect(*, listing, read):
                 commands(fields.get("@list"), position)
                 if fields.get("@move_route") is not None:
                     note("move_route_requires_review", position)
+                    route(fields["@move_route"], position)
     if observations["indexed_ids"] != observations["map_file_ids"]:
         raise ValueError("MapInfos differs from physical map set")
 
