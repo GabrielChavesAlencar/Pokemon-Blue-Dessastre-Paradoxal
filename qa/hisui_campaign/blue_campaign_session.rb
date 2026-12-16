@@ -6,6 +6,7 @@ require_relative "runtime_story"
 require_relative "blue_opening_links"
 require_relative "blue_opening_loop"
 require_relative "blue_opening_start"
+require_relative "blue_practice_throw"
 require_relative "blue_entry_trial"
 require_relative "blue_crafting_lesson"
 require_relative "blue_research_lesson"
@@ -117,6 +118,10 @@ module Hisui
           current_map: callback(:current_map), live_event: method(:live_event?),
           permit: -> { @active && admitted? && callback(:opening_state_scope).call == true },
           persist: ->(_) { save_in_memory }, **options_for(options, :opening))
+      end
+      if @opening_loop && options.key?(:practice_throw)
+        @practice_throw = BluePracticeThrow.new(target: @opening_loop.method(:practice_target),
+          deliver: @opening_loop.method(:practice_verdict), **options_for(options, :practice_throw))
       end
       if @opening_loop && options.key?(:opening_start)
         @opening_start = BlueOpeningStart.new(port: @port,
@@ -248,6 +253,7 @@ module Hisui
           end
         end
       ensure
+        @practice_throw&.clear_pending
         @opening_start&.clear_pending
         @opening_links&.clear_pending
         @expeditions.clear_transfer_evidence
@@ -316,9 +322,19 @@ module Hisui
       @opening_start.cancelled(ticket: ticket)
     end
 
-    def opening_native_receipt(map_id:, event_id:, receipt:)
-      return :blocked unless @opening_loop && @active && admitted?
-      @opening_loop.native_receipt(map_id: map_id, event_id: event_id, receipt: receipt)
+    def opening_practice_throw(map_id:, event_id:, input:)
+      return :blocked unless @practice_throw && @active && admitted?
+      @practice_throw.request(map_id: map_id, event_id: event_id, input: input)
+    end
+
+    def opening_practice_verdict(ticket:, evidence:)
+      return :blocked unless @practice_throw && @active && admitted?
+      @practice_throw.resolved(ticket: ticket, evidence: evidence)
+    end
+
+    def opening_practice_cancelled(ticket:)
+      return :blocked unless @practice_throw && @active && admitted?
+      @practice_throw.cancelled(ticket: ticket)
     end
 
     def opening_door(key:, map_id:, event_id:)

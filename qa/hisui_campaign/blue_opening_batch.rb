@@ -105,11 +105,13 @@ module Hisui
       row = @bindings[[map_id, event_id]]
       return :unbound unless row && receipt.is_a?(Hash) && receipt["trigger_kind"] == row["trigger_kind"] &&
                              %w[start_receipt arrival_receipt native_throw].include?(row["trigger_kind"])
+      if row["trigger_kind"] == "native_throw"
+        species = Opening::STARTERS.find { |s| s.to_s == row["species"] }
+        return :blocked unless species && receipt["species"] == species.to_s &&
+                               [true, false].include?(receipt["hit"])
+      end
       return :blocked unless @consume_proof.call(map_id, event_id, row, receipt) == true
       result = if row["trigger_kind"] == "native_throw"
-                 species = Opening::STARTERS.find { |s| s.to_s == row["species"] }
-                 return :blocked unless species && receipt["species"] == species.to_s &&
-                                        [true, false].include?(receipt["hit"])
                  @runtime.practice_throw(map_id: map_id, event_id: event_id, species: species, hit: receipt["hit"])
                else
                  @runtime.interact(map_id: map_id, event_id: event_id)

@@ -37,10 +37,20 @@ module Hisui
       @opening.snapshot.fetch(:phase)
     end
 
-    def native_receipt(map_id:, event_id:, receipt:)
+    def practice_target(map_id, event_id)
       row = current_binding(map_id, event_id)
-      return :unbound unless row && row["trigger_kind"] == "native_throw"
-      accept(row, receipt)
+      return nil unless row && row["trigger_kind"] == "native_throw"
+      starter = Opening::STARTERS.find { |species| species.to_s == row["species"] }
+      state = @opening.snapshot
+      row if starter && state[:phase] == :practice && state[:practice_balls] > 0 &&
+             !state[:practice_captures].include?(starter)
+    end
+
+    def practice_verdict(map_id, event_id, ticket, hit, proof)
+      row = practice_target(map_id, event_id)
+      return :unbound unless row
+      accept(row, {"trigger_kind" => "native_throw", "ticket" => ticket,
+                   "hit" => hit, "species" => row["species"], "proof" => proof}.freeze)
     end
 
     # Only the dedicated QA New Game path calls this after the transfer.
