@@ -8,6 +8,12 @@ module Hisui
       "catch-starly" => ["starly", "STARLY", "stealth"],
       "catch-shinx" => ["shinx", "SHINX", "battle"]
     }.freeze
+    FIELD_POINTS = {
+      "reach-camp" => ["fieldlands-camp", "arrival", nil].freeze,
+      "catch-bidoof" => ["aspiration-hill", "direct", "BIDOOF"].freeze,
+      "catch-starly" => ["aspiration-hill", "stealth", "STARLY"].freeze,
+      "catch-shinx" => ["aspiration-hill", "battle", "SHINX"].freeze
+    }.freeze
     SCENES = {
       "report-trial" => ["galaxy-hall-1f", "Cyllene", "grant_uniform_once"],
       "outfit" => ["your-quarters", nil, "wear_survey_outfit"],
@@ -16,9 +22,13 @@ module Hisui
     UNIFORM = %w[survey_uniform survey_sandals].freeze
     SHA = /\A[0-9a-f]{64}\z/
 
-    def initialize(port:, witness:, scene:, confirm_scene:, outfit_owned:, outfit_worn:)
+    # Per-step points are supplied by the reviewed QA installation, never by
+    # the story catalog. Missing or stale evidence keeps these events inert.
+    def initialize(port:, witness:, scene:, confirm_scene:, outfit_owned:, outfit_worn:,
+                   field_points: nil, verify_field_point: nil)
       @port, @witness, @scene, @confirm_scene = port, witness, scene, confirm_scene
       @outfit_owned, @outfit_worn = outfit_owned, outfit_worn
+      @field_points, @verify_field_point = field_points, verify_field_point
     end
 
     def story_handlers(fallback)
@@ -28,6 +38,13 @@ module Hisui
           capture_evidence(args, fallback["capture"])
         else
           fallback["capture"]&.call(args)
+        end
+      end
+      routes["expedition"] = lambda do |args|
+        if args[:mission] == 2 && args[:key] == "reach-camp"
+          camp_evidence(args, fallback["expedition"])
+        else
+          fallback["expedition"]&.call(args)
         end
       end
       %w[dialogue scene].each do |kind|
@@ -44,15 +61,42 @@ module Hisui
 
     private
 
+    def camp_evidence(args, handler)
+      return nil unless handler && @port.progress.fact?("volo-togepi") && field_point?(args)
+      evidence = handler.call(args)
+      return nil unless evidence.is_a?(Hash) && evidence["confirmed"] == true &&
+                        evidence["expedition"] == "obsidian"
+      evidence
+    end
+
     def capture_evidence(args, handler)
       key, species, method = TRIAL_CATCHES.fetch(args[:key])
       return nil unless args[:place] == "aspiration-hill" && args[:battle_key] == key &&
-                        witnessed?(args) && handler
+                        handler && field_point?(args)
       evidence = handler.call(args)
       return nil unless evidence.is_a?(Hash) && evidence["battle"] == key &&
                         evidence["capture_confirmed"] == true &&
                         evidence["species"] == [species] && evidence["mode"] == method
       evidence
+    end
+
+    def field_point?(args)
+      place, mode, species = FIELD_POINTS.fetch(args[:key])
+      return false unless @field_points.is_a?(Hash) && @verify_field_point.respond_to?(:call) &&
+                          @field_points.keys.sort == FIELD_POINTS.keys.sort
+      slots = @field_points.values.map do |point|
+        return false unless point.is_a?(Hash)
+        point.values_at("map_id", "event_id")
+      end
+      return false unless slots.uniq.size == FIELD_POINTS.size
+      row = @field_points.fetch(args[:key])
+      context = @port.bind(args[:map_id])
+      return false unless args[:place] == place && context && context["map_region"] == "obsidian" &&
+                          row.values_at("owner", "mission", "step", "place", "map_id", "event_id", "mode", "species") ==
+                            [REGION, 2, args[:key], place, args[:map_id], args[:event_id], mode, species] &&
+                          row["map_sha256"].to_s.match?(SHA) && row["map_sha256"] == context["map_sha256"] &&
+                          row["proof"].to_s.match?(SHA) && witnessed?(args)
+      @verify_field_point.call(args, row) == true
     end
 
     def scene_evidence(args)
