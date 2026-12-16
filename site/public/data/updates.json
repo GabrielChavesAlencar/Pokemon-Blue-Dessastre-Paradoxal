@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "d28d2b77d77567451a845bfc16e0c331563547f2",
+      "date": "2026-12-16T06:40:53-03:00",
+      "title": "MapID Windows: integra o Titã de Asado, caverna e habitats por edição na Pokédex",
+      "category": "Melhorias"
+    },
+    {
       "sha": "7b77fe9f8ebd4e96ea1a7b3b0157b89151a84f30",
       "date": "2026-12-16T06:36:22-03:00",
       "title": "MapID Windows: conecta Cortondo e Cascarrafa pela Província Oeste com ponte e retorno protegido",
