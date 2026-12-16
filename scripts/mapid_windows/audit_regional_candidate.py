@@ -302,7 +302,14 @@ def audit(root):
             check(story.count(b"PaldeaKitakamiEnding.on_ogerpon(id,event)")==1 and story.count(b"PaldeaKitakamiEnding.on_actor(id,event,:farewell)")==1,"Teal ending dispatch")
     if KOFU_IDS <= exact_paldea_ids:
         plan = json.loads(Path(__file__).with_name("campaign").joinpath("kofu.json").read_bytes())
+        from scripts.mapid_windows.campaign.cove import audit_cove, SCRIPT, LINE, LOADER
+        pair = (root / SCRIPT).exists()
+        if pair:
+            audit_cove(root)
         for name, hashes in plan["files"].items():
+            if pair and name == LOADER:
+                check(sha((root/name).read_bytes()[:-len(LINE)]) == hashes["after"], "Base loader changed")
+                continue
             check(sha((root/name).read_bytes()) == hashes["after"], "Kofu overlay mismatch " + name)
         for mid, entry in plan["maps"].items():
             m = read(f"Map{mid}.rxdata").attrs

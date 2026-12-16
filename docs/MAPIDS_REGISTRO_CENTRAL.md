@@ -134,3 +134,9 @@ Este registro se refere ao perfil local de 1.028 MapIDs. Preserva os IDs já reg
 | 8006, 8007 e 8034 | Cascarrafa, Porto Marinada e Asado. Carteira, leilão, ginásio e quatro travessias. Recepção e arena são setores do 8006 |
 
 A abertura de Kitakami usa o evento 14 do 8031 e preserva 8063 e 8064. Festival, Memorial, máscaras e final usam os mapas da tabela e os da abertura. Os três mapas de Kofu entram em conjunto. O caminho externo pela Província Oeste 1 (8018) continua fechado nesse perfil. As verificações de estrutura e regras não comprovam uma partida de ponta a ponta.
+
+### Continuidade verificada em 16/12
+
+O evento 6 do mapa 8028 permanece em (12,58), diante do ponto (11,58). Sem novo mapa ou alteração do arquivo de terreno. O complementar exige o comprovante da Liga local e a captura só é marcada pelo resultado nativo 4. No perfil sem Liga o encontro permanece fechado.
+
+Em Kitakami, o encadeamento estático do convite à despedida e ao retorno ao 8031 percorreu 125 interações em 58 eventos e 4.270 passos por perfil, com 17 resultados simulados de batalha. Os dois perfis são antes e depois do final de Paldea. Não houve execução do jogo.
