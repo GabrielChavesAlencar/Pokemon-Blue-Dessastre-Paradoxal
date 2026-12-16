@@ -12,6 +12,7 @@ require_relative "blue_kleavor_quest"
 require_relative "blue_arezu_quest"
 require_relative "blue_coast_quest"
 require_relative "blue_highlands_quest"
+require_relative "blue_icelands_quest"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -135,6 +136,11 @@ module Hisui
         @highlands_quest = BlueHighlandsQuest.new(port: @port, battles: @battle,
           live: method(:live_event?), **options_for(options, :highlands_quest))
         handlers = @highlands_quest.story_handlers(handlers)
+      end
+      if options.key?(:icelands_quest)
+        @icelands_quest = BlueIcelandsQuest.new(port: @port, battles: @battle, inventory: @inventory,
+          live: method(:live_event?), **options_for(options, :icelands_quest))
+        handlers = @icelands_quest.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),

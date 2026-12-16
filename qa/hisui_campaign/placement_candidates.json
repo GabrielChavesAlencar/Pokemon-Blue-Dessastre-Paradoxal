@@ -1513,7 +1513,7 @@
     {
       "mission": 12,
       "step": "gaeric",
-      "place": "icepeak-arena",
+      "place": "avaluggs-legacy",
       "kind": "battle",
       "actor": "Gaeric",
       "battle": "gaeric_trial"

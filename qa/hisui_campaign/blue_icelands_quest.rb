@@ -1,0 +1,140 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  class BlueIcelandsQuest
+    MISSION = 12
+    DOORS = [%w[rock steel ice], %w[ice rock steel rock ice], %w[steel ice rock ice steel rock]].map(&:freeze).freeze
+    TRIALS = {
+      "gaeric" => ["avaluggs-legacy", "Gaeric", "gaeric_trial", "gaeric_ice",
+                    "1v2", [["GLALIE", 48], ["FROSLASS", 24]]],
+      "trial" => ["snowpoint-temple-upper", "Sabi", "sabi_trial", "sabi_temple",
+                   "1v3", [["RHYPERIOR", 50], ["MAGMORTAR", 30], ["ELECTIVIRE", 30]]]
+    }.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    def initialize(port:, inventory:, battles:, live:, reviewed:, scene:, verify_scene:,
+                   door_receipts:, verify_doors:, asymmetric_battle:, verify_battle:,
+                   roof_duel:, glide_verified:, balms_ready:)
+      @port, @inventory, @battles, @live, @reviewed = port, inventory, battles, live, reviewed
+      @scene, @verify_scene = scene, verify_scene
+      @door_receipts, @verify_doors = door_receipts, verify_doors
+      @asymmetric_battle, @verify_battle, @roof_duel = asymmetric_battle, verify_battle, roof_duel
+      @glide_verified, @balms_ready = glide_verified, balms_ready
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      %w[rank battle scene puzzle item noble dialogue].each do |kind|
+        routes[kind] = lambda do |args|
+          args[:mission] == MISSION ? play(args, kind, fallback[kind]) : fallback[kind]&.call(args)
+        end
+      end
+      routes.freeze
+    end
+
+    private
+
+    def play(args, kind, previous)
+      return nil unless @port.progress.completed.include?(11)
+      key = args[:key]
+      return trial(args) if kind == "battle" && TRIALS.key?(key)
+      case [kind, key]
+      when ["rank", "rank-five"]
+        fifth_star(args, previous)
+      when ["scene", "find-sabi"]
+        return nil unless @port.progress.fact?("gaeric_trial")
+        checked_scene(args, "alabaster-icelands", "Sabi", "find_sabi") ? {"confirmed" => true}.freeze : nil
+      when ["puzzle", "doors"]
+        open_temple(args)
+      when ["battle", "roof"]
+        braviary(args)
+      when ["item", "eternal-ice"]
+        return nil unless @port.progress.abilities.include?("ride:braviary") &&
+                          reviewed?(args, "avaluggs-legacy", nil, "collect_eternal_ice") &&
+                          @glide_verified.call(args, "snowpoint_roof_to_avaluggs_legacy_and_return") == true
+        # The unique item is then delivered through the existing reward queue.
+        checked_scene(args, "avaluggs-legacy", nil, "collect_eternal_ice") ? {"item_received" => true}.freeze : nil
+      when ["scene", "prepare-balms"]
+        return nil unless @port.progress.fact?("eternal_ice") && @inventory.has_all_story_items?(["eternal_ice"]) &&
+                          checked_scene(args, "icepeak-arena", "Gaeric", "prepare_avalugg_balms") &&
+                          @balms_ready.call(args) == true
+        {"confirmed" => true}.freeze
+      when ["noble", "quell"]
+        return nil unless args[:battle_key] == "noble_avalugg" &&
+                          %w[eternal_ice balm:avalugg].all? { |k| @port.progress.fact?(k) } &&
+                          reviewed?(args, "icepeak-arena", "Avalugg", "quell_avalugg") && @balms_ready.call(args) == true
+        previous&.call(args)
+      when ["dialogue", "report"]
+        return nil unless @port.progress.fact?("noble_avalugg")
+        checked_scene(args, "galaxy-hall-3f", "Kamado", "avalugg_report") ? {"confirmed" => true}.freeze : nil
+      end
+    end
+
+    def fifth_star(args, previous)
+      return nil unless reviewed?(args, "galaxy-hall-1f", "Cyllene", "rank-five")
+      row = previous&.call(args)
+      return nil unless row.is_a?(Hash) && row["rank"] == 5 &&
+                        row["research_points"].is_a?(Integer) && row["research_points"] >= 8500 &&
+                        checked_scene(args, "galaxy-hall-1f", "Cyllene", "award_fifth_star")
+      row
+    end
+
+    def open_temple(args)
+      return nil unless reviewed?(args, "snowpoint-temple", "Sabi", "statue_doors")
+      rows = @door_receipts.call(args)
+      return nil unless rows.is_a?(Array) && rows.length == DOORS.length
+      valid = rows.each_with_index.all? do |row, i|
+        row.is_a?(Hash) && row["door"] == i + 1 && row["sequence"] == DOORS[i] &&
+          row["opened"] == true && row["return_clear"] == true && row["proof"].to_s.match?(SHA)
+      end
+      return nil unless valid && @verify_doors.call(args, rows) == true
+      {"confirmed" => true}.freeze
+    end
+
+    def trial(args)
+      key = args[:key]
+      place, actor, logical, native, format, party = TRIALS.fetch(key)
+      return nil unless @port.progress.fact?("survey_rank:5") && args[:battle_key] == logical &&
+                        reviewed?(args, place, actor, key)
+      fight = args[:fight]
+      teams = [party.map { |species, level| {"species" => species, "level" => level} }]
+      return nil unless fight.is_a?(Hash) && fight.values_at("key", "trainer", "kind", "mission") ==
+                        [native, actor, "trainer", MISSION] && fight["teams"] == teams
+      row = @asymmetric_battle.call(args, fight, format)
+      won?(args, row, native, format) ? {"battle" => logical, "outcome" => "win"}.freeze : nil
+    end
+
+    def braviary(args)
+      return nil unless args[:battle_key] == "braviary_trial" && @port.progress.fact?("sabi_trial") &&
+                        reviewed?(args, "snowpoint-temple-roof", "Braviary", "roof_duel")
+      fight = args[:fight]
+      return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "mission") ==
+                        ["braviary_ride", "wild_story", MISSION] &&
+                        fight["teams"] == [[{"species" => "BRAVIARY_HISUI", "level" => 54}]]
+      binding = @battles.species_for("BRAVIARY_HISUI")
+      return nil unless binding
+      row = @roof_duel.call(args, binding, 54, capture_allowed: false)
+      won?(args, row, "braviary_ride", "no_capture") ? {"battle" => "braviary_trial", "outcome" => "win"}.freeze : nil
+    end
+
+    def won?(args, row, battle, format)
+      row.is_a?(Hash) && row["battle"] == battle && row["format"] == format && row["outcome"] == "win" &&
+        row["proof"].to_s.match?(SHA) && @verify_battle.call(args, row) == true
+    end
+
+    def checked_scene(args, place, actor, action)
+      return false unless reviewed?(args, place, actor, action)
+      stamp = "hisui:mission:12:#{action}"
+      row = @scene.call(action, args, stamp)
+      row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action && row["confirmed"] == true &&
+        row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+    end
+
+    def reviewed?(args, place, actor, action)
+      map = @port.bind(args[:map_id])
+      map && args[:place] == place && args[:actor] == actor && Array(map["places"]).include?(place) &&
+        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+    end
+  end
+end

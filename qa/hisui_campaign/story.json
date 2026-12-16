@@ -945,7 +945,7 @@
         {
           "key": "gaeric",
           "kind": "battle",
-          "place": "icepeak-arena",
+          "place": "avaluggs-legacy",
           "actor": "Gaeric",
           "battle": "gaeric_trial",
           "requires": [
