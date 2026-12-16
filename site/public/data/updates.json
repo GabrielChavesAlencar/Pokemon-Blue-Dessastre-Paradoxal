@@ -2,6 +2,24 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "963271389b92f6455e5f5a65cb12243ea37c73f7",
+      "date": "2026-12-16T06:16:58-03:00",
+      "title": "MapID Windows: integra roteiro de Kitakami, Artazon, Klawf, Kofu e seleção de áudio regional",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "64467ac411f05a68c2576ef8d8dbd37685c186b3",
+      "date": "2026-12-15T20:31:52-03:00",
+      "title": "MapID Windows: corrige referência da loja de Décadas no pouso do Fly [skip ci]",
+      "category": "Correções"
+    },
+    {
+      "sha": "7bbe3271ce59511af576c8d1199d93d2d048f3b1",
+      "date": "2026-12-15T20:22:54-03:00",
+      "title": "MapID Windows: adapta áudio da abertura de Paldea, terreno, Celadon e validação regional do Fly [skip ci]",
+      "category": "Melhorias"
+    },
+    {
       "sha": "986515b24d4a1864cd850fa8505a8d5afda55c72",
       "date": "2026-12-08T17:08:31-03:00",
       "title": "feat(site): atualizar localizações da Pokédex e batalhas regionais (#503)",
