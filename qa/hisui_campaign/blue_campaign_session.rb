@@ -18,6 +18,7 @@ require_relative "blue_lake_journey"
 require_relative "blue_coronet_climax"
 require_relative "blue_counterpart_quest"
 require_relative "blue_postgame_routes"
+require_relative "blue_finale"
 require_relative "blue_terrain_roles"
 require_relative "blue_services"
 require_relative "research_ledger"
@@ -172,6 +173,15 @@ module Hisui
         @postgame_routes = BluePostgameRoutes.new(port: @port, battles: @battle, captures: @captures,
           inventory: @inventory, live: method(:live_event?), **options_for(options, :postgame_routes))
         handlers = @postgame_routes.story_handlers(handlers)
+      end
+      if options.key?(:finale)
+        origin = if options.key?(:origin_runtime)
+                   OriginRuntime.new(port: @port, map_installed: method(:installed?),
+                                     **options_for(options, :origin_runtime))
+                 end
+        @finale = BlueFinale.new(port: @port, inventory: @inventory, origin: origin,
+          live: method(:live_event?), **options_for(options, :finale))
+        handlers = @finale.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),

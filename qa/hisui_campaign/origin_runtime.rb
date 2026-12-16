@@ -10,10 +10,12 @@ module Hisui
     FLUTE = :azure_flute # symbolic; the host resolves the installed item
 
     def initialize(port:, temple_id:, hall_id:, bag_has:, dex_complete:, prompt_phone:,
-                   run_ascent:, start_balm_session:, play_challenge:, end_balm_session:)
+                   run_ascent:, start_balm_session:, play_challenge:, end_balm_session:,
+                   map_installed:, verify_hall_pair:, verify_ascent:)
       @port, @temple_id, @hall_id = port, temple_id, hall_id
       @bag_has, @dex_complete, @prompt_phone = bag_has, dex_complete, prompt_phone
-      @run_ascent = run_ascent
+      @run_ascent, @verify_ascent = run_ascent, verify_ascent
+      @map_installed, @verify_hall_pair = map_installed, verify_hall_pair
       @start_balm_session, @play_challenge, @end_balm_session =
         start_balm_session, play_challenge, end_balm_session
       @in_challenge = false
@@ -48,7 +50,10 @@ module Hisui
       # Host must prove both maps, scoped transfer and safe arrival/return before
       # animating the stairway or producing this receipt. The host must enqueue
       # the next event until StoryRuntime finishes recording the flute stage.
-      return nil unless @run_ascent.call(@temple_id, @hall_id) == :arrived_with_verified_return
+      receipt = @run_ascent.call(@temple_id, @hall_id)
+      return nil unless receipt.is_a?(Hash) && receipt["source"] == @temple_id && receipt["destination"] == @hall_id &&
+                        receipt["arrived"] == true && receipt["return_verified"] == true &&
+                        receipt["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) && @verify_ascent.call(receipt) == true
       { "confirmed" => true, "hisui_dex_all_non_mythicals" => true }
     end
 
@@ -76,13 +81,15 @@ module Hisui
     private
 
     def temple?(args)
-      args[:map_id] == @temple_id && args[:place] == TEMPLE &&
+      args[:map_id] == @temple_id && args[:place] == TEMPLE && @map_installed.call(@temple_id) == true &&
         Array(@port.bind(@temple_id)&.fetch("places", [])).include?(TEMPLE)
     end
 
     def hall_verified?
-      return false if @hall_id == @temple_id
-      Array(@port.bind(@hall_id)&.fetch("places", [])).include?(HALL)
+      return false unless @hall_id.is_a?(Integer) && @hall_id != @temple_id &&
+                          @map_installed.call(@temple_id) == true && @map_installed.call(@hall_id) == true
+      Array(@port.bind(@hall_id)&.fetch("places", [])).include?(HALL) &&
+        @verify_hall_pair.call(@temple_id, @hall_id) == true
     end
 
     def flute_and_dex?
