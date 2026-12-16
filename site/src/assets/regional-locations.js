@@ -7,8 +7,10 @@ export const regionalEventLocationIds = Object.freeze(['alola','galar','paldea']
 const badge={catalog:'Catálogo da fonte',pilot:'Dados do piloto',scenario:'Somente cenário',
   review:'Em revisão',source:'Prévia em código',planned:'Referência planejada',
   'device-preview':'Prévia jogável no Android',qa:'Teste parcial no Windows',reference:'Subárea de referência'};
-const alolaBadges={...badge,source:'Programação parcial',planned:'Roadmap'};
-const areaBadge=(region,a)=>(region==='alola'?alolaBadges:badge)[a.status];
+const atlasBadges={...badge,source:'Programação parcial',planned:'Roadmap',design:'Arte aprovada',
+  'installed-preview':'Incluído na prévia Android'};
+const badgesFor=region=>region==='galar'?{...atlasBadges,qa:'Checagem parcial em QA'}:region==='alola'?atlasBadges:badge;
+const areaBadge=(region,a)=>badgesFor(region)[a.status];
 const guides={sinnoh:'/sinnoh?aba=areas',unova:'/unova/areas'};
 const pageSize=18;
 let catalog;
@@ -53,7 +55,7 @@ function card(region,a,model,back){
   const count=encounterIds(a).length, reference=references(a).length;
   const preview=values(a).filter(id=>resolved(model,id)).slice(0,4);
   const line=a.methods.length?unique(a.methods.map(m=>m.label)).slice(0,3).join(' · '):
-    a.gifts?.length?(a.status==='device-preview'?'Iniciais da prévia':'Iniciais planejados'):a.events?.length?'Eventos documentados':reference?'Espécies de referência':a.island?(a.status==='planned'?'Sem acesso confirmado no Blue':'Ver escopo da área'):'Sem tabela de encontros no catálogo';
+    a.gifts?.length?(region==='alola'&&a.status==='device-preview'?'Iniciais da prévia':'Iniciais planejados'):a.events?.length?'Eventos documentados':reference?'Espécies de referência':a.island?(a.status==='planned'?'Sem acesso confirmado no Blue':'Ver escopo da área'):'Sem tabela de encontros no catálogo';
   const countLabel=count?`${count} ${count===1?'espécie':'espécies'} no catálogo`
     :reference?`${reference} ${reference===1?'referência':'referências'}`:'Sem dados confirmados';
   return `<a class="location-card atlas-card" href="${esc(urlFor(region,{...back,area:a.id}))}">
@@ -93,7 +95,7 @@ function detail(data,region,a,model,back){
     ${a.methods.length?`<div class="encounter-grid">${a.methods.map(m=>table(m,model)).join('')}</div><p class="data-note">Chance dentro da tabela do método, não chance de captura. O jogo pode ajustar níveis e disponibilidade.</p>`
       :'<p class="future-notice">Sem tabela de encontros selvagens confirmada no catálogo do Blue para esta área.</p>'}
     ${a.references?.length?`<section class="panel atlas-references"><h2>Espécies de referência</h2><p>Não confirmadas no Blue.</p>${chipList(model,a.references)}</section>`:''}
-    ${a.gifts?.length?`<section class="panel atlas-references"><h2>${a.status==='device-preview'?'Iniciais da prévia':'Iniciais planejados'}</h2><p>Presente da história, não encontro selvagem.</p>${chipList(model,a.gifts)}</section>`:''}
+    ${a.gifts?.length?`<section class="panel atlas-references"><h2>${region==='alola'&&a.status==='device-preview'?'Iniciais da prévia':'Iniciais planejados'}</h2><p>Presente da história, não encontro selvagem.</p>${chipList(model,a.gifts)}</section>`:''}
     ${a.events?.length?`<section class="panel atlas-references"><h2>Eventos documentados</h2>${a.events.map(e=>`<div>${chipList(model,[e.species])}<p>${esc(e.label)} · <a class="text-link" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">Conferir evidência ↗</a></p></div>`).join('')}</section>`:''}
     <div class="atlas-source-links">${legacy}${fileLink}${(a.evidence??[]).map(x=>`<a class="text-link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} ↗</a>`).join(' ')}</div></div>`;
 }
@@ -102,8 +104,9 @@ export function regionalLocationPage(data,region,model,search) {
   const q=(search.get('busca')||search.get('pokemon')||'').slice(0,100);
   const kind=types.has(search.get('tipo'))?search.get('tipo'):'todos';
   const island=entry.islands?.includes(search.get('ilha'))?search.get('ilha'):'';
-  const labels=region==='alola'?alolaBadges:badge;
-  const atlasStatuses=['device-preview','qa','source','planned','reference'];
+  const labels=badgesFor(region);
+  const baseStatuses=['device-preview','installed-preview','qa','source','design','planned','reference'];
+  const atlasStatuses=baseStatuses.filter(id=>entry.areas.some(a=>a.status===id));
   const status=entry.islands&&atlasStatuses.includes(search.get('estado'))?search.get('estado'):'';
   const back={busca:q,tipo:kind==='todos'?'':kind,ilha:island,estado:status,pagina:search.get('pagina')};
   const a=entry.areas.find(a=>a.id===search.get('area'));
@@ -118,8 +121,8 @@ export function regionalLocationPage(data,region,model,search) {
   const currentGuide=guides[region];
   const nTables=entry.areas.filter(a=>a.methods.length).length;
   const choice=(value,label,active)=>`<option value="${esc(value)}"${active===value?' selected':''}>${esc(label)}</option>`;
-  const alolaSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
-      São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.
+  const atlasSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
+      ${entry.scopeLabel?esc(entry.scopeLabel):`São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.`}
       Uma prévia jogável não significa campanha completa; QA e programação parcial não confirmam presença na instalação.</p>
       <p class="data-note">${atlasStatuses.map(id=>esc(labels[id])+': '+entry.areas.filter(a=>a.status===id).length).join(' · ')}</p>
       <div class="atlas-source-links">${entry.references.map(r=>`<a class="text-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join(' ')}</div>`:'';
@@ -127,12 +130,12 @@ export function regionalLocationPage(data,region,model,search) {
     <header class="page-heading"><div><span class="eyebrow">ATLAS DE ENCONTROS</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
     <p>Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.</p></div>
     <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
-    ${alolaSummary||'<p class="atlas-disclaimer">Quando há mapa regional, o zoom é aproximado. Prévia, presente e referência não significam encontro confirmado na versão instalada.</p>'}
+    ${atlasSummary||'<p class="atlas-disclaimer">Quando há mapa regional, o zoom é aproximado. Prévia, presente e referência não significam encontro confirmado na versão instalada.</p>'}
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}
       <input type="search" name="busca" value="${esc(q)}" placeholder="Busque uma área ou um Pokémon…" aria-label="Buscar área ou Pokémon" maxlength="100"/></label>
       <label class="select-field"><span>Dados</span><select name="tipo" aria-label="Filtrar por dados">${[['todos','Todas as áreas'],['tabelas','Com tabela'],['referencias','Com referências'],['sem-tabela','Sem tabela']].map(([id,label])=>`<option value="${id}"${kind===id?' selected':''}>${label}</option>`).join('')}</select></label>
-      ${entry.islands?`<label class="select-field"><span>Ilha ou grupo</span><select name="ilha">${choice('','Todos os grupos',island)}${entry.islands.map(i=>choice(i,i,island)).join('')}</select></label>
+      ${entry.islands?`<label class="select-field"><span>${region==='galar'?'Área ou expansão':'Ilha ou grupo'}</span><select name="ilha">${choice('','Todos os grupos',island)}${entry.islands.map(i=>choice(i,i,island)).join('')}</select></label>
       <label class="select-field"><span>Estado</span><select name="estado">${choice('','Todos os estados',status)}${atlasStatuses.map(id=>choice(id,labels[id],status)).join('')}</select></label>`:''}
       <button class="button button-secondary" type="submit">Filtrar</button>
     </form><div class="results-heading"><span><b>${visible.length}</b> áreas encontradas</span>${currentGuide?`<a class="text-link" href="${currentGuide}">Consultar o guia ${icon('arrow')}</a>`:''}</div>
@@ -141,4 +144,3 @@ export function regionalLocationPage(data,region,model,search) {
     ${pages>1?`<nav class="atlas-pagination" aria-label="Páginas do atlas">${n>1?`<a class="button button-secondary" href="${esc(urlFor(region,{...back,pagina:n-1}))}">← Anterior</a>`:''}<span>Página ${n} de ${pages}</span>${n<pages?`<a class="button button-secondary" href="${esc(urlFor(region,{...back,pagina:n+1}))}">Próxima →</a>`:''}</nav>`:''}
     </div>`;
 }
-
