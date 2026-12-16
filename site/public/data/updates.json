@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "e7421ef6b114572d3d87b2d95919a4909b52fb87",
+      "date": "2026-12-16T06:30:12-03:00",
+      "title": "MapID Windows: valida o percurso da Máscara Verde e vincula o encontro único da enseada à Liga local",
+      "category": "Melhorias"
+    },
+    {
       "sha": "963271389b92f6455e5f5a65cb12243ea37c73f7",
       "date": "2026-12-16T06:16:58-03:00",
       "title": "MapID Windows: integra roteiro de Kitakami, Artazon, Klawf, Kofu e seleção de áudio regional",
