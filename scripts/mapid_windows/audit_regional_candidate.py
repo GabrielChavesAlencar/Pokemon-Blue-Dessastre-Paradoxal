@@ -75,12 +75,16 @@ KITAKAMI_DEN_IDS = frozenset((8076, 8078))
 KITAKAMI_THIRD_IDS = frozenset((8066, 8069))
 KITAKAMI_CRYSTAL_IDS = frozenset((8080,))
 KOFU_IDS = frozenset((8006, 8007, 8034))
+WEST_IDS = frozenset((8018,))
 
 
 def paldea_layout(index):
     actual = frozenset(i for i in index if 8000 <= i < 9000)
     expanded = PALDEA_OPENING_IDS | PALDEA_EXTENSION_IDS
-    if actual & KOFU_IDS:
+    if actual & WEST_IDS:
+        expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
+                    KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS | WEST_IDS)
+    elif actual & KOFU_IDS:
         expected = (expanded | KITAKAMI_EAST_IDS | KITAKAMI_DEN_IDS |
                     KITAKAMI_THIRD_IDS | KITAKAMI_CRYSTAL_IDS | KOFU_IDS)
     elif actual & KITAKAMI_CRYSTAL_IDS:
@@ -304,9 +308,19 @@ def audit(root):
         plan = json.loads(Path(__file__).with_name("campaign").joinpath("kofu.json").read_bytes())
         from scripts.mapid_windows.campaign.cove import audit_cove, SCRIPT, LINE, LOADER
         pair = (root / SCRIPT).exists()
+        from scripts.mapid_windows.campaign.series import verify_history
+        west = WEST_IDS <= exact_paldea_ids
+        if west:
+            check(pair,"West requires the cove module")
+            from scripts.mapid_windows.campaign.west import verify_paths
+            route = {mid:read(f"Map{mid}.rxdata") for mid in (8003,8018,8006,8034,8007)}
+            check(verify_paths(route, tiles)==[81,116,54,35,96,45],"Western routes")
+        updated = verify_history(root, ("west",) if west else ())
         if pair:
-            audit_cove(root)
+            audit_cove(root,extended=west)
         for name, hashes in plan["files"].items():
+            if name in updated:
+                continue
             if pair and name == LOADER:
                 check(sha((root/name).read_bytes()[:-len(LINE)]) == hashes["after"], "Base loader changed")
                 continue

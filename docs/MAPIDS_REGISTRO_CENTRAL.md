@@ -140,3 +140,9 @@ A abertura de Kitakami usa o evento 14 do 8031 e preserva 8063 e 8064. Festival,
 O evento 6 do mapa 8028 permanece em (12,58), diante do ponto (11,58). Sem novo mapa ou alteração do arquivo de terreno. O complementar exige o comprovante da Liga local e a captura só é marcada pelo resultado nativo 4. No perfil sem Liga o encontro permanece fechado.
 
 Em Kitakami, o encadeamento estático do convite à despedida e ao retorno ao 8031 percorreu 125 interações em 58 eventos e 4.270 passos por perfil, com 17 resultados simulados de batalha. Os dois perfis são antes e depois do final de Paldea. Não houve execução do jogo.
+
+### Província Oeste 1 no perfil de 1.029 mapas
+
+O ID 8018, de paldea:sv:province_07 no registro cdee73ff, usa o slot local 266. O exterior de 109 × 81 e a caverna de 28 × 22 vêm de e0634cac. O mapa composto de 143 × 81 mantém os setores separados. A caverna permanece fechada neste lote. O corredor passa pelos eventos 8003/11, 8018/1, 8018/2 e 8006/7, guardados pelo briefing. A ponte de madeira criada no código ocupa o ponto (66,40), único piso aberto no rio. O desenho tem sua própria assinatura. Foram preservados todos os eventos anteriores.
+
+O teste de rotas verificou as duas direções entre a chegada a Cortondo, o cruzamento da ponte, a praça de Cascarrafa e o leilão em Porto Marinada. Os trechos têm 81, 116, 54, 35, 96 e 45 passos. Auditoria com 380 referências e 2 selos. Teste jogando pendente.

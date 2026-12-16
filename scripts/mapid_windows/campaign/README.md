@@ -17,3 +17,9 @@ Com MAPID_WORK definido, execute `python -m scripts.mapid_windows.campaign.trip`
 O comando `python -m scripts.mapid_windows.campaign.cove test` usa as funções do prólogo instalado e a implementação da Liga em cdee73ff. O modo install acrescenta o módulo ao candidato de 1.028 mapas com preimagem conferida. O modo rollback restaura o carregador anterior, antes de desfazer Kofu. A presença do módulo não certifica que a Liga esteja montada. Ele mantém o segundo encontro fechado até o provedor da Liga confirmar a vitória local, os oito ginásios e os cinco pagamentos.
 
 O vínculo da primeira visita usa o 8028 existente e as páginas de edição A e B. O segundo encontro na mesma enseada exige o retorno ao ponto (11,58) de frente para o evento 6. A captura nativa da espécie oposta deixa a montaria original e suas habilidades intactas.
+
+## Ligação da Província Oeste 1
+
+A etapa west acrescenta o 8018 ao perfil com a enseada e habilita o caminho de Cortondo até Kofu. Na pasta dot-west-one-windows-20261216 dentro de MAPID_WORK, west.png, cortondo.png e cave.png são as imagens mapa.png de exteriores/22-paldea-west-area-1, exteriores/04-cortondo e cavernas/a06-herba-amarga-bombirdier na revisão e0634cac de docs/mapas-aprovados/paldea. O arquivo registry.json é qa/mapid_lab/extended_registry.json em cdee73ff. Os demais insumos são os pacotes locais conferidos na etapa de Kofu.
+
+Execute `python -m scripts.mapid_windows.campaign.series west rehearse` na raiz. O modo install repete o ensaio, exige o perfil anterior e monta somente no candidato. O modo check examina o perfil já instalado. O modo rollback exige as pós-imagens exatas e restaura as pré-imagens. Sempre desfaça os lotes na ordem inversa. O plano west.json registra os 59 arquivos e suas assinaturas. A página de ponte usa desenho próprio em camada separada, sem alterar pixels das artes aprovadas.

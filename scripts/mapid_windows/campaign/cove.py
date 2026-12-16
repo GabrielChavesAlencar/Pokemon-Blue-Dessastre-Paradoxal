@@ -25,7 +25,7 @@ def source():
     return (HERE / "runtime/MapIDCovePair.rb").read_bytes().replace(b"\r\n", b"\n")
 
 
-def audit_cove(root):
+def audit_cove(root, extended=False):
     from scripts.mapid_windows.audit_regional_candidate import walk
     raw = (root / "Data/Map8028.rxdata").read_bytes()
     check(sha(raw) == COVE, "Poco Path preimage")
@@ -50,7 +50,11 @@ def audit_cove(root):
         for a, b in ((start, end), (end, start)):
             check(walk({8028: m}, tiles, (8028, *a), (8028, *b), False) == steps, "Cove path")
     loader = (root / LOADER).read_bytes()
-    check(loader.endswith(LINE) and sha(loader[:-len(LINE)]) == BASE and
+    if extended:
+        from scripts.mapid_windows.campaign.series import verify_history
+        verify_history(root, ("west",))
+    check(((extended and loader.count(LINE)==1) or
+          (loader.endswith(LINE) and sha(loader[:-len(LINE)]) == BASE)) and
           (root / SCRIPT).read_bytes() == source(), "Cove loader mismatch")
 
 
@@ -105,7 +109,7 @@ def main(mode):
     print(result)
     if mode == "test":
         if target.exists():
-            audit_cove(root)
+            audit_cove(root,extended=(root/"Data/Map8018.rxdata").is_file())
         return
     check(sha(prior) == BASE and not target.exists() and not backup.exists(), "Wrong predecessor")
     check(audit(root)["indexed"] == 1028, "Not the expected candidate")
