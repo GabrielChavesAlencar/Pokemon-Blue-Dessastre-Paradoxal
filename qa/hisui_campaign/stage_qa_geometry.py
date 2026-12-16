@@ -9,6 +9,7 @@ from hashlib import sha256
 
 from approved_map_payloads import detached_native_blob, intake_one, is_digest, require
 from qa_reservations import reviewed_reservations
+from geometry_serializer import serialize_geometry
 
 ACTIVE = {"exterior", "story", "exploration", "service", "request"}
 ART_GROUPS = ("exterior", "interior")
@@ -47,12 +48,12 @@ def select_batch(*, approved, schedule, batch, read):
 
 
 def geometry_bundle(*, batch, candidates, registry_bytes, approval, inventory,
-                    tile_receipts, enabled_functions, native_builder):
+                    tile_receipts, enabled_functions, native_builder=serialize_geometry):
     """Return symbolic RXDATA names plus a report; neither is a game patch.
 
     A candidate for service/quest maps stays out until its function is separately
-    approved. Native Builder is the project serializer for an empty RPG::Map
-    (no events/encounters/music); never instantiate data from arbitrary uploads.
+    approved. The default writer serializes an empty RPG::Map from the reviewed tiles only.
+    No events/encounters/music; never instantiate data from arbitrary uploads.
     """
     require(isinstance(enabled_functions, dict) and set(enabled_functions) == set(candidates),
             "missing declared functions for the selected scenes")
