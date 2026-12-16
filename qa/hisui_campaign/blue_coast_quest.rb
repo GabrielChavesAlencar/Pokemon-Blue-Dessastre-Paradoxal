@@ -101,8 +101,40 @@ module Hisui
       row = @crossing_receipt.call(args)
       return nil unless row.is_a?(Hash) && row["ride"] == "basculegion" && row["passed_water"] == true &&
                         row["arrived_on_land"] == true && row["return_ready"] == true &&
-                        row["proof"].to_s.match?(SHA) && @verify_crossing.call(args, row) == true
+                        row["proof"].to_s.match?(SHA) && crossing_endpoints?(args, row) &&
+                        @verify_crossing.call(args, row) == true
       {"confirmed" => true}.freeze
+    end
+
+    # A crossing receipt describes distinct observed departure and arrival
+    # positions and the independently reviewed return route. Its host verifier
+    # still checks actual movement, surfs, native terrain, and the current event.
+    def crossing_endpoints?(args, row)
+      start, finish = row.values_at("departure", "disembark")
+      return false unless coast_pose?(start) && coast_pose?(finish) &&
+                          finish["pose"][0] == args[:map_id] && row["arrival_event_id"] == args[:event_id] &&
+                          finish["place"] == "firespit-island" && start["place"] != "firespit-island" &&
+                          start["pose"].first(3) != finish["pose"].first(3)
+      reverse = row["return_route"]
+      return false unless reverse.is_a?(Hash) && reverse["proof"].to_s.match?(SHA)
+      from, to = reverse.values_at("departure", "disembark")
+      coast_pose?(from) && coast_pose?(to) &&
+        [placement_identity(from), placement_identity(to)] == [placement_identity(finish), placement_identity(start)]
+    end
+
+    def placement_identity(point)
+      [point.fetch("pose").first(3), point.fetch("place"), point.fetch("map_sha256")]
+    end
+
+    def coast_pose?(point)
+      return false unless point.is_a?(Hash) && point["dry_land"] == true && point["map_sha256"].to_s.match?(SHA)
+      pose = point["pose"]
+      return false unless pose.is_a?(Array) && pose.size == 4 &&
+                          pose.first(3).all? { |n| n.is_a?(Integer) && n >= 0 } &&
+                          [2, 4, 6, 8].include?(pose[3])
+      map = @port.bind(pose[0])
+      map && map["map_region"] == "cobalt" && map["map_sha256"] == point["map_sha256"] &&
+        Array(map["places"]).include?(point["place"])
     end
 
     def rescue_firespit(args)
