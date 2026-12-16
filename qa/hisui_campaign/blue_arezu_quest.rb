@@ -1,0 +1,118 @@
+# frozen_string_literal: true
+require_relative "world_port"
+
+module Hisui
+  class BlueArezuQuest
+    MISSION = 8
+    SCENES = {
+      "briefing" => ["galaxy-hall-3f", "Kamado", "crimson_orders", nil],
+      "meet-calaba" => ["solaceon-ruins", "Calaba", "inspect_wall", "survey_rank:2"],
+      "report" => ["galaxy-hall-3f", "Kamado", "ursaluna_report", "ursaluna"],
+      "prepare-balms" => ["brava-arena", "Arezu", "prepare_lilligant_balms", "arezu_found"],
+      "report-end" => ["galaxy-hall-3f", "Kamado", "lilligant_report", "noble_lilligant"]
+    }.freeze
+    SHA = /\A[0-9a-f]{64}\z/
+
+    def initialize(port:, battles:, inventory:, live:, reviewed:, scene:, verify_scene:,
+                   duel:, verify_duel:, scent_verified:, balms_ready:)
+      @port, @battles, @inventory, @live, @reviewed = port, battles, inventory, live, reviewed
+      @scene, @verify_scene, @duel, @verify_duel = scene, verify_scene, duel, verify_duel
+      @scent_verified, @balms_ready = scent_verified, balms_ready
+    end
+
+    def story_handlers(fallback)
+      routes = fallback.dup
+      %w[dialogue rank battle item ride scene noble].each do |kind|
+        routes[kind] = lambda do |args|
+          args[:mission] == MISSION ? local(args, kind, fallback[kind]) : fallback[kind]&.call(args)
+        end
+      end
+      routes.freeze
+    end
+
+    private
+
+    def local(args, kind, existing)
+      return nil unless @port.progress.completed.include?(7)
+      if SCENES.key?(args[:key]) && %w[dialogue scene].include?(kind)
+        place, actor, action, fact = SCENES.fetch(args[:key])
+        return nil if fact && !@port.progress.fact?(fact)
+        return nil unless confirmed_scene(args, place, actor, action)
+        return nil if action == "prepare_lilligant_balms" && @balms_ready.call(args) != true
+        return {"confirmed" => true}.freeze
+      end
+      case [kind, args[:key]]
+      when ["rank", "rank-two"]
+        return nil unless reviewed?(args, "galaxy-hall-1f", "Cyllene", "rank-two")
+        result = existing&.call(args)
+        return nil unless result.is_a?(Hash) && result["rank"] == 2 &&
+                          result["research_points"].is_a?(Integer) && result["research_points"] >= 1800
+        confirmed_scene(args, "galaxy-hall-1f", "Cyllene", "award_second_star") ? result : nil
+      when ["battle", "recover-fragment"]
+        coin(args)
+      when ["item", "restore-wall"]
+        restore_wall(args)
+      when ["battle", "calm-ursaluna"]
+        calm_ursaluna(args)
+      when ["ride", "find-arezu"]
+        return nil unless @port.progress.abilities.include?("ride:ursaluna") &&
+                          reviewed?(args, "crimson-mirelands", "Arezu", "find-arezu") &&
+                          @scent_verified.call(args) == true
+        confirmed_scene(args, "crimson-mirelands", "Arezu", "find-arezu") ? {"confirmed" => true}.freeze : nil
+      when ["noble", "quell"]
+        return nil unless args[:battle_key] == "noble_lilligant" &&
+                          %w[arezu_found balm:lilligant].all? { |flag| @port.progress.fact?(flag) } &&
+                          reviewed?(args, "brava-arena", "Lilligant", "quell-lilligant") && @balms_ready.call(args) == true
+        existing&.call(args)
+      end
+    end
+
+    def coin(args)
+      return nil unless @port.progress.fact?("survey_rank:2") && args[:battle_key] == "coin_toxicroak" &&
+                        reviewed?(args, "crimson-bandit-camp", "Coin", "recover-fragment")
+      fight = args[:fight]
+      return nil unless roster?(fight, "coin_ruins", "trainer", "Coin", "TOXICROAK", 23)
+      @battles.launch_trainer(fight) == :win ? {"battle" => "coin_toxicroak", "outcome" => "win"}.freeze : nil
+    end
+
+    def restore_wall(args)
+      return nil unless @port.progress.fact?("wall_fragment") &&
+                        reviewed?(args, "solaceon-ruins", "Calaba", "restore-wall")
+      result = @inventory.return_wall_fragment(args)
+      return nil unless %i[applied already_applied].include?(result) &&
+                        confirmed_scene(args, "solaceon-ruins", "Calaba", "restore-wall")
+      {"item_received" => true}.freeze
+    end
+
+    def calm_ursaluna(args)
+      return nil unless args[:battle_key] == "ursaluna" && reviewed?(args, "sludge-mound", "Ursaluna", "calm-ursaluna")
+      return nil unless roster?(args[:fight], "ursaluna_warden", "wild_story", "Ursaluna", "URSALUNA", 26)
+      species = @battles.species_for("URSALUNA")
+      return nil unless species
+      result = @duel.call(args, species, 26, capture_allowed: false)
+      return nil unless result.is_a?(Hash) && result["policy"] == "no_capture" &&
+                        result["outcome"] == "win" && result["species"] == "URSALUNA" &&
+                        result["proof"].to_s.match?(SHA) && @verify_duel.call(args, result) == true
+      {"battle" => "ursaluna", "outcome" => "win"}.freeze
+    end
+
+    def roster?(row, key, kind, name, species, level)
+      row.is_a?(Hash) && row.values_at("key", "kind", "trainer", "mission") == [key, kind, name, MISSION] &&
+        row["teams"] == [[{"species" => species, "level" => level}]]
+    end
+
+    def confirmed_scene(args, place, actor, action)
+      return false unless reviewed?(args, place, actor, action)
+      tag = "hisui:mission:8:#{action}"
+      result = @scene.call(action, args, tag)
+      result.is_a?(Hash) && result["action"] == action && result["stamp"] == tag && result["confirmed"] == true &&
+        result["proof"].to_s.match?(SHA) && @verify_scene.call(args, result) == true
+    end
+
+    def reviewed?(args, place, actor, action)
+      map = @port.bind(args[:map_id])
+      map && args[:place] == place && args[:actor] == actor && Array(map["places"]).include?(place) &&
+        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+    end
+  end
+end

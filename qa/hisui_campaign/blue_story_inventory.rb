@@ -75,6 +75,17 @@ module Hisui
       end
     end
 
+    # One inventory debit, retriable after an interrupted wall restoration.
+    def return_wall_fragment(args)
+      return :unavailable unless args[:mission] == 8 && args[:key] == "restore-wall" &&
+                                 args[:place] == "solaceon-ruins" && args[:actor] == "Calaba" &&
+                                 @current_map.call == args[:map_id] && @port.bind(args[:map_id]) &&
+                                 @port.progress.fact?("wall_fragment")
+      id = item_id("wall_fragment")
+      return :unbound_item unless id
+      exchange("story:8:restore-wall:fragment-return", {id => 1}, {})
+    end
+
     def cogita_wood(args)
       return nil unless args[:mission] == 26 && args[:key] == "wood" && args[:place] == "cogita-tent" &&
                         @current_map.call == args[:map_id] && @port.bind(args[:map_id])
