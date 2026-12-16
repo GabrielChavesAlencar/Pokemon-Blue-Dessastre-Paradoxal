@@ -314,6 +314,9 @@ module Hisui
 
     def story_event(map_id:, event_id:)
       return :blocked unless live_event?(map_id, event_id)
+      if repeat_research_report?(map_id, event_id)
+        return research_report_event(map_id: map_id, event_id: event_id)
+      end
       @script.interact(map_id: map_id, event_id: event_id)
     end
 
@@ -386,6 +389,20 @@ module Hisui
       return true unless @port.progress.fact?("jubilife_banished")
       @port.progress.fact?("jubilife_readmitted") ||
         (@port.progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"]))
+    end
+
+    # Reuse Laventon's existing native submission event after the first report.
+    # A repeat report updates only the ledger, never advances Mission 4 or awards rank.
+    def repeat_research_report?(map_id, event_id)
+      return false unless @research_lesson
+      progress = @port.progress
+      return false unless progress.completed.include?(4) || progress.current_step(4)&.fetch("key", nil) == "rank-one"
+      row = record("story_bindings", Hash)[[map_id, event_id]]
+      map = @port.bind(map_id)
+      row.is_a?(Hash) && map && map["map_region"] == "obsidian" &&
+        row.values_at("owner", "mission", "step", "place") == [REGION, 4, "submit", "fieldlands-camp"] &&
+        row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+        row["map_sha256"] == map["map_sha256"] && Array(map["places"]).include?("fieldlands-camp")
     end
 
     def live_event?(map_id, event_id)
