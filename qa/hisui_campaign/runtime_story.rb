@@ -119,18 +119,25 @@ module Hisui
     def cross(map_id:, event_id:, x:, y:)
       return :pass_to_base unless @port.bind(map_id)
       return :hisui_busy if @busy
+      return :hisui_unbound unless event_id.is_a?(Integer) && event_id.positive? && cell?([x, y])
       gate = @gates[[map_id, event_id]]
       return :hisui_unbound unless verified?(gate) && gate["source"] == [x, y]
       target = gate["arrival"]
-      return :hisui_blocked unless target.is_a?(Array) && target.length == 4 && target.all? { |v| v.is_a?(Integer) }
+      return :hisui_blocked unless arrival?(target)
       destination, tx, ty, direction = target
-      return :hisui_blocked unless @port.bind(destination) && DIRECTIONS.include?(direction)
-      back = @gates[[destination, gate["return_event"]]]
+      back_id = gate["return_event"]
+      return :hisui_blocked unless @port.bind(destination) && back_id.is_a?(Integer) && back_id.positive? &&
+                                   [destination, back_id] != [map_id, event_id]
+      back = @gates[[destination, back_id]]
       return :hisui_blocked unless verified?(back) && back["return_event"] == event_id &&
-                                   back["arrival"].is_a?(Array) && back["arrival"][0] == map_id
+                                   cell?(back["source"]) && arrival?(back["arrival"]) && back["arrival"].first == map_id
+      _, rx, ry, = back.fetch("arrival")
       return :hisui_not_ready unless Array(gate["requires_facts"]).all? { |v| @port.progress.fact?(v) }
       return :hisui_not_ready unless Array(gate["requires_missions"]).all? { |v| @port.progress.completed.include?(v) }
-      return :hisui_blocked unless @passable.call(destination, tx, ty) == true
+      # Both directions need a real landing tile. A return pointer alone
+      # would let the player through a one-way trap into the other map.
+      return :hisui_blocked unless @passable.call(destination, tx, ty) == true &&
+                                   @passable.call(map_id, rx, ry) == true
 
       @busy = true
       begin
@@ -141,6 +148,15 @@ module Hisui
     end
 
     private
+
+    def cell?(value)
+      value.is_a?(Array) && value.length == 2 && value.all? { |v| v.is_a?(Integer) && v >= 0 }
+    end
+
+    def arrival?(value)
+      value.is_a?(Array) && value.length == 4 && value[0].is_a?(Integer) && value[0].positive? &&
+        cell?(value[1, 2]) && DIRECTIONS.include?(value[3])
+    end
 
     def verified?(row)
       row.is_a?(Hash) && row["owner"] == REGION && row["physical_return_verified"] == true &&
