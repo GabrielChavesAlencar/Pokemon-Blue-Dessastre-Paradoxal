@@ -56,6 +56,8 @@ module Hisui
       intake = AudioIntake.resolve(reference: music, records: record("audio_receipts", Hash),
                                   game_root: root, authorization: callback(:audio_authorized))
       @catalog = Catalog.new(folder, tracks: intake.fetch(:tracks))
+      wild_audio_key = music.fetch("contexts").fetch("encounter_wild").fetch("battle")
+      @wild_battle_audio_ready = intake.fetch(:tracks).key?(wild_audio_key)
       options = record("module_options", Hash)
       if options.key?(:opening)
         raise ArgumentError, "opening uses one scoped state record" if state || progress
@@ -241,7 +243,7 @@ module Hisui
                                            catalog: @catalog)
       grids = grid_loader.load(record("zone_receipts", Array), read_blob: callback(:read_grid),
                               identity: callback(:map_identity))
-      step = StepRuntime.new(port: @port, grids: grids, launch_wild: @battle.method(:launch_wild))
+      step = StepRuntime.new(port: @port, grids: grids, launch_wild: method(:launch_wild_with_audio))
       step_options = options_for(options, :steps)
       enabled_on_tile = step_options.fetch(:enable_step)
       # Zone receipts are checked at construction; recheck the current map
@@ -404,6 +406,15 @@ module Hisui
     end
 
     private
+
+    def launch_wild_with_audio(species, level, encounter)
+      map_id = callback(:current_map).call
+      return false unless @active && installed?(map_id)
+      return @battle.launch_wild(species, level, encounter) unless @wild_battle_audio_ready
+      @audio.with_battle(map_id: map_id, clock: @clock, battle_context: "encounter_wild") do
+        @battle.launch_wild(species, level, encounter)
+      end
+    end
 
     # The opening uses its own input path, so choosing a starter never runs
     # StoryRuntime's after_commit. Pay its canonical item reward here, once
