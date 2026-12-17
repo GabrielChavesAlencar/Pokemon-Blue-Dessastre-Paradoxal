@@ -124,9 +124,19 @@ module Hisui
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **capture_options)
 
       if @manifest.key?("regional_gate_bindings")
+        native_gate_transfer = callback(:regional_gate_transfer)
         @regional_gates = GateRuntime.new(port: @port, gates: record("regional_gate_bindings", Hash),
           verified_map: ->(id, digest) { @active && admitted? && installed?(id) && @port.bind(id)["map_sha256"] == digest },
-          passable: callback(:regional_gate_passable), transfer: callback(:regional_gate_transfer))
+          passable: callback(:regional_gate_passable), transfer: lambda do |id, x, y, direction|
+            source = @port.bind(callback(:current_map).call)
+            destination = @port.bind(id)
+            next false unless source && destination
+            # Regional gates must not offer a second route around the same
+            # Jubilife exile rule that the expedition return already respects.
+            entering_village = source["map_region"] != "jubilife" && destination["map_region"] == "jubilife"
+            next false if entering_village && !village_return_allowed?
+            native_gate_transfer.call(id, x, y, direction)
+          end)
         @regional_gate_position = callback(:regional_gate_position)
       end
 
