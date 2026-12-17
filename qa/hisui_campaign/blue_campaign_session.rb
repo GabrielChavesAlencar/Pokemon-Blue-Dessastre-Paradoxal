@@ -94,8 +94,9 @@ module Hisui
         **options_for(options, :actors))
       @battle = BlueBattles.new(port: @port, exact_trainer: actors.method(:trainer),
         binding_for_trainer_type: ->(_) { nil }, **options_for(options, :battle))
+      npc_options = options_for(options, :npc).merge(live_event: method(:live_event?))
       @npc = BlueNPCPages.new(port: @port, actors: actors,
-        run_action: ->(row, state) { dispatch_action(row, state) }, **options_for(options, :npc))
+        run_action: ->(row, state) { dispatch_action(row, state) }, **npc_options)
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **options_for(options, :captures))
 
       @expeditions = BlueExpeditions.new(port: @port, village_return_allowed: method(:village_return_allowed?),
