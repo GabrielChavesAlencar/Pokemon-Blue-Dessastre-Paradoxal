@@ -15,31 +15,42 @@ module Hisui
     end
 
     def request(launch:)
-      return :busy if @pending
-      return :blocked unless @phase.call == :unstarted
-      identity = reviewed_landing
-      return :unbound unless identity
-      pose = identity.first
-      return :blocked unless @authorize_fresh_launch.call(launch, @base_digest) == true
-      ticket = Object.new.freeze
-      @pending = [ticket, identity].freeze
-      return :scheduled if @enqueue.call(ticket, *pose) == true
-      @pending = nil
-      :blocked
-    rescue StandardError
-      @pending = nil
-      raise
+      return :busy if @pending || @requesting || @arriving
+      @requesting = true
+      ticket = nil
+      begin
+        return :blocked unless @phase.call == :unstarted
+        identity = reviewed_landing
+        return :unbound unless identity
+        return :blocked unless @authorize_fresh_launch.call(launch, @base_digest) == true
+        # Authorization may yield; request only the same reviewed landing.
+        return :blocked unless reviewed_landing == identity && @phase.call == :unstarted
+        ticket = Object.new.freeze
+        @pending = [ticket, identity].freeze
+        return :scheduled if @enqueue.call(ticket, *identity.first) == true
+        clear_pending if @pending&.first&.equal?(ticket)
+        :blocked
+      rescue StandardError
+        clear_pending if ticket && @pending&.first&.equal?(ticket)
+        raise
+      ensure
+        @requesting = false
+      end
     end
 
     def arrived(ticket:)
       return :unbound unless @pending && @pending.first.equal?(ticket)
       _, identity = @pending
-      # Consume this completion callback even if its proof is stale.
-      # A fresh attempt is allowed without ever reusing this ticket.
-      @pending = nil
-      return :blocked unless @phase.call == :unstarted && reviewed_landing == identity &&
-                             @observe_pose.call == identity.first
-      @deliver.call(identity.first, ticket)
+      # Consume the matched callback even if its proof is stale.
+      clear_pending
+      @arriving = true
+      begin
+        return :blocked unless @phase.call == :unstarted && reviewed_landing == identity
+        return :blocked unless @observe_pose.call == identity.first && @phase.call == :unstarted
+        @deliver.call(identity.first, ticket)
+      ensure
+        @arriving = false
+      end
     end
 
     def cancelled(ticket:)
