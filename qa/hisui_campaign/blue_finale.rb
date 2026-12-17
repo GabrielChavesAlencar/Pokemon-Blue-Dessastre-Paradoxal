@@ -86,11 +86,17 @@ module Hisui
       end
       return nil unless win.is_a?(Hash) && win["stamp"] == ARCEUS_RECEIPT && win["cleared"] == true &&
                         win["proof"].to_s.match?(SHA) && @verify_challenge_win.call(args, win) == true
+      # The win receipt stays available if the battle or reward dialog
+      # moved the player out of the Hall. Return to the reviewed event to
+      # receive Arceus; never restart the challenge only to pay the reward.
+      return nil unless reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge") &&
+                        @origin.ready?(args, @port.progress)
       receipt = @grant_arceus_once.call(args, ARCEUS_RECEIPT)
       return nil unless receipt.is_a?(Hash) && receipt["stamp"] == ARCEUS_RECEIPT &&
                         receipt["species"] == "ARCEUS" && receipt["personal_id"].is_a?(Integer) &&
                         %w[applied already_applied].include?(receipt["status"]) &&
-                        receipt["proof"].to_s.match?(SHA) && @verify_gift.call(args, receipt) == true
+                        receipt["proof"].to_s.match?(SHA) && @verify_gift.call(args, receipt) == true &&
+                        reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge")
       {"battle" => "arceus_challenge", "noble_cleared" => true}.freeze
     end
 
