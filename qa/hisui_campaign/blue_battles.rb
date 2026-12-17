@@ -6,9 +6,9 @@ module Hisui
   # forms and roster data still require an independent binding; no fallback
   # to a base species or another region's trainer type is allowed.
   class BlueBattles
-    def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:, exact_trainer: nil)
+    def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:, exact_trainer: nil, with_battle_audio: nil)
       @port, @find_species, @find_type, @permit = port, binding_for_species, binding_for_trainer_type, permit
-      @exact_trainer = exact_trainer
+      @exact_trainer, @with_battle_audio = exact_trainer, with_battle_audio
       @busy = false
     end
 
@@ -36,9 +36,11 @@ module Hisui
       return false unless pokemon
       @busy = true
       begin
-        setBattleRule("single")
-        WildBattle.start_core(pokemon)
-        true
+        with_native_audio(:wild) do
+          setBattleRule("single")
+          WildBattle.start_core(pokemon)
+          true
+        end
       ensure
         @busy = false
       end
@@ -63,15 +65,21 @@ module Hisui
       opponent.party.replace(party)
       @busy = true
       begin
-        setBattleRule("single")
-        result = TrainerBattle.start_core(opponent)
-        result == 1 ? :win : :retry
+        with_native_audio(:trainer) do
+          setBattleRule("single")
+          result = TrainerBattle.start_core(opponent)
+          result == 1 ? :win : :retry
+        end
       ensure
         @busy = false
       end
     end
 
     private
+
+    def with_native_audio(kind, &battle)
+      @with_battle_audio ? @with_battle_audio.call(kind, &battle) : battle.call
+    end
 
     def trainer_profile(fight)
       row = @exact_trainer ? @exact_trainer.call(fight.fetch("key")) : nil
