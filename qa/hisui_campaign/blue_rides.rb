@@ -87,13 +87,23 @@ module Hisui
       target = @cell.call(*finish)
       return nil unless target.is_a?(Hash) && target[:field] == true && target[:protected] != true &&
                         target[:scripted] != true
+      payload = {key: key, finish: finish.dup.freeze, proof: row.fetch("proof").dup.freeze}
       if mode == :water
-        return nil unless target[:role] == :water && target[:native_surfable] == true &&
-                          (pose[1] - finish[1]).abs + (pose[2] - finish[2]).abs == 1
+        return nil unless (pose[1] - finish[1]).abs + (pose[2] - finish[2]).abs == 1
+        if row["transition"] == "disembark"
+          # No ordinary water edge can land on shore. Disembark requires its
+          # own reviewed one-tile edge from actual surf terrain to dry ground.
+          return nil unless water && target[:role] == :land && target[:foot_passable] == true &&
+                            target[:native_surfable] != true
+          payload[:transition] = :disembark
+        else
+          return nil unless row["transition"].nil? && target[:role] == :water &&
+                            target[:native_surfable] == true
+        end
       else
-        return nil unless target[:role] == :land && target[:foot_passable] == true
+        return nil unless row["transition"].nil? && target[:role] == :land && target[:foot_passable] == true
       end
-      {key: key, finish: finish.dup.freeze, proof: row.fetch("proof").dup.freeze}.freeze
+      payload.freeze
     end
   end
 end
