@@ -138,12 +138,21 @@ module Hisui
       return :busy if @pending
       row = verified_pair(key)
       return :blocked unless row && present?(row.fetch(from))
-      endpoint = row.fetch(to)
+      origin, endpoint = row.values_at(from, to)
       pose = [endpoint.fetch("map_id"), *endpoint.fetch("arrival")].freeze
-      return :blocked unless @can_arrive.call(*pose, :dry_safe) == true
-      @last_arrival = nil
       identity = pair_identity(row)
-      return :blocked unless identity
+      return :blocked unless identity && @can_arrive.call(*pose, :dry_safe) == true
+      # A verified destination alone cannot justify leaving Jubilife if
+      # the route back now lands on an obstructed tile. Still let return
+      # from camp work when the way out from Jubilife is temporarily blocked.
+      if from == "village"
+        return_pose = [origin.fetch("map_id"), *origin.fetch("arrival")].freeze
+        return :blocked unless @can_arrive.call(*return_pose, :dry_safe) == true
+      end
+      current_pair = verified_pair(key)
+      return :blocked unless current_pair && pair_identity(current_pair) == identity &&
+                             present?(current_pair.fetch(from))
+      @last_arrival = nil
       ticket = Object.new.freeze
       @pending = [ticket, key, to, pose, identity].freeze
       unless @schedule_transfer.call(*pose, ticket: ticket) == true
