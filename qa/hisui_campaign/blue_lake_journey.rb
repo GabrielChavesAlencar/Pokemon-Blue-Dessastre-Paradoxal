@@ -38,9 +38,12 @@ module Hisui
       profile = LAKES[mission]
       return false unless profile
       lake, shore, cave = profile.first(3)
+      action = "lake_entry:#{lake}"
+      sha = reviewed_revision(map_id, event_id, shore, action)
+      return false unless sha
       @port.progress.completed.include?(13) && @port.progress.fact?("lake_open:#{lake}") &&
-        reviewed?(map_id, event_id, shore, "lake_entry:#{lake}") &&
-        @verify_pair_and_opening.call(mission, shore, cave, nil) == true
+        @verify_pair_and_opening.call(mission, shore, cave, nil) == true &&
+        reviewed_revision(map_id, event_id, shore, action) == sha
     end
 
     # If the reward was earned with a full bag, retry the one item at its
@@ -65,13 +68,16 @@ module Hisui
       lake, shore, cave, alpha = LAKES.fetch(args[:mission])
       map, event = args.values_at(:map_id, :event_id)
       if kind == "scene" && args[:key] == "arrive"
-        return nil unless args[:place] == shore && @port.progress.fact?("arc_phone") &&
-                          reviewed?(map, event, shore, "open_lake:#{lake}")
+        action = "open_lake:#{lake}"
+        return nil unless args[:place] == shore && @port.progress.fact?("arc_phone")
+        sha = reviewed_revision(map, event, shore, action)
+        return nil unless sha
         stamp = "hisui:mission:#{args[:mission]}:open_lake"
         receipt = @open_by_arc_phone.call(args, @port.progress.clan, stamp)
         return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp && receipt["lake"] == lake &&
                           receipt["source"] == "arc_phone" && receipt["opened"] == true && receipt["proof"].to_s.match?(SHA) &&
-                          @verify_pair_and_opening.call(args[:mission], shore, cave, receipt) == true
+                          @verify_pair_and_opening.call(args[:mission], shore, cave, receipt) == true &&
+                          reviewed_revision(map, event, shore, action) == sha
         {"confirmed" => true}.freeze
       elsif args[:place] == cave && @port.progress.fact?("lake_open:#{lake}") &&
             reviewed?(map, event, cave, "lake_#{kind}:#{lake}")
@@ -91,6 +97,15 @@ module Hisui
 
     def gifts_complete?
       LAKES.all? { |id, profile| @port.progress.completed.include?(id) && @port.progress.fact?(profile.last) }
+    end
+
+    # Opening and entry may invoke native scene callbacks. Their evidence
+    # cannot unlock an entrance standing on a different map revision.
+    def reviewed_revision(map_id, event_id, place, action)
+      return nil unless reviewed?(map_id, event_id, place, action)
+      row = @port.bind(map_id)
+      sha = row && row["map_sha256"]
+      sha.dup.freeze if sha.is_a?(String) && sha.match?(SHA)
     end
 
     def reviewed?(map_id, event_id, place, action)
