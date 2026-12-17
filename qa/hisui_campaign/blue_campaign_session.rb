@@ -229,7 +229,7 @@ module Hisui
         handlers = @finale.story_handlers(handlers)
       end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
-        bindings: record("story_bindings", Hash), handlers: handlers, ready: callback(:story_ready),
+        bindings: record("story_bindings", Hash), handlers: handlers, ready: method(:story_preflight),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
       if @entry_trial && @opening_loop
         @entry_trial_reuse = BlueEntryTrialReuse.new(port: @port, story_bindings: record("story_bindings", Hash),
@@ -392,6 +392,16 @@ module Hisui
     end
 
     private
+
+    # A full bag can leave a confirmed reward pending. Retry the queued
+    # transaction on a later live story interaction before the host checks
+    # prerequisites, so needing that item cannot stall the next step forever.
+    def story_preflight(args, progress)
+      return false unless live_event?(args[:map_id], args[:event_id])
+      result = @inventory.flush_rewards
+      save_in_memory if result.value?(:applied)
+      live_event?(args[:map_id], args[:event_id]) && callback(:story_ready).call(args, progress) == true
+    end
 
     def village_return_allowed?
       return true unless @port.progress.fact?("jubilife_banished")
