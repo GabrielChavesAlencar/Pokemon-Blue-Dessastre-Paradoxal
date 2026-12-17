@@ -47,11 +47,15 @@ module Hisui
     # not mark the fieldlands introduction complete.
     def arrived(actual)
       return nil unless @pending
-      key, side, pose = @pending
-      return nil unless actual == pose && @player_at.call == pose && @port.bind(pose[0]) &&
-                        verified_pair(key) && @can_arrive.call(*pose, :dry_safe) == true
+      key, side, pose, expected = @pending
+      return nil unless actual == pose && @player_at.call == pose
+      # Matching the queued pose alone cannot confirm a route after its
+      # reviewed endpoints or source/destination map revisions have changed.
       @pending = nil
-      @last_arrival = [key, side, pose].freeze
+      pair = verified_pair(key)
+      return nil unless pair && pair_identity(pair) == expected &&
+                        @can_arrive.call(*pose, :dry_safe) == true
+      @last_arrival = [key, side, pose, expected].freeze
       {"confirmed" => true, "expedition" => key, "side" => side}.freeze
     end
 
@@ -61,7 +65,8 @@ module Hisui
         if args[:mission] == 2 && args[:key] == "reach-camp"
           ticket = @last_arrival
           if ticket && ticket[0, 2] == ["obsidian", "camp"] &&
-             args[:map_id] == ticket[2][0] && @player_at.call == ticket[2]
+             args[:map_id] == ticket[2][0] && @player_at.call == ticket[2] &&
+             (pair = verified_pair("obsidian")) && pair_identity(pair) == ticket[3]
             {"confirmed" => true, "expedition" => "obsidian"}.freeze
           end
         else
@@ -114,6 +119,18 @@ module Hisui
       @player_at.call == [endpoint.fetch("map_id"), *endpoint.fetch("interact")]
     end
 
+    def pair_identity(row)
+      maps = %w[village camp].map do |side|
+        endpoint = row.fetch(side)
+        id = endpoint.fetch("map_id")
+        map = @port.bind(id)
+        sha = map && map["map_sha256"]
+        return nil unless sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+        [id, endpoint.fetch("interact").dup.freeze, endpoint.fetch("arrival").dup.freeze, sha.dup.freeze].freeze
+      end
+      [row.fetch("proof").to_s.dup.freeze, *maps].freeze
+    end
+
     def move(key, from, to)
       return :busy if @pending
       row = verified_pair(key)
@@ -122,7 +139,9 @@ module Hisui
       pose = [endpoint.fetch("map_id"), *endpoint.fetch("arrival")].freeze
       return :blocked unless @can_arrive.call(*pose, :dry_safe) == true
       @last_arrival = nil
-      @pending = [key, to, pose].freeze
+      identity = pair_identity(row)
+      return :blocked unless identity
+      @pending = [key, to, pose, identity].freeze
       unless @schedule_transfer.call(*pose) == true
         @pending = nil
         return :blocked
