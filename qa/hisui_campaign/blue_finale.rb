@@ -40,16 +40,24 @@ module Hisui
         required_before_pixie = BlueStoryInventory::PLATES - ["pixie_plate"]
         return nil unless reviewed?(args, "cogita-tent", "Cogita", "pixie_trade") &&
                           @inventory.has_all_story_items?(required_before_pixie)
+        # Looking up the native bag can cross a scene boundary. Never
+        # spend the wood from a stale Cogita interaction.
+        return nil unless reviewed?(args, "cogita-tent", "Cogita", "pixie_trade")
         previous&.call(args)
       when ["dialogue", "plaza"]
         return nil unless reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
         plates = @inventory.owned_plate_keys
-        return nil unless @port.progress.hisui_plates_ready?(plates)
+        return nil unless @port.progress.hisui_plates_ready?(plates) &&
+                          reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
         receipt = @plaza_scene.call(args, "hisui:mission:26:plaza")
         return nil unless receipt.is_a?(Hash) && receipt["scene"] == "volo_plaza" &&
                           receipt["confirmed"] == true && receipt["proof"].to_s.match?(SHA) &&
                           @verify_plaza.call(args, receipt) == true
-        {"confirmed" => true, "plate_ids" => plates.freeze}.freeze
+        # Commit with the plates currently owned, not a pre-dialogue snapshot.
+        owned = @inventory.owned_plate_keys
+        return nil unless @port.progress.hisui_plates_ready?(owned) &&
+                          reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
+        {"confirmed" => true, "plate_ids" => owned.freeze}.freeze
       when ["battle", "volo"]
         return nil unless reviewed?(args, "temple-of-sinnoh", "Volo", "volo_chain")
         previous&.call(args)
