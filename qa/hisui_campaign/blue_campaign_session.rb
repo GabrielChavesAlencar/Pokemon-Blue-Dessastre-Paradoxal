@@ -325,7 +325,11 @@ module Hisui
       if repeat_research_report?(map_id, event_id)
         return research_report_event(map_id: map_id, event_id: event_id)
       end
-      @script.interact(map_id: map_id, event_id: event_id)
+      result = @script.interact(map_id: map_id, event_id: event_id)
+      if %i[hisui_completed hisui_not_ready].include?(result) && retry_source_rewards(map_id, event_id)
+        return :hisui_reward_claimed
+      end
+      result
     end
 
     def opening_new_game(launch:)
@@ -401,6 +405,29 @@ module Hisui
       result = @inventory.flush_rewards
       save_in_memory if result.value?(:applied)
       live_event?(args[:map_id], args[:event_id]) && callback(:story_ready).call(args, progress) == true
+    end
+
+    # A player may also return to the original reward NPC after clearing
+    # bag space. Do not re-run the completed event or claim unrelated items.
+    def retry_source_rewards(map_id, event_id)
+      return false unless live_event?(map_id, event_id)
+      map = @port.bind(map_id)
+      row = record("story_bindings", Hash)[[map_id, event_id]]
+      return false unless map && row.is_a?(Hash) && row["owner"] == REGION &&
+                          row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                          row["map_sha256"] == map["map_sha256"] &&
+                          Array(map["places"]).include?(row["place"])
+      mission = @catalog.missions[row["mission"]]
+      step = mission && mission.fetch("steps").find do |candidate|
+        candidate.values_at("key", "place") == row.values_at("step", "place")
+      end
+      return false unless step
+      labels = Array(step["grant"]).select { |label| @port.progress.fact?(label) }
+      return false if labels.empty?
+      report = @inventory.flush_rewards(labels: labels)
+      return false unless report.value?(:applied)
+      save_in_memory
+      true
     end
 
     def village_return_allowed?
