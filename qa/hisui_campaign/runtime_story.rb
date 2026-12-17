@@ -111,12 +111,13 @@ module Hisui
   class GateRuntime
     DIRECTIONS = [2, 4, 6, 8].freeze
 
-    def initialize(port:, gates:, passable:, transfer:)
+    def initialize(port:, gates:, passable:, transfer:, verified_map: nil)
       @port, @gates, @passable, @transfer = port, gates, passable, transfer
+      @verified_map = verified_map
       @busy = false
     end
 
-    def cross(map_id:, event_id:, x:, y:)
+    def cross(map_id:, event_id:, x:, y:, &live_source)
       return :pass_to_base unless @port.bind(map_id)
       return :hisui_busy if @busy
       return :hisui_unbound unless event_id.is_a?(Integer) && event_id.positive? && cell?([x, y])
@@ -131,6 +132,9 @@ module Hisui
       back = @gates[[destination, back_id]]
       return :hisui_blocked unless verified?(back) && back["return_event"] == event_id &&
                                    cell?(back["source"]) && arrival?(back["arrival"]) && back["arrival"].first == map_id
+      if @verified_map && !(verified_map?(map_id, gate) && verified_map?(destination, back))
+        return :hisui_blocked
+      end
       _, rx, ry, = back.fetch("arrival")
       return :hisui_not_ready unless Array(gate["requires_facts"]).all? { |v| @port.progress.fact?(v) }
       return :hisui_not_ready unless Array(gate["requires_missions"]).all? { |v| @port.progress.completed.include?(v) }
@@ -141,6 +145,11 @@ module Hisui
 
       @busy = true
       begin
+        if @verified_map
+          # A reviewed gate belongs to one exact installed map revision.
+          return :hisui_blocked unless verified_map?(map_id, gate) && verified_map?(destination, back) &&
+                                       live_source && live_source.call == true
+        end
         @transfer.call(destination, tx, ty, direction) == true ? :hisui_transferred : :hisui_blocked
       ensure
         @busy = false
@@ -148,6 +157,11 @@ module Hisui
     end
 
     private
+
+    def verified_map?(id, gate)
+      digest = gate["map_sha256"]
+      digest.is_a?(String) && digest.match?(/\A[0-9a-f]{64}\z/) && @verified_map.call(id, digest) == true
+    end
 
     def cell?(value)
       value.is_a?(Array) && value.length == 2 && value.all? { |v| v.is_a?(Integer) && v >= 0 }
