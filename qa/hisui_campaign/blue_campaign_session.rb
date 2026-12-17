@@ -123,6 +123,13 @@ module Hisui
       end)
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **capture_options)
 
+      if @manifest.key?("regional_gate_bindings")
+        @regional_gates = GateRuntime.new(port: @port, gates: record("regional_gate_bindings", Hash),
+          verified_map: ->(id, digest) { @active && admitted? && installed?(id) && @port.bind(id)["map_sha256"] == digest },
+          passable: callback(:regional_gate_passable), transfer: callback(:regional_gate_transfer))
+        @regional_gate_position = callback(:regional_gate_position)
+      end
+
       @expeditions = BlueExpeditions.new(port: @port, village_return_allowed: method(:village_return_allowed?),
         **options_for(options, :expeditions))
       ride_options = options_for(options, :rides).merge(installed: ->(id) { @active && admitted? && installed?(id) })
@@ -325,6 +332,19 @@ module Hisui
         # Release only this session's cue, even if the host quit the QA loop
         # on the same map and never emitted a map-change notification.
         @audio.enter(map_id: nil, time: nil)
+      end
+    end
+
+    # Only the explicitly configured QA host calls this after entering a
+    # reviewed regional gate event. Opening doors keep their separate adapter.
+    def regional_gate(map_id:, event_id:)
+      return :pass_to_base unless @regional_gates && @active && admitted? && @port.bind(map_id)
+      return :hisui_blocked unless live_event?(map_id, event_id)
+      pose = @regional_gate_position.call
+      return :hisui_blocked unless pose.is_a?(Array) && pose.length == 3 && pose.first == map_id
+      x, y = pose[1, 2]
+      @regional_gates.cross(map_id: map_id, event_id: event_id, x: x, y: y) do
+        live_event?(map_id, event_id) && @regional_gate_position.call == [map_id, x, y]
       end
     end
 
