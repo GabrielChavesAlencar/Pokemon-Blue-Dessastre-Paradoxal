@@ -45,13 +45,14 @@ module Hisui
 
     # Only the engine may confirm arrival. A queued map transfer alone must
     # not mark the fieldlands introduction complete.
-    def arrived(actual)
-      return nil unless @pending
-      key, side, pose, expected = @pending
-      return nil unless actual == pose && @player_at.call == pose
-      # Matching the queued pose alone cannot confirm a route after its
-      # reviewed endpoints or source/destination map revisions have changed.
+    def arrived(ticket:, actual:)
+      return nil unless @pending && @pending.first.equal?(ticket)
+      _, key, side, pose, expected = @pending
+      # A terminal callback for this transfer consumes the ticket even when
+      # the actual landing is wrong. Old callbacks cannot cancel a newer trip.
       @pending = nil
+      return nil unless actual == pose && @player_at.call == pose
+      # Matching coordinates alone cannot confirm a replaced route/map.
       pair = verified_pair(key)
       return nil unless pair && pair_identity(pair) == expected &&
                         @can_arrive.call(*pose, :dry_safe) == true
@@ -76,8 +77,10 @@ module Hisui
       routes.freeze
     end
 
-    def transfer_cancelled
+    def transfer_cancelled(ticket:)
+      return :unbound unless @pending && @pending.first.equal?(ticket)
       @pending = nil
+      :cancelled
     end
 
     def clear_transfer_evidence
@@ -141,8 +144,9 @@ module Hisui
       @last_arrival = nil
       identity = pair_identity(row)
       return :blocked unless identity
-      @pending = [key, to, pose, identity].freeze
-      unless @schedule_transfer.call(*pose) == true
+      ticket = Object.new.freeze
+      @pending = [ticket, key, to, pose, identity].freeze
+      unless @schedule_transfer.call(*pose, ticket: ticket) == true
         @pending = nil
         return :blocked
       end
