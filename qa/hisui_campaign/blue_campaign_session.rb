@@ -241,8 +241,15 @@ module Hisui
       grids = grid_loader.load(record("zone_receipts", Array), read_blob: callback(:read_grid),
                               identity: callback(:map_identity))
       step = StepRuntime.new(port: @port, grids: grids, launch_wild: @battle.method(:launch_wild))
+      step_options = options_for(options, :steps)
+      enabled_on_tile = step_options.fetch(:enable_step)
+      # Zone receipts are checked at construction; recheck the current map
+      # before rolling so a replacement map cannot reuse the cached grid.
+      step_options = step_options.merge(enable_step: lambda do |id, x, y|
+        @active && installed?(id) && enabled_on_tile.call(id, x, y) == true
+      end)
       @steps = BluePlayerSteps.new(port: @port, runtime: step, terrain_role: terrain.method(:call),
-                                    **options_for(options, :steps))
+                                    **step_options)
       @audio = AudioRuntime.new(port: @port, catalog: @catalog, **options_for(options, :audio))
       @clock = callback(:period)
       @active = false
