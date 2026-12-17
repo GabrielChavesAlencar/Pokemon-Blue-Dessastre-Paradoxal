@@ -257,8 +257,12 @@ module Hisui
       end
       if options.key?(:finale)
         origin = if options.key?(:origin_runtime)
-                   OriginRuntime.new(port: @port, map_installed: method(:installed?),
-                                     **options_for(options, :origin_runtime))
+                   origin_options = options_for(options, :origin_runtime)
+                   challenge = origin_options.fetch(:play_challenge)
+                   origin_options = origin_options.merge(play_challenge: lambda do |fight, token|
+                     with_verified_battle_audio(:legendary, legendary: "ARCEUS") { challenge.call(fight, token) }
+                   end)
+                   OriginRuntime.new(port: @port, map_installed: method(:installed?), **origin_options)
                  end
         @finale = BlueFinale.new(port: @port, inventory: @inventory, origin: origin,
           live: method(:live_event?), **options_for(options, :finale))
