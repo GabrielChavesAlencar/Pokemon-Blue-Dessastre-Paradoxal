@@ -10,9 +10,10 @@ module Hisui
     IDENTIFIER = /\A[a-z][a-z0-9_]*\z/
     COMMAND = "HisuiBlueNPC.dispatch(self)".freeze
 
-    def initialize(port:, actors:, player_state:, readable_tile:, say:, run_action:)
+    def initialize(port:, actors:, player_state:, readable_tile:, say:, run_action:, live_event: nil)
       @port, @actors, @player_state = port, actors, player_state
       @readable_tile, @say, @run_action = readable_tile, say, run_action
+      @live_event = live_event
     end
 
     # Returns a replacement copy of the events hash, or nil. Caller applies
@@ -54,10 +55,13 @@ module Hisui
     def interact(map_id:, event_id:, event_name:, bindings:)
       return :blocked unless @port.bind(map_id) && event_name.to_s.match?(NAME)
       row = bindings[[map_id, event_id]]
-      return :blocked unless row && event_name == "hs_npc_#{row["actor"]}"
+      return :blocked unless row.is_a?(Hash) && event_name == "hs_npc_#{row["actor"]}"
       state = @player_state.call(map_id, event_id)
       return :blocked unless state && state[:eligible] == true && state[:adjacent] == true &&
                              state[:facing_event] == true && !state[:busy]
+      # The host's eligibility callback may outlive the event. Recheck the
+      # context before ordinary dialogue as well as quest/service actions.
+      return :blocked if @live_event && @live_event.call(map_id, event_id) != true
       return @run_action.call(row, state) if row["action"]
       line = row["dialogue"]
       return :blocked unless line.is_a?(String) && !line.empty?
@@ -81,7 +85,7 @@ end
 # mutable payload; native event identity is checked against the active host.
 module HisuiBlueNPC
   def self.dispatch(interpreter)
-    return :blocked unless $game_map && interpreter
+    return :blocked unless $game_map && interpreter && interpreter.respond_to?(:running?) && interpreter.running?
     dispatcher = @qa_dispatcher
     return :blocked unless dispatcher
     map_id = interpreter.instance_variable_get(:@map_id)
