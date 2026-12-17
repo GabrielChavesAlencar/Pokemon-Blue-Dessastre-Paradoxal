@@ -60,6 +60,21 @@ module Hisui
       refresh(time: time)
     end
 
+    # The engine still owns battle start/end. A context only overlays audio
+    # while the same reviewed map is active, even if native battle code raises.
+    def with_battle(map_id:, clock:, battle_context:)
+      return yield unless @map_id == map_id && map_id
+      opening_depth = @stack.length
+      begin
+        start_battle(time: clock.call, battle_context: battle_context)
+        yield
+      ensure
+        if @map_id == map_id && @stack.length == opening_depth + 1
+          end_battle(time: clock.call)
+        end
+      end
+    end
+
     private
 
     def use_base
