@@ -10,10 +10,10 @@ module Hisui
             "braviary" => :glide}.freeze
     DIRECTIONS = [2, 4, 6, 8].freeze
 
-    def initialize(port:, current_pose:, cell:, apply:, edge_receipts:, search_receipts:, flute_owned: nil)
+    def initialize(port:, current_pose:, cell:, apply:, edge_receipts:, search_receipts:, flute_owned: nil, installed: nil)
       @port, @current_pose, @cell, @apply = port, current_pose, cell, apply
       @edges, @searches = edge_receipts, search_receipts
-      @flute_owned = flute_owned
+      @flute_owned, @installed = flute_owned, installed
       @busy = false
     end
 
@@ -24,7 +24,8 @@ module Hisui
                             @port.progress.abilities.include?("ride:#{ride}") &&
                             (!@flute_owned || @flute_owned.call == true)
       pose = @current_pose.call
-      return :blocked unless pose?(pose) && @port.bind(pose[0])
+      return :blocked unless pose?(pose) && map_current?(pose[0])
+      pose = pose.dup.freeze
       surface = @cell.call(*pose)
       return :blocked unless surface.is_a?(Hash) && surface[:field] == true &&
                              surface[:protected] != true && surface[:scripted] != true
@@ -38,7 +39,7 @@ module Hisui
                   path(pose, event_key, mode, surface)
                 end
       return :blocked unless payload
-      return :blocked unless @current_pose.call == pose
+      return :blocked unless @current_pose.call == pose && map_current?(pose[0])
       @busy = true
       begin
         @apply.call(mode, pose, payload) == true ? :started : :unavailable
@@ -54,8 +55,15 @@ module Hisui
         pose[0].positive? && pose[1] >= 0 && pose[2] >= 0 && DIRECTIONS.include?(pose[3])
     end
 
+    def map_current?(id)
+      @port.bind(id) && (!@installed || @installed.call(id) == true)
+    end
+
     def proof?(row, mode, pose)
-      row.is_a?(Hash) && row["owner"] == REGION && row["mode"] == mode.to_s &&
+      map = @port.bind(pose[0])
+      sha = map && map["map_sha256"]
+      sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/) &&
+        row.is_a?(Hash) && row["map_sha256"] == sha && row["owner"] == REGION && row["mode"] == mode.to_s &&
         row["start"] == pose && row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
         Array(row["requires_facts"]).all? { |fact| @port.progress.fact?(fact) }
     end
@@ -65,7 +73,7 @@ module Hisui
       row = @searches[[pose[0], key]]
       return nil unless proof?(row, :scent, pose) && row["discoverable"].is_a?(String) &&
                         !row["discoverable"].empty?
-      {discoverable: row.fetch("discoverable"), proof: row.fetch("proof")}.freeze
+      {discoverable: row.fetch("discoverable").dup.freeze, proof: row.fetch("proof").dup.freeze}.freeze
     end
 
     def path(pose, key, mode, surface)
@@ -85,7 +93,7 @@ module Hisui
       else
         return nil unless target[:role] == :land && target[:foot_passable] == true
       end
-      {key: key, finish: finish.dup.freeze, proof: row.fetch("proof")}.freeze
+      {key: key, finish: finish.dup.freeze, proof: row.fetch("proof").dup.freeze}.freeze
     end
   end
 end
