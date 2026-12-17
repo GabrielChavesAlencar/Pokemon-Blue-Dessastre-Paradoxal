@@ -61,6 +61,8 @@ module Hisui
         track = music.fetch("contexts").fetch(context).fetch("battle")
         intake.fetch(:tracks).key?(track)
       end.freeze
+      @legendary_cues = music.fetch("contexts").fetch("encounter_legendary").fetch("battle_by_event")
+        .select { |_, track| intake.fetch(:tracks).key?(track) }.freeze
       options = record("module_options", Hash)
       if options.key?(:opening)
         raise ArgumentError, "opening uses one scoped state record" if state || progress
@@ -109,7 +111,14 @@ module Hisui
         if mode == :alpha
           with_verified_battle_audio(:alpha) { native_capture.call(args, species, level, mode_hint, mode, before) }
         else
-          native_capture.call(args, species, level, mode_hint, mode, before)
+          event = legendary_capture_cue(args, mode)
+          if event
+            with_verified_battle_audio(:legendary, legendary: event) do
+              native_capture.call(args, species, level, mode_hint, mode, before)
+            end
+          else
+            native_capture.call(args, species, level, mode_hint, mode, before)
+          end
         end
       end)
       @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **capture_options)
@@ -127,8 +136,14 @@ module Hisui
       end)
       @nobles = NobleArena.new(port: @port, **noble_options)
       @climax = BlueOriginClimax.new(port: @port, captures: @captures, **options_for(options, :climax))
+      volo_options = options_for(options, :volo)
+      native_volo_round = volo_options.fetch(:round)
+      volo_options = volo_options.merge(round: lambda do |token, key, party|
+        event = key == "VOLO" ? "VOLO" : "GIRATINA"
+        with_verified_battle_audio(:legendary, legendary: event) { native_volo_round.call(token, key, party) }
+      end)
       @volo = VoloSequence.new(port: @port, catalog: @catalog, plates: @inventory.method(:owned_plate_keys),
-                               **options_for(options, :volo))
+                               **volo_options)
       @lakes = BlueLakeTrials.new(port: @port, inventory: @inventory, **options_for(options, :lakes))
       @regigigas = BlueRegigigasGate.new(port: @port, inventory: @inventory, **options_for(options, :regigigas))
 
@@ -425,12 +440,24 @@ module Hisui
 
     private
 
-    def with_verified_battle_audio(kind, &battle)
+    def legendary_capture_cue(args, mode)
+      mission, key = args.values_at(:mission, :battle_key)
+      return "DIALGA_PALKIA" if mission == 17 && key == "first_legend" && mode == :capture
+      return "DIALGA_PALKIA_ORIGIN" if mission == 18 && key == "counterpart_origin" && mode == :origin
+      return "LAKE_GUARDIANS" if mission == 21 && %w[mesprit azelf uxie].include?(key) && mode == :capture
+      nil
+    end
+
+    def with_verified_battle_audio(kind, legendary: nil, &battle)
       map_id = callback(:current_map).call
       return kind == :wild ? false : :blocked unless @active && installed?(map_id)
-      context = @battle_cues[kind]
+      context = if kind == :legendary
+                  "encounter_legendary" if @legendary_cues.key?(legendary)
+                else
+                  @battle_cues[kind]
+                end
       return battle.call unless context
-      @audio.with_battle(map_id: map_id, clock: @clock, battle_context: context, &battle)
+      @audio.with_battle(map_id: map_id, clock: @clock, battle_context: context, legendary: legendary, &battle)
     end
 
     # The opening uses its own input path, so choosing a starter never runs
