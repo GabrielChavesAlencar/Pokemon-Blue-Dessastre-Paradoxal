@@ -37,13 +37,16 @@ module Hisui
       begin
         token = @open_scene.call(args, species)
         return nil unless token
-        gauge, vitality, last_frame, dazed = 100, 3, -1, 0
+        gauge, vitality, last_frame, dazed_until = 100, 3, -1, nil
         used_openings, counted_projectiles = {}, {}
         TICKS.times do
           frame = @next_frame.call(token)
           return nil unless frame.is_a?(Hash) && frame[:number].is_a?(Integer) &&
                             frame[:number] > last_frame && @verify_frame.call(token, frame) == true
           last_frame = frame[:number]
+          # Hosts may omit idle frames. A gap must still use up the
+          # three-frame stagger granted by a duel win.
+          dazed = dazed_until && last_frame <= dazed_until
           case frame[:action]
           when :cancel
             return nil
@@ -56,12 +59,11 @@ module Hisui
               return nil unless valid_action_id?(opening)
               # The host verifier must bind this ID to one actual opening
               # in the active arena. Repeated callbacks have no new effect.
-              if dazed.zero? && !used_openings.key?(opening)
+              if !dazed && !used_openings.key?(opening)
                 used_openings[opening] = true
                 decision = @run_duel.call(token, entry)
                 return nil unless decision == :win
-                dazed = 3
-                next
+                dazed_until = last_frame + 3
               end
             end
           when :balm
@@ -70,12 +72,11 @@ module Hisui
               return nil unless valid_action_id?(projectile)
               unless counted_projectiles.key?(projectile)
                 counted_projectiles[projectile] = true
-                gauge -= dazed.positive? ? 20 : 10
+                gauge -= dazed ? 20 : 10
                 return {"battle" => key, "noble_cleared" => true}.freeze if gauge <= 0
               end
             end
           end
-          dazed -= 1 if dazed.positive?
         end
         nil
       ensure
