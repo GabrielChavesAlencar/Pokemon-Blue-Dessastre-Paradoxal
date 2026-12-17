@@ -28,8 +28,13 @@ module Hisui
       return nil unless entry
       species, level, method = entry
       return nil unless level.is_a?(Integer) && level.between?(1, 100) && @battles.species_for(species)
-      return nil if key == "alpha_kricketune" && (place[:alpha] != true || species != "KRICKETUNE" || level != 12)
-      return nil if key == "alpha_vespiquen" && (place[:alpha] != true || species != "VESPIQUEN" || level != 60)
+      # The species and level do not establish that a native placement is an
+      # Alpha. Do not launch or credit ordinary variants in the lake trials.
+      if ALPHAS.include?(key)
+        return nil unless mode == :alpha && place[:alpha] == true
+        return nil if key == "alpha_kricketune" && (species != "KRICKETUNE" || level != 12)
+        return nil if key == "alpha_vespiquen" && (species != "VESPIQUEN" || level != 60)
+      end
 
       @busy = true
       begin
