@@ -14,10 +14,14 @@ module Hisui
 
     def load_session
       return [:out_of_scope, nil, nil] unless @scope.call == true && $PokemonGlobal
-      raw = $PokemonGlobal.instance_variable_get(SLOT)
+      global = $PokemonGlobal
+      raw = global.instance_variable_get(SLOT)
       opening = Opening.new
       progress = Progress.new(@catalog)
-      return [:new, opening, progress, nil] if raw.nil?
+      if raw.nil?
+        return [:out_of_scope, nil, nil] unless checkpoint_current?(global, raw)
+        return [:new, opening, progress, nil]
+      end
       return [:invalid, nil, nil] unless record?(raw)
 
       if raw["opening"]
@@ -44,12 +48,14 @@ module Hisui
       elsif opening.snapshot.fetch(:phase) == :starter_chosen || progress.starter
         return [:invalid, nil, nil]
       end
+      return [:out_of_scope, nil, nil] unless checkpoint_current?(global, raw)
       [:restored, opening, progress, raw["research"]]
     end
 
     def persist(opening:, progress:, research: nil)
       return :out_of_scope unless @scope.call == true && $PokemonGlobal
-      old = $PokemonGlobal.instance_variable_get(SLOT)
+      global = $PokemonGlobal
+      old = global.instance_variable_get(SLOT)
       return :invalid unless old.nil? || record?(old)
       next_record = (old || {}).dup
       opening_data = opening.regional_record
@@ -58,6 +64,7 @@ module Hisui
         wanted = BlueOpeningParty::SPECIES[opening_data["starter"]]
         receipt = next_record["starter_grant"]
         unless wanted && receipt && receipt["species"] == wanted.to_s &&
+               receipt["stamp"] == BlueOpeningParty::KEY && receipt["level"] == BlueOpeningParty::LEVEL &&
                campaign_data["starter"] == wanted.to_s
           return :handoff_pending
         end
@@ -66,11 +73,18 @@ module Hisui
       next_record["opening"] = opening_data
       next_record["campaign"] = campaign_data
       next_record["research"] = research unless research.nil?
-      $PokemonGlobal.instance_variable_set(SLOT, next_record)
+      # Do not replace another callback's receipt or a different live session.
+      return :out_of_scope unless checkpoint_current?(global, old)
+      global.instance_variable_set(SLOT, next_record)
       :persisted_in_memory
     end
 
     private
+
+    def checkpoint_current?(global, previous)
+      @scope.call == true && $PokemonGlobal.equal?(global) &&
+        global.instance_variable_get(SLOT).equal?(previous)
+    end
 
     def record?(value)
       return false unless value.is_a?(Hash) && (value["schema"] == SCHEMA ||
