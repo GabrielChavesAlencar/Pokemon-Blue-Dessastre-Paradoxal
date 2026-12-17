@@ -28,6 +28,10 @@ module Hisui
         raise ArgumentError, "invalid reviewed zone key" unless key.is_a?(String) &&
           key.match?(/\A[a-z0-9_-]+\z/) && digest?(row["blob_sha256"]) &&
           digest?(row["map_sha256"]) && digest?(row["report_sha256"])
+        # Sharing a MapID is not enough: the active registry, native file
+        # and independent zone review must identify the same map revision.
+        raise ArgumentError, "native zone review differs from active map binding" unless
+          ctx["map_sha256"] == row["map_sha256"]
         current = identity.call(id)
         raise ArgumentError, "installed map differs from review" unless current.is_a?(Hash) &&
           current["base_digest"] == @digest && current["owner"] == REGION &&
@@ -53,7 +57,8 @@ module Hisui
           spans.each do |_, _, name, mode|
             next unless mode == "wild"
             pool = @catalog.encounter_table(ctx.fetch("map_region"), name, ctx.fetch("setting").to_s.to_sym)
-            raise ArgumentError, "native grid names unknown encounter pool" unless pool && !Array(pool["slots"]).empty?
+            raise ArgumentError, "native grid names a missing or safe encounter pool" unless
+              pool && pool["habitat"] != "safe" && !Array(pool["slots"]).empty?
           end
         end
       end
