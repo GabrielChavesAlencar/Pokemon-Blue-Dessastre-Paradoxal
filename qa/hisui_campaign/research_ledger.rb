@@ -19,7 +19,9 @@ module Hisui
                points.is_a?(Integer) && points.between?(1, 1000) && !@rules.key?(key)
           raise ArgumentError, "invalid Hisui task"
         end
-        @rules[key.freeze] = [kind, points].freeze
+        # Ledger keys also live in sets; own their strings so later caller
+        # mutations cannot invalidate a recorded hash key.
+        @rules[[species.dup.freeze, task.dup.freeze, tier].freeze] = [kind.dup.freeze, points].freeze
       end
       @verify = verify_observation
       @pending, @submitted = Set.new, Set.new
@@ -48,8 +50,8 @@ module Hisui
     end
 
     def snapshot
-      {"schema" => 1, "pending" => @pending.to_a.sort.map(&:dup),
-       "submitted" => @submitted.to_a.sort.map(&:dup)}
+      {"schema" => 1, "pending" => snapshot_keys(@pending),
+       "submitted" => snapshot_keys(@submitted)}
     end
 
     def restore(data)
@@ -67,6 +69,10 @@ module Hisui
     end
 
     private
+
+    def snapshot_keys(rows)
+      rows.to_a.sort.map { |species, task, tier| [species.dup, task.dup, tier] }
+    end
 
     def points(rows)
       rows.sum { |key| @rules.fetch(key).last }
