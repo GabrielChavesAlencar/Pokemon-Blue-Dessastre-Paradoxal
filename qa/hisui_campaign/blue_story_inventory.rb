@@ -49,25 +49,35 @@ module Hisui
 
     def collect(map_id:, event_id:)
       return :busy if @busy
-      return :blocked unless @current_map.call == map_id
-      context = @port.bind(map_id)
-      row = @pickups[[map_id, event_id]]
-      return :blocked unless context && row.is_a?(Hash) && row["owner"] == REGION &&
-                             row["map_id"] == map_id && row["event_id"] == event_id &&
-                             row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
-                             Array(context["places"]).include?(row["place"]) &&
-                             row["key"].is_a?(String) && row["key"].match?(PICKUP) &&
-                             MATERIALS.include?(row["item"]) &&
-                             %w[tree ore pickup].include?(row["method"]) &&
-                             %w[once cycle].include?(row["cadence"]) &&
-                             @verify_pickup.call(row) == true
-      id = item_id(row["item"])
-      count = row["count"]
-      return :unbound_item unless id && count.is_a?(Integer) && count.between?(1, 20)
-      generation = row["cadence"] == "once" ? 0 : @epoch.call(row)
-      return :cycle_unverified unless generation.is_a?(Integer) && generation >= 0
       @busy = true
       begin
+        return :blocked unless @current_map.call == map_id
+        context = @port.bind(map_id)
+        map_sha = context && context["map_sha256"]
+        row = @pickups[[map_id, event_id]]
+        return :blocked unless map_sha.is_a?(String) && map_sha.match?(/\A[0-9a-f]{64}\z/) &&
+                               row.is_a?(Hash) && row["owner"] == REGION &&
+                               row["map_id"] == map_id && row["event_id"] == event_id &&
+                               row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                               Array(context["places"]).include?(row["place"]) &&
+                               row["key"].is_a?(String) && row["key"].match?(PICKUP) &&
+                               MATERIALS.include?(row["item"]) &&
+                               %w[tree ore pickup].include?(row["method"]) &&
+                               %w[once cycle].include?(row["cadence"]) &&
+                               @verify_pickup.call(row) == true
+        map_sha = map_sha.dup.freeze
+        id = item_id(row["item"])
+        count = row["count"]
+        return :unbound_item unless id && count.is_a?(Integer) && count.between?(1, 20)
+        generation = row["cadence"] == "once" ? 0 : @epoch.call(row)
+        return :cycle_unverified unless generation.is_a?(Integer) && generation >= 0
+
+        # A native gather animation or cycle lookup can cross a scene
+        # transition. Do not pay from the old placement after arriving elsewhere.
+        live = @port.bind(map_id)
+        return :blocked unless @current_map.call == map_id && live &&
+                               live["map_sha256"] == map_sha && @verify_pickup.call(row) == true &&
+                               @current_map.call == map_id
         outcome = exchange("pickup:#{row.fetch('key')}:#{generation}", {}, {id => count})
         [:applied, :already_applied, :bag_full].include?(outcome) ? outcome : :unavailable
       ensure
