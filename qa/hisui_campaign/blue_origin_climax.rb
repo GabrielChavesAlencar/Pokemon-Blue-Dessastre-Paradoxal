@@ -31,9 +31,17 @@ module Hisui
         # so a credits retry does not require another Origin Ball.
         can_start = allow_new == true && @bag_has.call("origin_ball") == true
         arena = @arena_clear.call(args, pair.last, can_start)
-        return nil if arena == :cleared_with_ball && !can_start
         return nil unless [:cleared_with_ball, :already_captured].include?(arena)
-        receipt = @captures.encounter(args, :origin, allow_new: arena == :cleared_with_ball)
+        start_capture = arena == :cleared_with_ball
+        # The arena cutscene must leave the player at the reviewed temple
+        # event with the actual unused ball before starting a new capture.
+        if start_capture
+          return nil unless can_start && @verify_place.call(args) == true &&
+                            @bag_has.call("origin_ball") == true
+        end
+        # A capture already committed in the bag/party receipt is only a
+        # credits retry: it cannot launch a second opponent or need new ore.
+        receipt = @captures.encounter(args, :origin, allow_new: start_capture)
         return nil unless receipt && receipt["species"] == pair.last
         return nil unless [:played, :already_played].include?(@credits_once.call(args))
         receipt.merge("noble_cleared" => true, "credits_confirmed" => true).freeze
