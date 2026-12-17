@@ -72,8 +72,13 @@ module Hisui
         raise ArgumentError, "Hisui native map list incomplete"
       end
 
+      reward_manifest = @catalog.load_file("story_reward_routes.json")
+      unless reward_manifest.is_a?(Hash) && reward_manifest["schema"] == "hisui-reward-routes-v1" &&
+             reward_manifest["routes"].is_a?(Hash) && !reward_manifest["routes"].empty?
+        raise ArgumentError, "invalid Hisui reward route manifest"
+      end
       @inventory = BlueStoryInventory.new(port: @port, catalog: @catalog,
-        routes: @catalog.load_file("story_reward_routes.json"), **options_for(options, :inventory))
+        routes: reward_manifest.fetch("routes"), **options_for(options, :inventory))
       @ledger = ResearchLedger.new(**options_for(options, :research))
       if opening_research && !@ledger.restore(opening_research)
         raise ArgumentError, "invalid opening research state"
