@@ -99,11 +99,19 @@ module Hisui
       return nil unless @port.progress.abilities.include?("ride:basculegion") &&
                         reviewed?(args, "firespit-island", nil, "cross_firespit")
       row = @crossing_receipt.call(args)
-      return nil unless row.is_a?(Hash) && row["ride"] == "basculegion" && row["passed_water"] == true &&
-                        row["arrived_on_land"] == true && row["return_ready"] == true &&
-                        row["proof"].to_s.match?(SHA) && crossing_endpoints?(args, row) &&
-                        @verify_crossing.call(args, row) == true
+      return nil unless crossing_ready?(args, row)
+      return nil unless @verify_crossing.call(args, row) == true
+      # Verification can span native scene work. An arrival no longer live
+      # or a crossing tied to an earlier map version cannot advance the story.
+      return nil unless reviewed?(args, "firespit-island", nil, "cross_firespit") &&
+                        crossing_ready?(args, row)
       {"confirmed" => true}.freeze
+    end
+
+    def crossing_ready?(args, row)
+      row.is_a?(Hash) && row["ride"] == "basculegion" && row["passed_water"] == true &&
+        row["arrived_on_land"] == true && row["return_ready"] == true &&
+        row["proof"].to_s.match?(SHA) && crossing_endpoints?(args, row)
     end
 
     # A crossing receipt describes distinct observed departure and arrival
