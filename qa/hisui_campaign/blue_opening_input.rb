@@ -34,9 +34,11 @@ module Hisui
       return :blocked unless interpreter.running?
       id = interpreter.instance_variable_get(:@event_id)
       declared_map = interpreter.instance_variable_get(:@map_id)
-      real_map_id = $game_map.map_id
-      return :unbound unless id.is_a?(Integer) && id > 0 && declared_map == real_map_id &&
-                              $game_map.events.key?(id)
+      native_map = $game_map
+      real_map_id = native_map.map_id
+      return :unbound unless id.is_a?(Integer) && id > 0 && declared_map == real_map_id
+      native_event = native_map.events[id]
+      return :unbound unless native_event
       row = @find_binding.call(real_map_id, id)
       return :unbound unless row.is_a?(Hash) && row["owner"] == REGION &&
                              row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
@@ -51,10 +53,13 @@ module Hisui
           picked = pbMessage("Descansar até o amanhecer?", ["Descansar", "Voltar"], 2)
           return :cancelled unless picked == 0
         end
+        return :blocked unless same_native_event?(interpreter, native_map, real_map_id, id, native_event)
         result = @runtime.interact(map_id: real_map_id, event_id: id)
         if result == :awaiting_starter_choice
           picked = pbMessage("Qual Pokémon vai com você?", CHOICES.dup, CHOICES.length)
           return :cancelled unless picked.is_a?(Integer) && picked.between?(0, STARTERS.length - 1)
+          # A message can yield while the map reloads or the interpreter is reused.
+          return :blocked unless same_native_event?(interpreter, native_map, real_map_id, id, native_event)
           result = @runtime.choose(map_id: real_map_id, event_id: id, species: STARTERS.fetch(picked))
         end
         @save_stage.call(:hisui_opening_session) if %i[advanced starter_chosen handoff_required].include?(result)
@@ -62,6 +67,15 @@ module Hisui
       ensure
         @busy = false
       end
+    end
+
+    private
+
+    def same_native_event?(interpreter, native_map, map_id, event_id, native_event)
+      $game_map.equal?(native_map) && native_map.map_id == map_id && interpreter.running? &&
+        interpreter.instance_variable_get(:@map_id) == map_id &&
+        interpreter.instance_variable_get(:@event_id) == event_id &&
+        native_map.events[event_id].equal?(native_event)
     end
   end
 
