@@ -30,7 +30,6 @@ module Hisui
       return nil unless level.is_a?(Integer) && level.between?(1, 100) && @battles.species_for(species)
       return nil if key == "alpha_kricketune" && (place[:alpha] != true || species != "KRICKETUNE" || level != 12)
       return nil if key == "alpha_vespiquen" && (place[:alpha] != true || species != "VESPIQUEN" || level != 60)
-      return nil if key == "dusclops" && place[:current_time] != "night"
 
       @busy = true
       begin
@@ -39,6 +38,12 @@ module Hisui
         result = @receipt_for.call(args, species)
         unless result
           return nil unless allow_new
+          # Check the live clock only before launching a new Dusclops
+          # encounter. The verified native capture receipt can be resumed
+          # after dawn without launching another battle.
+          if key == "dusclops" && !%w[night deep_night].include?(place[:current_time].to_s)
+            return nil
+          end
           before = owned_ids
           return nil unless before
           result = @launch_capture.call(args, species, level, method, mode, before)
