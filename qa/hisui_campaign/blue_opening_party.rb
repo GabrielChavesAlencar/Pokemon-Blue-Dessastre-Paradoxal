@@ -21,9 +21,12 @@ module Hisui
     def grant(region, key, choice)
       native = SPECIES[choice]
       return :blocked unless region == REGION && key == KEY && native && @permit.call == true
-      return :blocked if @busy || !$PokemonGlobal || !$player ||
-                         !$player.respond_to?(:party_full?) || !$player.respond_to?(:party)
-      previous = $PokemonGlobal.instance_variable_get(SLOT)
+      player, global = $player, $PokemonGlobal
+      return :blocked if @busy || !global || !player ||
+                         !player.respond_to?(:party_full?) || !player.respond_to?(:party)
+      party = player.party
+      return :blocked unless party.is_a?(Array)
+      previous = global.instance_variable_get(SLOT)
       return :state_invalid unless previous.nil? || previous.is_a?(Hash)
       prior = previous && previous["starter_grant"]
       if prior
@@ -31,7 +34,7 @@ module Hisui
                                       prior["level"] == LEVEL && SPECIES.value?(prior["species"].to_s.to_sym)
         return prior["species"] == native.to_s ? :already_applied_same_species : :conflicting_starter
       end
-      return :party_full if $player.party_full?
+      return :party_full if player.party_full?
       return :unbound_species unless defined?(GameData::Species) && defined?(Pokemon)
       begin
         form = GameData::Species.get(native)
@@ -45,11 +48,15 @@ module Hisui
       committed = false
       begin
         mon = Pokemon.new(native, LEVEL)
+        return :blocked unless current_party?(player, global, party, previous)
         return :not_granted unless pbAddPokemonSilent(mon, LEVEL, false) &&
-                                   $player.party.any? { |existing| existing.equal?(mon) }
+                                   party.any? { |existing| existing.equal?(mon) }
+        # The native add can run hooks. Do not stamp a new player or replace
+        # a checkpoint another hook updated while the addition was underway.
+        return :blocked unless current_party?(player, global, party, previous)
         next_record = (previous || {}).dup
         next_record["starter_grant"] = {"stamp" => KEY, "species" => native.to_s, "level" => LEVEL}.freeze
-        $PokemonGlobal.instance_variable_set(SLOT, next_record)
+        global.instance_variable_set(SLOT, next_record)
         committed = true
         :applied
       ensure
@@ -57,12 +64,19 @@ module Hisui
           # Remove ONLY this newly created object if the host returned a partial
           # addition; do not touch an existing Pokémon of the same species.
           if mon && !committed
-            $player.party.delete_if { |existing| existing.equal?(mon) }
+            party.delete_if { |existing| existing.equal?(mon) }
           end
         ensure
           @busy = false
         end
       end
+    end
+
+    private
+
+    def current_party?(player, global, party, previous)
+      @permit.call == true && $player.equal?(player) && $PokemonGlobal.equal?(global) &&
+        player.party.equal?(party) && global.instance_variable_get(SLOT).equal?(previous)
     end
   end
 end
