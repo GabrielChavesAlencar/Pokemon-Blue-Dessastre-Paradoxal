@@ -194,6 +194,18 @@ module Hisui
       end
       if options.key?(:opening_links)
         link_options = options_for(options, :opening_links)
+        attest_opening_pair = link_options.fetch(:attest_pair)
+        opening_pose = link_options.fetch(:player_pose)
+        link_options = link_options.merge(
+          attest_pair: lambda do |key, pair|
+            attest_opening_pair.call(key, pair) == true &&
+              pair.values_at("exterior", "interior").all? { |row| installed?(row.fetch("map_id")) }
+          end,
+          player_pose: lambda do
+            pose = opening_pose.call
+            pose if pose.is_a?(Array) && pose.first == callback(:current_map).call
+          end
+        )
         if @opening_loop
           link_options = link_options.merge(opening_phase: @opening_loop.method(:phase),
             register_quarters_arrival: @opening_loop.method(:quarters_arrival))
@@ -459,7 +471,9 @@ module Hisui
     end
 
     def opening_door_arrival(ticket:)
-      return :blocked unless @opening_links && @active && admitted? && installed?(callback(:current_map).call)
+      return :blocked unless @opening_links && @active && admitted?
+      # Let the matching request finish even if its arrival map was replaced.
+      # The pair and live pose are rechecked before any opening receipt advances.
       @opening_links.arrived(ticket: ticket)
     end
 
