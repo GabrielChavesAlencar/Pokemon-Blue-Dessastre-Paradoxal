@@ -13,34 +13,53 @@ module Hisui
     end
 
     def request(map_id:, event_id:, input:)
-      return :busy if @pending
-      row = @target.call(map_id, event_id)
-      return :unbound unless row && row["proof"].is_a?(String) && row["proof"].match?(SHA) &&
-                             row["species"].is_a?(String)
-      return :blocked unless @verify_input.call(input, row) == true
-      ticket = Object.new.freeze
-      @pending = [ticket, map_id, event_id, row["proof"].dup.freeze, row["species"].dup.freeze].freeze
-      return :scheduled if @play_throw.call(ticket, row) == true
-      @pending = nil
-      :blocked
-    rescue StandardError
-      @pending = nil
-      raise
+      return :busy if @pending || @requesting || @resolving
+      @requesting = true
+      ticket = nil
+      begin
+        row = @target.call(map_id, event_id)
+        return :unbound unless row && row["proof"].is_a?(String) && row["proof"].match?(SHA) &&
+                               row["species"].is_a?(String)
+        proof, species = row.values_at("proof", "species").map { |value| value.dup.freeze }
+        return :blocked unless @verify_input.call(input, row) == true
+        live = @target.call(map_id, event_id)
+        return :blocked unless live && live.values_at("proof", "species") == [proof, species]
+        ticket = Object.new.freeze
+        @pending = [ticket, map_id, event_id, proof, species].freeze
+        return :scheduled if @play_throw.call(ticket, live) == true
+        clear_pending if @pending&.first&.equal?(ticket)
+        :blocked
+      rescue StandardError
+        clear_pending if ticket && @pending&.first&.equal?(ticket)
+        raise
+      ensure
+        @requesting = false
+      end
     end
 
     def resolved(ticket:, evidence:)
       return :unbound unless @pending && @pending.first.equal?(ticket)
       _, map_id, event_id, target_proof, target_species = @pending
-      # A matched result ends this attempt even if the host's proof is
-      # incomplete. It must not lock the cursor or spend a tutorial ball.
+      # Consume only this attempt and prevent a second throw while verification
+      # or delivery calls back into the host.
       clear_pending
-      row = @target.call(map_id, event_id)
-      return :blocked unless row && row["proof"] == target_proof && row["species"] == target_species
-      return :blocked unless evidence.is_a?(Hash) &&
-                             evidence.values_at("map_id", "event_id", "species") == [map_id, event_id, row["species"]] &&
-                             [true, false].include?(evidence["hit"]) && evidence["proof"].to_s.match?(SHA) &&
-                             @verify_result.call(ticket, row, evidence) == true
-      @deliver.call(map_id, event_id, ticket, evidence["hit"], evidence["proof"])
+      @resolving = true
+      begin
+        row = @target.call(map_id, event_id)
+        return :blocked unless row && row.values_at("proof", "species") == [target_proof, target_species]
+        return :blocked unless evidence.is_a?(Hash) &&
+                               evidence.values_at("map_id", "event_id", "species") == [map_id, event_id, target_species]
+        hit, raw_proof = evidence.values_at("hit", "proof")
+        return :blocked unless [true, false].include?(hit) && raw_proof.is_a?(String) && raw_proof.match?(SHA)
+        proof = raw_proof.dup.freeze
+        return :blocked unless @verify_result.call(ticket, row, evidence) == true &&
+                               evidence.values_at("hit", "proof") == [hit, proof]
+        live = @target.call(map_id, event_id)
+        return :blocked unless live && live.values_at("proof", "species") == [target_proof, target_species]
+        @deliver.call(map_id, event_id, ticket, hit, proof)
+      ensure
+        @resolving = false
+      end
     end
 
     def cancelled(ticket:)
