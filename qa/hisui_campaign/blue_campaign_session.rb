@@ -310,6 +310,18 @@ module Hisui
           live: method(:live_event?), **options_for(options, :finale))
         handlers = @finale.story_handlers(handlers)
       end
+      if @research_lesson
+        # Later Cyllene scenes can confirm the narrative beat without
+        # persisting the Survey Corps star. Award only after the quest's own
+        # scene has confirmed, with one receipt per mission for safe retries.
+        rank_options = options_for(options, :research_lesson)
+        rank_handler = handlers.fetch("rank")
+        award_rank = rank_options.fetch(:award_rank)
+        verify_rank = rank_options.fetch(:verify_rank)
+        handlers = handlers.merge("rank" => lambda do |args|
+          followup_rank(args, rank_handler, award_rank, verify_rank)
+        end).freeze
+      end
       @script = StoryRuntime.new(port: @port, catalog: @catalog,
         bindings: record("story_bindings", Hash), handlers: handlers, ready: method(:story_preflight),
         after_commit: ->(args, result) { @inventory.after_commit(args, result); save_in_memory })
@@ -506,6 +518,28 @@ module Hisui
     end
 
     private
+
+    def followup_rank(args, handler, award, verify)
+      rank_routes = {
+        [8, "rank-two"] => 2, [10, "rank-three"] => 3,
+        [11, "rank-four"] => 4, [12, "rank-five"] => 5
+      }.freeze
+      rank = rank_routes[args.values_at(:mission, :key)]
+      return handler.call(args) unless rank
+      return nil unless args[:place] == "galaxy-hall-1f" && args[:actor] == "Cyllene" &&
+                        live_event?(args[:map_id], args[:event_id])
+      evidence = handler.call(args)
+      return nil unless evidence.is_a?(Hash) && evidence["rank"] == rank &&
+                        evidence["research_points"] == @ledger.submitted_points &&
+                        live_event?(args[:map_id], args[:event_id])
+      stamp = "hisui:mission:#{args[:mission]}:#{args[:key]}"
+      receipt = award.call(args, stamp, rank)
+      return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp && receipt["rank"] == rank &&
+                        %w[applied already_applied].include?(receipt["status"]) &&
+                        receipt["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                        verify.call(args, receipt) == true && live_event?(args[:map_id], args[:event_id])
+      evidence
+    end
 
     def legendary_capture_cue(args, mode)
       mission, key = args.values_at(:mission, :battle_key)
