@@ -56,7 +56,8 @@ module Hisui
       intake = AudioIntake.resolve(reference: music, records: record("audio_receipts", Hash),
                                   game_root: root, authorization: callback(:audio_authorized))
       @catalog = Catalog.new(folder, tracks: intake.fetch(:tracks))
-      @battle_cues = {wild: "encounter_wild", trainer: "encounter_trainer"}.select do |_, context|
+      @battle_cues = {wild: "encounter_wild", trainer: "encounter_trainer",
+                      alpha: "encounter_alpha", noble: "encounter_noble"}.select do |_, context|
         track = music.fetch("contexts").fetch(context).fetch("battle")
         intake.fetch(:tracks).key?(track)
       end.freeze
@@ -102,7 +103,16 @@ module Hisui
       npc_options = options_for(options, :npc).merge(live_event: method(:live_event?))
       @npc = BlueNPCPages.new(port: @port, actors: actors,
         run_action: ->(row, state) { dispatch_action(row, state) }, **npc_options)
-      @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **options_for(options, :captures))
+      capture_options = options_for(options, :captures)
+      native_capture = capture_options.fetch(:launch_capture)
+      capture_options = capture_options.merge(launch_capture: lambda do |args, species, level, mode_hint, mode, before|
+        if mode == :alpha
+          with_verified_battle_audio(:alpha) { native_capture.call(args, species, level, mode_hint, mode, before) }
+        else
+          native_capture.call(args, species, level, mode_hint, mode, before)
+        end
+      end)
+      @captures = BlueStoryCaptures.new(port: @port, battles: @battle, **capture_options)
 
       @expeditions = BlueExpeditions.new(port: @port, village_return_allowed: method(:village_return_allowed?),
         **options_for(options, :expeditions))
@@ -110,7 +120,12 @@ module Hisui
         flute_owned: -> { @inventory.has_all_story_items?(["celestica_flute"]) }, **options_for(options, :rides))
       @services = BlueServices.new(port: @port, catalog: @catalog, ledger: @ledger,
                                   **options_for(options, :services))
-      @nobles = NobleArena.new(port: @port, **options_for(options, :nobles))
+      noble_options = options_for(options, :nobles)
+      native_noble_duel = noble_options.fetch(:run_duel)
+      noble_options = noble_options.merge(run_duel: lambda do |token, entry|
+        with_verified_battle_audio(:noble) { native_noble_duel.call(token, entry) }
+      end)
+      @nobles = NobleArena.new(port: @port, **noble_options)
       @climax = BlueOriginClimax.new(port: @port, captures: @captures, **options_for(options, :climax))
       @volo = VoloSequence.new(port: @port, catalog: @catalog, plates: @inventory.method(:owned_plate_keys),
                                **options_for(options, :volo))
