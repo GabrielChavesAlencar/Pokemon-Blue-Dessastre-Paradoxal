@@ -31,19 +31,23 @@ module Hisui
                                       !player.move_route_forcing && !$game_temp.in_menu
       return :hisui_suppressed unless [from_x, from_y, player.x, player.y].all? { |v| v.is_a?(Integer) }
       return :hisui_suppressed unless (from_x - player.x).abs + (from_y - player.y).abs == 1
-      return :hisui_suppressed unless @enable_step.call(before, player.x, player.y) == true
+      map = $game_map
+      x, y = player.x, player.y
       return :hisui_suppressed unless $player && $player.able_pokemon_count > 0 &&
                                       $PokemonGlobal.respond_to?(:stepcount) &&
                                       $PokemonGlobal.stepcount.is_a?(Integer)
       return :hisui_suppressed if $game_system.respond_to?(:encounter_disabled) &&
                                   $game_system.encounter_disabled
-      stamp = [before, player.x, player.y, $PokemonGlobal.stepcount]
+      step_count = $PokemonGlobal.stepcount
+      stamp = [before, x, y, step_count]
       return :hisui_suppressed if stamp == @last_stamp
       @last_stamp = stamp
+      return :hisui_suppressed unless @enable_step.call(before, x, y) == true &&
+                                      live_landing?(player, map, x, y, step_count)
 
       tag = player.pbTerrainTag(true)
       return :hisui_suppressed unless tag && tag.respond_to?(:can_surf)
-      surface = @terrain_role.call(before, player.x, player.y, tag)
+      surface = @terrain_role.call(before, x, y, tag)
       return :hisui_suppressed unless surface.is_a?(Symbol) &&
         %i[grass sand soil path rock snow mud cave shallow_water deep_water river lake sea
            bridge cliff door altar transfer void].include?(surface)
@@ -52,7 +56,7 @@ module Hisui
       # A bridge remains ineligible, and sea graphics alone cannot masquerade
       # as land if the engine considers this actual surf terrain.
       return :hisui_suppressed if !water && surface != :bridge && tag.can_surf == true
-      mode = @mount_for.call(before, player.x, player.y)
+      mode = @mount_for.call(before, x, y)
       return :hisui_suppressed unless %i[foot wyrdeer ursaluna basculegion sneasler braviary].include?(mode)
       return :hisui_suppressed if water && mode != :basculegion
       return :hisui_suppressed if !water && (mode == :basculegion || mode == :braviary)
@@ -60,18 +64,32 @@ module Hisui
       return :hisui_suppressed unless time
       return :hisui_suppressed unless $PokemonEncounters && $PokemonEncounters.respond_to?(:allow_encounter?)
 
+      return :hisui_suppressed unless live_landing?(player, map, x, y, step_count)
+
       @serial += 1
-      @runtime.landed(map_id: before, x: player.x, y: player.y, surface: surface, mode: mode,
+      @runtime.landed(map_id: before, x: x, y: y, surface: surface, mode: mode,
                       time: time, has_party: true, step_token: @serial, moved: true, passable: true,
                       encounter_guard: lambda { |intent|
                         row = intent[:native_species]
                         level = intent[:encounter][:level]
                         row.is_a?(Hash) && row[:native].nil? && row["native"].is_a?(Symbol) &&
-                          $PokemonEncounters.allow_encounter?([row["native"], level], repel_active == true) == true
+                          live_landing?(player, map, x, y, step_count) &&
+                          $PokemonEncounters.allow_encounter?([row["native"], level], repel_active == true) == true &&
+                          live_landing?(player, map, x, y, step_count)
                       })
     end
 
     private
+
+    # Terrain, mount lookup and Repel checks use native callbacks. A new
+    # step, map reload or menu transition invalidates the old roll.
+    def live_landing?(player, map, x, y, step_count)
+      player.equal?($game_player) && map.equal?($game_map) && $PokemonGlobal &&
+        $PokemonGlobal.stepcount == step_count && player.x == x && player.y == y &&
+        !player.moving? && !player.jumping? && !player.move_route_forcing &&
+        $game_temp && !$game_temp.in_menu && $player && $player.able_pokemon_count > 0 &&
+        !($game_system.respond_to?(:encounter_disabled) && $game_system.encounter_disabled)
+    end
 
     def period(time)
       return nil unless time && time.respond_to?(:hour) && time.hour.is_a?(Integer) &&
