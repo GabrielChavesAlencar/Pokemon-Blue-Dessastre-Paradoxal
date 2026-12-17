@@ -174,6 +174,18 @@ module Hisui
       handlers = @first_volo.story_handlers(handlers)
       if @opening
         raise ArgumentError, "opening requires both reciprocal doors" unless options.key?(:opening_links)
+        phase = @opening.snapshot.fetch(:phase)
+        phase_order = BlueOpeningLinks::PHASES
+        phase_index = phase_order.index(phase)
+        # A resumed checkpoint can omit adapters it has already passed, but a
+        # fresh launch or unfinished catch tutorial must have its native path.
+        raise ArgumentError, "invalid opening phase" unless phase_index
+        if phase == :unstarted && !options.key?(:opening_start)
+          raise ArgumentError, "fresh opening requires native New Game arrival"
+        end
+        if phase_index < phase_order.index(:practice_complete) && !options.key?(:practice_throw)
+          raise ArgumentError, "unfinished opening requires native practice throws"
+        end
         @opening_loop = BlueOpeningLoop.new(opening: @opening, port: @port,
           base_digest: record("baseline_sha256", String), installed: method(:installed?),
           current_map: callback(:current_map), live_event: method(:live_event?),
