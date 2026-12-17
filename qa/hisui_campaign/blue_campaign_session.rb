@@ -334,10 +334,16 @@ module Hisui
 
     # A real transfer completion arms the existing Fieldlands Camp story event.
     # A declared map or an ordinary map-change notification cannot arm it.
-    def expedition_arrival(actual:)
-      return nil unless @active && admitted? && actual.is_a?(Array) && actual.length == 4 &&
-                        actual[0] == callback(:current_map).call && installed?(actual[0])
-      @expeditions.arrived(actual)
+    def expedition_arrival(ticket:, actual:)
+      return nil unless @active && admitted?
+      verified = actual.is_a?(Array) && actual.length == 4 &&
+                 actual[0] == callback(:current_map).call && installed?(actual[0])
+      @expeditions.arrived(ticket: ticket, actual: verified ? actual : nil)
+    end
+
+    def expedition_cancelled(ticket:)
+      return :blocked unless @active && admitted?
+      @expeditions.transfer_cancelled(ticket: ticket)
     end
 
     def research_observation(map_id:, receipt:)
