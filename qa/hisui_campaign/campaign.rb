@@ -107,15 +107,20 @@ module Hisui
       starter = (snapshot[:starter] || snapshot["starter"]).to_s.upcase
       phase = (snapshot[:phase] || snapshot["phase"]).to_s
       return :invalid unless phase == "starter_chosen" && STARTERS.include?(starter)
-      return :already_applied if @completed.include?(1) && @starter == starter
       return :invalid if @starter && @starter != starter
+      if @completed.include?(1) && @starter == starter
+        @active.delete(1) # Repair an overlapping cursor left by a prior handoff.
+        return :already_applied
+      end
       @starter = starter
+      @active.delete(1)
       @completed.add(1)
       @facts.merge(%w[arc_phone practice_complete first_night starter])
-      if @catalog.missions.key?(2)
-        # HS01 ends after Cyllene and permanent starter choice. Do not replay these actions.
+      if @catalog.missions.key?(2) && !@completed.include?(2)
+        # HS01 has covered the initial Cyllene/Laventon steps. Move forward
+        # to Volo without undoing any progress already recorded beyond him.
         offset = @catalog.missions.fetch(2).fetch("steps").index { |row| row["key"] == "first-volo" }
-        @active[2] = offset if offset
+        @active[2] = [@active.fetch(2, 0), offset].max if offset
         grant_values("mission:2:hs01-reward", "poke_ball:20")
       end
       :opening_adopted
