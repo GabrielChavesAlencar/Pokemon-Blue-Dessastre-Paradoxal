@@ -125,8 +125,9 @@ module Hisui
 
       @expeditions = BlueExpeditions.new(port: @port, village_return_allowed: method(:village_return_allowed?),
         **options_for(options, :expeditions))
+      ride_options = options_for(options, :rides).merge(installed: ->(id) { @active && admitted? && installed?(id) })
       @rides = BlueRides.new(port: @port,
-        flute_owned: -> { @inventory.has_all_story_items?(["celestica_flute"]) }, **options_for(options, :rides))
+        flute_owned: -> { @inventory.has_all_story_items?(["celestica_flute"]) }, **ride_options)
       @services = BlueServices.new(port: @port, catalog: @catalog, ledger: @ledger,
                                   **options_for(options, :services))
       noble_options = options_for(options, :nobles)
