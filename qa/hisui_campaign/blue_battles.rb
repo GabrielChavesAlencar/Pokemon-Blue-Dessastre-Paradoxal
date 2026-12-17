@@ -29,14 +29,18 @@ module Hisui
     # Callback supplied to StepRuntime. Caller must already have made a regional
     # step decision and scoped this call to the current MapID and state.
     def launch_wild(species_row, level, encounter)
-      return false unless permitted?(:wild, encounter) && defined?(WildBattle)
+      return false if @busy || !defined?(WildBattle)
       return false unless encounter.is_a?(Hash) && encounter[:region] == REGION && encounter[:kind] == :wild &&
-                          encounter[:level] == level && species_row == species_for(encounter[:species])
-      pokemon = native_pokemon(species_row, level)
-      return false unless pokemon
+                          encounter[:level] == level
+      map, player = $game_map, $player
       @busy = true
       begin
+        return false unless permitted_on?(map, player, :wild, encounter) &&
+                            species_row == species_for(encounter[:species])
+        pokemon = native_pokemon(species_row, level)
+        return false unless pokemon && current_battle_context?(map, player)
         with_native_audio(:wild) do
+          next false unless current_battle_context?(map, player)
           setBattleRule("single")
           WildBattle.start_core(pokemon)
           true
@@ -49,23 +53,27 @@ module Hisui
     # Only single-round ordinary trainer rows go here. Nobles, alpha encounters,
     # special story fights or Volo's chained encounter require separate handlers.
     def launch_trainer(fight)
-      return :blocked unless fight.is_a?(Hash) && fight["kind"] == "trainer" &&
-                             permitted?(:trainer, fight) && defined?(TrainerBattle) && defined?(NPCTrainer)
+      return :blocked if @busy || !defined?(TrainerBattle) || !defined?(NPCTrainer)
+      return :blocked unless fight.is_a?(Hash) && fight["kind"] == "trainer"
       teams = fight["teams"]
       return :blocked unless teams.is_a?(Array) && teams.size == 1 &&
                              teams[0].is_a?(Array) && teams[0].length.between?(1, 6)
-      profile = trainer_profile(fight)
-      return :unbound_type unless profile
-      party = teams[0].map do |entry|
-        next nil unless entry.is_a?(Hash) && (entry.keys - %w[species level]).empty?
-        native_pokemon(species_for(entry["species"]), entry["level"])
-      end
-      return :unbound_roster if party.any?(&:nil?)
-      opponent = NPCTrainer.new(profile.fetch(:name), profile.fetch(:type))
-      opponent.party.replace(party)
+      map, player = $game_map, $player
       @busy = true
       begin
+        return :blocked unless permitted_on?(map, player, :trainer, fight)
+        profile = trainer_profile(fight)
+        return :unbound_type unless profile
+        party = teams[0].map do |entry|
+          next nil unless entry.is_a?(Hash) && (entry.keys - %w[species level]).empty?
+          native_pokemon(species_for(entry["species"]), entry["level"])
+        end
+        return :unbound_roster if party.any?(&:nil?)
+        return :blocked unless current_battle_context?(map, player)
+        opponent = NPCTrainer.new(profile.fetch(:name), profile.fetch(:type))
+        opponent.party.replace(party)
         with_native_audio(:trainer) do
+          next :blocked unless current_battle_context?(map, player)
           setBattleRule("single")
           result = TrainerBattle.start_core(opponent)
           result == 1 ? :win : :retry
@@ -96,10 +104,16 @@ module Hisui
       nil
     end
 
-    def permitted?(kind, row)
-      return false if @busy || !$game_map || !$player || $player.able_pokemon_count < 1
-      id = $game_map.map_id
-      @port.bind(id) && @permit.call(id, kind, row) == true
+    # Native roster and audio callbacks can run before start_core. Keep the
+    # battle scoped to the same map instance and player through that handoff.
+    def current_battle_context?(map, player)
+      map && player && map.equal?($game_map) && player.equal?($player) &&
+        player.able_pokemon_count > 0 && @port.bind(map.map_id)
+    end
+
+    def permitted_on?(map, player, kind, row)
+      current_battle_context?(map, player) && @permit.call(map.map_id, kind, row) == true &&
+        current_battle_context?(map, player)
     end
 
     def native_pokemon(row, level)
