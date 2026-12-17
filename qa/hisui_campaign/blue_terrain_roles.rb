@@ -24,15 +24,21 @@ module Hisui
 
     def call(map_id, x, y, tag)
       ctx = @port.bind(map_id)
-      return nil unless ctx && tag && tag.respond_to?(:id) && tag.respond_to?(:can_surf)
+      return nil unless ctx && x.is_a?(Integer) && y.is_a?(Integer) && x >= 0 && y >= 0 &&
+                        tag && tag.respond_to?(:id) && tag.respond_to?(:can_surf)
       return :bridge if tag.respond_to?(:bridge) && tag.bridge
       return :cliff if (tag.respond_to?(:ledge) && tag.ledge) ||
                        (tag.respond_to?(:waterfall) && tag.waterfall) ||
                        (tag.respond_to?(:waterfall_crest) && tag.waterfall_crest)
       local = @reviewed_cells.call(map_id, x, y, tag.id)
       if local
+        # A generic tag such as Neutral is shared by many tiles. An overlay
+        # may refine it only for the exact coordinate and reviewed map file.
         return nil unless local.is_a?(Hash) && local["owner"] == REGION &&
-                          local["tag"] == tag.id && local["proof"].to_s.match?(/\A[0-9a-f]{64}\z/)
+                          local.values_at("map_id", "x", "y", "tag") == [map_id, x, y, tag.id] &&
+                          local["map_sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                          local["map_sha256"] == ctx["map_sha256"] &&
+                          local["proof"].to_s.match?(/\A[0-9a-f]{64}\z/)
         role = local["role"]
         return role if BLOCKED.include?(role)
         return role if WATER.include?(role) && tag.can_surf == true
