@@ -269,6 +269,9 @@ module Hisui
         @expeditions.clear_transfer_evidence
         BluePlayerStepHook.detach(@steps)
         @active = false
+        # Release only this session's cue, even if the host quit the QA loop
+        # on the same map and never emitted a map-change notification.
+        @audio.enter(map_id: nil, time: nil)
       end
     end
 
