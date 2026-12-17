@@ -392,7 +392,7 @@ module Hisui
     end
 
     def save_in_memory
-      return :out_of_scope unless @active && admitted? && @port.bind(callback(:current_map).call)
+      return :out_of_scope unless @active && admitted? && installed?(callback(:current_map).call)
       if @opening_state
         return @opening_state.persist(opening: @opening, progress: @port.progress, research: @ledger.snapshot)
       end
@@ -487,7 +487,9 @@ module Hisui
     def dispatch_action(row, state)
       map_id = callback(:current_map).call
       event_id = callback(:current_event).call
-      return :blocked unless @active && admitted? && @port.bind(map_id) &&
+      # NPC verification may run host callbacks before handing off the action.
+      # Require the same live event and installed revision at dispatch time.
+      return :blocked unless live_event?(map_id, event_id) &&
                              record("npc_bindings", Hash)[[map_id, event_id]].equal?(row)
       if row["action"] == "story"
         story_event(map_id: map_id, event_id: event_id)
