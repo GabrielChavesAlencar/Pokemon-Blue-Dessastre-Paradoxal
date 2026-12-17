@@ -1,0 +1,95 @@
+name: Hisui - disposable Windows MapID census
+on:
+  push:
+    branches: [qa/hisui-windows-census-20261217]
+    paths: [.github/workflows/hisui-windows-census-20261217.yml]
+permissions:
+  contents: read
+jobs:
+  mapid-census:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: "1"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: hisui-qa
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7cf2d5afd1c8556bac451689b32853f6e8525710
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Assemble shared Windows copy without opening Game.exe
+        working-directory: baseline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') { throw 'Hosted Windows-only census' }
+          if ((git rev-parse HEAD) -ne '7cf2d5afd1c8556bac451689b32853f6e8525710' -or $LASTEXITCODE -ne 0) { throw 'Wrong baseline revision' }
+          if (Test-Path game) { throw 'Expected an empty installation path' }
+          python -B -c 'from scripts.install_game import ROOT, ensure_base; ensure_base(ROOT, ROOT / "game")'
+          if ($LASTEXITCODE -ne 0) { throw 'Base download failed' }
+          python -B scripts/windows/region_profiles.py shared
+          if ($LASTEXITCODE -ne 0) { throw 'Disposable assembly failed' }
+      - name: Scan four-digit MapIDs, no allocation or execution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'hisui-qa'
+          @'
+          import json, os, re
+          from pathlib import Path
+          from qa.hisui_campaign import reference_triage as triage
+          from qa.unified_campaign.preflight import checked_path, digest, strict_json
+          work = Path(os.environ["GITHUB_WORKSPACE"])
+          game = checked_path(work / "baseline/game", kind="directory")
+          data = checked_path(game / "Data", kind="directory")
+          scan_paths = {
+              "Data/MapInfos.rxdata", "Data/System.rxdata", "Data/CommonEvents.rxdata",
+              "Data/map_metadata.dat", "Data/map_connections.dat", "Data/encounters.dat",
+              "PBS/map_metadata.txt", "PBS/map_connections.txt", "PBS/encounters.txt",
+          }
+          for f in data.iterdir():
+              if re.fullmatch(r"Map[0-9].*\.rxdata", f.name, re.I):
+                  scan_paths.add("Data/" + f.name)
+          scan_paths = sorted(p for p in scan_paths if (game / p).exists())
+          def read(relative):
+              if relative not in scan_paths:
+                  raise ValueError("unscoped path")
+              return checked_path(game / relative, kind="file", maximum=triage.MAX_INPUT).read_bytes()
+          exe = digest(game / "Game.exe")
+          result = triage.collect(listing=scan_paths, read=read)
+          result["game_exe_sha256"] = exe
+          result["baseline_revision"] = "7cf2d5afd1c8556bac451689b32853f6e8525710"
+          result["scanner_revision"] = os.environ["GITHUB_SHA"]
+          result["layer_indicators"] = {
+              "johto_shared_preview_marker": (data / "blue-johto-preview-ready.txt").is_file(),
+              "note": "Shared assembly recipe is not a proof that optional regional layers installed."
+          }
+          registry = strict_json(work / "baseline/qa/mapid_lab/extended_registry.json")
+          hits = {key: [i for i in ids if 9500 <= i <= 9999] for key, ids in result["observed"].items()}
+          hits["registry"] = sorted(row["id"] for row in registry["maps"].values() if 9500 <= row["id"] <= 9999)
+          result["hisui_range_hits"] = hits
+          result["allocations"] = []
+          result["verdict"] = "observed_collisions_no_allocation" if any(hits.values()) else "no_static_hits_not_clearance"
+          target = Path(os.environ["RUNNER_TEMP"]) / "hisui-windows-census.json"
+          with target.open("x", encoding="utf-8") as f:
+              json.dump(result, f, indent=2)
+          print("Map files:", len(result["observed"]["map_file_ids"]))
+          print("Range 9500-9999:", json.dumps(hits, sort_keys=True))
+          print("Verdict:", result["verdict"])
+          '@ | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'hisui-mapid-scan.py') -Encoding utf8
+          python -B (Join-Path $env:RUNNER_TEMP 'hisui-mapid-scan.py')
+          if ($LASTEXITCODE -ne 0) { throw 'Static census failed; no IDs approved' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hisui-windows-mapid-census
+          path: ${{ runner.temp }}/hisui-windows-census.json
+          if-no-files-found: error
+          retention-days: 7
