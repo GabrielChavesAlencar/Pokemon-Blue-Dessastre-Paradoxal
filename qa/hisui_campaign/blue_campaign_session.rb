@@ -564,6 +564,16 @@ module Hisui
       end
       return false unless step
       labels = Array(step["grant"]).select { |label| @port.progress.fact?(label) }
+      # Mission 21 awards the Draco Plate through a system step with no
+      # event of its own. After all three captures, any reviewed guardian
+      # event can retry the same queued reward if the bag was full.
+      if row["mission"] == 21 && step["kind"] == "capture" &&
+         %w[mesprit azelf uxie].include?(step["battle"]) &&
+         @port.progress.completed.include?(21) &&
+         %w[mesprit azelf uxie].all? { |guardian| @port.progress.fact?("caught:#{guardian}") } &&
+         @port.progress.fact?("draco_plate")
+        labels = labels | ["draco_plate"]
+      end
       return false if labels.empty?
       report = @inventory.flush_rewards(labels: labels)
       return false unless report.value?(:applied)
