@@ -525,11 +525,14 @@ module Hisui
       return {action: :inherit} unless region.to_s == REGION
       src = @catalog.music
       contexts = src.fetch("contexts")
-      config = contexts[battle_context.to_s] || contexts[context.to_s] || {}
+      battle_config = contexts[battle_context.to_s]
+      config = battle_config || contexts[context.to_s] || {}
       symbol = legendary && config.fetch("battle_by_event", {})[legendary.to_s]
       symbol ||= intro_noble && config.fetch("intro_by_species", {})[intro_noble.to_s]
       phase = %w[day night dawn deep_night].include?(time.to_s) ? time.to_s : "day"
-      symbol ||= config["battle"] || config["alert"] || config[phase] || config["default"]
+      # A map such as Hall of Origin can define both an exploration cue
+      # and a battle cue. Entering the map alone must use exploration.
+      symbol ||= (battle_config && (config["battle"] || config["alert"])) || config[phase] || config["default"]
       if !symbol && config["mode"] == "ambient_only"
         return {action: :inherit} unless @current
         @current = nil
