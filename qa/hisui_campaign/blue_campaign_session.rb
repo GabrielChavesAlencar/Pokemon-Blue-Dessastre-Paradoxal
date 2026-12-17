@@ -56,8 +56,10 @@ module Hisui
       intake = AudioIntake.resolve(reference: music, records: record("audio_receipts", Hash),
                                   game_root: root, authorization: callback(:audio_authorized))
       @catalog = Catalog.new(folder, tracks: intake.fetch(:tracks))
-      wild_audio_key = music.fetch("contexts").fetch("encounter_wild").fetch("battle")
-      @wild_battle_audio_ready = intake.fetch(:tracks).key?(wild_audio_key)
+      @battle_cues = {wild: "encounter_wild", trainer: "encounter_trainer"}.select do |_, context|
+        track = music.fetch("contexts").fetch(context).fetch("battle")
+        intake.fetch(:tracks).key?(track)
+      end.freeze
       options = record("module_options", Hash)
       if options.key?(:opening)
         raise ArgumentError, "opening uses one scoped state record" if state || progress
@@ -94,8 +96,9 @@ module Hisui
         fights: @catalog.battles.to_h { |row| [row.fetch("key"), row] },
         installed_root: root, baseline_sha256: record("baseline_sha256", String),
         **options_for(options, :actors))
+      battle_options = options_for(options, :battle).merge(with_battle_audio: method(:with_verified_battle_audio))
       @battle = BlueBattles.new(port: @port, exact_trainer: actors.method(:trainer),
-        binding_for_trainer_type: ->(_) { nil }, **options_for(options, :battle))
+        binding_for_trainer_type: ->(_) { nil }, **battle_options)
       npc_options = options_for(options, :npc).merge(live_event: method(:live_event?))
       @npc = BlueNPCPages.new(port: @port, actors: actors,
         run_action: ->(row, state) { dispatch_action(row, state) }, **npc_options)
@@ -243,7 +246,7 @@ module Hisui
                                            catalog: @catalog)
       grids = grid_loader.load(record("zone_receipts", Array), read_blob: callback(:read_grid),
                               identity: callback(:map_identity))
-      step = StepRuntime.new(port: @port, grids: grids, launch_wild: method(:launch_wild_with_audio))
+      step = StepRuntime.new(port: @port, grids: grids, launch_wild: @battle.method(:launch_wild))
       step_options = options_for(options, :steps)
       enabled_on_tile = step_options.fetch(:enable_step)
       # Zone receipts are checked at construction; recheck the current map
@@ -407,13 +410,12 @@ module Hisui
 
     private
 
-    def launch_wild_with_audio(species, level, encounter)
+    def with_verified_battle_audio(kind, &battle)
       map_id = callback(:current_map).call
-      return false unless @active && installed?(map_id)
-      return @battle.launch_wild(species, level, encounter) unless @wild_battle_audio_ready
-      @audio.with_battle(map_id: map_id, clock: @clock, battle_context: "encounter_wild") do
-        @battle.launch_wild(species, level, encounter)
-      end
+      return kind == :wild ? false : :blocked unless @active && installed?(map_id)
+      context = @battle_cues[kind]
+      return battle.call unless context
+      @audio.with_battle(map_id: map_id, clock: @clock, battle_context: context, &battle)
     end
 
     # The opening uses its own input path, so choosing a starter never runs
