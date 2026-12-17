@@ -124,7 +124,7 @@ module Hisui
           base_digest: record("baseline_sha256", String), installed: method(:installed?),
           current_map: callback(:current_map), live_event: method(:live_event?),
           permit: -> { @active && admitted? && callback(:opening_state_scope).call == true },
-          persist: ->(_) { save_in_memory },
+          persist: method(:persist_opening_event),
           after_opening: ->(id, event, row) { @entry_trial_reuse&.call(id, event, row) },
           **options_for(options, :opening))
       end
@@ -396,6 +396,17 @@ module Hisui
     end
 
     private
+
+    # The opening uses its own input path, so choosing a starter never runs
+    # StoryRuntime's after_commit. Pay its canonical item reward here, once
+    # the starter handoff is saved and only while inside the scoped tutorial.
+    def persist_opening_event(_stage)
+      status = save_in_memory
+      return status unless status == :persisted_in_memory && @opening_loop &&
+                           @opening_loop.phase == :starter_chosen
+      report = @inventory.flush_rewards(labels: ["poke_ball:20"].freeze)
+      report.value?(:applied) ? save_in_memory : status
+    end
 
     # A full bag can leave a confirmed reward pending. Retry the queued
     # transaction on a later live story interaction before the host checks
