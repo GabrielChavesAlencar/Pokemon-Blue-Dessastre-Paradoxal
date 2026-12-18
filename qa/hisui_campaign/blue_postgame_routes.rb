@@ -94,7 +94,12 @@ module Hisui
       else
         result = previous&.call(args)
       end
-      return nil unless result.is_a?(Hash) && result["capture_confirmed"] == true && result["species"] == [species]
+      return nil unless result.is_a?(Hash) && result.values_at("battle", "capture_confirmed", "species") ==
+                        [battle_key, true, [species]]
+      # A verified capture can be resumed later, but a replaced encounter
+      # site must not confirm this story step or unlock its rewards.
+      return nil if fact && !@port.progress.fact?(fact)
+      return nil unless encounter_site(args, place, actor, capture_action) == location
       result
     end
 
