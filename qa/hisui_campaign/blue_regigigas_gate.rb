@@ -18,14 +18,15 @@ module Hisui
       return nil if @busy || args[:key] != "open-door"
       @busy = true
       begin
-        map_sha = reviewed_sha(args, :pressure_door)
-        return nil unless map_sha && REQUIRED.all? { |key| @port.progress.fact?(key) } &&
+        site = reviewed_site(args, :pressure_door)
+        return nil unless site && REQUIRED.all? { |key| @port.progress.fact?(key) } &&
                           @inventory.has_all_story_items?(REQUIRED) == true &&
-                          reviewed_sha(args, :pressure_door) == map_sha
+                          reviewed_site(args, :pressure_door) == site
         receipt = @open_door.call(args, REQUIRED)
         return nil unless [:opened, :already_open].include?(receipt) &&
-                          @door_open.call(args[:map_id]) == true &&
-                          reviewed_sha(args, :pressure_door) == map_sha
+                          reviewed_site(args, :pressure_door) == site &&
+                          @door_open.call(site[0]) == true &&
+                          reviewed_site(args, :pressure_door) == site
         {"confirmed" => true}.freeze
       ensure
         @busy = false
@@ -34,9 +35,9 @@ module Hisui
 
     def capture_ready?(args)
       return false unless args[:key] == "regigigas" && @port.progress.fact?(FLAG)
-      map_sha = reviewed_sha(args, :regigigas_chamber)
-      !map_sha.nil? && @door_open.call(args[:map_id]) == true &&
-        reviewed_sha(args, :regigigas_chamber) == map_sha
+      site = reviewed_site(args, :regigigas_chamber)
+      !site.nil? && @door_open.call(site[0]) == true &&
+        reviewed_site(args, :regigigas_chamber) == site && @port.progress.fact?(FLAG)
     end
 
     def story_handlers(fallback)
@@ -54,14 +55,20 @@ module Hisui
 
     private
 
-    def reviewed_sha(args, action)
-      return nil unless args[:mission] == 24 && args[:place] == CHAMBER &&
-                        args[:event_id].is_a?(Integer) && args[:event_id].positive?
-      context = @port.bind(args[:map_id])
+    def reviewed_site(args, action)
+      key = action == :pressure_door ? "open-door" : "regigigas"
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      identity = [24, CHAMBER, key, map_id, event_id]
+      keys = [:mission, :place, :key, :map_id, :event_id]
+      return nil unless args.values_at(*keys) == identity && event_id.is_a?(Integer) && event_id.positive?
+      context = @port.bind(map_id)
       sha = context && context["map_sha256"]
       return nil unless sha.is_a?(String) && sha.match?(SHA) && Array(context["places"]).include?(CHAMBER)
       sha = sha.dup.freeze
-      sha if @verify_event.call(args, action) == true && @port.bind(args[:map_id])&.fetch("map_sha256", nil) == sha
+      return nil unless @verify_event.call(args, action) == true && args.values_at(*keys) == identity
+      live = @port.bind(map_id)
+      return nil unless live && live["map_sha256"] == sha && Array(live["places"]).include?(CHAMBER)
+      [map_id, event_id, sha].freeze
     end
   end
 end
