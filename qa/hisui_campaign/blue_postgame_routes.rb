@@ -50,9 +50,14 @@ module Hisui
       return capture_step(args, previous) if CAPTURES.key?([m, key]) && kind == "capture"
       case [m, kind, key]
       when [20, "battle-or-capture", "alpha"]
-        return nil unless args[:battle_key] == "alpha_vespiquen" &&
-                          reviewed?(args, "grueling-grove", nil, "vespiquen_alpha")
-        previous&.call(args)
+        return nil unless args[:battle_key] == "alpha_vespiquen"
+        site = encounter_site(args, "grueling-grove", nil, "vespiquen_alpha")
+        return nil unless site
+        result = previous&.call(args)
+        # A native battle or capture may yield to the engine. An outcome from
+        # a replaced event or map cannot advance Volo's investigation.
+        return nil unless encounter_site(args, "grueling-grove", nil, "vespiquen_alpha") == site
+        result
       when [24, "puzzle", "open-door"]
         return nil unless reviewed?(args, "snowpoint-temple-b1f", nil, "regigigas_pressure_door")
         # The existing gate opens only with the three actual Plates.
