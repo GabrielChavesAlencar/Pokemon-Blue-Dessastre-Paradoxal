@@ -38,25 +38,25 @@ module Hisui
       case [kind, args[:key]]
       when ["trade", "wood"]
         required_before_pixie = BlueStoryInventory::PLATES - ["pixie_plate"]
-        return nil unless reviewed?(args, "cogita-tent", "Cogita", "pixie_trade") &&
-                          @inventory.has_all_story_items?(required_before_pixie)
-        # Looking up the native bag can cross a scene boundary. Never
-        # spend the wood from a stale Cogita interaction.
-        return nil unless reviewed?(args, "cogita-tent", "Cogita", "pixie_trade")
+        site = reviewed_site(args, "cogita-tent", "Cogita", "pixie_trade")
+        return nil unless site && @inventory.has_all_story_items?(required_before_pixie)
+        return nil unless reviewed_site(args, "cogita-tent", "Cogita", "pixie_trade") == site
         previous&.call(args)
       when ["dialogue", "plaza"]
-        return nil unless reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
+        site = reviewed_site(args, "sacred-plaza", "Volo", "volo_plaza")
+        return nil unless site
         plates = @inventory.owned_plate_keys
         return nil unless @port.progress.hisui_plates_ready?(plates) &&
-                          reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
+                          reviewed_site(args, "sacred-plaza", "Volo", "volo_plaza") == site
         receipt = @plaza_scene.call(args, "hisui:mission:26:plaza")
         return nil unless receipt.is_a?(Hash) && receipt["scene"] == "volo_plaza" &&
-                          receipt["confirmed"] == true && receipt["proof"].to_s.match?(SHA) &&
+                          receipt["confirmed"] == true && receipt["proof"].to_s.match?(SHA)
+        return nil unless reviewed_site(args, "sacred-plaza", "Volo", "volo_plaza") == site &&
                           @verify_plaza.call(args, receipt) == true
         # Commit with the plates currently owned, not a pre-dialogue snapshot.
         owned = @inventory.owned_plate_keys
         return nil unless @port.progress.hisui_plates_ready?(owned) &&
-                          reviewed?(args, "sacred-plaza", "Volo", "volo_plaza")
+                          reviewed_site(args, "sacred-plaza", "Volo", "volo_plaza") == site
         {"confirmed" => true, "plate_ids" => owned.freeze}.freeze
       when ["battle", "volo"]
         return nil unless reviewed?(args, "temple-of-sinnoh", "Volo", "volo_chain")
@@ -106,6 +106,15 @@ module Hisui
                         receipt["proof"].to_s.match?(SHA) && @verify_gift.call(args, receipt) == true &&
                         reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge")
       {"battle" => "arceus_challenge", "noble_cleared" => true}.freeze
+    end
+
+    def reviewed_site(args, place, actor, action)
+      mission, step, map_id, event_id = args.values_at(:mission, :key, :map_id, :event_id)
+      map = @port.bind(map_id)
+      digest = map && map["map_sha256"]
+      return nil unless digest.is_a?(String) && digest.match?(SHA) && step.is_a?(String)
+      site = [mission, step.dup.freeze, map_id, event_id, digest.dup.freeze].freeze
+      site if reviewed?(args, place, actor, action)
     end
 
     def reviewed?(args, place, actor, action)
