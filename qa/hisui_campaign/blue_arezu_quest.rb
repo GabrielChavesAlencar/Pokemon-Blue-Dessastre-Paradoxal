@@ -77,28 +77,38 @@ module Hisui
       map_id = args[:map_id]
       map = @port.bind(map_id)
       return false unless map && map["map_region"] == "crimson" && map["map_sha256"].to_s.match?(SHA)
+      map_sha = map["map_sha256"].dup.freeze
       record = @scent_trail.call(args)
       return false unless record.is_a?(Hash) &&
                           record.values_at("map_id", "event_id", "map_sha256", "ride", "discoverable") ==
-                            [map_id, args[:event_id], map["map_sha256"], "ursaluna", "arezu"] &&
+                            [map_id, args[:event_id], map_sha, "ursaluna", "arezu"] &&
                           record["proof"].to_s.match?(SHA)
       steps = record["steps"]
       return false unless steps.is_a?(Array) && steps.size.between?(2, 4096)
-      previous = nil
-      steps.each_with_index do |step, index|
-        return false unless step.is_a?(Hash) && step["proof"].to_s.match?(SHA)
+      previous = last_pose = last_tick = nil
+      used_proofs = {}
+      # Keep the measured poses separate from the native step records being
+      # reviewed so callbacks cannot alter the continuity check retroactively.
+      steps.dup.each_with_index do |step, index|
+        return false unless step.is_a?(Hash) && step["proof"].is_a?(String) && step["proof"].match?(SHA)
+        proof = step["proof"].dup.freeze
+        return false if used_proofs[proof]
+        used_proofs[proof] = true
         pose, tick = step.values_at("pose", "tick")
         return false unless pose.is_a?(Array) && pose.length == 4 && pose[0] == map_id &&
                             pose[1, 2].all? { |n| n.is_a?(Integer) && n >= 0 } &&
                             [2, 4, 6, 8].include?(pose[3]) && tick.is_a?(Integer) && tick >= 0
-        if previous
-          px, py = previous.fetch("pose").values_at(1, 2)
-          return false unless tick > previous.fetch("tick") && (pose[1] - px).abs + (pose[2] - py).abs == 1
+        pose = pose.dup.freeze
+        if last_pose
+          px, py = last_pose.values_at(1, 2)
+          return false unless tick > last_tick && (pose[1] - px).abs + (pose[2] - py).abs == 1
         end
         return false unless @verify_scent_step.call(args, record, step, previous, index) == true
         previous = step
+        last_pose, last_tick = pose, tick
       end
-      @player_pose.call == previous.fetch("pose") && @scent_verified.call(args) == true
+      @player_pose.call == last_pose && @scent_verified.call(args) == true &&
+        @player_pose.call == last_pose && @port.bind(map_id)&.fetch("map_sha256", nil) == map_sha
     end
 
     def coin(args)
