@@ -21,12 +21,20 @@ module Hisui
     end
 
     def interact(map_id:, event_id:, actor:, action:)
-      return :blocked unless STOCK_ACTIONS[actor] == action && authorized?(map_id, event_id, actor, action)
+      return :blocked unless STOCK_ACTIONS[actor] == action
       return :busy if @active
-      method = @actions[action]
-      return :unbound unless method.respond_to?(:call)
       @active = true
       begin
+        # A native eligibility callback can yield or reenter this adapter.
+        # Keep the lock through authorization and reject a stale map revision
+        # before dispatching the ordinary menu, report or expeditions action.
+        installed = @port.bind(map_id)&.fetch("map_sha256", nil)
+        return :blocked unless installed.is_a?(String) && installed.match?(/\A[0-9a-f]{64}\z/)
+        installed = installed.dup.freeze
+        return :blocked unless authorized?(map_id, event_id, actor, action)
+        method = @actions[action]
+        return :unbound unless method.respond_to?(:call)
+        return :blocked unless @port.bind(map_id)&.fetch("map_sha256", nil) == installed
         method.call(map_id, event_id)
       ensure
         @active = false
