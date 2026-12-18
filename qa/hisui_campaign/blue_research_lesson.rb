@@ -95,15 +95,28 @@ module Hisui
     def confirm_first_rank(args, rank_handler)
       return nil unless reviewed?(args, "galaxy-hall-1f", "Cyllene", "rank-one") && rank_handler &&
                         @ledger.submitted_points >= FIRST_REPORT_RANK
+      map_sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
+      return nil unless map_sha.is_a?(String) && map_sha.match?(SHA)
+      map_sha = map_sha.dup.freeze
       result = rank_handler.call(args)
-      return nil unless result.is_a?(Hash) && result["rank"] == 1 &&
-                        result["research_points"] == @ledger.submitted_points
+      points = @ledger.submitted_points
+      return nil unless result.is_a?(Hash) && result["rank"] == 1 && points >= FIRST_REPORT_RANK &&
+                        result["research_points"] == points && first_rank_current?(args, map_sha, points)
       stamp = "hisui:mission:4:rank-one"
       receipt = @award_rank.call(args, stamp, 1)
       return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp && receipt["rank"] == 1 &&
                         %w[applied already_applied].include?(receipt["status"]) &&
-                        receipt["proof"].to_s.match?(SHA) && @verify_rank.call(args, receipt) == true
-      result
+                        receipt["proof"].to_s.match?(SHA) && @verify_rank.call(args, receipt) == true &&
+                        first_rank_current?(args, map_sha, points)
+      {"rank" => 1, "research_points" => points}.freeze
+    end
+
+    # The rank screen may yield. A changed ledger or lost Cyllene event
+    # cannot commit progress; the same native award receipt remains retryable.
+    def first_rank_current?(args, map_sha, points)
+      reviewed?(args, "galaxy-hall-1f", "Cyllene", "rank-one") &&
+        @port.bind(args[:map_id])&.fetch("map_sha256", nil) == map_sha &&
+        @ledger.submitted_points == points
     end
   end
 end
