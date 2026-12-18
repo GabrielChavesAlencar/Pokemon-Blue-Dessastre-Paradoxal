@@ -93,6 +93,7 @@ module Hisui
           # native scene. Do not launch a fresh encounter on a replaced map.
           return nil unless encounter_site(args, place, actor, capture_action) == location &&
                             capture_spec?(args, battle_key, species)
+          return nil if fact && !@port.progress.fact?(fact)
           result = previous&.call(args)
         end
       else
@@ -103,7 +104,8 @@ module Hisui
       # A verified capture can be resumed later, but a replaced encounter
       # site must not confirm this story step or unlock its rewards.
       return nil if fact && !@port.progress.fact?(fact)
-      return nil unless encounter_site(args, place, actor, capture_action) == location
+      return nil unless encounter_site(args, place, actor, capture_action) == location &&
+                        capture_spec?(args, battle_key, species)
       result
     end
 
