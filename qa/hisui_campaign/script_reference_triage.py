@@ -21,7 +21,8 @@ CALLS = {"pbWarpToMap", "pbTransferPlayer", "pbTeleportToMap", "player_new_map_i
 def collect(*, listing, read, lexer):
     if not isinstance(listing, (list, tuple)) or not all(isinstance(p, str) for p in listing):
         raise ValueError("invalid reviewed listing")
-    if len(set(p.casefold() for p in listing)) != len(listing):
+    by_windows_path = {p.casefold(): p for p in listing}
+    if len(by_windows_path) != len(listing):
         raise ValueError("ambiguous Windows listing")
     loose = sorted(p for p in listing if p.partition("/")[0].casefold() in LOOSE_ROOTS and
                    p.casefold().endswith(".rb"))
@@ -41,17 +42,18 @@ def collect(*, listing, read, lexer):
         scripts.append(source)
 
     notes = []
-    for path in (*ARCHIVES, *loose):
-        if path not in listing:
-            notes.append(path)
+    for logical in (*ARCHIVES, *loose):
+        path = by_windows_path.get(logical.casefold())
+        if path is None:
+            notes.append(logical)
             continue
         blob = read(path)
-        limit = MAX_INPUT if path in ARCHIVES else MAX_SECTION
+        limit = MAX_INPUT if logical in ARCHIVES else MAX_SECTION
         if not isinstance(blob, bytes) or not 0 < len(blob) <= limit:
             raise ValueError(f"invalid script evidence: {path}")
         files[path] = sha256(blob).hexdigest()
-        if path in ARCHIVES:
-            for where, compressed in members(loads(blob), plugins=path == ARCHIVES[1]):
+        if logical in ARCHIVES:
+            for where, compressed in members(loads(blob), plugins=logical == ARCHIVES[1]):
                 add(f"{path}/{where}", inflate(compressed, where))
         else:
             add(path, blob.decode("utf-8-sig"))
@@ -101,6 +103,10 @@ def analyze(locations, scripts, lexer, *, on_row=None):
             samples = dynamic_samples.setdefault(family, [])
             if len(samples) < 5:
                 samples.append(f"{where}:{line}")
+        # Preserve the validated per-block locations for inline events.
+        # Aggregate hit counts alone cannot lead back to each native event.
+        if on_row is not None:
+            on_row(where, row)
 
     return {"literal_targets": direct, "untyped_high_literals": hints,
             "unresolved": dict(unresolved), "dynamic_samples": dynamic_samples}
