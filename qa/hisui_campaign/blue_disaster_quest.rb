@@ -48,7 +48,10 @@ module Hisui
       proof = scene_receipt(args, action)
       return nil unless proof
       if %w[banishment retreat].include?(args[:key])
+        # Escort scenes deliberately end on a different map.
         return nil unless proof["arrived"] == true && proof["safe_exit"] == true && @verify_escort.call(args, proof) == true
+      else
+        return nil unless reviewed?(args, place, actor, action)
       end
       {"confirmed" => true}.freeze
     end
@@ -56,11 +59,14 @@ module Hisui
     def ally(args)
       return nil unless @port.progress.fact?("jubilife_banished") &&
                         reviewed?(args, "ancient-retreat", nil, "choose_clan_ally")
+      map_sha = map_digest(args)
+      return nil unless map_sha
       stamp = "hisui:mission:13:choose_clan_ally"
       receipt = @choose.call(args, ALLIES.keys.freeze, stamp)
       return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp &&
                         receipt["action"] == "choose_clan_ally" && receipt["confirmed"] == true &&
-                        receipt["proof"].to_s.match?(SHA) && @verify_scene.call(args, receipt) == true
+                        receipt["proof"].to_s.match?(SHA) && @verify_scene.call(args, receipt) == true &&
+                        reviewed?(args, "ancient-retreat", nil, "choose_clan_ally") && map_digest(args) == map_sha
       clan = ALLIES[receipt["advisor"]]
       return nil unless clan && (!@port.progress.clan || @port.progress.clan == clan)
       {"confirmed" => true, "clan" => clan}.freeze
@@ -70,16 +76,25 @@ module Hisui
       return nil unless [14, 15, 16].all? { |id| @port.progress.completed.include?(id) } &&
                         @port.progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"]) &&
                         reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife")
-      scene_receipt(args, "readmit_jubilife") ? {"confirmed" => true}.freeze : nil
+      return nil unless scene_receipt(args, "readmit_jubilife") &&
+                        reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife")
+      {"confirmed" => true}.freeze
     end
 
     def scene_receipt(args, action)
+      map_sha = map_digest(args)
+      return nil unless map_sha
       stamp = "hisui:mission:#{args[:mission]}:#{action}"
       row = @scene.call(args, action, stamp)
       if row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action && row["confirmed"] == true &&
-         row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+         row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true && map_digest(args) == map_sha
         row
       end
+    end
+
+    def map_digest(args)
+      sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
+      sha.dup.freeze if sha.is_a?(String) && sha.match?(SHA)
     end
 
     def reviewed?(args, place, actor, action)
