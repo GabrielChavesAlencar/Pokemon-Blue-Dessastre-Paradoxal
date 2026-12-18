@@ -51,34 +51,24 @@ module Hisui
       return :busy if @busy
       @busy = true
       begin
-        return :blocked unless @current_map.call == map_id
-        context = @port.bind(map_id)
-        map_sha = context && context["map_sha256"]
-        row = @pickups[[map_id, event_id]]
-        return :blocked unless map_sha.is_a?(String) && map_sha.match?(/\A[0-9a-f]{64}\z/) &&
-                               row.is_a?(Hash) && row["owner"] == REGION &&
-                               row["map_id"] == map_id && row["event_id"] == event_id &&
-                               row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
-                               Array(context["places"]).include?(row["place"]) &&
-                               row["key"].is_a?(String) && row["key"].match?(PICKUP) &&
-                               MATERIALS.include?(row["item"]) &&
-                               %w[tree ore pickup].include?(row["method"]) &&
-                               %w[once cycle].include?(row["cadence"]) &&
-                               @verify_pickup.call(row) == true
-        map_sha = map_sha.dup.freeze
-        id = item_id(row["item"])
-        count = row["count"]
+        slot = [map_id, event_id].freeze
+        row = @pickups[slot]
+        placement = pickup_identity(slot, row)
+        return :blocked unless placement && @verify_pickup.call(row) == true
+        key, item, cadence, count = placement.values_at("key", "item", "cadence", "count")
+        id = item_id(item)
         return :unbound_item unless id && count.is_a?(Integer) && count.between?(1, 20)
-        generation = row["cadence"] == "once" ? 0 : @epoch.call(row)
+        generation = cadence == "once" ? 0 : @epoch.call(row)
         return :cycle_unverified unless generation.is_a?(Integer) && generation >= 0
 
-        # A native gather animation or cycle lookup can cross a scene
-        # transition. Do not pay from the old placement after arriving elsewhere.
-        live = @port.bind(map_id)
-        return :blocked unless @current_map.call == map_id && live &&
-                               live["map_sha256"] == map_sha && @verify_pickup.call(row) == true &&
-                               @current_map.call == map_id
-        outcome = exchange("pickup:#{row.fetch('key')}:#{generation}", {}, {id => count})
+        # An animation can outlive a field cycle or the reviewed event. Do not
+        # issue a receipt from a different placement, item binding or cycle.
+        live_row = @pickups[slot]
+        return :blocked unless pickup_identity(slot, live_row) == placement &&
+                               @verify_pickup.call(live_row) == true && item_id(item) == id
+        return :cycle_unverified if cadence == "cycle" && @epoch.call(live_row) != generation
+        return :blocked unless pickup_identity(slot, @pickups[slot]) == placement
+        outcome = exchange("pickup:#{key}:#{generation}", {}, {id => count})
         [:applied, :already_applied, :bag_full].include?(outcome) ? outcome : :unavailable
       ensure
         @busy = false
@@ -125,6 +115,30 @@ module Hisui
     end
 
     private
+
+    def pickup_identity(slot, row)
+      map_id, event_id = slot
+      return nil unless @current_map.call == map_id
+      context = @port.bind(map_id)
+      digest = context && context["map_sha256"]
+      return nil unless digest.is_a?(String) && digest.match?(/\A[0-9a-f]{64}\z/) &&
+                        row.is_a?(Hash) && row["owner"] == REGION &&
+                        row["map_id"] == map_id && row["event_id"] == event_id &&
+                        row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                        Array(context["places"]).include?(row["place"]) &&
+                        row["key"].is_a?(String) && row["key"].match?(PICKUP) &&
+                        MATERIALS.include?(row["item"]) &&
+                        %w[tree ore pickup].include?(row["method"]) &&
+                        %w[once cycle].include?(row["cadence"])
+      # Receipts are keyed by logical point, so two different events must not
+      # silently share one receipt and block one another's collection.
+      return nil if @pickups.any? { |other_slot, other| other_slot != slot &&
+                    other.is_a?(Hash) && other["key"] == row["key"] }
+      %w[place proof key item method cadence count].to_h do |field|
+        value = row[field]
+        [field, value.is_a?(String) ? value.dup.freeze : value]
+      end.merge("map_sha256" => digest.dup.freeze).freeze
+    end
 
     def issue_reward(owner, stamp, item, count)
       return :unavailable unless owner == REGION && @port.bind(@current_map.call)
