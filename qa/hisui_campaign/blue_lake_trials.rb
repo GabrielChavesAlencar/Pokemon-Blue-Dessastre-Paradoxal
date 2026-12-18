@@ -60,16 +60,18 @@ module Hisui
     end
 
     def forge(args)
-      return nil if @busy || args[:mission] != 17 || args[:key] != "forge" ||
-                    args[:place] != "shrouded-ruins" || !verified?(args, :red_chain) ||
-                    ![14, 15, 16].all? { |m| @port.progress.completed.include?(m) } ||
-                    !GIFTS.all? { |key| @port.progress.fact?(key) } ||
-                    @inventory.has_all_story_items?(GIFTS) != true
+      return nil if @busy
       @busy = true
       begin
-        # The story reward has its own delivery receipt. The cutscene must not
-        # separately grant the Red Chain or trigger an unrelated transfer.
-        @forge_animation.call(args, GIFTS) == :finished ? {"confirmed" => true}.freeze : nil
+        origin = forge_site(args)
+        return nil unless origin && forge_requirements?
+        # The inventory lookup can hand control back to the native host.
+        # Recheck the ruin before starting the scene, then again before
+        # allowing the story to queue the Red Chain at that same event.
+        return nil unless forge_site(args) == origin
+        return nil unless @forge_animation.call(args, GIFTS) == :finished
+        return nil unless forge_requirements? && forge_site(args) == origin
+        {"confirmed" => true}.freeze
       ensure
         @busy = false
       end
@@ -85,6 +87,22 @@ module Hisui
     end
 
     private
+
+    def forge_requirements?
+      [14, 15, 16].all? { |m| @port.progress.completed.include?(m) } &&
+        GIFTS.all? { |key| @port.progress.fact?(key) } &&
+        @inventory.has_all_story_items?(GIFTS) == true
+    end
+
+    def forge_site(args)
+      return nil unless args[:mission] == 17 && args[:key] == "forge" && args[:place] == "shrouded-ruins"
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      context = @port.bind(map_id)
+      sha = context && context["map_sha256"]
+      return nil unless sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+      origin = [map_id, event_id, sha.dup.freeze].freeze
+      origin if verified?(args, :red_chain)
+    end
 
     def verified?(args, action)
       context = @port.bind(args[:map_id])
