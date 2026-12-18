@@ -6,6 +6,8 @@ module Hisui
   # forms and roster data still require an independent binding; no fallback
   # to a base species or another region's trainer type is allowed.
   class BlueBattles
+    SHA = /\A[0-9a-f]{64}\z/
+
     def initialize(port:, binding_for_species:, binding_for_trainer_type:, permit:, exact_trainer: nil, with_battle_audio: nil)
       @port, @find_species, @find_type, @permit = port, binding_for_species, binding_for_trainer_type, permit
       @exact_trainer, @with_battle_audio = exact_trainer, with_battle_audio
@@ -35,12 +37,13 @@ module Hisui
       map, player = $game_map, $player
       @busy = true
       begin
-        return false unless permitted_on?(map, player, :wild, encounter) &&
+        proof = battle_map_proof(map)
+        return false unless proof && permitted_on?(map, player, proof, :wild, encounter) &&
                             species_row == species_for(encounter[:species])
         pokemon = native_pokemon(species_row, level)
-        return false unless pokemon && current_battle_context?(map, player)
+        return false unless pokemon && current_battle_context?(map, player, proof)
         with_native_audio(:wild) do
-          next false unless current_battle_context?(map, player)
+          next false unless current_battle_context?(map, player, proof)
           setBattleRule("single")
           WildBattle.start_core(pokemon)
           true
@@ -61,7 +64,8 @@ module Hisui
       map, player = $game_map, $player
       @busy = true
       begin
-        return :blocked unless permitted_on?(map, player, :trainer, fight)
+        proof = battle_map_proof(map)
+        return :blocked unless proof && permitted_on?(map, player, proof, :trainer, fight)
         profile = trainer_profile(fight)
         return :unbound_type unless profile
         party = teams[0].map do |entry|
@@ -69,11 +73,11 @@ module Hisui
           native_pokemon(species_for(entry["species"]), entry["level"])
         end
         return :unbound_roster if party.any?(&:nil?)
-        return :blocked unless current_battle_context?(map, player)
+        return :blocked unless current_battle_context?(map, player, proof)
         opponent = NPCTrainer.new(profile.fetch(:name), profile.fetch(:type))
         opponent.party.replace(party)
         with_native_audio(:trainer) do
-          next :blocked unless current_battle_context?(map, player)
+          next :blocked unless current_battle_context?(map, player, proof)
           setBattleRule("single")
           result = TrainerBattle.start_core(opponent)
           result == 1 ? :win : :retry
@@ -104,16 +108,25 @@ module Hisui
       nil
     end
 
-    # Native roster and audio callbacks can run before start_core. Keep the
-    # battle scoped to the same map instance and player through that handoff.
-    def current_battle_context?(map, player)
-      map && player && map.equal?($game_map) && player.equal?($player) &&
-        player.able_pokemon_count > 0 && @port.bind(map.map_id)
+    def battle_map_proof(map)
+      return nil unless map && map.equal?($game_map)
+      map_id = map.map_id
+      row = @port.bind(map_id)
+      digest = row && row["map_sha256"]
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      [map_id, digest.dup.freeze].freeze
     end
 
-    def permitted_on?(map, player, kind, row)
-      current_battle_context?(map, player) && @permit.call(map.map_id, kind, row) == true &&
-        current_battle_context?(map, player)
+    # Callbacks for native rosters and audio can run before start_core. The
+    # same map instance is not enough if its verified content was replaced.
+    def current_battle_context?(map, player, proof)
+      player && player.equal?($player) && player.able_pokemon_count > 0 &&
+        battle_map_proof(map) == proof
+    end
+
+    def permitted_on?(map, player, proof, kind, row)
+      current_battle_context?(map, player, proof) && @permit.call(proof[0], kind, row) == true &&
+        current_battle_context?(map, player, proof)
     end
 
     def native_pokemon(row, level)
