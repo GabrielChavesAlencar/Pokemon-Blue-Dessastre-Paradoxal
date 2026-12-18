@@ -22,14 +22,11 @@ module Hisui
         return [:out_of_scope, nil, nil] unless checkpoint_current?(global, raw)
         return [:new, opening, progress, nil]
       end
-      return [:invalid, nil, nil] unless record?(raw)
-
-      if raw["opening"]
-        return [:invalid, nil, nil] unless opening.restore_regional_record(raw["opening"]) == :restored
-      end
-      if raw["campaign"]
-        return [:invalid, nil, nil] unless progress.restore_regional_snapshot(raw["campaign"]) == :restored
-      end
+      # The starter grant can exist briefly before the first full write,
+      # but it is not a restorable checkpoint on its own.
+      return [:invalid, nil, nil] unless complete_record?(raw)
+      return [:invalid, nil, nil] unless opening.restore_regional_record(raw["opening"]) == :restored
+      return [:invalid, nil, nil] unless progress.restore_regional_snapshot(raw["campaign"]) == :restored
       grant = raw["starter_grant"]
       if grant
         chosen = BlueOpeningParty::SPECIES.find { |_, native| native.to_s == grant["species"] }&.first
@@ -56,7 +53,7 @@ module Hisui
       return :out_of_scope unless @scope.call == true && $PokemonGlobal
       global = $PokemonGlobal
       old = global.instance_variable_get(SLOT)
-      return :invalid unless old.nil? || record?(old)
+      return :invalid unless old.nil? || complete_record?(old) || starter_only_record?(old)
       next_record = (old || {}).dup
       opening_data = opening.regional_record
       campaign_data = progress.regional_snapshot
@@ -86,12 +83,16 @@ module Hisui
         global.instance_variable_get(SLOT).equal?(previous)
     end
 
-    def record?(value)
-      return false unless value.is_a?(Hash) && (value["schema"] == SCHEMA ||
-        (value.keys == ["starter_grant"] && value["starter_grant"].is_a?(Hash)))
+    def complete_record?(value)
+      return false unless value.is_a?(Hash) && value["schema"] == SCHEMA &&
+                          value["opening"].is_a?(Hash) && value["campaign"].is_a?(Hash)
       return false if value.keys.any? { |key| !%w[schema opening campaign starter_grant research].include?(key) }
       (!value.key?("starter_grant") || value["starter_grant"].is_a?(Hash)) &&
         (!value.key?("research") || value["research"].is_a?(Hash))
+    end
+
+    def starter_only_record?(value)
+      value.is_a?(Hash) && value.keys == ["starter_grant"] && value["starter_grant"].is_a?(Hash)
     end
   end
 end
