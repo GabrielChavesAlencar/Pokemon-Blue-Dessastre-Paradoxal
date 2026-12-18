@@ -149,14 +149,26 @@ module Hisui
       rows = args[:fight]
       return nil unless args[:battle_key] == "firespit_sisters" && rows.is_a?(Array) && rows.length == TRIO.length &&
                         reviewed?(args, "firespit-island", "Miss Fortune sisters", "rescue_firespit")
+      map_sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
+      return nil unless map_sha.is_a?(String) && map_sha.match?(SHA)
+      map_sha = map_sha.dup.freeze
       return nil unless TRIO.each_with_index.all? { |(key, name, party), i| roster?(rows[i], key, name, party) }
       results = []
-      rows.each do |row|
-        return nil unless reviewed?(args, "firespit-island", "Miss Fortune sisters", "rescue_firespit") &&
-                          @battles.launch_trainer(row) == :win
-        results << row.fetch("key")
+      TRIO.each_with_index do |(key, name, party), i|
+        # A native battle can return after a reload. Recheck the event
+        # and canonical next roster instead of continuing a stale chain.
+        return nil unless rescue_current?(args, map_sha)
+        row = rows[i]
+        return nil unless roster?(row, key, name, party) && @battles.launch_trainer(row) == :win
+        results << key
       end
+      return nil unless rescue_current?(args, map_sha)
       {"battle" => "firespit_sisters", "outcome" => "win", "rounds" => results.freeze}.freeze
+    end
+
+    def rescue_current?(args, map_sha)
+      reviewed?(args, "firespit-island", "Miss Fortune sisters", "rescue_firespit") &&
+        @port.bind(args[:map_id])&.fetch("map_sha256", nil) == map_sha
     end
 
     def roster?(row, key, name, team)
