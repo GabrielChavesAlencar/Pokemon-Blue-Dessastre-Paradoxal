@@ -50,11 +50,13 @@ module Hisui
       when ["battle", "roof"]
         braviary(args)
       when ["item", "eternal-ice"]
-        return nil unless @port.progress.abilities.include?("ride:braviary") &&
-                          reviewed?(args, "avaluggs-legacy", nil, "collect_eternal_ice") &&
+        action = "collect_eternal_ice"
+        site = scene_site(args, "avaluggs-legacy", nil, action)
+        return nil unless site && @port.progress.abilities.include?("ride:braviary") &&
                           @glide_verified.call(args, "snowpoint_roof_to_avaluggs_legacy_and_return") == true
-        # The unique item is then delivered through the existing reward queue.
-        checked_scene(args, "avaluggs-legacy", nil, "collect_eternal_ice") ? {"item_received" => true}.freeze : nil
+        # The unique item is delivered through the existing reward queue,
+        # after the landing and handover agree on the same installed site.
+        checked_scene(args, "avaluggs-legacy", nil, action, expected: site) ? {"item_received" => true}.freeze : nil
       when ["scene", "prepare-balms"]
         return nil unless @port.progress.fact?("eternal_ice") && @inventory.has_all_story_items?(["eternal_ice"]) &&
                           checked_scene(args, "icepeak-arena", "Gaeric", "prepare_avalugg_balms") &&
@@ -142,12 +144,21 @@ module Hisui
         row["proof"].to_s.match?(SHA) && @verify_battle.call(args, row) == true
     end
 
-    def checked_scene(args, place, actor, action)
-      return false unless reviewed?(args, place, actor, action)
+    def scene_site(args, place, actor, action)
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      digest = map_digest(args)
+      return nil unless digest && reviewed?(args, place, actor, action)
+      [map_id, event_id, digest].freeze
+    end
+
+    def checked_scene(args, place, actor, action, expected: nil)
+      origin = scene_site(args, place, actor, action)
+      return false unless origin && (!expected || origin == expected)
       stamp = "hisui:mission:12:#{action}"
       row = @scene.call(action, args, stamp)
       row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action && row["confirmed"] == true &&
-        row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+        row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true &&
+        scene_site(args, place, actor, action) == origin
     end
 
     def reviewed?(args, place, actor, action)
