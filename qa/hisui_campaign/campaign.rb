@@ -166,6 +166,9 @@ module Hisui
       end
       return :invalid unless data["abilities"].all? { |v| v.start_with?("ride:") && data["facts"].include?(v) } &&
                              data["trainers_won"].all? { |key| @catalog.trainer(key) }
+      return :invalid unless restored_choice?(2, "starter", starter, "starter", data["facts"], next_active, completed_set) &&
+                             restored_choice?(13, "ally", clan, "clan_ally", data["facts"], next_active, completed_set,
+                                              allow_pending: true)
       @active, @completed = next_active, completed_set
       @abilities, @grants, @won_trainers, @facts = names.map { |name| Set.new(data.fetch(name).map(&:dup)) }
       @starter, @clan = starter&.dup, clan&.dup
@@ -345,6 +348,19 @@ module Hisui
     end
 
     private
+
+    # A checkpoint cannot pass a mandatory choice with no selection, or
+    # bring a future selection forward. Clan confirmation may be retried
+    # while the ally scene is still open; it can never change that clan.
+    def restored_choice?(mission, step_key, value, fact, facts, active, completed, allow_pending: false)
+      return false unless facts.include?(fact) == !value.nil?
+      steps = @catalog.missions.dig(mission, "steps")
+      position = steps&.index { |step| step["key"] == step_key }
+      return true unless position
+      cursor = active[mission]
+      return !value.nil? if completed.include?(mission) || (cursor && cursor > position)
+      value.nil? || (allow_pending && cursor == position)
+    end
 
     PLATES = %w[fist_plate sky_plate toxic_plate earth_plate stone_plate insect_plate
                 flame_plate splash_plate meadow_plate zap_plate mind_plate icicle_plate
