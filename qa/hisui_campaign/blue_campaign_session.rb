@@ -396,7 +396,7 @@ module Hisui
 
     def full_position_changed(map_id)
       return :pass_to_base unless @active && admitted?
-      @audio.enter(map_id: installed?(map_id) ? map_id : nil, time: @clock.call)
+      @audio.enter(map_id: map_id, time: @clock.call, installed: installed?(map_id))
     end
 
     # A real transfer completion arms the existing Fieldlands Camp story event.
