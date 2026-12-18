@@ -142,6 +142,12 @@ module Hisui
       return :unavailable unless step && Array(step["grant"]).include?(label) && @port.progress.fact?(label)
       # Cogita's exchange must spend wood, not act as a fallback free payment.
       return :unavailable if label == "pixie_plate"
+      # Laventon's native Mission 3 handoff may have already put the single
+      # regional Pokédex in the bag under its own receipt. On older hosts that
+      # only unlock the interface, the normal reward still supplies the item.
+      if label == "hisui_pokedex" && mission == 3 && key == "dex" && count == 1
+        return :already_applied if owned?(item, 1)
+      end
       exchange("story:#{mission}:#{key}:#{label}", {}, {item => count})
     end
 
