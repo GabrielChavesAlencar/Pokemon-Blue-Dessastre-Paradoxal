@@ -22,14 +22,22 @@ def native_number(type, token)
   value if value && value.between?(1, 9999)
 end
 
-def next_number(tokens, offset)
+def next_number(tokens, offset, parenthesized:)
   offset += 1 while tokens[offset]&.[](1) == :on_ignored_nl
   type, value = tokens[offset]&.values_at(1, 2)
   number = native_number(type, value)
   return nil unless number
-  following = tokens[offset + 1]
-  return nil if following && !SIMPLE_END.include?(following[2]) &&
-                ![:on_nl, :on_ignored_nl].include?(following[1])
+  tail = offset + 1
+  # An ignored newline is whitespace, not proof that the operand ended.
+  # Inside a call we also need a delimiter, so a continued expression is
+  # never reported as a literal destination merely because it spans lines.
+  tail += 1 while tokens[tail]&.[](1) == :on_ignored_nl
+  following = tokens[tail]
+  if parenthesized
+    return nil unless following && [",", ")"].include?(following[2])
+  elsif following && !SIMPLE_END.include?(following[2]) && following[1] != :on_nl
+    return nil
+  end
   number
 end
 
@@ -40,9 +48,11 @@ def scan(source)
     pos, kind, value = token
     number = native_number(kind, value)
     hints << [pos.first, number] if number && number >= 9000
+    parenthesized = false
     if kind == :on_ident && CALLS.include?(value)
-      next if tokens[i - 1]&.values_at(1, 2) == [:on_kw, "def"] && i > 0
-      offset = tokens[i + 1]&.[](2) == "(" ? i + 2 : i + 1
+      next if i > 0 && tokens[i - 1]&.values_at(1, 2) == [:on_kw, "def"]
+      parenthesized = tokens[i + 1]&.[](2) == "("
+      offset = parenthesized ? i + 2 : i + 1
     elsif kind == :on_ident && value == "player_new_map_id" &&
           tokens[i - 2]&.values_at(1, 2) == [:on_gvar, "$game_temp"] && i >= 2 &&
           tokens[i - 1]&.[](2) == "." && tokens[i + 1]&.[](2) == "="
@@ -54,7 +64,7 @@ def scan(source)
     else
       next
     end
-    result = next_number(tokens, offset)
+    result = next_number(tokens, offset, parenthesized: parenthesized)
     # Output positions/method categories only, never source strings.
     if result
       literal << [pos.first, value, result]
