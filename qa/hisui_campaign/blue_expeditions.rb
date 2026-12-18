@@ -20,10 +20,11 @@ module Hisui
       @village_return_allowed = village_return_allowed
       @pending = nil
       @confirming = false
+      @dispatching = false
     end
 
     def choices
-      return [] if @pending || @confirming
+      return [] if @pending || @confirming || @dispatching
       CAMPS.keys.filter_map do |key|
         next unless eligible?(key)
         pair = verified_pair(key)
@@ -40,7 +41,6 @@ module Hisui
     # story change. The audited physical return point still has to exist.
     def return_from(key)
       return :blocked unless CAMPS.key?(key)
-      return :exiled if @village_return_allowed && @village_return_allowed.call != true
       move(key, "camp", "village")
     end
 
@@ -142,34 +142,41 @@ module Hisui
     end
 
     def move(key, from, to)
-      return :busy if @pending || @confirming
-      row = verified_pair(key)
-      return :blocked unless row && present?(row.fetch(from))
-      origin, endpoint = row.values_at(from, to)
-      pose = [endpoint.fetch("map_id"), *endpoint.fetch("arrival")].freeze
-      identity = pair_identity(row)
-      return :blocked unless identity && @can_arrive.call(*pose, :dry_safe) == true
-      # A verified destination alone cannot justify leaving Jubilife if
-      # the route back now lands on an obstructed tile. Still let return
-      # from camp work when the way out from Jubilife is temporarily blocked.
-      if from == "village"
-        return_pose = [origin.fetch("map_id"), *origin.fetch("arrival")].freeze
-        return :blocked unless @can_arrive.call(*return_pose, :dry_safe) == true
+      return :busy if @pending || @confirming || @dispatching
+      @dispatching = true
+      trip = nil
+      begin
+        if to == "village" && @village_return_allowed && @village_return_allowed.call != true
+          return :exiled
+        end
+        row = verified_pair(key)
+        return :blocked unless row && present?(row.fetch(from))
+        origin, endpoint = row.values_at(from, to)
+        pose = [endpoint.fetch("map_id"), *endpoint.fetch("arrival")].freeze
+        identity = pair_identity(row)
+        return :blocked unless identity && @can_arrive.call(*pose, :dry_safe) == true
+        if from == "village"
+          return_pose = [origin.fetch("map_id"), *origin.fetch("arrival")].freeze
+          return :blocked unless @can_arrive.call(*return_pose, :dry_safe) == true && eligible?(key)
+        elsif @village_return_allowed && @village_return_allowed.call != true
+          return :exiled
+        end
+        current_pair = verified_pair(key)
+        return :blocked unless current_pair && pair_identity(current_pair) == identity &&
+                               present?(current_pair.fetch(from))
+        @last_arrival = nil
+        ticket = Object.new.freeze
+        trip = [ticket, key, to, pose, identity].freeze
+        @pending = trip
+        return :scheduled if @schedule_transfer.call(*pose, ticket: ticket) == true
+        @pending = nil if @pending.equal?(trip)
+        :blocked
+      rescue StandardError
+        @pending = nil if trip && @pending.equal?(trip)
+        raise
+      ensure
+        @dispatching = false
       end
-      current_pair = verified_pair(key)
-      return :blocked unless current_pair && pair_identity(current_pair) == identity &&
-                             present?(current_pair.fetch(from))
-      @last_arrival = nil
-      ticket = Object.new.freeze
-      @pending = [ticket, key, to, pose, identity].freeze
-      unless @schedule_transfer.call(*pose, ticket: ticket) == true
-        @pending = nil
-        return :blocked
-      end
-      :scheduled
-    rescue StandardError
-      @pending = nil
-      raise
     end
   end
 end
