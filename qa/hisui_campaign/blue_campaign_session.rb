@@ -608,7 +608,22 @@ module Hisui
          @port.progress.fact?("draco_plate")
         labels = labels | ["draco_plate"]
       end
-      return false if labels.empty?
+      # The Giratina round has no separate interaction: the reviewed Volo
+      # event owns the entire chain. If the bag was full on the first grant,
+      # reclaim both pending rewards there without repeating any battle.
+      if row["mission"] == 26 && @port.progress.completed.include?(26) &&
+         step.values_at("key", "kind", "place", "actor", "battle") ==
+           ["volo", "battle", "temple-of-sinnoh", "Volo", "volo_final"]
+        finale = mission.fetch("steps").find do |candidate|
+          candidate.values_at("key", "kind", "place", "actor", "battle") ==
+            ["giratina", "battle-sequence", "temple-of-sinnoh", "Giratina", "giratina_altered_then_origin"]
+        end
+        if finale
+          rewards = Array(finale["grant"]) & %w[spooky_plate azure_flute]
+          labels |= rewards.select { |label| @port.progress.fact?(label) }
+        end
+      end
+      return false if labels.empty? || !live_event?(map_id, event_id)
       report = @inventory.flush_rewards(labels: labels)
       return false unless report.value?(:applied)
       save_in_memory
