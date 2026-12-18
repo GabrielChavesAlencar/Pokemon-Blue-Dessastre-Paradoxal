@@ -82,6 +82,8 @@ module Hisui
 
     def open_temple(args)
       return nil unless reviewed?(args, "snowpoint-temple", "Sabi", "statue_doors")
+      map_sha = map_digest(args)
+      return nil unless map_sha
       rows = @door_receipts.call(args)
       return nil unless rows.is_a?(Array) && rows.length == DOORS.length
       valid = rows.each_with_index.all? do |row, i|
@@ -92,7 +94,7 @@ module Hisui
       # These receipts never open the separately gated Regigigas basement.
       return nil unless valid && rows.map { |row| row.fetch("proof") }.uniq.length == DOORS.length &&
                         rows.none? { |row| row["regigigas_door_opened"] == true } &&
-                        @verify_doors.call(args, rows) == true
+                        @verify_doors.call(args, rows) == true && map_digest(args) == map_sha
       {"confirmed" => true}.freeze
     end
 
@@ -105,8 +107,11 @@ module Hisui
       teams = [party.map { |species, level| {"species" => species, "level" => level} }]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "trainer", "kind", "mission") ==
                         [native, actor, "trainer", MISSION] && fight["teams"] == teams
+      map_sha = map_digest(args)
+      return nil unless map_sha
       row = @asymmetric_battle.call(args, fight, format)
-      won?(args, row, native, format) ? {"battle" => logical, "outcome" => "win"}.freeze : nil
+      return nil unless won?(args, row, native, format) && map_digest(args) == map_sha
+      {"battle" => logical, "outcome" => "win"}.freeze
     end
 
     def braviary(args)
@@ -116,10 +121,20 @@ module Hisui
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "mission") ==
                         ["braviary_ride", "wild_story", MISSION] &&
                         fight["teams"] == [[{"species" => "BRAVIARY_HISUI", "level" => 54}]]
+      map_sha = map_digest(args)
+      return nil unless map_sha
       binding = @battles.species_for("BRAVIARY_HISUI")
-      return nil unless binding
+      return nil unless binding && reviewed?(args, "snowpoint-temple-roof", "Braviary", "roof_duel") &&
+                        map_digest(args) == map_sha
       row = @roof_duel.call(args, binding, 54, capture_allowed: false)
-      won?(args, row, "braviary_ride", "no_capture") ? {"battle" => "braviary_trial", "outcome" => "win"}.freeze : nil
+      return nil unless won?(args, row, "braviary_ride", "no_capture") && map_digest(args) == map_sha
+      {"battle" => "braviary_trial", "outcome" => "win"}.freeze
+    end
+
+    # Proof may outlive a floor change, but not a different installed map revision.
+    def map_digest(args)
+      sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
+      sha.dup.freeze if sha.is_a?(String) && sha.match?(SHA)
     end
 
     def won?(args, row, battle, format)
