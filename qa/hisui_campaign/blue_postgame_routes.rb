@@ -120,7 +120,15 @@ module Hisui
       digest = map && map["map_sha256"]
       return nil unless digest.is_a?(String) && digest.match?(SHA) && step.is_a?(String)
       location = [mission, step.dup.freeze, map_id, event_id, digest.dup.freeze].freeze
-      location if reviewed?(args, place, actor, action)
+      return nil unless args[:place] == place && args[:actor] == actor && Array(map["places"]).include?(place)
+      return nil unless @live.call(map_id, event_id) == true && @reviewed.call(args, action) == true
+      # Review hooks can yield to native logic. Don't return the pre-review
+      # identity if the event arguments or installed map changed during review.
+      return nil unless args.values_at(:mission, :key, :map_id, :event_id, :place, :actor) ==
+                        [mission, location[1], map_id, event_id, place, actor]
+      current = @port.bind(map_id)
+      return nil unless current && current["map_sha256"] == location[4] && Array(current["places"]).include?(place)
+      location
     end
 
     def scene_step(args)
@@ -158,10 +166,5 @@ module Hisui
       {"outcome" => "win", "battle" => "kamado_rematch"}.freeze
     end
 
-    def reviewed?(args, place, actor, action)
-      row = @port.bind(args[:map_id])
-      row && args[:place] == place && args[:actor] == actor && Array(row["places"]).include?(place) &&
-        @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
-    end
   end
 end
