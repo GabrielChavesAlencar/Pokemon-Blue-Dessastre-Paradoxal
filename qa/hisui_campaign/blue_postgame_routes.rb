@@ -127,14 +127,19 @@ module Hisui
     end
 
     def rematch(args)
-      return nil unless args[:battle_key] == "kamado_rematch" &&
-                        reviewed?(args, "prelude-beach", "Kamado", "kamado_rematch")
+      return nil unless args[:battle_key] == "kamado_rematch"
+      site = encounter_site(args, "prelude-beach", "Kamado", "kamado_rematch")
+      return nil unless site
       party = [["GOLEM", 65], ["BRAVIARY_HISUI", 65], ["CLEFABLE", 65], ["SNORLAX", 66]]
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "trainer", "mission") ==
                         ["kamado_prelude", "trainer", "Kamado", 25] &&
                         fight["teams"] == [party.map { |species, level| {"species" => species, "level" => level} }]
-      @battles.launch_trainer(fight) == :win ? {"outcome" => "win", "battle" => "kamado_rematch"}.freeze : nil
+      return nil unless encounter_site(args, "prelude-beach", "Kamado", "kamado_rematch") == site
+      return nil unless @battles.launch_trainer(fight) == :win
+      # Only the event that actually began the rematch can release the Plate.
+      return nil unless encounter_site(args, "prelude-beach", "Kamado", "kamado_rematch") == site
+      {"outcome" => "win", "battle" => "kamado_rematch"}.freeze
     end
 
     def reviewed?(args, place, actor, action)
