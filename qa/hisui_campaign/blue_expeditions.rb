@@ -19,10 +19,11 @@ module Hisui
       @player_at, @can_arrive, @schedule_transfer = player_at, can_arrive, schedule_transfer
       @village_return_allowed = village_return_allowed
       @pending = nil
+      @confirming = false
     end
 
     def choices
-      return [] if @pending
+      return [] if @pending || @confirming
       CAMPS.keys.filter_map do |key|
         next unless eligible?(key)
         pair = verified_pair(key)
@@ -46,18 +47,24 @@ module Hisui
     # Only the engine may confirm arrival. A queued map transfer alone must
     # not mark the fieldlands introduction complete.
     def arrived(ticket:, actual:)
-      return nil unless @pending && @pending.first.equal?(ticket)
-      _, key, side, pose, expected = @pending
-      # A terminal callback for this transfer consumes the ticket even when
-      # the actual landing is wrong. Old callbacks cannot cancel a newer trip.
-      @pending = nil
-      return nil unless actual == pose && @player_at.call == pose
-      # Matching coordinates alone cannot confirm a replaced route/map.
-      pair = verified_pair(key)
-      return nil unless pair && pair_identity(pair) == expected &&
-                        @can_arrive.call(*pose, :dry_safe) == true
-      @last_arrival = [key, side, pose, expected].freeze
-      {"confirmed" => true, "expedition" => key, "side" => side}.freeze
+      pending = @pending
+      return nil if @confirming || !pending || !pending.first.equal?(ticket)
+      _, key, side, pose, expected = pending
+      @confirming = true
+      begin
+        return nil unless actual == pose && @player_at.call == pose
+        pair = verified_pair(key)
+        return nil unless pair && pair_identity(pair) == expected &&
+                          @can_arrive.call(*pose, :dry_safe) == true
+        return nil unless @player_at.call == pose && @pending.equal?(pending)
+        @last_arrival = [key, side, pose, expected].freeze
+        {"confirmed" => true, "expedition" => key, "side" => side}.freeze
+      ensure
+        # Keep this trip locked while the host checks position and terrain.
+        # A terminal callback releases only its own ticket, even on failure.
+        @pending = nil if @pending.equal?(pending)
+        @confirming = false
+      end
     end
 
     def story_handlers(fallback)
@@ -135,7 +142,7 @@ module Hisui
     end
 
     def move(key, from, to)
-      return :busy if @pending
+      return :busy if @pending || @confirming
       row = verified_pair(key)
       return :blocked unless row && present?(row.fetch(from))
       origin, endpoint = row.values_at(from, to)
