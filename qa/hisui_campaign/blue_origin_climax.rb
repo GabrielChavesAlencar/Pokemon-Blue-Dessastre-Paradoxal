@@ -19,12 +19,12 @@ module Hisui
     end
 
     def counterpart(args, allow_new: true)
-      return nil if @busy || args[:mission] != 18 || args[:key] != "counterpart" ||
-                    args[:place] != "temple-of-sinnoh" || args[:battle_key] != "counterpart_origin" ||
-                    !@port.bind(args[:map_id]) || @verify_place.call(args) != true
+      return nil if @busy
+      site = counterpart_site(args)
       pair = @port.progress.origin_pair
-      return nil unless pair && @port.progress.fact?("caught:#{pair.first.downcase}") &&
-                        @port.progress.fact?("origin_ball")
+      return nil unless site && pair
+      pair = pair.map { |species| species.dup.freeze }.freeze
+      return nil unless counterpart_progress?(pair)
       @busy = true
       begin
         # arena_clear must recognize a previously committed native capture,
@@ -35,15 +35,17 @@ module Hisui
         start_capture = arena == :cleared_with_ball
         # The arena cutscene must leave the player at the reviewed temple
         # event with the actual unused ball before starting a new capture.
-        if start_capture
-          return nil unless can_start && @verify_place.call(args) == true &&
-                            @bag_has.call("origin_ball") == true
-        end
+        return nil unless counterpart_site(args) == site && counterpart_progress?(pair)
+        return nil if start_capture && (!can_start || @bag_has.call("origin_ball") != true)
         # A capture already committed in the bag/party receipt is only a
         # credits retry: it cannot launch a second opponent or need new ore.
         receipt = @captures.encounter(args, :origin, allow_new: start_capture)
         return nil unless receipt && receipt["species"] == pair.last
+        return nil unless counterpart_site(args) == site && counterpart_progress?(pair)
         return nil unless [:played, :already_played].include?(@credits_once.call(args))
+        # The credits may leave the temple; check the story branch rather
+        # than requiring the player to remain in the arena after the scene.
+        return nil unless counterpart_progress?(pair)
         receipt.merge("noble_cleared" => true, "credits_confirmed" => true).freeze
       ensure
         @busy = false
@@ -59,6 +61,27 @@ module Hisui
           args[:battle_key] == "counterpart_origin" ? counterpart(args) : fallback["origin-noble"]&.call(args)
         end
       ).freeze
+    end
+    private
+
+    def counterpart_site(args)
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      identity = [18, "counterpart", "temple-of-sinnoh", "counterpart_origin", map_id, event_id]
+      keys = [:mission, :key, :place, :battle_key, :map_id, :event_id]
+      return nil unless args.values_at(*keys) == identity
+      row = @port.bind(map_id)
+      return nil unless row
+      proof = row.fetch("proof").to_s.dup.freeze
+      return nil unless @verify_place.call(args) == true && args.values_at(*keys) == identity
+      live = @port.bind(map_id)
+      return nil unless live && live["proof"].to_s == proof
+      [map_id, event_id, proof].freeze
+    end
+
+    def counterpart_progress?(pair)
+      progress = @port.progress
+      progress.origin_pair == pair && progress.fact?("caught:#{pair.first.downcase}") &&
+        progress.fact?("origin_ball")
     end
   end
 end
