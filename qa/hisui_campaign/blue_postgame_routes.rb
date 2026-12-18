@@ -59,9 +59,13 @@ module Hisui
         return nil unless encounter_site(args, "grueling-grove", nil, "vespiquen_alpha") == site
         result
       when [24, "puzzle", "open-door"]
-        return nil unless reviewed?(args, "snowpoint-temple-b1f", nil, "regigigas_pressure_door")
-        # The existing gate opens only with the three actual Plates.
-        previous&.call(args)
+        site = encounter_site(args, "snowpoint-temple-b1f", nil, "regigigas_pressure_door")
+        return nil unless site
+        # Let the native gate check the three actual Plates and open the door.
+        # A callback from a replaced floor or event cannot confirm this step.
+        result = previous&.call(args)
+        return nil unless encounter_site(args, "snowpoint-temple-b1f", nil, "regigigas_pressure_door") == site
+        result
       when [25, "battle", "rematch"]
         rematch(args)
       end
