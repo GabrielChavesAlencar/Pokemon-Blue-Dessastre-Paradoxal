@@ -64,24 +64,37 @@ module Hisui
       return nil unless previous && story_ready? && @port.progress.fact?("kamado_trial") &&
                         args[:battle_key] == "first_legend" &&
                         reviewed?(args, "temple-of-sinnoh", nil, "first_legend")
-      native, ally, species = BRANCHES.fetch(@port.progress.clan)
+      clan = @port.progress.clan
+      map_sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
+      return nil unless map_sha.is_a?(String) && map_sha.match?(SHA)
+      map_sha = map_sha.dup.freeze
+      native, ally, species = BRANCHES.fetch(clan)
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) &&
                         fight.values_at("key", "kind", "branch", "mission") == [native, "legendary", ally, MISSION] &&
                         fight["teams"] == [[{"species" => species, "level" => 65}]] && @battles.species_for(species)
       # Same durable debit on every retry. A lost, fled or interrupted capture
       # reuses the first summoning; it never charges another Red Chain.
+      return nil unless summoning_current?(args, map_sha, clan)
       used = @inventory.use_red_chain_once(args)
-      return nil unless %i[applied already_applied].include?(used)
+      return nil unless %i[applied already_applied].include?(used) &&
+                        summoning_current?(args, map_sha, clan)
       stamp = "hisui:mission:17:chain_break"
       scene = @recite_chain_scene.call(args, species, stamp)
       return nil unless scene.is_a?(Hash) && scene["stamp"] == stamp && scene["species"] == species &&
                         scene["chain_broken"] == true && scene["proof"].to_s.match?(SHA) &&
-                        @verify_chain_scene.call(args, scene) == true
+                        @verify_chain_scene.call(args, scene) == true &&
+                        summoning_current?(args, map_sha, clan)
       result = previous.call(args)
       return nil unless result.is_a?(Hash) && result["battle"] == "first_legend" &&
                         result["capture_confirmed"] == true && result["species"] == [species]
       result
+    end
+
+    def summoning_current?(args, map_sha, clan)
+      reviewed?(args, "temple-of-sinnoh", nil, "first_legend") &&
+        @port.bind(args[:map_id])&.fetch("map_sha256", nil) == map_sha &&
+        @port.progress.clan == clan
     end
 
     def reviewed?(args, place, actor, action)
