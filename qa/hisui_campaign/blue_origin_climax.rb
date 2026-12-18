@@ -10,11 +10,13 @@ module Hisui
     end
 
     def craft(args)
-      return nil unless args[:mission] == 18 && args[:key] == "laventon" &&
-                        args[:place] == "galaxy-hall-1f" && @port.bind(args[:map_id]) &&
-                        @port.progress.fact?("origin_ore") && @verify_place.call(args) == true
+      site = craft_site(args)
+      return nil unless site && @port.progress.fact?("origin_ore")
       result = @exchange_once.call(args, "mission:18:origin_ball", {"origin_ore" => 1}, {"origin_ball" => 1})
       return nil unless [:applied, :already_applied].include?(result) && @bag_has.call("origin_ball") == true
+      # The one-shot exchange remains recoverable if its callback changes
+      # the active event. Only the original reviewed event gets story credit.
+      return nil unless craft_site(args) == site && @port.progress.fact?("origin_ore")
       {"crafted" => true}.freeze
     end
 
@@ -62,12 +64,25 @@ module Hisui
         end
       ).freeze
     end
+
     private
 
+    def craft_site(args)
+      origin_site(args, "laventon", "galaxy-hall-1f")
+    end
+
     def counterpart_site(args)
+      origin_site(args, "counterpart", "temple-of-sinnoh", "counterpart_origin")
+    end
+
+    def origin_site(args, step, place, battle = nil)
       map_id, event_id = args.values_at(:map_id, :event_id)
-      identity = [18, "counterpart", "temple-of-sinnoh", "counterpart_origin", map_id, event_id]
-      keys = [:mission, :key, :place, :battle_key, :map_id, :event_id]
+      identity = [18, step, place, map_id, event_id]
+      keys = [:mission, :key, :place, :map_id, :event_id]
+      if battle
+        identity.push(battle)
+        keys.push(:battle_key)
+      end
       return nil unless args.values_at(*keys) == identity
       row = @port.bind(map_id)
       return nil unless row
