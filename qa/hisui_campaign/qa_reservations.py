@@ -9,6 +9,8 @@ from hashlib import sha256
 import json
 import re
 
+from qa.hisui_campaign.base_identity import REQUIRED_LAYER_COVERAGE, compact
+
 HISUI = "hisui"
 NAME = re.compile(r"hisui:[a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*){0,3}\Z")
 QA = "windows_disposable_qa"
@@ -71,12 +73,36 @@ def reviewed_reservations(registry_bytes, approval, inventory, candidates):
             approval.get("base_digest") == inventory["base_digest"] and
             approval.get("inventory_sha256") == inventory["report_sha256"],
             "no complete census of the same exact Windows QA base")
+    # Verify the bytes beneath the trusted approval's digest, not just
+    # a matching digest string on a report whose ID lists could have changed.
+    payload = {key: value for key, value in inventory.items() if key != "report_sha256"}
+    require(sha256(compact(payload)).hexdigest() == inventory["report_sha256"],
+            "census contents differ from the approved report")
     used = set()
     for name in CENSUSES:
         ids = inventory.get(name)
         require(isinstance(ids, list) and all(type(i) is int and i > 0 for i in ids),
                 f"missing or malformed census: {name}")
+        require(len(ids) == len(set(ids)), f"duplicate census entry: {name}")
         used.update(ids)
+    physical = set(inventory["map_file_ids"])
+    require(physical and physical == set(inventory["indexed_ids"]),
+            "approved map files and index differ")
+    layers = inventory.get("regional_coverage")
+    require(isinstance(layers, dict) and set(layers) == set(REQUIRED_LAYER_COVERAGE),
+            "approved census lacks complete Johto and Sinnoh coverage")
+    seen_layer_ids, receipts = set(), set()
+    for region in REQUIRED_LAYER_COVERAGE:
+        row = layers[region]
+        require(isinstance(row, dict), f"invalid coverage: {region}")
+        ids = row.get("map_ids")
+        receipt = row.get("receipt_path")
+        require(isinstance(ids, list) and ids and all(type(i) is int and i in physical for i in ids) and
+                len(ids) == len(set(ids)) and seen_layer_ids.isdisjoint(ids) and
+                isinstance(receipt, str) and bool(receipt) and receipt not in receipts and
+                is_digest(row.get("receipt_sha256")), f"unverified regional coverage: {region}")
+        seen_layer_ids.update(ids)
+        receipts.add(receipt)
     by_number = {}
     for key, item in reg["maps"].items():
         number = item["id"]
