@@ -41,11 +41,24 @@ module Hisui
 
     def play(args, kind, previous)
       m, key = args.values_at(:mission, :key)
-      return nil unless @port.progress.completed.include?(18) && @port.progress.fact?("credits_rolled")
-      return nil if m == 20 && !@port.progress.completed.include?(19)
-      if m >= 21
-        return nil unless @port.progress.completed.include?(20) && @port.progress.fact?("plate_investigations_open")
-      end
+      return nil unless key.is_a?(String) && postgame_open?(m)
+      key = key.dup.freeze
+      # Native scenes and encounters may yield while progress is reloaded.
+      # Accept a result only if its mission still has the required unlocks.
+      result = play_step(args, kind, previous, m, key)
+      return nil unless result && args.values_at(:mission, :key) == [m, key] && postgame_open?(m)
+      result
+    end
+
+    def postgame_open?(mission)
+      progress = @port.progress
+      return false unless progress.completed.include?(18) && progress.fact?("credits_rolled")
+      return progress.completed.include?(19) if mission == 20
+      return progress.completed.include?(20) && progress.fact?("plate_investigations_open") if mission >= 21
+      true
+    end
+
+    def play_step(args, kind, previous, m, key)
       return scene_step(args) if SCENES.key?([m, key]) && %w[scene dialogue].include?(kind)
       return capture_step(args, previous) if CAPTURES.key?([m, key]) && kind == "capture"
       case [m, kind, key]
