@@ -81,13 +81,16 @@ module Hisui
     end
 
     def receive_arceus(args)
-      return nil unless reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge") && @origin.ready?(args, @port.progress)
+      site = reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge")
+      return nil unless site && @origin.ready?(args, @port.progress)
+      return nil unless reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge") == site
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "mission") ==
                         ["arceus_final", "legendary_boss", 27] &&
                         fight["teams"] == [[{"species" => "ARCEUS", "level" => 75}]]
       win = @read_challenge_win.call(args, ARCEUS_RECEIPT)
       unless win
+        return nil unless reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge") == site
         result = @origin.noble_receipt(args)
         return nil unless result.is_a?(Hash) && result["noble_cleared"] == true
         win = @record_challenge_win.call(args, ARCEUS_RECEIPT, result)
@@ -97,14 +100,15 @@ module Hisui
       # The win receipt stays available if the battle or reward dialog
       # moved the player out of the Hall. Return to the reviewed event to
       # receive Arceus; never restart the challenge only to pay the reward.
-      return nil unless reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge") &&
+      return nil unless reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge") == site &&
                         @origin.ready?(args, @port.progress)
+      return nil unless reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge") == site
       receipt = @grant_arceus_once.call(args, ARCEUS_RECEIPT)
       return nil unless receipt.is_a?(Hash) && receipt["stamp"] == ARCEUS_RECEIPT &&
                         receipt["species"] == "ARCEUS" && receipt["personal_id"].is_a?(Integer) &&
                         %w[applied already_applied].include?(receipt["status"]) &&
                         receipt["proof"].to_s.match?(SHA) && @verify_gift.call(args, receipt) == true &&
-                        reviewed?(args, "hall-of-origin", "Arceus", "arceus_challenge")
+                        reviewed_site(args, "hall-of-origin", "Arceus", "arceus_challenge") == site
       {"battle" => "arceus_challenge", "noble_cleared" => true}.freeze
     end
 
