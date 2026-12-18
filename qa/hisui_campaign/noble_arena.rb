@@ -38,7 +38,7 @@ module Hisui
         token = @open_scene.call(args, species)
         return nil unless token
         gauge, vitality, last_frame, dazed_until = 100, 3, -1, nil
-        used_openings, counted_projectiles = {}, {}
+        used_openings, counted_projectiles, counted_attacks = {}, {}, {}
         TICKS.times do
           frame = @next_frame.call(token)
           return nil unless frame.is_a?(Hash) && frame[:number].is_a?(Integer) &&
@@ -51,8 +51,15 @@ module Hisui
           when :cancel
             return nil
           when :hit_player
-            vitality -= 1
-            return nil if vitality.zero?
+            # An attack can overlap the player for several frames. The host
+            # assigns one verified ID to the impact, not one ID per frame.
+            attack = frame[:attack_id]
+            return nil unless valid_action_id?(attack)
+            unless counted_attacks.key?(attack)
+              counted_attacks[attack] = true
+              vitality -= 1
+              return nil if vitality.zero?
+            end
           when :duel
             if frame[:battle_opening] == true
               opening = frame[:opening_id]
@@ -89,7 +96,7 @@ module Hisui
     end
 
     # IDs are local to an arena token and vetted by verify_frame; a new
-    # frame number by itself does not prove a new opening or a new projectile.
+    # frame number alone does not prove a new opening, projectile or impact.
     def valid_action_id?(id)
       id.is_a?(Integer) && id.positive?
     end
