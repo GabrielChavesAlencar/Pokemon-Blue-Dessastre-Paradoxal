@@ -17,6 +17,7 @@ module Hisui
       @verified_event, @item_binding, @exchange, @actions = verified_event, item_binding, exchange, actions
       @actors = catalog.actors.to_h { |a| [a.fetch("key"), a] }
       @active = false
+      @crafting = false
     end
 
     def interact(map_id:, event_id:, actor:, action:)
@@ -68,14 +69,14 @@ module Hisui
     def first_poke_ball(map_id:, event_id:)
       return nil unless @port.progress.fact?("poke_ball_recipe") &&
                         authorized?(map_id, event_id, "rei_akari", "first-poke-ball", story: true)
-      craft(map_id, event_id, 1, "mission:3:craft", true)
+      craft(map_id, event_id, 1, "mission:3:craft", true, "rei_akari", "first-poke-ball")
     end
 
     def craft_poke_balls(map_id:, event_id:, amount:)
       return :blocked unless @port.progress.fact?("poke_ball_recipe") &&
                              authorized?(map_id, event_id, "anvin", "workbench")
       return :invalid_count unless amount.is_a?(Integer) && amount.between?(1, 99)
-      craft(map_id, event_id, amount, nil, false)
+      craft(map_id, event_id, amount, nil, false, "anvin", "workbench")
     end
 
     # The story event, not this method, persists the rank flag. This does not
@@ -107,20 +108,37 @@ module Hisui
       eligible && @verified_event.call(map_id, event_id, actor, action) == true
     end
 
-    def craft(map_id, event_id, amount, receipt, evidence)
-      ids = (RECIPE.keys + ["poke_ball"]).to_h { |item| [item, @item_binding.call(item)] }
-      return evidence ? nil : :unbound_item unless ids.values.all? { |id| id.is_a?(Symbol) } &&
-                                                       ids.values.uniq.size == ids.size
-      take = RECIPE.to_h { |item, count| [ids.fetch(item), count * amount] }
-      give = {ids.fetch("poke_ball") => amount}
-      result = @exchange.call(map_id: map_id, event_id: event_id, take: take.freeze,
-                              give: give.freeze, receipt: receipt)
-      return result if !evidence && [:applied, :bag_full, :materials_missing].include?(result)
-      return :blocked unless evidence
-      return nil unless [:applied, :already_applied].include?(result)
-      # The story prerequisites consume the successful transaction's original
-      # inputs, not an inventory count read after the items have been spent.
-      {"crafted" => true, "bag" => RECIPE}.freeze
+    def craft(map_id, event_id, amount, receipt, evidence, actor, action)
+      return evidence ? nil : :busy if @crafting
+      @crafting = true
+      begin
+        map_sha = @port.bind(map_id)&.fetch("map_sha256", nil)
+        return evidence ? nil : :blocked unless map_sha.is_a?(String) && map_sha.match?(/\A[0-9a-f]{64}\z/)
+        map_sha = map_sha.dup.freeze
+        ids = (RECIPE.keys + ["poke_ball"]).to_h { |item| [item, @item_binding.call(item)] }
+        return evidence ? nil : :unbound_item unless ids.values.all? { |id| id.is_a?(Symbol) } &&
+                                                         ids.values.uniq.size == ids.size
+        # The workbench stays open while the native item catalog is read.
+        # Recheck the event and its installed map before debiting materials.
+        return evidence ? nil : :blocked unless @port.progress.fact?("poke_ball_recipe") &&
+            authorized?(map_id, event_id, actor, action, story: evidence) &&
+            @port.bind(map_id)&.fetch("map_sha256", nil) == map_sha
+
+        take = RECIPE.to_h { |item, count| [ids.fetch(item), count * amount] }
+        give = {ids.fetch("poke_ball") => amount}
+        result = @exchange.call(map_id: map_id, event_id: event_id, take: take.freeze,
+                                give: give.freeze, receipt: receipt)
+        return result if !evidence && [:applied, :bag_full, :materials_missing].include?(result)
+        return :blocked unless evidence
+        return nil unless [:applied, :already_applied].include?(result) &&
+                          authorized?(map_id, event_id, actor, action, story: true) &&
+                          @port.bind(map_id)&.fetch("map_sha256", nil) == map_sha
+        # The native receipt permits reentry without charging the first craft
+        # twice if a scene transition interrupted campaign acknowledgement.
+        {"crafted" => true, "bag" => RECIPE}.freeze
+      ensure
+        @crafting = false
+      end
     end
   end
 end
