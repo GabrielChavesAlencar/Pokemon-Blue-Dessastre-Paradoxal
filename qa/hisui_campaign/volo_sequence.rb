@@ -17,17 +17,23 @@ module Hisui
       return nil if @busy || args[:mission] != 26 || args[:key] != "volo" ||
                     args[:battle_key] != "volo_final" || args[:place] != "temple-of-sinnoh" ||
                     !@port.bind(args[:map_id])
-      row = @catalog.trainer("volo_giratina")
-      teams = row && row["teams"]
-      plate_ids = @plates.call
-      return nil unless plate_ids.is_a?(Array) && @port.progress.hisui_plates_ready?(plate_ids)
-      return nil unless teams.is_a?(Array) && teams.length == 3 && teams[0].length == 6 &&
-                        teams[1].map { |e| e["species"] } == ["GIRATINA"] &&
-                        teams[2].map { |e| e["species"] } == ["GIRATINA_ORIGIN"] &&
-                        row["heal_between_teams"] == false && @permit.call(args, teams) == true
       @busy = true
       token = nil
       begin
+        row = @catalog.trainer("volo_giratina")
+        teams = row && row["teams"]
+        return nil unless teams.is_a?(Array) && teams.size == 3 &&
+                          teams.all? { |team| team.is_a?(Array) && team.all? { |entry| entry.is_a?(Hash) } } &&
+                          teams[0].size == 6 && teams[1].map { |e| e["species"] } == ["GIRATINA"] &&
+                          teams[2].map { |e| e["species"] } == ["GIRATINA_ORIGIN"] &&
+                          row["heal_between_teams"] == false
+        plate_ids = @plates.call
+        return nil unless plate_ids.is_a?(Array) && plate_ids.all? { |id| id.is_a?(String) } &&
+                          @port.progress.hisui_plates_ready?(plate_ids)
+        plate_ids = plate_ids.map { |id| id.dup.freeze }.freeze
+        # Hold the chain lock while the native bag/permit callbacks run.
+        # Re-entry must not open a second battle or alter the Plate receipt.
+        return nil unless @permit.call(args, teams) == true
         token = @open_chain.call(args)
         return nil unless token
         ORDER.zip(teams).each do |key, party|
@@ -37,7 +43,7 @@ module Hisui
                             result[:automatic_heal] == false && result[:capture_enabled] == false
         end
         {"hisui_volo_chain" => true, "outcome" => "win", "rounds" => ORDER.dup.freeze,
-         "heal_between_rounds" => false, "plate_ids" => plate_ids.dup.freeze}.freeze
+         "heal_between_rounds" => false, "plate_ids" => plate_ids}.freeze
       ensure
         begin
           @close_chain.call(token) if token
