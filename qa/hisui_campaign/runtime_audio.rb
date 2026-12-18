@@ -7,7 +7,7 @@ module Hisui
   # resume the host's default for the current map. Files remain opt-in.
   class AudioRuntime
     def initialize(port:, catalog:, crossfade:, fade_owned:, resume_base:)
-      @port, @router = port, AudioRouter.new(catalog)
+      @port, @catalog, @router = port, catalog, AudioRouter.new(catalog)
       @crossfade, @fade_owned, @resume_base = crossfade, fade_owned, resume_base
       @playing = false
       @stack = []
@@ -16,13 +16,15 @@ module Hisui
 
     def enter(map_id:, time:)
       ctx = @port.bind(map_id)
-      @stack.clear
+      # Each map entry owns a fresh stack, even on reload of the same MapID.
+      @stack = []
       unless ctx
         release(map_id)
         return :pass_to_base
       end
       @map_id = map_id
-      @context = ctx["audio_context"] || (ctx["setting"] == "cave" ? "other_caves" : WorldPort::REGION_MUSIC[ctx["map_region"]])
+      @context = ctx["audio_context"] ||
+                 (ctx["setting"].to_s == "cave" ? "other_caves" : WorldPort::REGION_MUSIC[@catalog.region(ctx["map_region"])])
       refresh(time: time)
     end
 
@@ -50,7 +52,7 @@ module Hisui
 
     def start_battle(time:, battle_context:, legendary: nil, intro_noble: nil)
       return :pass_to_base unless @map_id && battle_context
-      @stack << { battle_context: battle_context, legendary: legendary, intro_noble: intro_noble }.freeze
+      @stack << battle_frame(battle_context, legendary, intro_noble)
       refresh(time: time)
     end
 
@@ -63,19 +65,29 @@ module Hisui
     # The engine still owns battle start/end. A context only overlays audio
     # while the same reviewed map is active, even if native battle code raises.
     def with_battle(map_id:, clock:, battle_context:, legendary: nil)
-      return yield unless @map_id == map_id && map_id
-      opening_depth = @stack.length
+      return yield unless map_id && @map_id == map_id && battle_context
+      stack = @stack
+      now = clock.call
+      return yield unless @stack.equal?(stack) && @map_id == map_id
+
+      frame = battle_frame(battle_context, legendary, nil)
+      stack << frame
       begin
-        start_battle(time: clock.call, battle_context: battle_context, legendary: legendary)
+        refresh(time: now)
         yield
       ensure
-        if @map_id == map_id && @stack.length == opening_depth + 1
-          end_battle(time: clock.call)
+        if @stack.equal?(stack) && stack.last.equal?(frame)
+          restore_time = clock.call
+          end_battle(time: restore_time) if @stack.equal?(stack) && stack.last.equal?(frame)
         end
       end
     end
 
     private
+
+    def battle_frame(battle_context, legendary, intro_noble)
+      {battle_context: battle_context, legendary: legendary, intro_noble: intro_noble}.freeze
+    end
 
     def use_base
       @router.clear
