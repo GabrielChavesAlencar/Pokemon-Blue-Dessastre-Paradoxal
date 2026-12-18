@@ -14,8 +14,10 @@ module Hisui
       @map_id, @context = nil, nil
     end
 
-    def enter(map_id:, time:)
-      ctx = @port.bind(map_id)
+    def enter(map_id:, time:, installed: true)
+      # Keep the actual destination for the stock BGM handoff, even when
+      # admission fails or the destination is outside Hisui.
+      ctx = @port.bind(map_id) if installed == true
       # Each map entry owns a fresh stack, even on reload of the same MapID.
       @stack = []
       unless ctx
