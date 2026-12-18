@@ -47,6 +47,8 @@ module Hisui
 
     def flute_receipt(args)
       return nil unless args[:key] == "flute" && ready?(args, @port.progress)
+      maps = ascent_map_proofs
+      return nil unless maps
       # Host must prove both maps, scoped transfer and safe arrival/return before
       # animating the stairway or producing this receipt. The host must enqueue
       # the next event until StoryRuntime finishes recording the flute stage.
@@ -54,6 +56,10 @@ module Hisui
       return nil unless receipt.is_a?(Hash) && receipt["source"] == @temple_id && receipt["destination"] == @hall_id &&
                         receipt["arrived"] == true && receipt["return_verified"] == true &&
                         receipt["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) && @verify_ascent.call(receipt) == true
+      # Arrival legitimately leaves the Temple; only recheck the installed
+      # pair and unlocks here, not the player's pre-ascent position.
+      return nil unless @port.progress.completed.include?(26) && hall_verified? && flute_and_dex?
+      return nil unless ascent_map_proofs == maps
       { "confirmed" => true, "hisui_dex_all_non_mythicals" => true }
     end
 
@@ -83,6 +89,13 @@ module Hisui
     def temple?(args)
       args[:map_id] == @temple_id && args[:place] == TEMPLE && @map_installed.call(@temple_id) == true &&
         Array(@port.bind(@temple_id)&.fetch("places", [])).include?(TEMPLE)
+    end
+
+    def ascent_map_proofs
+      temple = @port.bind(@temple_id)
+      hall = @port.bind(@hall_id)
+      return nil unless temple && hall
+      [temple, hall].map { |map| [map["proof"].dup.freeze, map["map_sha256"]&.dup&.freeze].freeze }.freeze
     end
 
     def hall_verified?
