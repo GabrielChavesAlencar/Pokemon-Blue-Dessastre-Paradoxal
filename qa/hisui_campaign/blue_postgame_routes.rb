@@ -65,18 +65,25 @@ module Hisui
     def capture_step(args, previous)
       place, actor, species, fact = CAPTURES.fetch([args[:mission], args[:key]])
       return nil if fact && !@port.progress.fact?(fact)
-      return nil unless args[:battle_key] == species.downcase && reviewed?(args, place, actor, "capture_#{species.downcase}")
-      fight = args[:fight]
-      return nil unless fight.is_a?(Hash) && fight["species"] == species && fight["level"] == 70
+      battle_key = species.downcase
+      capture_action = "capture_#{battle_key}"
+      return nil unless capture_spec?(args, battle_key, species)
+      location = encounter_site(args, place, actor, capture_action)
+      return nil unless location
       # A previous capture receipt can close a pending step without replaying
       # the shield or approach, but cannot create a new opponent.
       if [22, 23].include?(args[:mission])
         result = @captures.encounter(args, :capture, allow_new: false)
         unless result
-          action = args[:mission] == 22 ? "heatran_shield_open" : "cresselia_approach_clear"
+          action = species == "HEATRAN" ? "heatran_shield_open" : "cresselia_approach_clear"
+          return nil unless encounter_site(args, place, actor, capture_action) == location
           receipt = @prepare_encounter.call(args, action)
           return nil unless receipt.is_a?(Hash) && receipt["action"] == action && receipt["ready"] == true &&
                             receipt["proof"].to_s.match?(SHA) && @verify_encounter.call(args, receipt) == true
+          # Opening the shield or approaching the opponent can run an async
+          # native scene. Do not launch a fresh encounter on a replaced map.
+          return nil unless encounter_site(args, place, actor, capture_action) == location &&
+                            capture_spec?(args, battle_key, species)
           result = previous&.call(args)
         end
       else
@@ -84,6 +91,20 @@ module Hisui
       end
       return nil unless result.is_a?(Hash) && result["capture_confirmed"] == true && result["species"] == [species]
       result
+    end
+
+    def capture_spec?(args, battle_key, species)
+      fight = args[:fight]
+      args[:battle_key] == battle_key && fight.is_a?(Hash) && fight["species"] == species && fight["level"] == 70
+    end
+
+    def encounter_site(args, place, actor, action)
+      mission, step, map_id, event_id = args.values_at(:mission, :key, :map_id, :event_id)
+      map = @port.bind(map_id)
+      digest = map && map["map_sha256"]
+      return nil unless digest.is_a?(String) && digest.match?(SHA) && step.is_a?(String)
+      location = [mission, step.dup.freeze, map_id, event_id, digest.dup.freeze].freeze
+      location if reviewed?(args, place, actor, action)
     end
 
     def scene_step(args)
