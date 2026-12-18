@@ -53,15 +53,19 @@ module Hisui
     # Router for the fixed command: caller supplies the actual current
     # native event; compiled action/dialogue comes from the scoped manifest.
     def interact(map_id:, event_id:, event_name:, bindings:)
-      return :blocked unless @port.bind(map_id) && event_name.to_s.match?(NAME)
-      row = bindings[[map_id, event_id]]
-      return :blocked unless row.is_a?(Hash) && event_name == "hs_npc_#{row["actor"]}"
+      return :blocked unless event_id.is_a?(Integer) && event_id.positive? && event_name.to_s.match?(NAME)
+      slot = [map_id, event_id].freeze
+      origin = npc_revision(map_id)
+      row = bindings[slot]
+      return :blocked unless origin && row.is_a?(Hash) && event_name == "hs_npc_#{row["actor"]}"
       state = @player_state.call(map_id, event_id)
       return :blocked unless state && state[:eligible] == true && state[:adjacent] == true &&
                              state[:facing_event] == true && !state[:busy]
-      # The host's eligibility callback may outlive the event. Recheck the
-      # context before ordinary dialogue as well as quest/service actions.
+      # Eligibility may yield while the host changes maps or event pages.
+      # A replaced binding must be handled by a fresh player interaction.
       return :blocked if @live_event && @live_event.call(map_id, event_id) != true
+      return :blocked unless npc_revision(map_id) == origin && bindings[slot].equal?(row) &&
+                             event_name == "hs_npc_#{row["actor"]}"
       return @run_action.call(row, state) if row["action"]
       line = row["dialogue"]
       return :blocked unless line.is_a?(String) && !line.empty?
@@ -70,6 +74,11 @@ module Hisui
     end
 
     private
+
+    def npc_revision(map_id)
+      sha = @port.bind(map_id)&.fetch("map_sha256", nil)
+      sha.dup.freeze if sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+    end
 
     def reviewed?(map, map_id, row)
       return false unless row.is_a?(Hash) && row["map_id"] == map_id && row["reviewed"] == true
