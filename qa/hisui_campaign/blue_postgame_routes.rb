@@ -111,11 +111,18 @@ module Hisui
       place, actor, action, fact = SCENES.fetch([args[:mission], args[:key]])
       return nil if fact && !@port.progress.fact?(fact)
       return nil if %w[stone_plate fist_plate].include?(fact) && !@inventory.has_all_story_items?([fact])
-      return nil unless reviewed?(args, place, actor, action)
+      location = encounter_site(args, place, actor, action)
+      return nil unless location
       stamp = "hisui:postgame:#{action}"
       row = @scene.call(args, action, stamp)
       return nil unless row.is_a?(Hash) && row["stamp"] == stamp && row["action"] == action &&
-                        row["confirmed"] == true && row["proof"].to_s.match?(SHA) && @verify_scene.call(args, row) == true
+                        row["confirmed"] == true && row["proof"].to_s.match?(SHA)
+      return nil unless encounter_site(args, place, actor, action) == location && @verify_scene.call(args, row) == true
+      # Cogita must still be in the reviewed scene and the Plate must remain in
+      # the bag before the consultation/report advances story progress.
+      return nil if fact && !@port.progress.fact?(fact)
+      return nil if %w[stone_plate fist_plate].include?(fact) && !@inventory.has_all_story_items?([fact])
+      return nil unless encounter_site(args, place, actor, action) == location
       {"confirmed" => true}.freeze
     end
 
