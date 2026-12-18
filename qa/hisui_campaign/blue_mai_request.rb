@@ -32,8 +32,11 @@ module Hisui
         end,
         "battle-or-capture" => lambda do |args|
           if args[:mission] == 5 && args[:key] == "alpha"
-            args[:battle_key] == "alpha_kricketune" && @port.progress.fact?("mai_munchlax") &&
-              reviewed?(args, "deertrack-heights", "Mai", "alpha") ? fallback["battle-or-capture"]&.call(args) : nil
+            if args[:battle_key] == "alpha_kricketune" && @port.progress.fact?("mai_munchlax")
+              at_reviewed_site(args, "deertrack-heights", "Mai", "alpha") do
+                fallback["battle-or-capture"]&.call(args)
+              end
+            end
           else
             fallback["battle-or-capture"]&.call(args)
           end
@@ -65,36 +68,51 @@ module Hisui
       # on the player, rather than showing the composite label as a name.
       return nil unless @port.progress.fact?("survey_rank:1") &&
                         (args[:key] != "mai-test" || @port.progress.fact?("rei_akari_pikachu")) &&
-                        args[:battle_key] == script_key && reviewed?(args, place, actor, args[:key])
+                        args[:battle_key] == script_key
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) &&
                         fight.values_at("key", "kind", "trainer", "mission") == [native_key, "trainer", name, 5] &&
                         fight["teams"] == [[{"species" => species, "level" => level}]]
-      @battles.launch_trainer(fight) == :win ? {"outcome" => "win", "battle" => script_key}.freeze : nil
+      at_reviewed_site(args, place, actor, args[:key]) do
+        @battles.launch_trainer(fight) == :win ? {"outcome" => "win", "battle" => script_key}.freeze : nil
+      end
     end
 
     def scene_evidence(args, place, actor, scene)
-      return nil unless reviewed?(args, place, actor, scene)
-      @play_scene.call(scene, args) == true ? {"confirmed" => true}.freeze : nil
+      at_reviewed_site(args, place, actor, scene) do
+        @play_scene.call(scene, args) == true ? {"confirmed" => true}.freeze : nil
+      end
     end
 
-    def reviewed?(args, place, actor, action)
+    # A battle or cutscene can yield to the native host. Do not advance the
+    # story using a confirmation from a replaced map or retired event.
+    def at_reviewed_site(args, place, actor, action)
+      before = site_identity(args, place, actor, action)
+      return nil unless before
+      result = yield
+      result if result && site_identity(args, place, actor, action) == before
+    end
+
+    def site_identity(args, place, actor, action)
       context = @port.bind(args[:map_id])
-      return false unless context && context["map_region"] == SITE_REGIONS.fetch(action) &&
+      return nil unless context && context["map_region"] == SITE_REGIONS.fetch(action) &&
                           Array(context["places"]).include?(place) &&
                           args[:place] == place && args[:actor] == actor
-      return false unless @sites.is_a?(Hash) && (@sites.keys - SITE_REGIONS.keys).empty?
+      return nil unless @sites.is_a?(Hash) && (@sites.keys - SITE_REGIONS.keys).empty?
       slots = @sites.values.map do |row|
-        return false unless row.is_a?(Hash)
+        return nil unless row.is_a?(Hash)
         row.values_at("map_id", "event_id")
       end
-      return false unless slots.uniq.size == slots.size
+      return nil unless slots.uniq.size == slots.size
       row = @sites[action]
-      return false unless row && row.values_at("owner", "mission", "step", "place", "actor", "map_id", "event_id") ==
+      return nil unless row && row.values_at("owner", "mission", "step", "place", "actor", "map_id", "event_id") ==
         [REGION, args[:mission], args[:key], place, actor, args[:map_id], args[:event_id]]
-      return false unless row["map_sha256"].to_s.match?(SHA) && row["map_sha256"] == context["map_sha256"] &&
+      return nil unless row["map_sha256"].to_s.match?(SHA) && row["map_sha256"] == context["map_sha256"] &&
                           row["proof"].to_s.match?(SHA)
-      @live.call(args[:map_id], args[:event_id]) == true && @reviewed.call(args, action) == true
+      identity = row.values_at("mission", "step", "map_id", "event_id", "map_sha256", "proof")
+                    .map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
+      return nil unless @live.call(identity[2], identity[3]) == true && @reviewed.call(args, action) == true
+      identity
     end
   end
 end
