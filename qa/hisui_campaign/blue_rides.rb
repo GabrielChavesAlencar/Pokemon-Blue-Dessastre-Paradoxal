@@ -19,13 +19,25 @@ module Hisui
 
     def activate(ride, event_key: nil)
       return :busy if @busy
+      # Acquire before any host callback can yield or trigger mount input.
+      @busy = true
+      begin
+        activate_once(ride, event_key)
+      ensure
+        @busy = false
+      end
+    end
+
+    private
+
+    def activate_once(ride, event_key)
       mode = MODE[ride]
-      return :locked unless mode && @port.progress.fact?("celestica_flute") &&
-                            @port.progress.abilities.include?("ride:#{ride}") &&
-                            (!@flute_owned || @flute_owned.call == true)
+      return :locked unless mode && ride_allowed?(ride)
       pose = @current_pose.call
-      return :blocked unless pose?(pose) && map_current?(pose[0])
+      return :blocked unless pose?(pose)
       pose = pose.dup.freeze
+      revision = current_revision(pose[0])
+      return :blocked unless revision
       surface = @cell.call(*pose)
       return :blocked unless surface.is_a?(Hash) && surface[:field] == true &&
                              surface[:protected] != true && surface[:scripted] != true
@@ -38,25 +50,30 @@ module Hisui
                 else
                   path(pose, event_key, mode, surface)
                 end
-      return :blocked unless payload
-      return :blocked unless @current_pose.call == pose && map_current?(pose[0])
-      @busy = true
-      begin
-        @apply.call(mode, pose, payload) == true ? :started : :unavailable
-      ensure
-        @busy = false
-      end
+      return :blocked unless payload && ride_allowed?(ride) &&
+                             current_revision(pose[0]) == revision && @current_pose.call == pose &&
+                             @port.bind(pose[0])&.fetch("map_sha256", nil) == revision
+      @apply.call(mode, pose, payload) == true ? :started : :unavailable
     end
 
-    private
+    def ride_allowed?(ride)
+      @port.progress.fact?("celestica_flute") &&
+        @port.progress.abilities.include?("ride:#{ride}") &&
+        (!@flute_owned || @flute_owned.call == true)
+    end
 
     def pose?(pose)
       pose.is_a?(Array) && pose.length == 4 && pose.all? { |n| n.is_a?(Integer) } &&
         pose[0].positive? && pose[1] >= 0 && pose[2] >= 0 && DIRECTIONS.include?(pose[3])
     end
 
-    def map_current?(id)
-      @port.bind(id) && (!@installed || @installed.call(id) == true)
+    def current_revision(id)
+      sha = @port.bind(id)&.fetch("map_sha256", nil)
+      return nil unless sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+      snapshot = sha.dup.freeze
+      return nil unless (!@installed || @installed.call(id) == true) &&
+                        @port.bind(id)&.fetch("map_sha256", nil) == snapshot
+      snapshot
     end
 
     def proof?(row, mode, pose)
