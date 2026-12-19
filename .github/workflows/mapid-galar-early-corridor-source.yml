@@ -1,0 +1,25 @@
+name: MapID Galar Postwick and Wedgehurst detached corridor
+on:
+  push:
+    branches: [qa/mapid-galar-early-corridor-main]
+    paths: ['qa/mapid_lab/*galar*','.github/workflows/mapid-galar-early-corridor-source.yml']
+permissions:
+  contents: read
+jobs:
+  staged:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            scripts/regions
+            server
+      - run: >-
+          PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v
+          test_galar_b01c_combined test_galar_b01c_corridor
+          test_galar_b01c_postwick_route01_seam test_galar_b01c_route01_wedgehurst_seam
+          test_galar_b01c_wedgehurst_station_doors test_galar_wedgehurst_station

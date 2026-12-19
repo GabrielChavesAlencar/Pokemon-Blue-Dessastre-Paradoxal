@@ -1,0 +1,124 @@
+{
+  "schema": "blue-mapid-galar-b01c-station-door-candidate-v1",
+  "scope": "source_only_never_mount",
+  "approved_sources": {
+    "exterior_windows_run": 47310352585,
+    "station_windows_run": 47310352585,
+    "layout_contract_commit": "5afd9678507feb08b43205af4a730eb8150f8a86"
+  },
+  "product_active": false,
+  "rail_service": false,
+  "doors": [
+    {
+      "from": 7001,
+      "approach": [
+        11,
+        12
+      ],
+      "cap": [
+        11,
+        11
+      ],
+      "look": 8,
+      "id_local_proposed": 1,
+      "mode": "action_button",
+      "commands": [
+        [
+          201,
+          [
+            0,
+            7023,
+            13,
+            16,
+            8,
+            0
+          ]
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      "enabled": false
+    },
+    {
+      "from": 7023,
+      "approach": [
+        13,
+        16
+      ],
+      "cap": [
+        13,
+        17
+      ],
+      "look": 2,
+      "id_local_proposed": 1,
+      "mode": "action_button",
+      "commands": [
+        [
+          201,
+          [
+            0,
+            7001,
+            11,
+            12,
+            2,
+            0
+          ]
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      "enabled": false
+    }
+  ],
+  "keep_blocked": [
+    [
+      7000,
+      0,
+      18
+    ],
+    [
+      7000,
+      25,
+      0
+    ],
+    [
+      7011,
+      14,
+      25
+    ],
+    [
+      7011,
+      17,
+      0
+    ],
+    [
+      7001,
+      16,
+      29
+    ],
+    [
+      7001,
+      19,
+      0
+    ],
+    [
+      7023,
+      14,
+      3
+    ],
+    [
+      7023,
+      4,
+      8
+    ],
+    [
+      7023,
+      22,
+      8
+    ]
+  ]
+}
