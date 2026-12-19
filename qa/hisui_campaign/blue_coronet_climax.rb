@@ -50,14 +50,37 @@ module Hisui
 
     def battle_step(args)
       return nil unless story_ready? && @inventory.has_all_story_items?(["red_chain"])
-      place, actor, logical, native, team = TRAINERS.fetch(args[:key])
-      return nil if args[:key] == "kamado" && !@port.progress.fact?("beni_trial")
-      return nil unless args[:battle_key] == logical && reviewed?(args, place, actor, args[:key])
+      step = args[:key].dup.freeze
+      place, actor, logical, native, team = TRAINERS.fetch(step)
+      return nil if step == "kamado" && !@port.progress.fact?("beni_trial")
+      return nil unless args[:battle_key] == logical
+      site = trainer_site(args, step, place, actor, logical)
+      return nil unless site
+      clan = @port.progress.clan.to_s.dup.freeze
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "trainer", "kind", "mission") ==
                         [native, actor, "trainer", MISSION] &&
                         fight["teams"] == [team.map { |species, level| {"species" => species, "level" => level} }]
-      @battles.launch_trainer(fight) == :win ? {"battle" => logical, "outcome" => "win"}.freeze : nil
+      return nil unless @battles.launch_trainer(fight) == :win
+      # Winning a native battle must not unlock passage in a reloaded save
+      # or an event instance other than the one that started the battle.
+      return nil unless trainer_site(args, step, place, actor, logical) == site &&
+                        story_ready? && @port.progress.clan.to_s == clan
+      return nil if step == "kamado" && !@port.progress.fact?("beni_trial")
+      {"battle" => logical, "outcome" => "win"}.freeze
+    end
+
+    def trainer_site(args, step, place, actor, logical)
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :battle_key, :map_id, :event_id]
+      identity = [MISSION, step, place, actor, logical, map_id, event_id]
+      return nil unless args.values_at(*keys) == identity
+      digest = @port.bind(map_id)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      digest = digest.dup.freeze
+      return nil unless reviewed?(args, place, actor, step) && args.values_at(*keys) == identity &&
+                        @port.bind(map_id)&.fetch("map_sha256", nil) == digest
+      [map_id, event_id, digest].freeze
     end
 
     def catch_first(args, previous)
