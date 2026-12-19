@@ -63,21 +63,40 @@ module Hisui
                           @port.progress.fact?("survey_rank:3")
         {"battle" => "irida_glaceon_eevee", "outcome" => "win"}.freeze
       when ["capture", "dusclops"]
-        return nil unless args[:battle_key] == "dusclops" && reviewed?(args, "deadwood-haunt", nil, "dusclops")
+        site = battle_site(args, "dusclops", "deadwood-haunt", nil, "dusclops", "dusclops")
+        return nil unless site
         result = previous&.call(args)
         return nil unless result.is_a?(Hash) && result["battle"] == "dusclops" && result["time"] == "night" &&
                           result["capture_confirmed"] == true && result["species"] == ["DUSCLOPS"]
+        # Use the time in the capture receipt; an overnight retry of an
+        # already-completed capture need not wait for night again.
+        return nil unless battle_site(args, "dusclops", "deadwood-haunt", nil, "dusclops", "dusclops") == site &&
+                          @port.progress.completed.include?(9)
         result
       when ["ride", "cross"]
         crossing(args)
       when ["battle", "rescue"]
         rescue_firespit(args)
       when ["noble", "quell"]
-        return nil unless args[:battle_key] == "noble_arcanine" &&
-                          %w[firespit_sisters balm:arcanine].all? { |k| @port.progress.fact?(k) } &&
-                          reviewed?(args, "molten-arena", "Arcanine", "quell-arcanine") && @balms_ready.call(args) == true
-        previous&.call(args)
+        quell_arcanine(args, previous)
       end
+    end
+
+    def quell_arcanine(args, previous)
+      site = arcanine_site(args)
+      return nil unless site && arcanine_ready? && @balms_ready.call(args) == true && arcanine_site(args) == site
+      result = previous&.call(args)
+      return nil unless result && arcanine_site(args) == site && arcanine_ready?
+      result
+    end
+
+    def arcanine_site(args)
+      battle_site(args, "quell", "molten-arena", "Arcanine", "noble_arcanine", "quell-arcanine")
+    end
+
+    def arcanine_ready?
+      progress = @port.progress
+      progress.completed.include?(9) && %w[firespit_sisters balm:arcanine].all? { |key| progress.fact?(key) }
     end
 
     def planned_scene(args, key)
