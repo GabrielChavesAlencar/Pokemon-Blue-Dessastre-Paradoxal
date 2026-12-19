@@ -576,10 +576,29 @@ module Hisui
     # transaction on a later live story interaction before the host checks
     # prerequisites, so needing that item cannot stall the next step forever.
     def story_preflight(args, progress)
-      return false unless live_event?(args[:map_id], args[:event_id])
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      identity = story_source(map_id, event_id)
+      return false unless identity && live_event?(map_id, event_id)
       result = @inventory.flush_rewards
       save_in_memory if result.value?(:applied)
-      live_event?(args[:map_id], args[:event_id]) && callback(:story_ready).call(args, progress) == true
+      # An inventory write or readiness callback may yield. Do not launch a
+      # battle, award an item or run dialogue from the event we just left.
+      return false unless story_source(map_id, event_id) == identity && live_event?(map_id, event_id)
+      return false unless callback(:story_ready).call(args, progress) == true
+      live_event?(map_id, event_id) && story_source(map_id, event_id) == identity
+    end
+
+    def story_source(map_id, event_id)
+      map = @port.bind(map_id)
+      row = record("story_bindings", Hash)[[map_id, event_id]]
+      return nil unless map && row.is_a?(Hash) && row["owner"] == REGION
+      sha = map["map_sha256"]
+      return nil unless sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/) &&
+                        row["proof"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                        (!row.key?("map_sha256") || row["map_sha256"] == sha) &&
+                        Array(map["places"]).include?(row["place"])
+      fields = %w[owner mission step place actor native_story_route proof].freeze
+      (row.values_at(*fields) + [sha]).map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
     end
 
     # A player may also return to the original reward NPC after clearing
