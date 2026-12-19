@@ -1,0 +1,29 @@
+name: Kalos KA02 - conferir as grades até Santalune
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/kalos-ka02-route1-aquacorde.yml
+      - docs/kalos/KA02_ROTA1_AQUACORDE_TILES.json
+      - docs/kalos/KA02_ROTA2_FLORESTA_TILES.json
+      - docs/kalos/KA02_ROTA3_SANTALUNE_TILES.json
+      - tests/test_kalos_route1_aquacorde_layouts.py
+permissions:
+  contents: read
+jobs:
+  detached-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Confirmar escopo e ligações simbólicas
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          expected="$(printf '%s\n' .github/workflows/kalos-ka02-route1-aquacorde.yml docs/kalos/KA02_ROTA1_AQUACORDE_TILES.json docs/kalos/KA02_ROTA1_AQUACORDE_TILES.md docs/kalos/KA02_ROTA2_FLORESTA_TILES.json docs/kalos/KA02_ROTA2_FLORESTA_TILES.md docs/kalos/KA02_ROTA3_SANTALUNE_TILES.json docs/kalos/KA02_ROTA3_SANTALUNE_TILES.md tests/test_kalos_route1_aquacorde_layouts.py)"
+          test "$actual" = "$expected"
+          python3 -m unittest discover -s tests -p test_kalos_route1_aquacorde_layouts.py
