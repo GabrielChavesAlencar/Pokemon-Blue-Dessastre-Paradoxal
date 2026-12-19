@@ -120,24 +120,46 @@ module Hisui
     end
 
     def restore_wall(args)
-      return nil unless @port.progress.fact?("wall_fragment") &&
-                        reviewed?(args, "solaceon-ruins", "Calaba", "restore-wall")
+      site = event_site(args, "restore-wall", "solaceon-ruins", "Calaba", "restore-wall")
+      return nil unless site && @port.progress.fact?("wall_fragment")
       result = @inventory.return_wall_fragment(args)
       return nil unless %i[applied already_applied].include?(result) &&
-                        confirmed_scene(args, "solaceon-ruins", "Calaba", "restore-wall")
+                        event_site(args, "restore-wall", "solaceon-ruins", "Calaba", "restore-wall") == site &&
+                        confirmed_scene(args, "solaceon-ruins", "Calaba", "restore-wall") &&
+                        event_site(args, "restore-wall", "solaceon-ruins", "Calaba", "restore-wall") == site
       {"item_received" => true}.freeze
     end
 
     def calm_ursaluna(args)
-      return nil unless args[:battle_key] == "ursaluna" && reviewed?(args, "sludge-mound", "Ursaluna", "calm-ursaluna")
-      return nil unless roster?(args[:fight], "ursaluna_warden", "wild_story", "Ursaluna", "URSALUNA", 26)
+      site = event_site(args, "calm-ursaluna", "sludge-mound", "Ursaluna", "calm-ursaluna", "ursaluna")
+      return nil unless site && roster?(args[:fight], "ursaluna_warden", "wild_story", "Ursaluna", "URSALUNA", 26)
       species = @battles.species_for("URSALUNA")
-      return nil unless species
+      return nil unless species &&
+                        event_site(args, "calm-ursaluna", "sludge-mound", "Ursaluna", "calm-ursaluna", "ursaluna") == site
       result = @duel.call(args, species, 26, capture_allowed: false)
       return nil unless result.is_a?(Hash) && result["policy"] == "no_capture" &&
                         result["outcome"] == "win" && result["species"] == "URSALUNA" &&
-                        result["proof"].to_s.match?(SHA) && @verify_duel.call(args, result) == true
+                        result["proof"].to_s.match?(SHA) && @verify_duel.call(args, result) == true &&
+                        event_site(args, "calm-ursaluna", "sludge-mound", "Ursaluna", "calm-ursaluna", "ursaluna") == site &&
+                        @port.progress.completed.include?(7)
       {"battle" => "ursaluna", "outcome" => "win"}.freeze
+    end
+
+    def event_site(args, key, place, actor, action, battle = nil)
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :map_id, :event_id]
+      identity = [MISSION, key, place, actor, map, event]
+      if battle
+        keys.push(:battle_key)
+        identity.push(battle)
+      end
+      return nil unless args.values_at(*keys) == identity
+      digest = @port.bind(map)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      digest = digest.dup.freeze
+      return nil unless reviewed?(args, place, actor, action) && args.values_at(*keys) == identity &&
+                        @port.bind(map)&.fetch("map_sha256", nil) == digest
+      [map, event, digest].freeze
     end
 
     def roster?(row, key, kind, name, species, level)
