@@ -38,9 +38,14 @@ module Hisui
       return nil unless @port.progress.completed.include?(7)
       if SCENES.key?(args[:key]) && %w[dialogue scene].include?(kind)
         place, actor, action, fact = SCENES.fetch(args[:key])
+        step = args[:key].dup.freeze
+        site = event_site(args, step, place, actor, action)
+        return nil unless site
         return nil if fact && !@port.progress.fact?(fact)
         return nil unless confirmed_scene(args, place, actor, action)
         return nil if action == "prepare_lilligant_balms" && @balms_ready.call(args) != true
+        return nil unless event_site(args, step, place, actor, action) == site && @port.progress.completed.include?(7)
+        return nil if fact && !@port.progress.fact?(fact)
         return {"confirmed" => true}.freeze
       end
       case [kind, args[:key]]
@@ -128,11 +133,18 @@ module Hisui
     end
 
     def coin(args)
-      return nil unless @port.progress.fact?("survey_rank:2") && args[:battle_key] == "coin_toxicroak" &&
-                        reviewed?(args, "crimson-bandit-camp", "Coin", "recover-fragment")
+      site = coin_site(args)
+      return nil unless site && @port.progress.fact?("survey_rank:2")
       fight = args[:fight]
       return nil unless roster?(fight, "coin_ruins", "trainer", "Coin", "TOXICROAK", 23)
-      @battles.launch_trainer(fight) == :win ? {"battle" => "coin_toxicroak", "outcome" => "win"}.freeze : nil
+      return nil unless @battles.launch_trainer(fight) == :win
+      return nil unless coin_site(args) == site && @port.progress.completed.include?(7) &&
+                        @port.progress.fact?("survey_rank:2")
+      {"battle" => "coin_toxicroak", "outcome" => "win"}.freeze
+    end
+
+    def coin_site(args)
+      event_site(args, "recover-fragment", "crimson-bandit-camp", "Coin", "recover-fragment", "coin_toxicroak")
     end
 
     def restore_wall(args)
