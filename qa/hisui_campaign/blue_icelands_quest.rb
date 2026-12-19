@@ -58,9 +58,13 @@ module Hisui
         # after the landing and handover agree on the same installed site.
         checked_scene(args, "avaluggs-legacy", nil, action, expected: site) ? {"item_received" => true}.freeze : nil
       when ["scene", "prepare-balms"]
-        return nil unless @port.progress.fact?("eternal_ice") && @inventory.has_all_story_items?(["eternal_ice"]) &&
-                          checked_scene(args, "icepeak-arena", "Gaeric", "prepare_avalugg_balms") &&
-                          @balms_ready.call(args) == true
+        action = "prepare_avalugg_balms"
+        site = scene_site(args, "icepeak-arena", "Gaeric", action)
+        return nil unless site && @port.progress.fact?("eternal_ice") &&
+                          @inventory.has_all_story_items?(["eternal_ice"]) &&
+                          checked_scene(args, "icepeak-arena", "Gaeric", action, expected: site) &&
+                          @balms_ready.call(args) == true &&
+                          scene_site(args, "icepeak-arena", "Gaeric", action) == site
         {"confirmed" => true}.freeze
       when ["noble", "quell"]
         return nil unless args[:battle_key] == "noble_avalugg" &&
@@ -83,9 +87,8 @@ module Hisui
     end
 
     def open_temple(args)
-      return nil unless reviewed?(args, "snowpoint-temple", "Sabi", "statue_doors")
-      map_sha = map_digest(args)
-      return nil unless map_sha
+      site = scene_site(args, "snowpoint-temple", "Sabi", "statue_doors")
+      return nil unless site
       rows = @door_receipts.call(args)
       return nil unless rows.is_a?(Array) && rows.length == DOORS.length
       valid = rows.each_with_index.all? do |row, i|
@@ -96,7 +99,13 @@ module Hisui
       # These receipts never open the separately gated Regigigas basement.
       return nil unless valid && rows.map { |row| row.fetch("proof") }.uniq.length == DOORS.length &&
                         rows.none? { |row| row["regigigas_door_opened"] == true } &&
-                        @verify_doors.call(args, rows) == true && map_digest(args) == map_sha
+                        @verify_doors.call(args, rows) == true
+      # Checking all three doors can leave the starting floor. Match the
+      # original event arguments and installed revision without requiring live
+      # presence at the entrance after a verified traversal.
+      keys = [:mission, :key, :map_id, :event_id, :place, :actor]
+      return nil unless args.values_at(*keys) == site.first(keys.length) && map_digest(args) == site.last &&
+                        @port.progress.completed.include?(11)
       {"confirmed" => true}.freeze
     end
 
