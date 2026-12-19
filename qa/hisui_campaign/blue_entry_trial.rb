@@ -62,41 +62,59 @@ module Hisui
     private
 
     def camp_evidence(args, handler)
-      return nil unless handler && @port.progress.fact?("volo-togepi") && field_point?(args)
+      return nil unless handler && @port.progress.fact?("volo-togepi")
+      point = field_point(args)
+      return nil unless point
       evidence = handler.call(args)
       return nil unless evidence.is_a?(Hash) && evidence["confirmed"] == true &&
-                        evidence["expedition"] == "obsidian"
+                        evidence["expedition"] == "obsidian" && field_point(args) == point
       evidence
     end
 
     def capture_evidence(args, handler)
       key, species, method = TRIAL_CATCHES.fetch(args[:key])
-      return nil unless args[:place] == "aspiration-hill" && args[:battle_key] == key &&
-                        handler && field_point?(args)
+      return nil unless args[:place] == "aspiration-hill" && args[:battle_key] == key && handler
+      point = field_point(args)
+      return nil unless point
       evidence = handler.call(args)
       return nil unless evidence.is_a?(Hash) && evidence["battle"] == key &&
                         evidence["capture_confirmed"] == true &&
-                        evidence["species"] == [species] && evidence["mode"] == method
+                        evidence["species"] == [species] && evidence["mode"] == method &&
+                        field_point(args) == point
       evidence
     end
 
-    def field_point?(args)
-      place, mode, species = FIELD_POINTS.fetch(args[:key])
-      return false unless @field_points.is_a?(Hash) && @verify_field_point.respond_to?(:call) &&
+    def field_point(args)
+      step = args[:key]
+      roles = FIELD_POINTS[step]
+      return nil unless roles
+      place, mode, species = roles
+      return nil unless @field_points.is_a?(Hash) && @verify_field_point.respond_to?(:call) &&
                           @field_points.keys.sort == FIELD_POINTS.keys.sort
       slots = @field_points.values.map do |point|
-        return false unless point.is_a?(Hash)
+        return nil unless point.is_a?(Hash)
         point.values_at("map_id", "event_id")
       end
-      return false unless slots.uniq.size == FIELD_POINTS.size
-      row = @field_points.fetch(args[:key])
+      return nil unless slots.uniq.size == FIELD_POINTS.size
+      row = @field_points.fetch(step)
+      keys = %w[owner mission step place map_id event_id mode species map_sha256 proof].freeze
+      fingerprint = snapshot(row.values_at(*keys))
+      identity = snapshot(args.values_at(:map_id, :event_id, :key, :place, :battle_key))
       context = @port.bind(args[:map_id])
-      return false unless args[:place] == place && context && context["map_region"] == "obsidian" &&
+      return nil unless args[:place] == place && context && context["map_region"] == "obsidian" &&
                           row.values_at("owner", "mission", "step", "place", "map_id", "event_id", "mode", "species") ==
                             [REGION, 2, args[:key], place, args[:map_id], args[:event_id], mode, species] &&
                           row["map_sha256"].to_s.match?(SHA) && row["map_sha256"] == context["map_sha256"] &&
                           row["proof"].to_s.match?(SHA) && witnessed?(args)
-      @verify_field_point.call(args, row) == true
+      return nil unless @verify_field_point.call(args, row) == true &&
+                        @field_points[step].is_a?(Hash) && @field_points[step].values_at(*keys) == fingerprint &&
+                        args.values_at(:map_id, :event_id, :key, :place, :battle_key) == identity &&
+                        @port.bind(identity.first)&.fetch("map_sha256", nil) == fingerprint[-2]
+      [identity, fingerprint].freeze
+    end
+
+    def snapshot(values)
+      values.map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
     end
 
     def scene_evidence(args)
