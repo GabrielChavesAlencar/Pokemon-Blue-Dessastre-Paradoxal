@@ -19,10 +19,22 @@ module Hisui
     end
 
     def grant(region, key, choice)
+      return :blocked if @busy
+      @busy = true
+      begin
+        grant_once(region, key, choice)
+      ensure
+        @busy = false
+      end
+    end
+
+    private
+
+    def grant_once(region, key, choice)
       native = SPECIES[choice]
       return :blocked unless region == REGION && key == KEY && native && @permit.call == true
       player, global = $player, $PokemonGlobal
-      return :blocked if @busy || !global || !player ||
+      return :blocked if !global || !player ||
                          !player.respond_to?(:party_full?) || !player.respond_to?(:party)
       party = player.party
       return :blocked unless party.is_a?(Array)
@@ -31,7 +43,7 @@ module Hisui
       prior = previous && previous["starter_grant"]
       if prior
         return :state_invalid unless prior.is_a?(Hash) && prior["stamp"] == KEY &&
-                                      prior["level"] == LEVEL && SPECIES.value?(prior["species"].to_s.to_sym)
+                                      prior["level"] == LEVEL && SPECIES.values.any? { |id| id.to_s == prior["species"] }
         return prior["species"] == native.to_s ? :already_applied_same_species : :conflicting_starter
       end
       return :party_full if player.party_full?
@@ -43,7 +55,6 @@ module Hisui
         return :unbound_species
       end
 
-      @busy = true
       mon = nil
       committed = false
       begin
@@ -60,23 +71,16 @@ module Hisui
         committed = true
         :applied
       ensure
-        begin
-          # Remove ONLY this newly created object if the host returned a partial
-          # addition; do not touch an existing Pokémon of the same species.
-          if mon && !committed
-            party.delete_if { |existing| existing.equal?(mon) }
-          end
-        ensure
-          @busy = false
-        end
+        # Remove ONLY this newly created object if the host returned a partial
+        # addition; do not touch an existing Pokémon of the same species.
+        party.delete_if { |existing| existing.equal?(mon) } if mon && !committed
       end
     end
 
-    private
-
     def current_party?(player, global, party, previous)
       @permit.call == true && $player.equal?(player) && $PokemonGlobal.equal?(global) &&
-        player.party.equal?(party) && global.instance_variable_get(SLOT).equal?(previous)
+        player.party.equal?(party) && global.instance_variable_get(SLOT).equal?(previous) &&
+        (previous.nil? || previous["starter_grant"].nil?)
     end
   end
 end
