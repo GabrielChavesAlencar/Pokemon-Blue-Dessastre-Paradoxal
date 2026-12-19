@@ -83,24 +83,42 @@ module Hisui
     end
 
     def battle_step(args)
-      key = args[:key]
+      key = args[:key].dup.freeze
       place, actor, script, fight_key, party = FIGHTS.fetch(key)
-      return nil unless args[:battle_key] == script && reviewed?(args, place, actor, key)
+      site = battle_site(args, key, place, actor, script)
+      return nil unless site
       fight = args[:fight]
       teams = [party.map { |species, level| {"species" => species, "level" => level} }]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "trainer", "kind", "mission") ==
                         [fight_key, actor, "trainer", MISSION] && fight["teams"] == teams
       if key == "second-melli"
         return nil unless @port.progress.abilities.include?("ride:sneasler") &&
-                          @traverse_verified.call(args, "sneasler_moonview_climb_and_return") == true
+                          @traverse_verified.call(args, "sneasler_moonview_climb_and_return") == true &&
+                          battle_site(args, key, place, actor, script) == site
         row = @three_on_one.call(args, fight)
         return nil unless row.is_a?(Hash) && row["format"] == "1v3" && row["battle"] == fight_key &&
                           row["outcome"] == "win" && row["proof"].to_s.match?(SHA) &&
-                          @verify_three_on_one.call(args, row) == true
+                          @verify_three_on_one.call(args, row) == true &&
+                          @port.progress.abilities.include?("ride:sneasler")
       else
         return nil unless @battles.launch_trainer(fight) == :win
       end
+      return nil unless battle_site(args, key, place, actor, script) == site &&
+                        @port.progress.completed.include?(10)
       {"battle" => script, "outcome" => "win"}.freeze
+    end
+
+    def battle_site(args, key, place, actor, script)
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :battle_key, :map_id, :event_id]
+      identity = [MISSION, key, place, actor, script, map, event]
+      return nil unless args.values_at(*keys) == identity
+      digest = @port.bind(map)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      digest = digest.dup.freeze
+      return nil unless reviewed?(args, place, actor, key) && args.values_at(*keys) == identity &&
+                        @port.bind(map)&.fetch("map_sha256", nil) == digest
+      [map, event, digest].freeze
     end
 
     def confirmed_scene(args, place, actor, action)
