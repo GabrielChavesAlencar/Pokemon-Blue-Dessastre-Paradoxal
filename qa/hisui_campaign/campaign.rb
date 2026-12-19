@@ -547,7 +547,7 @@ module Hisui
       src = @catalog.music
       contexts = src.fetch("contexts")
       battle_config = contexts[battle_context.to_s]
-      config = battle_config || contexts[context.to_s] || {}
+      config = battle_config || field_config(contexts, context)
       symbol = legendary && config.fetch("battle_by_event", {})[legendary.to_s]
       symbol ||= intro_noble && config.fetch("intro_by_species", {})[intro_noble.to_s]
       phase = %w[day night dawn deep_night].include?(time.to_s) ? time.to_s : "day"
@@ -568,6 +568,24 @@ module Hisui
     end
 
     private
+
+    # Some interiors (such as the lodgings) explicitly share their town's
+    # field cue. Follow only catalog references; cycles and missing targets
+    # leave the host's original music in control.
+    def field_config(contexts, context)
+      visited = {}
+      key = context.to_s
+      loop do
+        return {} if key.empty? || visited[key]
+        visited[key] = true
+        row = contexts[key]
+        return {} unless row.is_a?(Hash)
+        return row unless row.key?("inherit")
+        parent = row["inherit"]
+        return {} unless parent.is_a?(String)
+        key = parent
+      end
+    end
 
     def verified_local?(row)
       return false unless row.is_a?(Hash) && row["licensed"] == true && row["path"].is_a?(String) &&
