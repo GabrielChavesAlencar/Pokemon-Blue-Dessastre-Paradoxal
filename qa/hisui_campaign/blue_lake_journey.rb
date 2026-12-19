@@ -93,7 +93,24 @@ module Hisui
       elsif args[:place] == cave && @port.progress.fact?("lake_open:#{lake}") &&
             reviewed?(map, event, cave, "lake_#{kind}:#{lake}")
         if kind == "battle-or-capture" && args[:key] == "alpha" && args[:battle_key] == alpha
-          previous&.call(args)
+          action = "lake_battle-or-capture:#{lake}"
+          sha = reviewed_revision(map, event, cave, action)
+          return nil unless sha
+          progress = @port.progress
+          clan = progress.clan
+          return nil unless clan && progress.completed.include?(13) && progress.fact?("clan_ally") &&
+                            progress.fact?("lake_open:#{lake}")
+          clan = clan.to_s.dup.freeze
+          result = previous&.call(args)
+          # Keep the battle receipt at its original lake and save branch. The
+          # next event must not unlock if a native callback replaced either.
+          return nil unless result && reviewed_revision(map, event, cave, action) == sha &&
+                            args.values_at(:mission, :key, :place, :map_id, :event_id, :battle_key) ==
+                              [mission, "alpha", cave, map, event, alpha]
+          progress = @port.progress
+          return nil unless progress.clan.to_s == clan && progress.completed.include?(13) &&
+                            progress.fact?("clan_ally") && progress.fact?("lake_open:#{lake}")
+          result
         elsif kind == "trial" && args[:key] == "trial" && @port.progress.fact?("resolved:#{alpha}")
           previous&.call(args)
         end
