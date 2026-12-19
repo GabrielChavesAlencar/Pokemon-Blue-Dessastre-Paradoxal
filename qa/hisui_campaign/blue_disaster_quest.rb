@@ -40,19 +40,32 @@ module Hisui
     def exile_step(args, kind)
       return nil unless @port.progress.completed.include?(12)
       return ally(args) if kind == "choice" && args[:key] == "ally"
-      row = SCENES[args[:key]]
+      key = args[:key]
+      row = SCENES[key]
       return nil unless row && %w[scene dialogue].include?(kind)
       place, actor, action = row
-      return nil unless reviewed?(args, place, actor, action)
-      return nil if %w[lian mai retreat cogita].include?(args[:key]) && !@port.progress.fact?("jubilife_banished")
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :map_id, :event_id]
+      identity = [13, key.dup.freeze, place, actor, map, event]
+      return nil unless args.values_at(*keys) == identity
+      digest = map_digest(args)
+      return nil unless digest && reviewed?(args, place, actor, action) &&
+                        args.values_at(*keys) == identity && map_digest(args) == digest
+      needs_exile = %w[lian mai retreat cogita].include?(key)
+      return nil if needs_exile && !@port.progress.fact?("jubilife_banished")
       proof = scene_receipt(args, action)
-      return nil unless proof
-      if %w[banishment retreat].include?(args[:key])
-        # Escort scenes deliberately end on a different map.
+      return nil unless proof && args.values_at(*keys) == identity
+      if %w[banishment retreat].include?(identity[1])
+        # Escort scenes deliberately end on a different map; validate the
+        # destination receipt without requiring the player to remain at source.
         return nil unless proof["arrived"] == true && proof["safe_exit"] == true && @verify_escort.call(args, proof) == true
       else
         return nil unless reviewed?(args, place, actor, action)
       end
+      return nil unless args.values_at(*keys) == identity && map_digest(args) == digest
+      progress = @port.progress
+      return nil unless progress.completed.include?(12)
+      return nil if needs_exile && !progress.fact?("jubilife_banished")
       {"confirmed" => true}.freeze
     end
 
