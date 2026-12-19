@@ -73,12 +73,28 @@ module Hisui
     end
 
     def readmit(args)
-      return nil unless [14, 15, 16].all? { |id| @port.progress.completed.include?(id) } &&
-                        @port.progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"]) &&
-                        reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife")
-      return nil unless scene_receipt(args, "readmit_jubilife") &&
-                        reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife")
+      site = readmission_site(args)
+      return nil unless site && readmission_ready? && readmission_site(args) == site
+      return nil unless scene_receipt(args, "readmit_jubilife") && readmission_ready? &&
+                        readmission_site(args) == site
       {"confirmed" => true}.freeze
+    end
+
+    def readmission_ready?
+      progress = @port.progress
+      [14, 15, 16].all? { |id| progress.completed.include?(id) } &&
+        progress.fact?("red_chain") && @inventory.has_all_story_items?(["red_chain"])
+    end
+
+    def readmission_site(args)
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :map_id, :event_id]
+      identity = [17, "rejoin", "galaxy-hall-1f", "Cyllene", map, event]
+      return nil unless args.values_at(*keys) == identity
+      digest = map_digest(args)
+      return nil unless digest && reviewed?(args, "galaxy-hall-1f", "Cyllene", "readmit_jubilife") &&
+                        args.values_at(*keys) == identity && map_digest(args) == digest
+      [map, event, digest].freeze
     end
 
     def scene_receipt(args, action)
