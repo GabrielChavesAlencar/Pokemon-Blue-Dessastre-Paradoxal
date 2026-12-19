@@ -24,8 +24,15 @@ module Hisui
     # Called after a real regional story event. Unclaimed rewards remain
     # in Progress across a retry; the native receipt must live with the bag.
     def flush_rewards(labels: nil)
-      return {} unless @port.bind(@current_map.call)
-      @rewards.deliver(labels: labels)
+      return {}.freeze if @reward_origin
+      origin = inventory_origin
+      return {}.freeze unless origin
+      @reward_origin = origin
+      begin
+        @rewards.deliver(labels: labels)
+      ensure
+        @reward_origin = nil
+      end
     end
 
     def after_commit(_args, _result)
@@ -54,7 +61,8 @@ module Hisui
         slot = [map_id, event_id].freeze
         row = @pickups[slot]
         placement = pickup_identity(slot, row)
-        return :blocked unless placement && @verify_pickup.call(row) == true
+        origin = inventory_origin(map_id)
+        return :blocked unless placement && origin && @verify_pickup.call(row) == true
         key, item, cadence, count = placement.values_at("key", "item", "cadence", "count")
         id = item_id(item)
         return :unbound_item unless id && count.is_a?(Integer) && count.between?(1, 20)
@@ -68,7 +76,7 @@ module Hisui
                                @verify_pickup.call(live_row) == true && item_id(item) == id
         return :cycle_unverified if cadence == "cycle" && @epoch.call(live_row) != generation
         return :blocked unless pickup_identity(slot, @pickups[slot]) == placement
-        outcome = exchange("pickup:#{key}:#{generation}", {}, {id => count})
+        outcome = exchange("pickup:#{key}:#{generation}", {}, {id => count}, origin: origin)
         [:applied, :already_applied, :bag_full].include?(outcome) ? outcome : :unavailable
       ensure
         @busy = false
@@ -81,9 +89,11 @@ module Hisui
                                  args[:place] == "solaceon-ruins" && args[:actor] == "Calaba" &&
                                  @current_map.call == args[:map_id] && @port.bind(args[:map_id]) &&
                                  @port.progress.fact?("wall_fragment")
+      origin = inventory_origin(args[:map_id])
+      return :unavailable unless origin
       id = item_id("wall_fragment")
       return :unbound_item unless id
-      exchange("story:8:restore-wall:fragment-return", {id => 1}, {})
+      exchange("story:8:restore-wall:fragment-return", {id => 1}, {}, origin: origin)
     end
 
     def use_red_chain_once(args)
@@ -91,19 +101,23 @@ module Hisui
                                  args[:place] == "temple-of-sinnoh" && args[:battle_key] == "first_legend" &&
                                  @current_map.call == args[:map_id] && @port.bind(args[:map_id]) &&
                                  @port.progress.fact?("red_chain")
+      origin = inventory_origin(args[:map_id])
+      return :unavailable unless origin
       id = item_id("red_chain")
       return :unbound_item unless id
-      exchange("story:17:first:red_chain", {id => 1}, {})
+      exchange("story:17:first:red_chain", {id => 1}, {}, origin: origin)
     end
 
     def cogita_wood(args)
       return nil unless args[:mission] == 26 && args[:key] == "wood" && args[:place] == "cogita-tent" &&
                         @current_map.call == args[:map_id] && @port.bind(args[:map_id])
+      origin = inventory_origin(args[:map_id])
+      return nil unless origin
       wood, plate = item_id("wood"), item_id("pixie_plate")
       return nil unless wood && plate && wood != plate
       # The Pixie Plate is excluded from automatic rewards. Retrying this
       # transaction uses the same receipt rather than charging wood twice.
-      result = exchange("story:26:wood:pixie_plate", {wood => 3}, {plate => 1})
+      result = exchange("story:26:wood:pixie_plate", {wood => 3}, {plate => 1}, origin: origin)
       return nil unless [:applied, :already_applied].include?(result)
       {"bag" => {"wood" => 3}.freeze, "trade_confirmed" => true}.freeze
     end
@@ -141,7 +155,7 @@ module Hisui
     end
 
     def issue_reward(owner, stamp, item, count)
-      return :unavailable unless owner == REGION && @port.bind(@current_map.call)
+      return :unavailable unless owner == REGION && @reward_origin && inventory_origin == @reward_origin
       # HS01 handoff and normal starter scene are alternative routes to the
       # same reward. Their receipts intentionally canonicalize to one key.
       return issue_reward(owner, "mission:2:0:starter:poke_ball:20", item, count) if stamp == "mission:2:hs01-reward:poke_ball:20"
@@ -162,7 +176,7 @@ module Hisui
       if label == "hisui_pokedex" && mission == 3 && key == "dex" && count == 1
         return :already_applied if owned?(item, 1)
       end
-      exchange("story:#{mission}:#{key}:#{label}", {}, {item => count})
+      exchange("story:#{mission}:#{key}:#{label}", {}, {item => count}, origin: @reward_origin)
     end
 
     def item_id(key)
@@ -181,7 +195,19 @@ module Hisui
       amount.is_a?(Integer) && amount >= count
     end
 
-    def exchange(receipt, take, give)
+    def inventory_origin(required_id = nil)
+      id = @current_map.call
+      return nil if required_id && id != required_id
+      row = @port.bind(id)
+      sha = row&.fetch("map_sha256", nil)
+      [id, sha.dup.freeze].freeze if sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+    end
+
+    def exchange(receipt, take, give, origin:)
+      # Item resolution and reward verification may outlive a reload or
+      # transfer. Leave the original receipt pending rather than touch a
+      # different map's inventory context.
+      return :unavailable unless origin && inventory_origin(origin.first) == origin
       @inventory_exchange.call(region: REGION, receipt: receipt, take: take.freeze, give: give.freeze)
     end
   end
