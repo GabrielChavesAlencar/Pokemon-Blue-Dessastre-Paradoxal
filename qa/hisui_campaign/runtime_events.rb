@@ -7,7 +7,13 @@ module Hisui
   class ZoneGrid
     KINDS = %w[wild safe no_encounters].freeze
 
-    def initialize(width:, height:, rows:)
+    attr_reader :map_sha256
+
+    def initialize(width:, height:, rows:, map_sha256: nil)
+      unless map_sha256.nil? || (map_sha256.is_a?(String) && map_sha256.match?(/\A[0-9a-f]{64}\z/))
+        raise ArgumentError, "invalid reviewed map revision"
+      end
+      @map_sha256 = map_sha256&.dup&.freeze
       raise ArgumentError, "invalid grid size" unless width.is_a?(Integer) && width > 0 &&
                                                      height.is_a?(Integer) && height > 0
       raise ArgumentError, "invalid grid rows" unless rows.is_a?(Hash)
@@ -65,7 +71,11 @@ module Hisui
       return :hisui_suppressed unless step_token.is_a?(Integer)
       return :hisui_suppressed if @last_step_token && step_token <= @last_step_token
       @last_step_token = step_token
-      location = @grids[map_id]&.at(x, y)
+      grid = @grids[map_id]
+      return :hisui_suppressed unless grid
+      revision = grid.map_sha256 if grid.respond_to?(:map_sha256)
+      return :hisui_suppressed if revision && map["map_sha256"] != revision
+      location = grid.at(x, y)
       return :hisui_suppressed unless location && location.fetch(:kind) == "wild"
 
       # The species resolver and native Repel check can call back into
