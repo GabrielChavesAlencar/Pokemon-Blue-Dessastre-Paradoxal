@@ -57,7 +57,8 @@ module Hisui
     def landed(map_id:, x:, y:, surface:, mode:, time:, has_party:,
                step_token:, moved:, passable:, busy: false, encounter_disabled: false,
                encounter_guard: nil)
-      return :pass_to_base unless @port.bind(map_id)
+      map = @port.bind(map_id)
+      return :pass_to_base unless map
       return :hisui_suppressed if @dispatching || busy || encounter_disabled ||
                                   moved != true || passable != true || step_token.nil?
       # The engine must send a monotonic movement token, not a map/frame coordinate.
@@ -67,21 +68,31 @@ module Hisui
       location = @grids[map_id]&.at(x, y)
       return :hisui_suppressed unless location && location.fetch(:kind) == "wild"
 
-      @serial += 1
-      intent = @port.player_step(map_id: map_id, area: location.fetch(:area), surface: surface,
-                                 step_serial: @serial, moved: true, has_party: has_party,
-                                 time: time, mode: mode)
-      return :hisui_suppressed unless intent.fetch(:operation) == :wild_battle_intent
-      return :hisui_suppressed if encounter_guard && encounter_guard.call(intent) != true
-
+      # The species resolver and native Repel check can call back into
+      # movement before battle launch. Own the entire roll, not only launch.
+      map_proof = binding_identity(map)
       @dispatching = true
       begin
+        @serial += 1
+        intent = @port.player_step(map_id: map_id, area: location.fetch(:area), surface: surface,
+                                   step_serial: @serial, moved: true, has_party: has_party,
+                                   time: time, mode: mode)
+        return :hisui_suppressed unless intent.fetch(:operation) == :wild_battle_intent
+        return :hisui_suppressed if encounter_guard && encounter_guard.call(intent) != true
+        current = @port.bind(map_id)
+        return :hisui_suppressed unless current && binding_identity(current) == map_proof
         accepted = @launch_wild.call(intent.fetch(:native_species), intent.fetch(:encounter).fetch(:level),
                                      intent.fetch(:encounter))
         accepted == true ? :hisui_battle_dispatched : :hisui_suppressed
       ensure
         @dispatching = false
       end
+    end
+    private
+
+    def binding_identity(map)
+      map.values_at("owner", "proof", "map_sha256", "map_region", "setting")
+         .map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
     end
   end
 
