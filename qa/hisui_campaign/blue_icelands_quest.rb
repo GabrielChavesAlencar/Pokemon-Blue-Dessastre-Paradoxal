@@ -56,7 +56,9 @@ module Hisui
                           @glide_verified.call(args, "snowpoint_roof_to_avaluggs_legacy_and_return") == true
         # The unique item is delivered through the existing reward queue,
         # after the landing and handover agree on the same installed site.
-        checked_scene(args, "avaluggs-legacy", nil, action, expected: site) ? {"item_received" => true}.freeze : nil
+        return nil unless checked_scene(args, "avaluggs-legacy", nil, action, expected: site) &&
+                          @port.progress.abilities.include?("ride:braviary")
+        {"item_received" => true}.freeze
       when ["scene", "prepare-balms"]
         action = "prepare_avalugg_balms"
         site = scene_site(args, "icepeak-arena", "Gaeric", action)
@@ -67,14 +69,30 @@ module Hisui
                           scene_site(args, "icepeak-arena", "Gaeric", action) == site
         {"confirmed" => true}.freeze
       when ["noble", "quell"]
-        return nil unless args[:battle_key] == "noble_avalugg" &&
-                          %w[eternal_ice balm:avalugg].all? { |k| @port.progress.fact?(k) } &&
-                          reviewed?(args, "icepeak-arena", "Avalugg", "quell_avalugg") && @balms_ready.call(args) == true
-        previous&.call(args)
+        quell_avalugg(args, previous)
       when ["dialogue", "report"]
         return nil unless @port.progress.fact?("noble_avalugg")
         checked_scene(args, "galaxy-hall-3f", "Kamado", "avalugg_report") ? {"confirmed" => true}.freeze : nil
       end
+    end
+
+    def quell_avalugg(args, previous)
+      return nil unless args[:battle_key] == "noble_avalugg"
+      site = scene_site(args, "icepeak-arena", "Avalugg", "quell_avalugg")
+      return nil unless site && avalugg_ready? && @balms_ready.call(args) == true &&
+                        scene_site(args, "icepeak-arena", "Avalugg", "quell_avalugg") == site &&
+                        args[:battle_key] == "noble_avalugg"
+      result = previous&.call(args)
+      # Let the noble runtime decide if the balm sequence finished, but
+      # don't apply that result to a replacement arena or changed objective.
+      return nil unless result && scene_site(args, "icepeak-arena", "Avalugg", "quell_avalugg") == site &&
+                        args[:battle_key] == "noble_avalugg" && avalugg_ready?
+      result
+    end
+
+    def avalugg_ready?
+      progress = @port.progress
+      progress.completed.include?(11) && %w[eternal_ice balm:avalugg].all? { |key| progress.fact?(key) }
     end
 
     def fifth_star(args, previous)
