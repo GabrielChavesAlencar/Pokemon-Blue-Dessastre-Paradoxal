@@ -33,16 +33,14 @@ module Hisui
       routes = fallback.dup
       routes["dialogue"] = lambda do |args|
         if args[:mission] == 4 && args[:key] == "briefing"
-          ok = reviewed?(args, "fieldlands-camp", "Laventon", "briefing") && @show_briefing.call(args) == true
-          ok ? {"confirmed" => true}.freeze : nil
+          verified_lesson(args, "fieldlands-camp", "Laventon", "briefing", @show_briefing)
         else
           fallback["dialogue"]&.call(args)
         end
       end
       routes["research"] = lambda do |args|
         if args[:mission] == 4 && args[:key] == "tasks"
-          ok = reviewed?(args, "aspiration-hill", "Rei/Akari", "tasks") && @open_tasks.call(args) == true
-          ok ? {"confirmed" => true}.freeze : nil
+          verified_lesson(args, "aspiration-hill", "Rei/Akari", "tasks", @open_tasks)
         elsif args[:mission] == 4 && args[:key] == "submit"
           report(args)
         else
@@ -81,15 +79,36 @@ module Hisui
     end
 
     def report(args)
-      return nil if @report_busy || !reviewed?(args, "fieldlands-camp", "Laventon", "submit")
+      return nil if @report_busy
       @report_busy = true
       begin
-        return nil unless @confirm_report.call(args) == true &&
-                          reviewed?(args, "fieldlands-camp", "Laventon", "submit")
-        @services.submit_research(map_id: args[:map_id], event_id: args[:event_id])
+        site = lesson_site(args, "fieldlands-camp", "Laventon", "submit")
+        return nil unless site && @confirm_report.call(args) == true &&
+                          lesson_site(args, "fieldlands-camp", "Laventon", "submit") == site
+        @services.submit_research(map_id: site[0], event_id: site[1])
       ensure
         @report_busy = false
       end
+    end
+
+    def verified_lesson(args, place, actor, action, callback)
+      site = lesson_site(args, place, actor, action)
+      return nil unless site && callback.call(args) == true &&
+                        lesson_site(args, place, actor, action) == site
+      {"confirmed" => true}.freeze
+    end
+
+    def lesson_site(args, place, actor, action)
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:map_id, :event_id, :place, :actor, :mission, :key]
+      step = args[:key]
+      identity = [map, event, place, actor, args[:mission], step.is_a?(String) ? step.dup.freeze : step]
+      digest = @port.bind(map)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      digest = digest.dup.freeze
+      return nil unless reviewed?(args, place, actor, action) && args.values_at(*keys) == identity &&
+                        @port.bind(map)&.fetch("map_sha256", nil) == digest && enabled?
+      [*identity, digest].freeze
     end
 
     def confirm_first_rank(args, rank_handler)
