@@ -54,7 +54,7 @@ module Hisui
       place, actor, logical, native, team = TRAINERS.fetch(step)
       return nil if step == "kamado" && !@port.progress.fact?("beni_trial")
       return nil unless args[:battle_key] == logical
-      site = trainer_site(args, step, place, actor, logical)
+      site = coronet_site(args, step, place, actor, logical)
       return nil unless site
       clan = @port.progress.clan.to_s.dup.freeze
       fight = args[:fight]
@@ -64,13 +64,13 @@ module Hisui
       return nil unless @battles.launch_trainer(fight) == :win
       # Winning a native battle must not unlock passage in a reloaded save
       # or an event instance other than the one that started the battle.
-      return nil unless trainer_site(args, step, place, actor, logical) == site &&
+      return nil unless coronet_site(args, step, place, actor, logical) == site &&
                         story_ready? && @port.progress.clan.to_s == clan
       return nil if step == "kamado" && !@port.progress.fact?("beni_trial")
       {"battle" => logical, "outcome" => "win"}.freeze
     end
 
-    def trainer_site(args, step, place, actor, logical)
+    def coronet_site(args, step, place, actor, logical, action = step)
       map_id, event_id = args.values_at(:map_id, :event_id)
       keys = [:mission, :key, :place, :actor, :battle_key, :map_id, :event_id]
       identity = [MISSION, step, place, actor, logical, map_id, event_id]
@@ -78,19 +78,17 @@ module Hisui
       digest = @port.bind(map_id)&.fetch("map_sha256", nil)
       return nil unless digest.is_a?(String) && digest.match?(SHA)
       digest = digest.dup.freeze
-      return nil unless reviewed?(args, place, actor, step) && args.values_at(*keys) == identity &&
+      return nil unless reviewed?(args, place, actor, action) && args.values_at(*keys) == identity &&
                         @port.bind(map_id)&.fetch("map_sha256", nil) == digest
       [map_id, event_id, digest].freeze
     end
 
     def catch_first(args, previous)
-      return nil unless previous && story_ready? && @port.progress.fact?("kamado_trial") &&
-                        args[:battle_key] == "first_legend" &&
-                        reviewed?(args, "temple-of-sinnoh", nil, "first_legend")
+      return nil unless previous && story_ready? && @port.progress.fact?("kamado_trial")
+      site = summoning_site(args)
       clan = @port.progress.clan
-      map_sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
-      return nil unless map_sha.is_a?(String) && map_sha.match?(SHA)
-      map_sha = map_sha.dup.freeze
+      return nil unless site && BRANCHES.key?(clan)
+      clan = clan.dup.freeze
       native, ally, species = BRANCHES.fetch(clan)
       fight = args[:fight]
       return nil unless fight.is_a?(Hash) &&
@@ -98,25 +96,29 @@ module Hisui
                         fight["teams"] == [[{"species" => species, "level" => 65}]] && @battles.species_for(species)
       # Same durable debit on every retry. A lost, fled or interrupted capture
       # reuses the first summoning; it never charges another Red Chain.
-      return nil unless summoning_current?(args, map_sha, clan)
+      return nil unless summoning_current?(args, site, clan)
       used = @inventory.use_red_chain_once(args)
       return nil unless %i[applied already_applied].include?(used) &&
-                        summoning_current?(args, map_sha, clan)
+                        summoning_current?(args, site, clan)
       stamp = "hisui:mission:17:chain_break"
       scene = @recite_chain_scene.call(args, species, stamp)
       return nil unless scene.is_a?(Hash) && scene["stamp"] == stamp && scene["species"] == species &&
                         scene["chain_broken"] == true && scene["proof"].to_s.match?(SHA) &&
                         @verify_chain_scene.call(args, scene) == true &&
-                        summoning_current?(args, map_sha, clan)
+                        summoning_current?(args, site, clan)
       result = previous.call(args)
       return nil unless result.is_a?(Hash) && result["battle"] == "first_legend" &&
                         result["capture_confirmed"] == true && result["species"] == [species]
+      return nil unless summoning_current?(args, site, clan)
       result
     end
 
-    def summoning_current?(args, map_sha, clan)
-      reviewed?(args, "temple-of-sinnoh", nil, "first_legend") &&
-        @port.bind(args[:map_id])&.fetch("map_sha256", nil) == map_sha &&
+    def summoning_site(args)
+      coronet_site(args, "first", "temple-of-sinnoh", nil, "first_legend", "first_legend")
+    end
+
+    def summoning_current?(args, site, clan)
+      summoning_site(args) == site && story_ready? && @port.progress.fact?("kamado_trial") &&
         @port.progress.clan == clan
     end
 
