@@ -118,8 +118,11 @@ module Hisui
     end
 
     def scene_evidence(args)
-      place, actor, action = SCENES.fetch(args[:key])
-      return nil unless args[:place] == place && args[:actor] == actor && witnessed?(args)
+      route = SCENES[args[:key]]
+      return nil unless route
+      place, actor, action = route
+      site = scene_site(args, place, actor)
+      return nil unless site
       if action == "grant_uniform_once"
         return nil unless TRIAL_CATCHES.values.all? { |key, _, _| @port.progress.fact?("caught:#{key}") }
       else
@@ -129,17 +132,33 @@ module Hisui
       end
       # The host grants both outfit components atomically using this same key
       # on retry. A cancelled message, partial receipt or failed equip is inert.
-      stamp = "hisui:mission:2:#{args[:key]}"
+      return nil unless scene_site(args, place, actor) == site
+      stamp = "hisui:mission:2:#{site[2]}"
       receipt = @scene.call(action, args, stamp)
       return nil unless receipt.is_a?(Hash) && receipt["action"] == action && receipt["stamp"] == stamp &&
                         receipt["completed"] == true && receipt["proof"].to_s.match?(SHA) &&
                         @confirm_scene.call(args, receipt) == true
       if action == "grant_uniform_once"
         return nil unless @outfit_owned.call(UNIFORM) == true
-      elsif action == "wear_survey_outfit"
-        return nil unless @outfit_worn.call(UNIFORM) == true
+      else
+        return nil unless @outfit_owned.call(UNIFORM) == true && @outfit_worn.call(UNIFORM) == true
       end
+      return nil unless scene_site(args, place, actor) == site
       {"confirmed" => true}.freeze
+    end
+
+    def scene_site(args, place, actor)
+      keys = [:map_id, :event_id, :key, :place, :actor, :mission].freeze
+      map, event, step = args.values_at(:map_id, :event_id, :key)
+      return nil unless map.is_a?(Integer) && event.is_a?(Integer) && event.positive? &&
+                        SCENES.key?(step) && args[:mission] == 2 &&
+                        args[:place] == place && args[:actor] == actor
+      digest = @port.bind(map)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      site = snapshot(args.values_at(*keys) + [digest])
+      return nil unless witnessed?(args) && args.values_at(*keys) == site.first(keys.length) &&
+                        @port.bind(map)&.fetch("map_sha256", nil) == site.last
+      site
     end
 
     def witnessed?(args)
