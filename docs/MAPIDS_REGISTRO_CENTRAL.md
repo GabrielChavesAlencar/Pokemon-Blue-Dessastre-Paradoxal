@@ -1,6 +1,6 @@
 # Registro central de IDs de mapa
 
-**Revisão de 30/11/2026 (BRT).** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
+**Revisão de 15/12/2026 (BRT).** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
 
 ## Contagem por região
 
@@ -18,10 +18,21 @@ O [censo histórico da instalação oficial](https://github.com/GabrielChavesAle
 | Alola | 0 alocados | Planejamento. | Não auditada |
 | Galar | 0 alocados | Planejamento. | Não auditada |
 | Paldea | 0 alocados | Planejamento. | Não auditada |
-| Hisui | 0 alocados | Planejado no catálogo; sem faixa verificada. | Não auditada |
+| Hisui | 0 alocados no censo | Faixa administrativa 9500–9999 no perfil estendido. Sem ativação na instalação. | Não auditada |
 | Ilhas Sevii | 0 alocados | Conteúdo opcional separado de Kanto; fora da meta atual de 207. Sem faixa ou total aprovado. | Não auditada |
 
 **Não auditada** significa que ainda não existe um inventário confirmado de casas removíveis naquela região. Não significa que o total é zero. Não contabilizar casas, cidades, eventos, entradas ausentes ou mapas sem nome como vagas.
+
+## Reserva administrativa do perfil estendido: Decades e Hisui
+
+Divisão aprovada pelo responsável do projeto em 15/12/2026. As duas faixas são inclusivas e não se sobrepõem.
+
+| Dono | Chave no registro | Faixa | Capacidade |
+| --- | --- | --- | ---: |
+| Decades | `base` | 9000–9499 | 500 |
+| Hisui | `hisui` | 9500–9999 | 500 |
+
+Na revisão `64467ac411f05a68c2576ef8d8dbd37685c186b3`, o [cadastro estendido](../qa/mapid_lab/extended_registry.json) não tinha entradas ou quarentena entre 9000 e 9999. A divisão está na [regra do registro](../qa/mapid_lab/registry.py). Nenhum mapa recebe ID com esta alteração. Os IDs legados de Decades e as faixas das demais regiões não mudam. Isso não amplia o limite do editor nem prova que a instalação alvo consegue carregar esses IDs. Antes da primeira alocação ou integração, confira o índice, os arquivos, as referências e o dono na base exata, como descrito abaixo.
 
 ## Conflitos e proteções
 
@@ -32,7 +43,7 @@ O [censo histórico da instalação oficial](https://github.com/GabrielChavesAle
 | Sinnoh × proposta de Unova | **78 IDs**, 518–595, aparecem tanto no [mapeamento compartilhado Sinnoh](../data/regions/sinnoh-shared-mapids.json) quanto na [proposta histórica de Unova](../data/regions/unova-a05-mapid-candidates.json). 596–599 não foram liberados só por estarem fora dessa interseção. A evidência de Sinnoh de 648 mapas em 17/11 não comprova disponibilidade hoje. |
 | Destino legado ID 3 | O exemplar atual vê transferências tipadas do Map001 para o ID 3, ausente tanto no índice como em disco. No Decades original, ocorrem nos eventos 1 e 2, página 1. Não corrigir por adivinhação nem reutilizar o ID sem prova de intenção e do runtime. |
 | Referências dinâmicas | 16 posições no exemplar coincidem byte a byte com entradas do Decades original. Isso comprova origem, não os destinos possíveis nem ausência de conflito. Plugins, composições Johto/Sinnoh e JoiPlay físico não foram provados nesse censo. |
-| Quatro dígitos | 999 é o teto operacional do editor padrão do RPG Maker XP. ID 1000+ só deve virar opção após teste em cópia isolada do projeto, com editor, índice, carregamento, ida/volta, save/reabertura, atualizador e regressão nas duas plataformas. A triagem reproduzível em `.github/workflows/kalos-ka02-mapid-width.yml` usa arquivos sintéticos: os validadores de contratos de Johto e Sinnoh aceitam 999 e recusam 1000; a verificação de mapas externos do atualizador Kanto pela fonte reconhece o arquivo de 999, mas não o de 1000. Isso não testa o motor, o editor nem o JoiPlay e não define um teto universal. Hoje não há faixa 1000+ aprovada. |
+| Quatro dígitos | 999 é o teto operacional do editor padrão do RPG Maker XP. ID 1000+ só deve virar opção após teste em cópia isolada do projeto, com editor, índice, carregamento, ida/volta, save/reabertura, atualizador e regressão nas duas plataformas. A triagem reproduzível em `.github/workflows/kalos-ka02-mapid-width.yml` usa arquivos sintéticos: os validadores de contratos de Johto e Sinnoh aceitam 999 e recusam 1000; a verificação de mapas externos do atualizador Kanto pela fonte reconhece o arquivo de 999, mas não o de 1000. Isso não testa o motor, o editor nem o JoiPlay e não define um teto universal. Essa triagem histórica não comprova uso de IDs estendidos numa instalação; a reserva administrativa acima é separada da validação do motor. |
 
 ### Caso Windows: de quem é o 604?
 
