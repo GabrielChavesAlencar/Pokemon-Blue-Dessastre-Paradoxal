@@ -90,7 +90,7 @@ module Hisui
       before = site_identity(args, place, actor, action)
       return nil unless before
       result = yield
-      result if result && site_identity(args, place, actor, action) == before
+      result if result && site_identity(args, place, actor, action) == before && prerequisites_current?(action)
     end
 
     def site_identity(args, place, actor, action)
@@ -111,8 +111,33 @@ module Hisui
                           row["proof"].to_s.match?(SHA)
       identity = row.values_at("mission", "step", "map_id", "event_id", "map_sha256", "proof")
                     .map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
+      battle = args[:battle_key]
+      battle = battle.dup.freeze if battle.is_a?(String)
       return nil unless @live.call(identity[2], identity[3]) == true && @reviewed.call(args, action) == true
-      identity
+      return nil unless args.values_at(:mission, :key, :map_id, :event_id, :place, :actor, :battle_key) ==
+                        [*identity.first(4), place, actor, battle]
+      current = @port.bind(identity[2])
+      return nil unless current && current["map_sha256"] == identity[4] &&
+                        current["map_region"] == SITE_REGIONS.fetch(action) && Array(current["places"]).include?(place)
+      [*identity, battle].freeze
+    end
+
+    def prerequisites_current?(action)
+      progress = @port.progress
+      case action
+      when "training"
+        progress.fact?("survey_rank:1")
+      when "mai-test"
+        progress.fact?("survey_rank:1") && progress.fact?("rei_akari_pikachu")
+      when "alpha"
+        progress.fact?("mai_munchlax")
+      when "wyrdeer-appears"
+        progress.fact?("alpha_kricketune")
+      when "kamado-summons"
+        progress.completed.include?(5)
+      else
+        false
+      end
     end
   end
 end
