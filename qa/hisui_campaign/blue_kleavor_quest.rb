@@ -37,12 +37,16 @@ module Hisui
         return nil unless scene
         actor, action, fact = scene
         return nil if fact && !@port.progress.fact?(fact)
-        confirmed_scene(args, args[:place], actor, action) ? {"confirmed" => true}.freeze : nil
+        return nil unless confirmed_scene(args, args[:place], actor, action)
+        return nil if fact && !@port.progress.fact?(fact)
+        {"confirmed" => true}.freeze
       when "ride"
         return nil unless args[:key] == "ride" && @port.progress.fact?("alpha_kricketune")
         # Rewards remain in the existing delivery queue. Do not add a second
         # Celestica Flute or Mind Plate from the dialogue receipt.
-        confirmed_scene(args, "heights-camp", "Mai", "wyrdeer_accepts") ? {"confirmed" => true}.freeze : nil
+        return nil unless confirmed_scene(args, "heights-camp", "Mai", "wyrdeer_accepts") &&
+                          @port.progress.fact?("alpha_kricketune")
+        {"confirmed" => true}.freeze
       when "battle"
         irida(args)
       when "craft"
@@ -57,7 +61,8 @@ module Hisui
         at_site(args, "grandtree-arena", "Kleavor", "quell_kleavor") do |identity|
           next nil unless @forest_balms_ready.call(args) == true &&
                           site_identity(args, "grandtree-arena", "Kleavor", "quell_kleavor") == identity
-          original&.call(args)
+          result = original&.call(args)
+          result if @port.progress.fact?("balm:kleavor")
         end
       end
     end
@@ -90,18 +95,23 @@ module Hisui
       identity = site_identity(args, place, actor, action)
       return nil unless identity
       result = yield(identity)
-      result if result && site_identity(args, place, actor, action) == identity
+      result if result && site_identity(args, place, actor, action) == identity &&
+                @port.progress.completed.include?(6)
     end
 
     def site_identity(args, place, actor, action)
-      map_id, event_id = args.values_at(:map_id, :event_id)
+      mission, step, battle, map_id, event_id = args.values_at(:mission, :key, :battle_key, :map_id, :event_id)
+      return nil unless mission == MISSION && step.is_a?(String)
+      keys = [:mission, :key, :battle_key, :map_id, :event_id, :place, :actor]
+      event = [mission, step.dup.freeze, battle.is_a?(String) ? battle.dup.freeze : battle, map_id, event_id, place, actor]
       map = @port.bind(map_id)
       digest = map && map["map_sha256"]
       return nil unless digest.is_a?(String) && digest.match?(SHA) &&
                         args[:place] == place && args[:actor] == actor && Array(map["places"]).include?(place)
-      identity = [map_id, event_id, digest.dup.freeze].freeze
-      return nil unless @live.call(map_id, event_id) == true && @reviewed.call(args, action) == true
-      identity
+      digest = digest.dup.freeze
+      return nil unless @live.call(map_id, event_id) == true && @reviewed.call(args, action) == true &&
+                        args.values_at(*keys) == event && @port.bind(map_id)&.fetch("map_sha256", nil) == digest
+      [*event, digest].freeze
     end
   end
 end
