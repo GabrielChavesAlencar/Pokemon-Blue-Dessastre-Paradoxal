@@ -46,7 +46,9 @@ module Hisui
       @arriving = true
       begin
         return :blocked unless @phase.call == :unstarted && reviewed_landing == identity
-        return :blocked unless @observe_pose.call == identity.first && @phase.call == :unstarted
+        observed = @observe_pose.call
+        return :blocked unless observed == identity.first && reviewed_landing == identity &&
+                               @observe_pose.call == identity.first && @phase.call == :unstarted
         @deliver.call(identity.first, ticket)
       ensure
         @arriving = false
@@ -70,14 +72,20 @@ module Hisui
       return nil unless row.is_a?(Hash) && row["base_digest"] == @base_digest &&
                         row["owner"] == REGION && row["stable_key"] == "hisui:jubilife_coast_village" &&
                         row["place"] == "prelude-beach" && row["proof"].to_s.match?(SHA)
-      id, x, y, facing = row.values_at("map_id", "x", "y", "facing")
-      scope = @port.bind(id)
-      return nil unless scope && @installed.call(id) && scope["map_sha256"].to_s.match?(SHA) &&
-                        scope["map_sha256"] == row["map_sha256"] &&
-                        Array(scope["places"]).include?("prelude-beach") &&
+      keys = %w[map_id x y facing map_sha256 proof base_digest owner stable_key place].freeze
+      reviewed = row.values_at(*keys).map { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
+      id, x, y, facing, digest, proof = reviewed
+      return nil unless digest.is_a?(String) && digest.match?(SHA) &&
                         [x, y].all? { |n| n.is_a?(Integer) && n >= 0 } && DIRECTIONS.include?(facing) &&
-                        @verify_landing.call(row) == true
-      [[id, x, y, facing].freeze, row["map_sha256"].dup.freeze, row["proof"].dup.freeze].freeze
+                        verified_scope?(id, digest) && @installed.call(id) == true &&
+                        @verify_landing.call(row) == true &&
+                        row.values_at(*keys) == reviewed && verified_scope?(id, digest)
+      [[id, x, y, facing].freeze, digest, proof].freeze
+    end
+
+    def verified_scope?(id, digest)
+      map = @port.bind(id)
+      map && map["map_sha256"] == digest && Array(map["places"]).include?("prelude-beach")
     end
   end
 end
