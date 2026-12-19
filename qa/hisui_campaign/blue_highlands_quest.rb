@@ -51,12 +51,30 @@ module Hisui
            result["research_points"] >= 6000 && confirmed_scene(args, "galaxy-hall-1f", "Cyllene", "award_fourth_star")
           return result
         end
-      elsif kind == "noble" && key == "quell" && args[:battle_key] == "noble_electrode" &&
-            %w[melli_second balm:electrode].all? { |fact| @port.progress.fact?(fact) } &&
-            reviewed?(args, "moonview-arena", "Electrode", "quell-electrode") && @balms_ready.call(args) == true
-        return previous&.call(args)
+      elsif kind == "noble" && key == "quell"
+        return quell_electrode(args, previous)
       end
       nil
+    end
+
+    def quell_electrode(args, previous)
+      site = electrode_site(args)
+      return nil unless site && electrode_ready? && @balms_ready.call(args) == true && electrode_site(args) == site
+      result = previous&.call(args)
+      # The result is still interpreted by the noble runtime. A replaced
+      # arena or lost progress must not release the Zap Plate/report.
+      return nil unless result && electrode_site(args) == site && electrode_ready?
+      result
+    end
+
+    def electrode_site(args)
+      battle_site(args, "quell", "moonview-arena", "Electrode", "noble_electrode", "quell-electrode")
+    end
+
+    def electrode_ready?
+      progress = @port.progress
+      progress.completed.include?(10) &&
+        %w[melli_second balm:electrode].all? { |fact| progress.fact?(fact) }
     end
 
     def scene_step(args)
@@ -108,7 +126,7 @@ module Hisui
       {"battle" => script, "outcome" => "win"}.freeze
     end
 
-    def battle_site(args, key, place, actor, script)
+    def battle_site(args, key, place, actor, script, action = key)
       map, event = args.values_at(:map_id, :event_id)
       keys = [:mission, :key, :place, :actor, :battle_key, :map_id, :event_id]
       identity = [MISSION, key, place, actor, script, map, event]
@@ -116,7 +134,7 @@ module Hisui
       digest = @port.bind(map)&.fetch("map_sha256", nil)
       return nil unless digest.is_a?(String) && digest.match?(SHA)
       digest = digest.dup.freeze
-      return nil unless reviewed?(args, place, actor, key) && args.values_at(*keys) == identity &&
+      return nil unless reviewed?(args, place, actor, action) && args.values_at(*keys) == identity &&
                         @port.bind(map)&.fetch("map_sha256", nil) == digest
       [map, event, digest].freeze
     end
