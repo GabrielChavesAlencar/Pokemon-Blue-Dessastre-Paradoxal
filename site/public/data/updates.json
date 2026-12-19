@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c74951400378b03bb54011dd4dc2a125d616f361",
+      "date": "2026-12-19T01:46:21-03:00",
+      "title": "Add prepared future Paldean NPC sprites",
+      "category": "Melhorias"
+    },
+    {
       "sha": "959dab6a38a6ddc494514bb34cc381d14cf28cee",
       "date": "2026-12-16T11:22:00-03:00",
       "title": "site: ampliar encontros e catálogo Full Power por região (#507)",
