@@ -25,37 +25,22 @@ module Hisui
       row = TRIALS[args[:mission]]
       return nil if @busy || !row || args[:key] != "trial"
       place, guardian, alpha = row
-      return nil unless args[:place] == place && args[:actor] == guardian &&
-                        @port.progress.fact?(alpha) && @port.progress.fact?("clan_ally") &&
-                        verified?(args, :lake_trial)
       @busy = true
-      session = nil
       begin
+        site = trial_site(args, place, guardian, alpha)
+        return nil unless site
         session = @open_scene.call(args, guardian)
         return nil unless session
-        case guardian
-        when "Mesprit"
-          submitted = @ask.call(session, :emotions, nil)
-          return nil unless submitted == :answered
-          {"confirmed" => true, "emotions_answered" => true}.freeze
-        when "Azelf"
-          3.times do
-            return nil unless @throw_balm.call(session, :dodge) == :miss
-            return nil unless @ask.call(session, :persist, YES_NO) == :continue
-          end
-          return nil unless @throw_balm.call(session, :final_opening) == :hit
-          {"confirmed" => true, "persevered" => true}.freeze
-        when "Uxie"
-          answer = @ask.call(session, :eyes_in_order, UXIE_SPECIES)
-          return nil unless answer == "60131" || answer == 60131
-          {"confirmed" => true, "answer" => "60131"}.freeze
-        end
-      ensure
         begin
-          @close_scene.call(session) if session
+          return nil unless trial_site(args, place, guardian, alpha) == site
+          result = trial_answer(session, guardian)
         ensure
-          @busy = false
+          @close_scene.call(session)
         end
+        return nil unless result && trial_site(args, place, guardian, alpha) == site
+        result
+      ensure
+        @busy = false
       end
     end
 
@@ -87,6 +72,41 @@ module Hisui
     end
 
     private
+
+    def trial_site(args, place, guardian, alpha)
+      mission, map_id, event_id = args.values_at(:mission, :map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :map_id, :event_id]
+      identity = [mission, "trial", place, guardian, map_id, event_id]
+      return nil unless args.values_at(*keys) == identity && TRIALS[mission] == [place, guardian, alpha]
+      row = @port.bind(map_id)
+      digest = row && row["map_sha256"]
+      return nil unless digest.is_a?(String) && digest.match?(/\A[0-9a-f]{64}\z/)
+      digest = digest.dup.freeze
+      return nil unless verified?(args, :lake_trial) && args.values_at(*keys) == identity &&
+                        @port.bind(map_id)&.fetch("map_sha256", nil) == digest
+      progress = @port.progress
+      return nil unless progress.fact?(alpha) && progress.fact?("clan_ally")
+      [mission, map_id, event_id, digest].freeze
+    end
+
+    def trial_answer(session, guardian)
+      case guardian
+      when "Mesprit"
+        return nil unless @ask.call(session, :emotions, nil) == :answered
+        {"confirmed" => true, "emotions_answered" => true}.freeze
+      when "Azelf"
+        3.times do
+          return nil unless @throw_balm.call(session, :dodge) == :miss
+          return nil unless @ask.call(session, :persist, YES_NO) == :continue
+        end
+        return nil unless @throw_balm.call(session, :final_opening) == :hit
+        {"confirmed" => true, "persevered" => true}.freeze
+      when "Uxie"
+        answer = @ask.call(session, :eyes_in_order, UXIE_SPECIES)
+        return nil unless answer == "60131" || answer == 60131
+        {"confirmed" => true, "answer" => "60131"}.freeze
+      end
+    end
 
     def forge_requirements?
       [14, 15, 16].all? { |m| @port.progress.completed.include?(m) } &&
