@@ -1,0 +1,31 @@
+name: MapID Windows - musica de campo de Paldea
+on:
+  push:
+    branches:
+      - main
+      - 'fix/paldea-windows-field-music'
+    paths:
+      - 'scripts/mapid_windows/MapIDPaldeaMusic.rb'
+      - 'tests/test_mapid_windows_paldea_music.rb'
+      - '.github/workflows/mapid-windows-paldea-music.yml'
+  pull_request:
+    paths:
+      - 'scripts/mapid_windows/MapIDPaldeaMusic.rb'
+      - 'tests/test_mapid_windows_paldea_music.rb'
+      - '.github/workflows/mapid-windows-paldea-music.yml'
+permissions:
+  contents: read
+jobs:
+  paldea-music:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/mapid_windows/MapIDPaldeaMusic.rb
+            tests/test_mapid_windows_paldea_music.rb
+          sparse-checkout-cone-mode: false
+      - run: ruby -c scripts/mapid_windows/MapIDPaldeaMusic.rb
+      - run: ruby tests/test_mapid_windows_paldea_music.rb
