@@ -18,6 +18,7 @@ module Hisui
       @actors = catalog.actors.to_h { |a| [a.fetch("key"), a] }
       @active = false
       @crafting = false
+      @reporting = false
     end
 
     def interact(map_id:, event_id:, actor:, action:)
@@ -91,22 +92,37 @@ module Hisui
     # change global badge level caps or unlock a destination lacking a native gate.
     def rank_evidence(map_id:, event_id:, target:)
       return nil unless target.is_a?(Integer) && target.between?(1, RANK_COSTS.length - 1)
-      return nil unless authorized?(map_id, event_id, "cyllene", "rank", story: true)
+      revision = service_revision(map_id)
+      return nil unless revision && authorized?(map_id, event_id, "cyllene", "rank", story: true)
       previous = target == 1 || @port.progress.fact?("survey_rank:#{target - 1}")
       points = @ledger.submitted_points
-      return nil unless previous && points >= RANK_COSTS.fetch(target)
+      return nil unless previous && points >= RANK_COSTS.fetch(target) &&
+                        service_revision(map_id) == revision
       {"rank" => target, "research_points" => points}.freeze
     end
 
     def submit_research(map_id:, event_id:)
-      return nil unless @port.progress.fact?("hisui_pokedex") &&
-                        authorized?(map_id, event_id, "laventon", "report", story: true)
-      result = @ledger.submit
-      {"confirmed" => true, "research_points" => result.fetch(:total),
-       "gained" => result.fetch(:gained)}.freeze
+      return nil if @reporting
+      @reporting = true
+      begin
+        revision = service_revision(map_id)
+        return nil unless revision && @port.progress.fact?("hisui_pokedex") &&
+                          authorized?(map_id, event_id, "laventon", "report", story: true) &&
+                          @port.progress.fact?("hisui_pokedex") && service_revision(map_id) == revision
+        result = @ledger.submit
+        {"confirmed" => true, "research_points" => result.fetch(:total),
+         "gained" => result.fetch(:gained)}.freeze
+      ensure
+        @reporting = false
+      end
     end
 
     private
+
+    def service_revision(map_id)
+      sha = @port.bind(map_id)&.fetch("map_sha256", nil)
+      sha.dup.freeze if sha.is_a?(String) && sha.match?(/\A[0-9a-f]{64}\z/)
+    end
 
     def authorized?(map_id, event_id, actor, action, story: false)
       return false unless @port.bind(map_id) && event_id.is_a?(Integer) && event_id.positive?
