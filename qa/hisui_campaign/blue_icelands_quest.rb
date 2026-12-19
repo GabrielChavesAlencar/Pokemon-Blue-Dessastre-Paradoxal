@@ -109,10 +109,11 @@ module Hisui
       teams = [party.map { |species, level| {"species" => species, "level" => level} }]
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "trainer", "kind", "mission") ==
                         [native, actor, "trainer", MISSION] && fight["teams"] == teams
-      map_sha = map_digest(args)
-      return nil unless map_sha
+      site = scene_site(args, place, actor, key)
+      return nil unless site
       row = @asymmetric_battle.call(args, fight, format)
-      return nil unless won?(args, row, native, format) && map_digest(args) == map_sha
+      return nil unless won?(args, row, native, format) && scene_site(args, place, actor, key) == site &&
+                        args[:battle_key] == logical && @port.progress.fact?("survey_rank:5")
       {"battle" => logical, "outcome" => "win"}.freeze
     end
 
@@ -123,13 +124,14 @@ module Hisui
       return nil unless fight.is_a?(Hash) && fight.values_at("key", "kind", "mission") ==
                         ["braviary_ride", "wild_story", MISSION] &&
                         fight["teams"] == [[{"species" => "BRAVIARY_HISUI", "level" => 54}]]
-      map_sha = map_digest(args)
-      return nil unless map_sha
+      site = scene_site(args, "snowpoint-temple-roof", "Braviary", "roof_duel")
+      return nil unless site
       binding = @battles.species_for("BRAVIARY_HISUI")
-      return nil unless binding && reviewed?(args, "snowpoint-temple-roof", "Braviary", "roof_duel") &&
-                        map_digest(args) == map_sha
+      return nil unless binding && scene_site(args, "snowpoint-temple-roof", "Braviary", "roof_duel") == site
       row = @roof_duel.call(args, binding, 54, capture_allowed: false)
-      return nil unless won?(args, row, "braviary_ride", "no_capture") && map_digest(args) == map_sha
+      return nil unless won?(args, row, "braviary_ride", "no_capture") &&
+                        scene_site(args, "snowpoint-temple-roof", "Braviary", "roof_duel") == site &&
+                        args[:battle_key] == "braviary_trial" && @port.progress.fact?("sabi_trial")
       {"battle" => "braviary_trial", "outcome" => "win"}.freeze
     end
 
@@ -145,10 +147,15 @@ module Hisui
     end
 
     def scene_site(args, place, actor, action)
-      map_id, event_id = args.values_at(:map_id, :event_id)
+      mission, key, map_id, event_id = args.values_at(:mission, :key, :map_id, :event_id)
+      return nil unless mission == MISSION && key.is_a?(String)
+      keys = [:mission, :key, :map_id, :event_id, :place, :actor]
+      identity = [mission, key.dup.freeze, map_id, event_id, place, actor]
+      return nil unless args.values_at(*keys) == identity
       digest = map_digest(args)
-      return nil unless digest && reviewed?(args, place, actor, action)
-      [map_id, event_id, digest].freeze
+      return nil unless digest && reviewed?(args, place, actor, action) &&
+                        args.values_at(*keys) == identity && map_digest(args) == digest
+      [*identity, digest].freeze
     end
 
     def checked_scene(args, place, actor, action, expected: nil)
