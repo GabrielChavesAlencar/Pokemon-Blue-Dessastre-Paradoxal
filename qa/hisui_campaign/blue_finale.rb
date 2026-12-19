@@ -41,7 +41,13 @@ module Hisui
         site = reviewed_site(args, "cogita-tent", "Cogita", "pixie_trade")
         return nil unless site && @inventory.has_all_story_items?(required_before_pixie)
         return nil unless reviewed_site(args, "cogita-tent", "Cogita", "pixie_trade") == site
-        previous&.call(args)
+        result = previous&.call(args)
+        return nil unless result.is_a?(Hash) && result["trade_confirmed"] == true
+        # If the native exchange was applied before interruption, retry its
+        # existing receipt. Advance only with the Plate in the actual bag.
+        return nil unless @inventory.has_all_story_items?(BlueStoryInventory::PLATES) &&
+                          reviewed_site(args, "cogita-tent", "Cogita", "pixie_trade") == site
+        result
       when ["dialogue", "plaza"]
         site = reviewed_site(args, "sacred-plaza", "Volo", "volo_plaza")
         return nil unless site
