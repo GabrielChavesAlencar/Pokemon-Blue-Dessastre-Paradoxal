@@ -32,14 +32,17 @@ module Hisui
         # and independent zone review must identify the same map revision.
         raise ArgumentError, "native zone review differs from active map binding" unless
           ctx["map_sha256"] == row["map_sha256"]
+        revision = row["map_sha256"].dup.freeze
+        expected = row.values_at("blob_sha256", "report_sha256").map { |v| v.dup.freeze }.freeze
+        key = key.dup.freeze
         current = identity.call(id)
         raise ArgumentError, "installed map differs from review" unless current.is_a?(Hash) &&
           current["base_digest"] == @digest && current["owner"] == REGION &&
-          current["indexed"] == true && current["map_sha256"] == row["map_sha256"]
+          current["indexed"] == true && current["map_sha256"] == revision
 
         bytes = read_blob.call(key)
         raise ArgumentError, "zone blob differs from approval" unless bytes.is_a?(String) &&
-          bytes.bytesize <= 8_000_000 && Digest::SHA256.hexdigest(bytes) == row["blob_sha256"]
+          bytes.bytesize <= 8_000_000 && Digest::SHA256.hexdigest(bytes) == expected.first
         grid = JSON.parse(bytes)
         raise ArgumentError, "missing native zone provenance" unless grid.is_a?(Hash) &&
           grid["schema"] == "hisui-zone-grid-candidate-v1" && grid["activation"] == false &&
@@ -47,12 +50,15 @@ module Hisui
         proof = grid["native_provenance"]
         size = grid["size"]
         unless proof.is_a?(Hash) && proof["map_id"] == id && proof["base_digest"] == @digest &&
-               proof["map_sha256"] == row["map_sha256"] && proof["report_sha256"] == row["report_sha256"] &&
-               size == current.values_at("width", "height")
+               proof["map_sha256"] == revision && proof["report_sha256"] == expected.last &&
+               size == current.values_at("width", "height") &&
+               @port.bind(id)&.fetch("map_sha256", nil) == revision &&
+               row.values_at("map_id", "blob_key", "map_sha256", "blob_sha256", "report_sha256") ==
+                 [id, key, revision, *expected]
           raise ArgumentError, "not a reviewed native grid for this installation"
         end
         rows = grid.fetch("rows")
-        result[id] = ZoneGrid.new(width: size[0], height: size[1], rows: rows)
+        result[id] = ZoneGrid.new(width: size[0], height: size[1], rows: rows, map_sha256: revision)
         rows.each_value do |spans|
           spans.each do |_, _, name, mode|
             next unless mode == "wild"
