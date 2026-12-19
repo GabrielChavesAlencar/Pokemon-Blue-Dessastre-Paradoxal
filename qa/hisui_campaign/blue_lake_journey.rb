@@ -13,6 +13,7 @@ module Hisui
     def initialize(port:, inventory:, live:, reviewed:, open_by_arc_phone:, verify_pair_and_opening:)
       @port, @inventory, @live, @reviewed = port, inventory, live, reviewed
       @open_by_arc_phone, @verify_pair_and_opening = open_by_arc_phone, verify_pair_and_opening
+      @claim_in_progress = false
     end
 
     def story_handlers(fallback)
@@ -51,16 +52,27 @@ module Hisui
     # If the reward was earned with a full bag, retry the one item at its
     # reviewed source, not every pending item in the entire campaign.
     def claim(source:, map_id:, event_id:)
-      if source == "red_chain"
-        return nil unless gifts_complete? && @port.progress.fact?("red_chain") &&
-                          reviewed?(map_id, event_id, "shrouded-ruins", "claim:red_chain")
-      else
-        row = LAKES.find { |_, profile| profile.last == source }
-        return nil unless row && @port.progress.completed.include?(row[0]) &&
-                          @port.progress.fact?(source) &&
-                          reviewed?(map_id, event_id, row[1][2], "claim:#{source}")
+      return nil if @claim_in_progress || !source.is_a?(String)
+      source = source.dup.freeze
+      row = LAKES.find { |_, profile| profile.last == source }
+      return nil unless source == "red_chain" || row
+      place = row ? row[1][2] : "shrouded-ruins"
+      @claim_in_progress = true
+      begin
+        action = "claim:#{source}"
+        sha = reviewed_revision(map_id, event_id, place, action)
+        return nil unless sha
+        if row
+          return nil unless @port.progress.completed.include?(row[0])
+        else
+          return nil unless gifts_complete?
+        end
+        return nil unless reviewed_revision(map_id, event_id, place, action) == sha &&
+                          @port.progress.fact?(source)
+        @inventory.flush_rewards(labels: [source].freeze)
+      ensure
+        @claim_in_progress = false
       end
-      @inventory.flush_rewards(labels: [source].freeze)
     end
 
     private
