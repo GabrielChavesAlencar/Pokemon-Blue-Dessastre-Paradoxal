@@ -41,9 +41,11 @@ module Hisui
       action = "lake_entry:#{lake}"
       sha = reviewed_revision(map_id, event_id, shore, action)
       return false unless sha
-      @port.progress.completed.include?(13) && @port.progress.fact?("lake_open:#{lake}") &&
+      access = "lake_open:#{lake}"
+      @port.progress.completed.include?(13) && @port.progress.fact?(access) &&
         @verify_pair_and_opening.call(mission, shore, cave, nil) == true &&
-        reviewed_revision(map_id, event_id, shore, action) == sha
+        reviewed_revision(map_id, event_id, shore, action) == sha &&
+        @port.progress.completed.include?(13) && @port.progress.fact?(access)
     end
 
     # If the reward was earned with a full bag, retry the one item at its
@@ -65,19 +67,28 @@ module Hisui
 
     def step(args, kind, previous)
       return nil unless @port.progress.completed.include?(13) && @port.progress.fact?("clan_ally") && @port.progress.clan
-      lake, shore, cave, alpha = LAKES.fetch(args[:mission])
+      mission = args[:mission]
+      lake, shore, cave, alpha = LAKES.fetch(mission)
       map, event = args.values_at(:map_id, :event_id)
       if kind == "scene" && args[:key] == "arrive"
         action = "open_lake:#{lake}"
         return nil unless args[:place] == shore && @port.progress.fact?("arc_phone")
         sha = reviewed_revision(map, event, shore, action)
         return nil unless sha
-        stamp = "hisui:mission:#{args[:mission]}:open_lake"
+        clan = @port.progress.clan.to_s.dup.freeze
+        stamp = "hisui:mission:#{mission}:open_lake"
         receipt = @open_by_arc_phone.call(args, @port.progress.clan, stamp)
         return nil unless receipt.is_a?(Hash) && receipt["stamp"] == stamp && receipt["lake"] == lake &&
                           receipt["source"] == "arc_phone" && receipt["opened"] == true && receipt["proof"].to_s.match?(SHA) &&
-                          @verify_pair_and_opening.call(args[:mission], shore, cave, receipt) == true &&
+                          @verify_pair_and_opening.call(mission, shore, cave, receipt) == true &&
                           reviewed_revision(map, event, shore, action) == sha
+        # A reload in the native scene must not apply an opening to a different
+        # lake event or a save whose ally and Arc Phone were not established.
+        return nil unless args.values_at(:mission, :key, :place, :map_id, :event_id) ==
+                          [mission, "arrive", shore, map, event]
+        progress = @port.progress
+        return nil unless progress.clan.to_s == clan && progress.completed.include?(13) &&
+                          progress.fact?("clan_ally") && progress.fact?("arc_phone")
         {"confirmed" => true}.freeze
       elsif args[:place] == cave && @port.progress.fact?("lake_open:#{lake}") &&
             reviewed?(map, event, cave, "lake_#{kind}:#{lake}")
