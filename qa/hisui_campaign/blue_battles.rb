@@ -44,9 +44,11 @@ module Hisui
         return false unless pokemon && current_battle_context?(map, player, proof)
         with_native_audio(:wild) do
           next false unless current_battle_context?(map, player, proof)
-          setBattleRule("single")
-          WildBattle.start_core(pokemon)
-          true
+          # Keep the native result local; variable 1 belongs to the host.
+          setBattleRule("single", "outcomeVar", 0)
+          result = WildBattle.start_core(pokemon)
+          # A cancelled or refused start is not a dispatched encounter.
+          result.is_a?(Integer) && result.between?(1, 5)
         end
       ensure
         @busy = false
@@ -78,8 +80,9 @@ module Hisui
         opponent.party.replace(party)
         with_native_audio(:trainer) do
           next :blocked unless current_battle_context?(map, player, proof)
-          setBattleRule("single")
+          setBattleRule("single", "outcomeVar", 0)
           result = TrainerBattle.start_core(opponent)
+          next :blocked unless result.is_a?(Integer) && result.between?(1, 5)
           result == 1 ? :win : :retry
         end
       ensure
