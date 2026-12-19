@@ -53,12 +53,15 @@ module Hisui
                           confirmed_scene(args, "galaxy-hall-1f", "Cyllene", "award_third_star")
         result
       when ["battle", "irida"]
-        return nil unless @port.progress.fact?("survey_rank:3") && args[:battle_key] == "irida_glaceon_eevee" &&
-                          reviewed?(args, "beachside-camp", "Irida", "irida")
+        site = battle_site(args, "irida", "beachside-camp", "Irida", "irida_glaceon_eevee", "irida")
+        return nil unless site && @port.progress.fact?("survey_rank:3")
         party = [{"species" => "GLACEON", "level" => 30}, {"species" => "EEVEE", "level" => 15}]
         fight = args[:fight]
         return nil unless roster?(fight, "irida_coast", "Irida", party)
-        @battles.launch_trainer(fight) == :win ? {"battle" => "irida_glaceon_eevee", "outcome" => "win"}.freeze : nil
+        return nil unless @battles.launch_trainer(fight) == :win
+        return nil unless battle_site(args, "irida", "beachside-camp", "Irida", "irida_glaceon_eevee", "irida") == site &&
+                          @port.progress.fact?("survey_rank:3")
+        {"battle" => "irida_glaceon_eevee", "outcome" => "win"}.freeze
       when ["capture", "dusclops"]
         return nil unless args[:battle_key] == "dusclops" && reviewed?(args, "deadwood-haunt", nil, "dusclops")
         result = previous&.call(args)
@@ -147,28 +150,37 @@ module Hisui
 
     def rescue_firespit(args)
       rows = args[:fight]
-      return nil unless args[:battle_key] == "firespit_sisters" && rows.is_a?(Array) && rows.length == TRIO.length &&
-                        reviewed?(args, "firespit-island", "Miss Fortune sisters", "rescue_firespit")
-      map_sha = @port.bind(args[:map_id])&.fetch("map_sha256", nil)
-      return nil unless map_sha.is_a?(String) && map_sha.match?(SHA)
-      map_sha = map_sha.dup.freeze
+      site = rescue_site(args)
+      return nil unless site && rows.is_a?(Array) && rows.length == TRIO.length
       return nil unless TRIO.each_with_index.all? { |(key, name, party), i| roster?(rows[i], key, name, party) }
       results = []
       TRIO.each_with_index do |(key, name, party), i|
         # A native battle can return after a reload. Recheck the event
         # and canonical next roster instead of continuing a stale chain.
-        return nil unless rescue_current?(args, map_sha)
+        return nil unless rescue_site(args) == site
         row = rows[i]
         return nil unless roster?(row, key, name, party) && @battles.launch_trainer(row) == :win
         results << key
       end
-      return nil unless rescue_current?(args, map_sha)
+      return nil unless rescue_site(args) == site && @port.progress.completed.include?(9)
       {"battle" => "firespit_sisters", "outcome" => "win", "rounds" => results.freeze}.freeze
     end
 
-    def rescue_current?(args, map_sha)
-      reviewed?(args, "firespit-island", "Miss Fortune sisters", "rescue_firespit") &&
-        @port.bind(args[:map_id])&.fetch("map_sha256", nil) == map_sha
+    def rescue_site(args)
+      battle_site(args, "rescue", "firespit-island", "Miss Fortune sisters", "firespit_sisters", "rescue_firespit")
+    end
+
+    def battle_site(args, key, place, actor, battle, action)
+      map, event = args.values_at(:map_id, :event_id)
+      keys = [:mission, :key, :place, :actor, :battle_key, :map_id, :event_id]
+      identity = [10, key, place, actor, battle, map, event]
+      return nil unless args.values_at(*keys) == identity
+      digest = @port.bind(map)&.fetch("map_sha256", nil)
+      return nil unless digest.is_a?(String) && digest.match?(SHA)
+      digest = digest.dup.freeze
+      return nil unless reviewed?(args, place, actor, action) && args.values_at(*keys) == identity &&
+                        @port.bind(map)&.fetch("map_sha256", nil) == digest
+      [map, event, digest].freeze
     end
 
     def roster?(row, key, name, team)
