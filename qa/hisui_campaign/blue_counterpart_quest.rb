@@ -46,24 +46,45 @@ module Hisui
     end
 
     def ore(args)
-      return nil unless args[:battle_key] == "charm_trial" && reviewed?(args, "primeval-grotto", "Charm", "charm_ore")
+      site = ore_site(args)
+      return nil unless site
       row = args[:fight]
       return nil unless row.is_a?(Hash) && row.values_at("key", "trainer", "kind", "mission") ==
                         ["charm_grotto", "Charm", "trainer", MISSION] && row["teams"] == ORE_TEAM
       stamp = "hisui:mission:18:charm_grotto"
       win = @read_ore_win.call(args, stamp)
       unless win
+        return nil unless ore_site(args) == site && args[:fight] == row
         return nil unless @battles.launch_trainer(row) == :win
+        # Retain the valid victory if the gathering menu cannot open yet,
+        # but don't attach it to different event arguments after a callback.
+        return nil unless args.values_at(:map_id, :event_id) == site.first(2)
         win = @persist_ore_win.call(args, stamp, "charm_grotto")
       end
       return nil unless win.is_a?(Hash) && win["stamp"] == stamp && win["battle"] == "charm_grotto" &&
                         win["outcome"] == "win" && win["proof"].to_s.match?(SHA) && @verify_ore_win.call(args, win) == true
       # This is proof that Lian's gathering scene completed. The existing
       # reward queue, not the scene itself, is responsible for the bag write.
+      return nil unless ore_site(args) == site
       pickup = @gather_ore.call(args, "hisui:mission:18:origin_ore")
       return nil unless pickup.is_a?(Hash) && pickup["item"] == "origin_ore" && pickup["gathered"] == true &&
                         pickup["proof"].to_s.match?(SHA) && @verify_gathering.call(args, pickup) == true
+      return nil unless ore_site(args) == site
       {"battle" => "charm_trial", "outcome" => "win"}.freeze
+    end
+
+    def ore_site(args)
+      map_id, event_id = args.values_at(:map_id, :event_id)
+      identity = [MISSION, "ore", "charm_trial", "primeval-grotto", "Charm", map_id, event_id]
+      keys = [:mission, :key, :battle_key, :place, :actor, :map_id, :event_id]
+      return nil unless args.values_at(*keys) == identity
+      row = @port.bind(map_id)
+      sha = row && row["map_sha256"]
+      return nil unless sha.is_a?(String) && sha.match?(SHA)
+      sha = sha.dup.freeze
+      return nil unless reviewed?(args, "primeval-grotto", "Charm", "charm_ore") &&
+                        args.values_at(*keys) == identity && @port.bind(map_id)&.fetch("map_sha256", nil) == sha
+      [map_id, event_id, sha].freeze
     end
 
     def counterpart(args, assignment)
