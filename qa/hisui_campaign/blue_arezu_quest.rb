@@ -57,16 +57,32 @@ module Hisui
       when ["battle", "calm-ursaluna"]
         calm_ursaluna(args)
       when ["ride", "find-arezu"]
-        return nil unless @port.progress.abilities.include?("ride:ursaluna") &&
-                          reviewed?(args, "crimson-mirelands", "Arezu", "find-arezu") &&
-                          reached_arezu_by_scent?(args)
-        confirmed_scene(args, "crimson-mirelands", "Arezu", "find-arezu") ? {"confirmed" => true}.freeze : nil
+        site = arezu_site(args)
+        return nil unless site && @port.progress.abilities.include?("ride:ursaluna") &&
+                          reached_arezu_by_scent?(args) && arezu_site(args) == site
+        return nil unless confirmed_scene(args, "crimson-mirelands", "Arezu", "find-arezu") &&
+                          arezu_site(args) == site && @port.progress.abilities.include?("ride:ursaluna")
+        {"confirmed" => true}.freeze
       when ["noble", "quell"]
-        return nil unless args[:battle_key] == "noble_lilligant" &&
-                          %w[arezu_found balm:lilligant].all? { |flag| @port.progress.fact?(flag) } &&
-                          reviewed?(args, "brava-arena", "Lilligant", "quell-lilligant") && @balms_ready.call(args) == true
-        existing&.call(args)
+        site = lilligant_site(args)
+        return nil unless site && lilligant_ready? && @balms_ready.call(args) == true && lilligant_site(args) == site
+        result = existing&.call(args)
+        return nil unless result && lilligant_site(args) == site && lilligant_ready?
+        result
       end
+    end
+
+    def arezu_site(args)
+      event_site(args, "find-arezu", "crimson-mirelands", "Arezu", "find-arezu")
+    end
+
+    def lilligant_site(args)
+      event_site(args, "quell", "brava-arena", "Lilligant", "quell-lilligant", "noble_lilligant")
+    end
+
+    def lilligant_ready?
+      progress = @port.progress
+      progress.completed.include?(7) && %w[arezu_found balm:lilligant].all? { |flag| progress.fact?(flag) }
     end
 
     # The host supplies the verified trace from the active Ursaluna search,
