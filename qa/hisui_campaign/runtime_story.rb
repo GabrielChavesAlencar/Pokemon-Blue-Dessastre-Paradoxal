@@ -120,6 +120,17 @@ module Hisui
     def cross(map_id:, event_id:, x:, y:, &live_source)
       return :pass_to_base unless @port.bind(map_id)
       return :hisui_busy if @busy
+      @busy = true
+      begin
+        cross_once(map_id, event_id, x, y, live_source)
+      ensure
+        @busy = false
+      end
+    end
+
+    private
+
+    def cross_once(map_id, event_id, x, y, live_source)
       return :hisui_unbound unless event_id.is_a?(Integer) && event_id.positive? && cell?([x, y])
       gate = @gates[[map_id, event_id]]
       return :hisui_unbound unless verified?(gate) && gate["source"] == [x, y]
@@ -132,31 +143,46 @@ module Hisui
       back = @gates[[destination, back_id]]
       return :hisui_blocked unless verified?(back) && back["return_event"] == event_id &&
                                    cell?(back["source"]) && arrival?(back["arrival"]) && back["arrival"].first == map_id
+      pair = [gate_identity(gate), gate_identity(back)].freeze
       if @verified_map && !(verified_map?(map_id, gate) && verified_map?(destination, back))
         return :hisui_blocked
       end
       _, rx, ry, = back.fetch("arrival")
-      return :hisui_not_ready unless Array(gate["requires_facts"]).all? { |v| @port.progress.fact?(v) }
-      return :hisui_not_ready unless Array(gate["requires_missions"]).all? { |v| @port.progress.completed.include?(v) }
+      return :hisui_not_ready unless unlocked?(gate)
       # Both directions need a real landing tile. A return pointer alone
       # would let the player through a one-way trap into the other map.
       return :hisui_blocked unless @passable.call(destination, tx, ty) == true &&
                                    @passable.call(map_id, rx, ry) == true
 
-      @busy = true
-      begin
-        if @verified_map
-          # A reviewed gate belongs to one exact installed map revision.
-          return :hisui_blocked unless verified_map?(map_id, gate) && verified_map?(destination, back) &&
-                                       live_source && live_source.call == true
-        end
-        @transfer.call(destination, tx, ty, direction) == true ? :hisui_transferred : :hisui_blocked
-      ensure
-        @busy = false
+      if @verified_map
+        # Source and destination must still be the same reviewed revisions.
+        return :hisui_blocked unless verified_map?(map_id, gate) && verified_map?(destination, back) &&
+                                     live_source && live_source.call == true
       end
+      forward = @gates[[map_id, event_id]]
+      reverse = @gates[[destination, back_id]]
+      return :hisui_blocked unless [gate_identity(forward), gate_identity(reverse)] == pair
+      return :hisui_not_ready unless unlocked?(forward)
+      @transfer.call(destination, tx, ty, direction) == true ? :hisui_transferred : :hisui_blocked
     end
 
-    private
+    def unlocked?(gate)
+      Array(gate["requires_facts"]).all? { |v| @port.progress.fact?(v) } &&
+        Array(gate["requires_missions"]).all? { |v| @port.progress.completed.include?(v) }
+    end
+
+    def gate_identity(row)
+      return nil unless verified?(row)
+      fields = %w[owner physical_return_verified proof map_sha256 source arrival return_event requires_facts requires_missions]
+      fields.map do |field|
+        value = row[field]
+        if value.is_a?(Array)
+          value.map { |entry| entry.is_a?(String) ? entry.dup.freeze : entry }.freeze
+        else
+          value.is_a?(String) ? value.dup.freeze : value
+        end
+      end.freeze
+    end
 
     def verified_map?(id, gate)
       digest = gate["map_sha256"]
