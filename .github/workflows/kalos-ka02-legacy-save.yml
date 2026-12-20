@@ -1,0 +1,90 @@
+name: 'Kalos: compatibilidade de saves sintéticos H09 → H11'
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/kalos-ka02-legacy-save.yml
+      - qa/kalos_legacy/**
+permissions:
+  contents: read
+concurrency:
+  group: kalos-ka02-legacy-save-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-source-save:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      H09: a33ad5278f08cd742c7ccbf8d017dee07f708672
+      H11: 8a464ce4e29b3dce12640223af05452f426223c1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Restringir o PR a três arquivos que não são distribuídos
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          expected=$'.github/workflows/kalos-ka02-legacy-save.yml\nqa/kalos_legacy/legacy_exact.rb\nqa/kalos_legacy/run_exact.py'
+          test "$(git diff --name-only HEAD^1 HEAD)" = "$expected"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a33ad5278f08cd742c7ccbf8d017dee07f708672
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identificar as duas receitas Android publicadas
+        working-directory: product
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$H09"
+          for spec in "android-source-world-54-a33ad52:$H09" "android-source-world-63-8a464ce:$H11"; do
+            tag=${spec%%:*}
+            sha=${spec#*:}
+            git fetch --no-tags --depth=1 origin "refs/tags/$tag"
+            test "$(git rev-parse FETCH_HEAD)" = "$sha"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .target_commitish)" = "$sha"
+          done
+      - name: Preparar um único driver de vídeo para o teste
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+      - name: Instalar H09 e produzir três saves descartáveis
+        working-directory: product
+        run: |
+          ruby -c ../scope/qa/kalos_legacy/legacy_exact.rb
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe da prova nativa inválida.' }
+          python ../scope/qa/kalos_legacy/run_exact.py H09_WRITER
+          if ($LASTEXITCODE -ne 0) { throw 'H09 não produziu os saves descartáveis esperados.' }
+      - name: Atualizar na mesma instalação com fontes em cache e reler no H11
+        working-directory: product
+        run: |
+          git checkout --detach $env:H11
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível selecionar H11.' }
+          python ../scope/qa/kalos_legacy/run_exact.py H11_READER
+          if ($LASTEXITCODE -ne 0) { throw 'Compatibilidade de saves sintéticos ainda não confirmada.' }
