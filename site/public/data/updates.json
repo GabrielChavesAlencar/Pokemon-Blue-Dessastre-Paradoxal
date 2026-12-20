@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "f3743a4e80dbdf05984799e334b4bfb901ef458f",
+      "date": "2026-12-20T02:48:15-03:00",
+      "title": "Add prepared Paldean Titan sprites",
+      "category": "Melhorias"
+    },
+    {
       "sha": "c74951400378b03bb54011dd4dc2a125d616f361",
       "date": "2026-12-19T01:46:21-03:00",
       "title": "Add prepared future Paldean NPC sprites",
