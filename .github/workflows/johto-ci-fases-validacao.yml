@@ -1,0 +1,176 @@
+name: 'Johto CI: fase 2, inventário e colisões'
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/johto-ci-fases-validacao.yml
+      - tests/test_johto*.py
+      - scripts/regions/*[Jj]ohto*
+permissions:
+  contents: read
+concurrency:
+  group: johto-ci-fases-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir revisão e sintaxe Ruby
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          printf 'JOHTO_CI_REVISION:'
+          git rev-parse HEAD
+          ruby --version
+          shopt -s nullglob
+          files=(scripts/regions/Johto*.rb)
+          test "${#files[@]}" -gt 0
+          for script in "${files[@]}" scripts/battle_polish/{RegionStart,Regions,RegionTravel,RegionalPolicy}.rb; do
+            ruby -c "$script"
+          done
+      - name: Testar pacotes e regras regionais sem abrir o jogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import unittest
+          patterns = (
+              "test_johto*.py", "test_regions.py", "test_sinnoh_map_id_guard.py",
+              "test_hoenn_main_integration.py", "test_android_multiregion.py",
+          )
+          suites=[]
+          for pattern in patterns:
+              tests=unittest.TestLoader().discover("tests",pattern=pattern)
+              count=tests.countTestCases()
+              assert count>0, f"nenhum teste descoberto: {pattern}"
+              print(f"JOHTO_CI_DISCOVERED:{pattern}:{count}",flush=True)
+              suites.append(tests)
+          result=unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites))
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          print(f"JOHTO_CI_PYTHON_PASS:{result.testsRun};skipped={len(result.skipped)}",flush=True)
+          PY
+      - name: Novo Jogo, viagens e proteção de outras regiões
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby tests/region_start_runtime.rb scripts/battle_polish/RegionStart.rb
+          ruby -I. tests/region_travel_runtime.rb tests/regions_data_fixture.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionTravel.rb
+          ruby tests/kanto_hm_gate_runtime.rb scripts/battle_polish/Regions.rb scripts/battle_polish/RegionalPolicy.rb site/public/data/regions.json
+          ruby tests/hoenn_pilot_runtime.rb scripts/regions/HoennPilot.rb
+          ruby tests/sinnoh_pilot_runtime.rb scripts/regions/SinnohPilot.rb
+          printf 'JOHTO_CI_PHASE1_OK:five_ruby_harnesses;Game.exe_not_used\n'
+
+  inventory-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reconciliar a prévia, o pacote privado e o registro central
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.regions import johto_main_preview as preview
+          from scripts.regions import johto_visual as visual
+
+          data=Path("data/regions")
+          contract=json.loads((data/"johto-stage12-package-contract.json").read_text(encoding="utf-8"))
+          donor=json.loads((data/"johto-source.json").read_text(encoding="utf-8"))
+          map_contract=contract["maps"]
+          start=set(range(map_contract["min_id"],map_contract["max_id"]+1))
+          end=set(preview.PREVIEW_IDS)
+          assert start==set(preview.STAGED_IDS) and len(start)==map_contract["total"]==82
+          assert end==set(range(600,700))
+          additions=end-start
+          assert additions==set(range(682,700)) and additions<=set(visual.NEW_MAPS)
+          assert len(donor["maps"])==74 and not donor["source"]["distribution_approved"]
+          assert not donor["import_enabled"] and not contract["connections"]["inferred_engine_verified"]
+          assert contract["connections"]["original"]+contract["connections"]["inferred"]==44
+          registry=Path("docs/MAPIDS_REGISTRO_CENTRAL.md").read_text(encoding="utf-8")
+          assert "609–621" in registry and "Kanto" in registry
+          for mid in sorted(additions):
+              label, parent=visual.NEW_MAPS[mid]
+              assert isinstance(label,str) and label and parent in start
+              print(f"JOHTO_PREVIEW_ADDITIONAL:{mid}:{parent}:{label}")
+          modules={p.name for p in Path("scripts").rglob("Johto*.rb")}
+          absent=set(contract["required_runtime_modules"])-modules
+          print("JOHTO_AUDIT_MODULES_NOT_IN_PUBLIC_TREE:"+json.dumps(sorted(absent)))
+          print("JOHTO_AUDIT_SCOPE:contracts_and_public_metadata_only;private_zip_not_used")
+          print("JOHTO_AUDIT_KNOWN_GAPS:private_archive_bytes;inferred_connection_runtime;asset_rights")
+          print("JOHTO_CI_PHASE2_CONTRACTS_OK:82_to_100;additional=18;rights_open")
+          PY
+      - name: Provar regressões estáticas de passabilidade e bloqueio de escrita
+        run: python -m unittest discover -s tests -p test_johto_main_preview.py -v
+  inventory-current-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Montar base pública no runner GitHub, sem pacote privado de Johto
+        run: |
+          python scripts/install_game.py --apply
+          if ($LASTEXITCODE -ne 0) { throw 'Base pública não instalada no runner.' }
+      - name: Provar que Johto recusa a colisão sem tocar nos mapas atuais
+        run: |
+          @'
+          import hashlib
+          import json
+          from pathlib import Path
+          from unittest.mock import patch
+          from scripts.regions import johto_main_preview as preview
+
+          root=Path.cwd()
+          game=root/"game"
+          data=game/"Data"
+          index=(data/"MapInfos.rxdata").read_bytes()
+          tiles=(data/"Tilesets.rxdata").read_bytes()
+          table=preview.loads(index)
+          existing={i for i in preview.PREVIEW_IDS if i in table or (data/f"Map{i:03}.rxdata").exists()}
+          protected=set(range(609,622))
+          assert protected<=existing
+          assert all(i in table and (data/f"Map{i:03}.rxdata").is_file() for i in protected)
+          watch=[data/"MapInfos.rxdata",data/"Tilesets.rxdata",*(data/f"Map{i:03}.rxdata" for i in sorted(protected))]
+          stamp=lambda: {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in watch}
+          before=stamp()
+          # Exercise the actual installer rejection point on a real current
+          # base. Stub only the inaccessible private archive (not the guard).
+          files={"Data/MapInfos.rxdata":index,"Data/Tilesets.rxdata":tiles}
+          stage={"maps":[{"destination_id":i} for i in sorted(preview.STAGED_IDS)]}
+          with patch.object(preview.johto_qa,"archive_payload",return_value=(files,stage,preview.PINNED_SHA)):
+              try:
+                  preview.install(game,root/"UNUSED_SYNTHETIC_ARCHIVE.zip",root,apply=True)
+              except ValueError as error:
+                  if "MapIDs j" not in str(error) or "609" not in str(error):
+                      raise
+              else:
+                  raise AssertionError("Attempted overlapping installation was not rejected")
+          assert stamp()==before
+          assert not (game/preview.READY).exists() and not (game/preview.PROOF).exists()
+          print("JOHTO_CI_COLLISION_REJECTED_CURRENT:"+json.dumps({
+              "protected_kanto_ids":sorted(protected),
+              "total_preview_overlap":len(existing),
+              "original_map_hashes_preserved":True,
+              "verified_private_zip":False
+          }),flush=True)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Colisão ou escrita indevida não esclarecida.' }
