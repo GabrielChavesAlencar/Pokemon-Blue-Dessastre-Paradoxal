@@ -11432,6 +11432,18 @@
           "regional:plan:6c9b3468ac42caf02382892f4627459843caf731"
         ]
       ]
+    },
+    "johto:elm_laboratory": {
+      "owner": "johto",
+      "id": 1074,
+      "state": "reserved",
+      "evidence": "elm:windows-47652496151",
+      "history": [
+        [
+          "reserved",
+          "elm:windows-47652496151"
+        ]
+      ]
     }
   },
   "quarantine": {}
