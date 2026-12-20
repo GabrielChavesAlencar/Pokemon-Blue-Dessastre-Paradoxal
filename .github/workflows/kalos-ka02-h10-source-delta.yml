@@ -1,0 +1,237 @@
+name: 'Kalos KA02: conferir transições de H10 na receita Android publicada'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kalos-ka02-h10-source-delta.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kalos-ka02-h10-source-delta-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  published-android-candidate-check:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GALLIUM_DRIVER: llvmpipe
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      ALSOFT_DRIVERS: 'null'
+      PRODUCT: 738c085e1de47269782ba5a3905413771df4eeb2
+      AUDIT_REF: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = ".github/workflows/kalos-ka02-h10-source-delta.yml"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 738c085e1de47269782ba5a3905413771df4eeb2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar os dois checkouts fixados
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git -C audit rev-parse HEAD)" = "$AUDIT_REF"
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kalos-ka02-preliminary-no-allocation
+          run-id: 46204848831
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/kalos-windows-candidate-receipt
+      - name: Validar identidade da receita Android publicada
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/tags/android-source-world-58-738c085
+          test "$(git rev-parse FETCH_HEAD)" = "$PRODUCT"
+          tag="$(gh api repos/"$GITHUB_REPOSITORY"/releases/tags/android-source-world-58-738c085 --jq .target_commitish)"
+          test "$tag" = "$PRODUCT"
+      - name: Preparar o jogo localmente com as fontes originais
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root 58 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Compilar no Game.exe com perfil isolado
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $mesa = Join-Path $env:RUNNER_TEMP 'world-source-mesa.7z'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.2.6/mesa3d-26.2.6-release-mingw.7z' -OutFile $mesa
+          if ((Get-FileHash -LiteralPath $mesa).Hash.ToLowerInvariant() -ne 'da0f71d9181b672c1918f3c342f11118c687f6059a46b16502845160733cc388') {
+            throw 'A soma do Mesa não confere.'
+          }
+          $driver = Join-Path $env:RUNNER_TEMP 'world-source-mesa'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x $mesa "-o$driver" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na extração do Mesa.' }
+          $env:BLUE_QA_STAGE = "$env:BLUE_QA_ROOT-Compilar-Fontes/game"
+          $injected = @(
+            Get-ChildItem -LiteralPath $driver -Recurse -File -Filter '*.dll' |
+              Where-Object { $_.Directory.Name -eq 'x64' } |
+              ForEach-Object {
+                $destination = Join-Path $env:BLUE_QA_STAGE $_.Name
+                if (-not (Test-Path -LiteralPath $destination)) {
+                  Copy-Item -LiteralPath $_.FullName -Destination $destination
+                  $destination
+                }
+              }
+          )
+          @'
+          import os
+          from pathlib import Path
+          import subprocess
+
+          stage = Path(os.environ["BLUE_QA_STAGE"]).resolve(strict=True)
+          profile = stage.parent / "native-qa-profile"
+          profile.mkdir()
+          env = {**os.environ, "APPDATA": str(profile), "LOCALAPPDATA": str(profile)}
+          proof = stage / "Data/blue-android-compiled.txt"
+          for attempt in (1, 2):
+              with (profile / f"engine-{attempt}.txt").open("wb") as log:
+                  try:
+                      p = subprocess.run([str(stage / "Game.exe"), "debug"], cwd=stage, env=env,
+                                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=170)
+                      print(f"Game.exe attempt {attempt}, exit code {p.returncode}", flush=True)
+                  except subprocess.TimeoutExpired:
+                      print(f"Game.exe attempt {attempt} timed out.", flush=True)
+              if proof.is_file():
+                  break
+          if not proof.is_file():
+              raise SystemExit("Game.exe não produziu o recibo de compilação.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação nativa.' }
+          foreach ($file in $injected) { Remove-Item -LiteralPath $file }
+      - name: Verificar e finalizar instalação
+        run: |
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 58 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao concluir a instalação.' }
+          @'
+          import os
+          from pathlib import Path
+          from scripts.android.package import verify_regions
+          from scripts.android.world_source_update import current_install
+          from scripts.regions.hoenn_catalog import CATALOG_REVISION, approved_source_ids
+
+          root = Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          assert current_install(root)["revision"] == os.environ["PRODUCT"]
+          kanto, hoenn = verify_regions(root, allow_celadon=True)
+          assert hoenn["maps"] == len(approved_source_ids(CATALOG_REVISION))
+          if (Path("data") / "regions" / "k06-services-release.json").is_file():
+              assert kanto["maps"] == 182
+              assert "Data/blue-kanto-k06-services.json" in current_install(root)["files"]
+              print("KANTO_K06_CELADON_WORLD_SOURCE_FRESH_OK")
+          assert (root/"ATUALIZAR-ANDROID.py").is_file()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Mapas ou inventário da instalação não conferem.' }
+          python scripts/android/world_source_update.py $env:BLUE_QA_ROOT 58 $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw 'A mesma revisão precisa poder ser consultada novamente.' }
+      - name: Cruzar recibo H09 com índice e transições da receita H10
+        run: |
+          @'
+          import csv,hashlib,json,os,sys
+          from collections import Counter
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/"scripts/regions"))
+          from audit_unova_a04_mapids import scan_dir,_bounded_file
+          from audit_unova_a06_references import parse_map
+          from scripts.android.world_source_update import current_install
+          sys.path.insert(0,str((Path.cwd()/"audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import connection_ids,inspect_map_scripts,inspect_common_events,inspect_compiled_script_index
+
+          root=Path(os.environ["BLUE_QA_ROOT"]).resolve(strict=True)
+          published=current_install(root)
+          assert published["revision"]==os.environ["PRODUCT"] and published["source_update"]["release"]==58
+          receipt_file=Path(os.environ["RUNNER_TEMP"])/"kalos-windows-candidate-receipt/kalos-ka02-preliminary.json"
+          raw=receipt_file.read_bytes()
+          assert len(raw)==646 and hashlib.sha256(raw).hexdigest()=="1da269d3e735043750bd9bdcf65287a6a08eff7940ebcfb4405f93f65e0b829b"
+          before=json.loads(raw)
+          assert before["mode"]=="PRELIMINARY_WINDOWS_SOURCE_ONLY_NO_ALLOCATION"
+          assert before["product_revision"]=="a33ad5278f08cd742c7ccbf8d017dee07f708672" and before["allocation_allowed"] is False
+          probes=set(before["unallocated_probe_candidates"])
+          assert len(probes)==len(before["unallocated_probe_candidates"])
+          assert 11<=len(probes)<=441 and all(type(i) is int and 1<=i<442 and i!=3 and i not in range(276,282) for i in probes)
+          world=scan_dir(root,"KALOS_KA02_ANDROID_SOURCE_RELEASE_58",base=True)
+          occupied=set(world["map_ids_occupied_or_declared"])
+          assert len(occupied)==len(world["maps"])==593 and 903 in occupied and not world["missing_map_file_ids"] and not world["orphan_map_file_ids"]
+          from hoenn_h10 import verify as verify_h10, paths as changed_h10
+          from hoenn_h10_lavaridge import SPRING_DOORS
+          from install_hoenn import validate_manifest
+          from scripts.android.package import compiled_region
+          manifest=json.loads(_bounded_file(root/"Data/blue-hoenn-install.json"))
+          assert manifest["lavaridge_norman"]==1 and type(manifest["lavaridge_norman"]) is int
+          hoenn=validate_manifest(manifest)
+          assert len(hoenn)==204 and hoenn[129]==903
+          assert set(hoenn.values())<=occupied and not set(hoenn.values())&probes
+          h10=changed_h10(hoenn)
+          assert len(h10)==6 and h10<=published["files"].keys()
+          verify_h10(lambda rel: _bounded_file(root/rel),hoenn)
+          sources={(source,target) for source,_,_,target,_ in SPRING_DOORS}
+          assert sources=={(58,59),(59,58)}
+          policy=list((root/"Plugins").glob("*/RegionalPolicy.rb"))
+          assert len(policy)==1
+          policy_bytes=_bounded_file(policy[0])
+          assert policy_bytes==(Path.cwd()/"scripts/battle_polish/RegionalPolicy.rb").read_bytes()
+          assert b'current["current"] == "HOENN" && move_id == :SURF' in policy_bytes
+          compiled_region(_bounded_file(root/"Data/PluginScripts.rxdata"),policy[0].name,policy_bytes)
+          print("KALOS_KA02_H10_INSTALLED_TRANSFERS:lavaridge_reciprocal=2,covered_map_files=6")
+          typed,scripted,counts,locations=set(),set(),Counter(),[]
+          dynamic=0
+          for row in world["maps"]:
+              file=root/"Data"/row["source_filename"]
+              assert file.parent==root/"Data"
+              content=_bounded_file(file)
+              assert hashlib.sha256(content).hexdigest()==row["sha256"]
+              parsed=parse_map(content,row["id"])
+              typed.update(parsed["static_destinations"])
+              dynamic+=parsed["dynamic_transfer_commands"]
+              inspect_map_scripts(content,row["id"],counts,scripted,locations)
+          inspect_common_events(_bounded_file(root/"Data/CommonEvents.rxdata"),counts,scripted,locations)
+          inspect_compiled_script_index(_bounded_file(root/"Data/Scripts.rxdata"),counts,scripted,locations)
+          pbs,_=connection_ids(_bounded_file(root/"PBS/map_connections.txt"))
+          for file,key,index in (("metadata.txt","home",0),("map_metadata.txt","divemap",0),("town_map.txt","point",4)):
+              for line in _bounded_file(root/"PBS"/file).decode("utf-8-sig").splitlines():
+                  label,sep,value=line.partition("=")
+                  if sep and label.strip().casefold()==key:
+                      row=next(csv.reader([value],skipinitialspace=True,strict=True))
+                      if len(row)>index and row[index].strip():
+                          pbs.add(int(row[index]))
+          packaged={i for i in probes if f"Data/Map{i:03}.rxdata" in published["files"]}
+          common=probes-(occupied|typed|scripted|pbs|packaged)
+          print(f"KALOS_KA02_RELEASE58_CROSSCHECK:overlap_count={len(common)},typed_dynamic={dynamic},script_unknown={counts['script_transfer_unresolved']}")
+          assert dynamic==0, "A typed dynamic transfer requires reconciliation"
+          assert common==probes, "At least one preliminary H09 candidate needs reconciliation with Android H10"
+          assert len(common)==85 and counts["script_transfer_unresolved"]==16
+          print("KALOS_KA02_H09_TO_H10_ANDROID_NO_STATIC_CANDIDATE_LOSS")
+          print(f"KALOS_KA02_RELEASE58_WINDOWS_PROBES:{len(probes)}")
+          print("KALOS_KA02_SOURCE_CHANNEL_CHECK_ONLY_NO_RUNTIME_APPROVAL_OR_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Verificação da receita Android incompleta; não alocar.' }
