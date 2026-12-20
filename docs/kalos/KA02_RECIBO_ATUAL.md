@@ -1,0 +1,7 @@
+# KA02: recibo da instalação oficial atual
+
+Este workflow monta uma instalação descartável no runner Windows a partir da revisão funcional pública fixada `2299b47c5b28459b3b793eda9e29fc727915f7da` (Celadon + Hoenn H05/H06) e da fonte oficial usada pelo instalador. Não usa arquivos particulares, não muda as outras branches, não executa scripts de eventos para extrair destinos, não sobe o jogo e não publica nada.
+
+A prova de compilação do motor vem do pipeline já usado para a instalação pelas fontes. Depois, o auditor existente em `1937b4f941ab7d84734d21df7e0ce7202b3e751a` (#410) lê o índice, arquivos, referências de evento e conexões do exemplar resultante. Saída pública limitada a hashes, contagens, IDs sob revisão e posições de scripts sanitizadas. Nenhuma alocação automática é possível. A ausência de referência encontrada não prova que há vaga, em especial para plugins, destinos dinâmicos, versões mais recentes e instalações reais de Android.
+
+A primeira execução em `2299b47c` observou 592 mapas físicos e 592 entradas no índice, sem órfãos, e 48 linhas de conexões PBS. Ficaram 16 referências de script sem resolução e o destino legado 3 ausente. A leitura isolada da fonte pública Decades mostrou 16 posições coincidentes, não prova de igualdade do jogo instalado. Esta rodada confere no próprio runner a igualdade byte a byte das entradas comprimidas envolvidas e separa as origens que mencionam o ID 3. Mesmo que as entradas sejam idênticas, a classificação não resolve seus destinos dinâmicos, não comprova Johto/Sinnoh e não liberta nenhum ID.
