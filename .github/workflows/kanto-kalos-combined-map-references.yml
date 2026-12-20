@@ -1,0 +1,159 @@
+name: 'Kanto K06 e Kalos KA02: referências de mapas na versão combinada'
+'on':
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/kanto-kalos-combined-map-references.yml
+permissions:
+  contents: read
+concurrency:
+  group: kanto-kalos-combined-ref-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  combined-reference-audit:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      PRODUCT: c225dbdeece45a1c0e9248828569c9f2c21a798e
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          path: scope
+          persist-credentials: false
+      - name: Conferir que este PR só adiciona auditoria
+        shell: bash
+        working-directory: scope
+        run: |
+          set -euo pipefail
+          git diff --check HEAD^1 HEAD
+          actual="$(git diff --name-only HEAD^1 HEAD)"
+          test "$actual" = '.github/workflows/kanto-kalos-combined-map-references.yml'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c225dbdeece45a1c0e9248828569c9f2c21a798e
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1937b4f941ab7d84734d21df7e0ce7202b3e751a
+          path: inert-audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar revisão funcional e contratos locais
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git -C inert-audit rev-parse HEAD)" = '1937b4f941ab7d84734d21df7e0ce7202b3e751a'
+          python -m unittest discover -s tests -p 'test_android_world_sources.py'
+      - name: Preparar uma única montagem oficial descartável
+        id: stage
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'BlueFontes'
+          python scripts/android/world_source_update.py $root $env:GITHUB_RUN_NUMBER $env:PRODUCT
+          if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $root)) { throw 'A compilação limpa não foi preparada.' }
+          "BLUE_QA_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Kanto — procurar referências do Game Corner sem executar scripts
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        run: |
+          @'
+          from collections import Counter
+          from hashlib import sha256
+          from pathlib import Path
+          import os,sys
+          from scripts.regions.audit_unova_a04_mapids import scan_dir,_bounded_file
+          root=Path(os.environ["BLUE_QA_ROOT"]+"-Compilar-Fontes/game").resolve(strict=True)
+          sys.path.insert(0,str((Path.cwd()/"inert-audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import inspect_map_scripts,inspect_common_events,inspect_compiled_script_index
+          world=scan_dir(root,"KANTO_DYNAMIC_READONLY",base=True)
+          assert len(world["maps"])==592 and not world["missing_map_file_ids"] and not world["orphan_map_file_ids"]
+          ids,locs,counts=set(),[],Counter()
+          for row in world["maps"]:
+              name=row["source_filename"]
+              assert Path(name).name==name and name.casefold()==f"map{row['id']:03d}.rxdata"
+              data=_bounded_file(root/"Data"/name)
+              assert sha256(data).hexdigest()==row["sha256"]
+              inspect_map_scripts(data,row["id"],counts,ids,locs)
+          inspect_common_events(_bounded_file(root/"Data"/"CommonEvents.rxdata"),counts,ids,locs)
+          inspect_compiled_script_index(_bounded_file(root/"Data"/"Scripts.rxdata"),counts,ids,locs)
+          hits=sorted(ids&{280,281})
+          print(f"KANTO_K06_CORNER_COMBINED_SCRIPT_SCAN:literal_hits={len(hits)},computed={counts['script_transfer_unresolved']}")
+          assert not hits, "Candidato coincide com um destino literal identificado; não reservar."
+          assert counts["unsupported_script_entries"]==0
+          print("KANTO_K06_CORNER_SCRIPT_HEURISTIC_ONLY_NO_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'A leitura de referências de Kanto falhou ou encontrou conflito.' }
+      - name: Kalos — classificar referências encontradas nos plugins do produto
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        run: |
+          @'
+          from collections import Counter
+          from pathlib import Path
+          import os,sys
+          root=Path(os.environ["BLUE_QA_ROOT"]+"-Compilar-Fontes/game").resolve(strict=True)
+          sys.path.insert(0,str((Path.cwd()/"inert-audit").resolve(strict=True)))
+          from qa.kalos_mapids.ka02_candidates import remember_script
+          from scripts.regions.audit_unova_a04_mapids import scan_dir
+          s=scan_dir(root,"KALOS_STAGED_PLUGIN_READONLY",base=True)
+          occupied=set(s["map_ids_occupied_or_declared"])
+          assert not s["missing_map_file_ids"] and not s["orphan_map_file_ids"]
+          plugins=(root/"Plugins").resolve(strict=True)
+          assert plugins.parent==root
+          paths=sorted(plugins.rglob("*.rb"))
+          assert 0<len(paths)<2500
+          counts,targets,locations=Counter(),set(),[]
+          for ordinal,file in enumerate(paths,1):
+              assert not file.is_symlink() and file.resolve()==file and file.stat().st_size<=1024*1024
+              with file.open("rb") as stream:
+                  data=stream.read(1024*1024+1)
+              assert len(data)<=1024*1024
+              remember_script(data.decode("utf-8","replace"),counts,targets,locations,
+                              {"origin":"staged_plugin","entry_ordinal_1_based":ordinal})
+          print(f"KALOS_KA02_H08_PLUGIN_SCOPE:files={len(paths)},literal={len(targets)},unresolved={counts['script_transfer_unresolved']},unindexed={len(targets-occupied)}")
+          print("KALOS_KA02_H08_PLUGIN_HEURISTIC_ONLY_NO_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'A revisão isolada dos plugins de Kalos está incompleta.' }
+      - name: Kalos — cruzar casa, mergulho e voo com o índice combinado
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        run: |
+          @'
+          import csv, os
+          from pathlib import Path
+          from scripts.regions.audit_unova_a04_mapids import scan_dir,_bounded_file
+          root=Path(os.environ["BLUE_QA_ROOT"]+"-Compilar-Fontes/game").resolve(strict=True)
+          world=scan_dir(root,"KALOS_PBS_COMBINED_READONLY",base=True)
+          indexed=set(world["map_ids_occupied_or_declared"])
+          assert len(indexed)==len(world["maps"])==592
+          assert not world["missing_map_file_ids"] and not world["orphan_map_file_ids"]
+          def rows(path,key):
+              p=root/"PBS"/path
+              for line in _bounded_file(p).decode("utf-8-sig").splitlines():
+                  k,sep,value=line.partition("=")
+                  if sep and k.strip().casefold()==key:
+                      yield next(csv.reader([value],skipinitialspace=True,strict=True))
+          home=list(rows("metadata.txt","home"))
+          dive=list(rows("map_metadata.txt","divemap"))
+          points=list(rows("town_map.txt","point"))
+          usable=[p for p in points if len(p)>4 and p[4].strip()]
+          assert home and all(len(p)==4 and p[0].strip().isdigit() for p in home)
+          assert all(len(p)==1 and p[0].strip().isdigit() for p in dive)
+          assert all(len(p)>6 and all(f.strip().isdigit() for f in p[4:7]) for p in usable)
+          home_ids={int(p[0]) for p in home}
+          dive_ids={int(p[0]) for p in dive}
+          fly_ids={int(p[4]) for p in usable}
+          missing=sorted((home_ids|dive_ids|fly_ids)-indexed)
+          print(f"KALOS_KA02_COMBINED_PBS_OBSERVED:home={len(home_ids)},dive={len(dive_ids)},fly={len(fly_ids)},missing={len(missing)}")
+          assert not missing, "Destino PBS ausente; não alocar."
+          print("KALOS_KA02_COMBINED_PBS_ONLY_RUNTIME_PENDING_NO_ALLOCATION")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'A leitura de destinos de Kalos falhou ou encontrou destino ausente.' }
