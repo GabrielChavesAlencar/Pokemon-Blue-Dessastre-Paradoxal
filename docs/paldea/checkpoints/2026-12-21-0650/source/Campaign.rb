@@ -1,0 +1,136 @@
+module PaldeaIntegrated
+  def self.campus_open?
+    !!($PokemonGlobal && $bag && PaldeaBlueberryCoastalClass.open?($PokemonGlobal,$bag))
+  end
+  module Campus
+    def read_owned_map(id,&reader)
+      map=super
+      if id==8031
+        event=load_data(PaldeaIntegrated::ROOT+"AcademyEvent16.rxdata")
+        raise "Convite de Cyrano" unless event.id==16 && event.name=="Paldea: Cyrano at the Academy [QA]"
+        PaldeaIntegrated.add(map,event)
+      end
+      map
+    end
+  end
+  module Field
+    def apply_map(world)
+      result=super
+      mid=world&.map_id
+      data=world&.instance_variable_get(:@map)
+      if data && !BluePocoPaldeaMedaliField::TRACK.key?(mid) && PaldeaIntegrated.approved?(mid) && !entry("map",mid)
+        name=PaldeaIntegrated::FIELD[mid]
+        if name
+          data.autoplay_bgm=true
+          data.bgm=RPG::AudioFile.new(name,80,100)
+        end
+      end
+      result
+    end
+  end
+  def self.audio(name,victory)
+    return RPG::AudioFile.new("",0,100) unless name
+    RPG::AudioFile.new((victory ? "../../Audio/BGM/" : "")+name,85,100)
+  end
+  # Only exact event-owned battles enter this scope.
+  def self.with_audio(track)
+    return nil if Thread.current[:paldea_integrated_audio]
+    begin
+      Thread.current[:paldea_integrated_audio]=track
+      yield
+    ensure
+      Thread.current[:paldea_integrated_audio]=nil
+    end
+  end
+  module BattleAudio
+    private
+    def pbGetTrainerBattleBGM(*args,**kw)
+      pair=Thread.current[:paldea_integrated_audio]
+      pair ? PaldeaIntegrated.audio(pair[0],false) : super
+    end
+    def pbGetTrainerBattleBGMFromType(*args,**kw)
+      pair=Thread.current[:paldea_integrated_audio]
+      pair ? PaldeaIntegrated.audio(pair[0],false) : super
+    end
+    def pbGetTrainerVictoryBGM(*args,**kw)
+      pair=Thread.current[:paldea_integrated_audio]
+      pair ? PaldeaIntegrated.audio(pair[1],true) : super
+    end
+    def pbGetWildBattleBGM(*args,**kw)
+      return super unless Thread.current[:paldea_zero_target] || Thread.current[:paldea_titan_local]
+      PaldeaIntegrated.audio(nil,false)
+    end
+    def pbGetWildVictoryBGM(*args,**kw)
+      return super unless Thread.current[:paldea_zero_target] || Thread.current[:paldea_titan_local]
+      PaldeaIntegrated.audio(nil,true)
+    end
+  end
+  module Titans
+    def native_titan(quest,step)
+      prior=Thread.current[:paldea_titan_local]
+      Thread.current[:paldea_titan_local]=true
+      super
+    ensure
+      Thread.current[:paldea_titan_local]=prior
+    end
+  end
+  module League
+    def owner?(type)
+      id=$game_map&.map_id
+      super || PaldeaRecursosFinais.owner?(type) || (PaldeaIntegrated.approved?(id) && PaldeaAndroidEndgameScope::KEY.fetch(id,{}).key?(type) && [8002,8033].include?(id)) ||
+        (id==8028 && type==PaldeaOpeningArven::TYPE && PaldeaLegendsTrail.ready?($PokemonGlobal) &&
+          PaldeaLegendsTrail.owner?(:story,:duel,$game_map,$game_map.events[15],15,$game_player))
+    end
+    def play(trainer,&block)
+      id=$game_map&.map_id
+      return super unless [8002,8033,8028].include?(id) && owner?(trainer.trainer_type)
+      cue=id==8028 ? "Blue_Paldea_SV_019.ogg" : nil
+      PaldeaIntegrated.with_audio([cue,nil]){super(trainer,&block)}
+    end
+  end
+end
+module PaldeaAndroidBlueberryAdmission
+  def self.invitation_available?
+    [8081,8082,8083,8084,8085,8086,8088,8089,8090].all?{|i|PaldeaIntegrated.approved?(i)}
+  end
+  def self.with_opening_music(key,trainer,id,event)
+    return nil unless invitation_available? && $game_temp && !$game_temp.in_battle &&
+      !$game_temp.player_transferring && PaldeaExpansionGate.blueberry_story?($PokemonGlobal) &&
+      !BattleCreationHelperMethods.skip_battle?
+    spec={lacey:[8081,:PALDEA_QA_LACEY,"Lacey",PaldeaBlueberryOpening,"Blue_Paldea_BB_Lacey_Opening_Battle.ogg"],
+      carmine:[8086,:PALDEA_QA_BB_CARMINE,"Carmine",PaldeaBlueberryPlazaStory,nil]}[key]
+    return unless spec && [$game_map.map_id,trainer.trainer_type,trainer.name]==spec.first(3) &&
+      spec[3].place?(key,$game_map,event,id,$game_player)
+    PaldeaIntegrated.with_audio([spec[4],nil]){yield}
+  end
+end
+module PaldeaIntegrated
+  def self.install!(crypto)
+    mount!
+    ready=-> {true == approved?(8033) && approved?(8056)}
+    one=method(:approved?)
+    raise "Ginásios" unless PaldeaAndroidGymActivation.bind!(crypto:crypto,native_cue_pins:GYM_AUDIO,approved_copy:true)
+    PaldeaAndroidGymDuel.singleton_class.prepend(League)
+    raise "Lago" unless PaldeaAndroidCasseroyaRide.install!(approved_copy:true)
+    doc=File.binread(ROOT+"Endings.json")
+    # Static parser for one verified byte sequence only.
+    parser=Module.new
+    parser.define_singleton_method(:parse){|s| raise "manifesto" unless s==doc; PaldeaIntegrated::ENDINGS}
+    ticket=PaldeaAndroidEndings.prepare!(doc,plan_sha:END_SHA,crypto:crypto,json:parser,approved_copy:true,
+      authorized_paths:->(k){%w[star league].include?(k)})
+    raise "Liga e Star" unless ticket
+    st=PaldeaAndroidStarFinaleScope.prepare!(ending:ticket,ready:ready,admit:one,approved_copy:true)
+    raise "Clavell" unless st && PaldeaAndroidStarFinaleScope.install!(ticket:st,approved_copy:true)
+    raise "Mesagoza" unless PaldeaAndroidEndings.install!(ticket:ticket,ready:ready,approved_copy:true)
+    raise "Portão" unless PaldeaAreaZeroApproach.bind!(admit:one,approval:one,approved_copy:true)
+    raise "Retorno" unless PaldeaZeroArrivalAndroid.prepare!(crypto:crypto,overlay_raw:doc,overlay_sha:END_SHA,json:parser,approved_copy:true) &&
+      PaldeaZeroArrivalAndroid.mount!(ready:ready,approved_copy:true)
+    raise "Estações" unless PaldeaZeroManualDoorQA.bind!(approved_copy:true,verified_area_zero:one)
+    BluePocoPaldeaNative.singleton_class.prepend(Native,Campus)
+    raise "Recepções" unless BluePaldeaCityReceptionAudioQA.install!(crypto,one)
+    Game_Event.prepend(Gates)
+    PaldeaLegendsTrail.singleton_class.prepend(Titans)
+    Object.prepend(BattleAudio)
+    BlueMusic.singleton_class.prepend(Field)
+  end
+end

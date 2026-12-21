@@ -1,0 +1,211 @@
+{
+  "kind": "source-checkpoint-not-installable",
+  "allowlist": {
+    "source/Campaign.rb": {
+      "sha256": "f50d31dc7627a7914e496ceff0db12e049c7d43d599eb351be2261e753e7a053",
+      "isolated_root_redacted": false
+    },
+    "source/City.rb": {
+      "sha256": "c7ce14b36a6c2959ac5547ed17e6d64385e243b25c23940e44aa91d05720733e",
+      "isolated_root_redacted": true
+    },
+    "source/Gym.rb": {
+      "sha256": "a6955e54ab2b03cbaf06eed130ae87d426bd4c1663d778a1423d0d7ad8359dff",
+      "isolated_root_redacted": false
+    },
+    "source/Identidades.rb": {
+      "sha256": "9aa1ae3c6810b81cf3a4e614c2111bbb8d2b8975eee3d389557832e1e415c438",
+      "isolated_root_redacted": false
+    },
+    "source/KofuExactDuel.rb": {
+      "sha256": "e20b7632842a63855a7dc41189bc1ecfd99dc16fabb2eff3022ebb82f0f29fd0",
+      "isolated_root_redacted": false
+    },
+    "source/Lake.rb": {
+      "sha256": "2a8ded367b7983deca75cd50ab91dea095e501d8473a8e1b11a69881760cad37",
+      "isolated_root_redacted": false
+    },
+    "source/League.rb": {
+      "sha256": "43884f66f76627dc6e1665462a53a3bbbb562cb30abfc6410fa1f184cbd496cb",
+      "isolated_root_redacted": false
+    },
+    "source/MapIDLegends.rb": {
+      "sha256": "aa6d407ee1ff740e09b26816fb23198b421d55d01795cc795ddfd6ee1e394d6a",
+      "isolated_root_redacted": false
+    },
+    "source/MapIDStarSegin.rb": {
+      "sha256": "08720bd113847be0b4cd421fcb52dda20ecd5334fe5f1dfc011675195f621522",
+      "isolated_root_redacted": false
+    },
+    "source/Mapas.rb": {
+      "sha256": "17bdbc875051d0fc9e3d6b07234e23d99752367c3ebbf4c2f9969ea875bce0f8",
+      "isolated_root_redacted": false
+    },
+    "source/Npcs.rb": {
+      "sha256": "c75b88f11b162dae437c41164a78fb18b45b9e8659962072a0384c585e4d5b27",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaAndroidEndgameScope-composed.rb": {
+      "sha256": "328d0b2a9e36631cfbc5d0db9d95a15503518a9a2adce2737a77954ad9e153f2",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaAndroidEndings-composed.rb": {
+      "sha256": "dc290649f4e48917faff71ea81c4e86a2e136cf7bce48aa655d541daa871c611",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaAndroidStarFinaleScope.rb": {
+      "sha256": "ae6cd8603b28b06d0a6398591445efdbda5375e174257d653cf8d72ffcb0789a",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaAreaZeroApproach-composed.rb": {
+      "sha256": "71f3351e31bbb6e1fccc99544b64f9ec398c3517460b76e66b06fdc4d31d10bb",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaZeroArrivalAndroid-composed.rb": {
+      "sha256": "2e276140944c6e34d6414b1f45f3d0c2cf33938c5b909954dd7d2917fc19bd86",
+      "isolated_root_redacted": false
+    },
+    "source/Zero.rb": {
+      "sha256": "0fcab332c9ca95c3a9d23c881837d0f907073ea18a96c3127a2c43e6f58961f0",
+      "isolated_root_redacted": false
+    },
+    "source/Stations.rb": {
+      "sha256": "d70cbb14a75dc44b2a4d6f037c9f8199c7f3f650d78c27f7ba60bb1c0ade102f",
+      "isolated_root_redacted": true
+    },
+    "source/RecursosFinais.rb": {
+      "sha256": "aa1f212bfa5a9eca2cf64f5374a56d7f3dde01eda57c77a0bdebea8515bd4f78",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAEastProvinceAudio.rb": {
+      "sha256": "9bffe06fdc6a25afb2149ce2d30f29c4138f514e3c30b4f3b2ccff223c0bf608",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQANorthProvinceAudio.rb": {
+      "sha256": "7f41fc75e6cecf2056aef555f07081b3ae5f1de8516d191c269836c752222445",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarGruntPortraits.rb": {
+      "sha256": "2c18b1f77d2890ebca100541789b87ce8b4d2bbca86a6abf292606901f548611",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarLocalizedReward.rb": {
+      "sha256": "def1f2eeea6d41d2abbae38ddec7028a1fa061ad719a1709d21446aff99755a4",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarNativeTMs.rb": {
+      "sha256": "f887ef6813347a1947b90792a775261cf1cd62c9866a96be7488a02f406e3348",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarmobileBoss.rb": {
+      "sha256": "0afc736b0357a4a05b4173ecc53e5a980b1b7abdccd44b44e6bccb49c5da834a",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarmobileLastAndHUD.rb": {
+      "sha256": "db3522f3b0e4e1db5e419546e3085307dc8e6460c8fe87af1bc38fea4f509f99",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarmobileNameFit.rb": {
+      "sha256": "69d05e85fc46a4e091a4763b6cf8fe2fcda1efdf49668bd2e6a3c70096b5500e",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATeamStarAudio.rb": {
+      "sha256": "8474b691f036ea3656398e0185fa401603c048fcaf99b227fc178b86a965dd5c",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATitanAudio.rb": {
+      "sha256": "0c97cb464d9e6a811988ad63db847e8e8881d1bc3325089eb883dfb728f87c15",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATitanFieldScale.rb": {
+      "sha256": "d80bb33d3214438cd4f49740150f4162218436a30fa2ccfed4ce13f9ab77ead2",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATitanFieldScaleFit.rb": {
+      "sha256": "a7df3fc6c271d41e642a6c5f1b9d8f7f5c6839572a9e4920f06adfc6014f2cec",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATitanLevel.rb": {
+      "sha256": "f52edbdd8059cb63003d99f63ca14e1e5a28249b89e7160ed063402ff264da16",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQATitanWalking.rb": {
+      "sha256": "582e8e005059e9b7dc7de8c7e4ee05da75c972cfed3b7581d7a403f36e79fb67",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAArvenField.rb": {
+      "sha256": "a6d52ceaa05b06f4eaf00c84bad520b1a6b461247c3118f788b0f33ff91662e3",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAArvenFieldExit.rb": {
+      "sha256": "7e90705e78eea44fbc870f4910bf80eec7b37ff423fa469450a8f1e3108e6a1c",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAAsadoWildAudio.rb": {
+      "sha256": "8da477753624f9c7f03eec247c3f2bb9e18887eb174152907efd9f0f27e262d6",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQABattleSceneTeardown.rb": {
+      "sha256": "e9cafb6ab9a90cf18b155f5bccedab6cc3e6a657da6410499611db5a07ac3fed",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAFarolSingleArven.rb": {
+      "sha256": "6dac46b241c58e4355d3db69aab521217e0426dfa2d3d3881cc3e1d6be39b2d9",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAFlareBlitzCleanup.rb": {
+      "sha256": "30d1d46c001cf89316ce7177f8200a7f509903e38668f0102ede17aadc71a940",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQALeagueAudio.rb": {
+      "sha256": "a8a827ccfd47cebbd8fa2d814c0708253103efa671fd9c9cfa994779caeec07a",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAMoonblastPlaneSafe.rb": {
+      "sha256": "e654b09e1616459cca09b4abce298c28dc63d0a46f46b7f387599470f7dc8337",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAMoveVisualCleanup.rb": {
+      "sha256": "ae1044e32b4613d7950b3518d14e1a5ab1ad063bc0bbfeea7b4d39ba4dbc3eb4",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAThunderboltPlaneSafe.rb": {
+      "sha256": "643641b81883aab2dd4900a07f65d551956d1e66d53ef5d1d9c6670e21b6c753",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaBlackoutTravelQA.rb": {
+      "sha256": "5198b9757b6b0ca4d7101789068daa36b7d0acbcc3f145fd3fde3abe93a5dad7",
+      "isolated_root_redacted": false
+    },
+    "source/Endings.json": {
+      "sha256": "5a2b25dbcdcda31d01a285f7c1e53048863d73179fc7954bbb504fec19b490c1",
+      "isolated_root_redacted": false
+    },
+    "source/PaldeaQAStarGruntBattleScale.rb": {
+      "sha256": "5ba8d4d4f50d6623db31f422d24182d5c50e049201742316a6ece1239f0bf1e6",
+      "isolated_root_redacted": false
+    },
+    "prepared/PaldeaQAMoveVisualCleanup-PlayRough.rb": {
+      "sha256": "4a37751c7ab03e0fa8bdc711db195aee22a8c71a7b29a58e4510559330da7057",
+      "isolated_root_redacted": false
+    },
+    "prepared/PaldeaQAZeroFieldAudio.rb": {
+      "sha256": "aeb1c9854312734afe454e56a4aa7689596021bb0c4e702cb3ad56bd05cafc44",
+      "isolated_root_redacted": false
+    },
+    "prepared/PaldeaWestRoadDraft-PortaoZero.rb": {
+      "sha256": "f21035b21f86872dec993f0c3bac62e68be427927316410b295c8e77606ad740",
+      "isolated_root_redacted": false
+    }
+  },
+  "omits": [
+    "runtime boot and staging configuration",
+    "all save data",
+    "device-specific paths and identifiers",
+    "original audio and sprite binaries",
+    "screenshots",
+    "game logs",
+    "temporary test party and fixtures",
+    "installers"
+  ]
+}
