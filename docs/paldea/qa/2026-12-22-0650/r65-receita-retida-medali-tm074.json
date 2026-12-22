@@ -1,0 +1,41 @@
+{
+  "status": "RECIPE_ONLY_TODAY_DO_NOT_EXECUTE_ITEM_ACTIVATION",
+  "diagnosis_sha256": "e318a5b0b5b31ad91a5e053f150e86f12ff993fc13ddbc1c8b52ea6eaa985a11",
+  "r64_reference_boot": "f66d1a2d933df6e17e52ee8b3ff3220a8b144a412db48857ae1cc41d2b448b85",
+  "physical_acceptance_before_any_registration": [
+    "On marked disposable build, reach east entrance (31,35), walk to (28,35) and walk back naturally. User/parent physical evidence, no debug warp.",
+    "Make sure other text interactions around Gisela, gym door and the Treasure Eatery are unchanged, and that border walls remain closed. Record FRESH or CONTINUE marker and the route."
+  ],
+  "canonical_required_paths": {
+    "Data/blue-paldea-campaign-android/Map8009.rxdata": "bd847a29f8c1b398d4b6b5ca1caa0778ca464e92ffd5d0f43962301203ecb521",
+    "Data/blue-paldea-campaign-android/Role8009.rxdata": "5a2f2c584c50938026eb415ea09a3b9ad2e10c2e19a0c5f887dd3649788510e5",
+    "Data/blue-paldea-integrated-qa/PaldeaOpenMedaliRearPavement8009QA.rb": "78775b0b49039c9f234b0badb41f22dd6387e4571fd0b49e55abd946a0fa0258"
+  },
+  "owner_path_correction": "Older diagnosis used opening labels for Medali only; dependencies are campaign-android as specified in exact rear-corridor module PINNED; hashes unchanged.",
+  "expected_order": [
+    "PaldeaOpenMedali8009QA.rb",
+    "PaldeaOpenMedaliRearPavement8009QA.rb",
+    "PaldeaGroundItemsR16QA.activate!(rows)"
+  ],
+  "present_first_occurrence_offsets_not_proof_of_handler_order": {
+    "PaldeaOpenMedali8009QA.rb": 103587,
+    "PaldeaOpenMedaliRearPavement8009QA.rb": 130532,
+    "PaldeaGroundItemsR16QA.activate!(rows)": 124060
+  },
+  "prepare_deltas_after_acceptance": {
+    "new_pickup": "220277 => [8009,6500,:TM074,1,false]",
+    "machine_move": "TM074 => REFLECT explicit, compiled TM ordinary consumable",
+    "target": [
+      28,
+      35
+    ],
+    "approach": [
+      29,
+      35
+    ],
+    "facing": 4,
+    "count": 1,
+    "restore": "Keep exact previous rows and add one only. New self-switch uses 8009/e6500/A. Ignore chalk marker for vertical travel."
+  },
+  "guarding": "Register ordinary pickup handlers only after rear-pavement module bound in addition to existing Medali mask. Enforce rear-module @enabled for this row, not for X Attack or all other items/maps. In install_raw require existing expected live 385 on route/target/approach; if not, skip only TM074. Keep when returning/Continue a deposited event on already-open tiles. Ensure through and button detection, full bag does not consume, repeat attempt and reload do not duplicate. No approval without physical pass."
+}

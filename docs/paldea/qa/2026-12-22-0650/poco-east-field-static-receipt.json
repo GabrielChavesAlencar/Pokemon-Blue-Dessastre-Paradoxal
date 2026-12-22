@@ -1,0 +1,114 @@
+{
+  "status": "ISOLATED_BENCH_MODULE_NOT_APPLIED",
+  "base_boot_sha256": "32febbe241cdfc7e2cf0c447109f735e87994d1af0c16f533f05c132fcde9264",
+  "module_sha256": "271cbe471240350fdf9e2b920e2b123f34b896d3c4c2233f3c7ff68d6fd44c2b",
+  "default_destination": "Data/blue-paldea-integrated-qa/PaldeaOpenPocoPathEastField8028QA.rb",
+  "map": 8028,
+  "base_map_sha256": "a27fb471bd53fb6ff456e805ca0eac5362b4bf9e8d46e93d372379db3b289a52",
+  "art_source_shas": {
+    "13": "a6bbd77bbedbc0ff2de7545e050b1ce15cc5728b94f270d0e3dbf066309b3cfb",
+    "14": "a2b52b66815c17c3f937e4b6d21cb02d480df5a4b83ce15f5dcf9b8c2b87481c"
+  },
+  "raster_sha256": "c9356b5bad87bcbf16902982ffbd8ec4f529d217271fe002870b612522b0db02",
+  "proof_crop_sha256": "95b30c5b1daa3b0b6e853d71dde6bb4867846e87d63ef633f053152c83c96f88",
+  "boot_order": "load last after existing Poco Path base module and trainer/item hooks; never modify current boot in place",
+  "prior_mask_unchanged": 633,
+  "rows_inclusive": [
+    [
+      49,
+      31,
+      37
+    ],
+    [
+      50,
+      31,
+      37
+    ],
+    [
+      51,
+      31,
+      37
+    ],
+    [
+      52,
+      31,
+      37
+    ],
+    [
+      53,
+      31,
+      37
+    ],
+    [
+      54,
+      31,
+      37
+    ],
+    [
+      55,
+      31,
+      37
+    ],
+    [
+      56,
+      31,
+      37
+    ],
+    [
+      57,
+      31,
+      37
+    ],
+    [
+      58,
+      31,
+      37
+    ],
+    [
+      59,
+      31,
+      37
+    ]
+  ],
+  "candidate_cells": 77,
+  "approach_from": [
+    [
+      30,
+      49
+    ],
+    [
+      30,
+      54
+    ],
+    [
+      30,
+      59
+    ]
+  ],
+  "bfs": {
+    "(23, 65)": {
+      "before": 938,
+      "after": 1015
+    },
+    "(25, 1)": {
+      "before": 938,
+      "after": 1015
+    },
+    "(30, 59)": {
+      "before": 938,
+      "after": 1015
+    }
+  },
+  "no_old_distances_changed_from_two_public_entries": true,
+  "map_event_count_native": 13,
+  "event14_15_untouched": true,
+  "active_item_217495_untouched": [
+    29,
+    38
+  ],
+  "no_saves_or_device_used": true,
+  "verified_pixels": 78848,
+  "static_model_tests": 162,
+  "real_gameplay_tests": 0,
+  "known_rollback": "restore exact boot and use controlled external path to reconstruct the map if a disposed QA map was cached; not an end-user release"
+}

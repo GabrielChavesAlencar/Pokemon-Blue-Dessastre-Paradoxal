@@ -1,0 +1,938 @@
+{
+  "status": "STAGED_BENCH_ONLY_NOT_APPLIED",
+  "prior_boot": "f84725f652db65ace58cc5e3cdebe610f0c691d7422c826eba2df84c9f46dd3e",
+  "next_boot": "4b9b8c411201493955dd0a4fab89a07834bb2e2835680a67e7b6b85ff470a9ef",
+  "trainer_count_staged": 134,
+  "pickup_candidate_rows": 65,
+  "expected_pickups_after_compiled_guard": 64,
+  "sole_expected_refusal": {
+    "pin": 219558,
+    "reason": "key_item"
+  },
+  "prior_receipt_sha256": "af63b9e22e78fd61661d196964fefb819b235cb25b7ae7bab9541bc42122ea10",
+  "source_proof_sha256": "a6ebef7ce7d803b7a9f14669dcb44c3e3593f2d4d3a74d0361fc09c99e14457e",
+  "added_pickups": [
+    {
+      "pin": 220639,
+      "event_proposed": 6520,
+      "map": 8024,
+      "item": "HEALBALL",
+      "quantity": 3,
+      "move": null,
+      "respawn": false,
+      "edition": "Scarlet",
+      "method": "fixed_visible_ground",
+      "target": [
+        32,
+        50
+      ],
+      "approach": [
+        31,
+        50
+      ],
+      "facing": 6,
+      "raw_cells": [
+        [
+          384,
+          0,
+          0
+        ],
+        [
+          384,
+          0,
+          0
+        ]
+      ],
+      "raw_positions": [
+        19220.68376,
+        14655.6125
+      ],
+      "old_projected": [
+        31,
+        50
+      ],
+      "natural_entry": {
+        "gate_e122_from": 8023,
+        "spawn": [
+          14,
+          51
+        ],
+        "steps": 20,
+        "cardinal_path": [
+          [
+            14,
+            51
+          ],
+          [
+            15,
+            51
+          ],
+          [
+            16,
+            51
+          ],
+          [
+            17,
+            51
+          ],
+          [
+            17,
+            52
+          ],
+          [
+            18,
+            52
+          ],
+          [
+            19,
+            52
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            21,
+            52
+          ],
+          [
+            22,
+            52
+          ],
+          [
+            23,
+            52
+          ],
+          [
+            24,
+            52
+          ],
+          [
+            25,
+            52
+          ],
+          [
+            26,
+            52
+          ],
+          [
+            27,
+            52
+          ],
+          [
+            28,
+            52
+          ],
+          [
+            29,
+            52
+          ],
+          [
+            30,
+            52
+          ],
+          [
+            31,
+            52
+          ],
+          [
+            31,
+            51
+          ],
+          [
+            31,
+            50
+          ]
+        ]
+      },
+      "min_actor_pickup_buffer": 4,
+      "graphics_color_samples": [
+        [
+          [
+            [
+              141,
+              179,
+              94
+            ],
+            324
+          ],
+          [
+            [
+              140,
+              178,
+              93
+            ],
+            102
+          ],
+          [
+            [
+              137,
+              175,
+              90
+            ],
+            26
+          ]
+        ],
+        [
+          [
+            [
+              140,
+              178,
+              93
+            ],
+            294
+          ],
+          [
+            [
+              139,
+              177,
+              92
+            ],
+            111
+          ],
+          [
+            [
+              136,
+              174,
+              89
+            ],
+            28
+          ]
+        ]
+      ],
+      "runtime_sources_pair": [
+        "https://mapgenie.io/pokemon-scarlet-violet/maps/paldea-region?locationIds=220639",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml"
+      ],
+      "compiled_use": {
+        "field": 0,
+        "battle": 4,
+        "pocket": 3,
+        "flags": [
+          "PokeBall"
+        ],
+        "description": "The HP, PP and status of the caught Pokémon are fully restored."
+      }
+    },
+    {
+      "pin": 220640,
+      "event_proposed": 6521,
+      "map": 8024,
+      "item": "ETHER",
+      "quantity": 1,
+      "move": null,
+      "respawn": false,
+      "edition": "Scarlet",
+      "method": "fixed_visible_ground",
+      "target": [
+        36,
+        51
+      ],
+      "approach": [
+        37,
+        51
+      ],
+      "facing": 4,
+      "raw_cells": [
+        [
+          384,
+          0,
+          0
+        ],
+        [
+          384,
+          0,
+          0
+        ]
+      ],
+      "raw_positions": [
+        19328.74745,
+        14708.6762
+      ],
+      "old_projected": [
+        34,
+        51
+      ],
+      "natural_entry": {
+        "gate_e122_from": 8023,
+        "spawn": [
+          14,
+          51
+        ],
+        "steps": 25,
+        "cardinal_path": [
+          [
+            14,
+            51
+          ],
+          [
+            15,
+            51
+          ],
+          [
+            16,
+            51
+          ],
+          [
+            17,
+            51
+          ],
+          [
+            17,
+            52
+          ],
+          [
+            18,
+            52
+          ],
+          [
+            19,
+            52
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            21,
+            52
+          ],
+          [
+            22,
+            52
+          ],
+          [
+            23,
+            52
+          ],
+          [
+            24,
+            52
+          ],
+          [
+            25,
+            52
+          ],
+          [
+            26,
+            52
+          ],
+          [
+            27,
+            52
+          ],
+          [
+            28,
+            52
+          ],
+          [
+            29,
+            52
+          ],
+          [
+            30,
+            52
+          ],
+          [
+            31,
+            52
+          ],
+          [
+            32,
+            52
+          ],
+          [
+            33,
+            52
+          ],
+          [
+            34,
+            52
+          ],
+          [
+            35,
+            52
+          ],
+          [
+            36,
+            52
+          ],
+          [
+            37,
+            52
+          ],
+          [
+            37,
+            51
+          ]
+        ]
+      },
+      "min_actor_pickup_buffer": 4,
+      "graphics_color_samples": [
+        [
+          [
+            [
+              155,
+              111,
+              89
+            ],
+            225
+          ],
+          [
+            [
+              173,
+              125,
+              96
+            ],
+            56
+          ],
+          [
+            [
+              181,
+              158,
+              120
+            ],
+            48
+          ]
+        ],
+        [
+          [
+            [
+              154,
+              110,
+              88
+            ],
+            110
+          ],
+          [
+            [
+              144,
+              111,
+              94
+            ],
+            88
+          ],
+          [
+            [
+              145,
+              111,
+              94
+            ],
+            82
+          ]
+        ]
+      ],
+      "runtime_sources_pair": [
+        "https://mapgenie.io/pokemon-scarlet-violet/maps/paldea-region?locationIds=220640",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml"
+      ],
+      "compiled_use": {
+        "field": 1,
+        "battle": 2,
+        "pocket": 2,
+        "flags": [
+          "Fling_30"
+        ],
+        "description": "It restores the PP of a Pokémon's selected move by a maximum of 10 points."
+      }
+    }
+  ],
+  "payload": {
+    "Data/kalos-android-boot.rb": {
+      "file": "boot.r71-norte1-tree-pickups.rb",
+      "sha256": "4b9b8c411201493955dd0a4fab89a07834bb2e2835680a67e7b6b85ff470a9ef",
+      "before_sha256": "f84725f652db65ace58cc5e3cdebe610f0c691d7422c826eba2df84c9f46dd3e"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR71NorthTreeQA.rb": {
+      "file": "PaldeaGroundItemsR71NorthTreeQA.rb",
+      "sha256": "09ccb381fff4ab68d95c39ae2bcbc2c6edd9f50de0fe29dfb676a21386760d5a",
+      "before_exists": false
+    }
+  },
+  "maps_and_module_preflight": {
+    "Audio/BGM/Blue_Paldea_SV2024_1_39.ogg": {
+      "path": "Audio/BGM/Blue_Paldea_SV2024_1_39.ogg",
+      "hash": "0dc8b74a595657bcc3e6cbd4ba8bcbdff2aa34717edfeb864221ab8aa1cbd106"
+    },
+    "Audio/BGM/Blue_Paldea_SV2024_1_40.ogg": {
+      "path": "Audio/BGM/Blue_Paldea_SV2024_1_40.ogg",
+      "hash": "c96a1bdcaac4c8e54a6325ce0914eb84c8f0a6d0d94d671554e71726c248cc3d"
+    },
+    "Data/blue-paldea-campaign-android/Map8005.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8005.rxdata",
+      "hash": "8ad8b7a2887be83b32427438e86c86d9a4a8f75f5dd8b746f35134787a0f9201"
+    },
+    "Data/blue-paldea-campaign-android/Map8009.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8009.rxdata",
+      "hash": "bd847a29f8c1b398d4b6b5ca1caa0778ca464e92ffd5d0f43962301203ecb521"
+    },
+    "Data/blue-paldea-campaign-android/Map8010.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8010.rxdata",
+      "hash": "e108d9ca90050cbba4bacf3b1289db8c49cc25994c30cb0a00f5555ff5ac8cef"
+    },
+    "Data/blue-paldea-campaign-android/Map8017.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8017.rxdata",
+      "hash": "ddff1bbe67e4cab3c163656774006aa319827705602614bc1a1ba585002befdf"
+    },
+    "Data/blue-paldea-campaign-android/Map8020.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8020.rxdata",
+      "hash": "02ec9c598faab1b1149162498f123f04b3620f5cddd0979db3621fdeff507a3d"
+    },
+    "Data/blue-paldea-campaign-android/Map8021.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8021.rxdata",
+      "hash": "47a3d9f80d635aee61c466f84e3f9616ae86b87d311419af3fac31b6d93398f8"
+    },
+    "Data/blue-paldea-campaign-android/Map8022.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8022.rxdata",
+      "hash": "1f6a13dde66b8fa7d004fb8b6248c097dfd55fadb3587a086d0308481b7a30c0"
+    },
+    "Data/blue-paldea-campaign-android/Map8023.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8023.rxdata",
+      "hash": "2a9100ba2860c106d3d08efb5d119d35ccef9db4f05aafd2af5c7a409f88c5f7"
+    },
+    "Data/blue-paldea-campaign-android/Map8024.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8024.rxdata",
+      "hash": "c24be947f5ebea1fa28bb757bbfe47df291ca791d149b8827e6fee277ea7acdc"
+    },
+    "Data/blue-paldea-campaign-android/Map8025.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8025.rxdata",
+      "hash": "7c5f011361e1a6d1b0c2d1d6fec28e710110d6ab3285677c29acd08395e3ab1b"
+    },
+    "Data/blue-paldea-campaign-android/Map8026.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8026.rxdata",
+      "hash": "ffc76ce0a127e451b291e1c5ecd2d89b9b980e58f25087ce2cee018cd87e8117"
+    },
+    "Data/blue-paldea-campaign-android/Map8036.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8036.rxdata",
+      "hash": "a92da523e578b3b77f3c082450b9afcfa85fa652ab8f015d603dc7a688652a30"
+    },
+    "Data/blue-paldea-campaign-android/Map8038.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8038.rxdata",
+      "hash": "0ecafd4e652b3015aced36d3aca511b0a060f21e1f49fb9bc0f207c59765b656"
+    },
+    "Data/blue-paldea-campaign-android/Map8039.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Map8039.rxdata",
+      "hash": "849b43717442164f1d91509dbb837301c2f4eb7a41b16d4702b909e16a88278b"
+    },
+    "Data/blue-paldea-campaign-android/Role8009.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8009.rxdata",
+      "hash": "5a2f2c584c50938026eb415ea09a3b9ad2e10c2e19a0c5f887dd3649788510e5"
+    },
+    "Data/blue-paldea-campaign-android/Role8020.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8020.rxdata",
+      "hash": "2970b28958b4b9bc4daa74221cb137f3cfbcaad31cdc413d1b9801e07658741b"
+    },
+    "Data/blue-paldea-campaign-android/Role8021.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8021.rxdata",
+      "hash": "e605328f8cd49b8161eb32f616bc22550a399cc90f7100b76fdd574570672ba9"
+    },
+    "Data/blue-paldea-campaign-android/Role8022.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8022.rxdata",
+      "hash": "59643935a2d6fdf5fc79b47fc34f2f47aef4aa7a016688fdc73202dea809cff5"
+    },
+    "Data/blue-paldea-campaign-android/Role8023.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8023.rxdata",
+      "hash": "943885fb1364c4606b7c92995166baf79f24c7357d170895c25638cba3fb13d3"
+    },
+    "Data/blue-paldea-campaign-android/Role8024.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8024.rxdata",
+      "hash": "35e9f7559d273b8d4b8ea58d0437b0356a0545306dffb86ae4737f2db0b9a7aa"
+    },
+    "Data/blue-paldea-campaign-android/Role8026.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8026.rxdata",
+      "hash": "7cf3871344d332caa7a1fb778aa2867e7091de521e813db00e7f1c7c16d982e4"
+    },
+    "Data/blue-paldea-campaign-android/Role8038.rxdata": {
+      "path": "Data/blue-paldea-campaign-android/Role8038.rxdata",
+      "hash": "b19d52155eabc6c7fa23f100589efbb83b362a83a1f66fabe16268ea09ae2c6f"
+    },
+    "Data/blue-paldea-integrated-qa/Event8028-14.rxdata": {
+      "path": "Data/blue-paldea-integrated-qa/Event8028-14.rxdata",
+      "hash": "bdc78fe93de0619e5d5586a5c281731025aeaeb99922990020985dc1b009e529"
+    },
+    "Data/blue-paldea-integrated-qa/Event8028-15.rxdata": {
+      "path": "Data/blue-paldea-integrated-qa/Event8028-15.rxdata",
+      "hash": "cf5bc290295ed66f1f619e821e1ba4501fa616df620ebf1493e43c791150e7b1"
+    },
+    "Data/blue-paldea-integrated-qa/Mapas.rb": {
+      "path": "Data/blue-paldea-integrated-qa/Mapas.rb",
+      "hash": "17bdbc875051d0fc9e3d6b07234e23d99752367c3ebbf4c2f9969ea875bce0f8"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkCascAsadoV2QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkCascAsadoV2QA.rb",
+      "hash": "700821a2a8b89dff48bee9100822f5004cdf574cb68151c62d0339661d76b616"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkLagoGlaseadoQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkLagoGlaseadoQA.rb",
+      "hash": "4a8847f8ae2ffeec10c4be24aec67ce10f280c08f003621cc2c627aed5887cbf"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkNavi8038QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkNavi8038QA.rb",
+      "hash": "a67f2d5b85c5b7aa5b96f0669fd86fccfe45f9b180d17df560a3ab781d56132a"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkNorteOne8024QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkNorteOne8024QA.rb",
+      "hash": "a7c0f00a072f448c17e3c039f4234e5cae8ba1c26c862204df89aa9c7d7de9d1"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkPocoPathR27QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkPocoPathR27QA.rb",
+      "hash": "e8511ffcb2fea42b8d3a5c6ac1e9f649492614733fa2ba36655c96e84f3271af"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkPostPrologueR25QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkPostPrologueR25QA.rb",
+      "hash": "7eddc43e9ecb6d212b675b9b6b57a3b9c7ddb7edfebcf36d40b7b434e0bdcb6e"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkRuchbah8026QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkRuchbah8026QA.rb",
+      "hash": "02c4399b00d6e2834a91109a504a50b444a9e5355c8f5be9ecc233b50ad9ad97"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkWestOneQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkWestOneQA.rb",
+      "hash": "d7b6ffb7a8061873091adcf75c578865b68aaf54154a7d894bc7ab240ecf0bf6"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkWestTwoThreeQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaFreeWalkWestTwoThreeQA.rb",
+      "hash": "93399d6357533af34fae0f41b08a1a6f7ea12851c98784b325e1c5b2fb8964f5"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR62ExtQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR62ExtQA.rb",
+      "hash": "a15e392634f59ff62d5f63a5d687ba342105a4f30f13327cc27909be655299ba"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenCortondoNorthOrchard8003QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenCortondoNorthOrchard8003QA.rb",
+      "hash": "383f1b6c62eab1417d13ab4608463e1ce2f6808461e2d01032d46500d34122c1"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenCortondoQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenCortondoQA.rb",
+      "hash": "8d7ea221422b04e077db1d86bd25bf2d0dcefda648023a5483470aa62dad4a24"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenEast8021QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenEast8021QA.rb",
+      "hash": "aada3cbe9d3463c955abb3d051f9130bc5f498a85adabefeee74427682203d9f"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenMedali8009QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenMedali8009QA.rb",
+      "hash": "4995acfe467b471fc1afbf3857ef1f07c84c5340805e880da2e27534609fc6f1"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenMedaliRearPavement8009QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenMedaliRearPavement8009QA.rb",
+      "hash": "78775b0b49039c9f234b0badb41f22dd6387e4571fd0b49e55abd946a0fa0258"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenOliveMargin8013QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenOliveMargin8013QA.rb",
+      "hash": "ff05e93c9577eab0ff7b484353c8ae73c3e973257bdcaf679bb9540c31df1ccf"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSul8007QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSul8007QA.rb",
+      "hash": "0247ed3bd35ef9ff4d5df8f9a3a2252381f89b1e71cf746bd728839a88fe773e"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSul8012QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSul8012QA.rb",
+      "hash": "d2c39a5fb85b09f030c2b0cdb444875b9d41a1b83ef597ce6d2aeb442b2da729"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenSouthernGroundR27QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenSouthernGroundR27QA.rb",
+      "hash": "b331e01ac35b6f639b7096abc27d41018f6e361fff23b3e42b230f7de8f6f4b7"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenSulOnePublicMargins8012QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenSulOnePublicMargins8012QA.rb",
+      "hash": "b6e5b01a09f26eae5079a452d87680007a9d5e3a369657f728462bbfe9c53b4d"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenSurroundings8022QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenSurroundings8022QA.rb",
+      "hash": "d0b4870d447b69da00841d21ee180045554cb2ee4ef781e35f4344574905975f"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenSurroundings8023QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenSurroundings8023QA.rb",
+      "hash": "968900a413e59c79be4c37d7b5d4185f9af300d5fe5c83d6ae11b4f80be5edde"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR61IkerQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR61IkerQA.rb",
+      "hash": "48c3e8d566d8d6f2f21213c392958d3e8763ae00ff62304cec371a61ec511f3d"
+    },
+    "Data/blue-paldea-opening/DonorTilesets.rxdata": {
+      "path": "Data/blue-paldea-opening/DonorTilesets.rxdata",
+      "hash": "1f0bc9ba60c716ebcfe183f43a86b3bc2ac6d8c4aad25046ac5a2265f650fdc5"
+    },
+    "Data/blue-paldea-opening/Map8000.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8000.rxdata",
+      "hash": "c45b063670128ed084d041bc810d8ad46ce7ea296b18b88399557fa4973b8aff"
+    },
+    "Data/blue-paldea-opening/Map8001.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8001.rxdata",
+      "hash": "8fe17f6b782446e4a94c8e4faeb7c1d6bfd032f73ccc0ab6657b9c7c6ce740fe"
+    },
+    "Data/blue-paldea-opening/Map8002.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8002.rxdata",
+      "hash": "cf67d884af2f1102ccc9aae296289b20d093a219c243b64c3b28613560bf6f10"
+    },
+    "Data/blue-paldea-opening/Map8003.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8003.rxdata",
+      "hash": "260f5fd084a4bcbc79984ff45af2a466f9cfad198e9b2b4dc4622dc5e4806748"
+    },
+    "Data/blue-paldea-opening/Map8004.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8004.rxdata",
+      "hash": "0813cd7cd61418c80f7773e5cc9dadc03854d7c1cfc4b749af507dc0bf16bb45"
+    },
+    "Data/blue-paldea-opening/Map8006.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8006.rxdata",
+      "hash": "83cb7a3bca5583b9d604db97ed02015f68380b010c2759cdac76c4ada415c7e4"
+    },
+    "Data/blue-paldea-opening/Map8007.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8007.rxdata",
+      "hash": "3484d0db2956a9a5bb94d9ff04ce0982e7126f6df0815cad0c545dda34131a4f"
+    },
+    "Data/blue-paldea-opening/Map8012.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8012.rxdata",
+      "hash": "364b49bb68a227edd382f64ec1904127822e56e3d5d0945d444da9435f5d6673"
+    },
+    "Data/blue-paldea-opening/Map8013.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8013.rxdata",
+      "hash": "38cd8c5f0c66a03da707162e747d1bb219ef61a88ee15a413ea3328b52d512d0"
+    },
+    "Data/blue-paldea-opening/Map8014.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8014.rxdata",
+      "hash": "8b8b05425be11f36cef1a190e3d78fc67c303f8ed9edbb6185863eb658dd41b6"
+    },
+    "Data/blue-paldea-opening/Map8018.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8018.rxdata",
+      "hash": "154aa0166136e6bc784656ff73c87f991c13f12e42605e0ccfee0d7e887f01c7"
+    },
+    "Data/blue-paldea-opening/Map8028.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8028.rxdata",
+      "hash": "a27fb471bd53fb6ff456e805ca0eac5362b4bf9e8d46e93d372379db3b289a52"
+    },
+    "Data/blue-paldea-opening/Map8034.rxdata": {
+      "path": "Data/blue-paldea-opening/Map8034.rxdata",
+      "hash": "7dc79540c550c035a21ad8c9705d4310d848f4083fc942a404a6d7d413e151c6"
+    },
+    "Data/blue-paldea-opening/Story.rb": {
+      "path": "Data/blue-paldea-opening/Story.rb",
+      "hash": "3ef58d2e35052f84f60412bf0049b9903c16038fcf53ef588b1ca23780e1ce95"
+    },
+    "Data/items.dat": {
+      "path": "Data/items.dat",
+      "hash": "abfc97dafad3dce891dfaffebc4b0304700b58b10dfde688b15174af4357daf7"
+    },
+    "Graphics/Characters/BluePaldeaAuthor_Cook.png": {
+      "path": "Graphics/Characters/BluePaldeaAuthor_Cook.png",
+      "hash": "93dc5ce6a646574a709cecde7d59c4488525d7c358870a082f6b8dab24f15e05"
+    },
+    "Graphics/Characters/BluePaldeaAuthor_MedaliWaiter.png": {
+      "path": "Graphics/Characters/BluePaldeaAuthor_MedaliWaiter.png",
+      "hash": "a309e143a1d990ebba84b935e555f727fbc23f645f857fd20797a073bdf37088"
+    },
+    "Graphics/Characters/BluePaldeaAuthor_PokeManiac.png": {
+      "path": "Graphics/Characters/BluePaldeaAuthor_PokeManiac.png",
+      "hash": "dba187867114d3203aa587172e103c5904678d560d5c8f9fb8a1b739e34f4d1c"
+    },
+    "Graphics/Characters/BluePaldeaAuthor_StudentBoy.png": {
+      "path": "Graphics/Characters/BluePaldeaAuthor_StudentBoy.png",
+      "hash": "734f92065fbd8324896def001899eeaddcb5d2e6054ed731dcbf9e47be82752e"
+    },
+    "Graphics/Characters/NPC_SV_Artist.png": {
+      "path": "Graphics/Characters/NPC_SV_Artist.png",
+      "hash": "ecbc0c9e57c9b56b629b9c75a2e36757e463b32aba7b439622a76a674996a030"
+    },
+    "Graphics/Characters/NPC_SV_Backpacker.png": {
+      "path": "Graphics/Characters/NPC_SV_Backpacker.png",
+      "hash": "79f405e61a2d72ffa39167653b9b699d71a5a32847774da94a14c6ad1c51010f"
+    },
+    "Graphics/Characters/NPC_SV_Black_Belt.png": {
+      "path": "Graphics/Characters/NPC_SV_Black_Belt.png",
+      "hash": "5855e1715d212c3ba6e708adba428ac27e06cbac6ca0692ed6aa2d71c2d79e98"
+    },
+    "Graphics/Characters/NPC_SV_Courier.png": {
+      "path": "Graphics/Characters/NPC_SV_Courier.png",
+      "hash": "ef9bcb7561f04a0abec207e73dd126e276cbed7c15c2c2e791c558443adff801"
+    },
+    "Graphics/Characters/NPC_SV_Dragon_Tamer.png": {
+      "path": "Graphics/Characters/NPC_SV_Dragon_Tamer.png",
+      "hash": "ca9f0559d40d83fe02b5654a37e6aaf032d3e7560c507cc04ee6235c872a8690"
+    },
+    "Graphics/Characters/NPC_SV_Janitor.png": {
+      "path": "Graphics/Characters/NPC_SV_Janitor.png",
+      "hash": "752d2b9c8b140693fc1247dfaa2f1686b730ef150c3f57f2d0cb11c46fb5aa88"
+    },
+    "Graphics/Characters/NPC_SV_Model.png": {
+      "path": "Graphics/Characters/NPC_SV_Model.png",
+      "hash": "402a0bd7f7db870a26839a195886dccfefbaf93e560906a20228f6c872c9a77e"
+    },
+    "Graphics/Characters/NPC_SV_Office_Woman.png": {
+      "path": "Graphics/Characters/NPC_SV_Office_Woman.png",
+      "hash": "9e35df1fb08e2bc30853fa9a1bdaaa3516f3fd2ebbc466d2105a7248c80fd5e2"
+    },
+    "Graphics/Characters/NPC_SV_Office_Worker_Man.png": {
+      "path": "Graphics/Characters/NPC_SV_Office_Worker_Man.png",
+      "hash": "c40a511f241a2a4213ad9b3c22be82574f1a0815767bc24ef4233144060631c8"
+    },
+    "Graphics/Characters/NPC_SV_Schoolkid_Girl.png": {
+      "path": "Graphics/Characters/NPC_SV_Schoolkid_Girl.png",
+      "hash": "1ee2337888e1bfeda78c83e8e559bda3ffff3eb52322fc6b4947368856319c4c"
+    },
+    "Graphics/Characters/NPC_SV_Scientist.png": {
+      "path": "Graphics/Characters/NPC_SV_Scientist.png",
+      "hash": "b6045e969f7088f65a07d2a6f546f21f162d3891f276737e1fa0b758f4cf04de"
+    },
+    "Graphics/Characters/NPC_SV_Waitress.png": {
+      "path": "Graphics/Characters/NPC_SV_Waitress.png",
+      "hash": "7bbe1e0c5950ac89dd3e0d6feba4c0a6699553302c285f5ae616990c0561c39c"
+    },
+    "Graphics/Characters/NPC_SV_Worker.png": {
+      "path": "Graphics/Characters/NPC_SV_Worker.png",
+      "hash": "52aa4d575f50a10399d133673ebb0798d456219da72f84f438a99bb6a6be7742"
+    },
+    "Graphics/Characters/NPC_SV_Youngster.png": {
+      "path": "Graphics/Characters/NPC_SV_Youngster.png",
+      "hash": "c305d0fc6f0779af199d2771136d628f9a256c45fd4336caba01c066cffc05be"
+    },
+    "Graphics/Characters/Object ball.png": {
+      "path": "Graphics/Characters/Object ball.png",
+      "hash": "749ce201df023237c76a5a1621ff21aa474ae04f6f6cb50aa051e43afe10fc7d"
+    },
+    "Graphics/Characters/PALDEA_QA_L5_HIKER_F.png": {
+      "path": "Graphics/Characters/PALDEA_QA_L5_HIKER_F.png",
+      "hash": "8b8ac2325029b5286a9a2f323657a1bc90d87c70c5fb63be0094b17aeb2bdf77"
+    },
+    "Graphics/Characters/PALDEA_QA_L5_MUSICIAN.png": {
+      "path": "Graphics/Characters/PALDEA_QA_L5_MUSICIAN.png",
+      "hash": "c4d5c39b0e3e04555693f4171ad842dc7bffccfa38ddf39622f74a0ebc8ba198"
+    },
+    "Graphics/Pictures/PaldeaApproved8028/013.png": {
+      "path": "Graphics/Pictures/PaldeaApproved8028/013.png",
+      "hash": "a6bbd77bbedbc0ff2de7545e050b1ce15cc5728b94f270d0e3dbf066309b3cfb"
+    },
+    "Graphics/Pictures/PaldeaApproved8028/014.png": {
+      "path": "Graphics/Pictures/PaldeaApproved8028/014.png",
+      "hash": "a2b52b66815c17c3f937e4b6d21cb02d480df5a4b83ce15f5dcf9b8c2b87481c"
+    },
+    "Graphics/Trainers/PALDEAN_SV_ARTIST.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_ARTIST.png",
+      "hash": "754f58adb017fbab7e944fcd43c6d450ebea50461a55e5e0011d77ed7843277e"
+    },
+    "Graphics/Trainers/PALDEAN_SV_BACKPACKER.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_BACKPACKER.png",
+      "hash": "b294e4ec726b0f253bc940d05090e4d8afbf651bfb7dab47b46dc97824f64267"
+    },
+    "Graphics/Trainers/PALDEAN_SV_BLACK_BELT.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_BLACK_BELT.png",
+      "hash": "d4571e0bcab8cc57389c58b5247c7630133871cf72e157277d13c19b2a8ba442"
+    },
+    "Graphics/Trainers/PALDEAN_SV_COURIER.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_COURIER.png",
+      "hash": "74bf413ee13182751a38bfb86299e8ec10b475658d8c298bc92c0bfdd839d528"
+    },
+    "Graphics/Trainers/PALDEAN_SV_DRAGON_TAMER.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_DRAGON_TAMER.png",
+      "hash": "0bc9e80584a3bc7a82eaa0c58d4a533fa52da9f6ffcf35c8287ff965fde1638c"
+    },
+    "Graphics/Trainers/PALDEAN_SV_JANITOR.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_JANITOR.png",
+      "hash": "0455ce0f5ca853932094fd063c159c74e376fedd434feddc7eab54f777e6db80"
+    },
+    "Graphics/Trainers/PALDEAN_SV_MODEL.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_MODEL.png",
+      "hash": "932783ca564c5e5f1142c0c06a23a26b88ad9123355a28c3de7e3882fa418ac4"
+    },
+    "Graphics/Trainers/PALDEAN_SV_OFFICE_WORKER_MAN.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_OFFICE_WORKER_MAN.png",
+      "hash": "8698133116e9d2e3017c3c946f9849eb66a6f0d0520ae466028b43b419efc915"
+    },
+    "Graphics/Trainers/PALDEAN_SV_OFFICE_WORKER_WOMAN.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_OFFICE_WORKER_WOMAN.png",
+      "hash": "8185570f03c4d5f87187ab484561e477606033815e8bae755d15bb0e1ae61b0d"
+    },
+    "Graphics/Trainers/PALDEAN_SV_SCHOOLKID_GIRL.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_SCHOOLKID_GIRL.png",
+      "hash": "e407d5c993b5103bd1ee364e2d1d9b93591cb5bb3cd444be77fdae5094d2cafa"
+    },
+    "Graphics/Trainers/PALDEAN_SV_SCIENTIST.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_SCIENTIST.png",
+      "hash": "252ac16c4740c7317df645e047a9ddc11ce574fb11d680bf52d3958ffb02e1ad"
+    },
+    "Graphics/Trainers/PALDEAN_SV_WAITRESS.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_WAITRESS.png",
+      "hash": "42c364b47db5185fd075844dd91a84cb94cff68403d592520a53f12a5e288b5c"
+    },
+    "Graphics/Trainers/PALDEAN_SV_WORKER.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_WORKER.png",
+      "hash": "15a4b5ce8835dda4cfc980b03780c7946936ce874575ab0bc936b315e595cff1"
+    },
+    "Graphics/Trainers/PALDEAN_SV_YOUNGSTER.png": {
+      "path": "Graphics/Trainers/PALDEAN_SV_YOUNGSTER.png",
+      "hash": "2904d9708b34cc8666ff1f8b5b5f6d0f851484d814c59127e1a77de923b61637"
+    },
+    "Graphics/Trainers/PALDEA_QA_L5_COOK.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_L5_COOK.png",
+      "hash": "cc22f1cf8f9616d8436e57cc0339f36ae65d3152281e159fa6a9971e2785aa07"
+    },
+    "Graphics/Trainers/PALDEA_QA_L5_HIKER_F.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_L5_HIKER_F.png",
+      "hash": "5d3a51a65e0e14aa086d13ed42e5fd507ef37418ab86a406458d526403c2bd37"
+    },
+    "Graphics/Trainers/PALDEA_QA_L5_MUSICIAN.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_L5_MUSICIAN.png",
+      "hash": "d813ed9f685b82a0e94219816b1667d20d3b5c0e4f7f855cdd67f9a53670a915"
+    },
+    "Graphics/Trainers/PALDEA_QA_L5_POKEMANIAC.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_L5_POKEMANIAC.png",
+      "hash": "927574452fc4b5deeb034981387774d59fc5363db5ddc5f10e38d0dcb4420a8e"
+    },
+    "Graphics/Trainers/PALDEA_QA_L5_STUDENT_M.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_L5_STUDENT_M.png",
+      "hash": "462b74176496b994f6dac05feb8f58d2a6eb5684e13c2f44c312d0711f9ebf52"
+    },
+    "Graphics/Trainers/PALDEA_QA_ROUTE_JAN.png": {
+      "path": "Graphics/Trainers/PALDEA_QA_ROUTE_JAN.png",
+      "hash": "e72838cb32f24809c601626a1da38cdeed01592fe9270ec8d4fb0f6e310262b3"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR68PalomaQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR68PalomaQA.rb",
+      "hash": "aca95ce223f2e6d320fcc8151f0838fadf2dc3a69673233a380b698b1554740b"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR67ExtQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR67ExtQA.rb",
+      "hash": "b7aefbf1f8fcf9de85ed6db73ca149c5518a38ab44a1810709351f49a0252864"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenPocoPathEastField8028QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenPocoPathEastField8028QA.rb",
+      "hash": "271cbe471240350fdf9e2b920e2b123f34b896d3c4c2233f3c7ff68d6fd44c2b"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSouthQuay8007QA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaOpenPortoSouthQuay8007QA.rb",
+      "hash": "8fadb55434329d10ec6be9606825c273d579e288b8dbd2bfbd288af8e1b0ec81"
+    },
+    "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR70TatianaQA.rb": {
+      "path": "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR70TatianaQA.rb",
+      "hash": "e5a1a256aa8fb8939f4c116cbe877070e5195aae3ec352ccc8fda217e3c53662"
+    }
+  },
+  "must_bind_before_boot": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR71NorthTreeQA.rb",
+  "rollback": {
+    "restore": {
+      "Data/kalos-android-boot.rb": {
+        "file": "rollback.r70-boot.rb",
+        "sha256": "f84725f652db65ace58cc5e3cdebe610f0c691d7422c826eba2df84c9f46dd3e",
+        "required_active_sha256": "4b9b8c411201493955dd0a4fab89a07834bb2e2835680a67e7b6b85ff470a9ef"
+      }
+    },
+    "only_remove_new_if_exact_match": {
+      "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR71NorthTreeQA.rb": "09ccb381fff4ab68d95c39ae2bcbc2c6edd9f50de0fe29dfb676a21386760d5a"
+    }
+  },
+  "preserved": "R70 boot is invertible byte for byte except two appended item rows and the exact item module path/hash change. Trainer R70 (134, includes Tatiana and Paloma), TM074, TM130, existing 63 pickups and every collider module untouched.",
+  "runtime_expectations": [
+    "L6_R16_READY approved=64",
+    "L6_R16_BOUND pin=220639 map=8024 event=6520 xy=32,50",
+    "L6_R16_BOUND pin=220640 map=8024 event=6521 xy=36,51",
+    "one press results in +3 HEALBALL or +1 ETHER respectively; second press yields no item."
+  ],
+  "guard": "Retain exact active 8024 native owner, mask and compiled DB. Dry floor / protected coordinates evaluated at bind time with no fallback. Both picked up by A from adjacent approach; through event remains nonblocking. Quantity credit/one-use flag is committed only if measured bag delta matches the row.",
+  "validation": {
+    "ruby_ast": "6/6",
+    "byte_exact_reverse_boot_and_loader": true,
+    "static_63_prior_rows_and_2_new_pass_except_known_rare_candy": true,
+    "quantity_bag_contract_model": "12 scenarios; 1 and 3 exact, held flag, full bag, wrong delta, failure and object change. Model, not native execution. Actual compiled bank data and preserved Ruby exact-quantity transaction checked.",
+    "no_phone_test_or_save_or_Codex": true
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "status": "OFFLINE_DATA_RECIPE_DO_NOT_ACTIVATE",
+  "base_r69": "1ad3c3d89b1b8ef860cd18084491ac8358d61c5224abc6e0b4c784132c2b7bb1",
+  "prior_trainers": 133,
+  "prior_item_rows": 63,
+  "map_pins": {
+    "Data/blue-paldea-campaign-android/Map8024.rxdata": "c24be947f5ebea1fa28bb757bbfe47df291ca791d149b8827e6fee277ea7acdc",
+    "Data/blue-paldea-campaign-android/Role8024.rxdata": "35e9f7559d273b8d4b8ea58d0437b0356a0545306dffb86ae4737f2db0b9a7aa",
+    "Data/blue-paldea-integrated-qa/PaldeaFreeWalkNorteOne8024QA.rb": "a7c0f00a072f448c17e3c039f4234e5cae8ba1c26c862204df89aa9c7d7de9d1",
+    "Data/items.dat": "abfc97dafad3dce891dfaffebc4b0304700b58b10dfde688b15174af4357daf7",
+    "raster8024.png": "9b04941f57cbe884c6baae6110e421f755a58e12338021cdbee187c191f553f5",
+    "rota8024-candidate.json": "e53b3e447999e4eb1f4197e8b53e6bc23b7ff4f1f4b53bb7544ccbe3cbc3b916",
+    "trainer_R68": "aca95ce223f2e6d320fcc8151f0838fadf2dc3a69673233a380b698b1554740b",
+    "loader_R67": "b7aefbf1f8fcf9de85ed6db73ca149c5518a38ab44a1810709351f49a0252864"
+  },
+  "local_original_source_snapshots": {
+    "serebii-norte1.html": "05b37db380cb01a80cac66b7cee634a923b44702f5464b7352c83a942a4e0d6d",
+    "Paldea-Lote6-Preparacao-R6.zip": "cc1f374e2888d2f060c6f04fbd9cdf61ad31e7a28e59f9ac35917f48b9d2d381"
+  },
+  "source_crosswalk": "The item pair shares one isolated tree south of the North One Center. HEALBALL ×3 is unique in the cached original Serebii item table and MapGenie record. Ether single is the neighboring row at the same southern tree, as opposed to multiple Ethers near the Center/beach or on cliffs. The tree base (34,51) matches the Ether projection and is impassable. Keep the Heal Balls on dry grass west of it and the Ether on the dry eastern side one row farther south, preserving the relative original orientation and distance between items. Real 3D heights are not inferred, and no cave, water, story event, new tile, or reward was opened.",
+  "rows": [
+    {
+      "pin": 220639,
+      "event_proposed": 6520,
+      "map": 8024,
+      "item": "HEALBALL",
+      "quantity": 3,
+      "move": null,
+      "respawn": false,
+      "edition": "Scarlet",
+      "method": "fixed_visible_ground",
+      "target": [
+        32,
+        50
+      ],
+      "approach": [
+        31,
+        50
+      ],
+      "facing": 6,
+      "raw_cells": [
+        [
+          384,
+          0,
+          0
+        ],
+        [
+          384,
+          0,
+          0
+        ]
+      ],
+      "raw_positions": [
+        19220.68376,
+        14655.6125
+      ],
+      "old_projected": [
+        31,
+        50
+      ],
+      "natural_entry": {
+        "gate_e122_from": 8023,
+        "spawn": [
+          14,
+          51
+        ],
+        "steps": 20,
+        "cardinal_path": [
+          [
+            14,
+            51
+          ],
+          [
+            15,
+            51
+          ],
+          [
+            16,
+            51
+          ],
+          [
+            17,
+            51
+          ],
+          [
+            17,
+            52
+          ],
+          [
+            18,
+            52
+          ],
+          [
+            19,
+            52
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            21,
+            52
+          ],
+          [
+            22,
+            52
+          ],
+          [
+            23,
+            52
+          ],
+          [
+            24,
+            52
+          ],
+          [
+            25,
+            52
+          ],
+          [
+            26,
+            52
+          ],
+          [
+            27,
+            52
+          ],
+          [
+            28,
+            52
+          ],
+          [
+            29,
+            52
+          ],
+          [
+            30,
+            52
+          ],
+          [
+            31,
+            52
+          ],
+          [
+            31,
+            51
+          ],
+          [
+            31,
+            50
+          ]
+        ]
+      },
+      "min_actor_pickup_buffer": 4,
+      "graphics_color_samples": [
+        [
+          [
+            [
+              141,
+              179,
+              94
+            ],
+            324
+          ],
+          [
+            [
+              140,
+              178,
+              93
+            ],
+            102
+          ],
+          [
+            [
+              137,
+              175,
+              90
+            ],
+            26
+          ]
+        ],
+        [
+          [
+            [
+              140,
+              178,
+              93
+            ],
+            294
+          ],
+          [
+            [
+              139,
+              177,
+              92
+            ],
+            111
+          ],
+          [
+            [
+              136,
+              174,
+              89
+            ],
+            28
+          ]
+        ]
+      ],
+      "runtime_sources_pair": [
+        "https://mapgenie.io/pokemon-scarlet-violet/maps/paldea-region?locationIds=220639",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml"
+      ],
+      "compiled_use": {
+        "field": 0,
+        "battle": 4,
+        "pocket": 3,
+        "flags": [
+          "PokeBall"
+        ],
+        "description": "The HP, PP and status of the caught Pokémon are fully restored."
+      }
+    },
+    {
+      "pin": 220640,
+      "event_proposed": 6521,
+      "map": 8024,
+      "item": "ETHER",
+      "quantity": 1,
+      "move": null,
+      "respawn": false,
+      "edition": "Scarlet",
+      "method": "fixed_visible_ground",
+      "target": [
+        36,
+        51
+      ],
+      "approach": [
+        37,
+        51
+      ],
+      "facing": 4,
+      "raw_cells": [
+        [
+          384,
+          0,
+          0
+        ],
+        [
+          384,
+          0,
+          0
+        ]
+      ],
+      "raw_positions": [
+        19328.74745,
+        14708.6762
+      ],
+      "old_projected": [
+        34,
+        51
+      ],
+      "natural_entry": {
+        "gate_e122_from": 8023,
+        "spawn": [
+          14,
+          51
+        ],
+        "steps": 25,
+        "cardinal_path": [
+          [
+            14,
+            51
+          ],
+          [
+            15,
+            51
+          ],
+          [
+            16,
+            51
+          ],
+          [
+            17,
+            51
+          ],
+          [
+            17,
+            52
+          ],
+          [
+            18,
+            52
+          ],
+          [
+            19,
+            52
+          ],
+          [
+            20,
+            52
+          ],
+          [
+            21,
+            52
+          ],
+          [
+            22,
+            52
+          ],
+          [
+            23,
+            52
+          ],
+          [
+            24,
+            52
+          ],
+          [
+            25,
+            52
+          ],
+          [
+            26,
+            52
+          ],
+          [
+            27,
+            52
+          ],
+          [
+            28,
+            52
+          ],
+          [
+            29,
+            52
+          ],
+          [
+            30,
+            52
+          ],
+          [
+            31,
+            52
+          ],
+          [
+            32,
+            52
+          ],
+          [
+            33,
+            52
+          ],
+          [
+            34,
+            52
+          ],
+          [
+            35,
+            52
+          ],
+          [
+            36,
+            52
+          ],
+          [
+            37,
+            52
+          ],
+          [
+            37,
+            51
+          ]
+        ]
+      },
+      "min_actor_pickup_buffer": 4,
+      "graphics_color_samples": [
+        [
+          [
+            [
+              155,
+              111,
+              89
+            ],
+            225
+          ],
+          [
+            [
+              173,
+              125,
+              96
+            ],
+            56
+          ],
+          [
+            [
+              181,
+              158,
+              120
+            ],
+            48
+          ]
+        ],
+        [
+          [
+            [
+              154,
+              110,
+              88
+            ],
+            110
+          ],
+          [
+            [
+              144,
+              111,
+              94
+            ],
+            88
+          ],
+          [
+            [
+              145,
+              111,
+              94
+            ],
+            82
+          ]
+        ]
+      ],
+      "runtime_sources_pair": [
+        "https://mapgenie.io/pokemon-scarlet-violet/maps/paldea-region?locationIds=220640",
+        "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml"
+      ],
+      "compiled_use": {
+        "field": 1,
+        "battle": 2,
+        "pocket": 2,
+        "flags": [
+          "Fling_30"
+        ],
+        "description": "It restores the PP of a Pokémon's selected move by a maximum of 10 points."
+      }
+    }
+  ],
+  "notes_for_future_recipe": "Only on separate successor revision after parent approval: retain 133 trainers and all 63 rows, add two exclusive event IDs and approaches (no machine map edits), max 65 rows / 64 expected static eligible. Both should use existing 8024 owner/module guard; verify [385,0,0] for target and approach before mount, A only and no blocking. One receipt from one transaction adds 3 Heal Balls; Ether adds 1. Validate no repeat and no longer original annotations. Do not activate in this offline turn.",
+  "held_elsewhere": {
+    "Poco Path": "New open east field does not establish separate original cut rock, fence, or cave locations; existing Antidote e6330 is preserved.",
+    "North1 pond": "308410 X Sp. Atk lacks its own descriptive MapGenie source; nearby Max Ether already present. Ultra Ball references a west-pond rock not shown near the expected sector. Revive nearby is a separate altitude/rock marker."
+  }
+}

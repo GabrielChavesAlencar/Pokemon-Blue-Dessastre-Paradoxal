@@ -1,0 +1,127 @@
+{
+  "status": "PROPOSED_WALKABLE_DRY_BANK_IN_R68_NOT_APPLIED",
+  "base_boot": "32febbe241cdfc7e2cf0c447109f735e87994d1af0c16f533f05c132fcde9264",
+  "module_sha": "48c3e8d566d8d6f2f21213c392958d3e8763ae00ff62304cec371a61ec511f3d",
+  "item_loader_sha": "59d9d34ea7b3e64b9b21dd218c38062aaed45a38b045f3cfc39b21ee8585b5fe",
+  "map": 8024,
+  "map_sha": "c24be947f5ebea1fa28bb757bbfe47df291ca791d149b8827e6fee277ea7acdc",
+  "role_sha": "35e9f7559d273b8d4b8ea58d0437b0356a0545306dffb86ae4737f2db0b9a7aa",
+  "collider_sha": "a7c0f00a072f448c17e3c039f4234e5cae8ba1c26c862204df89aa9c7d7de9d1",
+  "source": 218867,
+  "name": "Paloma",
+  "event_candidate": {
+    "position": [
+      52,
+      15
+    ],
+    "front": [
+      52,
+      14
+    ],
+    "facing": 8,
+    "range": 1
+  },
+  "party": [
+    {
+      "species": "NOIVERN",
+      "form": 0,
+      "gender": 0,
+      "level": 56,
+      "moves": [
+        "DRAGONCLAW",
+        "AERIALACE"
+      ],
+      "hold": "YACHEBERRY"
+    }
+  ],
+  "existing_art": {
+    "Graphics/Characters/NPC_SV_Dragon_Tamer.png": "ca9f0559d40d83fe02b5654a37e6aaf032d3e7560c507cc04ee6235c872a8690",
+    "Graphics/Trainers/PALDEAN_SV_DRAGON_TAMER.png": "0bc9e80584a3bc7a82eaa0c58d4a533fa52da9f6ffcf35c8287ff965fde1638c"
+  },
+  "same_class_as_already_configured_gema": true,
+  "from_center_steps": 45,
+  "component": [
+    2573,
+    2572
+  ],
+  "unaffected_distances_all_tiles_except_actor": true,
+  "old_pickups": {
+    "308401": [
+      41,
+      19
+    ],
+    "220410": [
+      43,
+      23
+    ],
+    "308411": [
+      49,
+      26
+    ],
+    "221032": [
+      60,
+      20
+    ]
+  },
+  "old_global_diagnostic": [
+    58,
+    32
+  ],
+  "retail_landmarks": {
+    "north_mainland_peninsula": {
+      "marker": "Paloma",
+      "serebii_xz": [
+        4065,
+        1434
+      ]
+    },
+    "detached_east_island": {
+      "marker": "Gema",
+      "serebii_xz": [
+        4113,
+        1460
+      ]
+    },
+    "detached_central_island": {
+      "marker": "Diana",
+      "serebii_xz": [
+        4050,
+        1490
+      ]
+    },
+    "west_mainland": {
+      "marker": "Victoria",
+      "serebii_xz": [
+        3942,
+        1420
+      ]
+    }
+  },
+  "terrain_rationale": "The original map really has one continuous north-bank peninsula and two detached islands. Documentary Paloma point is near the tip of the connected peninsula, before the waterfront path southeast and before Gema/Diana requiring island approach. The project takes the same continuous shore behind-left of the north tower: the painted tower occupies the too-small peninsula tip, so adapt to adjacent rear-west land under the tower, not another island or inland generic dirt. The spot (52,15) is nearly adjoining water; north approach (52,14) normal. No claim exact tower tile or geometry of Gema already present. Do not move Diana to this bank.",
+  "blocked_others": {
+    "Alexia": "Requires climbing the left Fury Falls to a high platform; no reconstruction of this separate height just because the cluster has a simple stylized waterfall.",
+    "Fernando": "Prior projection falls by central shrine; travel via elevated path leading down to river from falls, position on local south/river equally unclear. Guide and Serebii support Toxicroak → Tauros Combat → Gallade; raw photo still useful if position proven.",
+    "Ernesto/Esther": "Raw classes sch_middle_m/sch_young_f, not existing Schoolkid by default. Both map positions demand independent mine face/height; no relocation.",
+    "Herminio": "Original eastern ledge near the sea, old projection (88,31) in water; moving near the upper gate risks conflating another tier.",
+    "Diana": "Original center island requires crossing; keep held."
+  },
+  "proof_images": {
+    "retail-north1-three-towers.jpg": "ab4ac344940b156479d2caf0f50b7368680b6b3f28540e1d5c0bbf5a50531fea",
+    "mapid-north1-tower-dry.jpg": "0bff3476603fefe8656f4a4b970996bae9f7e6ed43277f7304f08b29f818ec22"
+  },
+  "sources": [
+    "https://gamesever.com.br/pokemon-scarlet-violet-detonado-parte-18/",
+    "https://www.serebii.net/pokearth/paldea/northprovinceareaone.shtml",
+    "https://mapgenie.io/pokemon-scarlet-violet/maps/paldea-region?locationIds=218867",
+    "https://bulbapedia.bulbagarden.net/wiki/User:Team_Rocket_Grunt/Trainers_SV#:~:text=338--(dragontamer)--Paloma",
+    "https://bulbapedia.bulbagarden.net/wiki/North_Province_(Area_One)",
+    "https://gamesever.com.br/pokemon-scarlet-detonado-parte-19/",
+    "https://gamesever.com.br/pokemon-scarlet-violet-detonado-parte-9/"
+  ],
+  "verification_note": "Compiled form/moves/held item and existing art pins checked locally. Nothing deployed or saved to device.",
+  "event_id": 351,
+  "base_boot_r67": "d004025474ffec141c6327ace9e8cc4ff8e6bbdb7793ab5ce2d57756a6d21c6c",
+  "item_rows_r67": 63,
+  "item_loader_r67": "b7aefbf1f8fcf9de85ed6db73ca149c5518a38ab44a1810709351f49a0252864",
+  "prior_retail_proof_sha256": "1d40e9286973f6323330387d0a154be69be31b778044cee9ed755dee2a74cca9"
+}
