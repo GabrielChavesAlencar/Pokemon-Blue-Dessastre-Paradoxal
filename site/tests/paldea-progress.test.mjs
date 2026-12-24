@@ -23,7 +23,9 @@ test('Paldea separa observações no Android, coletas V15 e cobertura histórica
 });
 test('Paldea está ligada às páginas do portal e saiu da lista de expansões futuras',()=>{
   const registry=data('regions');
-  assert.equal(registry.regions.PALDEA.status,'android-preview');
+  // A prévia do Android não habilita viagens entre regiões no registro compartilhado.
+  assert.equal(registry.regions.PALDEA.status,'planned');
+  assert.ok(regionsPage(registry).includes('Em teste no MapID · Android</span><h2>Paldea</h2>'));
   for(const html of [paldeaSpotlight(),regionsPage(registry),downloadsPage(),implementationStatusPage(data('implementation-status'))]){
     assert.ok(html.includes('href="/paldea"'));
   }

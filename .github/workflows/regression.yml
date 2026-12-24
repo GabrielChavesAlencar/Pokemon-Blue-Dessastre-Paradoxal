@@ -25,6 +25,8 @@ jobs:
           ruby tests/hoenn_qa_teleport_runtime.rb scripts/regions/HoennPilot.rb
           python -m unittest discover -s tests -p test_hoenn_qa_teleport.py -v
           python -m unittest discover -s tests -p test_hoenn_qa_phase12.py -v
+      - name: Instalar Pillow para os testes gráficos do MapID
+        run: python -m pip install --only-binary=:all: Pillow==13.0.0
       - name: Testes unitarios e API (sem ROM)
         run: python -m unittest discover -s tests -v
       - name: QA12 Hoenn - portao tecnico final (NUNCA aprova Game.exe)
