@@ -11,7 +11,7 @@ export const homeRegions = [
   {id:'kalos', crop:[660,254,357,276], name:'Kalos', gen:'VI', hue:324, line:'De Lumiose aos castelos, a terra da Mega Evolução.', atlas:true},
   {id:'alola', crop:[1469,458,502,270], name:'Alola', gen:'VII', hue:27, line:'Quatro ilhas e um desafio diferente em cada uma.'},
   {id:'galar', crop:[383,150,272,333], name:'Galar', gen:'VIII', hue:345, line:'Campos abertos, cidades industriais e estádios lotados.'},
-  {id:'paldea', crop:[532,487,240,183], name:'Paldea', gen:'IX', hue:98, line:'Uma academia, caminhos livres e o mistério da Área Zero.'},
+  {id:'paldea', crop:[532,487,240,183], name:'Paldea', gen:'IX', hue:98, line:'Em teste no MapID para Android, de Porto Marinada à Área Zero.'},
 ];
 
 // All views reuse the exact image supplied for the portal; no stretched or redrawn regions.

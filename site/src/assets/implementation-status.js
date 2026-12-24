@@ -96,6 +96,7 @@ export function implementationStatusPage(data,requestedView=''){
     '<header><p class="impl-kicker">'+esc(r.id==='hisui'?'Em planejamento · '+r.track:r.track)+'</p><h2 id="status-title-'+r.id+'">'+esc(r.name)+'</h2></header>'+
     '<div class="impl-metrics'+(filter?' impl-metrics--single':'')+'">'+fields.map(([key,label])=>measurement(label,key,r[key],r.id)).join('')+'</div>'+
     (r.detail&&(!filter||filter==='programmed')?'<p class="impl-detail">'+esc(r.detail)+'</p>':'')+
+    (r.id==='paldea'?'<p><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a></p>':'')+
     '<footer class="impl-sources"><strong>Fontes</strong><ul>'+r.sources.map(s=>'<li><a href="'+esc(sourceUrl(s.url))+
       '">'+esc(s.label)+'</a></li>').join('')+'</ul></footer></section>').join('');
   return '<div class="container implementation-status"><header class="impl-intro"><span class="impl-kicker">Acompanhamento regional</span>'+

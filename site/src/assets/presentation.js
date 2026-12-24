@@ -15,9 +15,10 @@ const regionStages=[
   {name:'Kanto',stage:'Disponível para testes',type:'testing',description:'Aventura inspirada em FireRed/LeafGreen, em integração e validação no jogo principal.'},
   {name:'Hoenn',stage:'Disponível para testes',type:'testing',description:'Conteúdo baseado em Emerald com instalador de integração; a jogabilidade completa ainda passa por QA.'},
   {name:'Johto',stage:'Em construção',type:'building',description:'Conteúdo baseado em HeartGold/SoulSilver. A integração ao Decades ainda não está pronta para jogar.'},
+  {name:'Paldea',stage:'Em teste no Android',type:'testing',description:'O MapID reúne os ajustes de Porto Medali, com 32 zonas de encontros e 188 pontos de coleta em 25 mapas.'},
   {name:'Sinnoh',stage:'Em construção',type:'building',description:'Expansão inspirada em Platinum, com mapas, eventos e testes ainda em preparação.'}
 ];
-const futureRegions=['Unova','Kalos','Alola','Galar','Paldea','Hisui'];
+const futureRegions=['Unova','Kalos','Alola','Galar','Hisui'];
 const battleMechanics=[
   {name:'Mega Evolução',tag:'MEGA',description:'Transformações temporárias em batalha para Pokémon compatíveis com suas Mega Stones e requisitos.'},
   {name:'Z-Moves',tag:'Z',description:'Golpes especiais poderosos que exigem os equipamentos e as condições adequadas.'},
@@ -103,7 +104,7 @@ export function presentationPage(model){
     </section>
     <section class="presentation-detail-grid" aria-label="Mais sobre o projeto">
       <article class="presentation-info-panel"><span class="eyebrow">EXPERIÊNCIA</span><h2>O que você vai encontrar.</h2><ul><li>Exploração e progressão inspiradas nos jogos clássicos de Pokémon.</li><li>Novas espécies, formas e encontros ao lado de Pokémon conhecidos.</li><li>Desafios e equipes com balanceamento adaptado à campanha.</li><li>Regiões e eventos adicionais em diferentes estágios de desenvolvimento.</li></ul><a class="text-link" href="/guias">Explorar os guias ${icon('arrow')}</a></article>
-      <article class="presentation-info-panel presentation-status"><span class="eyebrow">ACOMPANHE A EVOLUÇÃO</span><h2>Um projeto vivo.</h2><p>Decades é a campanha principal. Kanto e Hoenn têm versões de teste em integração; Johto e Sinnoh seguem em construção. Unova, Kalos, Alola, Galar, Paldea e Hisui fazem parte do planejamento futuro.</p><p>O estágio real de cada versão pode mudar. Consulte sempre a página de downloads e o diário do projeto antes de instalar ou atualizar.</p><a class="text-link" href="/atualizacoes">Últimas atualizações ${icon('arrow')}</a></article>
+      <article class="presentation-info-panel presentation-status"><span class="eyebrow">ACOMPANHE A EVOLUÇÃO</span><h2>Um projeto vivo.</h2><p>Decades é a campanha principal. Kanto e Hoenn têm versões de teste em integração; Johto e Sinnoh seguem em construção. <a class="text-link" href="/paldea">Paldea está em teste no MapID para Android.</a> Unova, Kalos, Alola, Galar e Hisui fazem parte do planejamento futuro.</p><p>O estágio real de cada versão pode mudar. Consulte sempre a página de downloads e o diário do projeto antes de instalar ou atualizar.</p><a class="text-link" href="/atualizacoes">Últimas atualizações ${icon('arrow')}</a></article>
     </section>
     <section class="presentation-final" aria-labelledby="presentation-final-title"><div><span class="eyebrow">SUA PRÓXIMA JORNADA COMEÇA AQUI</span><h2 id="presentation-final-title">Pronto para entrar <em>nessa história?</em></h2><p>Descubra o jogo, escolha sua versão e acompanhe cada novo capítulo de Dessastre Paradoxal.</p></div><div class="presentation-final-actions"><a class="button button-primary" href="/downloads">${icon('download')} Ir para downloads</a><a class="button button-secondary" href="/pokedex">Explorar a Pokédex ${icon('arrow')}</a></div></section>
     <p class="presentation-disclaimer">Projeto independente feito por fã, sem afiliação com Nintendo, Game Freak ou Creatures. Pokémon e personagens oficiais pertencem aos respectivos titulares.</p>

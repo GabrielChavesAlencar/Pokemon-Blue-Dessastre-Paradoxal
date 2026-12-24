@@ -20,6 +20,7 @@ import {loadRegionalLocations,regionalLocationIds,regionalEventLocationIds,regio
 import {loadKanto,kantoIndex,kantoLocation,kantoTrainer} from './kanto.js';
 import {loadPilotCatalog,pilotIndex} from './regional-pilot.js';
 import {presentationPage} from './presentation.js';
+import {paldeaProgressPage} from './paldea-progress.js';
 import {downloadsPage} from './downloads.js';
 import {loadStrongestTeams,leagueIndex,leagueDetail} from './league.js';
 import {bindAndroidRelease} from './android-release.js';
@@ -199,6 +200,7 @@ async function render(scroll=false){
     }else if(route==='atualizacoes'){main.innerHTML=updates(model,state);setPage('Atualizações');}
     else if(route==='o-que-mudou'){main.innerHTML=changesPage();setPage('O que mudou');}
     else if(route==='apresentacao'){main.innerHTML=presentationPage(model);setPage('Apresentação');}
+    else if(route==='paldea'&&!parts[1]){main.innerHTML=paldeaProgressPage();setPage('Paldea no MapID');}
     else if(route==='downloads'){main.innerHTML=downloadsPage();setPage('Downloads');void bindAndroidRelease(main);}
     else if(route==='historia'){main.innerHTML=storyIndex(model);setPage('Guia da História');}
     else if(route==='treinadores'){
@@ -238,7 +240,10 @@ async function render(scroll=false){
     }
   }catch(error){
     main.innerHTML=`<div class="container">${empty(error.message==='not-found'?'Este caminho ainda não foi descoberto.':'Não foi possível abrir esta página.',error.message==='not-found'?'Volte ao início e encontre um novo destino.':'Tente recarregar a página em alguns instantes.')}<div class="load-more"><a class="button button-primary" href="/">Voltar ao início ${icon('arrow')}</a></div></div>`;setPage('Página não encontrada');
-  }finally{if(id===renderId){main.removeAttribute('aria-busy');if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}}}
+  }finally{if(id===renderId){main.removeAttribute('aria-busy');if(scroll){main.focus({preventScroll:true});
+    const anchor=url.hash&&document.getElementById(url.hash.slice(1));
+    if(anchor&&main.contains(anchor))anchor.scrollIntoView({behavior:'instant'});
+    else window.scrollTo({top:0,behavior:'instant'});}}}
 }
 main.addEventListener('toggle',event=>{
   if(event.target.matches?.('[data-battle-estimate]'))
@@ -316,4 +321,4 @@ main.addEventListener('change',event=>{
 document.addEventListener('error',event=>{const image=event.target;if(image.tagName!=='IMG')return;if(image.dataset.fallback){const fallback=image.dataset.fallback;delete image.dataset.fallback;image.src=fallback;}else{image.classList.add('image-unavailable');image.alt=image.alt||'Imagem indisponível';}},true);
 document.getElementById('menu-toggle').addEventListener('click',()=>{const nav=document.getElementById('nav');nav.classList.toggle('open');document.getElementById('menu-toggle').setAttribute('aria-expanded',String(nav.classList.contains('open')));});
 window.addEventListener('popstate',()=>render(true));
-try{model=await loadPortal();await render();}catch(error){main.innerHTML=`<div class="container">${empty('O arquivo não abriu desta vez.','Não foi possível carregar os dados do portal.')}<div class="load-more"><button class="button button-primary" id="reload-page">Tentar novamente ${icon('arrow')}</button></div></div>`;document.getElementById('reload-page').addEventListener('click',()=>location.reload());}
+try{model=await loadPortal();await render(Boolean(location.hash));}catch(error){main.innerHTML=`<div class="container">${empty('O arquivo não abriu desta vez.','Não foi possível carregar os dados do portal.')}<div class="load-more"><button class="button button-primary" id="reload-page">Tentar novamente ${icon('arrow')}</button></div></div>`;document.getElementById('reload-page').addEventListener('click',()=>location.reload());}

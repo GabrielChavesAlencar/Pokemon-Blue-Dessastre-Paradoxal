@@ -189,6 +189,11 @@ export async function bindAndroidRelease(container){
     state:'unavailable',regional:withVerifiedFallback(null,'android')});
   if(windows?.isConnected)windows.innerHTML=androidPilotsHtml({
     regional:withVerifiedFallback(null,'windows')},'windows');
+  if(windows&&!target&&!pilots&&!integrated){
+    const index=await regionalPilotIndex();
+    if(windows.isConnected)windows.innerHTML=androidPilotsHtml({regional:withVerifiedFallback(index.windows,'windows')},'windows');
+    return;
+  }
   if(!cached||Date.now()-cached.time>60000)cached={time:Date.now(),promise:Promise.all([androidReleaseStatus(),regionalPilotIndex(),combinedAndroidRelease()])};
   const [status,index,combined]=await cached.promise;
   status.regional=withVerifiedFallback(index.android,'android');

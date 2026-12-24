@@ -164,9 +164,11 @@ export function regionalLocationPage(data,region,model,search) {
   const nNotApplicable=entry.areas.filter(a=>a.originalEncounterState==='not-applicable').length;
   const nUnverified=entry.areas.filter(a=>a.originalEncounterState==='unverified').length;
   const choice=(value,label,active)=>`<option value="${esc(value)}"${active===value?' selected':''}>${esc(label)}</option>`;
+  const paldeaLink=region==='paldea'?'<p class="data-note"><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a> · 32 zonas de encontros e 188 pontos de coleta na V15.</p>':'';
   const atlasSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
       ${entry.scopeLabel?esc(entry.scopeLabel):`São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.`}
       Uma prévia jogável não significa campanha completa; QA e programação parcial não confirmam presença na instalação.</p>
+      ${paldeaLink}
       ${nOriginals?`<p class="data-note">${nOriginals} com Pokémon do original · ${nNotApplicable} sem tabela selvagem aplicável · ${nUnverified} sem fonte para a ficha exata. Referências não entram na contagem de tabelas do Blue.</p>`:''}
       <p class="data-note">${atlasStatuses.map(id=>esc(labels[id])+': '+entry.areas.filter(a=>a.status===id).length).join(' · ')}</p>
       <div class="atlas-source-links">${entry.references.map(r=>`<a class="text-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a>`).join(' ')}</div>`:'';

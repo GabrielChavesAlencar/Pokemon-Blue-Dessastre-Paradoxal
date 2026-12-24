@@ -1,0 +1,25 @@
+.paldea-page{padding-block:36px 76px}
+.paldea-banner,.paldea-items{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(22px,4vw,52px);border-radius:22px;border:1px solid #334861;background:radial-gradient(ellipse at 98% 0%,#263e59,transparent 70%),#101d2b;color:#f6f9ff}
+.home-page .paldea-banner{margin-block:28px}
+.paldea-banner .eyebrow,.paldea-page .eyebrow{color:#7eedd8;line-height:1.6;letter-spacing:.12em;font-size:11px}
+.paldea-banner h1,.paldea-banner h2,.paldea-page h2{font-weight:800;letter-spacing:-.04em;line-height:1.12;margin:12px 0 16px;font-size:clamp(26px,3vw,38px)}
+.paldea-banner h1{font-size:clamp(38px,5vw,64px)}
+.paldea-banner p,.paldea-page p{color:#bfcede;max-width:77ch;line-height:1.72;font-size:15px;margin:10px 0}
+.paldea-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:22px}
+.paldea-actions a{white-space:normal;max-width:100%;text-align:center}
+.paldea-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0}
+.paldea-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:0 clamp(8px,1.5vw,22px);border-left:1px solid #42607b}
+.paldea-stats dd{font-size:clamp(30px,3.7vw,52px);font-weight:800;line-height:1.1;letter-spacing:-.045em;margin:0 0 10px;color:#ffce79}
+.paldea-stats dt{font-size:14px;line-height:1.4;color:#e1ebf6}
+.paldea-field{margin-top:48px}
+.paldea-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.paldea-grid article{padding:clamp(20px,3vw,34px);border:1px solid #2d4059;border-radius:18px;background:#111e2f}
+.paldea-page h3{font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:10px 0}
+.paldea-items{grid-template-columns:1fr 1.35fr;margin-top:22px;background:linear-gradient(115deg,#113334,#10202e 70%)}
+.paldea-items progress{accent-color:#72ecd6;width:100%;height:15px}
+.paldea-items .text-link{margin-top:12px}
+#android,#status-paldea{scroll-margin-top:110px}
+.android-download code{overflow-wrap:anywhere}
+@media(max-width:900px){.paldea-banner,.paldea-items{grid-template-columns:1fr}.paldea-stats div:first-child{padding-left:0;border:none}}
+@media(max-width:680px){.paldea-grid{grid-template-columns:1fr}.paldea-page{padding-top:16px}.paldea-stats dt{font-size:12px;overflow-wrap:anywhere}.paldea-actions a.button{width:100%}.paldea-field{margin-top:30px}}
+@media(max-width:420px){.paldea-stats{grid-template-columns:1fr;gap:10px}.paldea-stats div{flex-direction:row-reverse;align-items:center;border:none;padding:0;gap:12px}.paldea-stats dd{margin:0;min-width:62px;font-size:26px}.paldea-stats dt{font-size:14px}}

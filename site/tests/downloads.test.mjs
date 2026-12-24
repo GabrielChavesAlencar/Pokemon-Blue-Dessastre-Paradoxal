@@ -15,22 +15,21 @@ test('downloads usam a main e o último pacote do Hub, com instalação dos dois
   assert.match(html,/mesmo Game.exe e perfil de saves/);
   assert.match(html,/Testar Kanto, Johto, Hoenn e Sinnoh/);
   assert.match(html,/instalação antiga incompatível/);
-  assert.match(html,/Android reais/);
+  assert.match(html,/MapID para Android/);
   assert.equal(joiplayDownload,'https://www.joiplay.net/');
   assert.ok(html.includes(`href="${joiplayDownload}"`));
   assert.ok(html.includes('Baixar JoiPlay · site oficial'));
   assert.ok(html.includes('android-download-actions'));
-  assert.match(html,/Baixar pilotos · Android/);
-  assert.match(html,/data-android-multiregion/);
-  assert.match(html,/Decades \+ Kanto \+ Hoenn/);
-  assert.doesNotMatch(html,/href="[^"]*Blue-Android-Decades-Kanto-Hoenn\.zip"/);
-  assert.match(html,/data-android-pilots/);
+  assert.equal(androidDownload,'https://drive.google.com/file/d/1rgW5hDdq0R3LzlHv26kHaiOACM65nMLL/view?usp=sharing');
+  assert.equal(html.split('href="'+androidDownload+'"').length,2);
+  assert.match(html,/BlueMapID-Android[.]zip/);
+  assert.doesNotMatch(html,/data-android-(release|pilots|multiregion)|Blue-Android-|Termux/);
   assert.match(html,/data-windows-pilots/);
   assert.doesNotMatch(html,/href="[^"]*Blue-Android-(Kanto|Johto)-Piloto[.]zip"/);
 
   assert.ok(html.includes('RPG Maker Plugin'));
   assert.match(html,/Python ou Git/);assert.match(html,/cópias portáteis verificadas/);
-  assert.equal((html.match(/<ol(?:\s[^>]*)?>/g)||[]).length,3);
+  assert.equal((html.match(/<ol(?:\s[^>]*)?>/g)||[]).length,2);
   assert.ok(html.includes('130 times prontos'));
   assert.match(html,/Configurações → Teclas → Editar/);
   assert.match(html,/WASD funciona/);

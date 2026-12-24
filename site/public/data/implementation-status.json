@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-24",
   "regions": [
     {
       "id": "decades",
@@ -567,56 +567,37 @@
     {
       "id": "paldea",
       "name": "Paldea",
-      "track": "Roteiro futuro",
+      "track": "MapID · testes no Android",
       "programmed": {
-        "done": 0,
-        "total": 10,
-        "scope": "Etapas de implementação PL00–PL09",
-        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+        "done": 188,
+        "total": 2914,
+        "scope": "Coletas de Paldea base na V15",
+        "description": "243 unidades em 25 mapas. A porcentagem considera apenas os pontos de coleta do Lote 6."
       },
       "tested": {
-        "done": 0,
-        "total": 10,
-        "scope": "Aceites nativos PL00–PL09",
-        "description": "O roteiro registra que os testes ainda não foram executados."
+        "done": null,
+        "total": null,
+        "scope": "Testes parciais no POCO com JoiPlay",
+        "description": "Movimento, retomada da partida em Porto Marinada e recompensas de Jordi e Stefan confirmados. Falta validar a campanha completa."
       },
       "sources": [
         {
-          "label": "Roteiro de Paldea",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf20ebbf9534f2934645704b2a5806daa7c53b60/docs/PALDEA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
-        },
-        {
-          "label": "Roadmap de Paldea",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/PALDEA_ROADMAP_CODEX_100_JOGAVEL_WINDOWS_ANDROID.md"
+          "label": "Relatório do MapID e critérios de contagem",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/main/docs/PALDEA_MAPID_ANDROID_20261224.md"
         },
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
-        },
-        {
-          "label": "Guia dos ginásios em QA",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6abce055a3f22db40be812780aacf758a90e0c9f/docs/paldea/PALDEA_GINASIOS_QA_MAPID.md"
-        },
-        {
-          "label": "Conclusão da Victory Road — QA",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48109132289"
-        },
-        {
-          "label": "Fim da Path of Legends — QA",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48121545737"
-        },
-        {
-          "label": "Recompensas de Schedar — QA",
-          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48131678303"
         }
       ],
       "maps": {
-        "done": 0,
+        "done": 55,
         "total": null,
-        "scope": "Mapas jogáveis documentados no projeto",
-        "description": "O planejamento de Paldea descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
+        "minimum": true,
+        "scope": "Movimento registrado em testes Android",
+        "description": "Mapas distintos com deslocamento observado. O total inclui os ambientes de teste e não comprova todas as ligações da campanha."
       },
-      "detail": "Os oito ginásios têm cobertura de QA. A Victory Road termina após Nemona; a Path of Legends termina após Arven, sem provar acesso à Área Zero. Segin e Schedar foram verificados em QA, inclusive a diferença observada de LP por ordem. Nenhuma dessas etapas foi montada no jogo nesta rodada."
+      "detail": "O MapID reúne as mudanças de Porto Medali. A revisão inclui 32 zonas de encontros, ajustes em 13 Centros Pokémon e balanceamento de 273 treinadores e cinco guardas."
     },
     {
       "id": "hisui",

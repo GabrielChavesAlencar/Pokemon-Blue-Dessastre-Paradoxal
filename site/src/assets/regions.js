@@ -8,16 +8,19 @@ export async function loadRegions(){
 
 export function regionsPage(registry){
   const {regions,circuit,hisui}=registry;
-  const labels={playable:'Jogável',prototype:'Piloto em preparação',planned:'Planejada'};
+  const labels={playable:'Jogável',prototype:'Piloto em preparação',planned:'Planejada','android-preview':'Em teste no MapID · Android'};
   const order=circuit.map(key=>'<li>'+esc(regions[key].name)+'</li>').join('');
   const cards=[...circuit,'HISUI'].map((key,i)=>{
     const region=regions[key];
-    const description=key==='HISUI'
+    const description=key==='PALDEA'
+      ? 'O MapID para Android reúne 32 zonas de encontros, 188 pontos de coleta e ajustes nos Centros Pokémon. A validação da campanha continua.'
+      : key==='HISUI'
       ? 'Expedição sem Liga. Quem começa em Hisui libera '+hisui.startExits.map(id=>regions[id].name).join(' e ')+' ao terminar o arco principal.'
       : 'Viagem livre pelo NPC da cidade inicial, sem precisar vencer a Liga. O destino aparece quando os mapas estiverem integrados e validados no mesmo jogo.';
     return '<article class="panel region-entry"><span class="eyebrow">'+(key==='HISUI'?'Em planejamento':labels[region.status])+
       '</span><h2>'+esc(region.name)+'</h2><p><strong>'+esc(region.base)+'</strong></p><p>'+esc(description)+'</p>'+
       (region.pilot?'<p>Trecho em preparação: '+region.pilot.map(esc).join(', ')+'.</p>':'')+
+      (key==='PALDEA'?'<a class="text-link" href="/paldea">Progresso de Paldea '+icon('arrow')+'</a>':'')+
       (key==='HISUI'?'<a class="text-link" href="/hisui">Ver plano de Hisui '+icon('arrow')+'</a>':'')+
       (key==='DECADES'?'<a class="text-link" href="/localizacoes">Ver mapa e encontros '+icon('arrow')+'</a>':'')+
       (key==='KANTO'?'<a class="text-link" href="/localizacoes?regiao=kanto">Explorar piloto '+icon('arrow')+'</a><p><a class="text-link" href="/balanceamento?regiao=kanto">Balanceamento de Kanto '+icon('arrow')+'</a></p>':'')+

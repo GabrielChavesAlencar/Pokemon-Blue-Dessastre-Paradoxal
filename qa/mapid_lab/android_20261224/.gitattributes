@@ -1,0 +1,2 @@
+# Preserve byte-for-byte fingerprints used by the Android loader.
+src/**/*.rb -text whitespace=cr-at-eol
