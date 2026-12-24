@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "9de4f699e225ba2d2ef115994b633dcdb7490341",
+      "date": "2026-12-24T11:49:37-03:00",
+      "title": "feat(site): publicar progresso de Paldea e novo download do MapID Android",
+      "category": "Novidades"
+    },
+    {
       "sha": "f3743a4e80dbdf05984799e334b4bfb901ef458f",
       "date": "2026-12-20T02:48:15-03:00",
       "title": "Add prepared Paldean Titan sprites",
