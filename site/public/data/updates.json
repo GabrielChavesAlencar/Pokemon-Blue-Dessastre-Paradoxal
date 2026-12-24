@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "eedd9c51c06f553cffea2dfc7033092bd1355bfb",
+      "date": "2026-12-24T11:58:01-03:00",
+      "title": "fix(site): separar o progresso de Paldea no Android das regras de viagem",
+      "category": "Correções"
+    },
+    {
       "sha": "9de4f699e225ba2d2ef115994b633dcdb7490341",
       "date": "2026-12-24T11:49:37-03:00",
       "title": "feat(site): publicar progresso de Paldea e novo download do MapID Android",
