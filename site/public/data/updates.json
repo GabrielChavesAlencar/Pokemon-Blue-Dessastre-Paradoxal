@@ -2,6 +2,12 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "02161eaa166926ace857c8be8d820b7815debc32",
+      "date": "2026-12-24T11:58:59-03:00",
+      "title": "fix(ci): preservar a opção de pacotes binários no comando do Pillow",
+      "category": "Correções"
+    },
+    {
       "sha": "eedd9c51c06f553cffea2dfc7033092bd1355bfb",
       "date": "2026-12-24T11:58:01-03:00",
       "title": "fix(site): separar o progresso de Paldea no Android das regras de viagem",
