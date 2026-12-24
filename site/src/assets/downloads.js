@@ -1,6 +1,6 @@
 import {icon} from './utils.js';
 const release='https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/releases/latest/download/';
-export const gameDownload='https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/releases/download/blue-story-windows/Blue-Story.exe';
+export const gameDownload='https://drive.google.com/file/d/15AUwo8en32cev2-k38KxeyZ79bj7_dYd/view?usp=sharing';
 export const hubDownload=release+'Blue-Battle-Hub.exe';
 export const androidDownload='https://drive.google.com/file/d/1rgW5hDdq0R3LzlHv26kHaiOACM65nMLL/view?usp=sharing';
 export const joiplayDownload='https://www.joiplay.net/';
@@ -19,8 +19,46 @@ export function androidUpdateGuide(){
   </section>`;
 }
 
-export function downloadStrip(){return `<section class="download-strip" aria-label="Baixar e jogar"><div><span class="eyebrow">PRONTO PARA JOGAR?</span><strong>Sua jornada começa aqui.</strong></div><div class="download-strip-actions">${downloadButton(gameDownload,'História · EXE')}${downloadButton(hubDownload,'Hub · EXE',true)}<a class="text-link" href="/downloads">Windows e Android ${icon('arrow')}</a></div></section>`;}
-export function downloadsPage(){return `<div class="container downloads-container"><header class="page-heading"><div><span class="eyebrow">POKÉMON BLUE · WINDOWS E ANDROID</span><h1>Escolha como<br><em>quer jogar.</em></h1><p>Dois inicializadores para Windows, uma instalação compartilhada. O MapID para Android usa JoiPlay e RPG Maker Plugin. <a class="text-link" href="#android">Ir para o download Android</a>.</p></div></header><div class="download-cards"><section class="download-card"><span class="download-card-icon">${icon('compass')}</span><span class="eyebrow">A JORNADA COMPLETA</span><h2>Modo História</h2><p>Explore a campanha, avance pelos cristais e conheça os Pokémon de Dessastre Paradoxal.</p><p><strong>Novo Jogo:</strong> escolha Decades, Kanto ou Hoenn. No Windows, o Blue-Story.exe tenta integrar automaticamente Kanto e Hoenn e também aceita o <strong>ZIP privado de Johto</strong> para montar a prévia experimental diretamente no mesmo Game.exe e perfil de saves, sem outro executável ou BAT. Se Johto ainda não estiver instalada, o próprio Blue-Story oferece selecionar o ZIP. A opção <strong>Johto</strong> só é liberada quando todos os arquivos da prévia forem verificados; ainda exige teste real de jogabilidade. Os comandos independentes <strong>Testar Kanto, Johto, Hoenn e Sinnoh</strong> permanecem para QA com saves separados.</p>${downloadButton(gameDownload,'Baixar História · .exe')}<a class="text-link" href="#windows">Como começar ${icon('arrow')}</a></section><section class="download-card"><span class="download-card-icon">${icon('shield')}</span><span class="eyebrow">DIRETO PARA A ARENA</span><h2>Hub de Batalha</h2><p>Monte seu time, importe PokéPastes ou escolha entre 130 times prontos por jogo e regulamento. Jogue contra a IA ou use o multiplayer.</p>${downloadButton(hubDownload,'Baixar Hub · .exe',true)}<a class="text-link" href="#windows">Como começar ${icon('arrow')}</a></section></div><section id="windows" class="download-requirements"><h2>Windows: baixar, abrir e jogar</h2><p>Use Windows 10 ou 11 de 64 bits. Não é necessário instalar Python ou Git: o inicializador baixa cópias portáteis verificadas e prepara a base do jogo automaticamente.</p><ol><li><strong>Abra o EXE do modo escolhido.</strong> Os dois usam a mesma pasta de instalação.</li><li><strong>Aguarde a primeira preparação.</strong> Mantenha a internet conectada: o inicializador instala Decades e, no modo História, também busca as fontes verificadas de Kanto e Hoenn para integrá-las automaticamente. Não é necessário executar um instalador regional separado.</li><li><strong>Jogue.</strong> A primeira abertura compila os dados. Ao abrir novamente, o inicializador confere a main, atualiza o código e só instala uma região quando necessário. Se o download regional falhar ou existir uma instalação antiga incompatível, o instalador informa a falha e registra um diagnóstico, sem dizer que terminou. Os arquivos e saves de Decades permanecem preservados.</li></ol><p><strong>Teclado sem setas ou teclas F1–F12?</strong> WASD funciona desde o primeiro acesso. No jogo, abra <strong>Configurações → Teclas → Editar</strong> para remapear movimentos, confirmar, cancelar e outras ações. Selecione a ação, pressione a nova tecla e confirme para salvar. Há opção de restaurar os padrões; nenhuma tecla F é necessária.</p><p>Feche o jogo antes de atualizar. A pasta do jogo, as equipes e os saves são preservados durante a atualização dos arquivos do projeto. <strong>Segurança:</strong> Kanto e Hoenn não substituem instalações antigas com 13/25 mapas nem migra saves automaticamente. O download de fonte terceira pode falhar por indisponibilidade do servidor; nesse caso, o jogo original abre normalmente. A instalação regional automática no Windows usa o <strong>Blue-Story.exe</strong>.</p><section class="android-pilot-section" id="pilotos-windows"><h3>Baixar pilotos · Windows</h3><p>Kanto tem ZIP independente. Para Johto e Hoenn, baixe o guia e as ferramentas de montagem local enquanto os pacotes completos não são publicados.</p><div class="android-pilot-grid" data-windows-pilots aria-live="polite"><p>Consultando os pacotes regionais…</p></div></section></section>
+export function downloadStrip(){return `<section class="download-strip" aria-label="Baixar e jogar"><div><span class="eyebrow">PRONTO PARA JOGAR?</span><strong>Sua jornada começa aqui.</strong></div><div class="download-strip-actions">${downloadButton(gameDownload,'Windows · ZIP')}${downloadButton(hubDownload,'Hub · EXE',true)}<a class="text-link" href="/downloads">Windows e Android ${icon('arrow')}</a></div></section>`;}
+export function downloadsPage(){return `<div class="container downloads-container">
+<header class="page-heading"><div>
+  <span class="eyebrow">POKÉMON BLUE · WINDOWS E ANDROID</span>
+  <h1>Escolha como<br><em>quer jogar.</em></h1>
+  <p>No Windows, baixe o MapID portátil ou o Hub de Batalha. O MapID para Android usa JoiPlay e RPG Maker Plugin. <a class="text-link" href="#android">Ir para o download Android</a>.</p>
+</div></header>
+<div class="download-cards">
+  <section class="download-card">
+    <span class="download-card-icon">${icon('compass')}</span>
+    <span class="eyebrow">WINDOWS 64 BITS · PORTÁTIL</span>
+    <h2>MapID · Modo História</h2>
+    <p>Explore a campanha e escolha sua região em Novo Jogo. A versão portátil inclui as atualizações de Paldea e as melhorias de Kanto. Basta extrair o ZIP e abrir <strong>Game.exe</strong>.</p>
+    ${downloadButton(gameDownload,'Baixar MapID · Windows (.zip)')}
+    <a class="text-link" href="#windows">Como começar ${icon('arrow')}</a>
+  </section>
+  <section class="download-card">
+    <span class="download-card-icon">${icon('shield')}</span>
+    <span class="eyebrow">DIRETO PARA A ARENA</span>
+    <h2>Hub de Batalha</h2>
+    <p>Monte seu time, importe PokéPastes ou escolha entre 130 times prontos por jogo e regulamento. Jogue contra a IA ou use o multiplayer.</p>
+    ${downloadButton(hubDownload,'Baixar Hub · .exe',true)}
+    <a class="text-link" href="#hub-windows">Como começar ${icon('arrow')}</a>
+  </section>
+</div>
+<section id="windows" class="download-requirements">
+  <h2>Como jogar o MapID no Windows</h2>
+  <p><strong>Pokemon Blue - MapID Windows Portatil.zip</strong> · Google Drive · Windows 10 ou 11 de 64 bits. O jogo roda direto da pasta, sem instalador.</p>
+  <ol>
+    <li><strong>Baixe o ZIP completo.</strong> No Google Drive, escolha Baixar e aguarde o fim da transferência.</li>
+    <li><strong>Extraia a pasta inteira.</strong> Clique com o botão direito no ZIP e escolha Extrair Tudo. Mantenha os arquivos e as subpastas juntos.</li>
+    <li><strong>Abra Game.exe</strong> na pasta extraída. Aguarde a tela inicial e selecione Novo Jogo (New Game) para escolher a região.</li>
+  </ol>
+  <p><strong>Controles.</strong> Use as setas para andar, Enter ou C para confirmar e Esc ou X para voltar. Para mudar os comandos, abra <strong>Configurações → Teclas → Editar</strong>.</p>
+  <p><strong>Partidas.</strong> Os saves ficam em <code>UserData</code>. Antes de trocar de versão, feche o jogo e faça uma cópia dessa subpasta. Para mudar de computador, copie a pasta inteira do MapID.</p>
+  <section class="android-pilot-section" id="hub-windows">
+    <h3>Hub de Batalha no Windows</h3>
+    <p>O Hub tem um download separado. Abra <strong>Blue-Battle-Hub.exe</strong> e mantenha a internet conectada durante a preparação inicial.</p>
+  </section>
+  <section class="android-pilot-section" id="pilotos-windows"><h3>Baixar pilotos · Windows</h3><p>Kanto tem ZIP independente. Para Johto e Hoenn, baixe o guia e as ferramentas de montagem local enquanto os pacotes completos não são publicados.</p><div class="android-pilot-grid" data-windows-pilots aria-live="polite"><p>Consultando os pacotes regionais…</p></div></section></section>
 <section id="android" class="download-card android-download">
   <span class="eyebrow">ANDROID · MAPID · EM TESTE</span>
   <h2>Pokémon Blue no JoiPlay</h2>
