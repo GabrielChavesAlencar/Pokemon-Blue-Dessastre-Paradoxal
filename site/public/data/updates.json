@@ -2,6 +2,24 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "3ad92def5147fb139beddd9ad16512b1157ef526",
+      "date": "2026-12-29T11:01:49-03:00",
+      "title": "Merge PR #510: progresso e evidências MapID de 29/12",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "153b51180979d1464e2d81cc10b309281dc7b7b2",
+      "date": "2026-12-29T10:48:39-03:00",
+      "title": "fix(site): aplicar layout responsivo aos indicadores regionais",
+      "category": "Correções"
+    },
+    {
+      "sha": "42f0fffda617e212193c4e1cc0a775b834067c27",
+      "date": "2026-12-29T10:40:22-03:00",
+      "title": "feat(site): atualizar progresso e evidências MapID 29/12",
+      "category": "Novidades"
+    },
+    {
       "sha": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
       "date": "2026-12-29T09:51:44-03:00",
       "title": "Merge PR #509: fontes MapID Galar, Paldea e Hoenn (29/12/2026)",
