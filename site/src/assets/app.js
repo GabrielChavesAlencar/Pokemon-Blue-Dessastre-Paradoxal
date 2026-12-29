@@ -99,9 +99,10 @@ async function render(scroll=false){
       const region=(url.searchParams.get('region')||url.searchParams.get('regiao')||'').toLowerCase();
       if(/^[a-z]+$/.test(region)&&region!=='all')legacy.searchParams.set('regiao',region);
       const kind=kinds[route];
-      const planning=await loadBattlePlanning(battleCatalogRegion(data,url,kind));if(id!==renderId)return;
-      main.innerHTML=battleCatalogPage(data,{url,kind,model,planning});
-      const evidence=campaignEvidencePanel(data,battleCatalogRegion(data,url,kind),kind);
+      const [planning,status]=await Promise.all([loadBattlePlanning(battleCatalogRegion(data,url,kind)),loadImplementationStatus().catch(()=>null)]);if(id!==renderId)return;
+      main.innerHTML=battleCatalogPage(data,{url,kind,model,planning,status});
+      const currentRegion=battleCatalogRegion(data,url,kind);
+      const evidence=campaignEvidencePanel(data,currentRegion,kind);
       if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
       if(!selectedHisui)main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
       setPage(titles[route]);
@@ -140,8 +141,8 @@ async function render(scroll=false){
     }
     else if(route==='localizacoes'&&!parts[1]&&[...regionalLocationIds,...regionalEventLocationIds].includes(url.searchParams.get('regiao'))){
       const region=url.searchParams.get('regiao');
-      const data=await loadRegionalLocations();if(id!==renderId)return;
-      main.innerHTML=regionalLocationPage(data,region,model,url.searchParams);
+      const [data,status]=await Promise.all([loadRegionalLocations(),loadImplementationStatus().catch(()=>null)]);if(id!==renderId)return;
+      main.innerHTML=regionalLocationPage(data,region,model,url.searchParams,status);
       const area=data.regions[region].areas.find(a=>a.id===url.searchParams.get('area'));
       setPage(area?.name??'Localizações de '+data.regions[region].name);
     }
@@ -200,7 +201,7 @@ async function render(scroll=false){
     }else if(route==='atualizacoes'){main.innerHTML=updates(model,state);setPage('Atualizações');}
     else if(route==='o-que-mudou'){main.innerHTML=changesPage();setPage('O que mudou');}
     else if(route==='apresentacao'){main.innerHTML=presentationPage(model);setPage('Apresentação');}
-    else if(route==='paldea'&&!parts[1]){main.innerHTML=paldeaProgressPage();setPage('Paldea no MapID');}
+    else if(route==='paldea'&&!parts[1]){const status=await loadImplementationStatus().catch(()=>null);if(id!==renderId)return;main.innerHTML=paldeaProgressPage(status);setPage('Paldea no MapID');}
     else if(route==='downloads'){main.innerHTML=downloadsPage();setPage('Downloads');void bindAndroidRelease(main);}
     else if(route==='historia'){main.innerHTML=storyIndex(model);setPage('Guia da História');}
     else if(route==='treinadores'){

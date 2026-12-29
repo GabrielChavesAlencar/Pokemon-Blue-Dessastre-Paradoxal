@@ -106,7 +106,7 @@ export function normalizeBattleCatalog({regular,story,kanto,hoenn,johto,kantoPow
       {id:'UNOVA',name:'Unova',href:'/unova',reason:'Contratos publicados; times e níveis de batalha do jogo ainda não confirmados no portal.'},
       {id:'KALOS',name:'Kalos',href:'/status-implementacao',reason:'Mapas e lutas em programação; sem catálogo integrado nesta versão.'},
       {id:'ALOLA',name:'Alola',href:'/status-implementacao',reason:'Sem exportação de equipes implementadas.'},
-      {id:'GALAR',name:'Galar',href:'/status-implementacao',reason:'Sem exportação de equipes implementadas.'},
+      {id:'GALAR',name:'Galar',href:'/status-implementacao#status-galar',reason:'Campanha base com módulos publicados; veja as equipes de fonte e QA abaixo. Sem exportação completa certificada da campanha integrada.'},
       {id:'PALDEA',name:'Paldea',href:'/status-implementacao',reason:'Sem exportação de equipes implementadas.'},
       {id:'HISUI',name:'Hisui',href:'/status-implementacao',reason:'Sem exportação de equipes implementadas.'}
     ],

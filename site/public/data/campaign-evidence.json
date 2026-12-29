@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-16",
+  "date": "2026-12-29",
   "teams": [
     {
       "id": "paldea-0",
@@ -1051,6 +1051,2506 @@
         "ref": "5aa36342be1f52f93bfc739ebec95fd433d6f2b5",
         "path": "scripts/regions/kalos_opening_battle_data.py"
       }
+    },
+    {
+      "id": "galar-g1-lauren",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Lauren",
+      "area": "Rota 2",
+      "map": 7012,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CHEWTLE",
+          "level": 6
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-benjamin",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Benjamin",
+      "area": "Rota 2",
+      "map": 7012,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BLIPBUG",
+          "level": 5
+        },
+        {
+          "species": "NICKIT",
+          "level": 7
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-jake",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Jake",
+      "area": "Rota 2",
+      "map": 7012,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SKWOVET",
+          "level": 6
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-rei",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Rei",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "VULPIX",
+          "level": 12
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-tad",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Tad",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DELIBIRD",
+          "level": 14
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-marvin",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Marvin",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BUDEW",
+          "level": 12
+        },
+        {
+          "species": "GOSSIFLEUR",
+          "level": 12
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-peter",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Peter",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SIZZLIPEDE",
+          "level": 13
+        },
+        {
+          "species": "DOTTLER",
+          "level": 14
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-hannah",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Hannah",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PANCHAM",
+          "level": 13
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-kayleigh",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Kayleigh",
+      "area": "Rota 3",
+      "map": 7013,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PURRLOIN",
+          "level": 12
+        },
+        {
+          "species": "SKWOVET",
+          "level": 13
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-keith",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Keith",
+      "area": "Mina de Galar",
+      "map": 7026,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ROGGENROLA",
+          "level": 14
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-georgia",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Georgia",
+      "area": "Mina de Galar",
+      "map": 7026,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TIMBURR",
+          "level": 14
+        },
+        {
+          "species": "TIMBURR",
+          "level": 14
+        },
+        {
+          "species": "TIMBURR",
+          "level": 14
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-sandra",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Sandra",
+      "area": "Mina de Galar",
+      "map": 7026,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DIGLETT",
+          "level": 14
+        },
+        {
+          "species": "DRILBUR",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-russel",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Russell",
+      "area": "Mina de Galar",
+      "map": 7026,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ROLYCOLY",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-mia",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Mia",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "EEVEE",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-rhys",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Rhys",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "JOLTIK",
+          "level": 14
+        },
+        {
+          "species": "GRUBBIN",
+          "level": 14
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-shane",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Shane",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PIKACHU",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-sunny",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Sunny",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MILCERY",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-bradley",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Bradley",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ELECTRIKE",
+          "level": 15
+        },
+        {
+          "species": "LOTAD",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-jaime",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Jaime",
+      "area": "Rota 4",
+      "map": 7014,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MEOWTH_2",
+          "level": 14
+        },
+        {
+          "species": "SEEDOT",
+          "level": 14
+        },
+        {
+          "species": "BUTTERFREE",
+          "level": 15
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-milo",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Milo",
+      "area": "Arena de Milo",
+      "map": 7108,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GOSSIFLEUR",
+          "level": 19
+        },
+        {
+          "species": "ELDEGOSS",
+          "level": 20
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-gym-samuel",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Samuel",
+      "area": "Desafio dos Wooloo",
+      "map": 7107,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GOSSIFLEUR",
+          "level": 16
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-gym-mark",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Mark",
+      "area": "Desafio dos Wooloo",
+      "map": 7107,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BUDEW",
+          "level": 16
+        },
+        {
+          "species": "ODDISH",
+          "level": 17
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g1-gym-leah",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Leah",
+      "area": "Desafio dos Wooloo",
+      "map": 7107,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BOUNSWEET",
+          "level": 17
+        },
+        {
+          "species": "ODDISH",
+          "level": 17
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-cam",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Cam",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KLINK",
+          "level": 18
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-gillian",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Gillian",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HELIOPTILE",
+          "level": 18
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-stuart",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Stuart",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "APPLIN",
+          "level": 20
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-gabrielle",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Gabrielle",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CROAGUNK",
+          "level": 19
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-adrian",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Adrian",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "STUFFUL",
+          "level": 17
+        },
+        {
+          "species": "CUTIEFLY",
+          "level": 18
+        },
+        {
+          "species": "RALTS",
+          "level": 19
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-debra",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Debra",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MINCCINO",
+          "level": 17
+        },
+        {
+          "species": "STEENEE",
+          "level": 19
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-denise",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Denise",
+      "area": "Rota 5",
+      "map": 7015,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CHERUBI",
+          "level": 18
+        },
+        {
+          "species": "WOOBAT",
+          "level": 19
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-gym-julia",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Julia",
+      "area": "Valvulas de Hulbury",
+      "map": 7110,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TYMPOLE",
+          "level": 21
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-gym-heather",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Heather",
+      "area": "Valvulas de Hulbury",
+      "map": 7110,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KRABBY",
+          "level": 20
+        },
+        {
+          "species": "CORPHISH",
+          "level": 20
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-gym-lynn",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Lynn",
+      "area": "Valvulas de Hulbury",
+      "map": 7110,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "REMORAID",
+          "level": 20
+        },
+        {
+          "species": "CHEWTLE",
+          "level": 21
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g2-nessa",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Nessa",
+      "area": "Arena de Nessa",
+      "map": 7111,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GOLDEEN",
+          "level": 22
+        },
+        {
+          "species": "ARROKUDA",
+          "level": 23
+        },
+        {
+          "species": "DREDNAW",
+          "level": 24
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-francis",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Francis",
+      "area": "Mina de Galar 2",
+      "map": 7027,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CARKOL",
+          "level": 21
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-yvonne",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Yvonne",
+      "area": "Mina de Galar 2",
+      "map": 7027,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ROGGENROLA",
+          "level": 20
+        },
+        {
+          "species": "TIMBURR",
+          "level": 21
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-vincent",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Vincent",
+      "area": "Mina de Galar 2",
+      "map": 7027,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DRILBUR",
+          "level": 22
+        },
+        {
+          "species": "ONIX",
+          "level": 23
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-caroline",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Caroline",
+      "area": "Arredores de Motostoke",
+      "map": 7028,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "YAMPER",
+          "level": 22
+        },
+        {
+          "species": "SWOOBAT",
+          "level": 24
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-raymond",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Raymond",
+      "area": "Arredores de Motostoke",
+      "map": 7028,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GROWLITHE",
+          "level": 23
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g3-kabu",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Kabu",
+      "area": "Estadio de Motostoke",
+      "map": 7104,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "NINETALES",
+          "level": 25
+        },
+        {
+          "species": "ARCANINE",
+          "level": 25
+        },
+        {
+          "species": "CENTISKORCH",
+          "level": 27
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-duncan",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Duncan",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KOFFING",
+          "level": 29
+        },
+        {
+          "species": "SUDOWOODO",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-diane",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Diane",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SAWK",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-ruth",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Ruth",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "THROH",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-anita",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Anita",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CLEFAIRY",
+          "level": 29
+        },
+        {
+          "species": "CLEFABLE",
+          "level": 30
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-evelyn",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Evelyn",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TOGETIC",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-iwan",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Iwan",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PAWNIARD",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g4-nicola",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Nicola",
+      "area": "Rota 6",
+      "map": 7016,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SKORUPI",
+          "level": 30
+        },
+        {
+          "species": "PAWNIARD",
+          "level": 30
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g5-derek",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Derek",
+      "area": "Glimwood Tangle",
+      "map": 7029,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MILCERY",
+          "level": 33
+        },
+        {
+          "species": "SINISTEA",
+          "level": 33
+        },
+        {
+          "species": "SHIINOTIC",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g5-judy",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Judy",
+      "area": "Glimwood Tangle",
+      "map": 7029,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "INDEEDEE",
+          "level": 33
+        },
+        {
+          "species": "INDEEDEE",
+          "level": 33
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-g5-elena",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Elena",
+      "area": "Casa norte de Ballonlea",
+      "map": 7127,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DOTTLER",
+          "level": 30
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base no módulo publicado; níveis são referência, não o nível final em jogo. QA de fonte, não comprova batalha natural. "
+    },
+    {
+      "id": "galar-route7-mila-587",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Mila",
+      "area": "Rota 7",
+      "map": 7017,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "RIBOMBEE",
+          "level": 35
+        },
+        {
+          "species": "VESPIQUEN",
+          "level": 36
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route7-bruce-605",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Bruce",
+      "area": "Rota 7",
+      "map": 7017,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CORVISQUIRE",
+          "level": 35
+        },
+        {
+          "species": "RUFFLET",
+          "level": 36
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route7-caden-624",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Caden",
+      "area": "Rota 7",
+      "map": 7017,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DOUBLADE",
+          "level": 44
+        },
+        {
+          "species": "PASSIMIAN",
+          "level": 44
+        },
+        {
+          "species": "POLTEAGEIST_1",
+          "level": 44
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-circhester-abigail-619",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Abigail",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BOLDORE",
+          "level": 38
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword."
+    },
+    {
+      "id": "galar-circhester-kiera-633",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Kiera",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CRUSTLE",
+          "level": 38
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword."
+    },
+    {
+      "id": "galar-circhester-oliver-647",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Oliver",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CARKOL",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword."
+    },
+    {
+      "id": "galar-circhester-wendy-661",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Wendy",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SUDOWOODO",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword."
+    },
+    {
+      "id": "galar-circhester-lewis-676",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Lewis",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SNOM",
+          "level": 38
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Shield."
+    },
+    {
+      "id": "galar-circhester-liana-689",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Liana",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CLOYSTER",
+          "level": 38
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Shield."
+    },
+    {
+      "id": "galar-circhester-alexander-703",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Alexander",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BEARTIC",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Shield."
+    },
+    {
+      "id": "galar-circhester-micah-718",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Micah",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "AVALUGG",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Shield."
+    },
+    {
+      "id": "galar-circhester-gordie-766",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Gordie",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BARBARACLE",
+          "level": 40
+        },
+        {
+          "species": "SHUCKLE",
+          "level": 40
+        },
+        {
+          "species": "STONJOURNER",
+          "level": 41
+        },
+        {
+          "species": "COALOSSAL",
+          "level": 42
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword."
+    },
+    {
+      "id": "galar-circhester-melony-800",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Melony",
+      "area": "Circhester",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "FROSMOTH",
+          "level": 40
+        },
+        {
+          "species": "DARMANITAN_2",
+          "level": 40
+        },
+        {
+          "species": "EISCUE",
+          "level": 41
+        },
+        {
+          "species": "LAPRAS",
+          "level": 42
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Shield."
+    },
+    {
+      "id": "galar-route9-harriet-519",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Harriet",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "BARRASKEWDA",
+          "level": 39
+        },
+        {
+          "species": "LANTURN",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-zoe-538",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Zoe",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DARUMAKA_2",
+          "level": 39
+        },
+        {
+          "species": "BELLOSSOM",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-marina-722",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Marina",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "QWILFISH",
+          "level": 39
+        },
+        {
+          "species": "PYUKUMUKU",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-jacob-740",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Jacob",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CLOYSTER",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-logan-754",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Logan",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WISHIWASHI",
+          "level": 40
+        },
+        {
+          "species": "WAILORD",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-carter-773",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Carter",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GRAPPLOCT",
+          "level": 41
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-scarlett-787",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Scarlett",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "REMORAID",
+          "level": 39
+        },
+        {
+          "species": "OCTILLERY",
+          "level": 40
+        },
+        {
+          "species": "MANTINE",
+          "level": 40
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-layla-812",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Layla",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TOXAPEX",
+          "level": 39
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-reece-825",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Reece",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SAWK",
+          "level": 41
+        },
+        {
+          "species": "THROH",
+          "level": 41
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-owen-1139",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Owen",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TOXTRICITY",
+          "level": 41
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route9-andrea-1152",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Andrea",
+      "area": "Rota 9",
+      "map": 7019,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MARACTUS",
+          "level": 41
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-spikemuth-joshua-478",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Joshua",
+      "area": "Spikemuth",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DRAPION",
+          "level": 43
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-spikemuth-piers-492",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Piers",
+      "area": "Spikemuth",
+      "map": 7009,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SCRAFTY",
+          "level": 44
+        },
+        {
+          "species": "MALAMAR",
+          "level": 45
+        },
+        {
+          "species": "SKUNTANK",
+          "level": 45
+        },
+        {
+          "species": "OBSTAGOON",
+          "level": 46
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-hammerlocke-sebastian-643",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Sebastian",
+      "area": "Hammerlocke",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PELIPPER",
+          "level": 45
+        },
+        {
+          "species": "SLIGGOO",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-hammerlocke-camilla-663",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Camilla",
+      "area": "Hammerlocke",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "NINETALES",
+          "level": 45
+        },
+        {
+          "species": "TURTONATOR",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-hammerlocke-aria-683",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Aria",
+      "area": "Hammerlocke",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ABOMASNOW",
+          "level": 45
+        },
+        {
+          "species": "HAKAMOO",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-hammerlocke-raihan-736",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Raihan",
+      "area": "Hammerlocke",
+      "map": null,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GIGALITH",
+          "level": 46
+        },
+        {
+          "species": "FLYGON",
+          "level": 47
+        },
+        {
+          "species": "SANDACONDA",
+          "level": 46
+        },
+        {
+          "species": "DURALUDON",
+          "level": 48
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-graham-576",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Graham",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GARDEVOIR",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-douglas-589",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Douglas",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "STEELIX",
+          "level": 45
+        },
+        {
+          "species": "MUDSDALE",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-ronald-608",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Ronald",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WEAVILE",
+          "level": 45
+        },
+        {
+          "species": "CLAYDOL",
+          "level": 45
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-geoffrey-626",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Geoffrey",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CORVIKNIGHT",
+          "level": 45
+        },
+        {
+          "species": "FLYGON",
+          "level": 46
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-harper-645",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Harper",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PELIPPER",
+          "level": 46
+        },
+        {
+          "species": "NOCTOWL",
+          "level": 46
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-donald-665",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Donald",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "GIGALITH",
+          "level": 46
+        },
+        {
+          "species": "RHYDON",
+          "level": 46
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-glenn-685",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Glenn",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DARMANITAN_2",
+          "level": 46
+        },
+        {
+          "species": "FALINKS",
+          "level": 46
+        },
+        {
+          "species": "GRAPPLOCT",
+          "level": 46
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-gillian-711",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Gillian",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HELIOLISK",
+          "level": 46
+        },
+        {
+          "species": "NOIVERN",
+          "level": 47
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route10-cam-731",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Cam",
+      "area": "Rota 10",
+      "map": 7020,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "KLINKLANG",
+          "level": 46
+        },
+        {
+          "species": "TOGEDEMARU",
+          "level": 47
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-joanna-484",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Joanna",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ROSELIA",
+          "level": 36
+        },
+        {
+          "species": "HATTREM",
+          "level": 36
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-barbara-504",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Barbara",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "DREEPY",
+          "level": 36
+        },
+        {
+          "species": "VULLABY",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-charles-523",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Charles",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "TOGEDEMARU",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-jordan-536",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Jordan",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "EXCADRILL",
+          "level": 36
+        },
+        {
+          "species": "LUCARIO",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-alison-556",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Alison",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HIPPOWDON",
+          "level": 36
+        },
+        {
+          "species": "PERRSERKER",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-route8-bobby-670",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Bobby",
+      "area": "Rota 8",
+      "map": 7018,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "ARCANINE",
+          "level": 37
+        },
+        {
+          "species": "BOLTUND",
+          "level": 37
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+      },
+      "note": "Catálogo de referência do módulo G6–G8 publicado (níveis originais); não certifica vínculo nativo individual ou equipe final. Sword e Shield."
+    },
+    {
+      "id": "galar-g4-ian",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Ian",
+      "area": "Desafio das Xicaras (Luta)",
+      "map": 7121,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "STUFFUL",
+          "level": 31
+        },
+        {
+          "species": "BEWEAR",
+          "level": 32
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-claire",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Claire",
+      "area": "Desafio das Xicaras (Luta)",
+      "map": 7121,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "FARFETCHD_1",
+          "level": 32
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-simon",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Simon",
+      "area": "Desafio das Xicaras (Luta)",
+      "map": 7121,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HITMONLEE",
+          "level": 33
+        },
+        {
+          "species": "HITMONCHAN",
+          "level": 33
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-clive",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Clive",
+      "area": "Desafio das Xicaras (Fantasma)",
+      "map": 7122,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "PUMPKABOO",
+          "level": 31
+        },
+        {
+          "species": "PHANTUMP",
+          "level": 31
+        },
+        {
+          "species": "PUMPKABOO",
+          "level": 31
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-lynne",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Lynne",
+      "area": "Desafio das Xicaras (Fantasma)",
+      "map": 7122,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "CORSOLA_1",
+          "level": 32
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-roy",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Roy",
+      "area": "Desafio das Xicaras (Fantasma)",
+      "map": 7122,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HAUNTER",
+          "level": 33
+        },
+        {
+          "species": "DRIFBLIM",
+          "level": 33
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g4-bea",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Bea",
+      "area": "Arena de Stow-on-Side",
+      "map": 7123,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "HITMONTOP",
+          "level": 34
+        },
+        {
+          "species": "PANGORO",
+          "level": 34
+        },
+        {
+          "species": "SIRFETCHD",
+          "level": 35
+        },
+        {
+          "species": "MACHAMP",
+          "level": 36
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Variante Sword."
+    },
+    {
+      "id": "galar-g4-allister",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Allister",
+      "area": "Arena de Stow-on-Side",
+      "map": 7123,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "YAMASK_1",
+          "level": 34
+        },
+        {
+          "species": "MIMIKYU",
+          "level": 34
+        },
+        {
+          "species": "CURSOLA",
+          "level": 35
+        },
+        {
+          "species": "GENGAR",
+          "level": 36
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Variante Shield."
+    },
+    {
+      "id": "galar-g5-annette",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Annette",
+      "area": "Desafio de Opal",
+      "map": 7125,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SPRITZEE",
+          "level": 34
+        },
+        {
+          "species": "SLURPUFF",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g5-teresa",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Teresa",
+      "area": "Desafio de Opal",
+      "map": 7125,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "SWIRLIX",
+          "level": 34
+        },
+        {
+          "species": "AROMATISSE",
+          "level": 34
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g5-theodora",
+      "region": "GALAR",
+      "kind": "trainer",
+      "name": "Theodora",
+      "area": "Desafio de Opal",
+      "map": 7125,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "MORGREM",
+          "level": 35
+        },
+        {
+          "species": "GARDEVOIR",
+          "level": 35
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
+    },
+    {
+      "id": "galar-g5-opal",
+      "region": "GALAR",
+      "kind": "boss",
+      "name": "Opal",
+      "area": "Arena de Ballonlea",
+      "map": 7126,
+      "status": "qa-source",
+      "team": [
+        {
+          "species": "WEEZING_1",
+          "level": 36
+        },
+        {
+          "species": "MAWILE",
+          "level": 36
+        },
+        {
+          "species": "TOGEKISS",
+          "level": 37
+        },
+        {
+          "species": "ALCREMIE",
+          "level": 38
+        }
+      ],
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+      },
+      "note": "Equipe-base do módulo publicado; níveis são referência. Não certifica batalha natural."
     }
   ],
   "maps": [
@@ -1153,6 +3653,20 @@
       "source": {
         "ref": "cdee73ffac14a45e2669662029152521c7c5f778",
         "path": "docs/paldea/QA_LIGA_E_TRAVESSIA_OESTE_20261215.md"
+      }
+    },
+    {
+      "region": "HOENN",
+      "name": "Littleroot ↔ Route 101",
+      "ids": [
+        2000,
+        2001
+      ],
+      "status": "qa-tested",
+      "note": "Duas travessias recíprocas no motor Windows; 17 verificações nativas e renderização limpa. A correção não aumenta o censo de mapas prontos.",
+      "source": {
+        "ref": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+        "path": "qa/mapid_lab/source_20261229/src/integration/MapIDHoennLittlerootSeam.rb"
       }
     }
   ],

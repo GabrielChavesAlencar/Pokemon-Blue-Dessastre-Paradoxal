@@ -27,8 +27,8 @@ export function campaignEvidencePanel(catalog,region,kind){
   const notApplicable=showEndgame&&(region==='HISUI'||(kind==='league'&&region==='GALAR'));
   const cards=roster.map(x=>'<details class="panel"><summary><strong>'+esc(x.name)+'</strong> · '+esc(x.area)+
     ' <span class="data-note">('+esc(labels[x.status])+')</span></summary><p>'+esc(labels[x.status])+(x.map?' · MapID '+x.map:'')+
-    ' · '+(x.kind==='trainer'?'Treinador':'Equipe do primeiro desafio')+'</p><ul>'+x.team.map(p=>'<li>'+
-    esc(p.species==='MRMIME'?'Mr. Mime':p.species[0]+p.species.slice(1).toLowerCase())+' · Nv. '+p.level+
+    ' · '+(x.kind==='trainer'?'Treinador':'Equipe-base do desafio')+'</p><ul>'+x.team.map(p=>'<li>'+
+    esc(p.species==='MRMIME'?'Mr. Mime':p.species[0]+p.species.slice(1).toLowerCase())+' · Nv. de referência '+p.level+
     (p.form?' · forma '+p.form:'')+(p.tera?' · Tera '+esc(types[p.tera]??p.tera):'')+'</li>').join('')+'</ul>'+
     (x.note?'<p>'+esc(x.note)+'</p>':'')+source(x.source)+'</details>').join('');
   const places=relatedMaps.map(x=>'<li><strong>'+esc(x.name)+'</strong> · '+esc(labels[x.status])+
@@ -38,6 +38,6 @@ export function campaignEvidencePanel(catalog,region,kind){
   return '<section class="section" aria-labelledby="campaign-evidence-heading"><h3 id="campaign-evidence-heading">Evidências da campanha</h3>'+
     '<p class="data-note">Verificação de '+esc(data.date.split('-').reverse().join('/'))+'. Cópia de teste, fonte de QA e instalação publicada são estados diferentes.</p>'+
     (notApplicable?'':endgame)+(places?'<ul>'+places+'</ul>':'')+cross+
-    (cards?'<h4>Equipes com fonte no projeto</h4><p class="data-note">Estas equipes de QA não entram na contagem do Catálogo Blue nesta página.</p><div class="battle-catalog-grid">'+cards+'</div>':'')+
+    (cards?'<h4>Equipes com fonte no projeto</h4><p class="data-note">Estas equipes de QA ou fontes de referência não entram na contagem do Catálogo Blue nesta página. Os níveis são os valores da fonte e podem ser recalculados no jogo.</p><div class="battle-catalog-grid">'+cards+'</div>':'')+
     (todo?'<h4>Roadmap · ainda sem confirmação na entrega principal</h4><ul>'+todo+'</ul>':'')+'</section>';
 }

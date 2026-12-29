@@ -81,7 +81,7 @@
       "name": "Estação de Wedgehurst",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7023 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -90,6 +90,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7023 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -111,7 +115,7 @@
       "name": "Casa da Professora Magnolia",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7025 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -120,6 +124,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7025 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -128,11 +136,15 @@
       "name": "Motostoke",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7002 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/483761c4c213210f61965f72c76863e728276ced/docs/galar/MOTOSTOKE_SELADO_B02C.md"
+        },
+        {
+          "label": "MapID 7002 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -165,12 +177,16 @@
       "id": "budew-drop-inn",
       "name": "Budew Drop Inn",
       "island": "Campanha base",
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte MapID de 29/12 registra o mapa 7105 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7105 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -179,7 +195,7 @@
       "name": "Rota 3",
       "island": "Campanha base",
       "status": "qa",
-      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável. Fonte MapID de 29/12 registra o mapa 7013 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Checagem de terreno e ligações em QA",
@@ -188,6 +204,10 @@
         {
           "label": "Revisão de código do terreno",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_route03.py"
+        },
+        {
+          "label": "MapID 7013 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -196,7 +216,7 @@
       "name": "Galar Mine",
       "island": "Campanha base",
       "status": "qa",
-      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável. Fonte MapID de 29/12 registra o mapa 7026 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Checagem de terreno e ligações em QA",
@@ -209,6 +229,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7026 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -217,7 +241,7 @@
       "name": "Rota 4",
       "island": "Campanha base",
       "status": "qa",
-      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável. Fonte MapID de 29/12 registra o mapa 7014 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Checagem de terreno e ligações em QA",
@@ -226,6 +250,10 @@
         {
           "label": "Revisão de código do terreno",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_route04.py"
+        },
+        {
+          "label": "MapID 7014 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -234,7 +262,7 @@
       "name": "Turffield",
       "island": "Campanha base",
       "status": "qa",
-      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável.",
+      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável. Fonte MapID de 29/12 registra o mapa 7003 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Checagem de terreno e ligações em QA",
@@ -243,6 +271,10 @@
         {
           "label": "Revisão de código do terreno",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/6244238e29f1d53d202282378c98655186c433c4/qa/mapid_lab/galar_turffield.py"
+        },
+        {
+          "label": "MapID 7003 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -268,11 +300,15 @@
       "name": "Rota 5",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7015 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ae50d98712b04736fe030249cdbde940389d8112/docs/galar/ROTA_5_SELADA_B04A.md"
+        },
+        {
+          "label": "MapID 7015 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
         }
       ]
     },
@@ -289,11 +325,15 @@
       "name": "Hulbury",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7004 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/ed8cc5b69b9c3d8109ec97d86b8e7de95e67a7d0/.github/workflows/mapid-galar-b04b-hulbury-sealed.yml"
+        },
+        {
+          "label": "MapID 7004 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
         }
       ]
     },
@@ -348,11 +388,15 @@
       "name": "Motostoke Outskirts",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7028 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/eb79df87ed6d40ab3e5666e0e696b40a3b7a66dc/qa/mapid_lab/galar_b04d_outskirts_sealed.py"
+        },
+        {
+          "label": "MapID 7028 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
         }
       ]
     },
@@ -361,7 +405,7 @@
       "name": "Galar Mine No. 2",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7027 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -370,6 +414,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7027 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
         }
       ]
     },
@@ -378,11 +426,15 @@
       "name": "Hammerlocke",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7005 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3c9fd26746bf838985d868b59b81cf13f73ac202/.github/workflows/galar-b05f-hammerlocke-admission.yml"
+        },
+        {
+          "label": "MapID 7005 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
         }
       ]
     },
@@ -390,12 +442,16 @@
       "id": "hammerlocke-station",
       "name": "Estação de Hammerlocke",
       "island": "Campanha base",
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte publicada de 29/12: MapID 7136; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7136 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -434,7 +490,7 @@
       "name": "Usina de Energia de Hammerlocke",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7035; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -443,6 +499,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7035 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -450,20 +510,29 @@
       "id": "tower-summit",
       "name": "Tower Summit",
       "island": "Campanha base",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7146; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7146 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "rota-6",
       "name": "Rota 6",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7016 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c4ed82fd468490b155662aceb1d8d03948673d58/qa/mapid_lab/galar_b05a_route06_terraces.py"
+        },
+        {
+          "label": "MapID 7016 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
         }
       ]
     },
@@ -472,11 +541,15 @@
       "name": "Stow-on-Side",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7006 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/b2a130e269eb014c5e77ebeafdbffbaf398fa00f/qa/mapid_lab/galar_b05b_stow_on_side_sealed.py"
+        },
+        {
+          "label": "MapID 7006 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
         }
       ]
     },
@@ -510,11 +583,15 @@
       "name": "Glimwood Tangle",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7029 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/65b5eb8588fbd9ca432199d0c6bb2004797abf8e/qa/mapid_lab/galar_b05c_glimwood_sealed.py"
+        },
+        {
+          "label": "MapID 7029 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
         }
       ]
     },
@@ -523,11 +600,15 @@
       "name": "Ballonlea",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7007 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/4eef18f5582fb3f10826f01b985a72932c00266c/qa/mapid_lab/galar_b05d_ballonlea_sealed.py"
+        },
+        {
+          "label": "MapID 7007 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
         }
       ]
     },
@@ -553,11 +634,15 @@
       "name": "Rota 7",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7017; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e62fed241f9199f9b60830cb2a5dfdcc9e6007dd/qa/mapid_lab/galar_b06a_route07_sealed.py"
+        },
+        {
+          "label": "MapID 7017 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -566,11 +651,15 @@
       "name": "Rota 8",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7018; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d6fa799adc45a3639be2eba3785c4becfa7cf2db/qa/mapid_lab/galar_b06b_route08_ruins.py"
+        },
+        {
+          "label": "MapID 7018 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -587,11 +676,15 @@
       "name": "Rota 9",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7019; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/3aa101839c3de6c2b3de045cf36d0003f4dccda6/qa/mapid_lab/galar_b06g_route09_dry_bridge.py"
+        },
+        {
+          "label": "MapID 7019 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -599,20 +692,29 @@
       "id": "circhester-bay",
       "name": "Circhester Bay",
       "island": "Campanha base",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7147; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7147 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+        }
+      ]
     },
     {
       "id": "outer-spikemuth",
       "name": "Outer Spikemuth",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7148; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/08596afb667162dafce8ea714abc3f8200d3253b/qa/mapid_lab/galar_b06c_outer_spikemuth_sealed.py"
+        },
+        {
+          "label": "MapID 7148 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -621,11 +723,15 @@
       "name": "Circhester",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7008; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/e4a45d7f21552a916f8f4affedda6a883e5a0d01/qa/mapid_lab/galar_b06f_circhester_authentic_frontages.py"
+        },
+        {
+          "label": "MapID 7008 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -634,7 +740,7 @@
       "name": "Estádio de Circhester",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7128; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -643,6 +749,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7128 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -658,12 +768,16 @@
       "id": "bobs-your-uncle",
       "name": "Bob’s Your Uncle",
       "island": "Campanha base",
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte publicada de 29/12: MapID 7133; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7133 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -680,11 +794,15 @@
       "name": "Spikemuth",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7009; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/8c98fef3da7ce159cedd200b48ebcf566ff93c5b/qa/mapid_lab/galar_b07a_spikemuth_dry_alley.py"
+        },
+        {
+          "label": "MapID 7009 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -701,7 +819,7 @@
       "name": "Túnel da Rota 9",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7135; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -710,6 +828,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7135 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -717,16 +839,21 @@
       "id": "rota-10",
       "name": "Rota 10",
       "island": "Campanha base",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7020; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7020 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+        }
+      ]
     },
     {
       "id": "white-hill-station",
       "name": "Estação de White Hill",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7137; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -735,6 +862,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7137 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -743,11 +874,15 @@
       "name": "Wyndon",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7010; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/011d2794f4bdbea5e4f9b0ee88d1f9f9826b4e1b/qa/mapid_lab/galar_b08b_wyndon_south_plaza.py"
+        },
+        {
+          "label": "MapID 7010 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
         }
       ]
     },
@@ -756,7 +891,7 @@
       "name": "Estação de Wyndon",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7141; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -765,6 +900,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7141 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -773,7 +912,7 @@
       "name": "Estádio de Wyndon",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7036; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -782,6 +921,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7036 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -789,12 +932,16 @@
       "id": "hotel-rose-of-the-rondelands",
       "name": "Hotel Rose of the Rondelands",
       "island": "Campanha base",
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte publicada de 29/12: MapID 7140; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7140 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -803,7 +950,7 @@
       "name": "Rose Tower",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7037; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -812,6 +959,10 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7037 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -829,11 +980,15 @@
       "name": "Meetup Spot",
       "island": "Wild Area",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7038 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/86390c53ff317cde9f9bee6a2fbc861a5dcfcf81/docs/galar/MEETUP_SPOT_SELADO_B02C.md"
+        },
+        {
+          "label": "MapID 7038 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -842,11 +997,15 @@
       "name": "Rolling Fields",
       "island": "Wild Area",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7039 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/867b23a16f33c09ec0d35e26c2074db6fa9947a5/docs/galar/ROLLING_FIELDS_SELADO_B02C.md"
+        },
+        {
+          "label": "MapID 7039 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -854,28 +1013,42 @@
       "id": "dappled-grove",
       "name": "Dappled Grove",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7040; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7040 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "watchtower-ruins",
       "name": "Watchtower Ruins",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7041; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7041 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "east-lake-axewell",
       "name": "East Lake Axewell",
       "island": "Wild Area",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7042 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/f88e163c6990aa728aa7fc837fd562dcf1c20089/docs/galar/EAST_LAKE_AXEWELL_SELADO_B02C.md"
+        },
+        {
+          "label": "MapID 7042 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -883,41 +1056,66 @@
       "id": "west-lake-axewell",
       "name": "West Lake Axewell",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7043; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7043 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "axews-eye",
       "name": "Axew’s Eye",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7044; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7044 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "south-lake-miloch",
       "name": "South Lake Miloch",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7045; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7045 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "giants-seat",
       "name": "Giant’s Seat",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7046; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7046 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "north-lake-miloch",
       "name": "North Lake Miloch",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7047; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7047 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "motostoke-riverbank",
@@ -1002,11 +1200,15 @@
       "name": "Giant’s Cap",
       "island": "Wild Area",
       "status": "source",
-      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado.",
+      "note": "A ligação de terreno foi preparada e passou na checagem de código. A passagem continua bloqueada; não foi validada no motor nem no jogo instalado. Fonte publicada de 29/12: MapID 7053; vínculo de código da campanha base, não confirma percurso natural.",
       "evidence": [
         {
           "label": "Ver checagem de código e terreno",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/49447673330"
+        },
+        {
+          "label": "MapID 7053 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
         }
       ]
     },
@@ -1014,20 +1216,29 @@
       "id": "lake-of-outrage",
       "name": "Lake of Outrage",
       "island": "Wild Area",
-      "status": "planned",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado.",
-      "evidence": []
+      "status": "source",
+      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7054; vínculo de código da campanha base, não confirma percurso natural.",
+      "evidence": [
+        {
+          "label": "MapID 7054 · fonte de integração publicada",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+        }
+      ]
     },
     {
       "id": "estacao-da-wild-area",
       "name": "Estação da Wild Area",
       "island": "Wild Area",
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo.",
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte MapID de 29/12 registra o mapa 7102 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
       "evidence": [
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7102 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ]
     },
@@ -1383,10 +1594,14 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7021 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ],
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte MapID de 29/12 registra o mapa 7021 na campanha base; este vínculo não certifica percurso natural nem versão pública."
     },
     {
       "id": "hop-leon-house",
@@ -1396,10 +1611,14 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7100 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ],
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte MapID de 29/12 registra o mapa 7100 na campanha base; este vínculo não certifica percurso natural nem versão pública."
     },
     {
       "id": "sonia-lab",
@@ -1413,10 +1632,14 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7024 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ],
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado."
+      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7024 na campanha base; este vínculo não certifica percurso natural nem versão pública."
     },
     {
       "id": "wedgehurst-pokemon-center",
@@ -1426,10 +1649,14 @@
         {
           "label": "Arquivo de interiores aprovados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/217bed1d079259139c46f735fc409262acee48a6/docs/galar/interiores-v1/manifesto.json"
+        },
+        {
+          "label": "MapID 7101 · módulo de campanha publicado",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
         }
       ],
-      "status": "design",
-      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo."
+      "status": "source",
+      "note": "Desenho aprovado no projeto. A arte por si só não confirma entrada, eventos ou acesso no jogo. Fonte MapID de 29/12 registra o mapa 7101 na campanha base; este vínculo não certifica percurso natural nem versão pública."
     },
     {
       "id": "motostoke-stadium-setor-1",
