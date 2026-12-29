@@ -115,7 +115,7 @@ export function regionalImplementationNote(data,region){
   const {asOf,regions}=validateImplementationStatus(data);
   const r=regions.find(x=>x.id===String(region).toLowerCase());
   if(!r)return '';
-  return '<section class="panel" aria-label="Progresso regional"><h3>Progresso de '+esc(r.name)+'</h3>'+
+  return '<section class="panel implementation-status regional-progress" aria-label="Progresso regional"><h3>Progresso de '+esc(r.name)+'</h3>'+
     '<p class="data-note">Dados de '+esc(siteDate(asOf))+' · recortes separados; não é um percentual geral da campanha.</p>'+
     '<div class="impl-metrics">'+measurement('Programação','programmed',r.programmed,r.id)+
     measurement('Mapas jogáveis','maps',r.maps,r.id)+'</div>'+
