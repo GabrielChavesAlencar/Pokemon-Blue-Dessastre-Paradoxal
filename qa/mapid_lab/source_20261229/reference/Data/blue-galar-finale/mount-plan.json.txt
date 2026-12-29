@@ -1,0 +1,352 @@
+REFERENCIA SANITIZADA - NAO EXECUTAR / NAO INSTALAR
+Metadados locais/evidencia e impressões digitais removidos. A lógica e os registros permanecem para revisão. O runtime instalado mantém seus selos originais.
+
+{
+  "scope": "INACTIVE, central loader integration required",
+  "role_maps_sword": {
+    "route10": 7020,
+    "wyndon_lobby": 7036,
+    "wyndon_locker": 7138,
+    "wyndon_arena": 7139,
+    "wyndon_hotel": 7140,
+    "wyndon_city": 7010,
+    "wyndon_station": 7141,
+    "wyndon_monorail": 7142,
+    "rose_reception": 7037,
+    "rose_lift": 7143,
+    "rose_roof": 7144,
+    "plant_arrival": 7035,
+    "plant_platform": 7145,
+    "summit": 7146,
+    "turffield_stadium": 7108,
+    "hulbury_stadium": 7111,
+    "motostoke_stadium": 7104,
+    "stow_stadium": 7123,
+    "circhester_stadium": 7131,
+    "hammerlocke_stadium": 7134,
+    "ballonlea_stadium": 7126,
+    "postwick": 7000,
+    "player_house": 7021,
+    "hop_house": 7100,
+    "lab": 7024,
+    "weald_altar": 7022
+  },
+  "role_maps_shield": {
+    "route10": 7020,
+    "wyndon_lobby": 7036,
+    "wyndon_locker": 7138,
+    "wyndon_arena": 7139,
+    "wyndon_hotel": 7140,
+    "wyndon_city": 7010,
+    "wyndon_station": 7141,
+    "wyndon_monorail": 7142,
+    "rose_reception": 7037,
+    "rose_lift": 7143,
+    "rose_roof": 7144,
+    "plant_arrival": 7035,
+    "plant_platform": 7145,
+    "summit": 7146,
+    "turffield_stadium": 7108,
+    "hulbury_stadium": 7111,
+    "motostoke_stadium": 7104,
+    "stow_stadium": 7123,
+    "circhester_stadium": 7132,
+    "hammerlocke_stadium": 7134,
+    "ballonlea_stadium": 7126,
+    "postwick": 7000,
+    "player_house": 7021,
+    "hop_house": 7100,
+    "lab": 7024,
+    "weald_altar": 7022
+  },
+  "body_sources_candidates": {
+    "7000": {
+      "candidate_source": null,
+      "sha256": null,
+      "mount_note": "G4/G5 native candidate body supplied by upstream verified mount"
+    },
+    "7010": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7020": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7021": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-first-gym\\Map7021.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7022": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-edges\\Map7022.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7024": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-first-gym\\Map7024.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7035": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7036": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7037": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7100": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-first-gym\\Map7100.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7104": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-first-gym\\Map7104.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7108": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-first-gym\\Map7108.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7111": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "relative_path": "Data\\blue-galar-second-gym\\Map7111.rxdata",
+      "sha256": "<HASH_LOCAL_OMITIDO>"
+    },
+    "7123": {
+      "candidate_source": null,
+      "sha256": null,
+      "mount_note": "G4/G5 native candidate body supplied by upstream verified mount"
+    },
+    "7126": {
+      "candidate_source": null,
+      "sha256": null,
+      "mount_note": "G4/G5 native candidate body supplied by upstream verified mount"
+    },
+    "7131": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7132": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7134": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7138": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7139": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7140": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7141": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7142": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7143": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7144": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7145": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    },
+    "7146": {
+      "candidate_source": "<LOCAL_PATH_OMITIDO>",
+      "sha256": "<HASH_LOCAL_OMITIDO>",
+      "mount_note": "central geometry loader, exact deployed path required"
+    }
+  },
+  "gate_bindings_required": {
+    "enter_wyndon": {
+      "map_id": 7020,
+      "xy": [
+        26,
+        0
+      ],
+      "stand": [
+        26,
+        1
+      ],
+      "mode": "touch",
+      "actual_event_id": null,
+      "actual_label": null
+    },
+    "register": {
+      "map_id": 7036,
+      "xy": [
+        18,
+        12
+      ],
+      "stand": [
+        18,
+        13
+      ],
+      "mode": "action",
+      "actual_event_id": null,
+      "actual_label": null
+    },
+    "monorail": {
+      "map_id": 7142,
+      "xy": [
+        10,
+        4
+      ],
+      "stand": [
+        10,
+        5
+      ],
+      "mode": "action",
+      "actual_event_id": null,
+      "actual_label": null
+    }
+  },
+  "reuse_bindings_required": {
+    "turffield_stadium": {
+      "map_id": 7108,
+      "alternate_map_id": null,
+      "xy": [
+        20,
+        12
+      ],
+      "event_id_candidate": 9729,
+      "actual_label": null
+    },
+    "hulbury_stadium": {
+      "map_id": 7111,
+      "alternate_map_id": null,
+      "xy": [
+        20,
+        12
+      ],
+      "event_id_candidate": 9874,
+      "actual_label": null
+    },
+    "motostoke_stadium": {
+      "map_id": 7104,
+      "alternate_map_id": null,
+      "xy": [
+        20,
+        12
+      ],
+      "event_id_candidate": 9969,
+      "actual_label": null
+    },
+    "stow_stadium": {
+      "map_id": 7123,
+      "alternate_map_id": null,
+      "xy": [
+        17,
+        10
+      ],
+      "event_id_candidate": 9977,
+      "actual_label": null
+    },
+    "circhester_stadium": {
+      "map_id": 7131,
+      "alternate_map_id": 7132,
+      "xy": [
+        17,
+        10
+      ],
+      "event_id_candidate": null,
+      "actual_label": null
+    },
+    "hammerlocke_stadium": {
+      "map_id": 7134,
+      "alternate_map_id": null,
+      "xy": [
+        17,
+        10
+      ],
+      "event_id_candidate": null,
+      "actual_label": null
+    },
+    "ballonlea_stadium": {
+      "map_id": 7126,
+      "alternate_map_id": null,
+      "xy": [
+        17,
+        10
+      ],
+      "event_id_candidate": 9862,
+      "actual_label": null
+    },
+    "lab": {
+      "map_id": 7024,
+      "alternate_map_id": null,
+      "xy": [
+        15,
+        9
+      ],
+      "event_id_candidate": 9701,
+      "actual_label": "Galar First Gym sonia"
+    }
+  },
+  "door_bindings_required": {
+    "key_and_piers": {
+      "map_id": 7141,
+      "xy": [
+        14,
+        6
+      ],
+      "actual_event_id": null,
+      "actual_label": null
+    },
+    "yamper_unlock": {
+      "map_id": 7035,
+      "xy": [
+        12,
+        5
+      ],
+      "actual_event_id": null,
+      "actual_label": null
+    }
+  },
+  "eighth_milestone": "DRAGON plus actual G8 receipt",
+  "champion_milestone": null,
+  "native_champion_api": "BlueRegions.complete_league(state,\"GALAR\") and state[\"leagues\"] owner proof",
+  "visual_plan": "visual_plan.json",
+  "weald_edges": "weald-altar-edges.json",
+  "native_registry_source_sha256": "<HASH_LOCAL_OMITIDO>",
+  "native_regions_source_sha256": "<HASH_LOCAL_OMITIDO>"
+}

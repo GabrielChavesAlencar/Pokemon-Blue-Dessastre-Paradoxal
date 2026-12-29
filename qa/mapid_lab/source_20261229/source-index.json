@@ -1,0 +1,2096 @@
+{
+  "by_comparison": {
+    "changed": {
+      "source": 54,
+      "withheld": 2
+    },
+    "hoenn_new": {
+      "source": 2
+    },
+    "new": {
+      "reference": 22,
+      "source": 166
+    },
+    "new_contract": {
+      "reference": 4,
+      "source": 2
+    }
+  },
+  "comparison": {
+    "changed_ruby": 56,
+    "hoenn_additions_after_native_approval": 2,
+    "matching_previous_bytes": 199,
+    "new_ruby": 188,
+    "previous_published_source_count": 263,
+    "published_snapshot": "qa/mapid_lab/android_20261224",
+    "relevant_local_ruby_inventory": 443
+  },
+  "content_counts": {
+    "reference": 26,
+    "source": 224,
+    "withheld": 2
+  },
+  "local_dependencies": [
+    "Compatible local MapID runtime/base and native game engine",
+    "Local map/role/atlas assets and exact event ownership; not distributed",
+    "User-provided local audio and charsets/portraits; not distributed",
+    "Original native proof/seals must remain in local compatible base; sanitized references are not executable",
+    "Already published unchanged 24/12 source files are not recopied"
+  ],
+  "relative_load_order": [
+    {
+      "relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidRuntime.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-event-audit/MapIDAuditUnovaEvents.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-event-audit/MapIDKalosEventAudit.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-event-audit/MapIDPaldeaEventFixes.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-event-audit/MapIDPaldeaEventArt.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-paldea-integrated-qa/MapIDPaldeaGymBattleAudio.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-paldea-integrated-qa/MapIDPaldeaStarRepair.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-flight/MapIDPaldeaFlight.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-connections/MapIDPaldeaConnections.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-tera-visual/MapIDTeraVisual.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-tera-recharge/MapIDTeraRecharge.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-school-npcs/MapIDPaldeaSchoolNPCs.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-double/MapIDPaldeaDoubleMode.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-heal-sunflora/MapIDPaldeaHealSunflora.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-league-reps/MapIDPaldeaLeagueReps.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-tm-craft/MapIDPaldeaTMCraft.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-touch/MapIDPaldeaTouch.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaMount.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaAquatic.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaLakeWater.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-area-zero-visit/MapIDPaldeaAreaZeroVisit.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-terrain-audit/MapIDGalarTerrainAudit.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-first-gym/MapIDGalarFirstGym.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-first-gym/MapIDGalarDynamax.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-music/MapIDGalarMusic.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-second-gym/MapIDGalarSecondGym.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-third-gym/MapIDGalarThirdGym.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/MapIDGalarPostG5Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-pending25/MapIDGalarPending25Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-paired-trainers/MapIDGalarPairedBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/FirstActorBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-yell-exact/MapIDGalarYellExactBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/RollingWeatherBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/LaprasBaySpotBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/MineWoobatBridgeBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/TypeNullMemoriesBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/FixedVisibleBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/FixedSectorBattlebacksBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WildBatch02Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WildBatch03Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/EastLakePureWaterBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WildBatch04Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WildBatch05Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaArtazonAdditionalExits-V3-CANDIDATE.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaTagtreeEast3Link-V3-CANDIDATE.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaLosPlatosAlfornadaExits-V3-CANDIDATE.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/EastLakeShoreRodBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/EastLakeVisibleWaterBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WildBatch06Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/WaterThreeMapVisibleWaterBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/LakeOutrageLandBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-music/MapIDGalarMapCityMusic.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/GalarBattlePortraitsBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-overworld/MapIDGalarMajorOverworld.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/GalarClassBattlePortraitsBoot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/Ground20Boot.rb",
+      "representation": "source"
+    },
+    {
+      "relative_path": "Data/blue-galar-post-g5/Ground38Boot.rb",
+      "representation": "source"
+    },
+    {
+      "note": "dynamic loader in installed source; listed separately from literal load statements",
+      "relative_path": "Data/blue-paldea-integrated-qa/PaldeaL6FieldG28.rb",
+      "representation": "source"
+    },
+    {
+      "note": "new exact appended loader after native approval",
+      "relative_path": "Data/MapIDHoennBirchAudio.rb",
+      "representation": "source"
+    },
+    {
+      "note": "embedded inline in installed preload; not a separate production loader",
+      "public_path": "src/integration/MapIDHoennLittlerootSeam.rb",
+      "relative_path": "preload.rb#MapIDHoennLittlerootSeam",
+      "representation": "source_integration_fragment"
+    }
+  ],
+  "sources": [
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarBayBeachGate-VNEXT.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarBayBeachGate-VNEXT.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarBerryShake-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarBerryShake-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarCompleteEncounterData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarCompleteEncounterData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarCompleteEncounters-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarCompleteEncounters-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarCompleteNativeAdapter-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarCompleteNativeAdapter-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarStaticEncounters-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarStaticEncounters-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-complete-encounters/MapIDGalarVisibleActors-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-complete-encounters/MapIDGalarVisibleActors-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-fifth-gym/MapIDGalarFifthGym.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/MapIDGalarFinale.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/MapIDGalarFinale.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeCutsceneDrivers.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeCutsceneDrivers.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeFinaleMount.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeFinaleMount.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeLocalTitle.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeLocalTitle.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeMaxRaidRunner.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeMaxRaidRunner.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeQuestItems.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeQuestItems.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeSceneRunner.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeSceneRunner.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeTrainerRunner.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeTrainerRunner.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/NativeWildRunner.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/NativeWildRunner.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-finale/VerifiedGeometryDrivers.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/VerifiedGeometryDrivers.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-first-gym/MapIDGalarDynamax.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-first-gym/MapIDGalarDynamax.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-fourth-gym/MapIDGalarFourthGym.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-music/MapIDGalarMapCityMusic.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-music/MapIDGalarMapCityMusic.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-music/MapIDGalarMusic.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-music/MapIDGalarMusic.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-overworld/MapIDGalarMajorOverworld.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-overworld/MapIDGalarMajorOverworld.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-paired-trainers/MapIDGalarPairedBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-paired-trainers/MapIDGalarPairedBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-paired-trainers/MapIDGalarPairedTrainers.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-paired-trainers/MapIDGalarPairedTrainers.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-pending25/MapIDGalarPending25Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-pending25/MapIDGalarPending25Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-pending25/MapIDGalarPendingChloe-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-pending25/MapIDGalarPendingChloe-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-pending25/MapIDGalarPendingStory-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-pending25/MapIDGalarPendingStory-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-pending25/Pending25Teams-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-pending25/Pending25Teams-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/BayBeachData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/BayBeachData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/BayBeachNativeOverlay.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/BayBeachNativeOverlay.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch01ApprovedData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01ApprovedData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch01Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch01Catalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01Catalog.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch01Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01Runtime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch01SourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch01SourceData.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch02ApprovedData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02ApprovedData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch02Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch02Catalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02Catalog.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch02Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02Runtime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch02SourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch02SourceData.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch03ApprovedData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03ApprovedData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch03Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch03Catalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03Catalog.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch03Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03Runtime.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch03SourceData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch03SourceData.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch04ApprovedData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04ApprovedData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch04Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch04Catalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04Catalog.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/DryVisibleBatch04Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04Runtime.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/DryVisibleBatch04SourceData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/DryVisibleBatch04SourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/EastLakePureWaterBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/EastLakePureWaterBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/EastLakeShoreRodBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/EastLakeShoreRodBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/EastLakeVisibleWaterBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/EastLakeVisibleWaterBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/EncounterBridge.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/EncounterBridge.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/EncounterPendingData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/EncounterPendingData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/ExtraGeometryLoader.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/ExtraGeometryLoader.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FinaleIdentity.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FinaleIdentity.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/FirstActorApprovedReleaseData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorApprovedReleaseData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FirstActorBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FirstActorLifecycle.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorLifecycle.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FirstActorOverlayNative.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorOverlayNative.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FirstActorOverlayRuntime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorOverlayRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FirstActorSourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FirstActorSourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedRouteActiveWeatherGate.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteActiveWeatherGate.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/FixedRouteVisibleApprovedData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteVisibleApprovedData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedRouteVisibleCatalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteVisibleCatalog.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/FixedRouteVisibleRuntime.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteVisibleRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedRouteVisibleSourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteVisibleSourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedRouteWeatherSource.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedRouteWeatherSource.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedSectorBattlebacksBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedSectorBattlebacksBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/FixedVisibleBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/FixedVisibleBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/GalarBattlePortraitsBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/GalarBattlePortraitsBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/GalarClassBattlePortraitsBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/GalarClassBattlePortraitsBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/Ground20Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/Ground20Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/Ground20SourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/Ground20SourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/Ground38Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/Ground38Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/Ground38SourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/Ground38SourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/Integrated-ExtraData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/Integrated-ExtraData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/LakeOutrageLandBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/LakeOutrageLandBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/LaprasBaySpotBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/LaprasBaySpotBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarActorWeatherReevaluation.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarActorWeatherReevaluation.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarBattlePortraits.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarBattlePortraits.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarClassBattlePortraits.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarClassBattlePortraits.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarDailyWeather.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarDailyWeather.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarEastLakePureWater.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarEastLakePureWater.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarEastLakeShoreRod.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarEastLakeShoreRod.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarEastLakeVisibleWater.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarEastLakeVisibleWater.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarFixedRouteWeather.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarFixedRouteWeather.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarFixedSectorBattlebacks.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarFixedSectorBattlebacks.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarGround20Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarGround20Runtime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarGround38Runtime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarGround38Runtime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarLakeOutrageLandActorLifecycle.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarLakeOutrageLandActorLifecycle.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarLaprasBaySpot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarLaprasBaySpot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarMineWoobatBridge.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarMineWoobatBridge.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarPostG5Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarPostG5Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarTypeNullMemories.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarTypeNullMemories.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MapIDGalarVerifiedVisibleWaterRuntime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MapIDGalarVerifiedVisibleWaterRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/MineWoobatBridgeBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/MineWoobatBridgeBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/PostG5Bridge.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/PostG5Bridge.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/RollingWeatherBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/RollingWeatherBoot.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/SelectedEncounterReleaseData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/SelectedEncounterReleaseData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/SelectedEncounterRuntime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/SelectedEncounterRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/TypeNullMemoriesBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/TypeNullMemoriesBoot.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/VerifiedFinaleJsonData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/VerifiedFinaleJsonData.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WaterSixMapNativeSourceData.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WaterSixMapNativeSourceData.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WaterThreeMapVerifiedNativeReceipts.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WaterThreeMapVerifiedNativeReceipts.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WaterThreeMapVisibleWaterBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WaterThreeMapVisibleWaterBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildAreaActiveDailyWeatherGate.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaActiveDailyWeatherGate.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_LakeOutrageLand.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_LakeOutrageLand.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_RollingFields.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_RollingFields.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch02.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch02.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch03.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch03.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch04.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch04.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch05.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch05.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch06.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateApproved_WildBatch06.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildAreaClimateCatalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateCatalog.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new",
+      "public_path": "reference/Data/blue-galar-post-g5/WildAreaClimateRuntime.rb.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildAreaClimateSourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildAreaClimateSourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildBatch02Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildBatch02Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildBatch03Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildBatch03Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildBatch04Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildBatch04Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildBatch05Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildBatch05Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/WildBatch06Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/WildBatch06Boot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/compat/digest.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/compat/digest.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-post-g5/compat/json.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-post-g5/compat/json.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-sixth-eighth-gym/MapIDGalarSixthEighthGyms.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-sixth-eighth-gym/MapIDGalarSixthEighthGyms.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-sixth-eighth-gym/NativeHost-G6-8.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-sixth-eighth-gym/NativeHost-G6-8.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-sixth-eighth-gym/NativeLoader-G6-8.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-sixth-eighth-gym/NativeLoader-G6-8.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-terrain-audit/MapIDGalarTerrainAudit.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-terrain-audit/MapIDGalarTerrainAudit.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-yell-exact/MapIDGalarYellExactBoot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-yell-exact/MapIDGalarYellExactBoot.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-yell-exact/MapIDGalarYellExactRoster.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-yell-exact/MapIDGalarYellExactRoster.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-galar-yell-exact/YellSourceData.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-yell-exact/YellSourceData.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-area-zero-visit/MapIDPaldeaAreaZeroVisit.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-area-zero-visit/MapIDPaldeaAreaZeroVisit.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-dynamax-visual/MapIDDynamaxAnimationTimingSafety.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-dynamax-visual/MapIDDynamaxAnimationTimingSafety.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-dynamax-visual/MapIDDynamaxBattleVisual.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-dynamax-visual/MapIDDynamaxBattleVisual.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-event-audit/MapIDAuditUnovaEvents.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-event-audit/MapIDAuditUnovaEvents.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-event-audit/MapIDKalosEventAudit.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-event-audit/MapIDKalosEventAudit.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-event-audit/MapIDPaldeaEventArt.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-event-audit/MapIDPaldeaEventArt.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-event-audit/MapIDPaldeaEventFixes.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-event-audit/MapIDPaldeaEventFixes.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-connections/MapIDPaldeaConnections.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-connections/MapIDPaldeaConnections.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-double/MapIDPaldeaDoubleMode.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-double/MapIDPaldeaDoubleMode.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaArtazonAdditionalExits-V3-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaArtazonAdditionalExits-V3-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaLosPlatosAlfornadaExits-V3-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaLosPlatosAlfornadaExits-V3-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaTagtreeEast3Link-V3-CANDIDATE.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-exit-bundle/MapIDPaldeaTagtreeEast3Link-V3-CANDIDATE.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-flight/MapIDPaldeaFlight.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-flight/MapIDPaldeaFlight.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-heal-sunflora/MapIDPaldeaHealSunflora.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-heal-sunflora/MapIDPaldeaHealSunflora.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-league-reps/MapIDPaldeaLeagueReps.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-league-reps/MapIDPaldeaLeagueReps.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-mount/MapIDPaldeaAquatic.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaAquatic.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-mount/MapIDPaldeaLakeWater.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaLakeWater.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-mount/MapIDPaldeaMount.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-mount/MapIDPaldeaMount.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-titan-visual/MapIDPaldeaTitanBattleVisual.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-titan-visual/MapIDPaldeaTitanBattleVisual.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-tm-craft/MapIDPaldeaTMCraft.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-tm-craft/MapIDPaldeaTMCraft.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-paldea-touch/MapIDPaldeaTouch.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-paldea-touch/MapIDPaldeaTouch.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-school-npcs/MapIDPaldeaSchoolNPCs.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-school-npcs/MapIDPaldeaSchoolNPCs.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-tera-recharge/MapIDTeraRecharge.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-tera-recharge/MapIDTeraRecharge.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-mapid-tera-visual/MapIDTeraVisual.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-mapid-tera-visual/MapIDTeraVisual.rb"
+    },
+    {
+      "classification": "withheld",
+      "comparison_20261224": "changed",
+      "reason": "private disposable/save profile excluded",
+      "runtime_relative_path": "Data/blue-paldea-disposable/PaldeaAndroidDisposableProfile.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/City.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/City.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-integrated-qa/MapIDPaldeaGymBattleAudio.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/MapIDPaldeaGymBattleAudio.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-integrated-qa/MapIDPaldeaStarRepair.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/MapIDPaldeaStarRepair.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaArvenRematchFixtureQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaArvenRematchFixtureQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasEastTwoCanopyP24QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasEastTwoCanopyP24QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasLeste1GrassP23QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasLeste1GrassP23QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasNorte3SnowP28QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasNorte3SnowP28QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020BordaQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020BordaQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020CentroFinoQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020CentroFinoQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP22Map8020QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036BordaQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036BordaQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036CentroFinoQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036CentroFinoQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasRedMaskP33Map8036QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAtlasSulSixCanopyP19QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAtlasSulSixCanopyP19QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaAuthoredWildIdentityQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaAuthoredWildIdentityQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaFiveTownCentersQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaFiveTownCentersQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsNextQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsNextQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR16QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR16QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR20IsolatedQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR20IsolatedQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR22MoreQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR22MoreQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR24IsolatedQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR24IsolatedQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR26ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR26ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR27ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR27ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR30ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR30ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR37ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR37ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR42ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR42ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR43ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR43ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR50ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR50ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR58ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR58ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR62ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR62ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGroundItemsR67ExtQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGroundItemsR67ExtQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaGymAssistantNativeBalanceQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaGymAssistantNativeBalanceQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaL5NativeTrainerBalanceQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaL5NativeTrainerBalanceQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaL6ConsumableAliasesV14.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaL6ConsumableAliasesV14.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaL6FieldG28.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaL6FieldG28.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaL6RowsV15.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaL6RowsV15.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaL6TwoPilotQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaL6TwoPilotQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaLeste2CanalSurfQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaLeste2CanalSurfQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaNorte3Bridge15QA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaNorte3Bridge15QA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaQAStarGruntBattleScale.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaQAStarGruntBattleScale.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaQAStarmobileLastAndHUD.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaQAStarmobileLastAndHUD.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaQAWildProvinceAudio.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaQAWildProvinceAudio.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaRemainingHubsCentersQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaRemainingHubsCentersQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaRouteJanCheckpointQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaRouteJanCheckpointQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR110LoteAtestadoQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR110LoteAtestadoQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaStarGuardNativeBalanceQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaStarGuardNativeBalanceQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaThreeCentersQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaThreeCentersQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildAnnexWideQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildAnnexWideQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildEastThreeMineQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildEastThreeMineQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildLegacyWestWideQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildLegacyWestWideQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildNaturalRoutesExtensionQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildNaturalRoutesExtensionQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildNaturalRoutesPilotQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildNaturalRoutesPilotQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildNaturalWideQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildNaturalWideQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildSul3CompositeShapeQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildSul3CompositeShapeQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildUrbanOutskirtsQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildUrbanOutskirtsQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/PaldeaWildUrbanWideQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/PaldeaWildUrbanWideQA.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-integrated-qa/Stations.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-integrated-qa/Stations.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-l5-expansion-qa/PaldeaL5ExpansionQA.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-l5-expansion-qa/PaldeaL5ExpansionQA.rb"
+    },
+    {
+      "classification": "withheld",
+      "comparison_20261224": "changed",
+      "reason": "private disposable/save profile excluded",
+      "runtime_relative_path": "Data/blue-paldea-qa02/Preserve.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidExtraRewardsV4.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidExtraRewardsV4.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidInteraction.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidInteraction.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidMaterialHoldRestrictionV2.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidMaterialHoldRestrictionV2.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidMaterialsV3.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidMaterialsV3.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidRuntime.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidRuntime.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDPaldeaRaidTownMap.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDPaldeaRaidTownMap.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDRaidPokemonSelectorV2.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDRaidPokemonSelectorV2.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/MapIDTeraRaidHUDRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/MapIDTeraRaidHUDRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/NativeBossBuilder.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/NativeBossBuilder.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/NativeCombatRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/NativeCombatRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/NativeFactoryRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/NativeFactoryRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/NativeMappingRecords.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/NativeMappingRecords.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/NativePilotBridgeRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/NativePilotBridgeRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/RaidCrystalBinding.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/RaidCrystalBinding.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/RaidWorldRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/RaidWorldRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/TeraRaidSchedulerRelease.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/TeraRaidSchedulerRelease.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/VerifiedRaidAnchors.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/VerifiedRaidAnchors.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/blue_paldea_tera_catalog.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/blue_paldea_tera_catalog.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/blue_paldea_tera_individual.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/blue_paldea_tera_individual.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/blue_paldea_tera_npcs.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/blue_paldea_tera_npcs.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/raid_portable_data.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/raid_portable_data.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new",
+      "public_path": "src/Data/blue-paldea-tera-raid/raid_portable_support.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-tera-raid/raid_portable_support.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "changed",
+      "public_path": "src/Data/blue-paldea-westroad-qa/Boot.rb",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-paldea-westroad-qa/Boot.rb"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new_contract",
+      "public_path": "reference/Data/blue-galar-finale/catalog.json.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-finale/catalog.json"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new_contract",
+      "public_path": "src/Data/blue-galar-finale/event_tables.json",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/event_tables.json"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new_contract",
+      "public_path": "reference/Data/blue-galar-finale/mount-plan.json.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-finale/mount-plan.json"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "new_contract",
+      "public_path": "src/Data/blue-galar-finale/visual_plan.json",
+      "reason": "exact authored text source; relative runtime dependency pins retained",
+      "runtime_relative_path": "Data/blue-galar-finale/visual_plan.json"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new_contract",
+      "public_path": "reference/Data/blue-galar-finale/weald-altar-edges.json.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-finale/weald-altar-edges.json"
+    },
+    {
+      "classification": "reference",
+      "comparison_20261224": "new_contract",
+      "public_path": "reference/Data/blue-galar-finale/weald-altar-unlock.json.txt",
+      "reason": "local path/evidence/proof hashes omitted; intentionally non-executable",
+      "runtime_relative_path": "Data/blue-galar-finale/weald-altar-unlock.json"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "hoenn_new",
+      "public_path": "src/Data/MapIDHoennBirchAudio.rb",
+      "reason": "exact authored text source; approved native Birch cue",
+      "runtime_relative_path": "Data/MapIDHoennBirchAudio.rb"
+    },
+    {
+      "classification": "source",
+      "comparison_20261224": "hoenn_new",
+      "public_path": "src/integration/MapIDHoennLittlerootSeam.rb",
+      "reason": "exact authored text source; approved native Hoenn fix; inline seam is a reference integration fragment, not an automatic loader",
+      "runtime_relative_path": "preload.rb#MapIDHoennLittlerootSeam"
+    }
+  ],
+  "status": "source-only development snapshot; not an installer or gameplay proof",
+  "validated_scope": {
+    "galar_encounter_tables": 908,
+    "galar_fixed_encounters": 2,
+    "hoenn": {
+      "birch_actual_starter_event": 3,
+      "birch_actual_touch_event": 1,
+      "combat_replay": false,
+      "music_asset_supplied_locally": true,
+      "native_wild_battle_music_resolver": true,
+      "reciprocal_crossings": 2,
+      "renderer_visual_observations": 3,
+      "seam_checks": 17,
+      "status": "native approved on Windows; no Android application or natural combat replay claimed"
+    },
+    "natural_gameplay_verified_for_this_snapshot": false,
+    "paldea_field_rows_native": 2202,
+    "paldea_other_dispositions": 43,
+    "paldea_other_existing_points": 62,
+    "paldea_pending": 607,
+    "paldea_programmed": 2264
+  }
+}

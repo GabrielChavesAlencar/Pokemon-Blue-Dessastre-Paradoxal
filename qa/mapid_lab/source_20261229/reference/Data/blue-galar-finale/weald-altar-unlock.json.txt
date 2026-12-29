@@ -1,0 +1,334 @@
+REFERENCIA SANITIZADA - NAO EXECUTAR / NAO INSTALAR
+Metadados locais/evidencia e impressões digitais removidos. A lógica e os registros permanecem para revisão. O runtime instalado mantém seus selos originais.
+
+{
+  "status": "candidate scoped passability only; native not applied/tested",
+  "map_id": 7022,
+  "source_art_path": "<LOCAL_PATH_OMITIDO>",
+  "source_art_sha256": "<HASH_LOCAL_OMITIDO>",
+  "old_map_body": "<LOCAL_PATH_OMITIDO>",
+  "old_map_sha256": "<HASH_LOCAL_OMITIDO>",
+  "old_geometry_sha256": "<HASH_LOCAL_OMITIDO>",
+  "old_walk_count": 589,
+  "old_grass_count": 82,
+  "approach": [
+    20,
+    16
+  ],
+  "unlock_cells": [
+    [
+      17,
+      10
+    ],
+    [
+      18,
+      9
+    ],
+    [
+      18,
+      10
+    ],
+    [
+      19,
+      9
+    ],
+    [
+      19,
+      10
+    ],
+    [
+      19,
+      13
+    ],
+    [
+      19,
+      14
+    ],
+    [
+      19,
+      15
+    ],
+    [
+      20,
+      10
+    ],
+    [
+      20,
+      11
+    ],
+    [
+      20,
+      12
+    ],
+    [
+      20,
+      13
+    ],
+    [
+      20,
+      14
+    ],
+    [
+      20,
+      15
+    ],
+    [
+      21,
+      10
+    ],
+    [
+      21,
+      11
+    ],
+    [
+      21,
+      12
+    ],
+    [
+      21,
+      13
+    ],
+    [
+      21,
+      14
+    ],
+    [
+      21,
+      15
+    ],
+    [
+      22,
+      10
+    ],
+    [
+      22,
+      11
+    ],
+    [
+      22,
+      12
+    ],
+    [
+      22,
+      13
+    ],
+    [
+      22,
+      14
+    ],
+    [
+      22,
+      15
+    ],
+    [
+      23,
+      10
+    ],
+    [
+      23,
+      11
+    ],
+    [
+      23,
+      12
+    ],
+    [
+      23,
+      13
+    ],
+    [
+      23,
+      14
+    ],
+    [
+      23,
+      15
+    ],
+    [
+      24,
+      10
+    ],
+    [
+      24,
+      11
+    ],
+    [
+      25,
+      9
+    ],
+    [
+      25,
+      10
+    ],
+    [
+      25,
+      11
+    ],
+    [
+      26,
+      9
+    ],
+    [
+      26,
+      10
+    ],
+    [
+      27,
+      10
+    ]
+  ],
+  "new_reachable_count": 629,
+  "min_source_floor_pixel_fraction": 0.71875,
+  "forbidden_stone_pillars": [
+    [
+      17,
+      8
+    ],
+    [
+      17,
+      9
+    ],
+    [
+      18,
+      6
+    ],
+    [
+      18,
+      7
+    ],
+    [
+      20,
+      7
+    ],
+    [
+      20,
+      8
+    ],
+    [
+      20,
+      9
+    ],
+    [
+      21,
+      7
+    ],
+    [
+      21,
+      8
+    ],
+    [
+      21,
+      9
+    ],
+    [
+      22,
+      7
+    ],
+    [
+      22,
+      8
+    ],
+    [
+      22,
+      9
+    ],
+    [
+      23,
+      7
+    ],
+    [
+      23,
+      8
+    ],
+    [
+      23,
+      9
+    ],
+    [
+      24,
+      7
+    ],
+    [
+      24,
+      8
+    ],
+    [
+      24,
+      9
+    ],
+    [
+      26,
+      7
+    ],
+    [
+      26,
+      8
+    ],
+    [
+      27,
+      8
+    ],
+    [
+      27,
+      9
+    ]
+  ],
+  "altar_interaction": {
+    "cell": [
+      22,
+      9
+    ],
+    "stance": [
+      22,
+      10
+    ],
+    "direction": 8
+  },
+  "actor_stances": [
+    [
+      18,
+      10
+    ],
+    [
+      26,
+      10
+    ]
+  ],
+  "guard": "Story receipt only: broadcast/return_postwick; finale owner must bind exact persisted state, not badge alone. Before receipt do not override stock passability. After receipt map 7022 + exact unlock cells only; never override source relic/pillars/water; field mechanics and other maps unchanged.",
+  "negative_case": {
+    "without_receipt_reachable": 589,
+    "altar_accessible": false,
+    "solid_altar": true
+  },
+  "positive_case": {
+    "with_receipt_reachable": 629,
+    "altar_accessible": true
+  },
+  "reference_palette": [
+    [
+      111,
+      116,
+      128
+    ],
+    [
+      132,
+      145,
+      136
+    ],
+    [
+      154,
+      155,
+      163
+    ],
+    [
+      164,
+      179,
+      169
+    ],
+    [
+      199,
+      211,
+      195
+    ]
+  ]
+}
