@@ -1,0 +1,149 @@
+REFERENCIA SANITIZADA - NAO EXECUTAR / NAO INSTALAR
+Metadados locais/evidencia e impressões digitais removidos. A lógica e os registros permanecem para revisão. O runtime instalado mantém seus selos originais.
+
+# INACTIVE complete three-map fixed actor release candidate. No hidden pool
+# rebind or original R8 normal actor modification. One existing runtime slot.
+module MapIDGalarFixedRouteVisibleRuntime
+  extend self
+  C=MapIDGalarFixedRouteVisibleCatalog
+  SOURCE_MANIFEST_SHA="<HASH_LOCAL_OMITIDO>".freeze
+  OLD_NORMAL_SHA="<HASH_LOCAL_OMITIDO>".freeze
+  MAPS=[7016,7018,7019].freeze
+  def yes(v,m);raise "Fixed route visible release #{m}" unless v;true;end
+  def configured?;@configured==true;end
+  def active_fixed_maps;configured? ? MAPS : [].freeze;end
+  def active_map?(mid);active_fixed_maps.include?(mid);end
+  def source_tables_count;configured? ? @approved.values.flat_map{|p|p["source_tables"]}.uniq.size : 0;end
+  def digest?(v);v.is_a?(String)&&v.match?(/\A[0-9a-f]{64}\z/);end
+  def validate_shape!(maps,incoming)
+    yes(maps==MAPS&&incoming.is_a?(Hash)&&incoming.keys.sort==C.groups.keys.sort,"all three fixed maps/source contexts only, no partial")
+  end
+  def original_normal!
+    rows=MapIDGalarDryVisibleBatch03ApprovedData::RECEIPTS.fetch("7018:86:visible_land").fetch("normal")
+    yes(rows.size==2&&rows.map{|r|r["variant"]}.sort==%w[shield sword]&&rows.all?{|r|r["approved_after_native_qa"]==true&&r["observed_weather"]=="normal"&&r["map_id"]==7018},"exact existing R8 normal actor")
+  end
+  def verify!(id,rows)
+    g=C.groups.fetch(id);w=g["weather"];m=C.mask(id);source=C.rows(id,w)
+    tids=source.map{|_,tid,_|tid}.sort
+    yes(rows.is_a?(Array)&&rows.size==2&&rows.map{|p|p["variant"]}.sort==%w[shield sword],"both campaign receipts")
+    ids=C.identities(id,w).map(&:to_s).sort
+    rows.each do |p|
+      yes(p["approved_after_native_qa"]==true&&p["same_player"]==true&&p["mask_id"]==id&&p["map_id"]==g["map_id"]&&p["weather"]==w&&p["source_mask_sha256"]==g["mask_sha256"]&&p["source_tables"]==tids&&p["eid"]==g["eid"],"exact source/fixed weather")
+      yes(p["native_map_sha256"]==g["map_role_pins"]["map_sha256"]&&p["native_role_sha256"]==g["map_role_pins"]["role_sha256"]&&m["cells"].include?(p["tile"])&&C.fixed_tile?(id,p["tile"])&&C.fixed_tile?(id,p["stance"])&&p["tile"].zip(p["stance"]).sum{|a,b|(a-b).abs}==1,"exact signed climate/geometry stance")
+      yes(%w[result_sha256 proof_sha256 qa_log_sha256].all?{|k|digest?(p[k])},"native archive hashes")
+      rs=p["identity_render_proofs"];yes(rs.map{|r|r["identity"]}.sort==ids,"all actual rendered identities")
+      rs.each do |r|
+        a=g["assets"].fetch(r["identity"]);d=GameData::Species.get(r["identity"].to_sym)
+        yes(r["native_renderer"]==true&&r["native_identity_trials"].to_i>0&&r["sprite_sha256"]==a["sprite_sha256"]&&r["registered_form"]==d.form&&r["visual_fallback_only"]==false,"exact native form/render, no fallback")
+      end
+      choices=p["edition_battles"];yes(choices.keys.sort==%w[shield sword],"same native fixture both exact editions")
+      choices.each do |ed,b|
+        q=source.find{|e,tid,_|e==ed&&tid==b["source_table"]};a=g["assets"].fetch(b["source_identity"])
+        yes(q&&b["source_edition"]==ed&&q[2].any?{|_,sp,min,max|sp.to_s==b["source_identity"]&&b["source_level"].is_a?(Integer)&&b["source_level"].between?(min,max)}&&b["scaled_level"].is_a?(Integer)&&b["scaled_level"].between?(1,100),"actual exact source identity/level")
+        yes(%w[native_event native_renderer native_contact native_battle native_cleanup].all?{|k|b[k]==true}&&b["battle_outcome"]==1&&digest?(b["actor_proof_sha256"])&&b["sprite_sha256"]==a["sprite_sha256"],"actual source contact/battle/cleanup")
+        yes(%w[map_id eid tile stance native_map_sha256 native_role_sha256].all?{|k|b[k]==p[k]},"same exact native actor receipt")
+      end
+    end
+    a,b=rows;yes(%w[tile stance eid native_map_sha256 native_role_sha256].all?{|k|a[k]==b[k]},"both campaign common source placement")
+    a.freeze
+  end
+  def install_verified!(release_sha256:)
+    C.base!;yes(!configured?,"duplicate fixed release")
+    yes(defined?(MapIDGalarFixedRouteWeather)&&MapIDGalarFixedRouteWeather.instance_variable_get(:@installed)==true&&defined?(MapIDGalarActorWeatherReevaluation)&&MapIDGalarActorWeatherReevaluation.installed?,"actual verified fixed weather / actor reeval")
+    yes(MapIDGalarActiveFixedWeatherGate.install!,"explicit fixed allowlist")
+    path="Data/blue-galar-post-g5/FixedRouteVisibleApprovedData.rb";yes(MapIDGalarEncounterBridge.validate_file(path,release_sha256),"exact source release hash")
+    load path;d=MapIDGalarFixedRouteVisibleApprovedData
+    yes(d::SOURCE_MANIFEST_SHA==SOURCE_MANIFEST_SHA&&d::OLD_NORMAL_SHA==OLD_NORMAL_SHA,"source and old R8 normal pins")
+    validate_shape!(d::ACTIVE_FIXED_MAPS,d::RECEIPTS);original_normal!
+    staged={}
+    d::RECEIPTS.each do |id,rows|
+      g=C.groups.fetch(id);yes(%w[map role].all?{|k|MapIDGalarEncounterBridge.validate_file(g["map_role_pins"]["#{k}_path"],g["map_role_pins"]["#{k}_sha256"])},"exact installed independent body/role")
+      staged[id]=verify!(id,rows)
+    end
+    yes(staged.values.flat_map{|p|p["source_tables"]}.uniq.size==6,"exact six fixed source tables")
+    @approved=staged.freeze;@configured=true
+    MapIDGalarFirstActorOverlayRuntime.singleton_class.prepend(Extension)
+    MapIDGalarActorWeatherReevaluation.singleton_class.prepend(ProviderScope)
+    C.base!;true
+  end
+  def new_eligible(mid,w)
+    return [] unless active_map?(mid)&&w
+    @approved.filter_map{|id,p|[id,p] if C.groups.fetch(id)["map_id"]==mid&&p["weather"]==w}
+  end
+  def eligible(mid,w)
+    r=new_eligible(mid,w)
+    return r unless r.empty?
+    return MapIDGalarDryVisibleBatch03Runtime.eligible(mid,w) if mid==7018&&active_map?(mid)
+    []
+  end
+  module ProviderScope
+    def batch(mid)
+      return MapIDGalarFixedRouteVisibleRuntime if MapIDGalarFixedRouteVisibleRuntime.active_map?(mid)
+      super
+    end
+  end
+  module Extension
+    def enter_visit!(visit_id)
+      b=MapIDGalarFixedRouteVisibleRuntime
+      return super unless $game_map&&b.active_map?($game_map.map_id)&&visit_id
+      w=MapIDGalarSelectedEncounterRuntime.actual_weather($game_map.map_id);groups=b.new_eligible($game_map.map_id,w)
+      return super if groups.empty? # old R8 normal preserved
+      return false unless configured?&&MapIDGalarEncounterBridge.region?&&$player&&$player.party.any?{|pk|!pk.egg?}
+      key=[$game_map.map_id,visit_id];return false if @visit==key
+      leave! if @actor;@visit=key
+      id,p=groups.first;g=MapIDGalarFixedRouteVisibleCatalog.groups.fetch(id)
+      MapIDGalarFixedRouteVisibleCatalog.context!(id,w)
+      tile=p["tile"];stance=p["stance"];eid=p["eid"]
+      return false if [$game_player.x,$game_player.y]==tile||$game_map.events.key?(eid)
+      cfg={"kind"=>"visible","map_id"=>$game_map.map_id,"tile"=>tile,"stance"=>stance,"eid"=>eid,"mask_id"=>id}
+      MapIDGalarFixedRouteVisibleCatalog.roleproof(cfg)
+      choice=MapIDGalarFixedRouteVisibleCatalog.pick(id,w,tile);a=g["assets"].fetch(choice[:identity].to_s)
+      b.yes(MapIDGalarEncounterBridge.validate_file("Graphics/Characters/#{a['sprite_name']}.png",a["sprite_sha256"]),"exact native actor sprite")
+      e=RPG::Event.new(*tile);e.id=eid;e.name="Galar actor overlay visible"
+      page=e.pages.first;page.trigger=1;page.through=false;page.graphic.character_name=a["sprite_name"];page.graphic.direction=2
+      page.list=[RPG::EventCommand.new(355,0,["MapIDGalarFirstActorOverlayRuntime.dispatch(self)"]),RPG::EventCommand.new(0,0,[])]
+      map=$game_map;event=Game_Event.new(map.map_id,e,map);map.events[eid]=event
+      @actor={kind:"visible",p:p,event:event,map:map,eid:eid,sprite:nil,choice:choice,token:Object.new,pending:false,busy:false,fixed_route_visible_id:id}
+      begin
+        @actor[:sprite]=MapIDGalarActorNativeDriver.render!(event);MapIDGalarFixedRouteVisibleCatalog.base!
+      rescue Exception
+        leave!;raise
+      end
+      true
+    end
+    def dispatch(interpreter)
+      t=@actor;return super unless t&&t[:fixed_route_visible_id]
+      return false if t[:busy]||t[:pending]
+      p=t[:p];map=t[:map];id=t[:fixed_route_visible_id];w=t[:choice][:weather]
+      return false unless map.equal?($game_map)&&map.events[t[:eid]].equal?(t[:event])&&interpreter.instance_variable_get(:@event_id)==t[:eid]
+      dir=MapIDGalarActorNativeDriver::D.key([p["tile"][0]-p["stance"][0],p["tile"][1]-p["stance"][1]])
+      return false unless [$game_player.x,$game_player.y]==p["stance"]&&$game_player.direction==dir
+      if MapIDGalarSelectedEncounterRuntime.actual_weather(map.map_id)!=w
+        t[:pending]=true;return false
+      end
+      MapIDGalarFixedRouteVisibleCatalog.context!(id,w)
+      t[:sprite]=MapIDGalarActorNativeDriver.ensure_render!(t[:sprite],t[:event]);return false unless t[:sprite]&&!t[:sprite].disposed?
+      t[:busy]=true
+      begin
+        identity=t[:choice][:identity];level=BlueCampaign.wild_level($player.party);definition=GameData::Species.get(identity)
+        pk=Pokemon.new(definition.species,level);result=MapIDGalarCompleteNativeAdapter.with_actor_identity(pk,identity,map.map_id,t[:token]){WildBattle.start_core(pk)}
+        if [1,2,3,4].include?(result)
+          if @actor_weather_visit_key==[$player.id,map.map_id]&&@actor_weather_completed.is_a?(Hash)
+            @actor_weather_completed[w]=true
+          end
+          t[:pending]=true;return true
+        end
+        false
+      ensure
+        t[:busy]=false
+      end
+    end
+    def scene_frame!(scene)
+      t=@actor
+      if t&&t[:fixed_route_visible_id]&&!t[:busy]&&$game_map&&t[:map].equal?($game_map)
+        t[:pending]=true if MapIDGalarSelectedEncounterRuntime.actual_weather($game_map.map_id)!=t[:choice][:weather]
+      end
+      super
+    end
+  end
+end

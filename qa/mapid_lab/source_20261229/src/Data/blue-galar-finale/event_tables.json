@@ -1,0 +1,1842 @@
+{
+  "schema": 2,
+  "stage": "INACTIVE",
+  "groups": 18,
+  "actions": [
+    {
+      "action": "enter_wyndon",
+      "kind": "scene",
+      "role": "route10",
+      "map_id": 7020,
+      "event_id_candidate": 12000,
+      "cell": [
+        26,
+        0
+      ],
+      "stand": [
+        26,
+        1
+      ],
+      "mode": "touch",
+      "binding": "reuse-existing-gate",
+      "prerequisites": [],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12000",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "register",
+      "kind": "scene",
+      "role": "wyndon_lobby",
+      "map_id": 7036,
+      "event_id_candidate": 12001,
+      "cell": [
+        18,
+        12
+      ],
+      "stand": [
+        18,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-existing-gate",
+      "prerequisites": [
+        "enter_wyndon"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12001",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "dream_ball",
+      "kind": "gift",
+      "role": "wyndon_lobby",
+      "map_id": 7036,
+      "event_id_candidate": 12002,
+      "cell": [
+        7,
+        12
+      ],
+      "stand": [
+        7,
+        13
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "register"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12002",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "locker_semis",
+      "kind": "scene",
+      "role": "wyndon_locker",
+      "map_id": 7138,
+      "event_id_candidate": 12003,
+      "cell": [
+        12,
+        9
+      ],
+      "stand": [
+        12,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "register"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12003",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "marnie",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "locker_semis"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "hop_semis",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "marnie"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "hotel",
+      "kind": "scene",
+      "role": "wyndon_hotel",
+      "map_id": 7140,
+      "event_id_candidate": 12005,
+      "cell": [
+        17,
+        13
+      ],
+      "stand": [
+        17,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "hop_semis"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12005",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_chase1",
+      "kind": "scene",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12006,
+      "cell": [
+        16,
+        30
+      ],
+      "stand": [
+        16,
+        31
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "hotel"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12006",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_1",
+      "kind": "trainer",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12006,
+      "cell": [
+        16,
+        30
+      ],
+      "stand": [
+        16,
+        31
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_chase1"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12006",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_chase2",
+      "kind": "scene",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12007,
+      "cell": [
+        48,
+        37
+      ],
+      "stand": [
+        48,
+        38
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_1"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12007",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_2",
+      "kind": "trainer",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12007,
+      "cell": [
+        48,
+        37
+      ],
+      "stand": [
+        48,
+        38
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_chase2"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12007",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_chase3",
+      "kind": "scene",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12008,
+      "cell": [
+        30,
+        53
+      ],
+      "stand": [
+        30,
+        54
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_2"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12008",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eric_3",
+      "kind": "trainer",
+      "role": "wyndon_city",
+      "map_id": 7010,
+      "event_id_candidate": 12008,
+      "cell": [
+        30,
+        53
+      ],
+      "stand": [
+        30,
+        54
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_chase3"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12008",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "piers_station",
+      "kind": "scene",
+      "role": "wyndon_station",
+      "map_id": 7141,
+      "event_id_candidate": 12009,
+      "cell": [
+        12,
+        10
+      ],
+      "stand": [
+        12,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eric_3"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12009",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "monorail",
+      "kind": "scene",
+      "role": "wyndon_monorail",
+      "map_id": 7142,
+      "event_id_candidate": 12010,
+      "cell": [
+        10,
+        4
+      ],
+      "stand": [
+        10,
+        5
+      ],
+      "mode": "action",
+      "binding": "reuse-existing-gate",
+      "prerequisites": [
+        "piers_station"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12010",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "elijah",
+      "kind": "trainer",
+      "role": "rose_reception",
+      "map_id": 7037,
+      "event_id_candidate": 12011,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "monorail"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12011",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "lift_1",
+      "kind": "multi",
+      "role": "rose_lift",
+      "map_id": 7143,
+      "event_id_candidate": 12012,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "elijah"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12012",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "lift_2",
+      "kind": "multi",
+      "role": "rose_lift",
+      "map_id": 7143,
+      "event_id_candidate": 12012,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "lift_1"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12012",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "lift_3",
+      "kind": "multi",
+      "role": "rose_lift",
+      "map_id": 7143,
+      "event_id_candidate": 12012,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "lift_2"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12012",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "oleana",
+      "kind": "trainer",
+      "role": "rose_roof",
+      "map_id": 7144,
+      "event_id_candidate": 12013,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "lift_3"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12013",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "rose_leon_scene",
+      "kind": "scene",
+      "role": "rose_roof",
+      "map_id": 7144,
+      "event_id_candidate": 12013,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "oleana"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12013",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "locker_finals",
+      "kind": "scene",
+      "role": "wyndon_locker",
+      "map_id": 7138,
+      "event_id_candidate": 12003,
+      "cell": [
+        12,
+        9
+      ],
+      "stand": [
+        12,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "rose_leon_scene"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12003",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "bede",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "locker_finals"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "nessa",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "bede"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "fourth_leader",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "nessa"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "raihan",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "fourth_leader"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "hop_encourage",
+      "kind": "scene",
+      "role": "wyndon_locker",
+      "map_id": 7138,
+      "event_id_candidate": 12003,
+      "cell": [
+        12,
+        9
+      ],
+      "stand": [
+        12,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "raihan"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12003",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "broadcast",
+      "kind": "scene",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "hop_encourage"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "plant_arrive",
+      "kind": "scene",
+      "role": "plant_arrival",
+      "map_id": 7035,
+      "event_id_candidate": 12014,
+      "cell": [
+        12,
+        14
+      ],
+      "stand": [
+        12,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "relics"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12014",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "rose",
+      "kind": "trainer",
+      "role": "plant_platform",
+      "map_id": 7145,
+      "event_id_candidate": 12015,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        18,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "plant_arrive"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12015",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "summit_leon",
+      "kind": "scene",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "rose"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eternatus",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "summit_leon"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "eternamax",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eternatus"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "early_choice",
+      "kind": "choice",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eternamax"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "early_capture",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "early_choice"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "recovery",
+      "kind": "scene",
+      "role": "wyndon_hotel",
+      "map_id": 7140,
+      "event_id_candidate": 12005,
+      "cell": [
+        17,
+        13
+      ],
+      "stand": [
+        17,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "eternamax"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12005",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "locker_champion",
+      "kind": "scene",
+      "role": "wyndon_locker",
+      "map_id": 7138,
+      "event_id_candidate": 12003,
+      "cell": [
+        12,
+        9
+      ],
+      "stand": [
+        12,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "recovery"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12003",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "leon",
+      "kind": "trainer",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "locker_champion"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "local_title",
+      "kind": "title",
+      "role": "wyndon_arena",
+      "map_id": 7139,
+      "event_id_candidate": 12004,
+      "cell": [
+        24,
+        13
+      ],
+      "stand": [
+        24,
+        14
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "leon"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12004",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "post_plant_unlock",
+      "kind": "scene",
+      "role": "plant_arrival",
+      "map_id": 7035,
+      "event_id_candidate": 12014,
+      "cell": [
+        12,
+        14
+      ],
+      "stand": [
+        12,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "stow_raid",
+        "ballonlea_bede",
+        "circhester_raid",
+        "hammerlocke_raid"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12014",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "brother_plant",
+      "kind": "trainer",
+      "role": "plant_platform",
+      "map_id": 7145,
+      "event_id_candidate": 12015,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        18,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "post_plant_unlock"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12015",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "angry_hero",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "brother_plant"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "hero_rescue",
+      "kind": "scene",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "angry_hero"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "primary_capture",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "hero_rescue"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "apologies",
+      "kind": "scene",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "primary_capture"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "second_capture",
+      "kind": "wild",
+      "role": "summit",
+      "map_id": 7146,
+      "event_id_candidate": 12016,
+      "cell": [
+        22,
+        14
+      ],
+      "stand": [
+        22,
+        15
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "story_end"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12016",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "battle_tower_reopen",
+      "kind": "scene",
+      "role": "rose_reception",
+      "map_id": 7037,
+      "event_id_candidate": 12011,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "local_title"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12011",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "type_null_gift",
+      "kind": "gift",
+      "role": "rose_reception",
+      "map_id": 7037,
+      "event_id_candidate": 12017,
+      "cell": [
+        8,
+        10
+      ],
+      "stand": [
+        8,
+        11
+      ],
+      "mode": "action",
+      "binding": "stage-event",
+      "prerequisites": [
+        "battle_tower_reopen"
+      ],
+      "native_body_sha256": null,
+      "label": "Galar Finale 12017",
+      "geometry_sha256": "3f28ba334fee94d3a48c47261a2cc0b3aa731fa9836b6d8acc1649e55f31397b",
+      "direction": 8
+    },
+    {
+      "action": "turffield_raid",
+      "role": "turffield_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7108,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9729,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "da6d3834bbd9a1330ef941d26234eb54d8abbca8746231d749f93e737ce05298",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "hulbury_raid",
+      "role": "hulbury_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7111,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9874,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "10cae0179f9580027c3a55b4b76e4edf8c118bf2e0cbfa7df5fe64b0e8fa9b79",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "motostoke_raid",
+      "role": "motostoke_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7104,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9969,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "ceb222e08fd8f1b73ecfaefb82f943b1ed315013a8c6d6fe190318d4013dc51b",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "stow_raid",
+      "role": "stow_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7123,
+      "alternate_map_id": null,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9977,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "ef4eb6b7c267e9cf9c4ed8b9c9033a47e07af94392245c8343d48012adcd69ba",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "circhester_raid",
+      "role": "circhester_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7131,
+      "alternate_map_id": 7132,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": null,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": null,
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "hammerlocke_raid",
+      "role": "hammerlocke_stadium",
+      "kind": "wild",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7134,
+      "alternate_map_id": null,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": null,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": null,
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_milo",
+      "role": "turffield_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7108,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9729,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "da6d3834bbd9a1330ef941d26234eb54d8abbca8746231d749f93e737ce05298",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_nessa",
+      "role": "hulbury_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7111,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9874,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "10cae0179f9580027c3a55b4b76e4edf8c118bf2e0cbfa7df5fe64b0e8fa9b79",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_kabu",
+      "role": "motostoke_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7104,
+      "alternate_map_id": null,
+      "cell": [
+        20,
+        12
+      ],
+      "stand": [
+        20,
+        13
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9969,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "ceb222e08fd8f1b73ecfaefb82f943b1ed315013a8c6d6fe190318d4013dc51b",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_stow",
+      "role": "stow_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7123,
+      "alternate_map_id": null,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9977,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": "ef4eb6b7c267e9cf9c4ed8b9c9033a47e07af94392245c8343d48012adcd69ba",
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_circhester",
+      "role": "circhester_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7131,
+      "alternate_map_id": 7132,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": null,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": null,
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "rare_raihan",
+      "role": "hammerlocke_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7134,
+      "alternate_map_id": null,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": null,
+      "label": "native boss stage; exact compiled label required",
+      "source_runtime_sha256": null,
+      "native_body_sha256": null,
+      "direction": 8
+    },
+    {
+      "action": "ballonlea_bede",
+      "role": "ballonlea_stadium",
+      "kind": "trainer",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7126,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9862,
+      "source": "G5 program candidate Opal location, exact compiled ID pending",
+      "native_body_sha256": null,
+      "label": "native boss stage; exact compiled label required",
+      "direction": 8
+    },
+    {
+      "action": "rare_bede",
+      "role": "ballonlea_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7126,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9862,
+      "source": "G5 program candidate Opal location, exact compiled ID pending",
+      "native_body_sha256": null,
+      "label": "native boss stage; exact compiled label required",
+      "direction": 8
+    },
+    {
+      "action": "rare_opal",
+      "role": "ballonlea_stadium",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7126,
+      "cell": [
+        17,
+        10
+      ],
+      "stand": [
+        17,
+        11
+      ],
+      "mode": "action",
+      "binding": "reuse-stage-boss-native-event",
+      "event_id_candidate": 9862,
+      "source": "G5 program candidate Opal location, exact compiled ID pending",
+      "native_body_sha256": null,
+      "label": "native boss stage; exact compiled label required",
+      "direction": 8
+    },
+    {
+      "action": "return_postwick",
+      "role": "postwick",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7000,
+      "cell": [
+        15,
+        25
+      ],
+      "stand": [
+        15,
+        26
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12100,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Hop",
+      "label": "Galar Finale 12100"
+    },
+    {
+      "action": "mom_post",
+      "role": "player_house",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7021,
+      "cell": [
+        22,
+        6
+      ],
+      "stand": [
+        22,
+        7
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12101,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Mom",
+      "label": "Galar Finale 12101"
+    },
+    {
+      "action": "charmander_gift",
+      "role": "hop_house",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7100,
+      "cell": [
+        19,
+        11
+      ],
+      "stand": [
+        19,
+        12
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12102,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Gift",
+      "label": "Galar Finale 12102"
+    },
+    {
+      "action": "sonia_scan",
+      "role": "lab",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7024,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "reuse-native-story-actor",
+      "event_id_candidate": 9701,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Sonia",
+      "label": "Galar First Gym sonia"
+    },
+    {
+      "action": "lab_brothers",
+      "role": "lab",
+      "kind": "multi",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7024,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "reuse-native-story-actor",
+      "event_id_candidate": 9701,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Sordward",
+      "label": "Galar First Gym sonia"
+    },
+    {
+      "action": "lab_spy",
+      "role": "lab",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7024,
+      "cell": [
+        15,
+        9
+      ],
+      "stand": [
+        15,
+        10
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "reuse-native-story-actor",
+      "event_id_candidate": 9701,
+      "native_body_sha256": null,
+      "source_geometry_sha256": "ed92fafb15957b4e9fc53da75a6f3ea2b8dea2f835607aefd6b16f35aee98232",
+      "sprite_key": "Sonia",
+      "label": "Galar First Gym sonia"
+    },
+    {
+      "action": "relics",
+      "role": "weald_altar",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        22,
+        9
+      ],
+      "stand": [
+        22,
+        10
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12120,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Gift",
+      "label": "Galar Finale 12120",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "hop_post",
+      "role": "weald_altar",
+      "kind": "trainer",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        19,
+        10
+      ],
+      "direction": 4,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12121,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Hop",
+      "label": "Galar Finale 12121",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "sonia_book",
+      "role": "weald_altar",
+      "kind": "gift",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        26,
+        10
+      ],
+      "stand": [
+        25,
+        10
+      ],
+      "direction": 6,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12122,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Sonia",
+      "label": "Galar Finale 12122",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "return_artifacts",
+      "role": "weald_altar",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        22,
+        9
+      ],
+      "stand": [
+        22,
+        10
+      ],
+      "direction": 8,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12120,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Gift",
+      "label": "Galar Finale 12120",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "brother_weald",
+      "role": "weald_altar",
+      "kind": "trainer",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        26,
+        10
+      ],
+      "stand": [
+        25,
+        10
+      ],
+      "direction": 6,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12122,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Sordward",
+      "label": "Galar Finale 12122",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "hop_catches_hero",
+      "role": "weald_altar",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        19,
+        10
+      ],
+      "direction": 4,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12121,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Hop",
+      "label": "Galar Finale 12121",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "hop_final",
+      "role": "weald_altar",
+      "kind": "trainer",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        19,
+        10
+      ],
+      "direction": 4,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12121,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Hop",
+      "label": "Galar Finale 12121",
+      "gate": "broadcast+return_postwick"
+    },
+    {
+      "action": "story_end",
+      "role": "weald_altar",
+      "kind": "scene",
+      "reason": "requires native map/actor placement from upstream gym/Weald package",
+      "map_id": 7022,
+      "cell": [
+        18,
+        10
+      ],
+      "stand": [
+        19,
+        10
+      ],
+      "direction": 4,
+      "mode": "action",
+      "binding": "stage-event",
+      "event_id_candidate": 12121,
+      "native_body_sha256": "195bd9fac5bc8df066175f3e62c8aac2688d051e89758248a77969b5c7dc9261",
+      "source_geometry_sha256": "a8a2b10d2b12bf8e556833d9a7474a8c5654264ddabd9d4590512fae660d2a9c",
+      "sprite_key": "Hop",
+      "label": "Galar Finale 12121",
+      "gate": "broadcast+return_postwick"
+    }
+  ],
+  "pending": [],
+  "notes": [
+    "Reused gates MUST use existing actual event IDs, not candidate ID.",
+    "Shared coordinate is one stage event; dispatch one eligible action, refresh after win.",
+    "Source approved board anchors, not exact retail tile positions.",
+    "Native map body hash and candidate event ID collisions must be checked during integration.",
+    "Postgame stadium native source anchor: reuse existing G1Ã¢â‚¬â€œ4 boss event ID; G6Ã¢â‚¬â€œ8 builder must bind exact event ID. Circhester selects 7131 Sword/7132 Shield, not two actors in one save.",
+    "Ballonlea candidate Map7126; Opal prior event must be hidden or re-dispatched by same stage owner to avoid duplication.",
+    "Weald altar 8 contacts only after proved broadcast+return_postwick. Cap22,9 stands on solid relic stone; interact from22,10. 40-cell localized unlock with exact directed edge proof, old 589→629 connected walk; no physical change before receipt."
+  ]
+}

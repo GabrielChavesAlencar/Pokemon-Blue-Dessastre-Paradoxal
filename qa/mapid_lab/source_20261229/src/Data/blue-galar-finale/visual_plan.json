@@ -1,0 +1,215 @@
+{
+  "retrieve_both_relics": {
+    "action": "relics",
+    "map_id": 7022,
+    "actors": [
+      {
+        "event_id": 12900,
+        "sprite_key": "Sonia",
+        "cell": [
+          21,
+          10
+        ],
+        "move_to": null
+      },
+      {
+        "event_id": 12901,
+        "sprite_key": "Hop",
+        "cell": [
+          23,
+          10
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "return_artifacts": {
+    "action": "return_artifacts",
+    "map_id": 7022,
+    "actors": [
+      {
+        "event_id": 12902,
+        "sprite_key": "Sonia",
+        "cell": [
+          21,
+          10
+        ],
+        "move_to": null
+      },
+      {
+        "event_id": 12903,
+        "sprite_key": "Sordward",
+        "cell": [
+          23,
+          10
+        ],
+        "move_to": null
+      },
+      {
+        "event_id": 12904,
+        "sprite_key": "Shielbert",
+        "cell": [
+          22,
+          11
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "darkest_day_broadcast": {
+    "action": "broadcast",
+    "map_id": 7139,
+    "actors": [
+      {
+        "event_id": 12905,
+        "sprite_key": "Staff",
+        "cell": [
+          23,
+          13
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "assistant_wishing_stars": {
+    "action": "lab_spy",
+    "map_id": 7024,
+    "actors": [
+      {
+        "event_id": 12906,
+        "sprite_key": "Assistant",
+        "cell": [
+          14,
+          9
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "yamper_unlock": {
+    "action": "post_plant_unlock",
+    "map_id": 7035,
+    "actors": [
+      {
+        "event_id": 12907,
+        "sprite_key": "Yamper",
+        "cell": [
+          11,
+          14
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "hero_rescues_hop": {
+    "action": "hero_rescue",
+    "map_id": 7146,
+    "actors": [
+      {
+        "event_id": 12908,
+        "sprite_key": "Zacian",
+        "cell": [
+          21,
+          14
+        ],
+        "move_to": null
+      },
+      {
+        "event_id": 12909,
+        "sprite_key": "Zamazenta",
+        "cell": [
+          23,
+          14
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "hop_catches_opposite": {
+    "action": "hop_catches_hero",
+    "map_id": 7022,
+    "actors": [
+      {
+        "event_id": 12910,
+        "sprite_key": "OppositeHero",
+        "cell": [
+          17,
+          10
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "battle_tower_reopen": {
+    "action": "battle_tower_reopen",
+    "map_id": 7037,
+    "actors": [
+      {
+        "event_id": 12911,
+        "sprite_key": "Leon",
+        "cell": [
+          14,
+          9
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "key_and_piers": {
+    "action": "piers_station",
+    "map_id": 7141,
+    "actors": [],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "recovery_three_days": {
+    "action": "recovery",
+    "map_id": 7140,
+    "actors": [],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "dinner_missing_leon": {
+    "action": "hotel",
+    "map_id": 7140,
+    "actors": [],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "rose_leon": {
+    "action": "rose_leon_scene",
+    "map_id": 7144,
+    "actors": [
+      {
+        "event_id": 12912,
+        "sprite_key": "Leon",
+        "cell": [
+          16,
+          10
+        ],
+        "move_to": null
+      },
+      {
+        "event_id": 12913,
+        "sprite_key": "Hop",
+        "cell": [
+          18,
+          10
+        ],
+        "move_to": null
+      }
+    ],
+    "source": "approved geometry + old native actor/gate exclusions"
+  },
+  "meet_hop_return": {
+    "action": "return_postwick",
+    "map_id": 7000,
+    "actors": [],
+    "source": "approved geometry + old native actor/gate exclusions"
+  }
+}

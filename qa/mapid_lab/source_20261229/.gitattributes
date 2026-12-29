@@ -1,0 +1,5 @@
+# Preserve the exact public source byte fingerprints across checkout platforms.
+src/** -text whitespace=cr-at-eol
+reference/** -text whitespace=cr-at-eol
+source-index.json -text
+sha256.json -text
