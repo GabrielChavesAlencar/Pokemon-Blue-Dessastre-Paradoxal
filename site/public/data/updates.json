@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "c9c278f08dd6071e8a0b4402564515cb645d75ac",
+      "date": "2026-12-29T09:51:44-03:00",
+      "title": "Merge PR #509: fontes MapID Galar, Paldea e Hoenn (29/12/2026)",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "2c572e6c57afee6fd6e980059e6d2572c22decbe",
+      "date": "2026-12-29T09:46:18-03:00",
+      "title": "docs: publicar fontes MapID de Galar, Paldea e Hoenn (29-12-2026)",
+      "category": "Documentação"
+    },
+    {
       "sha": "368d7eed21e0d8ebdf4ac7a2cf88d79f7a0826d2",
       "date": "2026-12-24T14:12:09-03:00",
       "title": "fix(site): apontar o download de Windows para o ZIP portátil do MapID",
