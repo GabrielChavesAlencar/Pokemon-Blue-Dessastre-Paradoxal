@@ -1,0 +1,35 @@
+name: MapID regional source integration
+on:
+  push:
+    branches: ['integration/mapid-regions-source-*']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/regions/Johto*.rb'
+      - 'scripts/regions/Kalos*.rb'
+      - 'scripts/regions/kalos_*.py'
+      - 'tests/*kalos*'
+      - 'tests/johto_*.rb'
+      - '.github/workflows/mapid-regional-source-integration.yml'
+permissions:
+  contents: read
+jobs:
+  regional-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check Johto event logic and Kalos source geometry
+        run: |
+          set -euo pipefail
+          for name in JohtoElmMapIDPrologue JohtoPokeathlonDesk JohtoRegionalHall KalosRoute12Surf KalosDendemille KalosRoute17Trail KalosFinalRoutes KalosSnowbelleApproach KalosFrostCavern; do
+            ruby -c "scripts/regions/$name.rb"
+          done
+          ruby tests/johto_elm_physical_exit_fixture.rb
+          ruby tests/johto_j20d_pokeathlon_runtime.rb "./scripts/regions/JohtoPokeathlonDesk.rb"
+          ruby tests/johto_j20_regional_hall_source_runtime.rb "./scripts/regions/JohtoRegionalHall.rb"
+          python3 -m unittest discover -s tests -p test_kalos_ka02_allocation_guard.py -v
+          python3 -m unittest discover -s tests -p test_kalos_routes_17_22_source.py -v
+          echo MAPID_REGIONAL_SOURCE_BATCH_01_OK source_only=true launched=false packaged=false
