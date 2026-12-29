@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {loadImplementationStatus,implementationStatusPage,validateImplementationStatus} from '../src/assets/implementation-status.js';
+import {loadImplementationStatus,implementationStatusPage,validateImplementationStatus,regionalImplementationNote} from '../src/assets/implementation-status.js';
 
 const file=JSON.parse(await readFile(new URL('../public/data/implementation-status.json',import.meta.url),'utf8'));
 
@@ -71,4 +71,16 @@ test('renderer escapes evidence descriptions; failed load is surfaced rather tha
   data.regions[0].detail='<svg onload=alert(1)>';
   assert.match(implementationStatusPage(data),/&lt;svg onload=alert\(1\)&gt;/);
   await assert.rejects(loadImplementationStatus(async()=>({ok:false})),/implementation-status-unavailable/);
+});
+
+test('29/12 reports specific programming coverage without inflating map readiness',()=>{
+  const g=file.regions.find(r=>r.id==='galar'),p=file.regions.find(r=>r.id==='paldea');
+  assert.deepEqual([g.programmed.done,g.programmed.total,g.maps.done,g.maps.total],[916,1212,null,null]);
+  assert.deepEqual([p.programmed.done,p.programmed.total,p.maps.done,p.maps.total],[2264,2914,55,null]);
+  const html=regionalImplementationNote(file,'GALAR');
+  assert.match(html,/916 de 1.212/);
+  assert.match(html,/75,58/);
+  assert.match(html,/296 restantes/);
+  assert.match(html,/N\/D/);
+  assert.doesNotMatch(html,/progress id="implementation-galar-maps"/);
 });

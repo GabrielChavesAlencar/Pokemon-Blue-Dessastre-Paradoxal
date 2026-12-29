@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-29",
   "regions": [
     {
       "id": "decades",
@@ -148,7 +148,7 @@
         "scope": "Fases de gameplay 04–16 no registro de QA",
         "description": "Testes sintéticos e preparação fora do jogo não contam como aprovação nativa."
       },
-      "detail": "O candidato do laboratório de Elm combina 17 ajustes visuais sem alterar eventos, inicial, saída ou colisão. Foi verificado em exportação isolada, ainda não no instalador. A auditoria de música encontrou 40 pontos adicionais em QA de metadados; não confirma reprodução. A contagem de mapas abaixo continua sendo da prévia Windows documentada.",
+      "detail": "O candidato do laboratório de Elm combina 17 ajustes visuais sem alterar eventos, inicial, saída ou colisão. Foi verificado em exportação isolada, ainda não no instalador. A auditoria de música encontrou 40 pontos adicionais em QA de metadados; não confirma reprodução. A contagem de mapas abaixo continua sendo da prévia Windows documentada. Em 29/12, inventário em revisão, sem nova entrega de mapa ou etapa comprovada.",
       "sources": [
         {
           "label": "Roteiro de Johto",
@@ -263,6 +263,10 @@
         {
           "label": "Catálogo de instalação, revisão 6",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/data/regions/hoenn-map-catalog.json"
+        },
+        {
+          "label": "Revisão das fontes MapID de 29/12",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
         }
       ],
       "maps": {
@@ -271,7 +275,8 @@
         "scope": "Mínimo documentado de mapas utilizáveis, incluindo rotas e interiores",
         "description": "106 mapas distintos: 55 em trechos percorridos no Windows e 51 em trechos com conexões e eventos de acesso verificados. Os 207 do catálogo são o total instalável, não o total jogável. A Rota 124 de superfície entra; a parte submersa fica fora.",
         "minimum": true
-      }
+      },
+      "detail": "Atualização 29/12: corrigida a transição Littleroot ↔ Route 101 (17 verificações nativas, 2 travessias recíprocas e renderização limpa) e seleção da música de selvagem no resgate do Professor Birch. O contato com o evento chegou à seleção correta de áudio; batalha completa e jornada natural não reencenadas. Não altera a contagem de 106 mapas."
     },
     {
       "id": "sinnoh",
@@ -395,7 +400,7 @@
         "scope": "Corredor inicial acessível em piloto Windows de QA",
         "description": "Sete mapas utilizáveis, do quarto ao Centro Pokémon de Accumula. A execução registrada percorreu as doze portas e reabriu o save. O piloto não está publicado nem tem inventário físico aprovado para a região."
       },
-      "detail": "Em uma cópia descartável Windows de 993 mapas, o teste percorreu a Rota 2, verificou a luta de N e o Continuar. O Xtransceiver passou em QA isolada; a ligação nativa da entrega ainda espera os arquivos exatos dos mapas. A evidência de Rota 2 não transforma o recorte abaixo em censo novo ou versão pública."
+      "detail": "Em uma cópia descartável Windows de 993 mapas, o teste percorreu a Rota 2, verificou a luta de N e o Continuar. O Xtransceiver passou em QA isolada; a ligação nativa da entrega ainda espera os arquivos exatos dos mapas. A evidência de Rota 2 não transforma o recorte abaixo em censo novo ou versão pública. Em 29/12, dois lotes somando seis mapas candidatos permanecem retidos (três por divergência na arte e três por dependência do lote anterior); não entram em mapas prontos."
     },
     {
       "id": "kalos",
@@ -517,18 +522,18 @@
     {
       "id": "galar",
       "name": "Galar",
-      "track": "Roteiro futuro",
+      "track": "MapID · campanha base em integração",
       "programmed": {
-        "done": 0,
-        "total": 10,
-        "scope": "Etapas de implementação GL00–GL09",
-        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+        "done": 916,
+        "total": 1212,
+        "scope": "Tabelas de encontros da campanha base (Sword e Shield no mesmo save)",
+        "description": "916 integradas nas versões de desenvolvimento, mais 2 encontros fixos fora do denominador. 66 novas desde 850 (+58 Ground e +8 Hidden); 296 restantes. O roteiro GL00–GL09 segue com 10 etapas; percentual de etapas completas não consolidado."
       },
       "tested": {
-        "done": 0,
-        "total": 10,
-        "scope": "Aceites nativos GL00–GL09",
-        "description": "O roteiro registra que os testes ainda não foram executados."
+        "done": null,
+        "total": null,
+        "scope": "Aceites integrais da campanha GL00–GL09",
+        "description": "Testes técnicos de eventos, batalhas, recursos e abertura do Android aprovados em recortes. Sem novo aceite de uma jornada integral."
       },
       "sources": [
         {
@@ -554,25 +559,29 @@
         {
           "label": "Postwick e Weald — geometria isolada",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48131638148"
+        },
+        {
+          "label": "Revisão das fontes MapID de 29/12",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
         }
       ],
       "maps": {
-        "done": 0,
+        "done": null,
         "total": null,
         "scope": "Mapas jogáveis documentados no projeto",
-        "description": "O planejamento de Galar descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
+        "description": "O total de mapas jogáveis na campanha integrada ainda não foi recenseado. As tabelas novas não aumentam a contagem de mapas; a prévia histórica de Postwick permanece registrada no atlas."
       },
-      "detail": "Os oito ginásios têm cobertura de QA para acesso, primeira luta e recompensa, separando Sword e Shield onde divergem. O pós-Liga original registra as duas capturas com donos distintos. As aproximações Postwick–Slumbering Weald passaram na planta, mas as bordas continuam fechadas. Nenhum desses testes comprova a campanha integrada."
+      "detail": "MapID local: campanha dos oito ginásios, Copa dos Campeões, eventos finais e lendários em integração; cenários e treinadores têm QA nativo por recorte. Publicação no GitHub cobre 908 tabelas; as oito Hidden adicionais estão integradas localmente, ainda não publicadas como fonte. Não é uma nova versão pública para download."
     },
     {
       "id": "paldea",
       "name": "Paldea",
-      "track": "MapID · testes no Android",
+      "track": "MapID · Lote 6 da campanha base",
       "programmed": {
-        "done": 188,
+        "done": 2264,
         "total": 2914,
-        "scope": "Coletas de Paldea base na V15",
-        "description": "243 unidades em 25 mapas. A porcentagem considera apenas os pontos de coleta do Lote 6."
+        "scope": "Coletas programadas do Lote 6 de Paldea base",
+        "description": "2.202 linhas de campo e 62 pontos externos anteriores; 607 retidos e 43 com outras disposições. +2.076 em relação aos 188 pontos V15 publicados em 24/12; recortes de programação, não de coleta realizada pelo jogador."
       },
       "tested": {
         "done": null,
@@ -588,6 +597,10 @@
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
+        },
+        {
+          "label": "Revisão das fontes MapID de 29/12",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
         }
       ],
       "maps": {
@@ -597,7 +610,7 @@
         "scope": "Movimento registrado em testes Android",
         "description": "Mapas distintos com deslocamento observado. O total inclui os ambientes de teste e não comprova todas as ligações da campanha."
       },
-      "detail": "O MapID reúne as mudanças de Porto Medali. A revisão inclui 32 zonas de encontros, ajustes em 13 Centros Pokémon e balanceamento de 273 treinadores e cinco guardas."
+      "detail": "MapID em três versões de desenvolvimento; 2.264 pontos programados no lote base, sem DLC. Ajustes de eventos, música dos ginásios, Titãs e conexões foram integrados em recortes; abertura Android aprovada. Coleta individual, travessias e campanha inteira continuam pendentes de gameplay."
     },
     {
       "id": "hisui",

@@ -1,3 +1,4 @@
+import {regionalImplementationNote} from './implementation-status.js';
 import {battleTeamTabs,isDynamicTrainer} from './battle-evolution.js';
 import {plannedRowsFor,regionalPhaseList} from './battle-planning.js';
 import {hasRegionalEndgame,regionalEndgameNote} from './battle-endgame.js';
@@ -189,7 +190,7 @@ export function battleCatalogRegion(data,url,kind='trainer'){
   return regionNames.has(requested)?requested:
     regionOrder.find(id=>regionNames.has(id)&&battleCatalogRows(data,kind,id).length)??regionNames.keys().next().value??'KANTO';
 }
-export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
+export function battleCatalogPage(data,{url,kind='trainer',model,planning,status}={}){
   if(!Object.hasOwn(paths,kind))kind='trainer';
   const q=params(url),action=paths[kind];
   const region=battleCatalogRegion(data,url,kind);
@@ -224,6 +225,8 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
   const pagination=pages>1?'<nav aria-label="Páginas de equipes" class="battle-pagination">'+
     (page>1?'<a class="button" href="'+esc(pageUrl(action,region,page-1,onlyPostgame))+'">← Anterior</a>':'')+
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1,onlyPostgame))+'">Próxima →</a>':'')+'</nav>':'';
+  const evidenceCount=data.campaignEvidence?.teams?.filter(x=>x.region===region&&x.kind===kind).length??0;
+  const sourceIndex=evidenceCount?'<p><a class="text-link" href="#campaign-evidence-heading">Ver '+evidenceCount+' equipes de fonte e QA da região ↓</a></p>':'';
   const notice=data.notices.find(n=>n.id===region);
   const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
   const johtoNote=region==='JOHTO'&&['boss','league'].includes(kind)&&(planning?.records??[]).some(r=>r.variants.some(v=>v.referenceTrainerId))?
@@ -239,8 +242,8 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning}={}){
     (guide?'<a class="text-link" href="'+esc(guide)+'">'+(region==='SINNOH'?'Consultar o guia de Sinnoh':'Ver referências da região')+' ↗</a>':'')+'</div>';
   return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+((region==='GALAR'&&kind==='league')?'Copa dos Campeões e Torneio das Estrelas':(region==='HISUI'&&kind==='boss')?'Chefes, nobres e desafios de Hisui':(region==='ALOLA'&&kind==='boss')?'Kahunas e chefes':titles[kind])+'</h1>'+
     '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
-    battleRegionNav(action,regionNames,region)+postgameFilter+'</header><section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
-    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+leagueNote+johtoNote+contextNote+
+    battleRegionNav(action,regionNames,region)+postgameFilter+'</header>'+regionalImplementationNote(status,region)+'<section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+sourceIndex+leagueNote+johtoNote+contextNote+
     (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
     (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe do jogo original ainda não foi confirmada na versão jogável do Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
       (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage,onlyPostgame))+'">Ver as fichas não implementadas →</a></p>':'')+

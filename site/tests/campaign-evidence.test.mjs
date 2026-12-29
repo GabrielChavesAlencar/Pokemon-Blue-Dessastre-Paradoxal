@@ -26,3 +26,13 @@ test('refuses unknown status, unsafe path and invalid levels',()=>{
     const x=structuredClone(data);mutate(x);assert.throws(()=>validateCampaignEvidence(x),/campaign-evidence-invalid/);
   }
 });
+
+test('Galar published source rosters remain distinct from native release teams',()=>{
+  const catalog={rows:[],campaignEvidence:data};
+  const gyms=campaignEvidencePanel(catalog,'GALAR','boss');
+  for(const boss of ['Milo','Nessa','Kabu','Bea','Allister','Opal','Gordie','Melony','Piers','Raihan'])assert.match(gyms,new RegExp(boss));
+  assert.match(campaignEvidencePanel(catalog,'GALAR','trainer'),/Marvin/);
+  assert.match(gyms,/Nv. de referência/);
+  assert.match(gyms,/não entram na contagem/);
+  assert.equal(catalog.rows.length,0);
+});

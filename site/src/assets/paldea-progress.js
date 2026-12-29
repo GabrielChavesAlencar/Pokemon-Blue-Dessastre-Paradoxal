@@ -1,5 +1,6 @@
 import {androidDownload} from './downloads.js';
 import {icon} from './utils.js';
+import {regionalImplementationNote} from './implementation-status.js';
 
 const notes='https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/main/docs/PALDEA_MAPID_ANDROID_20261224.md';
 const download=()=>`<a class="button button-primary" href="${androidDownload}" target="_blank" rel="noopener noreferrer">${icon('download')} Baixar MapID para Android</a>`;
@@ -20,7 +21,7 @@ export function paldeaSpotlight(){
   </section>`;
 }
 
-export function paldeaProgressPage(){
+export function paldeaProgressPage(status){
   return `<div class="container paldea-page">
   <header class="paldea-banner">
     <div><span class="eyebrow">DESENVOLVIMENTO · MAPID ANDROID · <time datetime="2026-12-24">24/12/2026</time></span>
@@ -29,6 +30,7 @@ export function paldeaProgressPage(){
     <div class="paldea-actions">${download()}<a class="text-link" href="/downloads#android">Instalação e saves ${icon('arrow')}</a></div></div>
     ${stats}
   </header>
+  ${regionalImplementationNote(status,"paldea")}
   <section class="paldea-field" aria-labelledby="paldea-changes">
     <h2 id="paldea-changes">O que mudou na região</h2>
     <div class="paldea-grid">
@@ -64,10 +66,10 @@ export function paldeaProgressPage(){
     </div>
   </section>
   <section class="paldea-items" aria-labelledby="paldea-pickups">
-    <div><span class="eyebrow">LOTE 6 · COLETAS DE PALDEA BASE</span>
+    <div><span class="eyebrow">HISTÓRICO DE 24/12 · COLETAS V15 DA BASE</span>
     <h2 id="paldea-pickups">188 de 2.914 pontos</h2>
     <progress aria-labelledby="paldea-pickups" value="188" max="2914">6,45%</progress>
-    <p>6,45% do catálogo de coletas na tabela V15. Este indicador mede apenas os itens de campo.</p>
+    <p>6,45% era a cobertura da tabela V15 em 24/12. A barra atual de programação aparece acima; não confundir com coletas observadas.</p>
     <a class="text-link" href="/localizacoes?regiao=paldea">Explorar o atlas de Paldea ${icon('map')}</a></div>
     <div><h3>243 unidades em 25 mapas</h3>
     <p>As primeiras coletas foram um Dire Hit e três Fresh Water. A tabela cresceu de 130 para 188 pontos únicos e inclui 25 pontos de TM, com 23 códigos diferentes. Dos 29 identificadores de consumíveis adaptados para Paldea, dez aparecem em 12 pontos.</p>
@@ -75,7 +77,7 @@ export function paldeaProgressPage(){
     <p>Os testes registraram a preservação de coletas anteriores. Em Porto, o jogo recuperou um item disponível e preservou outros dois eventos de coleta. Ainda falta conferir cada coleta, quantidade e repetição após salvar e reabrir a partida.</p></div>
   </section>
   <section class="paldea-field"><h2>Próximos testes</h2>
-    <p>A equipe ainda precisa revisar um Rare Candy tratado como item-chave, conferir trechos de terreno e percorrer a campanha de ponta a ponta. Os números desta página dizem respeito aos testes no Android. Windows, Kitakami e Academia Blueberry têm validações próprias.</p>
+    <p>A equipe ainda precisa revisar um Rare Candy tratado como item-chave, conferir trechos de terreno e percorrer a campanha de ponta a ponta. Os registros históricos desta página dizem respeito aos testes no Android; a barra atual distingue programação e observação de gameplay. Windows, Kitakami e Academia Blueberry têm validações próprias.</p>
     <div class="paldea-actions"><a class="text-link" href="/status-implementacao#status-paldea">Comparar regiões ${icon('arrow')}</a>
     <a class="text-link" href="${notes}">Consultar o relatório técnico ${icon('arrow')}</a></div>
   </section></div>`;

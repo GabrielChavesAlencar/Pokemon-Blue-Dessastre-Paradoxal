@@ -1,3 +1,4 @@
+import {regionalImplementationNote} from './implementation-status.js';
 import {esc,icon,normalize,pokemonPath,sprite} from './utils.js';
 import {regionPicker} from './regions.js';
 import {atlasMap} from './regional-atlas-maps.js';
@@ -139,7 +140,7 @@ function detail(data,region,a,model,back){
     ${a.events?.length?`<section class="panel atlas-references"><h2>Eventos documentados</h2>${a.events.map(e=>`<div>${chipList(model,[e.species])}<p>${esc(e.label)} · <a class="text-link" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">Conferir evidência ↗</a></p></div>`).join('')}</section>`:''}
     <div class="atlas-source-links">${legacy}${fileLink}${(a.evidence??[]).map(x=>`<a class="text-link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} ↗</a>`).join(' ')}</div></div>`;
 }
-export function regionalLocationPage(data,region,model,search) {
+export function regionalLocationPage(data,region,model,search,statusData) {
   const entry=data.regions[region];
   const q=(search.get('busca')||search.get('pokemon')||'').slice(0,100);
   const kind=types.has(search.get('tipo'))?search.get('tipo'):'todos';
@@ -164,7 +165,7 @@ export function regionalLocationPage(data,region,model,search) {
   const nNotApplicable=entry.areas.filter(a=>a.originalEncounterState==='not-applicable').length;
   const nUnverified=entry.areas.filter(a=>a.originalEncounterState==='unverified').length;
   const choice=(value,label,active)=>`<option value="${esc(value)}"${active===value?' selected':''}>${esc(label)}</option>`;
-  const paldeaLink=region==='paldea'?'<p class="data-note"><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a> · 32 zonas de encontros e 188 pontos de coleta na V15.</p>':'';
+  const paldeaLink=region==='paldea'?'<p class="data-note"><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a> · 32 zonas de encontros e histórico V15 de 24/12; veja a atualização do Lote 6 acima.</p>':'';
   const atlasSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
       ${entry.scopeLabel?esc(entry.scopeLabel):`São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.`}
       Uma prévia jogável não significa campanha completa; QA e programação parcial não confirmam presença na instalação.</p>
@@ -176,6 +177,7 @@ export function regionalLocationPage(data,region,model,search) {
     <header class="page-heading"><div><span class="eyebrow">${esc(entry.planLabel??'ATLAS DE ENCONTROS')}</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
     <p>${entry.planLabel?'Áreas de Legends: Arceus como referência. Não há encontros implementados nesta região.':'Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.'}</p></div>
     <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
+    ${regionalImplementationNote(statusData,region)}
     ${atlasSummary||'<p class="atlas-disclaimer">Quando há mapa regional, o zoom é aproximado. Prévia, presente e referência não significam encontro confirmado na versão instalada.</p>'}
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}

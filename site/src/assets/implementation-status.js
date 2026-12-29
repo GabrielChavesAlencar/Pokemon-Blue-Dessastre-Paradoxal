@@ -107,3 +107,18 @@ export function implementationStatusPage(data,requestedView=''){
     '<p class="impl-note">Cada barra tem seu próprio recorte. Mapas de uma prévia jogável aparecem como prévia, não como parte da versão pública. Se a contagem for parcial, ela aparece como mínimo confirmado. <strong>N/D</strong> não significa 0%.</p>'+
     '<div class="impl-regions">'+cards+'</div></div>';
 }
+
+// Shared regional indicators: the requested catalog pages use the same audited
+// measurements as the dashboard instead of inventing a region-wide percentage.
+export function regionalImplementationNote(data,region){
+  if(!data)return '';
+  const {asOf,regions}=validateImplementationStatus(data);
+  const r=regions.find(x=>x.id===String(region).toLowerCase());
+  if(!r)return '';
+  return '<section class="panel implementation-status regional-progress" aria-label="Progresso regional"><h3>Progresso de '+esc(r.name)+'</h3>'+
+    '<p class="data-note">Dados de '+esc(siteDate(asOf))+' · recortes separados; não é um percentual geral da campanha.</p>'+
+    '<div class="impl-metrics">'+measurement('Programação','programmed',r.programmed,r.id)+
+    measurement('Mapas jogáveis','maps',r.maps,r.id)+'</div>'+
+    (r.detail?'<p class="data-note">'+esc(r.detail)+'</p>':'')+
+    '<p><a class="text-link" href="/status-implementacao#status-'+esc(r.id)+'">Ver testes, critérios e fontes ↗</a></p></section>';
+}
