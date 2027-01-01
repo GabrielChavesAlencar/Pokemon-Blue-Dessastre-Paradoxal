@@ -2,6 +2,27 @@
 
 **Revisão de 30/11/2026 (BRT).** Este é o ponto de entrada único para decisões sobre MapIDs no Dessastre Paradoxal. Os manifestos de instalação, relatórios de CI e auditorias antigas são evidências vinculadas aqui, não cadastros paralelos. Antes de usar um número, confira a revisão funcional mais recente, os manifestos das instalações de destino e PRs simultâneos. Em divergência, bloqueie a alocação e registre a evidência em vez de escolher uma versão por data ou por número.
 
+## Canal MapID estendido (separado do legado)
+
+As tabelas de censo e conflitos abaixo descrevem o jogo legado. Não use os IDs daquele censo para decidir vagas no **perfil MapID estendido**, nem aplique os IDs estendidos a saves ou atualizações legadas. A referência mecânica de atribuição do laboratório é o [registro esparso](../qa/mapid_lab/extended_registry.json), validado pelo [alocador](../qa/mapid_lab/registry.py). As faixas são:
+
+| Faixa | Titular no perfil estendido |
+| --- | --- |
+| 1–999 | Kanto |
+| 1000–1999 | Johto |
+| 2000–2999 | Hoenn |
+| 3000–3999 | Sinnoh |
+| 4000–4999 | Unova |
+| 5000–5999 | Kalos |
+| 6000–6999 | Alola |
+| 7000–7999 | Galar |
+| 8000–8999 | Paldea |
+| 9000–9999 | Decades (`base` no alocador) |
+
+**Johto 1074 fica reservado ao Laboratório do Professor Elm.** A [receita Windows separada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/424a6226e14617e2dd89a07e9b03bf44ef75b9bf/scripts/regions/johto_elm_mapid_export.py) já usa esse ID. A [prova GitHub em cópia isolada](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47652496151) partiu de um instalador com 991 mapas, incluindo o laboratório. A reserva impede nova atribuição; não altera os 74 mapas-base de Johto nem afirma publicação.
+
+**QA não é publicação.** 6012 (Rota 3), 6036 (Melemele Meadow) e 6037 (Seaward Cave) conservam as reservas de Alola. A [prova de travessia Windows](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47657599480) montou os três mapas somente em um clone descartável e não alterou o instalador original. 10000 está fora dos blocos de alocação: é um ID de prova de compatibilidade, não um mapa de campanha. Nenhuma reserva ou prova Windows certifica entrega no Android.
+
 ## Contagem por região
 
 O [censo histórico da instalação oficial](https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/46178720402) fixado em `2299b47c5b28459b3b793eda9e29fc727915f7da` encontrou **592 mapas físicos e indexados**, sem órfãos. Os números abaixo não são somáveis entre colunas. Um traço em uso significa **não comprovado nessa instalação**, não significa inexistência em outro canal, prévia ou save.
