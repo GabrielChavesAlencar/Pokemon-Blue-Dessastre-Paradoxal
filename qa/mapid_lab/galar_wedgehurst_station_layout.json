@@ -1,0 +1,61 @@
+{
+  "schema": "blue-mapid-galar-wedgehurst-station-v1",
+  "id": 7023,
+  "key": "galar:swsh:wedgehurst_station",
+  "size": [
+    27,
+    18
+  ],
+  "marks": {
+    "vestibule": [
+      13,
+      16
+    ],
+    "ticket_desk": [
+      4,
+      9
+    ],
+    "shop_counter": [
+      22,
+      9
+    ],
+    "boarding_barriers": [
+      14,
+      4
+    ],
+    "waiting_area": [
+      13,
+      13
+    ]
+  },
+  "caps": {
+    "street_exit": [
+      13,
+      17
+    ],
+    "boarding_gate": [
+      14,
+      3
+    ]
+  },
+  "rows": [
+    "WNNNNNNNNNNNNNNNNNNNNNNNNNW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWXXXXXXXXXWWWWWWW",
+    "WWW.......rrrrrrrrrrr...WWW",
+    "WWW.......rrr...rrrrrrrrWWW",
+    "WWW.......rrr...rrrrrrrrWWW",
+    "W.........................W",
+    "W.TTTTT.............MMMMM.W",
+    "W.........................W",
+    "W..rr................rr...W",
+    "W.........................W",
+    "W...BB..BB.......BB..BB...W",
+    "W.........................W",
+    "W.........................W",
+    "W.........................W",
+    "W...........123...........W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ]
+}

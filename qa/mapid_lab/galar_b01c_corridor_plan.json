@@ -1,0 +1,128 @@
+{
+  "schema": "blue-mapid-galar-b01c-nonactivating-corridor-v1",
+  "state": "plan_only",
+  "ids": [
+    7000,
+    7011,
+    7001,
+    7023
+  ],
+  "edges": [
+    {
+      "maps": [
+        7000,
+        7011
+      ],
+      "kind": "north_south_seam",
+      "points": [
+        {
+          "walk": [
+            25,
+            1
+          ],
+          "cap": [
+            25,
+            0
+          ],
+          "facing": 8
+        },
+        {
+          "walk": [
+            14,
+            24
+          ],
+          "cap": [
+            14,
+            25
+          ],
+          "facing": 2
+        }
+      ],
+      "dx_if_mounted": -11,
+      "enabled": false
+    },
+    {
+      "maps": [
+        7011,
+        7001
+      ],
+      "kind": "north_south_seam",
+      "points": [
+        {
+          "walk": [
+            17,
+            1
+          ],
+          "cap": [
+            17,
+            0
+          ],
+          "facing": 8
+        },
+        {
+          "walk": [
+            16,
+            28
+          ],
+          "cap": [
+            16,
+            29
+          ],
+          "facing": 2
+        }
+      ],
+      "dx_if_mounted": -1,
+      "enabled": false
+    },
+    {
+      "maps": [
+        7001,
+        7023
+      ],
+      "kind": "station_door_pair",
+      "points": [
+        {
+          "walk": [
+            11,
+            12
+          ],
+          "cap": [
+            11,
+            11
+          ],
+          "facing": 8
+        },
+        {
+          "walk": [
+            13,
+            16
+          ],
+          "cap": [
+            13,
+            17
+          ],
+          "facing": 2
+        }
+      ],
+      "enabled": false
+    }
+  ],
+  "stay_closed": {
+    "postwick_forest": [
+      7000,
+      0,
+      18
+    ],
+    "wedgehurst_route02": [
+      7001,
+      19,
+      0
+    ],
+    "station_boarding": [
+      7023,
+      14,
+      3
+    ]
+  },
+  "rail_service": false
+}
