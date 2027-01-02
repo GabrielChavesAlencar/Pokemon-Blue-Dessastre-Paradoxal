@@ -2,6 +2,18 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "7ee4ddda2665fc7eb69db2ff6c9bd3deae97579d",
+      "date": "2027-01-02T11:16:58-03:00",
+      "title": "Merge PR #512: catálogo de treinadores de campo de Paldea",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "959f61b7edc277734a3ca37847543dc4a24af0a8",
+      "date": "2027-01-02T11:09:50-03:00",
+      "title": "feat(site): catalogar 273 treinadores de Paldea com fonte R110 e revisar marco histórico",
+      "category": "Novidades"
+    },
+    {
       "sha": "996d1287ef1d29283b86510838cfc87c41b5e0a9",
       "date": "2027-01-02T10:29:48-03:00",
       "title": "Merge PR #511: balanço regional MapID de 02/01",
