@@ -73,14 +73,25 @@ test('renderer escapes evidence descriptions; failed load is surfaced rather tha
   await assert.rejects(loadImplementationStatus(async()=>({ok:false})),/implementation-status-unavailable/);
 });
 
-test('29/12 reports specific programming coverage without inflating map readiness',()=>{
+test('02/01 reports specific programming coverage without inflating map readiness',()=>{
   const g=file.regions.find(r=>r.id==='galar'),p=file.regions.find(r=>r.id==='paldea');
-  assert.deepEqual([g.programmed.done,g.programmed.total,g.maps.done,g.maps.total],[916,1212,null,null]);
-  assert.deepEqual([p.programmed.done,p.programmed.total,p.maps.done,p.maps.total],[2264,2914,55,null]);
+  assert.deepEqual([g.programmed.done,g.programmed.total,g.maps.done,g.maps.total],[1180,1182,null,null]);
+  assert.deepEqual([p.programmed.done,p.programmed.total,p.maps.done,p.maps.total],[2271,2914,55,null]);
   const html=regionalImplementationNote(file,'GALAR');
-  assert.match(html,/916 de 1.212/);
-  assert.match(html,/75,58/);
-  assert.match(html,/296 restantes/);
+  assert.match(html,/1.180 de 1.182/);
+  assert.match(html,/99,83/);
+  assert.match(html,/duas tabelas de pesca/);
   assert.match(html,/N\/D/);
   assert.doesNotMatch(html,/progress id="implementation-galar-maps"/);
+});
+
+test('recent regional updates preserve scoped coverage and do not count loaded maps as playable',()=>{
+  const a=file.regions.find(r=>r.id==='alola'),u=file.regions.find(r=>r.id==='unova');
+  assert.deepEqual([a.programmed.done,a.programmed.total,a.maps.done],[46,74,9]);
+  assert.deepEqual([u.programmed.done,u.programmed.total,u.maps.done],[46,46,7]);
+  const trainers=regionalImplementationNote(file,'PALDEA','trainer');
+  assert.match(trainers,/273\/273 treinadores/);assert.match(trainers,/44\/273/);
+  assert.match(regionalImplementationNote(file,'GALAR','map'),/98\/99 tocas/);
+  assert.match(regionalImplementationNote(file,'UNOVA','boss'),/Oito ginásios/);
+  assert.match(regionalImplementationNote(file,'ALOLA','league'),/Liga/);
 });

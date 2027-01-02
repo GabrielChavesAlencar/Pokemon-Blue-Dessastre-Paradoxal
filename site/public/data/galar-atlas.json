@@ -42,11 +42,15 @@
       "name": "Slumbering Weald",
       "island": "Campanha base",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "note": "Duas tabelas de pesca permanecem retidas no escopo mantido de 1.182; não foram ativadas.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/1c5624c0ca3ec2446cf4d77825e9e205d81ca522/docs/galar/WEALD_PRIMEIRA_VISITA_B01E.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -101,12 +105,16 @@
       "id": "rota-2",
       "name": "Rota 2",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado.",
+      "status": "qa",
+      "note": "Revisão de 30/12: dez tabelas de encontros validadas no motor Sword e Shield, incluindo correção de ator terrestre; instaladas no lote posterior.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/32420dd1fe18839bfa35f213cbf93f7c2caae5ca/docs/galar/ROTA_2_SELADA_B02A.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -195,7 +203,7 @@
       "name": "Rota 3",
       "island": "Campanha base",
       "status": "qa",
-      "note": "Geometria e acessos parciais passaram nas checagens do GitHub Actions. Sem comprovação de campanha jogável. Fonte MapID de 29/12 registra o mapa 7013 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
+      "note": "Revisão de 30/12: árvore de berries existente validada no motor. Novas árvores não fazem parte do escopo atual.",
       "evidence": [
         {
           "label": "Checagem de terreno e ligações em QA",
@@ -208,6 +216,10 @@
         {
           "label": "MapID 7013 · módulo de campanha publicado",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -299,8 +311,8 @@
       "id": "rota-5",
       "name": "Rota 5",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7015 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
+      "status": "qa",
+      "note": "Árvore de berries existente e regressão após Rota 2 validadas em desenvolvimento; não confirma todo o percurso natural.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -309,6 +321,10 @@
         {
           "label": "MapID 7015 · módulo de campanha publicado",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-second-gym/MapIDGalarSecondGym.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -404,8 +420,8 @@
       "id": "galar-mine-2",
       "name": "Galar Mine No. 2",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7027 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
+      "status": "qa",
+      "note": "Duas tabelas de pesca aprovadas e instaladas após correção da margem em 30/12.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -418,6 +434,10 @@
         {
           "label": "MapID 7027 · módulo de campanha publicado",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-third-gym/MapIDGalarThirdGym.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -675,8 +695,8 @@
       "id": "rota-9",
       "name": "Rota 9",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7019; vínculo de código da campanha base, não confirma percurso natural.",
+      "status": "qa",
+      "note": "Oito batalhas de treinador em Sword, desembarques e posições de pesca passaram na regressão de 30/12; Shield também validado.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -685,6 +705,10 @@
         {
           "label": "MapID 7019 · fonte de integração publicada",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -692,12 +716,16 @@
       "id": "circhester-bay",
       "name": "Circhester Bay",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Local do jogo original. Acesso nesta versão do Blue ainda não confirmado. Fonte publicada de 29/12: MapID 7147; vínculo de código da campanha base, não confirma percurso natural.",
+      "status": "qa",
+      "note": "Quatro tabelas de grama aprovadas em Sword e Shield e instaladas no lote final.",
       "evidence": [
         {
           "label": "MapID 7147 · fonte de integração publicada",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -705,8 +733,8 @@
       "id": "outer-spikemuth",
       "name": "Outer Spikemuth",
       "island": "Campanha base",
-      "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte publicada de 29/12: MapID 7148; vínculo de código da campanha base, não confirma percurso natural.",
+      "status": "qa",
+      "note": "Duas tabelas de encontros aprovadas no motor Sword e Shield e instaladas.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -715,6 +743,10 @@
         {
           "label": "MapID 7148 · fonte de integração publicada",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-sixth-eighth-gym/G6-8-NATIVE-DATA.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -1040,7 +1072,7 @@
       "name": "East Lake Axewell",
       "island": "Wild Area",
       "status": "source",
-      "note": "Há implementação parcial em uma versão de QA. O acesso e o conteúdo completo não estão confirmados no jogo instalado. Fonte MapID de 29/12 registra o mapa 7042 na campanha base; este vínculo não certifica percurso natural nem versão pública.",
+      "note": "Uma toca de Max Raid permanece retida por acesso, incluindo Garbodor Gigantamax; não faz parte das 98 ativadas.",
       "evidence": [
         {
           "label": "Revisão de código e escopo parcial",
@@ -1049,6 +1081,10 @@
         {
           "label": "MapID 7042 · módulo de campanha publicado",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-galar-first-gym/MapIDGalarFirstGym.rb"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },

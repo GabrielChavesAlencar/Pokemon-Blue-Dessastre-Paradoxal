@@ -133,8 +133,8 @@
       "id": "artazon",
       "name": "Artazon",
       "island": "Paldea base",
-      "status": "source",
-      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "status": "qa",
+      "note": "Em 01/01, duas saídas e viagens de Fly passaram em testes controlados do motor; correção instalada no Windows e Android. Nova jornada natural pendente.",
       "evidence": [
         {
           "label": "Arte e referências aprovadas",
@@ -143,6 +143,10 @@
         {
           "label": "Relatório de montagem e limites",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -646,8 +650,8 @@
       "id": "tagtree-thicket",
       "name": "Tagtree Thicket",
       "island": "Paldea base",
-      "status": "source",
-      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "status": "qa",
+      "note": "Protein aprovada em teste de coleta após guarda do acesso Navi e integrada em 30/12.",
       "evidence": [
         {
           "label": "Arte e referências aprovadas",
@@ -656,6 +660,10 @@
         {
           "label": "Relatório de montagem e limites",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -664,7 +672,7 @@
       "name": "Glaseado Mountain",
       "island": "Paldea base",
       "status": "source",
-      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "note": "Tema e eventos revisados; uma Max Potion candidata permanece retida por divergência de posição. Não confirma todas as coletas.",
       "evidence": [
         {
           "label": "Arte e referências aprovadas",
@@ -673,6 +681,10 @@
         {
           "label": "Relatório de montagem e limites",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -749,7 +761,7 @@
       "name": "Área Zero (exterior)",
       "island": "Paldea base",
       "status": "source",
-      "note": "Foram testadas regras de abertura depois dos três finais em QA de fonte; não confirma portal ou campanha instalada.",
+      "note": "Seleção de passado/futuro e habitats de Paradoxos condicionais implementados. Sem novo aceite integral da jornada.",
       "evidence": [
         {
           "label": "Checagem do trecho documentado",
@@ -762,6 +774,10 @@
         {
           "label": "Relatório de montagem e limites",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -1800,7 +1816,7 @@
       "name": "Profundezas da Área Zero",
       "island": "Área Zero",
       "status": "source",
-      "note": "Arte aprovada e incluída na montagem parcial de QA. Colisão, entradas e conteúdo jogável não estão confirmados para esta ficha.",
+      "note": "A programação de Área Zero inclui habitats e seleção por edição; não implica conteúdo de DLC aprovado.",
       "evidence": [
         {
           "label": "Arte e referências aprovadas",
@@ -1809,6 +1825,10 @@
         {
           "label": "Relatório de montagem e limites",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/64d726b74dec5e925a965def5b433c2114956f21/docs/paldea/RELATORIO_DE_PAUSA_PALDEA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },

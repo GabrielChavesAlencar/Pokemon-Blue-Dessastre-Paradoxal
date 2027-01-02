@@ -2,6 +2,7 @@ import {esc} from './utils.js';
 
 const ENDPOINT='/data/implementation-status.json';
 const REPOSITORY='https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/';
+const RECENT_FIELDS={map:'Localizações',trainer:'Treinadores',boss:'Chefes e líderes de ginásio',league:'Liga e pós-jogo'};
 const ID=/^[a-z][a-z0-9-]*$/;
 const FIELDS=[
   ['programmed','Programação'],
@@ -49,6 +50,8 @@ export function validateImplementationStatus(data){
     if(typeof r?.id!=='string'||!ID.test(r.id)||seen.has(r.id)||
        typeof r.name!=='string'||!r.name||typeof r.track!=='string'||
        (r.detail!==undefined&&typeof r.detail!=='string')||
+       (r.recent!==undefined&&(!r.recent||typeof r.recent!=='object'||Array.isArray(r.recent)||
+         Object.entries(r.recent).some(([key,value])=>!Object.hasOwn(RECENT_FIELDS,key)||typeof value!=='string'||!value)))||
        Object.hasOwn(r,'planned')||!FIELDS.every(([f])=>validMeasurement(r[f],f))||
        !Array.isArray(r.sources)||!r.sources.length||
        r.sources.some(s=>typeof s?.label!=='string'||!s.label||!sourceUrl(s.url))){
@@ -83,6 +86,13 @@ function measurement(label,kind,m,region){
     esc(m.scope)+'</p><p id="'+id+'-description" class="impl-description">'+esc(m.description)+'</p></div>';
 }
 
+function recentNotes(r,section){
+  const entries=Object.entries(r.recent??{}).filter(([key])=>!section||key===section);
+  if(!entries.length)return '';
+  const list='<ul>'+entries.map(([key,value])=>'<li><strong>'+esc(RECENT_FIELDS[key])+':</strong> '+esc(value)+'</li>').join('')+'</ul>';
+  return '<div class="impl-detail"><strong>Atualização de desenvolvimento · 02/01/2027</strong>'+
+    '<p class="data-note">Registros locais de integração e QA; não é uma nova versão pública do jogo.</p>'+list+'</div>';
+}
 function siteDate(value){return dateFormat.format(new Date(value+'T00:00:00Z'));}
 
 export function implementationStatusPage(data,requestedView=''){
@@ -96,6 +106,7 @@ export function implementationStatusPage(data,requestedView=''){
     '<header><p class="impl-kicker">'+esc(r.id==='hisui'?'Em planejamento · '+r.track:r.track)+'</p><h2 id="status-title-'+r.id+'">'+esc(r.name)+'</h2></header>'+
     '<div class="impl-metrics'+(filter?' impl-metrics--single':'')+'">'+fields.map(([key,label])=>measurement(label,key,r[key],r.id)).join('')+'</div>'+
     (r.detail&&(!filter||filter==='programmed')?'<p class="impl-detail">'+esc(r.detail)+'</p>':'')+
+    (!filter?recentNotes(r):'')+
     (r.id==='paldea'?'<p><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a></p>':'')+
     '<footer class="impl-sources"><strong>Fontes</strong><ul>'+r.sources.map(s=>'<li><a href="'+esc(sourceUrl(s.url))+
       '">'+esc(s.label)+'</a></li>').join('')+'</ul></footer></section>').join('');
@@ -110,7 +121,7 @@ export function implementationStatusPage(data,requestedView=''){
 
 // Shared regional indicators: the requested catalog pages use the same audited
 // measurements as the dashboard instead of inventing a region-wide percentage.
-export function regionalImplementationNote(data,region){
+export function regionalImplementationNote(data,region,section){
   if(!data)return '';
   const {asOf,regions}=validateImplementationStatus(data);
   const r=regions.find(x=>x.id===String(region).toLowerCase());
@@ -119,6 +130,6 @@ export function regionalImplementationNote(data,region){
     '<p class="data-note">Dados de '+esc(siteDate(asOf))+' · recortes separados; não é um percentual geral da campanha.</p>'+
     '<div class="impl-metrics">'+measurement('Programação','programmed',r.programmed,r.id)+
     measurement('Mapas jogáveis','maps',r.maps,r.id)+'</div>'+
-    (r.detail?'<p class="data-note">'+esc(r.detail)+'</p>':'')+
+    (r.detail?'<p class="data-note">'+esc(r.detail)+'</p>':'')+recentNotes(r,section)+
     '<p><a class="text-link" href="/status-implementacao#status-'+esc(r.id)+'">Ver testes, critérios e fontes ↗</a></p></section>';
 }

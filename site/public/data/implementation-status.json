@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "asOf": "2026-12-29",
+  "asOf": "2027-01-02",
   "regions": [
     {
       "id": "decades",
@@ -42,6 +42,10 @@
         {
           "label": "QA da exportação no Android (sem jogo no aparelho)",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48037487813"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -51,7 +55,10 @@
         "description": "Cherryhill City, Map077 na referência nativa, é alcançável pelo agente regional. A base tem 207 mapas físicos no censo oficial; o total de mapas realmente acessíveis ainda não foi auditado.",
         "minimum": true
       },
-      "detail": "A exportação Android tem testes isolados de preservação de arquivos e saves. Isso não comprova que a candidata abriu no aparelho e não altera o censo da campanha Decades."
+      "detail": "Campanha-base preservada. O avanço das demais regiões não constitui novo censo de Decades; o último alcance documentado permanece como mínimo.",
+      "recent": {
+        "map": "Sem novo censo de acesso; a base e a viagem regional foram preservadas."
+      }
     },
     {
       "id": "kanto",
@@ -121,6 +128,10 @@
         {
           "label": "Compilação de teste de HM Flash",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/47979591640"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -130,7 +141,13 @@
         "description": "Pelo menos 85 mapas têm evidência de acesso: 25 no trecho inicial; nove em Cerulean, Rotas 24–25 e casa do Bill; 18 nos lotes do corredor, do porto e do ginásio de Vermilion; quatro da Rota 11/Diglett; cinco de Rock Tunnel; 12 em Lavender/Torre antes do topo; e 12 em Celadon e seus acessos. A contagem não trata os 182 arquivos instalados como jogáveis.",
         "minimum": true
       },
-      "detail": "A correção das entradas de Saffron passou em QA de fonte: sem Chá, as entradas seguem bloqueadas. A build Windows de teste compilou HM Flash e confirmou a compatibilidade de Voltorb; ainda faltam os testes nativos da cura, do uso de Flash, das travessias e das entradas de Saffron no MapID."
+      "detail": "Em 31/12, revisão de música aplicada no Windows e Android: quatro faixas novas, 146 associações ativas de mapas e 223 verificações técnicas. Mewtwo tem seleção própria. Mantém-se o mínimo de mapas com evidência de acesso; não há nova matriz completa de treinadores, chefes ou Liga.",
+      "recent": {
+        "map": "146 associações musicais ativas; as rotas e interiores existentes continuam no atlas. O número não representa mapas jogados.",
+        "trainer": "Seletores de batalha e vitória revisados; não há novo inventário nominal de treinadores disponível na revisão remota.",
+        "boss": "Tema específico de Mewtwo e seletores de batalha revisados. Equipes e níveis de referência permanecem distintos da execução instalada.",
+        "league": "Temas da Estrada da Vitória, epílogo e créditos integrados; aceite integral da Liga permanece pendente."
+      }
     },
     {
       "id": "johto",
@@ -148,7 +165,7 @@
         "scope": "Fases de gameplay 04–16 no registro de QA",
         "description": "Testes sintéticos e preparação fora do jogo não contam como aprovação nativa."
       },
-      "detail": "O candidato do laboratório de Elm combina 17 ajustes visuais sem alterar eventos, inicial, saída ou colisão. Foi verificado em exportação isolada, ainda não no instalador. A auditoria de música encontrou 40 pontos adicionais em QA de metadados; não confirma reprodução. A contagem de mapas abaixo continua sendo da prévia Windows documentada. Em 29/12, inventário em revisão, sem nova entrega de mapa ou etapa comprovada.",
+      "detail": "Em 31/12, 24 faixas HGSS integradas no Windows e Android; 60 mapas associados, cinco temas lendários e 116 verificações técnicas aprovadas. A campanha foi atribuída para revisão, mas não há novo aceite de fases ou inventário de mapas e times após J14 disponível remotamente.",
       "sources": [
         {
           "label": "Roteiro de Johto",
@@ -201,6 +218,10 @@
         {
           "label": "Música de Johto — QA de metadados",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48054775183"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -209,6 +230,12 @@
         "scope": "Mínimo com rotas e portas demonstradas na prévia Windows",
         "description": "14 mapas no trecho inicial: quarto, térreo, laboratório, seis exteriores de New Bark a Violet e cinco interiores de Violet. A prévia montada contém 100 arquivos no total, não 100 destinos comprovados. A contagem não vale para a instalação atual de Kanto+Johto, que tem conflito de IDs.",
         "minimum": true
+      },
+      "recent": {
+        "map": "60 mapas associados a áudio HGSS, incluindo cidades e rotas. Não é contagem de acesso.",
+        "trainer": "Música regional revisada; inventário e equipes atuais não reexportados.",
+        "boss": "Cinco temas de lendários integrados. As 13 referências Full Power continuam catalogadas separadamente.",
+        "league": "Sem nova comprovação de percurso integral; referências de Will, Koga, Bruno, Karen e Lance preservadas."
       }
     },
     {
@@ -267,6 +294,10 @@
         {
           "label": "Revisão das fontes MapID de 29/12",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -276,7 +307,13 @@
         "description": "106 mapas distintos: 55 em trechos percorridos no Windows e 51 em trechos com conexões e eventos de acesso verificados. Os 207 do catálogo são o total instalável, não o total jogável. A Rota 124 de superfície entra; a parte submersa fica fora.",
         "minimum": true
       },
-      "detail": "Atualização 29/12: corrigida a transição Littleroot ↔ Route 101 (17 verificações nativas, 2 travessias recíprocas e renderização limpa) e seleção da música de selvagem no resgate do Professor Birch. O contato com o evento chegou à seleção correta de áudio; batalha completa e jornada natural não reencenadas. Não altera a contagem de 106 mapas."
+      "detail": "Transições Littleroot ↔ Route 101 e áudio do resgate de Birch corrigidos. Em 31/12, 96 faixas Emerald instaladas no Windows e Android; 203 mapas associados a temas Emerald, com cinco associações provisórias, uma pendente, uma silenciosa intencional e um tema RSE preservado. 109 verificações técnicas e abertura no aparelho.",
+      "recent": {
+        "map": "Littleroot ↔ Route 101 corrigida; revisão de áudio dos 211 MapIDs. Acesso a 106 mapas permanece o mínimo histórico.",
+        "trainer": "Temas regionais de batalha e vitória revisados; sem novo censo individual.",
+        "boss": "Áudio de selvagens, líderes e lendários revisado. Não altera as equipes de referência.",
+        "league": "Trilha da campanha Emerald aplicada; não é aceite de uma nova jornada completa."
+      }
     },
     {
       "id": "sinnoh",
@@ -338,6 +375,10 @@
         {
           "label": "Música de Sinnoh — verificação de reuso",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48055364815"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -346,23 +387,29 @@
         "scope": "Destinos exploráveis pelo menu de teleporte do piloto Windows de QA",
         "description": "140 mapas no piloto isolado: o menu gerado permite explorar os destinos com chegada transitável. Quatro andares de Eterna ficam fora deste menu e não entram na contagem. É evidência de acesso pela ferramenta de QA, não de todo o percurso da história ou de liberação pública."
       },
-      "detail": "A abertura configurada cobre 10 mapas com música. Três reusos de faixas foram validados em QA de metadados; falta integrar e verificar a reprodução. Os destinos do piloto por teleporte não equivalem ao percurso completo da campanha."
+      "detail": "Em 01/01, 55 faixas Diamond/Pearl instaladas no Windows e Android, 101 MapIDs associados e 288 verificações técnicas; três temas aguardam evento correspondente. O piloto de teleporte continua uma evidência distinta de campanha natural.",
+      "recent": {
+        "map": "101 MapIDs com novos vínculos de áudio, incluindo variações diurnas e noturnas.",
+        "trainer": "Seletores regionais de batalha revisados; não há nova lista nominal exportada.",
+        "boss": "Temas de história e batalha revisados; três aguardam os eventos correspondentes.",
+        "league": "Referências de Elite Four e Cynthia preservadas; novo aceite integral não confirmado."
+      }
     },
     {
       "id": "unova",
       "name": "Unova",
-      "track": "Roteiro White",
+      "track": "MapID · campanha base e pós-jogo integrados",
       "programmed": {
-        "done": null,
-        "total": null,
-        "scope": "Etapas da campanha U01–U32",
-        "description": "O registro reúne 32 entregas no GitHub, incluindo contratos e documentação. Não há contagem equivalente de etapas com programação completa."
+        "done": 46,
+        "total": 46,
+        "scope": "Lote de 46 mapas aprovado para integração (31/12)",
+        "description": "46/46 mapas do lote instalados no Windows e Android; 100% deste escopo, não das 32 fases históricas. Seis mapas sem arte aprovada ficaram fora."
       },
       "tested": {
         "done": 0,
         "total": 32,
         "scope": "Etapas jogáveis verificadas no registro de Unova",
-        "description": "Nenhuma etapa teve aprovação nativa registrada nesse recorte. CI e simulações não entram nesta barra."
+        "description": "O registro U01–U32 histórico não foi recontabilizado. Oito ginásios, batalhas, Hall da Fama e pós-jogo passaram por testes por recorte em 31/12, sem equivaler a aceite integral das 32 fases."
       },
       "sources": [
         {
@@ -392,15 +439,26 @@
         {
           "label": "Xtransceiver — teste isolado",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48048048721"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
         "done": 7,
         "total": null,
         "scope": "Corredor inicial acessível em piloto Windows de QA",
-        "description": "Sete mapas utilizáveis, do quarto ao Centro Pokémon de Accumula. A execução registrada percorreu as doze portas e reabriu o save. O piloto não está publicado nem tem inventário físico aprovado para a região."
+        "description": "Sete mapas comprovados no piloto histórico. Os 46 novos mapas foram instalados após testes sequenciais por lote; ainda falta recensear individualmente toda a região e uma jornada natural.",
+        "minimum": true
       },
-      "detail": "Em uma cópia descartável Windows de 993 mapas, o teste percorreu a Rota 2, verificou a luta de N e o Continuar. O Xtransceiver passou em QA isolada; a ligação nativa da entrega ainda espera os arquivos exatos dos mapas. A evidência de Rota 2 não transforma o recorte abaixo em censo novo ou versão pública. Em 29/12, dois lotes somando seis mapas candidatos permanecem retidos (três por divergência na arte e três por dependência do lote anterior); não entram em mapas prontos."
+      "detail": "Em 31/12, campanha e pós-jogo do escopo aprovado, 46 mapas e lotes 6L/6M com correção de Bianca aplicados no Windows e Android. Oito ginásios, Hall da Fama, trio lendário e travessias foram testados no motor por recortes. 55 faixas integradas. Não há censo nominal integral da versão local nem comprovação de uma jornada natural completa.",
+      "recent": {
+        "map": "46/46 novos mapas do lote: Rota 3/Wellspring, Rota 4/Nimbasa, Rota 5/Driftveil, Chargestone/Mistralton, Celestial Tower, Twist Mountain/Icirrus, Dragonspiral, Desert Resort/Relic Castle, Opelucid, Victory Road, rotas pós-jogo, Village Bridge e Undella. Seis mapas sem artes aprovadas continuam fora.",
+        "trainer": "Testes de batalhas com Cheren e Bianca, sete recrutas Plasma, cinco treinadores no lote Skyla, seis no lote Brycen, oito na Victory Road, seis na Rota 16, seis em Undella Bay, além dos treinadores das Rotas 12, 13 e 17. São grupos de teste, não um total de treinadores únicos; revanches de Cheren, Bianca e Morimoto no pós-jogo.",
+        "boss": "Oito ginásios passaram nos testes principais, de Striaton a Iris. Trio Tornadus, Thundurus e Landorus capturável no mesmo save; Cobalion, Terrakion, Virizion, Darmanitan Zen Mode e eventos de Kyurem integrados no escopo aprovado. Não inferir times ou níveis novos.",
+        "league": "Elite Four, N/Ghetsis, Alder e retorno a Nuvema; Hall da Fama e revanches testados em recortes. Pós-jogo 6L/6M e eventos lendários aprovados; gameplay integral ainda pendente."
+      }
     },
     {
       "id": "kalos",
@@ -418,7 +476,7 @@
         "scope": "Aceites integrais do roteiro KA00–KA31",
         "description": "O denominador de aceite inclui regressão e publicação, além das etapas de implementação. Nenhum marco foi integralmente aceito."
       },
-      "detail": "A escolha de Xerneas ou Yveltal e o retorno à mesma câmara após a Liga passaram em testes isolados. O protótipo da câmara tem duas chegadas e saída sem iniciar captura. As entradas físicas pelas ruínas e pelo perímetro ainda não estão ligadas no jogo.",
+      "detail": "Em 31/12, seis faixas X/Y aplicadas no Windows e Android, cinco associações de mapas e quatro temas lendários; 32 verificações técnicas. O catálogo da campanha e a contagem mínima do piloto continuam distintos da atualização de áudio.",
       "sources": [
         {
           "label": "Roteiro de Kalos",
@@ -467,6 +525,10 @@
         {
           "label": "Câmara compartilhada — protótipo",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/actions/runs/48094849917"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -475,23 +537,29 @@
         "scope": "Piloto isolado de Kalos no motor Windows",
         "description": "Quarto, térreo e Vaniville: quatro transferências reais e gravação/reabertura de save nos três mapas na cópia de teste. Não é a versão pública e não confirma campanha, encontros nem Android. Outros mapas gerados ou catalogados ficam fora da contagem.",
         "minimum": true
+      },
+      "recent": {
+        "map": "Cinco associações de mapas ajustadas na revisão de áudio.",
+        "trainer": "Não há novo inventário de treinadores exportado após a última revisão do portal.",
+        "boss": "Temas específicos de Xerneas, Yveltal, Zygarde e Mewtwo revisados; sem novo censo de batalhas.",
+        "league": "Trilha do Hall da Fama integrada; aceite integral do roteiro ainda não confirmado."
       }
     },
     {
       "id": "alola",
       "name": "Alola",
-      "track": "Roteiro futuro",
+      "track": "MapID · v17 R2 em desenvolvimento",
       "programmed": {
-        "done": 0,
-        "total": 10,
-        "scope": "Etapas de implementação AL00–AL09",
-        "description": "O roteiro registra esta execução como futura. Documentação e pesquisa não contam como programação."
+        "done": 46,
+        "total": 74,
+        "scope": "Áreas pendentes do plano de integração local (CP125)",
+        "description": "46 completas; 26 parciais e 2 retidas. 119 mapas e 1.212 eventos no pacote, distintos das 104 áreas de arte e das 10 fases históricas AL00–AL09."
       },
       "tested": {
         "done": 0,
         "total": 10,
-        "scope": "Aceites nativos AL00–AL09",
-        "description": "O roteiro registra que os testes ainda não foram executados."
+        "scope": "Aceites integrais AL00–AL09 (registro histórico)",
+        "description": "Sem novo aceite integral das dez fases. O pacote R2 passou em testes controlados e abertura no Android; a jornada natural da nova versão não foi testada."
       },
       "sources": [
         {
@@ -509,25 +577,36 @@
         {
           "label": "Relatório consolidado de Alola",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/9ae0543cced8c0602787781c65216470ce6c966f/docs/alola/RELATORIO_CONSOLIDADO_ALOLA.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
-        "done": 0,
+        "done": 9,
         "total": null,
-        "scope": "Mapas jogáveis documentados no projeto",
-        "description": "O planejamento de Alola descreve mapas e referências para trabalho futuro. Não há comprovação no repositório de um mapa desta região que o jogador possa acessar na versão do projeto."
+        "minimum": true,
+        "scope": "Mínimo acessível em Melemele no motor Windows",
+        "description": "Nove mapas de Melemele acessíveis na validação de áudio de 31/12. Em 01/01, 114 corpos de mapas carregaram no motor, 299 conexões foram inspecionadas e cinco cenários de entrada/retorno persistiram; isso não comprova 114 mapas percorridos."
       },
-      "detail": "Desenvolvimento pausado nesta frente. O relatório de transferência reúne os avanços, os testes e os bloqueios; protótipos não entram como campanha jogável."
+      "detail": "v17 R2 instalada no Windows e Android em 01/01, incluindo seis Centros Pokémon, rotas 5 e 17, postos, adesivos, progressão da Liga e interiores. 46 faixas locais integradas. Restam áreas parciais e retidas, incluindo adaptações da missão de Eevee. Não é uma release pública.",
+      "recent": {
+        "map": "Rota 5 e Rota 17; seis Centros Pokémon; dois postos policiais; Photo Club em Heahea, restaurante em Konikoni e Megamart; ligações de Liga. Na revisão R2, 114 mapas carregados e 299 conexões inspecionadas, cinco cenários de persistência. 26 áreas parciais e 2 retidas.",
+        "trainer": "Sequência de Poni Wilds (Julia e Focus Sash) verificada em bancada; eventos de Gladion, Colress e Ditto avançaram. O pacote contém 1.212 eventos de vários tipos, não 1.212 treinadores.",
+        "boss": "Progressão de provas, Kahunas, Gladion, Tapu Fini e Liga avançou em código. A revisão não certifica todos os chefes nem os times finais no aparelho.",
+        "league": "Entradas e conexões da Liga e ligação à missão de Eevee implementadas em recortes. Sem aceite de Liga completa jogada."
+      }
     },
     {
       "id": "galar",
       "name": "Galar",
-      "track": "MapID · campanha base em integração",
+      "track": "MapID · campanha base concluída em desenvolvimento",
       "programmed": {
-        "done": 916,
-        "total": 1212,
-        "scope": "Tabelas de encontros da campanha base (Sword e Shield no mesmo save)",
-        "description": "916 integradas nas versões de desenvolvimento, mais 2 encontros fixos fora do denominador. 66 novas desde 850 (+58 Ground e +8 Hidden); 296 restantes. O roteiro GL00–GL09 segue com 10 etapas; percentual de etapas completas não consolidado."
+        "done": 1180,
+        "total": 1182,
+        "scope": "Tabelas de encontros do escopo base mantido (Sword e Shield no mesmo save)",
+        "description": "1.180 ativas nas três versões + 2 encontros fixos fora do denominador, duas tabelas de pesca de Slumbering Weald retidas. Das 1.212 do escopo anterior, 30 de novas árvores foram excluídas por decisão de escopo em 30/12; árvores já instaladas mantidas."
       },
       "tested": {
         "done": null,
@@ -563,6 +642,10 @@
         {
           "label": "Revisão das fontes MapID de 29/12",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -571,17 +654,23 @@
         "scope": "Mapas jogáveis documentados no projeto",
         "description": "O total de mapas jogáveis na campanha integrada ainda não foi recenseado. As tabelas novas não aumentam a contagem de mapas; a prévia histórica de Postwick permanece registrada no atlas."
       },
-      "detail": "MapID local: campanha dos oito ginásios, Copa dos Campeões, eventos finais e lendários em integração; cenários e treinadores têm QA nativo por recorte. Publicação no GitHub cobre 908 tabelas; as oito Hidden adicionais estão integradas localmente, ainda não publicadas como fonte. Não é uma nova versão pública para download."
+      "detail": "Campanha dos oito ginásios, Copa dos Campeões, eventos finais e lendários considerada concluída para esta etapa de desenvolvimento. 98/99 tocas de Max Raid e sete comerciantes instalados; uma toca de East Lake Axewell retida. Registros de batalhas e abertura no aparelho aprovados, jornada natural completa pendente. O GitHub ainda tem fonte de 29/12; sem nova versão pública de jogo.",
+      "recent": {
+        "map": "43 exteriores e 50 pranchas de interiores aprovados visualmente (93 pranchas, não MapIDs). Rota 2, Rota 3, Rota 5, Outer Spikemuth, Rota 9, Circhester Bay e Galar Mine nº 2 tiveram validações recentes. 1.180/1.182 tabelas de selvagens; 98/99 tocas de raid, sem DLC.",
+        "trainer": "97 fichas de treinadores com fonte na revisão pública de 29/12; campanha e treinadores integrados na versão de desenvolvimento. Oito batalhas da Rota 9 testadas em Sword, depois regressão Shield; sprites de personagens e classes de NPCs atualizados. O total nominal da instalação atual não foi reexportado.",
+        "boss": "Oito desafios, com Milo, Nessa, Kabu, Bea/Allister, Opal, Gordie/Melony, Piers e Raihan (10 fichas de líderes, variantes distintas). Dynamax e Gigantamax 2× quando cabem, ajuste adaptativo nos dois lados e em dupla; lendários e Max Raids integrados.",
+        "league": "Copa dos Campeões em Wyndon, torneio final e eventos de lendários integrados. Galar não tem Elite Four tradicional. A etapa de programação foi encerrada; testes naturais ainda pendem."
+      }
     },
     {
       "id": "paldea",
       "name": "Paldea",
       "track": "MapID · Lote 6 da campanha base",
       "programmed": {
-        "done": 2264,
+        "done": 2271,
         "total": 2914,
         "scope": "Coletas programadas do Lote 6 de Paldea base",
-        "description": "2.202 linhas de campo e 62 pontos externos anteriores; 607 retidos e 43 com outras disposições. +2.076 em relação aos 188 pontos V15 publicados em 24/12; recortes de programação, não de coleta realizada pelo jogador."
+        "description": "2.271 pontos instalados nas três versões, +7 desde 29/12; 600 retidos e 43 com outras disposições. Não inclui coletas de DLC nem significa que todos foram coletados em jogo."
       },
       "tested": {
         "done": null,
@@ -601,6 +690,10 @@
         {
           "label": "Revisão das fontes MapID de 29/12",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/README.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -610,7 +703,13 @@
         "scope": "Movimento registrado em testes Android",
         "description": "Mapas distintos com deslocamento observado. O total inclui os ambientes de teste e não comprova todas as ligações da campanha."
       },
-      "detail": "MapID em três versões de desenvolvimento; 2.264 pontos programados no lote base, sem DLC. Ajustes de eventos, música dos ginásios, Titãs e conexões foram integrados em recortes; abertura Android aprovada. Coleta individual, travessias e campanha inteira continuam pendentes de gameplay."
+      "detail": "273/273 treinadores do Lote 5 instalados, 44 distintos confirmados em testes históricos do aparelho; 229 ainda sem esse aceite. Campanha base com oito ginásios, Team Star, Titãs, Liga e Área Zero; Terastalização e Tera Raids integradas. Em 01/01, correção das saídas de Artazon e Fly aprovada no motor (82 mapas carregados, duas saídas, 30 viagens) e aplicada. Coletas e jornada integral seguem pendentes de teste natural.",
+      "recent": {
+        "map": "2.271/2.914 coletas base. TM061 Shadow Claw e Protein de Tagtree aprovadas; Max Potion de Glaseado retida por falta de evidência de posição. Conexões de Artazon/Fly corrigidas, 82 mapas ativos carregados; Área Zero com seleção de Passado/Futuro e 14 Paradoxos condicionais. Sem Kitakami ou Blueberry neste lote.",
+        "trainer": "273/273 treinadores do Lote 5 instalados (100%); 44/273 distintos confirmados em testes históricos (16,1%). Desafio automático por visão de quatro quadrados, aproximação do treinador, modos de luta e HUD revisados; equipes específicas continuam nas fichas com fonte.",
+        "boss": "Oito líderes de ginásio, cinco bases Team Star, Titãs e Arven. Música dos líderes unificada, Starmobiles, Tera, escala 2× só em Titãs e ajuste de posição de gigantes; treino de duplas revisado. Tera Raid tem recarga independente do uso normal.",
+        "league": "Rika, Poppy, Larry (Elite Four), Hassel, Geeta e Nemona têm registros históricos de vitória por recorte. Pós-Liga de Paldea: uma Terastalização por batalha sem recarga no Centro; antes, recarga na enfermeira. Campanha integral e revanches ainda não confirmadas em jornada contínua."
+      }
     },
     {
       "id": "hisui",
@@ -644,6 +743,10 @@
         {
           "label": "Registro central dos MapIDs",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/0e8e8607465e7e9dff9cb8048d92bb7741913d27/docs/MAPIDS_REGISTRO_CENTRAL.md"
+        },
+        {
+          "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ],
       "maps": {
@@ -651,6 +754,13 @@
         "total": null,
         "scope": "Inventário jogável não auditado",
         "description": "O plano multirregional prevê Hisui como campanha especial. Não há inventário acessível de mapa jogável que permita informar uma contagem, e o registro de IDs não resolve isso."
+      },
+      "detail": "Permanece em planejamento. Não há nova entrega no jogo ou censo jogável aprovado.",
+      "recent": {
+        "map": "Atlas de referência, sem confirmação de mapas instalados.",
+        "trainer": "Referências externas mantidas; não são treinadores integrados.",
+        "boss": "Referências de chefes e pós-jogo; nenhum novo aceite de implementação.",
+        "league": "Hisui não possui Liga tradicional."
       }
     }
   ]
