@@ -40,6 +40,61 @@ const validOriginal = record => {
         typeof p.name==='string'&&p.name.length>=2&&p.name.length<=60&&
         (p.variant===undefined||typeof p.variant==='boolean')));
 };
+// Balanço de desenvolvimento local separado dos contratos históricos do guia G06.2.
+// Não acrescenta taxas/MapIDs ou equipes que não foram reexportados.
+const unovaRecent={
+  "UNOVA_STRIATON_CITY": "Lote 6L: travessias de Surf e itens revisados; ginásio inicial validado.",
+  "UNOVA_NIMBASA_CITY": "Lote r2: campanha até Elesa integrada.",
+  "UNOVA_DRIFTVEIL_CITY": "Lote 3B: Driftveil, Cold Storage e Clay integrados; 6L revisou travessias.",
+  "UNOVA_MISTRALTON_CITY": "Centro Pokémon e retorno após derrota verificados no motor.",
+  "UNOVA_ICIRRUS_CITY": "Chegada, centro e passagens verificadas no motor (4C).",
+  "UNOVA_OPELUCID_CITY": "Oitavo ginásio integrado, com testes principais de Iris aprovados.",
+  "UNOVA_WHITE_FOREST": "Lote do pós-jogo: White Forest, Rota 15 e Rota 14 aprovados.",
+  "UNOVA_ROUTE_01": "Margem oeste passou nos testes de travessia.",
+  "UNOVA_ROUTE_02": "Percurso e batalha de N verificados no piloto; campanha r2 integrada.",
+  "UNOVA_ROUTE_03": "Lote 1C e revisão de Surf 6L integrados.",
+  "UNOVA_ROUTE_04": "Lote r2 integrado, incluindo progressão até Nimbasa.",
+  "UNOVA_ROUTE_05": "Lote 3B integrado, com batalha em dupla de Cheren.",
+  "UNOVA_ROUTE_06": "6L revisou travessias; lote 4A passou no motor.",
+  "UNOVA_ROUTE_07": "Lote 4B com Torre Celestial e Skyla integrado.",
+  "UNOVA_ROUTE_10": "Lote da campanha até Victory Road integrado.",
+  "UNOVA_ROUTE_11": "Waterfall, Crofton e Protector passaram em teste nativo.",
+  "UNOVA_ROUTE_12": "Treinadores e itens passaram em teste nativo.",
+  "UNOVA_ROUTE_13": "Treinadores e itens passaram em teste nativo.",
+  "UNOVA_ROUTE_14": "Três cachoeiras e seis travessias nos dois sentidos passaram no motor.",
+  "UNOVA_ROUTE_15": "Lote do pós-jogo integrado com White Forest.",
+  "UNOVA_ROUTE_16": "Passagem de Nimbasa, Strength e seis batalhas passaram no motor.",
+  "UNOVA_ROUTE_17": "Treinadores e itens passaram no motor.",
+  "UNOVA_ROUTE_18": "Conexão aquática revisada no lote final instalado.",
+  "UNOVA_DREAMYARD": "Correção 1B protege posições de saves antigos; instalada após testes.",
+  "UNOVA_WELLSPRING_CAVE": "Acesso e revisão de Surf no escopo 6L.",
+  "UNOVA_PINWHEEL_FOREST": "Itens, treinadores e portão da bicicleta incluídos nas correções.",
+  "UNOVA_DESERT_RESORT": "Treinadores e itens passaram na validação do lote.",
+  "UNOVA_RELIC_CASTLE": "Travessia integrada no lote de Deserto e Castelo Relíquia; eventos de Darmanitan no pós-jogo.",
+  "UNOVA_LOSTLORN_FOREST": "Lote 6B integrado, com passagens de Cut, Surf e Waterfall.",
+  "UNOVA_COLD_STORAGE": "Lote 3B integrado, incluindo piso de gelo.",
+  "UNOVA_CHARGESTONE_CAVE": "Quatro cristais e passagem ao subsolo persistiram no Continue.",
+  "UNOVA_CELESTIAL_TOWER": "Escadas, sino e eventos passaram no lote com Skyla.",
+  "UNOVA_TWIST_MOUNTAIN": "Treinadores e passagens passaram no motor.",
+  "UNOVA_DRAGONSPIRAL_TOWER": "Eventos Plasma integrados; 6L revisou Surf.",
+  "UNOVA_VICTORY_ROAD": "Oito treinadores, 17 itens e travessias de Surf/Strength passaram nos testes por recorte.",
+  "UNOVA_ELITE_FOUR": "Segunda Elite e Alder foram vencidos em testes controlados.",
+  "UNOVA_POKEMON_LEAGUE": "Campanha, Hall da Fama e retorno a Nuvema testados por recortes.",
+  "UNOVA_GIANT_CHASM": "Evento Kyurem no pacote de pós-jogo aprovado.",
+  "UNOVA_VILLAGE_BRIDGE": "Batalhas, itens, minijogo, pescador e Surf nos dois sentidos aprovados.",
+  "UNOVA_MARVELOUS_BRIDGE": "Lote 6B e correção de porta da ponte integrados.",
+  "UNOVA_ABUNDANT_SHRINE": "Captura de Landorus com Tornadus e Thundurus no mesmo save aprovada.",
+  "UNOVA_UNDELLA_BAY": "Seis batalhas aquáticas passaram no motor.",
+  "UNOVA_STRIATON_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_NACRENE_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_CASTELIA_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_NIMBASA_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_DRIFTVEIL_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_MISTRALTON_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_ICIRRUS_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural.",
+  "UNOVA_OPELUCID_GYM": "Um dos oito ginásios cujos testes principais foram aprovados no lote de campanha de 31/12; sem nova prova de jornada natural."
+};
+const unovaRecentEvidence={label:'Balanço de desenvolvimento · 02/01',url:'https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md'};
 const pilotRows = data => data.locations.map(a => row(key(a.name), a.name, 'pilot', {
   methods:Object.entries(a.encounters??{}).map(([label,slots])=>({label,slots}))
 }));
@@ -58,8 +113,9 @@ export function makeRegionalLocations({kanto,johto,johtoPreview,hoenn,sinnoh,uno
       .map(a=>row(a.key.toLowerCase(),a.name,'planned'))],
     hoenn:pilotRows(hoenn),
     sinnoh:sinnoh.areas.map(a=>row(a.id,a.name,'planned',{references:a.speciesCandidates??[]})),
-    unova:unova.areas.map(a=>row(a.key,a.name,'planned',{
-      gifts:a.key===gifts?.area_key ? starterChoices : []
+    unova:unova.areas.map(a=>row(a.key,a.name,unovaRecent[a.key]?'qa':'planned',{
+      gifts:a.key===gifts?.area_key ? starterChoices : [],
+      ...(unovaRecent[a.key]?{note:unovaRecent[a.key],evidence:[unovaRecentEvidence]}:{})
     })),
     kalos:kalos.areas.map(a=>row(a.id,a.name,a.methods.length||a.diagram?'source':'planned',{
       methods:a.methods, diagram:a.diagram, sources:a.sources
