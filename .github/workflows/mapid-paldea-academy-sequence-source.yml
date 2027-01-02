@@ -1,0 +1,21 @@
+name: MapID Paldea Academy and Treasure Hunt prerequisites
+on:
+  push:
+    branches: [qa/mapid-paldea-academy-sequence-main]
+    paths: ['qa/mapid_lab/*school_prerequisites*','.github/workflows/mapid-paldea-academy-sequence-source.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            qa/mapid_lab
+            site/public/data
+            scripts/battle_polish
+      - run: PYTHONPATH=qa/mapid_lab python3 -B -m unittest -v test_paldea_a05a_school_prerequisites
