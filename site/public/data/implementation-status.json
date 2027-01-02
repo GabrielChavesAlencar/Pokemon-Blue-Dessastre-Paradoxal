@@ -694,6 +694,10 @@
         {
           "label": "Balanço de desenvolvimento (02/01; evidência local registrada)",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
+        },
+        {
+          "label": "Fonte publicada do Lote 5 R110 — 273 equipes-base",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/c9c278f08dd6071e8a0b4402564515cb645d75ac/qa/mapid_lab/source_20261229/src/Data/blue-paldea-integrated-qa/PaldeaRouteTrainerR110LoteAtestadoQA.rb"
         }
       ],
       "maps": {
@@ -703,10 +707,10 @@
         "scope": "Movimento registrado em testes Android",
         "description": "Mapas distintos com deslocamento observado. O total inclui os ambientes de teste e não comprova todas as ligações da campanha."
       },
-      "detail": "273/273 treinadores do Lote 5 instalados, 44 distintos confirmados em testes históricos do aparelho; 229 ainda sem esse aceite. Campanha base com oito ginásios, Team Star, Titãs, Liga e Área Zero; Terastalização e Tera Raids integradas. Em 01/01, correção das saídas de Artazon e Fly aprovada no motor (82 mapas carregados, duas saídas, 30 viagens) e aplicada. Coletas e jornada integral seguem pendentes de teste natural.",
+      "detail": "273/273 treinadores do Lote 5 instalados, 56 distintos confirmados em testes históricos do aparelho; 217 ainda sem esse aceite. Campanha base com oito ginásios, Team Star, Titãs, Liga e Área Zero; Terastalização e Tera Raids integradas. Em 01/01, correção das saídas de Artazon e Fly aprovada no motor (82 mapas carregados, duas saídas, 30 viagens) e aplicada. Coletas e jornada integral seguem pendentes de teste natural. O catálogo nominal agora recupera as 273 equipes-base (402 posições) do código R110 publicado, sem certificar níveis da versão instalada.",
       "recent": {
-        "map": "2.271/2.914 coletas base. TM061 Shadow Claw e Protein de Tagtree aprovadas; Max Potion de Glaseado retida por falta de evidência de posição. Conexões de Artazon/Fly corrigidas, 82 mapas ativos carregados; Área Zero com seleção de Passado/Futuro e 14 Paradoxos condicionais. Sem Kitakami ou Blueberry neste lote.",
-        "trainer": "273/273 treinadores do Lote 5 instalados (100%); 44/273 distintos confirmados em testes históricos (16,1%). Desafio automático por visão de quatro quadrados, aproximação do treinador, modos de luta e HUD revisados; equipes específicas continuam nas fichas com fonte.",
+        "map": "2.271/2.914 coletas base; 54 coletas registradas historicamente no aparelho, encontros observados em 32/32 mapas e colisões revisadas em 47/47 mapas no lote histórico (não aceite integral de cada mapa). TM061 Shadow Claw e Protein de Tagtree aprovadas; Max Potion de Glaseado retida por falta de evidência de posição. Conexões de Artazon/Fly corrigidas, 82 mapas ativos carregados; Área Zero com seleção de Passado/Futuro e 14 Paradoxos condicionais. Sem Kitakami ou Blueberry neste lote.",
+        "trainer": "273/273 treinadores do Lote 5 instalados (100%); 56/273 vitórias distintas em testes históricos (20,5%; 217 restantes). Desafio automático por visão de quatro quadrados, aproximação do treinador, modos de luta e HUD revisados; 273 fichas com equipes-base, níveis da fonte e MapIDs reconciliados; nível efetivo e aceite individual atuais ainda dependem de conferência.",
         "boss": "Oito líderes de ginásio, cinco bases Team Star, Titãs e Arven. Música dos líderes unificada, Starmobiles, Tera, escala 2× só em Titãs e ajuste de posição de gigantes; treino de duplas revisado. Tera Raid tem recarga independente do uso normal.",
         "league": "Rika, Poppy, Larry (Elite Four), Hassel, Geeta e Nemona têm registros históricos de vitória por recorte. Pós-Liga de Paldea: uma Terastalização por batalha sem recarga no Centro; antes, recarga na enfermeira. Campanha integral e revanches ainda não confirmadas em jornada contínua."
       }

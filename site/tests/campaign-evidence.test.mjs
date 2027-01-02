@@ -36,3 +36,20 @@ test('Galar published source rosters remain distinct from native release teams',
   assert.match(gyms,/não entram na contagem/);
   assert.equal(catalog.rows.length,0);
 });
+
+test('the 273 field-trainer records are distinct, have 402 source slots and remain QA-source',()=>{
+  const all=data.teams.filter(x=>x.id.startsWith('paldea-l5-'));
+  assert.equal(all.length,273); assert.equal(new Set(all.map(x=>x.map)).size,44);
+  assert.equal(all.reduce((n,x)=>n+x.team.length,0),402);
+  assert.equal(new Set(all.map(x=>x.id)).size,273);
+  assert.ok(all.every(x=>x.region==='PALDEA'&&x.kind==='trainer'&&x.status==='qa-source'&&x.source.path.endsWith('PaldeaRouteTrainerR110LoteAtestadoQA.rb')));
+  const catalog={rows:[],campaignEvidence:data};
+  let html=campaignEvidencePanel(catalog,'PALDEA','trainer');
+  assert.match(html,/273 fichas · 44 MapIDs · 402 Pokémon/);
+  assert.match(html,/56 vitórias distintas históricas/);
+  assert.match(html,/Mihai/);assert.match(html,/Triana/);assert.match(html,/Greedent/);
+  html=campaignEvidencePanel(catalog,'PALDEA','trainer',new URLSearchParams({treinador:'Mihai',mapa:'8101'}));
+  assert.match(html,/1 de 273 fichas encontradas/);assert.match(html,/Hariyama/);assert.doesNotMatch(html,/>Triana</);
+  assert.match(campaignEvidencePanel(catalog,'PALDEA','trainer',new URLSearchParams({treinador:'<script>'})),/Nenhuma ficha corresponde/);
+  assert.equal(catalog.rows.length,0);
+});

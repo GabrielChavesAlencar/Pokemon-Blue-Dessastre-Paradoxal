@@ -102,7 +102,7 @@ async function render(scroll=false){
       const [planning,status]=await Promise.all([loadBattlePlanning(battleCatalogRegion(data,url,kind)),loadImplementationStatus().catch(()=>null)]);if(id!==renderId)return;
       main.innerHTML=battleCatalogPage(data,{url,kind,model,planning,status});
       const currentRegion=battleCatalogRegion(data,url,kind);
-      const evidence=campaignEvidencePanel(data,currentRegion,kind);
+      const evidence=campaignEvidencePanel(data,currentRegion,kind,url.searchParams);
       if(evidence)main.insertAdjacentHTML('beforeend','<div class="container">'+evidence+'</div>');
       if(!selectedHisui)main.insertAdjacentHTML('beforeend',`<div class="container"><p><a class="button" href="${esc(legacy.pathname+legacy.search)}">Ver guia e fichas anteriores</a></p></div>`);
       setPage(titles[route]);
@@ -251,6 +251,8 @@ main.addEventListener('toggle',event=>{
     openBattleEstimate(event.target,model,loadRegularTrainers,loadDetails);
 },true);
 main.addEventListener('submit',event=>{
+  const paldeaForm=event.target.closest('form[data-paldea-field-filters]');
+  if(paldeaForm){event.preventDefault();navigate('/treinadores?'+new URLSearchParams(new FormData(paldeaForm)).toString()+'#paldea-lote5');return;}
   const unovaForm=event.target.closest('form[data-unova-filters]');
   if(unovaForm){
     event.preventDefault();
