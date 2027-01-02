@@ -226,6 +226,7 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning,status
     (page>1?'<a class="button" href="'+esc(pageUrl(action,region,page-1,onlyPostgame))+'">← Anterior</a>':'')+
     '<span>Página '+page+' de '+pages+'</span>'+(page<pages?'<a class="button" href="'+esc(pageUrl(action,region,page+1,onlyPostgame))+'">Próxima →</a>':'')+'</nav>':'';
   const evidenceCount=data.campaignEvidence?.teams?.filter(x=>x.region===region&&x.kind===kind).length??0;
+  const l5Count=region==='PALDEA'&&kind==='trainer'?(data.campaignEvidence?.teams?.filter(x=>x.id.startsWith('paldea-l5-')).length??0):0;
   const sourceIndex=evidenceCount?'<p><a class="text-link" href="#campaign-evidence-heading">Ver '+evidenceCount+' equipes de fonte e QA da região ↓</a></p>':'';
   const notice=data.notices.find(n=>n.id===region);
   const guide=region==='SINNOH'?sinnohGuide[kind]:notice?.href;
@@ -243,7 +244,7 @@ export function battleCatalogPage(data,{url,kind='trainer',model,planning,status
   return '<div class="container story-container battle-catalog"><header class="section"><span class="eyebrow">Guia de batalhas</span><h1>'+((region==='GALAR'&&kind==='league')?'Copa dos Campeões e Torneio das Estrelas':(region==='HISUI'&&kind==='boss')?'Chefes, nobres e desafios de Hisui':(region==='ALOLA'&&kind==='boss')?'Kahunas e chefes':titles[kind])+'</h1>'+
     '<p>Escolha uma região para ver as equipes, revanches e dificuldades documentadas.</p>'+
     battleRegionNav(action,regionNames,region)+postgameFilter+'</header>'+regionalImplementationNote(status,region,kind)+'<section class="section" aria-labelledby="battle-region-heading"><div class="battle-region-heading">'+
-    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+sourceIndex+leagueNote+johtoNote+contextNote+
+    '<h2 id="battle-region-heading">'+esc(regionName)+'</h2>'+(region==='HISUI'?'<span class="eyebrow">Em planejamento</span>':'')+'<p class="data-note">'+native.length+' do catálogo Blue · '+future.length+' referências externas</p></div>'+sourceIndex+(l5Count?'<p><a class="text-link" href="#paldea-lote5">Consultar '+l5Count+' fichas de treinadores de campo de Paldea ↓</a></p>':'')+leagueNote+johtoNote+contextNote+
     (native.length?'<p class="data-note battle-region-note">No catálogo Blue, quando confirmado: 70% do maior nível da sua equipe nos três primeiros modos e 90% no Master. Inicial escolhido e Master não são times de revanche.</p>':'')+
     (future.length?'<p class="data-note battle-region-note">O selo Não implementado indica que esta equipe do jogo original ainda não foi confirmada na versão jogável do Blue. Não muda o status do adversário ou de outro time já catalogado.</p>'+
       (page<firstFuturePage?'<p><a class="text-link" href="'+esc(pageUrl(action,region,firstFuturePage,onlyPostgame))+'">Ver as fichas não implementadas →</a></p>':'')+

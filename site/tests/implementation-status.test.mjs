@@ -90,7 +90,7 @@ test('recent regional updates preserve scoped coverage and do not count loaded m
   assert.deepEqual([a.programmed.done,a.programmed.total,a.maps.done],[46,74,9]);
   assert.deepEqual([u.programmed.done,u.programmed.total,u.maps.done],[46,46,7]);
   const trainers=regionalImplementationNote(file,'PALDEA','trainer');
-  assert.match(trainers,/273\/273 treinadores/);assert.match(trainers,/44\/273/);
+  assert.match(trainers,/273\/273 treinadores/);assert.match(trainers,/56\/273/);
   assert.match(regionalImplementationNote(file,'GALAR','map'),/98\/99 tocas/);
   assert.match(regionalImplementationNote(file,'UNOVA','boss'),/Oito ginásios/);
   assert.match(regionalImplementationNote(file,'ALOLA','league'),/Liga/);
