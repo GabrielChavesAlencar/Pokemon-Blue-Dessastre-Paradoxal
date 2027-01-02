@@ -8,8 +8,12 @@ import tempfile
 from copy import deepcopy
 from pathlib import Path
 
-OWNERS = ("kanto", "johto", "hoenn", "sinnoh", "unova", "kalos", "alola", "galar", "paldea", "base")
-BLOCKS = {name: (max(1, slot * 1000), slot * 1000 + 999) for slot, name in enumerate(OWNERS)}
+REGIONAL_1000_BLOCKS = ("kanto", "johto", "hoenn", "sinnoh", "unova", "kalos", "alola", "galar", "paldea")
+BLOCKS = {name: (max(1, slot * 1000), slot * 1000 + 999)
+          for slot, name in enumerate(REGIONAL_1000_BLOCKS)}
+# Decades retains the established `base` owner key. No existing ID is renamed.
+BLOCKS.update({"base": (9000, 9499), "hisui": (9500, 9999)})
+OWNERS = tuple(BLOCKS)
 KEY = re.compile(r"(?:[a-z][a-z0-9_]*:){1,4}[a-z][a-z0-9_]*\Z")
 EVIDENCE = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:#/\-]{2,159}\Z")
 STATES = {"reserved", "occupied", "retired"}
