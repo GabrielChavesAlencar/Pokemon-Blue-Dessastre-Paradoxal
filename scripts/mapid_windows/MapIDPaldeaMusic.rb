@@ -1,8 +1,18 @@
-# Windows counterpart to the eleven-map opening contract at d52dedcc.
+# Windows opening music and fallback cues for the extended Paldea profile.
 # No mobile mount, init hook or save state is used here.
 module MapIDPaldeaMusic
-  FIELD = {8000=>4,8001=>26,8002=>28,8003=>26,8012=>27,8013=>27,
+  OPENING_FIELD = {8000=>4,8001=>26,8002=>28,8003=>26,8012=>27,8013=>27,
            8014=>27,8027=>3,8028=>9,8029=>15,8031=>32}.freeze
+  # Use already verified media until area-specific tracks are approved.
+  # Existing map music and explicit player preferences take precedence.
+  FIELD_FALLBACK = {
+    8004=>26,8006=>26,8007=>26,               # Artazon, Cascarrafa, Porto Marinada
+    8018=>27,8023=>27,8034=>27,8036=>27,      # West One, East Three, Asado, Casseroya
+    8030=>32,                                 # Lighthouse lab
+    8050=>32,8051=>15,8052=>32,8053=>32,8054=>32,8055=>32,8056=>15, # Area Zero
+    8063=>26,8064=>27,8065=>27,8066=>27,8069=>27, # Kitakami
+    8073=>32,8074=>27,8075=>27,8076=>27,8078=>15,8080=>27
+  }.freeze
   RIVALS = {8000=>[:PALDEAN_SV_NEMONA,"Nemona",7],
             8012=>[:PALDEAN_SV_NEMONA,"Nemona",7],
             8028=>[:PALDEA_QA_ARVEN,"Arven",19]}.freeze
@@ -27,7 +37,8 @@ module MapIDPaldeaMusic
 
   def self.verify
     raise "MapID: índice de Paldea inválido" unless
-      FIELD.keys.all? { |id| MapIDRegional.owner(id)=="Paldea" }
+      OPENING_FIELD.keys.all? { |id| MapIDRegional.owner(id)=="Paldea" } &&
+      (OPENING_FIELD.values + FIELD_FALLBACK.values).all? { |number| MEDIA.key?(number) }
     checked = {}
     MEDIA.each do |number,(size,sample)|
       name = track(number).name
@@ -44,7 +55,7 @@ module MapIDPaldeaMusic
 
   def self.choose(kind,previous,opponents=nil)
     map = $game_map&.map_id
-    return previous unless FIELD.key?(map)
+    return previous unless OPENING_FIELD.key?(map)
     victory = [:trainer_win,:wild_win].include?(kind)
     override = victory ? :nextBattleVictoryBGM : :nextBattleBGM
     return previous if $PokemonGlobal&.respond_to?(override) && $PokemonGlobal.public_send(override)
@@ -73,13 +84,21 @@ module MapIDPaldeaMusic
   module Field
     def apply_map(world)
       result = super
-      cue = world && FIELD[world.map_id]
-      if cue && !BlueMusic.entry("map",world.map_id)
-        data = world.instance_variable_get(:@map)
-        if data
-          data.bgm = MapIDPaldeaMusic.track(cue)
-          data.autoplay_bgm = true
-        end
+      return result unless world && !BlueMusic.entry("map",world.map_id)
+      id = world.map_id
+      cue = OPENING_FIELD[id]
+      fallback = FIELD_FALLBACK[id] unless cue
+      return result unless cue || fallback
+      data = world.instance_variable_get(:@map)
+      return result unless data
+      if fallback
+        return result unless %w[Paldea Kitakami].include?(MapIDRegional.owner(id))
+        return result if data.autoplay_bgm && !data.bgm&.name.to_s.empty?
+      end
+      audio = MapIDPaldeaMusic.track(cue || fallback)
+      unless audio.name.to_s.empty?
+        data.bgm = audio
+        data.autoplay_bgm = true
       end
       result
     end
