@@ -2,6 +2,36 @@
   "repository": "GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal",
   "commits": [
     {
+      "sha": "996d1287ef1d29283b86510838cfc87c41b5e0a9",
+      "date": "2027-01-02T10:29:48-03:00",
+      "title": "Merge PR #511: balanço regional MapID de 02/01",
+      "category": "Melhorias"
+    },
+    {
+      "sha": "8a21418668dfca464d568b4f46f76aabd64be3d1",
+      "date": "2027-01-02T10:24:20-03:00",
+      "title": "test(site): verificar encaminhamento do status atual sem promover contratos históricos de Unova",
+      "category": "Novidades"
+    },
+    {
+      "sha": "1dc1996e4742f479f269aed518322823d4bdcac2",
+      "date": "2027-01-02T10:22:30-03:00",
+      "title": "fix(site): contextualizar guia histórico e fichas de Unova com provas recentes",
+      "category": "Novidades"
+    },
+    {
+      "sha": "15ab45176171127e49c811233d0e8d8e507ca5c6",
+      "date": "2027-01-02T10:21:12-03:00",
+      "title": "feat(site): atualizar regiões, encontros, treinadores, chefes e Liga até 02/01",
+      "category": "Novidades"
+    },
+    {
+      "sha": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+      "date": "2027-01-02T10:20:16-03:00",
+      "title": "docs(site): consolidar balanço regional MapID de 02/01",
+      "category": "Documentação"
+    },
+    {
       "sha": "3ad92def5147fb139beddd9ad16512b1157ef526",
       "date": "2026-12-29T11:01:49-03:00",
       "title": "Merge PR #510: progresso e evidências MapID de 29/12",
