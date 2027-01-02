@@ -12,9 +12,9 @@ const stats=`<dl class="paldea-stats">
 
 export function paldeaSpotlight(){
   return `<section class="paldea-banner" aria-labelledby="paldea-highlight">
-    <div><span class="eyebrow">MAPID · ANDROID · 24 DE DEZEMBRO</span>
-    <h2 id="paldea-highlight">Paldea em teste no Android</h2>
-    <p>De Porto Marinada à Área Zero, acompanhe as mudanças no terreno, nas batalhas e nos itens de campo.</p>
+    <div><span class="eyebrow">MAPID · DESENVOLVIMENTO · 02 DE JANEIRO</span>
+    <h2 id="paldea-highlight">Paldea: campanha base e coletas em desenvolvimento</h2>
+    <p>273 treinadores instalados, 2.271 pontos de coleta programados e correções de Artazon e Fly. Acompanhe o trabalho no Windows e Android.</p>
     <div class="paldea-actions"><a class="button button-primary" href="/paldea">Ver o progresso de Paldea ${icon('arrow')}</a>
     <a class="text-link" href="/downloads#android">Como instalar ${icon('download')}</a></div></div>
     ${stats}
@@ -24,9 +24,9 @@ export function paldeaSpotlight(){
 export function paldeaProgressPage(status){
   return `<div class="container paldea-page">
   <header class="paldea-banner">
-    <div><span class="eyebrow">DESENVOLVIMENTO · MAPID ANDROID · <time datetime="2026-12-24">24/12/2026</time></span>
+    <div><span class="eyebrow">DESENVOLVIMENTO · MAPID · <time datetime="2027-01-02">02/01/2027</time></span>
     <h1>Paldea no MapID</h1>
-    <p>O MapID para Android reúne as mudanças testadas na versão Porto Medali. Em Porto Marinada, já foi possível retomar a partida junto ao Centro Pokémon e conferir o estado dos itens da cidade.</p>
+    <p>A versão de desenvolvimento do MapID reúne a campanha base, 273 treinadores e 2.271 coletas programadas. As estatísticas abaixo da V15 são históricas, não o estado atual. O lote mais recente foi aplicado no Windows e Android; não é uma nova versão pública para download.</p>
     <div class="paldea-actions">${download()}<a class="text-link" href="/downloads#android">Instalação e saves ${icon('arrow')}</a></div></div>
     ${stats}
   </header>
@@ -61,7 +61,7 @@ export function paldeaProgressPage(status){
         <p>O código inclui encontros com os Titãs, a progressão com Arven e a liberação de movimentos de exploração, como correr após o desafio de Klawf e planar após o Titã do Deserto de Asado.</p>
         <p>Na Área Zero, a implementação inclui a aproximação e as batalhas nas estações de pesquisa. A sequência completa ainda precisa de validação em uma partida contínua.</p></article>
       <article><span class="eyebrow">EXPANSÕES</span><h3>Kitakami e Academia Blueberry</h3>
-        <p>Kitakami tem módulos para a chegada, as placas e o festival. A Academia Blueberry tem código para a admissão, a área costeira e a Liga. Há também código para as profundezas da Área Zero.</p>
+        <p>Kitakami tem módulos para a chegada, as placas e o festival. A Academia Blueberry tem código para a admissão, a área costeira e a Liga. Há também código para as profundezas da Área Zero. As expansões são referências de desenvolvimento histórico e não fazem parte do lote base atual.</p>
         <p>O atlas reúne 164 entradas de arte e 35 locais complementares. Esse inventário inclui as expansões e não mede quantos mapas já podem ser percorridos.</p></article>
     </div>
   </section>
@@ -77,7 +77,7 @@ export function paldeaProgressPage(status){
     <p>Os testes registraram a preservação de coletas anteriores. Em Porto, o jogo recuperou um item disponível e preservou outros dois eventos de coleta. Ainda falta conferir cada coleta, quantidade e repetição após salvar e reabrir a partida.</p></div>
   </section>
   <section class="paldea-field"><h2>Próximos testes</h2>
-    <p>A equipe ainda precisa revisar um Rare Candy tratado como item-chave, conferir trechos de terreno e percorrer a campanha de ponta a ponta. Os registros históricos desta página dizem respeito aos testes no Android; a barra atual distingue programação e observação de gameplay. Windows, Kitakami e Academia Blueberry têm validações próprias.</p>
+    <p>A equipe ainda precisa validar coletas, travessias e a campanha de ponta a ponta. As 600 posições retidas do Lote 6 aguardam comprovação; a correção de Artazon passou no motor. Os registros históricos desta página dizem respeito aos testes no Android; a barra atual distingue programação e observação de gameplay. Windows, Kitakami e Academia Blueberry têm validações próprias.</p>
     <div class="paldea-actions"><a class="text-link" href="/status-implementacao#status-paldea">Comparar regiões ${icon('arrow')}</a>
     <a class="text-link" href="${notes}">Consultar o relatório técnico ${icon('arrow')}</a></div>
   </section></div>`;

@@ -27,7 +27,7 @@ test('Galar preserves all ten routes, four sections, 28 approved interiors and b
 });
 test('Galar separates device confirmation, installation, QA, art and roadmap',()=>{
   for(const [id,status] of Object.entries({'postwick':'device-preview','rota-1':'installed-preview',wedgehurst:'installed-preview',
-      'galar-mine':'qa','rota-9':'source','player-home':'source','max-lair':'planned'}))
+      'galar-mine':'qa','rota-9':'qa','player-home':'source','max-lair':'planned'}))
     assert.equal(find(id).status,status);
   assert.deepEqual(find('postwick').gifts,['GROOKEY','SCORBUNNY','SOBBLE']);
   assert.match(render({area:'postwick'}),/Iniciais planejados/);

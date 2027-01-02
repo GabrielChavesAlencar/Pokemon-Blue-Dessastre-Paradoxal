@@ -1,6 +1,7 @@
 // G06.2: navigable, read-only Unova White guide derived from audited sources.
 // Never interprets a symbolic reference as native Game.exe content.
 import {esc,icon} from './utils.js';
+import {regionalImplementationNote} from './implementation-status.js';
 import {filterUnovaGuide,unovaFilterUrl,UNOVA_PENDING_TYPES} from './unova-search.js';
 
 let cache;
@@ -203,7 +204,7 @@ const trainerCard=(data,t)=>card(t.actor,note('Contrato: '+t.key+' · '+t.policy
  '<div class="unova-guide-context">'+linkArea(areaBy(data,t.areaKey),'Local citado')+
  ' '+linkChapter(chapterBy(data,t.chapterKey),'Capítulo')+'</div>','CONFRONTO DE REFERÊNCIA');
 const noGame=()=>note('Estas fichas organizam os contratos existentes, mas nenhum MapID, taxa, Pokémon selvagem, nível fixo, equipe, evento, NPC instalado ou SaveData real de Unova foi confirmado.');
-export function unovaGuidePage(data,sectionKey='home',id=null,query={}){
+export function unovaGuidePage(data,sectionKey='home',id=null,query={},status=null){
  validateUnovaGuide(data);
  const known=new Set(nav.map(([key])=>key));
  if(!known.has(sectionKey)&&!['area','capitulo'].includes(sectionKey))invalid('unknown guide page');
@@ -292,7 +293,8 @@ export function unovaGuidePage(data,sectionKey='home',id=null,query={}){
    '>'+esc(label)+'</a>').join('')+'</nav>';
  return '<div class="container detail-container unova-guide-page">'+
  '<a class="back-link" href="/regioes">← Circuito de regiões</a>'+
- '<div class="unova-guide-alert" role="note"><strong>UNOVA PLANEJADA · NÃO JOGÁVEL</strong>'+
+ regionalImplementationNote(status,'unova',sectionKey==='ginasios'?'boss':sectionKey==='treinadores'?'trainer':sectionKey==='liga'?'league':'map')+
+ '<div class="unova-guide-alert" role="note"><strong>'+ (status?'GUIA HISTÓRICO G06.2 · REFERÊNCIAS ANTERIORES À INTEGRAÇÃO':'UNOVA PLANEJADA · NÃO JOGÁVEL')+'</strong>'+
  '<p>'+esc(data.warning)+'</p></div>'+navHtml+content+
  '<footer class="unova-guide-footer">'+noGame()+
  '<div class="unova-guide-context">'+link('/unova-progresso','Ver progresso GitHub')+

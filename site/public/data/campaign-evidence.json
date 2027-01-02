@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-29",
+  "date": "2027-01-02",
   "teams": [
     {
       "id": "paldea-0",
@@ -3692,28 +3692,73 @@
     {
       "region": "PALDEA",
       "scope": "map",
-      "label": "Entrada jogável da Área Zero, acessos restantes dos Titãs, Blueberry e epílogo",
+      "label": "Conferir percurso natural da Área Zero e acessos restantes; expansões ficam fora do lote base",
       "source": {
-        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
-        "path": "scripts/mapid_windows/campaign/README.md"
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
       }
     },
     {
       "region": "PALDEA",
       "scope": "boss",
-      "label": "Ligar os ginásios restantes à campanha e confirmar as revanches de endgame",
+      "label": "Conferir todos os ginásios e revanches no jogo atual em jornada natural",
       "source": {
-        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
-        "path": "scripts/mapid_windows/campaign/README.md"
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
       }
     },
     {
       "region": "PALDEA",
       "scope": "league",
-      "label": "Integrar a Liga ao jogo principal e confirmar as equipes de revanche",
+      "label": "Conferir percurso integral da Liga e revanches no jogo atual",
       "source": {
-        "ref": "7c77bad8b679d577e30a49bc9cff73eb108f2059",
-        "path": "scripts/mapid_windows/campaign/README.md"
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
+      }
+    },
+    {
+      "region": "UNOVA",
+      "scope": "boss",
+      "label": "Oito ginásios integrados e validados por recortes; falta recensear equipes da versão local.",
+      "source": {
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
+      }
+    },
+    {
+      "region": "UNOVA",
+      "scope": "trainer",
+      "label": "Lotes de campanha e pós-jogo integrados; falta exportar inventário nominal atualizado.",
+      "source": {
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
+      }
+    },
+    {
+      "region": "GALAR",
+      "scope": "league",
+      "label": "Copa dos Campeões e eventos finais instalados; gameplay natural pendente.",
+      "source": {
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
+      }
+    },
+    {
+      "region": "ALOLA",
+      "scope": "boss",
+      "label": "Provas, Kahunas e eventos em desenvolvimento; 46/74 áreas completas.",
+      "source": {
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
+      }
+    },
+    {
+      "region": "ALOLA",
+      "scope": "league",
+      "label": "Conexões da Liga no pacote R2; ainda sem aceite de jornada completa.",
+      "source": {
+        "ref": "d9216ddb4131d0338f92ba7e08626b8416d2ca3c",
+        "path": "docs/MAPID_BALANCO_REGIONAL_20270102.md"
       }
     }
   ]

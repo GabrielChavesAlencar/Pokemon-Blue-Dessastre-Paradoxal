@@ -12,11 +12,11 @@ const data=file=>JSON.parse(read('public/data/'+file+'.json'));
 test('Paldea separa observações no Android, coletas V15 e cobertura histórica',()=>{
   const status=validateImplementationStatus(data('implementation-status'));
   const {programmed:p,maps:m,tested:t}=status.regions.find(r=>r.id==='paldea');
-  assert.deepEqual([p.done,p.total,m.done,m.total,m.minimum,t.done,t.total],[2264,2914,55,null,true,null,null]);
+  assert.deepEqual([p.done,p.total,m.done,m.total,m.minimum,t.done,t.total],[2271,2914,55,null,true,null,null]);
   assert.match(p.scope,/Coletas/);
   const html=paldeaProgressPage(status);
   assert.ok(html.includes('value="'+p.done+'" max="'+p.total+'"'));
-  for(const word of ['55+','6,45%','77,69%','2.264','607','43','317 referências','2.597','25 mapas','32','243 unidades','Jordi','Stefan','83','13 Centros','273 treinadores'])assert.ok(html.includes(word),word);
+  for(const word of ['55+','6,45%','77,93%','2.271','600','43','317 referências','2.597','25 mapas','32','243 unidades','Jordi','Stefan','83','13 Centros','273 treinadores'])assert.ok(html.includes(word),word);
   assert.ok(html.includes('href="'+androidDownload+'"'));
   assert.ok(html.includes('href="/downloads#android"'));
   assert.ok(downloadsPage().includes('id="android"'));

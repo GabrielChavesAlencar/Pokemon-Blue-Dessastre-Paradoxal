@@ -188,16 +188,16 @@ async function render(scroll=false){
       if(parts[1]){const area=model.locations.find(x=>x.id===Number(parts[1]));if(!area)throw new Error('not-found');currentBase=area;main.innerHTML=locationDetail(model,area,state);setPage(area.name);}
       else{main.innerHTML=locations(model,state);addRegionPicker(route);setPage('Localizações');}
     }else if(route==='unova'){
-      const guide=await loadUnovaGuide();if(id!==renderId)return;
+      const [guide,status]=await Promise.all([loadUnovaGuide(),loadImplementationStatus().catch(()=>null)]);if(id!==renderId)return;
       const guideSection=parts[1]||'home';const ref=parts[2]??null;
-      main.innerHTML=unovaGuidePage(guide,guideSection,ref,url.searchParams);
+      main.innerHTML=unovaGuidePage(guide,guideSection,ref,url.searchParams,status);
       setPage(guideSection==='home'?'Guia de Unova':'Guia Unova · '+guideSection);
     }else if(route==='unova-progresso'){
       const progress=await loadUnovaGithubProgress();if(id!==renderId)return;
       main.innerHTML=unovaGithubProgressPage(progress);setPage('Unova · Progresso GitHub');
     }else if(route==='regioes'){
-      const registry=await loadRegions();if(id!==renderId)return;
-      main.innerHTML=regionsPage(registry);setPage('Circuito de regiões');
+      const [registry,status]=await Promise.all([loadRegions(),loadImplementationStatus().catch(()=>null)]);if(id!==renderId)return;
+      main.innerHTML=regionsPage(registry,status);setPage('Circuito de regiões');
     }else if(route==='atualizacoes'){main.innerHTML=updates(model,state);setPage('Atualizações');}
     else if(route==='o-que-mudou'){main.innerHTML=changesPage();setPage('O que mudou');}
     else if(route==='apresentacao'){main.innerHTML=presentationPage(model);setPage('Apresentação');}

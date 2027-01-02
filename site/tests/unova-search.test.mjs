@@ -292,7 +292,7 @@ test('all browse tab links, filters and result count are consistent with cards',
 });
 test('code router forwards URLSearchParams, listens for form submit, and preserves SPA navigation',async()=>{
  const app=await readFile(path.join(root,'site/src/assets/app.js'),'utf8');
- assert.match(app,/unovaGuidePage\(guide,guideSection,ref,url.searchParams\)/);
+ assert.match(app,/unovaGuidePage\(guide,guideSection,ref,url.searchParams,status\)/);
  assert.match(app,/form\[data-unova-filters\]/);
  assert.match(app,/new URLSearchParams\(new FormData\(unovaForm\)\)/);
  assert.match(app,/navigate\(destination\)/);
@@ -327,4 +327,12 @@ test('generated corpus has no novel numeric native level, MapID or team data',()
  assert.ok(guide.trainers.every(x=>x.levels===null&&x.team===null));
  assert.ok(guide.gyms.every(x=>x.levels===null&&x.team===null));
  assert.equal(guide.canInstall,false);
+});
+
+test('development update appears in the historical guide without promoting its symbolic contracts',async()=>{
+ const status=JSON.parse(await readFile(path.join(root,'site/public/data/implementation-status.json'),'utf8'));
+ const out=unovaGuidePage(guide,'ginasios',null,new URLSearchParams(),status);
+ assert.match(out,/46 de 46/);assert.match(out,/Oito ginásios/);
+ assert.match(out,/GUIA HISTÓRICO G06.2/);
+ assert.ok(guide.gyms.every(g=>g.status==='planned'&&!g.installed&&g.team===null));
 });

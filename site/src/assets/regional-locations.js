@@ -168,7 +168,7 @@ export function regionalLocationPage(data,region,model,search,statusData) {
   const paldeaLink=region==='paldea'?'<p class="data-note"><a class="text-link" href="/paldea">Ver o progresso no MapID Android</a> · 32 zonas de encontros e histórico V15 de 24/12; veja a atualização do Lote 6 acima.</p>':'';
   const atlasSummary=entry.islands?`<p class="atlas-disclaimer">Base: ${esc(entry.edition)}.
       ${entry.scopeLabel?esc(entry.scopeLabel):`São ${entry.projectCount} entradas do inventário do projeto e ${entry.areas.length-entry.projectCount} locais e subdivisões complementares.`}
-      Uma prévia jogável não significa campanha completa; QA e programação parcial não confirmam presença na instalação.</p>
+      As fichas distinguem provas históricas e revisões recentes. Uma prévia jogável não significa campanha completa; as tabelas do original não são tabelas validadas do Blue.</p>
       ${paldeaLink}
       ${nOriginals?`<p class="data-note">${nOriginals} com Pokémon do original · ${nNotApplicable} sem tabela selvagem aplicável · ${nUnverified} sem fonte para a ficha exata. Referências não entram na contagem de tabelas do Blue.</p>`:''}
       <p class="data-note">${atlasStatuses.map(id=>esc(labels[id])+': '+entry.areas.filter(a=>a.status===id).length).join(' · ')}</p>
@@ -177,7 +177,7 @@ export function regionalLocationPage(data,region,model,search,statusData) {
     <header class="page-heading"><div><span class="eyebrow">${esc(entry.planLabel??'ATLAS DE ENCONTROS')}</span><h1>Localizações de <em>${esc(entry.name)}</em></h1>
     <p>${entry.planLabel?'Áreas de Legends: Arceus como referência. Não há encontros implementados nesta região.':'Explore as áreas, os métodos de encontro e os Pokémon registrados no catálogo.'}</p></div>
     <span class="page-counter">${icon('map')} <b>${entry.areas.length}</b> áreas · <b>${nTables}</b> com tabelas</span></header>
-    ${regionalImplementationNote(statusData,region)}
+    ${regionalImplementationNote(statusData,region,'map')}
     ${atlasSummary||'<p class="atlas-disclaimer">Quando há mapa regional, o zoom é aproximado. Prévia, presente e referência não significam encontro confirmado na versão instalada.</p>'}
     <form class="location-toolbar atlas-search" action="/localizacoes" method="get">
       <input type="hidden" name="regiao" value="${esc(region)}"/><label class="search-field">${icon('search')}

@@ -95,11 +95,15 @@
       "name": "Rota 5",
       "island": "Akala",
       "status": "source",
-      "note": "Rancho/Brooklet, Gladion, Hau, passagens Rota 8/Lush Jungle e salto nativo descendente no roteiro. Pendem Centro, treinadores, itens, selvagens e teste.",
+      "note": "Área concluída na programação local CP109, incluindo serviços e eventos; v17 R2 instalada. Sem aceite de percurso natural completo.",
       "evidence": [
         {
           "label": "Registro de implementação do mapa",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -251,11 +255,15 @@
       "name": "Rota 17",
       "island": "Ula’ula",
       "status": "source",
-      "note": "Prado, posto, trilha, fauna comum, dupla Pawniard/Scraggy e Nanu programados. Pendem treinadores normais, terreno alto, frutas, chuva, itens e Game.exe.",
+      "note": "Área concluída na programação local CP109, posto policial integrado posteriormente; v17 R2 instalada. Sem aceite de percurso natural completo.",
       "evidence": [
         {
           "label": "Registro de implementação do mapa",
           "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/cf50c9ee534aefb3a7812ac8a342adfcf7cf1e9e/qa/regions/alola_campaign/primary_v01/integration_progress.json"
+        },
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
         }
       ]
     },
@@ -1580,17 +1588,27 @@
       "id": "thrifty-megamart-royal",
       "name": "Thrifty Megamart · loja de Royal Avenue",
       "island": "Akala",
-      "status": "planned",
-      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
-      "evidence": []
+      "status": "qa",
+      "note": "Megamart integrado em v17 R2; cenário de entrada, persistência e retorno aprovado no motor.",
+      "evidence": [
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
+        }
+      ]
     },
     {
       "id": "heahea-photo-club",
       "name": "Alola Photo Club · Heahea",
       "island": "Akala",
-      "status": "planned",
-      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
-      "evidence": []
+      "status": "qa",
+      "note": "Entrada, save, Continue e retorno conferidos em cenário descartável no motor da v17 R2.",
+      "evidence": [
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
+        }
+      ]
     },
     {
       "id": "game-freak-office",
@@ -1628,9 +1646,14 @@
       "id": "route-17-police-station",
       "name": "Delegacia da Rota 17",
       "island": "Ula’ula",
-      "status": "planned",
-      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
-      "evidence": []
+      "status": "source",
+      "note": "Postos policiais implementados no CP117, com eventos de Ditto verificados em bancada; pacote v17 R2 integrado.",
+      "evidence": [
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
+        }
+      ]
     },
     {
       "id": "lake-of-the-sunne",
@@ -1668,9 +1691,14 @@
       "id": "pokemon-league",
       "name": "Liga Pokémon · entrada",
       "island": "Ula’ula",
-      "status": "planned",
-      "note": "Local do jogo original. Disponibilidade nesta versão do Blue não confirmada.",
-      "evidence": []
+      "status": "source",
+      "note": "Conexões e progressão da Liga avançaram em código e bancada; v17 R2 integrada sem aceite de campanha completa.",
+      "evidence": [
+        {
+          "label": "Balanço de desenvolvimento · 02/01",
+          "url": "https://github.com/GabrielChavesAlencar/Pokemon-Blue-Dessastre-Paradoxal/blob/d9216ddb4131d0338f92ba7e08626b8416d2ca3c/docs/MAPID_BALANCO_REGIONAL_20270102.md"
+        }
+      ]
     },
     {
       "id": "battle-tree",
